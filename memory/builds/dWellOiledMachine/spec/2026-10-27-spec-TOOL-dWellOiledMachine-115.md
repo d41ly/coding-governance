@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-115 — the round-5 promotions audit's 24 medium and low findings, batched: loader counts, pathspecs, the bare-bash walk, the predicate's cache and attribution, fixture directories and citations
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -426,7 +426,7 @@ pass, after units 90 to 114 have built.
   blanks.
 - **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 95>`, `<spec 96>` and `<spec 97>`, each
   prints 1, and `grep -c 'rm -rf "$fx"; git init'` over each prints 0; and when
-  `s=$(<Fixture of spec 95> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
+  `s=$(awk '/^### The fixture/{p=1;next} /^### |^## [0-9]+\./{p=0} p' <spec 101> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
   runs, it prints `3` twice; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'`
   over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and
   `grep -c "never share a repository"` over each of the three prints 1.
@@ -523,6 +523,10 @@ amended units declare stay on their own §7 lines.
   say so, AC8 reads spec 98 and counts the token read gone, and §3 names spec 98's §4; by F1 AC17's
   unit-90 and unit-93 calls become revision-log observations and its unit-92 calls retire as moot
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-5 · 2026-12-17 · AC9 · the amendment tree's wave 5b points AC9's script at spec 101: spec 95
+  is CLOSED and its fixture is recorded in TOOL-dWellOiledMachine-101 under `### The fixture`, so
+  AC9's first `sed -n` range reads that sub-head of spec 101 in place of spec 95's, which names a
+  sub-head no spec carries (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -207,12 +207,12 @@ The §6 preamble's `<§4 of spec N>` reads
 | AC6 | Its clause `grep -c "id(n) not in ok"` prints 1 over `<spec 90>` reads "`grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and `grep -c "not in ok"` prints 0 over `<spec 90>`". Before "Red when:" it gains "; `awk '/^## 10\./{p=1} p' <spec 108>` piped to `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`, `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to `grep -c "exactly the line .subprocess calls"` print 1 and to `grep -cE "prints nothing\|expecting no output"` print 0". Its red case gains ", or a consumer of the walk still expects no output" before its full stop. Its first clause and the rest of its red case are TOOL-dWellOiledMachine-119's. |
 | AC7 | "When 90 AC20's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding S12's six staged cases, it prints six `<file> <line>` lines and the count line; over a scratch file whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`; over a scratch file whose only spawn is `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and over one holding `argv = ["bash", "x.sh"]; subprocess.run(resolve_shell_argv(argv))`, it prints one `<file> <line>` line before `subprocess calls 1`; `<AC10 of spec 108>` piped to `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and to `grep -c "isinstance(n.args"` prints 0; and `<S10 of spec 108>` and `<AC8 of spec 94>` are each piped to `grep -cF "cmd = ['bash'"`, `grep -cF "args=['bash'"` and `grep -cF "] + y"`, each printing 1." Fixture: four scratch Python files in the run's scratch directory. Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes though it can spawn a bare `bash`, the `resolve_bash` form reads as bare, or 108 S10 and 94 AC8 keep three staged cases. |
 | AC8 | Gains "; and `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1" before "Red when:". |
-| AC9 | Its first `sed -n` range reads `<Fixture of spec 95>`. Before "Red when:" it gains "; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and `grep -c "never share a repository"` over each of the three prints 1". |
+| AC9 | Its first `sed -n` range reads `awk '/^### The fixture/{p=1;next} /^### \|^## [0-9]+\./{p=0} p' <spec 101>`, spec 101's fixture. Before "Red when:" it gains "; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and `grep -c "never share a repository"` over each of the three prints 1". |
 | AC12 | "When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "tree-wide re-render"'`, it prints 1, and to `grep -c 'grep -c "TOOL-dWellOiledMachine-93"'` and `grep -c 'grep -c "re-render"'` it prints 0; and `<S17 of spec 108>` piped to `grep -c "refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render"` prints 1. Red when: AC15's first clause reads 1 whether or not 108 S17 was applied." |
 | AC14 | Its `sed -n` range reads `<Fixture of spec 97>`. |
 | AC16 | Its count `grep -c "tools/memory-tree/README.md"` over `<AC11 of spec 108>` reads `grep -cF "Files touched/{p=1;next}"`. |
 
-The `\|` in AC6's row is the table's escape for a literal `|`; the criterion spells `|`.
+The `\|` in AC6's and AC9's rows is the table's escape for a literal `|`; the criterion spells `|`.
 
 **115 S19** reads: "Finding 13 (L3), with finding 3 of the round-6 promotions audit (M3), on 108
 AC15 and S17. 108 S17's pointer is spelled: spec 95's S1 text for 90's S1 ends with the sentence
@@ -446,6 +446,10 @@ amended units declare stay on their own §7 lines.
   observations and those for unit 92 are retired as moot, and the Edges line to
   TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-5 · 2026-12-17 · §4 · the amendment tree's wave 5b points the AC9 row of §4's table for spec
+  115 at spec 101: spec 95 is CLOSED and its fixture is recorded in TOOL-dWellOiledMachine-101 under
+  `### The fixture`, so the row's first `sed -n` range reads that sub-head of spec 101 in place of
+  spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
 
 ## 10. Reuse audit
 

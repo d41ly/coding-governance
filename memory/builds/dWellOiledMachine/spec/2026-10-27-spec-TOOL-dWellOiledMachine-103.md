@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -104,11 +104,12 @@ placeholder AC5 alone used.
 Each command runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine-98 §6
 states.
 
-- **AC1** — When `<AC5 of 96>` is piped to `grep -c "check_amended_before_built 93 96 93"`, it prints
-  1, and piped to `grep -c "head -1"` it prints 0; `grep -c "<BASE>" <spec 96>` prints 0; and
+- **AC1** — When `<AC5 of 96>` is piped to `grep -cF 'arm.split(" · ")[0]'`, it prints 1, and piped
+  to `grep -c "head -1"` it prints 0; `grep -c "<BASE>" <spec 96>` prints 0; and
   `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 96> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
-  Red when: AC5 still orders by the first subject a log prints, or the preamble neither loads the
-  predicate nor drops the unused placeholder.
+  Red when: AC5 still orders by the first subject a log prints, or observes no longer that the
+  verbatim parse is gone, or the preamble neither loads the predicate nor drops the unused
+  placeholder.
 - **AC2** — When `grep -cF 'arm.split(" · ")[0]' tools/memory-tree/design_lib.py` runs at this unit's
   pass, after unit 96 has built, it prints 0.
   Red when: unit 93's verbatim arm parse, which spec 96's amendment of spec 93 corrects, still reads
@@ -169,6 +170,11 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
   red, so by F1 AC2 observes unit 93's verbatim arm parse gone after unit 96 builds the correction
   spec 96 carries, and by F2 AC3 reads the amendment recorded in spec 96's revision log
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-6 · 2026-12-17 · AC1 · the amendment tree's wave 5b rewrote spec 96's AC5 as a supersession
+  of spec 93, CLOSED: AC5 no longer calls `check_amended_before_built 93 96 93`, which can only read
+  red (F1), and observes the verbatim parse `arm.split(" · ")[0]` gone from `design_lib.py` once
+  unit 96 builds its correction. AC1's first clause counts that parse in AC5 in place of the call,
+  and its other clauses stand (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
 
 ## 10. Reuse audit
 

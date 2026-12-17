@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -106,11 +106,12 @@ Each command runs from the repository root; the predicate is loaded as TOOL-dWel
 states.
 
 - **AC1** — When `<AC15 of 97>` is piped to `grep -c 'check_amended_before_built $n 97 $n'` and to
-  `grep -c "91 92 93 94"`, each prints 1, and piped to `grep -c "head -1"` it prints 0;
+  `grep -c "for n in 94;"`, each prints 1, and piped to `grep -c "head -1"` it prints 0;
   `grep -c "<BASE>" <spec 97>` prints 0; and
   `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 97> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
-  Red when: AC15 still orders by the first subject a log prints, covers fewer than four units, or the
-  preamble neither loads the predicate nor drops the unused placeholder.
+  Red when: AC15 still orders by the first subject a log prints, calls the predicate for a unit whose
+  spec is CLOSED or WONTDO, or the preamble neither loads the predicate nor drops the unused
+  placeholder.
 - **AC2** — When `check_amended_before_built 94 97 94` runs at this unit's pass, after unit 94 has
   built, it exits 0.
   Red when: unit 97's amendment of spec 94 landed after unit 94's build commit. Units 91, 92 and 93
@@ -167,6 +168,12 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
   built unit is CLOSED or WONTDO: AC2's calls for units 91 and 93 can only read red and for 92 can
   never hold, so by F1 AC2 calls the predicate for unit 94 alone, and F1 names the built code spec
   97's supersessions correct (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-6 · 2026-12-17 · AC1 · the amendment tree's wave 5b narrowed spec 97's AC15 to
+  `for n in 94`, by spec 97's §8 F4, as F1 here narrowed AC2: units 91 and 93 are CLOSED and their
+  corrections are superseded in spec 97, and unit 92 is WONTDO. AC1's second clause counts that loop
+  in place of the four-unit list, and its red case names a call for a CLOSED or WONTDO unit; S1's
+  quoted AC15 is the text this unit applied at wave 4c
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
 
 ## 10. Reuse audit
 

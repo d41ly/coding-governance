@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-94 — the round-2 promotions audit's 37 medium and low findings, batched: verbs, stores, claim layout, coverage lists, renders and citations
 
-**Status:** DEFERRED · rev-4 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-94-deviation-941.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-94-deviation-941.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-93 |
 
 <!-- /gen:spec-records -->
@@ -95,8 +96,16 @@ are those at this unit's order: TOOL-dWellOiledMachine-28 (order 61) has moved `
   `refs/gov/checkpoints/` (12, local and never pushed) and `refs/gov/conform/` (55, scratch), beside
   `refs/gov/bar-red`. Spec 84's AC4 records the expected unmatched set at HEAD, which is empty. Observed
   by AC7.
-- **S14** — Finding 7 (M6), on TOOL-dWellOiledMachine-90 AC20. Spec 90 takes a rev bump whose AC20
-  runs `git grep -nE "\[\"bash\"|\['bash'" -- 'tools/**/*.py'`. Observed by AC8.
+- **S14** — Finding 7 (M6), on TOOL-dWellOiledMachine-90 AC20. Spec 90 is CLOSED at 01fb6edd9 and
+  stays frozen (P19), so the AC20 this item gives it is superseded by TOOL-dWellOiledMachine-97 S1,
+  which records it: the class check, any spawn whose argv's first element is the literal `bash`, by
+  the walk 97 S1 spells over `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, 90
+  S20's population, behind the liveness half
+  `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`.
+  The walk flags every List or Tuple literal whose first element is the constant `'bash'` wherever
+  it sits, and exempts nothing, a `resolve_shell_argv` argument included, for the reason
+  TOOL-dWellOiledMachine-108 §4 gives. It prints `<file> <line>` per bare argv literal, then one
+  last line, `subprocess calls <k>`. Observed by AC8.
 - **S15** — Finding 8 (M7), on TOOL-dWellOiledMachine-90 AC6. Spec 90 takes a rev bump whose AC6 runs
   `python tools/runtime/conformance.py run --replay tools/runtime/fixtures/conformance/claude-code-2.1.292/`.
   Observed by AC9.
@@ -145,10 +154,14 @@ are those at this unit's order: TOOL-dWellOiledMachine-28 (order 61) has moved `
   `tools/runtime/fixtures/stall/limit-transcript.jsonl` to scratch, substituting its literal reset
   `1789000000` with now plus 3600 and its record timestamp with now, the record TOOL-dWellOiledMachine-91
   accepts, and running `stall-recorder.js` on a payload naming that copy; no planter spells `resetsAt`,
-  so 81 AC4 stands unchanged. Specs 65 and 47 take rev bumps saying so. Observed by AC18.
-- **S26** — Finding 26 (M14), on TOOL-dWellOiledMachine-90 S1. Spec 90 takes a rev bump whose S1 and
-  Files touched point at TOOL-dWellOiledMachine-93's tree-wide re-render of every README
-  `gen_build_index.py --check` reports stale, never this build's README alone. Observed by AC19.
+  so 81 AC4 stands unchanged. Each planter binds its lease to the session the copy's API-error record
+  carries, and passes that `sessionId` as `session_id` in the payload naming the copy, read from the
+  copy: the fixture's `00000000-0000-0000-0000-000000000081`, as 91 S4 built it. Specs 65 and 47 take
+  rev bumps saying so, the session binding included. Observed by AC18.
+- **S26** — Finding 26 (M14), on TOOL-dWellOiledMachine-90 Files touched. Spec 90 takes a rev bump
+  whose Files touched points at TOOL-dWellOiledMachine-93's tree-wide re-render of every README
+  `gen_build_index.py --check` reports stale, never this build's README alone. 90's S1 is set by
+  TOOL-dWellOiledMachine-95. Observed by AC19.
 - **S27** — Finding 27 (M15), on TOOL-dWellOiledMachine-90 S10, S22. S10's population is 28 S1's and 28
   S4's moved files together, and S22 re-keys the `tools/unattended/resume-tick.test.sh` rows
   (`memory/project/spawn-idiom-sites.txt:276-280`) and `resume-tick.sh`'s rows (`:273-275`) to
@@ -222,7 +235,7 @@ are those at this unit's order: TOOL-dWellOiledMachine-28 (order 61) has moved `
 - **consumes-from** `TOOL-dWellOiledMachine-90` — AC4, AC6, AC7, AC14, AC19, AC20, AC23, AC31, AC48, AC54 and AC55, S1, S4, S10, S22, S23, S48 and S54 (S3, S6, S14 to S21, S26 to S28, S30, S31)
 - **consumes-from** `TOOL-dWellOiledMachine-91` — the freshness rule the re-pointed limit plants must satisfy (S25)
 - **consumes-from** `TOOL-dWellOiledMachine-93` — the tree-wide re-render S26 records against spec 90
-- **hands-off** `TOOL-dWellOiledMachine-97` — S14, S25, AC2, AC8, AC15, AC17, AC18, AC19, AC29, §4 Evidence and the §7 leg line, amended before this unit builds (round-3 promotions audit, findings 3, 5, 7, 8, 9, 11, 13, 14, 20, 22, 26, 27 and 28)
+- **hands-off** `TOOL-dWellOiledMachine-97` — S14, S25, S26, AC2, AC8, AC15, AC17, AC18, AC19, AC29, §4 Evidence and the §7 leg line, amended before this unit builds (round-3 promotions audit, findings 3, 5, 7, 8, 9, 11, 13, 14, 20, 22, 26, 27 and 28)
 
 ## 4. Design
 
@@ -257,6 +270,11 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   `resume-tick.test.sh`'s five (S27).
 - TOOL-dPlacedRequest-11 S8 adds the `gov_ref_sh` parity row to `tools/lib/resolve-python.test.sh`
   (`memory/builds/dPlacedRequest/spec/2026-10-25-spec-TOOL-dPlacedRequest-11.md:81-82`) (S32).
+- `git grep -cE "\[\"bash\"|\['bash'" -- 'tools/**/*.py'` hits 8 files, 99 lines at base, among them
+  `govkit/matrix.py:911`'s wrapped `resolve_shell_argv(["bash", ...])`, and its glob skips top-level
+  `tools/*.py` files. It is not S14's population, which is 90 S20's two files. No exclusion filter
+  narrows it: excluding `resolve_shell_argv(` and TOML `argv =` lines still leaves the dict fixtures
+  and `check_policy.py`'s real spawns (S14, AC8).
 - `codebase-map coverage + freshness` carries no guard in `tools/gate-legs.json`, and
   `memory/map/generated/symbols.json` lists `claim_push_lock` functions three times today (S28).
 
@@ -314,8 +332,10 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   table, and `grep -c "govkit.py rollback" 2026-10-27-spec-TOOL-dWellOiledMachine-82.md` prints 0.
   Red when: the rollback unwires A's pre-existing rows, or a `rollback` verb is spelled.
 - **AC2** — When `python commit_keys.py --fixture --case seeded-old-salt` runs, the
-  `fixture-store` file holds `ab` under `node_salt` afterwards, and `grep -c "fixture-store"` over
-  specs 85, 90 and 33 prints 1 or more for each.
+  `fixture-store` file holds `ab` under `node_salt` afterwards, `grep -c "fixture-store"` over specs
+  85 and 90 prints 1 or more for each, and
+  `grep -v 'hands-off' 2026-10-26-spec-TOOL-dWellOiledMachine-33.md | grep -c fixture-store` prints 1
+  or more.
   Red when: a writing salt case names `env-injected` or the real keychain.
 - **AC3** — When `grep -c "commit_keys.py --digest" 2026-10-27-spec-TOOL-dWellOiledMachine-85.md` runs, it prints 0,
   and `python commit_keys.py digest s1` under the fixture prints the new name's digest.
@@ -339,9 +359,16 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   `refs/gov/checkpoints/` and `refs/gov/conform/` with their reasons; with `refs/gov/remote/` dropped
   from the exempt list it prints `refs/gov/remote/`.
   Red when: a ref the tools write is neither matched nor exempt.
-- **AC8** — When `git grep -nE "\[\"bash\"|\['bash'" -- 'tools/**/*.py'` runs, it prints nothing, and the
-  same pattern over a scratch copy of `supervise.py` holding `['bash', 'x']` prints it.
-  Red when: the pathspec matches no file and a bare `bash` argv passes.
+- **AC8** — When
+  `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`
+  runs, it exits 0; when the walk TOOL-dWellOiledMachine-97 S1 spells runs over
+  `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints exactly the line
+  `subprocess calls <k>`, `k` 1 or more; and over a scratch copy of `supervise.py` holding six staged
+  cases, `['bash', 'x']`, a list whose `"bash",` sits on the next line, a tuple `("bash", "x")`,
+  `cmd = ['bash', 'x']; subprocess.run(cmd)`, `subprocess.run(args=['bash', 'x'])` and
+  `subprocess.run(['bash', 'x'] + y)`, it prints six `<file> <line>` lines before that one.
+  Red when: either file is absent and the check passes over nothing, or a bare `bash` argv literal
+  passes.
 - **AC9** — When `grep -cE "replay claude-code-2[.]1[.]292([^/]|$)"` runs over specs 90, 67 and 79, each
   prints 0, and `python conformance.py run --replay tools/runtime/fixtures/conformance/claude-code-2.1.292/`
   writes the `prompt-submit` row marked `synthetic`.
@@ -366,24 +393,34 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 - **AC14** — When `git grep -nE "['\"]python3?['\"]" -- 'tools/*.js'` runs, it prints only the three
   rows S20 names.
   Red when: `procmon-hook.js` still spawns a bare `python`.
-- **AC15** — When `grep -cE "(^|[^/])runtime[.]md" 2026-10-27-spec-TOOL-dWellOiledMachine-90.md` runs, it
-  prints 0, and 90's AC14 command prints a count for each of its two files.
-  Red when: a bare `runtime.md` remains and the grep errors instead of counting.
+- **AC15** — When
+  `awk '/^- \*\*(AC14|AC23)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' 2026-10-27-spec-TOOL-dWellOiledMachine-90.md | grep -cE "(^|[^/])runtime[.]md"`
+  runs, it prints 0, and 90's AC14 command prints a count for each of its two files.
+  Red when: a bare `runtime.md` remains in 90's AC14 or AC23 bullet and the grep errors instead of
+  counting.
 - **AC16** — When `grep -c "renderUtc(new Date(resetsAt" 2026-10-27-spec-TOOL-dWellOiledMachine-81.md`
   runs, it prints 1 or more, the §10 line naming `renderUtc` included.
   Red when: S1 still reads the clause with no verb.
 - **AC17** — When the `crlf-hashed-lines` fixture case, on its §7 `New arm:` line, runs,
-  `runlog.py verify <record>` prints `mismatch` and exits 1, and `grep -c "read as deleted"` over specs
-  72, 86 and 88 prints 1 or more for each.
+  `runlog.py verify <record>` prints `mismatch` and exits 1, `grep -c "read as deleted"` over specs
+  86 and 88 prints 1 or more for each, and
+  `grep -v 'hands-off' 2026-10-27-spec-TOOL-dWellOiledMachine-72.md | grep -c 'read as deleted'` prints
+  1 or more.
   Red when: a CRLF rewrite of the hashed lines verifies `pruned`.
-- **AC18** — When `python supervise.py --fixture --plant limit` runs, the beat journals
+- **AC18** — When `python supervise.py --fixture --plant limit` runs, the stall line the plant
+  journals, which the beat's hold reads, carries `limit_record=last`, and the beat journals
   `limit-hold` naming a reset an hour ahead; `python limits_fixture.py --case hold-ceiling`
   reaches `hand-over — fx`; and `git grep -n resetsAt -- tools/runtime tools/unattended` names only
   `stall-recorder.js` and the fixture.
-  Red when: a plant yields `reset=none`, or a planter spells `resetsAt`.
+  Red when: a plant yields `reset=none`, its stall line reads `limit_record=stale`, or a planter
+  spells `resetsAt`.
 - **AC19** — When `python tools/memory-tree/gen_build_index.py --check` runs after this unit's rev
-  bumps, it exits 0.
-  Red when: a README this build's render changed is left stale.
+  bumps, it exits 0; when
+  `awk '/^- \*\*S1\*\*/{p=1} /^- \*\*S2\*\*/{p=0} p' 2026-10-27-spec-TOOL-dWellOiledMachine-90.md`
+  runs, its output names `TOOL-dWellOiledMachine-93` and, piped to `grep -c read_spec_writes`, prints
+  0; and the Files touched section of spec 90 names TOOL-dWellOiledMachine-93's tree-wide re-render.
+  Red when: a README this build's render changed is left stale, or a skipped rev bump of spec 90
+  still passes.
 - **AC20** — When `grep -c "^tools/unattended/resume-tick" memory/project/spawn-idiom-sites.txt` runs, it
   prints 0, and the same for every old path of 28 S1 and S4.
   Red when: a moved suite's rows still key its old path.
@@ -416,13 +453,20 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   `copy to node_salt failed`.
   Red when: the failed copy fails the digest.
 - **AC29** — When `grep -n "write_node_lock" tools/unattended/unattended.sh` runs, the claim-push call
-  site passes `$((EPOCHSECONDS + REMOTE_BOUND + 10))` and the stem `claim-push`; and a `bash -c` probe
-  that sources `tools/unattended/lib-unattended.sh`, plants a `claim-push.lock` whose `until` has passed
-  in a scratch git common dir and calls `write_node_lock` with those arguments returns 0, writes an
-  `until` within one second of now plus `REMOTE_BOUND` plus 10, and leaves a health event
-  `claim-push-lock-broken`; with the default stale function unbound it returns 1.
+  site passes `$((EPOCHSECONDS + REMOTE_BOUND + 10))` and the stem `claim-push`; and a `bash -c` probe,
+  its working directory in a scratch git repository and `ROOT` exported as that repository, exports
+  `REMOTE_BOUND=60` and asserts it non-zero, sources `tools/unattended/lib-unattended.sh`, plants a
+  `claim-push.lock` whose `until` has passed in the scratch repository's common dir, and calls
+  `write_node_lock` with the stem `claim-push` and, as the deadline, the call site's own expression,
+  read from `tools/unattended/unattended.sh` by the grep half and evaluated. It returns 0, writes an
+  `until` within one second of now plus 70, and leaves a health event `claim-push-lock-broken` in
+  the scratch repository's `<common-dir>/health.log`, while the live checkout's `health.log` hashes
+  the same before and after, or is absent both times; with the default stale function unbound it
+  returns 1; and pointed at a scratch copy of `unattended.sh` whose call site drops `REMOTE_BOUND` or
+  its `+ 10`, the probe fails.
   fixture: a scratch git repository under `%TEMP%/<short-name>`.
-  Red when: the moved lock is mis-parameterised and the probe still passes.
+  Red when: the moved lock is mis-parameterised and the probe still passes, the probe writes the live
+  `health.log`, or its deadline check compares the probe's own argument with itself.
 - **AC30** — When `grep -c "spec-78.md:35-42"` over spec 80, `grep -c "spec-79.md:373"` over spec 85 and
   `grep -c "spec-78.md:35-38"` over spec 89 each print 1 or more, and `grep -c "three call sites"` over
   spec 83 prints 0.
@@ -430,7 +474,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `recall floor` · `recall floor arms` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `commit-keys selftest` · `runtime points registry`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `recall floor` · `recall floor arms` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `commit-keys selftest` · `runtime points registry` · `shell hygiene (a fork spent on builtin work)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a location probe asked from a moved directory)` · `shell hygiene (a fixed-name temp renamed into place)` · `spawn budget (forks per hot entrypoint)` · `unattended skill size` · `template size <=48KiB`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -463,6 +507,16 @@ New arm: tools/runtime/stall-recorder.test.sh · covers AC22 · the payload case
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-97.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-4 · 2026-12-14 · §7 · names the commit-keys selftest and runtime points registry legs that §4's `tools/runtime/commit_keys.py` trips; the `New arm:` line for `tools/runtime/commit_keys.py` names the leg that runs it, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-5 · 2026-12-17 · S14, S25, S26, §3, §4, AC2, AC8, AC15, AC17, AC18, AC19, AC29, §7 · the
+  amendment tree's wave 5b applies, in roster order, TOOL-dWellOiledMachine-97's items on this spec:
+  S1 to S3 on S14, AC8 and §4 Evidence, S7 and S10 on S25, S8 on AC18, S11 then S12 on AC29, S13 on
+  AC15, S16 on §7, S18 on AC2 and AC17, and S19 on S26, AC19 and the hands-off line. M3 folds:
+  spec 90 is CLOSED at 01fb6edd9, so S14 states that TOOL-dWellOiledMachine-97 S1 supersedes 90's
+  AC20 and spells the walk; the stall key is `limit_record` and the fixture's `sessionId` is
+  `00000000-0000-0000-0000-000000000081`, as 91 S3 and S4 built them. Left for the supersession
+  pass this spec's own items owe the CLOSED specs they amend: at 1244c2ad8
+  `grep -c "claim-push" tools/unattended/unattended.sh` prints 0, so AC29's call site is not found
+  by that name (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
 
 ## 10. Reuse audit
 

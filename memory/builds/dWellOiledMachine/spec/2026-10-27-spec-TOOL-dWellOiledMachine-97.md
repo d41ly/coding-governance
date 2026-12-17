@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-97 — the round-3 promotions audit's 23 medium and low findings, batched: pathspecs, the fixture session, probe environments, the ask row, renders and criteria green before their build
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,8 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-97-deviation-971.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-97-deviation-971.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-97-1-prompt-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-97-1-prompt-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-97-2-spec-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-97-2-spec-writer.md) | log | — |
 | [2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 |
 
@@ -35,56 +37,80 @@ unit, not two: findings 6, 12, 19, 24 and 27 all amend spec 91, findings 2, 9 an
 every amendment moves this build's README rev cells, a generated render two halves would both write
 (M6 clause 3).
 
+By the amendment tree's wave 5b, specs 90, 91 and 93 are CLOSED and spec 92 is WONTDO. An item
+amending a CLOSED spec is a supersession: the text that spec would have taken is recorded in the
+item, never written into the frozen spec (P19). Where that text corrects code the CLOSED unit built,
+this unit's pass writes the correction: S15 moves the checker's Gates slice onto the kit's. An item
+amending spec 92 is retired as moot. Spec 94, not yet built, takes its rev bump at the wave 5b spec
+pass.
+
 ## 2. Scope (IN)
 
-Each item names its finding, its report item and the spec it amends. "Spec N takes a rev bump" means
-spec N is amended by S24's route, its §9 line naming this unit and the finding, so the unit N builds
-the corrected text. Paths are those at each amended unit's order.
+Each item names its finding, its report item and the spec it amends. "Spec 94 takes a rev bump"
+means spec 94 is amended by S24's route, its §9 line naming this unit and the finding, so unit 94
+builds the corrected text. Specs 90, 91 and 93 are CLOSED at 01fb6edd9, 68853f15f and 4ab47571e and
+stay frozen (P19): an item amending one records here what that spec would have said. Spec 92 is
+WONTDO by RUN.md's rescope entry of 2026-12-13T08:29:02Z: an item amending it is retired. Paths are
+those at HEAD 1244c2ad8.
 
-- **S1** — Finding 3 (M1), on TOOL-dWellOiledMachine-94 S14 and AC8. Spec 94 takes a rev bump whose S14
-  rewrites 90's AC20 to check the class, any spawn whose argv's first element is the literal `bash`,
-  with the walk
+- **S1** — Finding 3 (M1), on TOOL-dWellOiledMachine-94 S14 and AC8, and through 94 S14 on
+  TOOL-dWellOiledMachine-90 AC20. Spec 90 is CLOSED at 01fb6edd9 and stays frozen (P19), so the
+  AC20 that 94 S14 would have given it is recorded here, as a supersession: it checks the class, any
+  spawn whose argv's first element is the literal `bash`, with the walk
   `python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash'];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
   over `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, 90 S20's population, its
   code span on one line, in place of the line regex. The walk flags every List or Tuple literal whose
   first element is the constant `'bash'` wherever it sits, and exempts nothing, a
   `resolve_shell_argv` argument included, for the reason TOOL-dWellOiledMachine-108 §4 gives. It
   prints `<file> <line>` per bare argv literal, then one last line, `subprocess calls <k>`. Before
-  the walk, 90's AC20 requires
+  the walk,
   `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`
-  to exit 0, its liveness half. 94's AC8 carries the same liveness half and runs 90 AC20's walk over
-  the same quoted pair, in place of its `git grep` line and that line's unquoted pathspec, expecting
-  exactly the line `subprocess calls <k>` with `k` of 1 or more. AC8 stages its red arm with six
-  cases in a scratch copy of `supervise.py`: `['bash', 'x']`, a list whose `"bash",` sits on the next
-  line, a tuple `("bash", "x")`, `cmd = ['bash', 'x']; subprocess.run(cmd)`,
+  must exit 0, its liveness half. Spec 94 takes a rev bump whose S14 states that 90's AC20 is
+  superseded by this item, and whose AC8 carries the same liveness half and runs this item's walk
+  over the same quoted pair, in place of its `git grep` line and that line's unquoted pathspec,
+  expecting exactly the line `subprocess calls <k>` with `k` of 1 or more. AC8 stages its red arm
+  with six cases in a scratch copy of `supervise.py`: `['bash', 'x']`, a list whose `"bash",` sits
+  on the next line, a tuple `("bash", "x")`, `cmd = ['bash', 'x']; subprocess.run(cmd)`,
   `subprocess.run(args=['bash', 'x'])` and `subprocess.run(['bash', 'x'] + y)`. The walk is spelled
-  in 90 AC20 alone among the criteria. Observed by AC1.
+  in this item alone among the specs. The code unit 90 built owes no correction: the walk over the
+  two files printed only `subprocess calls 35` at 1244c2ad8 (§4). Observed by AC1.
 - **S2** — Finding 11 (M1, the skeptic's corrected fix), on 94 S14. No exclusion filter is added: an
   exclusion of `resolve_shell_argv(` and TOML `argv =` lines still leaves the dict fixtures and
   `check_policy.py`'s real spawns. Spec 94's §4 Evidence records the tree-wide pathspec's 99 lines
   over 8 files at base and why it is not the population. Observed by AC1.
 - **S3** — Finding 26 (M1), on 94 AC8. The scoped pathspec names its two files exactly, so the
-  `tools/**/*.py` form, which skips top-level `tools/*.py` files, is gone from spec 94 and from 90's
-  AC20. Observed by AC1.
-- **S4** — Finding 6 (M2), on TOOL-dWellOiledMachine-91 S4. Spec 91 takes a rev bump whose S4 has 81's
-  AC1 and AC2 payloads carry `session_id: 'fixture-session'` beside the clock, and the matching
-  `stall-recorder.test.sh` cases pass the same session. Observed by AC2.
-- **S5** — Finding 12 (M2), on 91 AC7. 91's AC7 also requires
-  `grep -c "session_id: 'fixture-session'"` over spec 81 to print 1 or more. Observed by AC2.
-- **S6** — Finding 19 (M2), on 91 S1 against 81 AC1. 91's AC7 also runs 81 AC1's own `node -e` with
-  the session and clock after S1 is built, and requires `2026-09-10T00:26:40Z`, so S1's session test
+  `tools/**/*.py` form, which skips top-level `tools/*.py` files, is gone from spec 94. Spec 90's
+  AC20, frozen, names two bare filenames and no glob, and S1 supersedes it. Observed by AC1.
+- **S4** — Finding 6 (M2), on TOOL-dWellOiledMachine-91 S4. Spec 91 is CLOSED at 68853f15f and stays
+  frozen (P19), so the S4 it would have taken is recorded here: 81's AC1 and AC2 payloads carry the
+  session of the fixture's record beside the clock, and the matching `stall-recorder.test.sh` cases
+  pass the same session. Unit 91 built that. The cases observing 81 AC1 and AC2 pass the `sessionId`
+  the fixture's last line carries, `00000000-0000-0000-0000-000000000081`, read from the fixture,
+  beside the clock `2026-09-10T00:25:20Z` (`tools/runtime/stall-recorder.test.sh@9277a5db8:454-470`),
+  and 91 §4 records that those cases supersede 81's AC1 and AC2 text. The fixture keeps that
+  `sessionId`, so a payload naming `fixture-session` reads as another session's and gives `none`. No
+  code is owed (§8 F2). Observed by AC2.
+- **S5** — Finding 12 (M2), on 91 AC7. 91's AC7 would also have required
+  `grep -c "session_id: 'fixture-session'"` over spec 81 to print 1 or more. Spec 81 is CLOSED, and
+  91's rev-5 dropped the rev bump of spec 81 that grep would read, so the observation is recorded
+  here as AC2's run of 81 AC1's call under the fixture's own session. Observed by AC2.
+- **S6** — Finding 19 (M2), on 91 S1 against 81 AC1. 91's AC7 would also have run 81 AC1's own
+  `node -e` with the session and clock after S1 is built, requiring `2026-09-10T00:26:40Z`. AC2 runs
+  it here, beside the same call under another session, which must give `none`, so S1's session test
   stands and is never relaxed to green 81's criterion. Observed by AC2.
 - **S7** — Finding 7 (M3), on 94 S25. Spec 94 takes a rev bump whose S25 has each planter bind its
-  lease to `fixture-session` and pass `session_id: 'fixture-session'` in the payload naming the
-  dated copy, whose `sessionId` the fixture already carries (91 S4); the rev bumps S25 makes to specs
+  lease to the session the dated copy's API-error record carries, and pass that `sessionId` as
+  `session_id` in the payload naming the copy, read from the copy: the fixture's
+  `00000000-0000-0000-0000-000000000081`, as 91 S4 built it (S4). The rev bumps S25 makes to specs
   65 and 47 say so too. Observed by AC3.
 - **S8** — Finding 13 (M3), on 94 AC18. 94's AC18 requires the stall line the plant journals, which the
-  beat's hold reads, to carry `limit-record=last` (91 S3). Observed by AC3.
-- **S9** — Finding 27 (M3), on 91 §3 Edges. 91's hands-off line to TOOL-dWellOiledMachine-94 names
-  the three conditions its reader tests: the payload's session equal to the record's `sessionId`, the
-  record dated now, and the reset an hour ahead. Observed by AC3.
+  beat's hold reads, to carry `limit_record=last`, 91 S3's key as built. Observed by AC3.
+- **S9** — Finding 27 (M3), on 91 §3 Edges. Spec 91 is CLOSED at 68853f15f, so the hands-off line to
+  TOOL-dWellOiledMachine-94 it would have carried is recorded here. Its reader tests three
+  conditions: the payload's session equal to the record's `sessionId`, the record dated now, and the
+  reset an hour ahead. Spec text only: no code unit 91 built reads it. Observed by AC3.
 - **S10** — Finding 20 (L5), on 94 S25 and 91's hands-off line. The session condition is stated in
-  both places by S7 and S9; no second plant shape is admitted. Observed by AC3.
+  94 S25 by S7 and here by S9; no second plant shape is admitted. Observed by AC3.
 - **S11** — Finding 14 (M4), on 94 AC29. Spec 94 takes a rev bump whose AC29 probe runs with its
   working directory in the scratch repository and `ROOT` exported as that repository, reads the health
   event from the scratch repository's `<common-dir>/health.log`, and requires the live checkout's
@@ -105,16 +131,29 @@ the corrected text. Paths are those at each amended unit's order.
   `<until-epoch>` and `<event-stem>`, and every criterion grepping a health event to name the
   `<stem>-lock-broken` and `<stem>-guard-cleared` pair for the stem its caller passes. 92's §4
   Evidence records the grep and its count. Observed by AC6.
-- **S15** — Finding 18 (M7), on TOOL-dWellOiledMachine-93 S1 and S2. Spec 93 takes a rev bump whose S1
-  also moves `extract_gates` (`tools/check-spec-tokens.py:519-536`) whole into `design_lib` as
-  `read_spec_gates(text)`, which `read_spec_arm_lines` calls; whose S2 binds the checker's
-  `extract_gates` to it as `NOT_A_TOKEN` is bound (`tools/check-spec-tokens.py:878`), so the five
-  callers read one slice, and drops its binding of `GATES_HEAD` into the checker, since
-  `extract_gates`, its only reader, moves to `design_lib`; the checker's comments naming
-  `GATES_HEAD` (`tools/check-spec-tokens.py@974713947:628` and `:648`) are reworded to name
-  `design_lib.read_spec_gates`; and whose §6 gains a criterion, numbered after the AC7 that
-  TOOL-dWellOiledMachine-96 adds there, that the checker holds no `GATES_HEAD.search`. Observed by AC7.
-  **Readers:** by name: `tools/check-spec-tokens.py`, which spells `GATES_HEAD` at its binding and its comments. by value: `tools/memory-tree/design_lib.py`, whose `read_spec_gates` reads the pattern once `extract_gates` moves there.
+  **Mark:** withdrawn at rev-4 as moot: unit 92 is WONTDO by RUN.md's rescope entry of 2026-12-13T08:29:02Z, since one `write_dir_lock` factory leaves no second definition for an ask row to warn about, so spec 92 takes no rev bump and no ask row is filed.
+- **S15** — Finding 18 (M7), on TOOL-dWellOiledMachine-93 S1 and S2. Spec 93 is CLOSED at 4ab47571e
+  and stays frozen (P19), so the rev bump it would have taken is recorded here, and this unit's pass
+  corrects the code unit 93 built. Spec 93's S1 would have moved `extract_gates` whole into
+  `design_lib`, which `read_spec_arm_lines` calls, and its S2 would have bound the checker's
+  `extract_gates` to the kit's as `NOT_A_TOKEN` is bound, so the callers read one slice, and dropped
+  the checker's `GATES_HEAD`. Unit 93 built instead an `arm_walk` block holding `GATES_HEAD`,
+  `extract_gates` and `scan_arm_lines`, canonical in the checker
+  (`tools/check-spec-tokens.py@974713947:948-988`) and carried byte-identical in
+  `tools/memory-tree/design_lib.py@ce749b70a:617-657` and `tools/memory-tree/seen_red.py@c7a4db60c:64-104`,
+  which the `arm_walk` row of `tools/lib/resolve-python.test.sh` holds to the checker's. This unit's
+  pass, by §8 F3, deletes the checker's `arm_walk` block and binds `extract_gates` from the kit beside
+  `NOT_A_TOKEN` (`tools/check-spec-tokens.py#NOT_A_TOKEN`), as `load_design_lib().extract_gates`
+  when `DESIGN_LIB` resolves and `None` otherwise, so the checker's four callers read the kit's
+  slice. The block's canonical moves to `design_lib.py`: the `arm_walk` parity row names
+  `design_lib.py` under `$MEMTREE_DIR` as its canonical, as the `slug_legacy_py` row names that kit,
+  and the block's marker line in `design_lib.py` and in `seen_red.py` names `design_lib.py` in the
+  memory-tree kit as the canonical copy, the two copies staying byte-identical. The checker's
+  comments naming `GATES_HEAD` (`tools/check-spec-tokens.py@974713947:628` and `:648`) are reworded
+  to name `design_lib.extract_gates`, and the parity table's comment naming `arm_walk` among the
+  checker's own readers (`tools/lib/resolve-python.test.sh@5292795af:605-608`) names the kit. No
+  function is renamed. Observed by AC7.
+  **Readers:** by name: `tools/check-spec-tokens.py`, whose four `extract_gates` calls read the bound kit function, and `tools/lib/resolve-python.test.sh`, whose `arm_walk` row names the canonical. by value: `tools/memory-tree/seen_red.py`, whose copy the row holds to the kit's.
 - **S16** — Finding 22 (M8), on 94 §7. Spec 94 takes a rev bump whose leg line also names
   `shell hygiene (a fork spent on builtin work)`, `shell hygiene (a loop fed by a command substitution)`,
   `shell hygiene (a location probe asked from a moved directory)`,
@@ -122,11 +161,11 @@ the corrected text. Paths are those at each amended unit's order.
   `unattended skill size` and `template size <=48KiB`, the legs that read
   `memory/project/spawn-idiom-sites.txt`, `tools/template-size-highwater.txt` and `resume-tick.sh`,
   three files its Files touched edits. Observed by AC8.
-- **S17** — Finding 2 (L1), on 93 AC3. Spec 93 takes a rev bump whose AC3 reads: after this unit it
-  prints no `[guards]` hit and prints the `covers` hit for AC9, and under §7's staged break, a
-  `read_spec_writes` that returns arm paths, it prints the `[guards]` hit; "before and" is deleted.
+- **S17** — Finding 2 (L1), on 93 AC3. Spec 93 is CLOSED at 4ab47571e, so the AC3 it would have taken
+  is recorded here: after this unit it prints no `[guards]` hit and prints the `covers` hit for AC9,
+  and under §7's staged break, a `read_spec_writes` that returns arm paths, it prints the `[guards]`
+  hit. Spec text only: 93's §7 arm line already names that staged break, and no code is owed.
   Observed by AC9.
-  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md`, the one spec spelling the deleted words. by value: NO VALUE READERS — spec prose no program reads.
 - **S18** — Finding 8 (L2, the skeptic's corrected fix), on 94 AC2 and AC17. Spec 94 takes a rev bump
   whose AC2 counts `fixture-store` over spec 33, and whose AC17 counts `read as deleted` over spec 72,
   through `grep -v 'hands-off' <spec> | grep -c <term>`, each 1 or more, so the hands-off line alone
@@ -135,53 +174,62 @@ the corrected text. Paths are those at each amended unit's order.
   rev bump whose AC19 also extracts spec 90's S1 paragraph, from `- **S1**` to the next `- **S`, and
   its Files touched section, and requires S1 to name TOOL-dWellOiledMachine-93 and not
   `read_spec_writes`, and Files touched to name 93's tree-wide re-render. 93 S5's rev bump of spec 90
-  is deleted by TOOL-dWellOiledMachine-95, whose AC1 observes the same paragraph. The same rev bump
+  was deleted by TOOL-dWellOiledMachine-95, whose AC1 observes the same paragraph. The same rev bump
   of spec 94 deletes S26's S1 clause and keeps its Files touched pointer at
   TOOL-dWellOiledMachine-93's tree-wide re-render, since TOOL-dWellOiledMachine-95 sets 90's S1, and
   94's hands-off line to TOOL-dWellOiledMachine-97 gains S26. Observed by AC11.
-  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md` and `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md`, the specs spelling the deleted rev bump. by value: NO VALUE READERS — spec prose no program reads.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md`, whose S26 spells the deleted clause. by value: NO VALUE READERS — spec prose no program reads.
 - **S20** — Finding 16 (L4), on 92 S1 and AC1. Spec 92 takes a rev bump whose S1 keys the append on
   content: before filing, it greps `memory/builds/dPlacedRequest/BACKLOG.md` for an ask row titled
   `THE NODE LOCK IS ALREADY LIFTED.` and reuses that row's id when one exists; its AC1 requires
   `grep -c "THE NODE LOCK IS ALREADY LIFTED"` to print exactly 1. Before appending the disposition
   row S23 names, the pass greps the backlog's `## Dispositions` section for
   `SEV · TOOL-dPlacedRequest-<id> ·` and appends only when it is absent. Observed by AC12, AC14.
+  **Mark:** withdrawn at rev-4 as moot with S14: spec 92 takes no rev bump.
 - **S21** — Finding 21 (L6), on 92 §4 Files touched and §6. Spec 92 takes a rev bump listing
   `memory/builds/dPlacedRequest/README.md`, `memory/backlog/TOOL.md` and
   `memory/builds/dWellOiledMachine/README.md` under Files touched, each re-rendered by
   `python tools/memory-tree/gen_build_index.py --write`, and adding an AC4 that
   `gen_build_index.py --check` exits 0 after the row lands. Observed by AC13.
+  **Mark:** withdrawn at rev-4 as moot with S14: spec 92 takes no rev bump and no row lands.
 - **S22** — Finding 24 (L7), on 91 §4 Files touched and §6. Spec 91 takes a rev bump listing
   `memory/builds/dWellOiledMachine/README.md` under Files touched, re-rendered the same way, and adding
   an AC8 that `gen_build_index.py --check` exits 0 after S4's rev bump. Observed by AC13.
+  **Mark:** withdrawn at rev-4 as moot: spec 91 is CLOSED and takes no rev bump, so no rev cell of it moves.
 - **S23** — Finding 30 (L8), on 92 AC1. Spec 92 takes a rev bump whose AC1 second grep is
   `grep -c "SEV · TOOL-dPlacedRequest-<id> · HIGH · a second write_node_lock"`, `<id>` the id S1
   derives at the pass, expecting 1, and whose Red when names the missing disposition row. Observed by
   AC14.
-- **S24** — The route. Every rev bump above is made by the build run's main loop at BUILD-METHOD M2's
-  cross-read, before its first code pass, as one spec pass whose commit touches each of specs 91 to
-  94 and whose subject names this unit and none of TOOL-dWellOiledMachine-91 to -94, after the
-  amendments of TOOL-dWellOiledMachine-95 and -96, by the route TOOL-dWellOiledMachine-95 §8 F1
-  takes, so units 91 to 94 build and observe the corrected text. Before unit N builds means that
-  commit is a strict ancestor of unit N's build commit, the one `build_commit`
-  (`tools/unattended/lib-unattended.sh#build_commit`) selects, as `check_amended_before_built` tests,
-  for each N from 91 to 94. At this unit's own pass, at order 68, nothing is written: the pass runs
-  AC1 to AC16 and records them. Observed by AC15, AC16.
+  **Mark:** withdrawn at rev-4 as moot with S14: spec 92 takes no rev bump.
+- **S24** — The route. Spec 94 is the one spec this unit amends. Its rev bump is made at the amendment
+  tree's wave 5b spec pass, before unit 94's first code pass, as one spec pass whose commit touches
+  spec 94 and writes its §9 line naming this unit, and whose subject names none of
+  TOOL-dWellOiledMachine-91 to -94, so unit 94 builds and observes the corrected text. Before unit 94
+  builds means that commit is a strict ancestor of unit 94's build commit, the one `build_commit`
+  (`tools/unattended/lib-unattended.sh#build_commit`) selects, as `check_amended_before_built` tests.
+  Specs 90, 91 and 93 are CLOSED, so S1, S4 to S6, S9, S15 and S17 are superseded here and no spec
+  pass writes them; spec 92 is WONTDO, so S14, S20, S21 and S23 are withdrawn. At this unit's own
+  pass, at order 68, the pass writes S15's code under §4's Files touched and runs AC1 to AC16.
+  Observed by AC15, AC16.
 
 ## 3. Non-goals (OUT)
 
 - Both HIGHs of the report: TOOL-dWellOiledMachine-95 and -96, one unit each.
 - The report's left-shift gates and checklist entries: each finding here is closed by its own
   criterion, and a lint over specs or a checklist row is a separate mechanism (M2).
-- No code written at this unit's pass: the code the amended specs describe is built by their own
-  units (S24).
+- No code beyond S15's: unit 91's built cases already pass the fixture's session (S4), and the code
+  spec 94 describes is built by unit 94.
+- No rename of the kit's `extract_gates` (§8 F3).
 - No allowed-set table for the tree-wide bare-bash grep (S2): the population is 90 S20's two files.
+- Spec 94's own rev bumps of CLOSED specs, among them its S21 and S26 on spec 90 and its S3 and S24
+  on specs 33 and 72, which AC5, AC10 and AC11 read: a supersession pass over spec 94's items, not
+  this unit.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-91` — S4's rev bump of spec 81, AC7, the hands-off line to unit 94 and Files touched (S4 to S6, S9, S10, S22)
-- **consumes-from** `TOOL-dWellOiledMachine-92` — S1's ask row and its key, AC1, Files touched and §4 Evidence (S14, S20, S21, S23)
-- **consumes-from** `TOOL-dWellOiledMachine-93` — S1's and S2's Gates slice and AC3 (S15, S17)
+- **consumes-from** `TOOL-dWellOiledMachine-91` — S4's cases, which already pass the fixture record's session, and the hands-off line to unit 94 that S9 records here, spec 91 being CLOSED (S4 to S6, S9, S10, S22)
+- **consumes-from** `TOOL-dWellOiledMachine-92` — S1's ask row and its key, AC1, Files touched and §4 Evidence, which S14, S20, S21 and S23 no longer amend, unit 92 being WONTDO
+- **consumes-from** `TOOL-dWellOiledMachine-93` — the `arm_walk` block unit 93 built and its AC3, superseded here, spec 93 being CLOSED (S15, S17)
 - **consumes-from** `TOOL-dWellOiledMachine-94` — S14, S25, S26, AC2, AC8, AC15, AC17, AC18, AC19, AC29, §4 Evidence and the §7 leg line (S1 to S3, S7, S8, S10 to S13, S16, S18, S19)
 - **consumes-from** `TOOL-dWellOiledMachine-95` — 90's rewritten S1 paragraph and the deletion of 93 S5's rev bump, which S19's criterion reads (S19)
 - **hands-off** `TOOL-dWellOiledMachine-105` — S24 and §5's risks line, which state the commit pair per amended unit (round-4 promotions audit, finding 13)
@@ -227,10 +275,33 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 - `grep -n "SEV · TOOL-dPlacedRequest-"` over `memory/builds/dPlacedRequest/BACKLOG.md` prints six rows
   at base, ids 22, 65, 66, 67, 70 and 71 (S23).
 
+Re-read at the amendment tree's wave 5b, 2026-12-17, at 1244c2ad8:
+
+- Spec 90 is CLOSED at 01fb6edd9, spec 91 at 68853f15f and spec 93 at 4ab47571e, the commits whose
+  status flip closed each; spec 92 is WONTDO by RUN.md's rescope entry of 2026-12-13T08:29:02Z.
+- S1's walk over `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'` printed only
+  `subprocess calls 35`, after `git ls-files --error-unmatch` over the same pair exited 0 (S1).
+- The cases observing 81 AC1 and AC2 build their payload with `build_limit_payload "$LIMIT_SID"`,
+  `LIMIT_SID` the `sessionId` of the fixture's last line
+  (`tools/runtime/stall-recorder.test.sh@9277a5db8:454-470`), and `grep -c fixture-session` over that
+  file prints 0. Run from `tools/runtime/`, the recorder's `extractResetUtc` over the fixture under
+  the clock `2026-09-10T00:25:20Z` printed `2026-09-10T00:26:40Z` with session
+  `00000000-0000-0000-0000-000000000081` and `none` with session `fixture-session` (S4 to S6).
+- The checker's `arm_walk` block sits at `tools/check-spec-tokens.py@974713947:948-988`, its
+  `extract_gates` callers at `:2171`, `:2206`, `:2260` and `:2264`, and the checker binds
+  `NOT_A_TOKEN` from the kit it loads by path (`tools/check-spec-tokens.py#NOT_A_TOKEN`). The kit
+  copies sit at `tools/memory-tree/design_lib.py@ce749b70a:617-657`, read by `read_spec_arm_lines`,
+  and `tools/memory-tree/seen_red.py@c7a4db60c:64-104`; the parity row is
+  `tools/lib/resolve-python.test.sh@5292795af:497`, and the row `slug_legacy_py` names a canonical
+  under `$MEMTREE_DIR` (`:506`). `memory/map/generated/symbols.json` lists `extract_gates` three
+  times (S15).
+- `grep -c "claim-push" tools/unattended/unattended.sh` prints 0, and `REMOTE_BOUND="60"` is
+  assigned at `tools/unattended/unattended.sh@f3c65861d:203`: the claim-push call site that S11 and
+  S12 have 94 AC29 read is not found by that name at 1244c2ad8 (S11, S12).
+
 ### Inventory
 
-Nothing is minted by this unit's pass. `read_spec_gates`, a `design_lib.py` function in the `read`
-lexicon cell, is minted by unit 93's pass under S15's rev bump.
+Nothing is minted: S15 binds the kit's existing `extract_gates` in the checker (§8 F3).
 
 ### Fixture
 
@@ -249,7 +320,7 @@ c() { git add -A; git commit -qm "$1"; }
 for n in 91 92 93 94; do echo "session_id: 'fixture-session'" > "$s/x-TOOL-dWellOiledMachine-$n.md"; done
 c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94"
 echo 1 > "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-97"; git tag floor
-am() { for n in "$@"; do echo a >> "$s/x-TOOL-dWellOiledMachine-$n.md"; done; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-97 amends specs $*"; }
+am() { for n in "$@"; do printf '## 9.\n- a · TOOL-dWellOiledMachine-97\n' >> "$s/x-TOOL-dWellOiledMachine-$n.md"; done; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-97 amends specs $*"; }
 ps() { mkdir -p tools; echo p >> "tools/x$1.py"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-$1 built"; }
 loop() { r=$(eval "$l" | tr '\n' ' '); echo "[${r% }]"; }
 git checkout -q -B ordered floor; am 91 92 93 94; for n in 92 91 93 94; do ps $n; done; echo "ordered $(loop)"
@@ -261,12 +332,16 @@ cd - >/dev/null; rm -rf "$fx"; trap - EXIT
 
 ### Files touched (estimate)
 
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md`
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-92.md`
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md`
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md`
+- `tools/check-spec-tokens.py`: S15, its `arm_walk` block deleted, `extract_gates` bound from the
+  kit, and the two comments naming `GATES_HEAD` reworded
+- `tools/memory-tree/design_lib.py`: S15, the `arm_walk` block's marker line and lead comment
+- `tools/memory-tree/seen_red.py`: S15, its copy's marker line
+- `tools/lib/resolve-python.test.sh`: S15, the `arm_walk` parity row and its comment
+- `memory/map/generated/symbols.json` (re-rendered by `python tools/codebase-map/gen_map.py --write`,
+  since the checker's copy of `extract_gates` leaves the symbol tier)
+- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md` (S24's rev bump)
 - `memory/builds/dWellOiledMachine/README.md` (re-rendered by
-  `python tools/memory-tree/gen_build_index.py --write`, since four rev cells move)
+  `python tools/memory-tree/gen_build_index.py --write`, since 94's rev cell moves)
 
 ### Alternatives rejected
 
@@ -277,16 +352,19 @@ cd - >/dev/null; rm -rf "$fx"; trap - EXIT
   forged event into the live shared `health.log`.
 - **An allowed-set table for the tree-wide bare-bash grep (S2).** The report's other option; it lists
   99 rows outside the unit's population, which go stale as those files change.
+- **Rev bumps of the CLOSED specs 90, 91 and 93.** P19 freezes a CLOSED spec, so each such amendment
+  is recorded in its item here.
 
 ## 5. Production-readiness checklist
 
 - security — S11 keeps a probe's forged health event out of the live shared `health.log`, which every
   node's readers consume; S7 to S10 keep 91's session test, the guard against another session's reset.
-- perf / scale — N/A — spec text and criteria change.
-- error / empty / loading states — S20 makes a re-run pass reuse its own ask row.
-- observability — S8's `limit-record=last` on the planted hold.
-- risks — a build run that skips M2's cross-read builds units 91 to 94 as first written; AC15 prints
-  each unit whose build commit no amendment naming this unit precedes.
+- perf / scale — the checker's four Gates reads call the kit's function, one copy fewer to load.
+- error / empty / loading states — the checker binds `extract_gates` to `None` when `design_lib` does
+  not resolve, and `main` refuses by name before any join reads it (`tools/check-spec-tokens.py#main`).
+- observability — S8's `limit_record=last` on the planted hold.
+- risks — a build run that skips the wave 5b spec pass builds unit 94 as first written; AC15 prints
+  94 when no amendment naming this unit precedes its build commit.
 - testing — AC1 to AC16.
 - migration — none.
 - user docs — none: no verb or key a user types changes.
@@ -297,32 +375,34 @@ cd - >/dev/null; rm -rf "$fx"; trap - EXIT
 the 2026-10-26 file for specs 33 and 47, and `check_amended_before_built` is the function spec 98's
 §4 defines, loaded by
 `eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' <spec 98>)"`
-from the repository root. Each criterion runs at this unit's pass, after units 91 to 94 have built.
+from the repository root. Each criterion runs at this unit's pass, after unit 94 has built.
 
 - **AC1** — When
   `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`
-  runs, it exits 0; when 90 AC20's walk then runs over
+  runs, it exits 0; when S1's walk then runs over
   `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints exactly the line
   `subprocess calls <k>`, `k` 1 or more;
   `awk '/^- \*\*(S14|AC8)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' <spec 94> | grep -c "tools/\*\*/\*.py"`
   prints 0; and
-  `awk '/^- \*\*AC20\*\*/{p=1} /^- \*\*AC21/{p=0} p' <spec 90> | tr '\n' ' '`
-  piped to `grep -c 'tools/runtime/supervise.py'` and to `grep -c 'tools/memory-tree/door_fixture.py'`
-  each prints 1, and piped to `grep -c 'tools/\*\*'` prints 0.
+  `awk '/^- \*\*S14\*\*/{p=1} /^- \*\*S15/{p=0} p' <spec 94> | tr '\n' ' '`
+  piped to `grep -c 'tools/runtime/supervise.py'`, to `grep -c 'tools/memory-tree/door_fixture.py'`
+  and to `grep -c 'TOOL-dWellOiledMachine-97 S1'` each prints 1.
   Red when: either file is absent and the check passes over nothing, a bare `bash` argv literal sits
-  in either file, the tree-wide glob remains in 94's S14 or AC8 bullet, or 90's AC20 rewrite was
-  skipped and the slice names only the bare filenames.
+  in either file, the tree-wide glob remains in 94's S14 or AC8 bullet, or 94's S14 rewrite was
+  skipped and the slice names neither file nor this spec's walk.
 - **AC2** — When `node -e` in the runtime kit's directory prints the recorder's `extractResetUtc` over
-  session `fixture-session` and the stall fixture's `limit-transcript.jsonl` at `2026-09-10T00:25:20Z`,
-  it prints `2026-09-10T00:26:40Z`, and `grep -c "session_id: 'fixture-session'"` over `<spec 81>`
-  prints 1 or more.
-  Red when: 81's criterion still omits the session, or 91's session test was relaxed to green it.
+  the stall fixture's `limit-transcript.jsonl` at `2026-09-10T00:25:20Z`, with `session_id` the
+  `sessionId` the fixture's last line carries, it prints `2026-09-10T00:26:40Z`, and with
+  `session_id: 'fixture-session'` it prints `none`; and
+  `grep -c 'build_limit_payload "$LIMIT_SID"' tools/runtime/stall-recorder.test.sh` prints 1 or more.
+  Red when: the cases observing 81 AC1 and AC2 pass no session, or 91's session test was relaxed to
+  green them.
 - **AC3** — When `python supervise.py --fixture --plant limit` runs from `tools/runtime/`, the stall line
-  the plant journals carries `limit-record=last`, and the beat journals `limit-hold` naming a reset
-  an hour ahead; and
-  `grep -c "fixture-session"` over `<spec 94>` and over `<spec 91>`'s hands-off line to unit 94 each
+  the plant journals carries `limit_record=last`, and the beat journals `limit-hold` naming a reset
+  an hour ahead; `grep -c "00000000-0000-0000-0000-000000000081"` over `<spec 94>` prints 1 or more;
+  and `awk '/^- \*\*S9\*\*/{p=1} /^- \*\*S10\*\*/{p=0} p' <spec 97>` piped to `grep -c "sessionId"`
   prints 1 or more.
-  Red when: the plant's session differs from the record's and `limit-record=stale` prints.
+  Red when: the plant's session differs from the record's and `limit_record=stale` prints.
 - **AC4** — When 94's AC29 probe runs from the checkout,
   `git hash-object` over the common git directory's `health.log` prints the
   same before and after, or the file is absent both times, and the scratch repository's `health.log`
@@ -337,17 +417,24 @@ from the repository root. Each criterion runs at this unit's pass, after units 9
   its row names each of the 13 dPlacedRequest spec ids §4 lists and an accept clause naming call
   sites; and `grep -c "git grep -l"` over `<spec 92>` prints 1 or more.
   Red when: the ask hands the factory to two specs while thirteen spell it.
-- **AC7** — When `grep -c "GATES_HEAD.search" tools/check-spec-tokens.py` runs, it prints 0, and
-  `grep -c "def read_spec_gates" tools/memory-tree/design_lib.py` prints 1.
-  Red when: the checker keeps its own Gates slice beside the kit's.
+  **Mark:** withdrawn at rev-4 with S14, moot: unit 92 is WONTDO.
+- **AC7** — When `grep -c "GATES_HEAD" tools/check-spec-tokens.py` and
+  `grep -c "def extract_gates" tools/check-spec-tokens.py` run, each prints 0;
+  `grep -c "def extract_gates" tools/memory-tree/design_lib.py` prints 1;
+  `grep -cF 'arm_walk|$ROOT/$MEMTREE_DIR/design_lib.py' tools/lib/resolve-python.test.sh` prints 1;
+  and `python tools/check-spec-tokens.py --spec <spec 97>` and
+  `python tools/codebase-map/gen_map.py --check` each exit 0.
+  Red when: the checker keeps its own Gates slice beside the kit's, or the parity row holds the kit's
+  copies to a canonical the checker no longer carries.
 - **AC8** — When `grep -c` runs over `<spec 94>` for each of `shell hygiene (a fork spent on builtin work)`,
   `shell hygiene (a loop fed by a command substitution)`, `shell hygiene (a location probe asked from a moved directory)`,
   `shell hygiene (a fixed-name temp renamed into place)`, `spawn budget (forks per hot entrypoint)`,
   `unattended skill size` and `template size <=48KiB`, each prints 1 or more.
   Red when: 94's leg line omits a leg that reads a file it edits.
-- **AC9** — When `grep -c "before and after this" <spec 93>` runs, it prints 0, and the AC3 bullet of
-  `<spec 93>` names the staged break.
-  Red when: AC3 still asks for a state its own Goal calls red.
+- **AC9** — When `awk '/^- \*\*S17\*\*/{p=1} /^- \*\*S18\*\*/{p=0} p' <spec 97>` runs, its output
+  piped to `grep -c "staged break"` prints 1 or more, and piped to `grep -c "before and after this"`
+  prints 0.
+  Red when: the AC3 recorded for spec 93 still asks for a state its own Goal calls red.
 - **AC10** — When `grep -v 'hands-off' <spec 33> | grep -c fixture-store` and
   `grep -v 'hands-off' <spec 72> | grep -c 'read as deleted'` run, each prints 1 or more, and
   `grep -c "grep -v 'hands-off'"` over `<spec 94>` prints 2 or more.
@@ -359,31 +446,35 @@ from the repository root. Each criterion runs at this unit's pass, after units 9
 - **AC12** — When `grep -c "THE NODE LOCK IS ALREADY LIFTED" memory/builds/dPlacedRequest/BACKLOG.md`
   runs, it prints exactly 1.
   Red when: a re-run pass filed a second ask carrying the same hand-off.
+  **Mark:** withdrawn at rev-4 with S20, moot: unit 92 is WONTDO.
 - **AC13** — When `python tools/memory-tree/gen_build_index.py --check` runs, it exits 0, and
   `grep -c "dPlacedRequest/README.md"` over `<spec 92>` and
   `grep -c "dWellOiledMachine/README.md"` over `<spec 91>` each print 1 or more.
   Red when: a render moved by an ask row or a rev bump is left stale.
+  **Mark:** withdrawn at rev-4 with S21 and S22, moot: spec 92 is WONTDO and spec 91 CLOSED, so neither takes a rev bump.
 - **AC14** — When `grep -c "SEV · TOOL-dPlacedRequest-<id> · HIGH · a second write_node_lock" memory/builds/dPlacedRequest/BACKLOG.md`
   runs, `<id>` the ask row's id, it prints exactly 1.
   Red when: the new disposition row is missing and only older rows print.
-- **AC15** — When `for n in 91 92 93 94; do check_amended_before_built $n 97 $n || echo $n; done`
+  **Mark:** withdrawn at rev-4 with S23, moot: unit 92 is WONTDO.
+- **AC15** — When `for n in 94; do check_amended_before_built $n 97 $n || echo $n; done`
   runs, it prints nothing.
-  Red when: an amendment of spec N is not an ancestor of unit N's build commit, for any N from 91 to
-  94, and the loop prints that N.
+  Red when: this unit's amendment of spec 94 is not an ancestor of unit 94's build commit, and the
+  loop prints 94. Units 91 to 93 leave the loop by §8 F4.
 - **AC16** — When §4's fixture script runs from the repository root, it prints `ordered []`,
-  `late [94]` and `unamended [91 92 93 94]`, and its last line, the subject `git log -S fixture-session`
+  `late [94]` and `unamended [94]`, and its last line, the subject `git log -S fixture-session`
   finds for the fixture's spec 91, names `TOOL-dWellOiledMachine-91`.
   fixture: a git repository in a fresh `abb97.XXXXXX` under `%TEMP%` directory, removed when the
   script exits.
-  Red when: a content string present before this spec's own commit, or three of four amendments in
-  order, reads as ordered.
+  Red when: a content string present before this spec's own commit, or an amendment of spec 94 that
+  lands after unit 94's pass, reads as ordered.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `policy fixtures` · `spec-tokens self-test` · `memory-hygiene self-test` · `build-index selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map coverage + freshness` · `lexicon naming predicates` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map adopter e2e`
 
-No arm is added or moved at this unit's pass: each criterion above is a probe or a grep, and the arms
-the amended units declare stay on their own §7 lines.
+No arm is added or moved: S15's code is held by the `arm_walk` parity row the
+`python resolver (behaviour + inline parity + idiom ban)` leg runs, and each criterion above is a
+probe or a grep.
 
 ## 8. Open questions
 
@@ -393,6 +484,35 @@ the amended units declare stay on their own §7 lines.
   placed one step after each. (a) leaves unit 94's AC8 and AC15 red at its pass and lets its AC29 probe
   write the live `health.log`. (c) is one unit per minor, which M4 forbids. (b) has each amended unit
   build and observe the corrected text. RESOLVED (agent, 2026-10-27, delegated): (b). widens: none · relaxes: none
+- **F2 — What code does S4 owe unit 91, now that spec 91 is CLOSED?** Wave 5a's 106 §8 F1 read the
+  owed change as the `stall-recorder.test.sh` cases passing `session_id: 'fixture-session'`, citing
+  the payload builder at `tools/runtime/stall-recorder.test.sh@9277a5db8:330`. That builder serves
+  the hook-run cases; the cases observing 81 AC1 and AC2 build their payload from the fixture's own
+  `sessionId` (`:454-470`), and the fixture carries `00000000-0000-0000-0000-000000000081`, which
+  91's rev-5 kept. (a) none: the built cases already pass the session of the record they read, the
+  finding's fix, and AC2 observes it; (b) rewrite the fixture's `sessionId` to `fixture-session` and
+  have the cases type it, which edits the fixture unit 81 built and types one value in two files;
+  (c) have the cases pass `fixture-session` against the fixture as it is, which reads `none` and
+  turns 81 AC1's case red. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+- **F3 — In what shape does S15 correct the Gates slice unit 93 built?** Unit 93 built the slice as an
+  `arm_walk` block canonical in the checker, with byte-identical copies in `design_lib.py` and
+  `seen_red.py` held by a parity row. (a) delete the checker's block, bind `extract_gates` from the
+  kit as `NOT_A_TOKEN` is bound, and move the row's canonical to `design_lib.py`; (b) as 108 S22
+  wrote, rename the kit's function `read_spec_gates`, which renames it in `seen_red.py`'s copy and
+  its caller too; (c) keep the block, since the parity row already holds the copies equal. (c)
+  leaves a gated copy where the checker, which already loads `design_lib` by path, needs only a
+  binding. (b) moves a parity block and a caller for a name no reader needs. (a) leaves one
+  definition in the checker's reach and keeps `seen_red.py`'s copy, which its kit carries inline.
+  RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+- **F4 — Which units does AC15's ordering loop call, given units 91 and 93 are CLOSED and unit 92
+  WONTDO?** No line naming this unit joins the §9 of a CLOSED spec after the floor, so a call for 91
+  or 93 can only read red, and unit 92 never builds. (a) the loop over 94 alone, kept a loop so the
+  fixture reads it; (b) the loop over 91 to 94, which can only read red; (c) delete AC15. (a) is
+  TOOL-dWellOiledMachine-106 §8 F1's answer for its AC2, and the supersessions here carry 91 and 93.
+  RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -421,13 +541,27 @@ the amended units declare stay on their own §7 lines.
   AC20's zero count needs; and the hands-off line to TOOL-dWellOiledMachine-108 gains AC14, the
   reciprocal of 108's consumes-from line.
 
+- rev-4 · 2026-12-17 · §1, §2, S1, S3 to S10, S14, S15, S17, S19 to S24, §3, §4, §5, §6, AC1 to AC3,
+  AC6, AC7, AC9, AC12 to AC16, §7, §8, §10 · the amendment tree's wave 5b applies the supersession
+  rule to this unit's own items: specs 90, 91 and 93 are CLOSED, so S1, S4 to S6, S9, S15 and S17
+  record here what each would have said, and S15 carries the code correction unit 93 owes, in Files
+  touched and AC7 (F3); S4 owes no code, since unit 91's cases pass the fixture's own session (F2);
+  spec 92 is WONTDO by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so S14, S20, S21 and S23 and
+  AC6, AC12, AC13 and AC14 are retired, and S22 with them; AC15 loops over unit 94 alone (F4); §4's
+  fixture is re-copied byte for byte from TOOL-dWellOiledMachine-107 §4 at 1244c2ad8, and AC16 names
+  what it prints over the narrowed loop. M3 folds: S8 names the stall key `limit_record` as 91 S3
+  built it; S7 names the fixture's built `sessionId`; and S15's binding names the kit's
+  `extract_gates`, since no `read_spec_gates` exists
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
+
 ## 10. Reuse audit
 
 Each item extends the seam its finding names: 90 S20's spawn population (S1 to S3), 91 S1's session
-test and the stall fixture's `fixture-session` (S4 to S10), `resolve_health_log` and the claim-push
-call site (S11, S12), the builds-mode ask row (S14, S20, S23), `design_lib`'s spec readers and the
-`NOT_A_TOKEN` binding (S15), `tools/gate-legs.json` (S16) and `gen_build_index.py --check` (S21, S22).
-The probe `python tools/codebase-map/reuse_lookup.py "batch the round-3 promotions audit minor
+test and the stall fixture's own `sessionId` (S4 to S10), `resolve_health_log` and the claim-push
+call site (S11, S12), the builds-mode ask row (S14, S20 and S23, retired), the kit's `extract_gates`,
+the `NOT_A_TOKEN` binding and the `arm_walk` parity row (S15), `tools/gate-legs.json` (S16) and
+`gen_build_index.py --check` (S21, S22, retired). The probe
+`python tools/codebase-map/reuse_lookup.py "batch the round-3 promotions audit minor
 findings"` ranked `audit` and three `find`-stem builders, none a fix's seam, so the seams are the
 per-item ones above; the recall query below ranked TOOL-dWellOiledMachine-79 and -94 first, the two
 earlier batches whose shape this unit follows. No item mints a module.
