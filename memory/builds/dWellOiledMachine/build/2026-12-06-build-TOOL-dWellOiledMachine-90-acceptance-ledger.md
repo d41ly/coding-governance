@@ -143,10 +143,10 @@ Folded by M3 in the second pass:
 - AC31 — `session_binding.run_bind` under the tick's marker `GOV_SESSION_KIND` bound `owner: machine` on a `resume`.
   `run_misses` then listed `card miss — s-machine · resume · … · hook never ran`, the card replayed as the
   owner's. `commit_keys.read_commit_binding` under that session returned `{'session': 's-machine'}`, where it
-  raised before. OWED: the hook that calls it, `.githooks/prepare-commit-msg`, still exits unless the binding
-  reads `owner: yes`, so the session's commits carry no `Gov-*` trailer yet. Its one-line fix was built and read
-  red-then-green through `commit_keys.run_plant_hooks`, then handed back: `--dispatch --writes` refused the path
-  while the packet's byte compare reads red. `session_node.resolve_session_harness` took the owner's
+  raised before. The hook that calls it, `.githooks/prepare-commit-msg`, now admits `owner: machine` beside
+  `yes` (deviation 1263, the fix pass). `commit_keys.run_commit_keys_fixture('hooks')` printed `machine commit
+  filled`, exit 0, and with the hook at HEAD's `owner: yes` grep it printed `machine commit NOT FILLED`, exit 1
+  (RED). `session_node.resolve_session_harness` took the owner's
   harness for `yes` and `machine`, the act harness for an act id, and refused `bogus`.
   `manifest-check.sh#derive_default_load`, run with a stub owner, read the default load for `yes` and `machine` and
   nothing for an act id. `scratch-guard.js`'s `ACT_ID_SHAPE` reads `machine` false, so the orientation gate still

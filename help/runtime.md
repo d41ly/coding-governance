@@ -2178,7 +2178,10 @@ delivered — compact · 3911 · 2026-10-26T22:40:52Z
 - `owner: machine` binds a session whose launch sets `GOV_SESSION_KIND`, to any value, and no `GOV_ACT`,
   with `act: none`: a machine launcher started it. The unattended kit's resume tick exports
   `GOV_SESSION_KIND=machine` before its `claude -p --resume`, and an act launch carries
-  `GOV_SESSION_KIND=act`. Only a session with neither variable binds `owner: yes`.
+  `GOV_SESSION_KIND=act`. Only a session with neither variable binds `owner: yes`. A `machine` session
+  is read as yours in four places: `misses` lists its missed card replays, it loads the set
+  `memory.default-load` names, its commits carry `Gov-*` trailers, and the session node gives it your
+  harness. It still keeps a kickoff card, because the orientation gate exempts an act session alone.
 - The limit: a headless session started by hand, outside every launcher, binds `owner: yes`,
   since the person who starts it is the owner; so does a launcher added without the marker.
 - `build` is set when the card's `## route` names a build (`--card --append`), and a replay at a
@@ -2533,7 +2536,7 @@ Three places write them, all through that one command:
 - the **lander**, `push-main.sh`, into the prepared merge, and in the attended landing into the reconcile
   merge and its `mint:`, `steps:` and `regen:` commits; with no binding it prints
   `push-main: no binding to take Gov-* trailers from (<why>)` and writes none;
-- **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`): it appends what
+- **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`, or `machine`): it appends what
   is missing and never touches a message that already carries a `Gov-*` trailer, a merge or a squash.
 
 `trace.identity` decides `Gov-Session` (never set by a preset):

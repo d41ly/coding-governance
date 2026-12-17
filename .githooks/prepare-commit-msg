@@ -2,7 +2,7 @@
 # prepare-commit-msg — the `Gov-*` trailer filler in the owner's session (TOOL-dWellOiledMachine-33 S4).
 #
 # WHAT IT DOES. In a session whose session binding (I17, `<git-common-dir>/gov/session-bindings/<id>.md`,
-# the id `CLAUDE_CODE_SESSION_ID`) reads `owner: yes`, it appends the `Gov-*` lines the runtime kit's
+# the id `CLAUDE_CODE_SESSION_ID`) reads `owner: yes`, or `owner: machine` (TOOL-dWellOiledMachine-90 S31), it appends the `Gov-*` lines the runtime kit's
 # `commit_keys.py trailers` prints to the message file, through `git interpret-trailers --in-place
 # --if-exists doNothing`. Under the default `trace.identity` that is `Gov-Session: <session id>` and no
 # `Gov-Act:`: a commit carrying neither act mark is the owner's.
@@ -32,7 +32,7 @@ esac
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 binding="$common/gov/session-bindings/$sid.md"
 [ -f "$binding" ] || print_skip "no session binding for $sid in this repository"
-grep -qx 'owner: yes' "$binding" || exit 0
+grep -qxE 'owner: (yes|machine)' "$binding" || exit 0
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 tool_root=tools

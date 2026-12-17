@@ -322,7 +322,8 @@ HOOK="$KIT/stop-guard.js"
 # TOOL-dWellOiledMachine-966: the kit's messages.json beside the copy, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the block's text is rendered from.
 RM_KIT_DIR=$(resolve_kit_dir "$TESTPY" hooks render-message.js "$HERE") || exit 2
-mkdir -p "$KIT/hooks"; cp "$HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
+RM_COPY="$KIT/${RM_KIT_DIR##*/}"  # the copy's renderer directory, named as the hooks kit's own is
+mkdir -p "$RM_COPY"; cp "$HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$RM_COPY/"
 cat > "$KIT/unattended.sh" <<'EOF'
 #!/usr/bin/env bash
 [ -n "${STOP_GUARD_TEST_COUNT:-}" ] && printf x >> "$STOP_GUARD_TEST_COUNT"
@@ -658,14 +659,14 @@ check_same "DW966 AC4 with no messages.json the stop is still blocked, naming th
 mv "$KIT/messages.json.off" "$KIT/messages.json"
 # TOOL-dWellOiledMachine-90 S40 (AC9): the hooks kit's renderer moved aside in the copy, the stop is still blocked
 # by run-lease.js's stand-in, naming `render-message.js not loaded`, its rule line last.
-mv "$KIT/hooks/render-message.js" "$KIT/hooks/render-message.js.off"
+mv "$RM_COPY/render-message.js" "$RM_COPY/render-message.js.off"
 F=$(build_fixture LANDING "$SID"); set_liveness LANDING FINISHED-UNSTAMPED
 run_hook "$(build_payload "$F" '{"stop_hook_active":true}')"
 R=$(read_reason "$OUT")
 check_same "DW90 AC9 with render-message.js absent the stop is still blocked, naming it not loaded, its rule line last" \
   "$(grep -c 'message hooks.stop-guard.landing-unstamped.block unavailable (render-message.js not loaded)' <<<"$R")|$(tail -n 1 <<<"$R")" \
   "1|rule — landing-unstamped"
-mv "$KIT/hooks/render-message.js.off" "$KIT/hooks/render-message.js"
+mv "$RM_COPY/render-message.js.off" "$RM_COPY/render-message.js"
 
 # ---- TOOL-dWellOiledMachine-28 AC4: the pack reaches the driver through `driver.sh` beside it, never an
 # ---- `unattended.sh` of its own directory. A second copy holds a `driver.sh` whose `--dir` names another

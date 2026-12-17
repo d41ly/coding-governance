@@ -14,6 +14,7 @@
 | [2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md) | deviation | — |
 | [2026-12-06-build-TOOL-dWellOiledMachine-90-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-90-acceptance-ledger.md) | journal | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1262.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1262.md) | deviation | — |
+| [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1263.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1263.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-904.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-904.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-905.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-905.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-906.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-906.md) | deviation | — |

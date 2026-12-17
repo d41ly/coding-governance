@@ -619,7 +619,8 @@ def build_hooks_clone(fx, top):
 
 
 def run_plant_hooks(fx, top):
-    """AC3, AC5: the filler writes `Gov-Session` and no `Gov-Act:` into the owner's commit and leaves a message
+    """AC3, AC5: the filler writes `Gov-Session` and no `Gov-Act:` into the owner's commit, and into a machine
+    session's (TOOL-dWellOiledMachine-90 S31), and leaves a message
     carrying a `Gov-*` trailer byte for byte; strict's `commit-msg` arm refuses an unmarked act commit, HEAD
     unmoved, while the default preset makes it and the push leg reds it."""
     built = build_hooks_clone(fx, top)
@@ -640,6 +641,12 @@ def run_plant_hooks(fx, top):
     _rc, body, _err = run_commit(kept, owner)
     same = body == kept
     seen.append(f"a Gov-* message {'unchanged' if same else 'CHANGED: ' + repr(body)}")
+    # TOOL-dWellOiledMachine-90 S31: a machine-launched session's binding, `owner: machine`, is filled as the owner's
+    session_binding.set_binding(FX_SID, lambda header, sections: header.update(owner=session_binding.MACHINE), repo=a)
+    _rc, body, err = run_commit("m", owner)
+    machine = f"Gov-Session: {FX_SID}" in body.split("\n") and "Gov-Act:" not in body
+    seen.append(f"machine commit {'filled' if machine else 'NOT FILLED: ' + repr(body) + ' ' + err[-200:]}")
+    session_binding.set_binding(FX_SID, lambda header, sections: header.update(owner="yes"), repo=a)
     actor = bindings.build_fixture_env(read_fixture_committer(fx, a, FX_ACT))
     write_keys_policy(a, 'preset = "strict"\n')
     head = bindings.run_fixture_git(a, "rev-parse", "HEAD")
@@ -652,7 +659,7 @@ def run_plant_hooks(fx, top):
     crc, out = run_keys_cli(a, "--check")
     leg = rc == 0 and crc == 1 and f"act — {sha[:8]} · unmarked" in out
     seen.append(f"default act commit exit {rc}, the push leg exit {crc}{'' if leg else ': ' + (err + out)[-200:]}")
-    return filled and same and refused and leg, "; ".join(seen)
+    return filled and same and machine and refused and leg, "; ".join(seen)
 
 
 PLANTS = {"queue": run_plant_queue, "unmarked": run_plant_unmarked, "session": run_plant_session,
