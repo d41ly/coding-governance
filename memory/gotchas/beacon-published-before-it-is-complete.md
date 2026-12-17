@@ -3,6 +3,11 @@ name: beacon-published-before-it-is-complete
 description: a lock or presence directory made visible before the files that let others judge it leaks forever when its writer dies in between, because every sweep needs those files
 kind: class
 universal: false
+cause: concurrency
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
+gate: run-gates turnstile
 ---
 
 # Interrupted between the mkdir and the first write

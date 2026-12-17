@@ -3,6 +3,10 @@ name: fixture-passes-by-finding-nothing
 description: a test arm whose fixture never triggers the rule passes, and proves nothing
 kind: class
 universal: true
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-expansions-fold-followup#H1
 ---
 
 # An arm satisfied by a fixture that does not exercise it

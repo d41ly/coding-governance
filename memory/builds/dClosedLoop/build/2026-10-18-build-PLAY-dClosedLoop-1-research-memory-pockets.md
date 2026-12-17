@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 106's return, verbatim, except that a title line would be demoted to keep one H1 per record. Its question is in `prompts/2026-10-18-prompt-PLAY-dClosedLoop-1-9-researcher.md`, and its use is in `build/2026-10-18-build-PLAY-dClosedLoop-1-away-pass.md`.
 
 ---

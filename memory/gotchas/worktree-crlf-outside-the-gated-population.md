@@ -2,6 +2,10 @@
 name: worktree-crlf-outside-the-gated-population
 description: a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares
 kind: class
+cause: line-endings
+language: any
+platform: windows-gitbash
+from: none — filed from a measurement, not a review finding
 ---
 
 # Worktree CRLF lives outside the population any gate compares

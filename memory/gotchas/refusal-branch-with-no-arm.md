@@ -3,6 +3,10 @@ name: refusal-branch-with-no-arm
 description: a coded refusal or decline branch has no suite arm that reaches it, so the branch can be collapsed with every arm green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#L1, 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M6
 ---
 
 # A refusal branch with no arm

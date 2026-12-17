@@ -1675,7 +1675,9 @@ def check_rereads(tick=0.05):
         verdicts, _idents = read_settled(read, {7: (1, "stub")}, tick,
                                          lambda lists=lists: {7: (1, "stub")} if lists else {}, turns)
         got = verdicts.get(7, ("no verdict",))[0]
-        short = [b - a for a, b in zip(at, at[1:]) if b - a < tick]
+        # a sleep of `tick` can read up to one clock step short: Windows' monotonic steps 15.6 ms
+        slack = time.get_clock_info("monotonic").resolution
+        short = [b - a for a, b in zip(at, at[1:]) if b - a < tick - slack]
         red = "" if got == want and len(at) == reads and not short else \
             "expected %s after %d read(s), and read %s after %d%s" % (
                 want, reads, got, len(at), ", a gap under the tick" if short else "")

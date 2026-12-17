@@ -214,7 +214,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "e833f6bdea3d",
+      "role-sha": "377096456178",
       "shapes": [
         "single",
         "experiment"

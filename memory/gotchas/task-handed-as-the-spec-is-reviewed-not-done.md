@@ -3,6 +3,10 @@ name: task-handed-as-the-spec-is-reviewed-not-done
 description: a task handed to a reviewer role through its spec input is read as the subject, so the reviewer audits the task's own text instead of doing it, and returns findings about the brief
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A task handed as the spec is reviewed, not done

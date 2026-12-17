@@ -2,6 +2,10 @@
 name: staged-break-runs-stale-bytecode
 description: a harness that edits a Python module and re-runs its arm can execute the previous edit's cached bytecode, because two same-size edits inside one second pass the cache's check
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A staged break judged by the previous break's bytecode

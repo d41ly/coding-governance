@@ -3,6 +3,10 @@ name: observed-by-claim-no-arm-discharges
 description: a spec scope item says a behaviour is "Observed by ACn", the arm that criterion names never reads the surface the behaviour renders on, and a staged break of the behaviour leaves the suite green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#13, 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#14
 ---
 
 # The scope item's "Observed by" names an arm that never reads its surface

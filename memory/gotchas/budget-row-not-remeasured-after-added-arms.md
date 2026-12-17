@@ -3,6 +3,10 @@ name: budget-row-not-remeasured-after-added-arms
 description: a suite gains arms and its assertion floor is raised, while its row in the budgets file keeps the reading taken before them, so the margin shrinks unseen until a loaded node cuts the suite as a timeout
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#L3
 ---
 
 # A budget row not re-measured after arms were added
@@ -24,12 +28,25 @@ reading taken before the two cases, which the builders measured at a large part 
 (PINNED, 2026-11-12). The closing review's round 1 found it as L3
 (`memory/builds/aNimbleMend/reviews/2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1.md`).
 
+dLinkedLibrary bit it again without adding a plant: its units grew the cases inside the
+`ci-census` plant of `tools/memory-tree/adopt_program.py#check_ci_census_plant`, each case a scratch
+adopter of its own and one `adopt census` through the record door, while the `adopt program selftest`
+row kept the TOOL-dLinkedLibrary-47 reading and the proxies of TOOL-dLinkedLibrary-71 and
+TOOL-dLinkedLibrary-72. The leg projected above its ceiling in `tools/gate-legs.json`, and
+TOOL-dLinkedLibrary-117 cut the plant and re-read the row.
+
 ## The fix
 
 A commit that raises a suite's `FLOOR_ASSERTIONS` re-measures that suite's budget row, or says why
 not. The reading is the tool's: time the leg alone by its own argv, rewrite the row from that
 reading at the file's stated margin. No hand types a reading. Where the row cannot hold, the added
 cases move behind a leg of their own.
+
+Where a case pays a fixed cost that the thing it asserts does not need, cut that cost before moving
+the case. TOOL-dLinkedLibrary-117 read each `ci-census` case as a commit over one seed-only adopter,
+read by `tools/memory-tree/adopt_program.py#scan_practices` in process and reset to the seed, so a new
+case costs about a second rather than a fresh adopter and a door run per record (PINNED, that unit's
+spec, "The projection"); the plant's first census still runs the door.
 
 The ceiling is a second figure, kept apart from the budget by design, and `derive-ceilings.py
 --write` alone moves none: it distils run records into `tools/run-gates/ceiling-evidence.txt`, and
@@ -46,7 +63,8 @@ One shape of the class is gated: `run-selftests.sh --check` runs `check_plant_to
 (TOOL-dPlacedRequest-99 S5), so every budget row whose leg runs a loop-kit module defining `PLANTS`
 carries a `plants=<n>` token equal to that collection's size once the module is imported, the plants
 its self-test iterates. A plant added without re-reading the row reds there. The placement row it was
-written for had priced about half the plants its leg ran.
+written for had priced about half the plants its leg ran. The `plants=` token counts plants, not the
+cases inside one, so a plant whose cases grow is outside it, as the TOOL-dLinkedLibrary-117 instance was.
 
 Elsewhere no machine gate: nothing compares a floor's history with a row's date. This record is the
 checklist entry, selected by `gotchas.py --for-paths` for a diff touching the budgets file, and a

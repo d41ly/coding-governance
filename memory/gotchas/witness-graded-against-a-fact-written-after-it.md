@@ -3,6 +3,10 @@ name: witness-graded-against-a-fact-written-after-it
 description: a sidecar line that outlives the lease it was written under is graded against the id the new lease replaced, so a dead incarnation's witness passes the check the live one owes
 kind: class
 universal: false
+cause: concurrency
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The newest line was written by whoever came before
