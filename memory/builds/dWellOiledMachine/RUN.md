@@ -1060,3 +1060,19 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T23:56:43Z brief · item TOOL-dWellOiledMachine-85 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-16T23:57:38Z brief · item TOOL-dWellOiledMachine-84 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-17T01:06:52Z dispatch · item 4ccedd05 TOOL-dWellOiledMachine-90 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md memory/project/spawn-idiom-sites.txt memory/project/substitution-fed-loops.txt skills/session-kickoff/manifest-check.sh tools/check-wiring.sh tools/govkit/govkit.py tools/govkit/registry.toml tools/memory-tree/door_fixture.py tools/memory-tree/gov_record.py tools/process-monitor/procmon-hook.js tools/process-monitor/selftest.py tools/push-main.sh tools/run-gates/selftest-budgets.txt tools/runlog/selftest.py tools/runtime/act.py tools/runtime/commit_keys.py tools/runtime/commit_queue.py tools/runtime/dispatch.js tools/runtime/fixtures/conformance/claude-code-2.1.292 tools/runtime/gate-guard.js tools/runtime/harness.py tools/runtime/intake.py tools/runtime/kit.toml tools/runtime/limits_fixture.py tools/runtime/locks.py tools/runtime/resume-tick.sh tools/runtime/resume-tick.test.sh tools/runtime/secret_scan.py tools/runtime/selftest.py tools/runtime/session_binding.py tools/runtime/session_node.py tools/runtime/slots.py tools/runtime/stall-recorder.js tools/runtime/stop-guard.js tools/runtime/supervise.py tools/runtime/tickets.py tools/settings-merge.py tools/unattended/check-unattended.sh tools/workflows/README.md tools/workflows/tier2-review.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.test.sh tools/workflows/unattended-build.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-90-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md memory/map/generated/symbols.json
+
+2026-12-17T01:08:10Z brief · item TOOL-dWellOiledMachine-90 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-17T01:20:42Z draw · re-dispatch · TOOL-dWellOiledMachine-90 · 143/258 · 20261217T012042Z-320b3c
+
+2026-12-17T01:20:43Z dispatch · item 4ccedd05 TOOL-dWellOiledMachine-90 · reason tools/gate-legs.json tools/runtime/witnesses.toml tools/runtime/stall-recorder.fragment.json
+2026-12-17T01:29:11Z draw · re-dispatch · TOOL-dWellOiledMachine-90 · 144/258 · 20261217T012911Z-c4b82f
+
+2026-12-17T01:29:11Z dispatch · item 4ccedd05 TOOL-dWellOiledMachine-90 · reason tools/runtime/returns-block.js
+2026-12-17T01:40:28Z draw · re-dispatch · TOOL-dWellOiledMachine-90 · 145/258 · 20261217T014028Z-8fa3a7
+
+2026-12-17T01:40:28Z dispatch · item 4ccedd05 TOOL-dWellOiledMachine-90 · reason memory/guides/SESSION-KICKOFF.md
+2026-12-17T01:54:47Z draw · re-dispatch · TOOL-dWellOiledMachine-90 · 146/258 · 20261217T015447Z-3efb2e
+
+2026-12-17T01:54:48Z dispatch · item 4ccedd05 TOOL-dWellOiledMachine-90 · reason memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-904.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-905.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-906.md
