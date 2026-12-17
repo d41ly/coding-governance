@@ -313,6 +313,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "FixtureStore",
+      "kind": "class",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "GIT",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -12956,6 +12961,11 @@
       "id": "check_table_parity",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "check_table_root",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "check_table_row",
@@ -32963,6 +32973,11 @@
       "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
+      "id": "read_limit_session",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "read_limits_home",
       "kind": "function",
       "file": "tools/policy/budgets.py"
@@ -44503,6 +44518,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "resolve_pack_table",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "resolve_pattern_sets",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -46246,6 +46266,11 @@
       "id": "runProbe",
       "kind": "function",
       "file": "tools/runtime/stop-guard.js"
+    },
+    {
+      "id": "runPython",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "runReader",
@@ -48373,6 +48398,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "run_fixture_digest",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "run_fixture_flakes_record",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -50288,6 +50318,11 @@
       "file": "tools/runtime/shape.py"
     },
     {
+      "id": "run_plant_claim_is_file",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_claim_unwritable",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -50391,6 +50426,11 @@
       "id": "run_plant_experiment_rows",
       "kind": "function",
       "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "run_plant_factory_claim_complete",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_fields",
@@ -50911,6 +50951,11 @@
       "id": "run_plant_untracked_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_unwritable_store",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_plant_values",
@@ -57593,6 +57638,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_record_crlf_hashed_lines",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_record_duration_derived_mark",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -60041,6 +60091,11 @@
       "id": "write_fixture_claim",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "write_fixture_claim",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "write_fixture_claim_commit",

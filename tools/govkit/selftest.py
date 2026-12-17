@@ -2959,6 +2959,72 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
           added == {"runtime": [sr]},
           str(added) + said.getvalue())
 
+    # TOOL-dWellOiledMachine-94 AC11, AC26: the table is the target root's `.claude/hook-packs.json` whatever the
+    # settings path (S17), and a probe that cannot answer records nothing as added (S33).
+    fg = f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"
+    srow = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"}]
+
+    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "") -> tuple:
+        """`run_fragment_merges` over `sg` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
+        saved = os.environ.get("GOV_SETTINGS_JSON")
+        if settings:
+            os.environ["GOV_SETTINGS_JSON"] = settings
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                got = gk.run_fragment_merges(h, rows_, {sg}, set(), "update")
+        finally:
+            if saved is None:
+                os.environ.pop("GOV_SETTINGS_JSON", None)
+            else:
+                os.environ["GOV_SETTINGS_JSON"] = saved
+        return got, out.getvalue()
+
+    # relocated-settings-probe (AC11): shared-event-rewire with GOV_SETTINGS_JSON naming `config/settings.json`.
+    h = build_hook_target("frag-relocated")
+    (h / "config").mkdir()
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "config/settings.json", "--fragment", sg, "--fragment", fg],
+                   cwd=h, capture_output=True, text=True, encoding="utf-8")
+    check("fragment wiring: relocated-settings-probe LIVENESS both packs start wired in the root's table, none "
+          "under config/", {"stop-guard", "format-guard"} <= read_pack_names(h)
+          and (h / "config" / "settings.json").is_file() and not (h / "config" / "hook-packs.json").exists(),
+          str(read_pack_names(h)))
+    frag = json.loads((h / sg).read_text(encoding="utf-8"))
+    (h / sg).write_text(json.dumps(dict(frag, **{"budget-ms": frag["budget-ms"] + 1})), encoding="utf-8")
+    added, said = run_merges_quiet(h, hrows, "config/settings.json")
+    check("fragment wiring: relocated-settings-probe reads the root's table and records the rewritten pack as not added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said
+          and not (h / "config" / "hook-packs.json").exists(), str(added) + said)
+
+    # table-no-settings (AC26): the root's table holds stop-guard's row and the target holds no settings file.
+    h = build_hook_target("frag-no-settings")
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg], cwd=h, capture_output=True,
+                   text=True, encoding="utf-8")
+    (h / ".claude" / "settings.json").unlink(missing_ok=True)
+    check("fragment wiring: table-no-settings LIVENESS the table holds stop-guard and no settings file is left",
+          "stop-guard" in read_pack_names(h) and not (h / ".claude" / "settings.json").exists(), str(read_pack_names(h)))
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: table-no-settings records the table's pack as not added", added == {}, str(added) + said)
+
+    # corrupt-table (AC26): a table no reader parses records nothing; and the installed settings-merge answering
+    # the legacy probe with exit 2, as it answers over a corrupt file, while its merge succeeds, records the
+    # fragment stale, never added.
+    h = build_hook_target("frag-corrupt")
+    (h / ".claude").mkdir()
+    (h / ".claude" / "hook-packs.json").write_text("{ not json", encoding="utf-8")
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: corrupt-table records nothing as added over an unparseable table", added == {},
+          str(added) + said)
+    (h / ".claude" / "hook-packs.json").unlink()
+    real = h / PFX / "settings-merge-real.py"
+    (h / PFX / "settings-merge.py").rename(real)
+    (h / PFX / "settings-merge.py").write_text(
+        "import runpy, sys\nif '--resolve-legacy' in sys.argv:\n    sys.exit(2)\n"
+        f"sys.argv[0] = {str(real)!r}\nrunpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8")
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: corrupt-table records a fragment whose legacy probe failed as stale, never added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said and "stop-guard" in read_pack_names(h),
+          str(added) + said)
+
 
 def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
     """DEPL-aLevelledCopy-1 AC1-AC5, AC7, AC8 over scratch govs whose `govkit.py` is `source`, so

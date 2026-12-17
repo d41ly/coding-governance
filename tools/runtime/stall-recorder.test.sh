@@ -492,10 +492,15 @@ F=$(build_fixture BUILDING "$SID")
 CLAUDE_PROJECT_DIR= run_hook "$(build_payload "$F" "{\"error\":\"rate_limit\",\"transcript_path\":\"$LIMIT_TX\"}")"
 check_same "91 AC6 the hook's line refuses a past reset" "$(read_field "$F" reset)" "none"
 check_same "91 AC6 the hook's line says the record was stale" "$(read_field "$F" limit_record)" "stale"
-P81=$("$TESTPY" -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"error":"rate_limit","bad-key":1}))' "$SID" "$LIMIT_TX")
-CLAUDE_PROJECT_DIR="$(resolve_native "$F")" run_hook "$P81"
-check_same "81 AC3 payload_keys names the grammar's keys only" "$(read_field "$F" payload_keys)" "error,session_id,transcript_path"
-check_same "81 AC3 two lines" "$(measure_lines "$F")" "2"
+# ---- TOOL-dWellOiledMachine-94 AC22: the payload carries `cwd` and `hook_event_name`, as the harness sends them, and
+# ---- binds the run by its `cwd` whatever CLAUDE_PROJECT_DIR says: unset, then an unrelated directory.
+P81=$(build_payload "$F" "{\"error\":\"rate_limit\",\"transcript_path\":\"$LIMIT_TX\",\"bad-key\":1}")
+mkdir -p "$TMP/unrelated"
+CLAUDE_PROJECT_DIR= run_hook "$P81"
+check_same "81 AC3 payload_keys names the grammar's keys only, CLAUDE_PROJECT_DIR unset" "$(read_field "$F" payload_keys)" "cwd,error,hook_event_name,session_id,transcript_path"
+CLAUDE_PROJECT_DIR="$(resolve_native "$TMP/unrelated")" run_hook "$P81"
+check_same "81 AC3 payload_keys names the grammar's keys only, CLAUDE_PROJECT_DIR an unrelated directory" "$(read_field "$F" payload_keys)" "cwd,error,hook_event_name,session_id,transcript_path"
+check_same "81 AC3 three lines" "$(measure_lines "$F")" "3"
 
 # ---- S4 / AC13: the fragment registers StopFailure under `*`, and the suite is withheld.
 check_same "S4 fragment event StopFailure" "$(grep -c '"event": "StopFailure"' "$HERE/stall-recorder.fragment.json")" "1"

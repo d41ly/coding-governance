@@ -6355,10 +6355,12 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     if not live:
         return {}
     # TOOL-dWellOiledMachine-10 S3: ONE settings-merge call with every fragment, which sets each one's
-    # pack row in the table beside the settings file and renders one dispatcher entry per event. The
-    # table read before and after says which packs this run ADDED — not one it found wired, and not a
-    # stale one it rewrote — which is exactly what a rollback of that kit may take back out.
-    table = target / pathlib.Path(settings).parent / "hook-packs.json"
+    # pack row in the table and renders one dispatcher entry per event. The table read before and after
+    # says which packs this run ADDED — not one it found wired, and not a stale one it rewrote — which is
+    # exactly what a rollback of that kit may take back out. TOOL-dWellOiledMachine-94 S17: the table is
+    # the target root's `.claude/hook-packs.json` whatever the settings path, the one place
+    # settings-merge writes it and the dispatcher reads it.
+    table = target / ".claude" / "hook-packs.json"
 
     def read_pack_rows() -> dict:
         try:
@@ -6377,14 +6379,17 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     before = read_pack_rows()
     # TOOL-dWellOiledMachine-82 S2: a target adopted before the table wires each hook as its OWN settings
     # entry, which the merge below takes out. A fragment with no row is asked of settings-merge first, so
-    # a guard the target already held is never recorded as added and a rollback never unwires it. An
-    # exit 2 leaves the fragment as added, the reading before this probe.
+    # a guard the target already held is never recorded as added and a rollback never unwires it.
+    # TOOL-dWellOiledMachine-94 S33: a probe that exits non-zero cannot say the guard was not held, so its
+    # fragment is recorded with the legacy set, stale and never in `added`.
     legacy: set[str] = set()
     for p, _k in live:
         name = read_frag_name(p)
-        if name not in before and subprocess.run(
-                [sys.executable, sm, settings, "--resolve-legacy", p], cwd=str(target), capture_output=True,
-                text=True, encoding="utf-8").stdout.strip() == name:
+        if name in before:
+            continue
+        probe = subprocess.run([sys.executable, sm, settings, "--resolve-legacy", p], cwd=str(target),
+                               capture_output=True, text=True, encoding="utf-8")
+        if probe.returncode != 0 or probe.stdout.strip() == name:
             legacy.add(name)
     out = subprocess.run([sys.executable, sm, settings] + [a for p, _k in live for a in ("--fragment", p)],
                          cwd=str(target), capture_output=True, text=True, encoding="utf-8")

@@ -1799,26 +1799,39 @@ def run_plant_relaunch(fx, value):
              (len(caps), len(log)))]
 
 
-def run_stall_recorder(repo, session, resets_at, limit="five_hour"):
-    """A transcript whose last line is an API-error record with `quotaLimits` reading `rejected`, resetting at
-    `resets_at` epoch seconds, written to `limit-transcript.jsonl` in `repo`'s common git dir so no commit carries
-    it, and a StopFailure payload naming it as `transcript_path` handed to the unattended kit's stall recorder in
-    `repo` -> its process (TOOL-dWellOiledMachine-65 S3, TOOL-dWellOiledMachine-81 S5): a fixture plants a limit
-    through the recorder's one reader of the reset and its journal line, never a line of its own. `repo` binds
-    `session` in a run-state record, or the recorder writes nothing. The record is dated as it is written, in the
-    transcript's own form, so the recorder reads it as this session's, fresh and in force
-    (TOOL-dWellOiledMachine-91 S5); `resets_at` must lie ahead."""
+#: The stall fixture transcript every limit plant copies (TOOL-dWellOiledMachine-94 S25), and the literal reset its
+#: API-error record carries, which the copy replaces.
+LIMIT_TRANSCRIPT = HERE / "fixtures" / "stall" / "limit-transcript.jsonl"
+LIMIT_TRANSCRIPT_RESET = "1789000000"
+
+
+def read_limit_session(path=LIMIT_TRANSCRIPT) -> str:
+    """The `sessionId` of the API-error record in the stall fixture transcript at `path`, or a copy of it: the
+    session a limit planter binds its lease to and names as the payload's `session_id`."""
+    rec = next(r for r in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if r.get("isApiErrorMessage"))
+    return rec["sessionId"]
+
+
+def run_stall_recorder(repo, resets_at, limit="five_hour"):
+    """The stall fixture transcript copied to `limit-transcript.jsonl` in `repo`'s common git dir, so no commit
+    carries it, its API-error record's literal reset replaced by `resets_at` epoch seconds, its timestamp by now in
+    the transcript's own form and its limit type by `limit`, and a StopFailure payload naming the copy as
+    `transcript_path` and its record's session as `session_id` handed to this kit's stall recorder in `repo` -> its
+    process (TOOL-dWellOiledMachine-65 S3, TOOL-dWellOiledMachine-81 S5, TOOL-dWellOiledMachine-94 S25): a fixture
+    plants a limit through the recorder's one reader of the reset and its journal line, never a line or a reset
+    field of its own. `repo` binds that session, `read_limit_session`, in a run-state record, or the recorder
+    writes nothing. The record is dated as it is written, so the recorder reads it as this session's, fresh and in
+    force (TOOL-dWellOiledMachine-91 S5); `resets_at` must lie ahead."""
     recorder = HERE / "stall-recorder.js"   # this kit's own hook since TOOL-dWellOiledMachine-28 S1
     transcript = resolve_common_dir(repo) / "limit-transcript.jsonl"
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
-    record = {"type": "assistant", "sessionId": session, "timestamp": stamp, "isApiErrorMessage": True,
-              "error": "rate_limit",
-              "quotaLimits": {"status": "rejected", "resetsAt": int(resets_at), "unifiedRateLimitFallbackAvailable": False,
-                              "rateLimitType": limit, "overageStatus": "rejected",
-                              "overageDisabledReason": "org_level_disabled", "isUsingOverage": False}}
-    transcript.write_text(json.dumps(record) + "\n", encoding="utf-8", newline="\n")
-    payload = {"session_id": session, "cwd": str(repo), "hook_event_name": "StopFailure", "error": "rate_limit",
-               "transcript_path": str(transcript)}
+    lines = LIMIT_TRANSCRIPT.read_text(encoding="utf-8").splitlines()
+    at = next(i for i, ln in enumerate(lines) if LIMIT_TRANSCRIPT_RESET in ln)
+    lines[at] = re.sub(r'"timestamp":"[^"]*"', f'"timestamp":"{stamp}"', lines[at].replace(
+        LIMIT_TRANSCRIPT_RESET, str(int(resets_at))).replace('"five_hour"', json.dumps(limit)), count=1)
+    transcript.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    payload = {"session_id": read_limit_session(transcript), "cwd": str(repo), "hook_event_name": "StopFailure",
+               "error": "rate_limit", "transcript_path": str(transcript)}
     return subprocess.run([shutil.which("node") or "node", str(recorder)], input=json.dumps(payload), cwd=str(repo),
                           env=dict(os.environ, GOV_PYTHON=sys.executable), capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=BOUND)
@@ -1830,7 +1843,7 @@ def run_plant_limit(fx):
     fx.set_stub("hold")
     write_fixture_run_state(fx)
     at = int(time.time()) + 3600
-    rec = run_stall_recorder(fx.clone, "s-1", at)
+    rec = run_stall_recorder(fx.clone, at)
     reset = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     stalls = fx.read_journal("stall")
     sup = fx.build_supervisor()
@@ -1845,10 +1858,12 @@ def run_plant_limit(fx):
 
 
 def write_fixture_run_state(fx):
-    """The run-state record binding session `s-1`, without which the stall recorder writes nothing."""
+    """The run-state record binding the stall fixture transcript's session (TOOL-dWellOiledMachine-94 S25), without
+    which the stall recorder writes nothing."""
     record = fx.clone / "memory" / "builds" / FX_SLUG / "RUN.md"
     record.parent.mkdir(parents=True, exist_ok=True)
-    record.write_text("# fx - run state\n\n## Run facts\nphase: RUNNING\nsession: s-1\n", encoding="utf-8")
+    record.write_text(f"# fx - run state\n\n## Run facts\nphase: RUNNING\nsession: {read_limit_session()}\n",
+                      encoding="utf-8")
 
 
 def run_plant_stall_from_admission_newest(fx):
@@ -1858,7 +1873,7 @@ def run_plant_stall_from_admission_newest(fx):
     fx.set_stub("hold")
     write_fixture_run_state(fx)
     at = int(time.time()) + 3600
-    rec = run_stall_recorder(fx.clone, "s-1", at)
+    rec = run_stall_recorder(fx.clone, at)
     reset = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     journal.write_journal_line("stall", {"session": "s-2", "slug": FX_SLUG, "ticket": "1-fx", "waited": "999",
                                          "holders": "none", "reason": "admission"}, root=fx.clone)
@@ -1878,7 +1893,7 @@ def run_plant_reset_none_after_resume(fx):
     nothing, and against a hold that reads past the hand-over and loops on the stale line."""
     fx.set_stub("hold")
     write_fixture_run_state(fx)
-    rec = run_stall_recorder(fx.clone, "s-1", int(time.time()) - 3600)
+    rec = run_stall_recorder(fx.clone, int(time.time()) - 3600)
     stalls = fx.read_journal("stall")
     fx.build_supervisor().run_beat()
     held, launched = fx.read_journal("limit-hold"), len(fx.read_stub_log())
@@ -2076,11 +2091,12 @@ def run_plant_unknown_probe(fx):
 
 def run_plant_stale_claim(fx):
     """78 AC4: a live tick's fresh claim holds the start; a dead tick's claim older than two beats is removed and
-    the next tick starts one supervisor."""
+    the next tick starts one supervisor, printing its reap line with the cause `dead` (TOOL-dWellOiledMachine-94
+    AC4). The claim is the factory's (S6)."""
     fx.set_position({"answer": "awaiting"})
     (fx.top / "registered").write_text("", encoding="utf-8")
     claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
-    claim.mkdir(parents=True)
+    write_fixture_claim(fx, claim)
     (claim / "tick").write_text(f"{os.getpid()} {read_utc_now()}\n", encoding="utf-8", newline="\n")
     one = fx.run_tick()
     dead = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
@@ -2091,7 +2107,9 @@ def run_plant_stale_claim(fx):
     return [("78 AC4 a live tick's claim: the next tick prints starting elsewhere and starts nothing",
              f"{SAY} — fx · starting elsewhere" in one and "started ·" not in one, one[-600:]),
             ("78 AC4 a dead tick's stale claim is removed and one supervisor starts",
-             two.count(f"{SAY} — fx · started") == 1 and not left, (two[-600:], left))]
+             two.count(f"{SAY} — fx · started") == 1 and not left, (two[-600:], left)),
+            ("94 AC4 the dead tick's reaped claim prints its reap line naming the cause dead and an age",
+             re.search(rf"{SAY} — fx · claim reaped · dead, \d+s old", two) is not None, two[-600:])]
 
 
 def run_plant_msys_winpid(fx):
@@ -2168,18 +2186,34 @@ def run_plant_unknown_old_claim(fx):
 
 
 def run_plant_incomplete_claim(fx, tick, age):
-    """TOOL-dWellOiledMachine-80: a claim whose `tick` file is absent (tick None) or torn, its directory `age`
-    seconds old, the tick's tick output and the claims left beside the pid file."""
+    """TOOL-dWellOiledMachine-80: a claim the factory takes (TOOL-dWellOiledMachine-94 S6), whose `tick` file is
+    then absent (tick None), torn or whole, its directory `age` seconds old, the tick's tick output and the claims
+    left beside the pid file."""
     fx.set_position({"answer": "awaiting"})
     (fx.top / "registered").write_text("", encoding="utf-8")
     claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
-    claim.mkdir(parents=True)
+    write_fixture_claim(fx, claim)
     if tick is not None:
         (claim / "tick").write_text(tick, encoding="utf-8", newline="\n")
     then = time.time() - age
     os.utime(claim, (then, then))   # after the write, which moved the directory's mtime
     out = fx.run_tick()
     return out, [p.name for p in claim.parent.iterdir() if ".starting" in p.name]
+
+
+def write_fixture_claim(fx, claim):
+    """The start claim at `claim` taken as the tick takes it (TOOL-dWellOiledMachine-94 S6): its parent made, then
+    `write_dir_lock` with a `<pid> <stamp> <image>` token, which writes `owner` and `until`, sourced from the
+    fixture's own library in a bash child. The caller then writes, or omits, its `tick`. OSError where the factory
+    did not take it."""
+    lib = fx.unattended / "lib-unattended.sh"
+    claim.parent.mkdir(parents=True, exist_ok=True)
+    token = f"{os.getpid()} {read_utc_now()} {read_pid_image(os.getpid()) or pathlib.Path(sys.executable).name}"
+    p = subprocess.run([hosts.resolve_bash(str(lib)), "-c", '. "$1" && write_dir_lock "$2" "$3" 0 supervisor-start',
+                        "claim", lib.as_posix(), claim.as_posix(), token], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=BOUND)
+    if p.returncode != 0 or not (claim / "owner").is_file():
+        raise OSError(f"write_dir_lock did not take {claim}: exit {p.returncode} {(p.stdout + p.stderr)[-300:]}")
 
 
 def run_plant_empty_claim(fx):
@@ -2196,6 +2230,37 @@ def run_plant_torn_claim(fx):
     return [("80 AC2 a claim whose stamp reads garbage, three minutes old, is reaped and one supervisor starts",
              f"{SAY} — fx · claim reaped · incomplete, " in out and out.count(f"{SAY} — fx · started") == 1
              and not left, (out[-600:], left))]
+
+
+def run_plant_factory_claim_complete(fx):
+    """TOOL-dWellOiledMachine-94 AC4: a claim the factory takes for a live tick, its `tick` written as
+    `<pid> <stamp> <image>` as the tick writes it, three minutes old: the next tick reads it complete and live,
+    keeps it and prints `starting elsewhere`. RED against a stale test reading the factory's `owner` or `until`,
+    whose deadline has passed."""
+    image = read_pid_image(os.getpid()) or pathlib.Path(sys.executable).name
+    out, left = run_plant_incomplete_claim(fx, f"{os.getpid()} {read_utc_now()} {image}\n", 180)
+    return [("94 AC4 a factory claim whose tick is live, three minutes old, is kept: starting elsewhere, nothing "
+             "started", f"{SAY} — fx · starting elsewhere" in out and "started ·" not in out and "claim reaped" not in out
+             and left == ["fx.starting"], (out[-600:], left))]
+
+
+def run_plant_claim_is_file(fx):
+    """TOOL-dWellOiledMachine-94 AC6 (S9): `gov/supervisors/` a writable directory and `<slug>.starting` a regular
+    file ten seconds old, so the factory's take fails with no claim directory present: `not started · claim
+    <path> not created` and never `starting elsewhere`. RED against `run_supervisors` with its absent-claim arm
+    deleted, which reads every failed take as a rival."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
+    claim.parent.mkdir(parents=True, exist_ok=True)
+    claim.write_text("not a claim directory\n", encoding="utf-8")
+    then = time.time() - 10
+    os.utime(claim, (then, then))
+    out = fx.run_tick()
+    said = [ln for ln in out.splitlines() if f"{SAY} — fx · not started · claim" in ln]
+    return [("94 AC6 a claim path holding a file prints not started naming the claim, never starting elsewhere",
+             len(said) == 1 and claim.name in said[0] and "not created" in said[0] and "starting elsewhere" not in out
+             and f"{SAY} — fx · started" not in out, said or out[-600:])]
 
 
 def run_plant_young_empty_claim(fx):
@@ -2479,6 +2544,7 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "stale-claim": run_plant_stale_claim, "msys-winpid": run_plant_msys_winpid,
           "unknown-old-claim": run_plant_unknown_old_claim, "empty-claim": run_plant_empty_claim,
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
+          "factory-claim-complete": run_plant_factory_claim_complete, "claim-is-file": run_plant_claim_is_file,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
           "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns,
           "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review"), "void-exit": run_plant_void_exit,

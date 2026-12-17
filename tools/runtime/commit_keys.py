@@ -89,7 +89,7 @@ OLD_ATTRS = ("service", "gov", "key", "node-salt")  # unit 33's libsecret attrib
 OLD_ENV = "GOV_NODE_SALT"                           # unit 33's env-injected variable
 STORE_BOUND = 60  # seconds one secret-tool call may take
 SALT_LOCK_WAIT = 3 * STORE_BOUND   # a first-use mint is a read, a write and a read, each under STORE_BOUND
-noticed = []      # the env-injected fallback's notice, printed once per process
+noticed = []      # the fallbacks' notices, `env` and `copy`, each printed once per process
 
 
 class SaltMissing(LookupError):
@@ -150,14 +150,19 @@ def read_node_salt(repo=None) -> str:
     old = read_old_node_salt(home)
     if old:
         if home == "env-injected":
-            if not noticed:
-                noticed.append(True)
+            if "env" not in noticed:
+                noticed.append("env")
                 print(f"{SAY} — node salt read from {OLD_ENV}; set {SALT_ENV}", file=sys.stderr)
             return old
         try:
             secret_scan.write_secret_ref(SALT_NAME, old, home)
-        except OSError:
-            pass  # ponytail: a refused copy is retried at the next call; the old salt still answers (unit 94 owns it)
+        except OSError as exc:
+            # TOOL-dWellOiledMachine-94 S35: a refused copy is not fatal. The old salt answers, the copy is
+            # retried at the next call, since the new name still holds nothing, and the notice prints once.
+            if "copy" not in noticed:
+                noticed.append("copy")
+                where = OLD_TARGET if os.name == "nt" else " ".join(OLD_ATTRS)
+                print(f"{SAY} — node salt read from {where}; copy to {SALT_NAME} failed: {exc}", file=sys.stderr)
         return old
     if home == "env-injected":
         raise SaltMissing(f"runtime.secret-home is env-injected and the service manager set no {SALT_ENV}")
@@ -356,6 +361,43 @@ FX_CHARTER = "Co-Authored-By: Fx <fx@example.invalid>"
 SCRUBBED = ("GOV_ACT", "CLAUDE_CODE_SESSION_ID", SALT_ENV, OLD_ENV, "GOV_REMOTE", "GOV_DEFAULT_BRANCH", "GOV_BUILD")
 
 
+class FixtureStore(dict):
+    """`fixture-store` (TOOL-dWellOiledMachine-94 S3, §8 F5): the one in-memory stand-in for the credential store
+    every writing salt plant swaps in for `read_secret_ref` and `write_secret_ref`, and for unit 33's old names,
+    reachable only under `--selftest` and never a value of `runtime.secret-home`. `refuse` makes each write raise
+    OSError, the `unwritable-store` plant's store."""
+
+    def __init__(self, refuse=False):
+        super().__init__()
+        self.refuse = refuse
+
+    def read(self, name, home=None):
+        return self.get(f"gov:{name}")
+
+    def write(self, name, value, home=None):
+        if self.refuse:
+            raise OSError("fixture-store refuses writes")
+        self[f"gov:{name}"] = value
+
+    @contextlib.contextmanager
+    def set_stubs(self, write=None):
+        """The store swapped in for the secret reader and writer (`write` wrapping `self.write` where given), for
+        the Credential Manager and libsecret readers of the old name, and nothing real touched; restored after."""
+        global read_old_secret_tool
+        stubs = {"read_secret_ref": self.read, "write_secret_ref": write or self.write,
+                 "read_credential_manager": self.get}
+        real, real_tool = {k: getattr(secret_scan, k) for k in stubs}, read_old_secret_tool
+        try:
+            for k, f in stubs.items():
+                setattr(secret_scan, k, f)
+            read_old_secret_tool = lambda: self.get(OLD_TARGET)   # noqa: E731 - the libsecret stand-in
+            yield self
+        finally:
+            for k, f in real.items():
+                setattr(secret_scan, k, f)
+            read_old_secret_tool = real_tool
+
+
 def set_fixture_hooks(clone, hooks) -> None:
     """The clone's own `core.hooksPath`, so a node-wide hooks path never runs in a fixture."""
     hooks.mkdir(exist_ok=True)
@@ -471,43 +513,56 @@ def run_plant_digest(fx, top):
                 f"salt in {leaks or 'no file'}")
 
 
+def run_fixture_digest(clone, err=None) -> tuple:
+    """`digest s1` run in this process in `clone`, so a swapped-in `fixture-store` answers: `(exit, stdout)`, its
+    stderr into `err` where given."""
+    out = io.StringIO()
+    with contextlib.chdir(clone), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err or io.StringIO()):
+        rc = run_cli(["digest", "s1"])
+    return rc, out.getvalue().strip()
+
+
 def run_plant_seeded_old_salt(fx, top):
-    """85 AC1, AC3: under `os-keychain`, over an in-memory store standing in for the credential store so no real
+    """85 AC1, AC3: under `os-keychain`, over `fixture-store` standing in for the credential store so no real
     one is touched, `ab` seeded under the old name only gives two `digest s1` calls its HMAC and is copied under the
     new name, the old entry kept; a store holding `cd` under the new name and `ab` under the old digests under `cd`."""
-    global read_old_secret_tool
     a = bindings.build_bindings_fixture(top, "salted")
     write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "os-keychain"\n')
-    store = {}
-    stubs = {"read_secret_ref": lambda name, home=None: store.get(f"gov:{name}"),
-             "write_secret_ref": lambda name, value, home=None: store.__setitem__(f"gov:{name}", value),
-             "read_credential_manager": lambda target: store.get(target)}
-    real, real_tool = {k: getattr(secret_scan, k) for k in stubs}, read_old_secret_tool
-
-    def run_digest():
-        out = io.StringIO()
-        with contextlib.chdir(a), contextlib.redirect_stdout(out):
-            rc = run_cli(["digest", "s1"])
-        return rc, out.getvalue().strip()
-
-    try:
-        for k, f in stubs.items():
-            setattr(secret_scan, k, f)
-        read_old_secret_tool = lambda: store.get(OLD_TARGET)   # noqa: E731 - the libsecret stand-in
+    with FixtureStore().set_stubs() as store:
         store[OLD_TARGET] = "ab"
-        got = [run_digest(), run_digest()]
+        got = [run_fixture_digest(a), run_fixture_digest(a)]
         copied = store.get(f"gov:{SALT_NAME}") == "ab" and store.get(OLD_TARGET) == "ab"
         store[f"gov:{SALT_NAME}"] = "cd"
-        both = run_digest()
-    finally:
-        for k, f in real.items():
-            setattr(secret_scan, k, f)
-        read_old_secret_tool = real_tool
+        both = run_fixture_digest(a)
     want = [(0, hmac.new(s.encode(), b"s1", hashlib.sha256).hexdigest()) for s in ("ab", "cd")]
     ok = got == [want[0]] * 2 and copied and both == want[1]
     return ok, (f"old-only digests {'match' if got == [want[0]] * 2 else 'DIFFER: ' + str(got)}, "
                 f"{'copied, old kept' if copied else 'NOT COPIED'}, both names "
                 f"{'digest under the new' if both == want[1] else 'WRONG: ' + str(both)}")
+
+
+def run_plant_unwritable_store(fx, top):
+    """TOOL-dWellOiledMachine-94 AC28: under `os-keychain`, `ab` seeded under the old name in a `fixture-store`
+    that refuses writes: `digest s1` is the HMAC under `ab`, the notice names the failed copy once over two calls,
+    and the copy is retried at the second, since the new name still holds nothing."""
+    a = bindings.build_bindings_fixture(top, "salted")
+    write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "os-keychain"\n')
+    store, tries = FixtureStore(refuse=True), []
+
+    def write_counted(name, value, home=None):
+        tries.append(name)
+        store.write(name, value, home)
+
+    err = io.StringIO()
+    noticed.clear()
+    with store.set_stubs(write_counted):
+        store[OLD_TARGET] = "ab"
+        got = [run_fixture_digest(a, err), run_fixture_digest(a, err)]
+    want = (0, hmac.new(b"ab", b"s1", hashlib.sha256).hexdigest())
+    said = [ln for ln in err.getvalue().splitlines() if f"copy to {SALT_NAME} failed" in ln]
+    ok = got == [want] * 2 and len(said) == 1 and len(tries) == 2 and f"gov:{SALT_NAME}" not in store
+    return ok, (f"digests {'the HMAC under ab' if got == [want] * 2 else 'WRONG: ' + str(got)}, notice printed "
+                f"{len(said)} time(s) «{said[:1]}», copy tried {len(tries)} time(s)")
 
 
 def run_plant_seeded_old_env(fx, top):
@@ -524,38 +579,35 @@ def run_plant_seeded_old_env(fx, top):
 
 
 def run_plant_first_use_race(fx, top):
-    """90 AC55: two first users started together, twenty times, over an in-memory store standing in for the
-    credential store, whose write lags its read: every round ends with one salt minted and both digests equal."""
+    """90 AC55: two first users started together, twenty times, over `fixture-store` standing in for the
+    credential store, its write wrapped to lag its read: every round ends with one salt minted and both digests
+    equal."""
     import threading
     a = bindings.build_bindings_fixture(top, "salted")
     write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "os-keychain"\n')
-    store, writes = {}, []
+    store, writes = FixtureStore(), []
 
     def write_slow(name, value, home=None):
         time.sleep(0.05)   # the window two unlocked first users both read empty through
         writes.append(value)
-        store[f"gov:{name}"] = value
+        store.write(name, value, home)
 
-    stubs = {"read_secret_ref": lambda name, home=None: store.get(f"gov:{name}"), "write_secret_ref": write_slow}
-    real, saved = {k: getattr(secret_scan, k) for k in stubs}, os.environ.get("GOV_NODE_HOME")
+    saved = os.environ.get("GOV_NODE_HOME")
     rounds = []
     try:
-        for k, f in stubs.items():
-            setattr(secret_scan, k, f)
         os.environ["GOV_NODE_HOME"] = str(top / "node-home")
-        for _ in range(20):
-            store.clear()
-            writes.clear()
-            got = []
-            users = [threading.Thread(target=lambda: got.append(derive_session_digest("s1", a))) for _ in range(2)]
-            for t in users:
-                t.start()
-            for t in users:
-                t.join(120)
-            rounds.append(len(writes) == 1 and len(got) == 2 and got[0] == got[1])
+        with store.set_stubs(write_slow):
+            for _ in range(20):
+                store.clear()
+                writes.clear()
+                got = []
+                users = [threading.Thread(target=lambda: got.append(derive_session_digest("s1", a))) for _ in range(2)]
+                for t in users:
+                    t.start()
+                for t in users:
+                    t.join(120)
+                rounds.append(len(writes) == 1 and len(got) == 2 and got[0] == got[1])
     finally:
-        for k, f in real.items():
-            setattr(secret_scan, k, f)
         if saved is None:
             os.environ.pop("GOV_NODE_HOME", None)
         else:
@@ -665,13 +717,16 @@ def run_plant_hooks(fx, top):
 PLANTS = {"queue": run_plant_queue, "unmarked": run_plant_unmarked, "session": run_plant_session,
           "digest": run_plant_digest, "off": run_plant_off, "unregistered": run_plant_unregistered,
           "hooks": run_plant_hooks, "seeded-old-salt": run_plant_seeded_old_salt,
-          "seeded-old-env": run_plant_seeded_old_env, "first-use-race": run_plant_first_use_race}
+          "seeded-old-env": run_plant_seeded_old_env, "first-use-race": run_plant_first_use_race,
+          "unwritable-store": run_plant_unwritable_store}
 
 
 def run_commit_keys_fixture(plant=None) -> int:
     """Each plant, or the one named, in its own short-named directory under the temp dir; 0 when each holds."""
     names = [plant] if plant else list(PLANTS)
-    for name in (*SCRUBBED, *bindings.GIT_ENV_LEAKS):
+    # TOOL-dWellOiledMachine-94 S30: every `GOV_SECRET_*` variable goes too, so no salt fixture child reads an
+    # inherited secret.
+    for name in (*SCRUBBED, *bindings.GIT_ENV_LEAKS, *(k for k in list(os.environ) if k.startswith("GOV_SECRET_"))):
         os.environ.pop(name, None)
     try:
         fx = {"bash": bindings.hosts.resolve_bash(bindings.BINDINGS_SH.as_posix())}

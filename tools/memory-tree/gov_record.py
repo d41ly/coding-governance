@@ -596,11 +596,15 @@ def read_node_writer(root, ref, node):
     return ("absent",) + ((run,) if run and run != "absent" else ()), node, prior, facts.get("keepalive", "")
 
 
-def check_node_keepalive(rec, keepalive):
-    """TOOL-dWellOiledMachine-87 S2: True where the node writer's record or tip `rec` passes the run's keepalive bound:
-    its `session` a run session, never `absent`, and its `keepalive` key carried, that key must equal `keepalive`,
-    the hosted run's fact; a record carrying no `keepalive` key, or under `session: absent`, is judged by its
+def check_node_keepalive(rec, keepalive, claim=False):
+    """TOOL-dWellOiledMachine-87 S2: True where the node writer's record or tip `rec` passes the run's keepalive bound.
+    Its `session` a run session, never `absent`, and its `keepalive` key carried, that key must equal `keepalive`,
+    the hosted run's fact. A CLAIM record, a lease or run record `check_claim_writable` reads (`claim`), carrying
+    no `keepalive` key, or read under a missing or empty fact, refuses, as the `mine` rows refuse it
+    (TOOL-dWellOiledMachine-94 S34); any other record carrying no key, or under `session: absent`, is judged by its
     `fleet-tag` and `session` alone. The caller has already found `rec`'s session among the writer's sessions."""
+    if claim and ("keepalive" not in rec or not keepalive):
+        return False
     return rec.get("session", "absent") == "absent" or "keepalive" not in rec or rec["keepalive"] == keepalive
 
 
@@ -648,8 +652,9 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
     tombstone's tip, which must also carry `fleet-tag` `node`, and its holder clause; its closing build is the
     ref's own, and it has no owner path. With no `node` and no binding, `no-binding`. TOOL-dWellOiledMachine-87 S1 to
     S3: its record's `session` and its tombstone's tip may also name a prior-session member, outside
-    `lease.take-over`, and either under a run session carrying a `keepalive` must carry the run's
-    (`check_node_keepalive`), else `cross-session` and `forged-tombstone` as before.
+    `lease.take-over`, and either under a run session carrying a `keepalive` must carry the run's, a lease or run
+    record always (`check_node_keepalive`, TOOL-dWellOiledMachine-94 S34), else `cross-session` and
+    `forged-tombstone` as before.
     S3, THE WRITE RULE: each first-parent commit of `<expected>..<src>` is judged, and on a create the chain down
     to its root, except under `refs/gov/leases/` and `refs/gov/runs/`, whose create is parented on the feed's or
     the legacy tip, so `src` alone is judged there. A mail write is admitted only on
@@ -725,15 +730,16 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
             if rec.get("from-tag", node) != node or rec.get("from-session", sid) != sid:
                 return "cross-session"
         return check_payload_shape(ref, commits, verb)
+    claim = ref.startswith(("refs/gov/leases/", "refs/gov/runs/"))   # the records check_claim_writable reads
     for c in commits:
         rec = read_door_record(c)
         if "session" in rec and rec["session"] not in judged or rec.get("fleet-tag", node) != node or (
-                keepalive is not None and not check_node_keepalive(rec, keepalive)):
+                keepalive is not None and not check_node_keepalive(rec, keepalive, claim)):
             return "cross-session"
         if ref.startswith("refs/gov/leases/") and rec.get("status") in ("landed", "withdrawn"):
             tip = read_door_record(expected) if expected else {}
             if tip.get("session") in judged and tip.get("fleet-tag", node if held is None else None) == node and (
-                    keepalive is None or check_node_keepalive(tip, keepalive)):
+                    keepalive is None or check_node_keepalive(tip, keepalive, claim)):
                 continue
             if verb == "lease.take-over":
                 continue

@@ -227,12 +227,14 @@ class World:
 
     def write_run_state(self, host, session="s1", keepalive="absent", prior=None):
         """Clone `a`'s run-state file of `fxFix` (TOOL-dWellOiledMachine-63 S6): a run of `session` leased on
-        `host`, its keepalive `absent` as a lease verb's claim carries it unless the case names another, a
-        `prior-session` line only where `prior` is given (TOOL-dWellOiledMachine-87 S4), and a `lease-utc` no claim
-        carries, so the beat is due at once."""
+        `host`, its keepalive `absent` as a lease verb's claim carries it unless the case names another, and no
+        `keepalive:` line where `keepalive` is None (TOOL-dWellOiledMachine-94 S34), a `prior-session` line only
+        where `prior` is given (TOOL-dWellOiledMachine-87 S4), and a `lease-utc` no claim carries, so the beat is due
+        at once."""
         path = self.clones["a"] / "memory" / "builds" / FX / "RUN.md"
         path.write_bytes((f"# {FX} - run state\n\n## Run facts\nphase: RUNNING\nmode: slug\nlease-utc: "
-                          f"2026-01-01T00:00:00Z\nhost: {host}\npid: absent\nsession: {session}\nkeepalive: {keepalive}\n"
+                          f"2026-01-01T00:00:00Z\nhost: {host}\npid: absent\nsession: {session}\n"
+                          + (f"keepalive: {keepalive}\n" if keepalive is not None else "")
                           + (f"prior-session: {prior}\n" if prior is not None else "")).encode("utf-8"))
 
     def run_driver(self, sid, *argv, clone=None, env=None):
@@ -479,6 +481,23 @@ def check_parity_case(w, node, check_run, check_fact):
                 check_fact(f"row {sid} {ka} {mode} · claim {cls} · door {door}",
                            cls != "unread" and door != "unread" and (cls == "mine") == (door == "admits"))
     check_fact("the matrix holds a row both admit and one both refuse", {(True, "admits"), (False, "refuses")} <= seen)
+    # TOOL-dWellOiledMachine-94 S34: the run's own session s2 under the run's keepalive, with the record's
+    # `keepalive` line dropped, then with the run-state file's `keepalive:` fact dropped: both refuse in the door and
+    # read not `mine`, as the `mine` rows read them.
+    for label, drop, state_ka in (("record keepalive absent", True, "absent"), ("run-state keepalive absent", False, None)):
+        w.write_run_state(build_records.read_host_name(), "s2", state_ka, "s1")
+        for mode in ("beat", "take-over"):
+            tip = w.read_remote_ref(ref)
+            msg = w.run_git(w.top, "--git-dir", str(w.origin), "log", "-1", "--format=%B", tip)
+            msg = re.sub(r"(?m)^session: .*$", "session: s2", msg)
+            msg = re.sub(r"(?m)^keepalive: .*\n?", "", msg) if drop else re.sub(r"(?m)^keepalive: .*$", "keepalive: absent", msg)
+            tip = write_raw_commit(w, ref, msg, tip)
+            out = w.run_inproc(None, CLASS_BODY, SLUG=FX, REL=f"memory/builds/{FX}/RUN.md", MODE=mode, **node)[1]
+            cls = (re.findall(r"check_claim_writable class (\S*)", out) or ["unread"])[-1]
+            rc, out = w.run_inproc(None, FORGE_BODY, REF=ref, TIP=tip, MSG=msg, VERB=f"lease.{mode}", **node)
+            door = "admits" if rc == 0 else "refuses" if "door — refused" in out else "unread"
+            check_fact(f"row {label} {mode} · claim {cls} · door {door}",
+                       cls not in ("unread", "mine") and door == "refuses")
 
 
 def derive_token():
@@ -667,14 +686,18 @@ def check_namespace_case(w, case, check_run, check_fact):
 
 
 def check_namespace_coverage():
-    """`(held, lines)` of TOOL-dWellOiledMachine-84 S3: each `refs/gov/<name>` literal of the runtime, unattended and
-    memory-tree kits whose first `case "$ref"` arm of `write_gov_ref` runs no door, in any `gov_ref_sh` copy, outside
-    `DOOR_EXEMPT`. An empty population or a copy with no door arm misses, so a probe that read nothing never holds.
+    """`(held, lines)` of TOOL-dWellOiledMachine-84 S3: each `refs/gov/<name>` literal of the runtime, unattended,
+    memory-tree, lib and run-gates kits and the lander `push-main.sh` (TOOL-dWellOiledMachine-94 S11), whose first
+    `case "$ref"` arm of `write_gov_ref` runs no door, in any `gov_ref_sh` copy, outside `DOOR_EXEMPT`. An empty
+    population or a copy with no door arm misses, so a probe that read nothing never holds.
     WHAT IT DOES NOT CHECK: a ref spelled through a variable, which no literal names, nor which rule the door meets."""
     import fnmatch
     top = pathlib.Path(subprocess.run(["git", "-C", str(KIT), "rev-parse", "--show-toplevel"], capture_output=True,
                                       text=True, encoding="utf-8", check=True).stdout.strip())
-    kits = [resolve_kit_dir("runtime", "secret_scan.py", KIT), resolve_kit_dir("unattended", "unattended.sh", KIT), KIT]
+    lander = resolve_kit_dir("lib", "gov-ref.sh", KIT).parent / "push-main.sh"   # the lander sits at the tool root
+    kits = [resolve_kit_dir("runtime", "secret_scan.py", KIT), resolve_kit_dir("unattended", "unattended.sh", KIT), KIT,
+            resolve_kit_dir("lib", "gov-ref.sh", KIT), resolve_kit_dir("run-gates", "post-merge.sh", KIT),
+            *([lander] if lander.is_file() else [])]
     p = subprocess.run(["git", "-C", str(top), "grep", "-ohE", "refs/gov/[a-z-]+/?", "--",
                         *(pathlib.Path(os.path.relpath(k, top)).as_posix() for k in kits)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")

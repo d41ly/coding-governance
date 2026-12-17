@@ -6218,6 +6218,35 @@ def test_record_pruned_verify():
            "is newer than this run's start (" in r.stdout), (0, True, True))
 
 
+def test_record_crlf_hashed_lines():
+    """TOOL-dWellOiledMachine-94 AC17, `crlf-hashed-lines`: only the run's hashed lines in `driver.log` rewritten with
+    CRLF, older parseable lines still at its head. An unparseable line is read as deleted, so the head rule reads
+    the older head, no later than the run's start, and `verify` reads `mismatch`, exit 1, never `pruned`; only a
+    file left with no parseable line older than the run falls under the stated head-deletion limit."""
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    log = j / rl.PRODUCER_FILES["driver"]
+    hashed = log.read_bytes()
+    older = render_driver_lines(6, "--dispatch", phase_from="RUNNING", phase_to="RUNNING", unit=FX_UNIT1)
+    MODEL_LINES.extend(older)
+    log.write_bytes(render_journal_bytes(hashed, older))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    check_true("crlf-hashed-lines liveness: the record commits the run's six lines with the older two beside them",
+               re.search(r"^- commitment: sha256 [0-9a-f]{64} · lines 6$", p2.read_bytes().decode("utf-8"), re.M)
+               is not None)
+    crlf = log.read_bytes()
+    for line in hashed.split(b"\n"):
+        if line:
+            crlf = crlf.replace(line + b"\n", line + b"\r\n", 1)
+    check("crlf-hashed-lines liveness: exactly the six hashed lines took a CR and the older two kept LF",
+          (crlf.count(b"\r\n"), crlf.count(b"\n")), (6, 8))
+    log.write_bytes(crlf)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("crlf-hashed-lines: a CRLF rewrite of the hashed lines reads mismatch, exit 1, never pruned",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+
+
 def test_record_pruned_idle_producer():
     """TOOL-dWellOiledMachine-86 AC1, AC2: the `idle-producer` case renders a record over driver and
     pushes lines, then retention empties `pushes.log`: with `driver.log` cut to lines newer than the

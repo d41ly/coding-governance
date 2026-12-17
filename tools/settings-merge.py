@@ -623,7 +623,7 @@ def remove_legacy_entries(hooks: dict, frag: dict, hook_path: str) -> None:
 
 
 # THE DISPATCHER (TOOL-dWellOiledMachine-10 S2, S3). One settings entry per event runs it; the packs it
-# runs are the table beside the settings file, never the settings file itself.
+# runs are the target root's table (`resolve_pack_table`), never the settings file itself.
 DISPATCHER = "dispatch.js"
 PACK_TABLE = "hook-packs.json"
 BASELINE = "baseline.settings.json"
@@ -660,6 +660,14 @@ def build_pack_row(frag: dict, hook_path: str, frag_file: str | None = None) -> 
         except ValueError:
             row["fragment"] = Path(frag_file).as_posix()
     return {k: row[k] for k in _PACK_ORDER if k in row}
+
+
+def resolve_pack_table(settings_file: str) -> Path:
+    """TOOL-dWellOiledMachine-94 S16: the pack table, `<target root>/.claude/hook-packs.json` whatever
+    `settings_file` names, the target root being the cwd every command here is relative to and the root
+    `dispatch.js` reads it under. The self-test swaps this for one keyed on `settings_file`, so each of its
+    fixtures keeps its own table; the settings path never moves the table here."""
+    return Path.cwd() / ".claude" / PACK_TABLE
 
 
 def read_pack_table(path: Path) -> dict:
@@ -795,11 +803,11 @@ def write_pack_table(path: Path, text: str) -> None:
 
 def run(settings_file: str, frags: list, check: bool, unwire: bool = False) -> int:
     """Wire (or with `unwire`, take out) each (fragment, fragment file, resolved hook path) as a pack:
-    its row set in the pack table beside the settings file, its own pre-dispatcher entry taken out, and
-    every event's dispatcher entry re-rendered from the whole table. `check` writes nothing and exits 1
-    when either file would change."""
+    its row set in the pack table at the target root (`resolve_pack_table`), its own pre-dispatcher entry
+    taken out, and every event's dispatcher entry re-rendered from the whole table. `check` writes nothing
+    and exits 1 when either file would change."""
     path = Path(settings_file)
-    tpath = path.parent / PACK_TABLE
+    tpath = resolve_pack_table(settings_file)
     what = ", ".join(f"{f['name']} {f['event']}" for f, _ff, _hp in frags)
     try:
         before, tbefore = _dump(_load(path)), _dump(read_pack_table(tpath))
@@ -900,6 +908,11 @@ def _selftest() -> int:
     policy: dict = {}
     real_policy = globals()["read_policy_value"]
     globals()["read_policy_value"] = lambda key, default: policy.get(key, default)
+    # THE TABLE, rooted per fixture (TOOL-dWellOiledMachine-94 S16): every arm but AC10's keeps its table beside its
+    # fixture's settings file, the directory that stands in for that fixture's `<root>/.claude/`, so no arm writes
+    # the cwd's own table. AC10's arm runs a copy of this script as its callers run it, with the real resolver.
+    real_table = globals()["resolve_pack_table"]
+    globals()["resolve_pack_table"] = lambda settings_file: Path(settings_file).parent / PACK_TABLE
 
     def render_fixture(sf: Path, *frags: dict, check: bool = False, unwire: bool = False) -> int:
         """`run` over fixture fragments, each already holding its resolved hook path."""
@@ -922,6 +935,7 @@ def _selftest() -> int:
                 rel = (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
                 check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings,
                                   read_table, resolve_sibling, resolve_shipped, here)
+                check_table_root(root, capf)
             else:
                 # 18b) NO RUNTIME KIT: every entry the render writes runs the runtime kit's dispatcher, so
                 #      a render with none refuses, exit 2, and writes neither file (security, deny by default).
@@ -937,6 +951,7 @@ def _selftest() -> int:
 
         # 17d) the REAL policy reader answers a catalogue value of each key the render reads.
         globals()["read_policy_value"] = real_policy
+        globals()["resolve_pack_table"] = real_table
         assert read_policy_value("runtime.hook-failure", "closed") in ("closed", "open")
         assert read_policy_value("runtime.attended-judge", "classifier-or-person") in (
             "classifier-or-person", "allowance", "person")
@@ -958,9 +973,37 @@ def _selftest() -> int:
                     f"a settings-merge-only install failed its own selftest: {(got.stdout + got.stderr)[-600:]}"
     finally:
         globals()["read_policy_value"] = real_policy
+        globals()["resolve_pack_table"] = real_table
 
     print("settings-merge selftest: PASS")
     return 0
+
+
+def check_table_root(root, capf) -> None:
+    """TOOL-dWellOiledMachine-94 AC10: run from a scratch target root as its callers run it, two settings files
+    under `config` and `other` write ONE table, the root's `.claude/hook-packs.json`, and none beside either. The
+    script is a copy under the root, its runtime kit a stub dispatcher where the sibling probe finds it, so the
+    real `resolve_pack_table` runs and nothing outside the scratch root is written."""
+    import subprocess
+    t = root / "table-root"
+    (t / ".git").mkdir(parents=True)
+    copy = t / "s" / Path(__file__).name
+    (copy.parent / "runtime").mkdir(parents=True)   # the home `resolve_dispatcher` probes beside the script
+    (copy.parent / "runtime" / DISPATCHER).write_text("// a stub: the render resolves it, nothing runs it\n",
+                                                       encoding="utf-8")
+    copy.write_bytes(Path(__file__).read_bytes())
+    (t / "hook.js").write_text("// stub\n", encoding="utf-8")
+    frag = t / "cap.fragment.json"
+    frag.write_text(json.dumps(capf) + "\n", encoding="utf-8")
+    for sub in ("config", "other"):
+        got = subprocess.run([sys.executable, str(copy), f"{sub}/settings.json", "--fragment", str(frag),
+                              "--hook-path", "hook.js"], cwd=t, capture_output=True, text=True, encoding="utf-8",
+                             timeout=300)
+        assert got.returncode == 0, f"AC10: the {sub} render exited {got.returncode}: {(got.stdout + got.stderr)[-400:]}"
+        assert (t / sub / "settings.json").is_file() and not (t / sub / PACK_TABLE).exists(), \
+            f"AC10: the {sub} render left no settings file, or a table beside it"
+    rows = json.loads((t / ".claude" / PACK_TABLE).read_text(encoding="utf-8"))["events"]
+    assert [r["name"] for rs in rows.values() for r in rs] == [capf["name"]], rows
 
 
 def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings, read_table,

@@ -979,13 +979,13 @@ run_supervisors() {
     err=$(mkdir -p "${pidf%/*}" 2>&1) \
       || { echo "supervisor — $name · not started · cannot make ${pidf%/*}: ${err//$'\n'/ }"; continue; }
     [ -n "$TS_PID" ] || read_tick_self
-    CS_AGE=""; tok="$TS_PID $(date -u +%Y-%m-%dT%H:%M:%SZ) $TS_IMG"
+    CS_AGE=""; CS_CAUSE=""; tok="$TS_PID $(date -u +%Y-%m-%dT%H:%M:%SZ) $TS_IMG"
     if ! write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale; then
       if [ -d "$claim" ]; then echo "supervisor — $name · starting elsewhere"
       else echo "supervisor — $name · not started · claim $claim not created"; fi
       continue
     fi
-    [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · incomplete, ${CS_AGE}s old"
+    [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · $CS_CAUSE, ${CS_AGE}s old"
     printf '%s\n' "$tok" > "$claim/tick"
     check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
     remove_dir_lock "$claim" "$tok"
@@ -1013,16 +1013,19 @@ check_supervisor_live() { # slug · pid file
 # of the supervisor's beats, read off supervise.py's SUPERVISOR_BEAT_SECONDS. A claim whose pid or stamp
 # is missing, empty or unparseable — a tick that died between its `mkdir` and its write — is INCOMPLETE
 # (TOOL-dWellOiledMachine-80): stale once the directory itself is older than two beats, by the
-# `find -maxdepth 0 -mmin` reading the library's dir-lock age arm takes, its age in seconds left in
-# CS_AGE for the reap line; younger, its writer may still be writing, so it holds. The pid is the
+# `find -maxdepth 0 -mmin` reading the library's dir-lock age arm takes; younger, its writer may still be
+# writing, so it holds. On both arms a stale claim leaves its cause, `incomplete` or `dead`, in CS_CAUSE and its
+# age in seconds in CS_AGE, the directory's or the tick stamp's, for the reap line the tick prints after a take
+# returns 0 (TOOL-dWellOiledMachine-94 S8); the test reads `tick` alone, never the factory's `owner` or `until`
+# (S7). The pid is the
 # tick's own, `read_tick_self`'s, judged by `check_pid_alive` under its recorded image and stamp
 # (TOOL-dWellOiledMachine-90 S19). A tick reading `yes` is kept at any age; one reading `unknown`, a probe that
 # could not look, is judged by the age bound alone, as `no` is (90 S50), so a dead probe never blocks every
 # start. A claim written before the image was recorded keeps the pid-and-stamp reading. -> 0 stale, 1 not.
-CS_AGE=""
+CS_AGE=""; CS_CAUSE=""
 check_supervisor_claim_stale() { # claim directory
   local tpid="" tutc="" timg="" beat cutoff
-  CS_AGE=""
+  CS_AGE=""; CS_CAUSE=""
   beat=$(sed -n 's/^SUPERVISOR_BEAT_SECONDS = \([0-9][0-9]*\).*/\1/p' "$RK_DIR/supervise.py")
   [ -n "$beat" ] || return 1
   { IFS=' ' read -r tpid tutc timg < "$1/tick"; } 2>/dev/null
@@ -1030,11 +1033,13 @@ check_supervisor_claim_stale() { # claim directory
   if ! [[ $tpid =~ ^[0-9]+$ && $tutc =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
     [ -n "$(find "$1" -maxdepth 0 -mmin +$(( (2 * beat + 59) / 60 )) 2>/dev/null)" ] || return 1
     CS_AGE=$(date -r "$1" +%s 2>/dev/null) || return 1
-    CS_AGE=$(( EPOCHSECONDS - CS_AGE )); return 0
+    CS_AGE=$(( EPOCHSECONDS - CS_AGE )); CS_CAUSE=incomplete; return 0
   fi
   [ "$(check_pid_alive "$tpid" "$timg" "$tutc")" != yes ] || return 1
   cutoff=$(date -u -d "@$(( EPOCHSECONDS - 2 * beat ))" +%Y-%m-%dT%H:%M:%SZ)
-  [ "$tutc" \< "$cutoff" ]
+  [ "$tutc" \< "$cutoff" ] || return 1
+  CS_AGE=$(date -u -d "$tutc" +%s 2>/dev/null) || return 1
+  CS_AGE=$(( EPOCHSECONDS - CS_AGE )); CS_CAUSE=dead; return 0
 }
 
 # THE START, under the tick's claim (78 S3): run.host, the lease's epoch, the reconcile, the launcher

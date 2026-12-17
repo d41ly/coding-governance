@@ -85,7 +85,18 @@ if mode == "limit":   # `limit <kit dir> <session>`: a weekly limit a week ahead
     sys.dont_write_bytecode = True
     sys.path.insert(0, sys.argv[2])
     import supervise
-    supervise.run_stall_recorder(os.getcwd(), sys.argv[3], time.time() + 7 * 86400, "seven_day")
+    # TOOL-dWellOiledMachine-94 S25: the run-state record binding <session> binds the stall fixture transcript's
+    # session while the recorder runs, the session its copy's record carries, and is restored after.
+    bound = {p: p.read_bytes() for p in pathlib.Path("memory", "builds").glob("*/RUN.md")
+             if f"session: {sys.argv[3]}\n".encode() in p.read_bytes()}
+    try:
+        for p, text in bound.items():
+            p.write_bytes(text.replace(f"session: {sys.argv[3]}\n".encode(),
+                                       f"session: {supervise.read_limit_session()}\n".encode()))
+        supervise.run_stall_recorder(os.getcwd(), time.time() + 7 * 86400, "seven_day")
+    finally:
+        for p, text in bound.items():
+            p.write_bytes(text)
 elif mode == "sleep":
     time.sleep(600)
 '''
