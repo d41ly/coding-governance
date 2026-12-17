@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -67,8 +67,8 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 ### Evidence
 
 - 95 S3 says "as one spec pass whose commit subject names this unit" and "Observed by AC2", and names
-  no commit unit 90's pass is measured by (`spec-95.md:50-53`).
-- 95 §5's observability and risks lines name AC2's history probe as the signal (`spec-95.md:120-122`).
+  no commit unit 90's pass is measured by (95 S3).
+- 95 §5's observability and risks lines name AC2's history probe as the signal.
 - `build_commit` is the history leg's definition of the commit that built a unit
   (`tools/unattended/lib-unattended.sh:1186`); it skips a commit touching only the build's folder,
   so a spec pass that names TOOL-dWellOiledMachine-90 is never unit 90's build commit unless it also
@@ -140,6 +140,10 @@ none
   11 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · §4 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 95 by
+  bullet label, its S3 line as 95 S3, and its §5 line names 95 §5's lines with no range. No M3 fold:
+  the item's text matched rev-2.
 
 ## 10. Reuse audit
 

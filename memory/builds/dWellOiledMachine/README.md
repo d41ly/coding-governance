@@ -257,21 +257,21 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted](spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md) | 65 | 2 | CLOSED | rev-10 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-93 — a new arm's suite path joins the build-order write set in the caller, never in the token read the guard-legs join shares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md) | 66 | 2 | CLOSED | rev-4 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-95 — unit 90 never widens the shared spec token read: its S1 is handed whole to unit 93's caller-side join before unit 90 builds](spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md) | 66 | 2 | CLOSED | rev-2 | 2026-12-17 |
-| [TOOL-dWellOiledMachine-100 — spec 95's AC2 checks its ordering by ancestry: each rev bump is an ancestor of unit 90's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-100.md) | 67 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-101 — spec 95's ordering check is observed red: a fixture where an older spec-set commit names unit 90 and the amendment lands late](spec/2026-10-27-spec-TOOL-dWellOiledMachine-101.md) | 67 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-100 — spec 95's AC2 checks its ordering by ancestry: each rev bump is an ancestor of unit 90's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-100.md) | 67 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-101 — spec 95's ordering check is observed red: a fixture where an older spec-set commit names unit 90 and the amendment lands late](spec/2026-10-27-spec-TOOL-dWellOiledMachine-101.md) | 67 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-94 — the round-2 promotions audit's 37 medium and low findings, batched: verbs, stores, claim layout, coverage lists, renders and citations](spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md) | 67 | 2 | DEFERRED | rev-4 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-96 — an arm line's suite path is its first path-shaped token, so an annotated arm still joins the build-order write set](spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md) | 67 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 95: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints](spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md) | 67 | 2 | DEFERRED | rev-4 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md) | 67 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-102 — spec 96's S4 says what "before unit 93's pass" means, so its ordering claim names the two commits it compares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-102.md) | 68 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-103.md) | 68 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-104 — spec 96's ordering check is observed red: a fixture where unit 93's own pass touches spec 93 and no amendment precedes it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-104.md) | 68 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 95: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints](spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md) | 67 | 2 | DEFERRED | rev-5 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md) | 67 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-102 — spec 96's S4 says what "before unit 93's pass" means, so its ordering claim names the two commits it compares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-102.md) | 68 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-103.md) | 68 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-104 — spec 96's ordering check is observed red: a fixture where unit 93's own pass touches spec 93 and no amendment precedes it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-104.md) | 68 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-97 — the round-3 promotions audit's 23 medium and low findings, batched: pathspecs, the fixture session, probe environments, the ask row, renders and criteria green before their build](spec/2026-10-27-spec-TOOL-dWellOiledMachine-97.md) | 68 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-105 — spec 97's S24 says what "before units 91 to 94 build" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-105.md) | 69 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94](spec/2026-10-27-spec-TOOL-dWellOiledMachine-106.md) | 69 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-107 — spec 97's ordering check is observed red: a fixture where spec 91 already holds the amendment's string and one of four amendments lands late](spec/2026-10-27-spec-TOOL-dWellOiledMachine-107.md) | 69 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-105 — spec 97's S24 says what "before units 91 to 94 build" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-105.md) | 69 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94](spec/2026-10-27-spec-TOOL-dWellOiledMachine-106.md) | 69 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-107 — spec 97's ordering check is observed red: a fixture where spec 91 already holds the amendment's string and one of four amendments lands late](spec/2026-10-27-spec-TOOL-dWellOiledMachine-107.md) | 69 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-113 — spec 103's AC1 counts the predicate loader in spec 96's §6 preamble alone, so the fixture's copy no longer reads red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-113.md) | 69 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md) | 70 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md) | 70 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-114 — spec 106's AC1 counts the predicate loader in spec 97's §6 preamble alone, so the fixture's copy no longer reads red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-114.md) | 70 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-109 — spec 108's AC12 greps the full paths over 90's AC20 slice, so it reads red until the rewrite is made](spec/2026-10-27-spec-TOOL-dWellOiledMachine-109.md) | 71 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-110 — spec 108 gains AC22, which reads the S12 and S13 edits in spec 97 that no criterion observed](spec/2026-10-27-spec-TOOL-dWellOiledMachine-110.md) | 71 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -298,7 +298,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 802 bound to this build, across 4 record folder(s).
+Records: 806 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 351 more under prompts/ |
+| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 355 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-934.md`, `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-933.md` and 200 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

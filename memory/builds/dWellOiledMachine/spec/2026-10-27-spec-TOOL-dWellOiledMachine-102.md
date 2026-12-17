@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-102 — spec 96's S4 says what "before unit 93's pass" means, so its ordering claim names the two commits it compares
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -60,7 +60,7 @@ and the relation TOOL-dWellOiledMachine-98's predicate tests.
 ### Evidence
 
 - 96 S4 names the route and "Observed by AC5", and no commit unit 93's pass is measured by
-  (`spec-96.md:50-53`); AC5 is its only observer (`spec-96.md:179-181`).
+  (96 S4); AC5 is its only observer.
 - Re-run 2026-10-27, AC5's probe over 0689e7fa..HEAD prints the subject of e446e9582, the round-3
   spec commit authoring spec 93 (finding 12's appendix row).
 - `build_commit` skips a commit touching only the build's folder
@@ -129,6 +129,10 @@ none
   12 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · §4 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 96 by
+  bullet label, its S4 range as 96 S4, and names AC5 with no range. No M3 fold: the item's text
+  matched rev-2.
 
 ## 10. Reuse audit
 

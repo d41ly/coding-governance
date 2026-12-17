@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -54,6 +54,7 @@ placeholder AC5 alone used.
 
 - **consumes-from** `TOOL-dWellOiledMachine-96` — AC5 and the §6 preamble, which this unit rewrites before unit 96's pass
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the rewritten AC5 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-104` — 96 §4's fixture, whose first line carries the loader string 103 AC1 counts, so AC1 reads 96's §6 preamble alone
 - **hands-off** `TOOL-dWellOiledMachine-113` — AC1's last clause, which counts the loader in spec 96's §6 preamble alone (round-5 promotions audit, finding 20)
 - **hands-off** `TOOL-dWellOiledMachine-115` — §3 Edges and §4 Evidence, which gain the edge to unit 104, the two loader copies and bullet-label citations (round-5 promotions audit, findings 1, 8 and 24)
 
@@ -62,12 +63,15 @@ placeholder AC5 alone used.
 ### Evidence
 
 - 96 AC5 is `git log --reverse --format=%s <BASE>..HEAD | grep -E "TOOL-dWellOiledMachine-(93|96)([^0-9]|$)" | head -1`
-  (`spec-96.md:179-181`), and `<BASE>` appears in 96's §6 preamble and in AC5 only
-  (`grep -n "<BASE>"` over spec 96 prints lines 150 and 179, measured 2026-10-27).
+  and `<BASE>` appears in 96's §6 preamble and in AC5 only (`grep -c "<BASE>"` over spec 96 prints 2,
+  measured 2026-10-27).
 - Re-run 2026-10-27, AC5's probe prints the subject of e446e9582, which names TOOL-dWellOiledMachine-93
   and predates any amendment (finding 20's appendix row).
 - `check_amended_before_built 93 96 93` exits 1 on this tree today: no amendment and no build commit
   exist (TOOL-dWellOiledMachine-98 §4).
+- After 103 S2 and 104 S1 land, spec 96 carries the loader string twice, once in its §6 preamble and
+  once on the first line of §4's fixture: on a scratch copy built 2026-10-27, 2 over the whole file
+  and 1 in the preamble.
 
 ### Files touched (estimate)
 
@@ -102,7 +106,7 @@ states.
 
 - **AC1** — When `<AC5 of 96>` is piped to `grep -c "check_amended_before_built 93 96 93"`, it prints
   1, and piped to `grep -c "head -1"` it prints 0; `grep -c "<BASE>" <spec 96>` prints 0; and
-  `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'" <spec 96>` prints 1.
+  `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 96> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
   Red when: AC5 still orders by the first subject a log prints, or the preamble neither loads the
   predicate nor drops the unused placeholder.
 - **AC2** — When `check_amended_before_built 93 96 93` runs at this unit's pass, after unit 93 has
@@ -128,6 +132,13 @@ none
   20 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-113, TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · AC1, §3, §4 · the amendment tree's wave 3a spec pass applies, in roster
+  order, TOOL-dWellOiledMachine-113 S1 (round-5 promotions audit, finding 20: AC1's last clause
+  counts the loader in 96's §6 preamble alone, its code span on one line) and
+  TOOL-dWellOiledMachine-115 S1 (finding 1: Edges gains the consumes-from line to unit 104, whose
+  fixture shares the loader string), S2 (finding 8: §4 Evidence records the two loader copies) and
+  S17 (finding 24: §4 Evidence drops its line citations of spec 96 and counts `<BASE>` with
+  `grep -c`). No M3 fold: each item's text matched rev-2, and no two items edit one passage.
 
 ## 10. Reuse audit
 

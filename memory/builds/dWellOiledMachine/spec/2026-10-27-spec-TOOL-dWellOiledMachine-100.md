@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-100 — spec 95's AC2 checks its ordering by ancestry: each rev bump is an ancestor of unit 90's build commit
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -58,12 +58,12 @@ keeping the second half, the `design_lib` history count, which works.
 ### Evidence
 
 - 95 AC2's first half is `git log --reverse --format=%s <BASE>..HEAD | grep -E "TOOL-dWellOiledMachine-(90|95)([^0-9]|$)" | head -1`
-  and requires this unit's amendment commit (`spec-95.md:136-140`); 95's §6 preamble defines `<BASE>`
-  as RUN.md's pinned base (`spec-95.md:129-130`), which is 0689e7fa (`RUN.md:30`).
+  and requires this unit's amendment commit; 95's §6 preamble defines `<BASE>` as RUN.md's pinned
+  base, which was 0689e7fa at this spec's writing (RUN.md's `base:` fact).
 - Re-run 2026-10-27 at this spec's writing, that probe prints the subject of 089c397aa, which names
   TOOL-dWellOiledMachine-90 and predates every amendment.
 - 95 S1 rev-bumps spec 90 and 95 S2 rev-bumps spec 93, and 95 S3 claims both land before unit 90's
-  pass (`spec-95.md:29-53`).
+  pass (95 S1 to S3).
 - `check_amended_before_built 90 95 90` and `93 95 90` both exit 1 on this tree today: no amendment
   and no build commit exist (TOOL-dWellOiledMachine-98 §4).
 
@@ -124,6 +124,11 @@ none
   19 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · §4 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S17 (round-5 promotions audit, finding 24): §4 Evidence names 95 AC2
+  and 95's §6 preamble with no line ranges, RUN.md's `base:` fact in place of its line, and 95 S1 to
+  S3 in place of their range. M3 fold: RUN.md's `base:` fact names the current run's base at HEAD,
+  not 0689e7fa, so the sentence reads that 0689e7fa was the base at this spec's writing.
 
 ## 10. Reuse audit
 

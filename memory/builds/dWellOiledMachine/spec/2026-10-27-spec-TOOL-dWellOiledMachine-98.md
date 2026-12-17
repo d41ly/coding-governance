@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 95: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -97,12 +97,14 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
   local d=memory/builds/dWellOiledMachine floor a p
   floor=$(git log --diff-filter=A --format=%H -- "$d/spec/*-TOOL-dWellOiledMachine-$2.md" | tail -1)
   [ -n "$floor" ] || return 1
-  a=$(git log --reverse --format='%H %s' "$floor..HEAD" -- "$d/spec/*-TOOL-dWellOiledMachine-$1.md" \
-    | grep -E "(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-$2([^A-Za-z0-9-]|$)" | head -1 | cut -d' ' -f1)
-  p=$(. "${LIB:-tools/unattended/lib-unattended.sh}" && build_commit "$floor..HEAD" \
-    "TOOL-dWellOiledMachine-$3" "$d" "$(read_conf_value .unattended.conf GENERATED_INDEXES)" \
-    "$(read_conf_value .unattended.conf SHARED_RECORDS)")
-  [ -n "$a" ] && [ -n "$p" ] && [ "$a" != "$p" ] && git merge-base --is-ancestor "$a" "$p"
+  read -r a p < <(. "${LIB:-tools/unattended/lib-unattended.sh}" || exit 1
+    declare -A _SUBJ=(); while IFS= read -r l; do _SUBJ[${l%% *}]=" ${l#* } "; done < <(read_attribution_tokens "$floor..HEAD")
+    a=$(read_attribution_tokens --reverse "$floor..HEAD" -- "$d/spec/*-TOOL-dWellOiledMachine-$1.md" \
+      | awk -v id="TOOL-dWellOiledMachine-$2" '{ for (i = 2; i <= NF; i++) if ($i == id) { print $1; exit } }')
+    p=$(build_commit "$floor..HEAD" "TOOL-dWellOiledMachine-$3" "$d" "$(read_conf_value .unattended.conf GENERATED_INDEXES)" \
+      "$(read_conf_value .unattended.conf SHARED_RECORDS)")
+    echo "${a:--} ${p:--}")
+  [ "$a" != - ] && [ "$p" != - ] && [ "$a" != "$p" ] && git merge-base --is-ancestor "$a" "$p"
 }
 ```
 
@@ -110,14 +112,19 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
   outside the window, so an older spec-set commit naming the same ids, 089c397aa or e446e9582, is
   never read. For TOOL-dWellOiledMachine-95, -96 and -97 it is 0d8692025, the commit the report
   names, derived rather than typed.
-- **A**, the amendment, is the first commit after the floor that touches the amended spec and names
-  the amending unit as a whole token of its subject. Whole-token, so `TOOL-dWellOiledMachine-960` and
-  a record name such as `TOOL-dWellOiledMachine-98-spec-audit` do not match
-  (`memory/gotchas/id-matched-as-a-substring`).
+- **A**, the amendment, is the first commit after the floor that touches the amended spec and whose
+  attribution tokens hold the amending unit's id: `read_attribution_tokens --reverse "$floor..HEAD"`
+  over the amended spec (`tools/unattended/lib-unattended.sh:1149` at 05ab0d1f8,
+  `tools/unattended/lib-unattended.sh#read_attribution_tokens` at HEAD), the reader `build_commit`
+  itself reads, so a `Pass:` trailer attributes A as it attributes P. The match is a field compare of
+  whole tokens, so `TOOL-dWellOiledMachine-960` and a record name such as
+  `TOOL-dWellOiledMachine-98-spec-audit` do not match (`memory/gotchas/id-matched-as-a-substring`).
 - **P**, the built unit's build commit, is `build_commit`'s answer
   (`tools/unattended/lib-unattended.sh:1186`): the first commit naming the unit, by `Pass:` trailer or
   subject, that touches a path outside the build's folder and the declared indexes and shared
-  records. It is the pass-order history leg's own definition.
+  records. It is the pass-order history leg's own definition. The function first fills `_SUBJ`, the
+  cache `build_commit` consults when the caller declares it, from one `read_attribution_tokens` pass
+  over the window, as `tools/unattended/check-pass-order.sh` builds it.
 - **Verdict**: A and P both exist, differ, and A is an ancestor of P. Every empty population is a
   refusal, so no amendment, no build, or no amending spec reads red.
 
@@ -134,8 +141,7 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
 
 ### Evidence
 
-- 95 AC2 (`spec-95.md:136-140`), 96 AC5 (`spec-96.md:179-181`) and 97 AC15 (`spec-97.md:295-297`)
-  each take the first subject matching an id set over `<BASE>..HEAD`.
+- 95 AC2, 96 AC5 and 97 AC15 each take the first subject matching an id set over `<BASE>..HEAD`.
 - The function above, loaded from a scratch file and run 2026-10-27 on this tree, exits 1 for
   `90 95 90`, `93 96 93`, `91 97 91` and `94 97 94`: its floor is 0d8692025 each time, and neither an
   amendment nor a build commit exists yet.
@@ -168,7 +174,9 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
 ## 5. Production-readiness checklist
 
 - security — N/A — no write path, secret or surface; the probe reads history.
-- perf / scale — two `git log` walks and one `build_commit` walk per call, over the run's range.
+- perf / scale — one attribution pass, one `git log` and one `build_commit` walk per call; uncached,
+  `build_commit` took 5 m 04 s over a 1081-commit window and 1.2 s with `_SUBJ` filled, measured
+  2026-10-27.
 - error / empty / loading states — an absent floor, amendment or build commit returns 1.
 - observability — the verdict is the exit status; AC3 shows the empty populations read red.
 - risks — a later commit naming this unit touching spec 95 first would be read as the amendment; S3
@@ -223,6 +231,15 @@ No arm is added or moved: the predicate is a probe in spec text, and each criter
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-116, TOOL-dWellOiledMachine-117, TOOL-dWellOiledMachine-118, TOOL-dWellOiledMachine-119, TOOL-dWellOiledMachine-120, TOOL-dWellOiledMachine-121.
 - rev-4 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-7
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-122, TOOL-dWellOiledMachine-123, TOOL-dWellOiledMachine-124, TOOL-dWellOiledMachine-125, TOOL-dWellOiledMachine-126.
+- rev-5 · 2026-12-17 · §4, §5 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S13 (round-5 promotions audit, finding 14: §4's predicate fills `_SUBJ`
+  before `build_commit` walks, §5's perf line is measured), S16 (finding 15: §4 Evidence names 95
+  AC2, 96 AC5 and 97 AC15 with no line ranges) and S20 (finding 17: A is attributed by
+  `read_attribution_tokens`, so a `Pass:` trailer counts, and bullet **A** names that reader by the
+  line S20 gives). M3 fold: that line held `read_attribution_tokens` at
+  05ab0d1f8, where 115's evidence was read, and holds other code at HEAD, so bullet **A** keeps S20's
+  spelling pinned to 05ab0d1f8 and adds the `#read_attribution_tokens` form TEMPLATE-SPEC prefers;
+  bullet **P** gains one sentence naming the cache the new function fills.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-105 — spec 97's S24 says what "before units 91 to 94 build" means, and its §5 names the ancestry probe as the detector
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -65,7 +65,7 @@ unit gives S24 the commit pair per unit and re-points §5 at TOOL-dWellOiledMach
 ### Evidence
 
 - 97 S24 names the route and "Observed by AC15", and no commit any of units 91 to 94 is measured by
-  (`spec-97.md:135-140`); its §5 risks line names AC15 (`spec-97.md:225-226`).
+  (97 S24); its §5 risks line names AC15.
 - Re-run 2026-10-27, AC15's probe over 0689e7fa..HEAD prints the subject of e446e9582, which authored
   specs 91 to 94 (finding 13's appendix row).
 - Units 91, 92, 93 and 94 sit at orders 56, 31, 66 and 67 (each spec's status header), so one
@@ -135,6 +135,10 @@ none
   13 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · §4 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 97 by
+  bullet label, its S24 range as 97 S24, and names 97 §5's risks line with no range. No M3 fold: the
+  item's text matched rev-2.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-104 — spec 96's ordering check is observed red: a fixture where unit 93's own pass touches spec 93 and no amendment precedes it
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -32,9 +32,10 @@ holding that trap, a prefix-matching id and both orders, so each red case is obs
   30, whose §4 gains a `### Fixture` sub-head holding §4's script below, verbatim. Observed by AC1.
 - **S2** — 96 gains AC8. The same rev bump adds to spec 96's §6: "**AC8** — When §4's fixture script
   runs from the repository root, it prints `pass-only 1`, `prefix 1`, `before 0` and `after 1`.
-  fixture: a git repository under `%TEMP%/abb96`, that exists only while the script runs. Red when: unit 93's
-  own pass commit, or a commit naming `TOOL-dWellOiledMachine-960`, is read as the amendment, or an
+  fixture: a git repository in a fresh `abb96.XXXXXX` under `%TEMP%` directory, removed when the
+  script exits. Red when: unit 93's own pass commit, or a commit naming `TOOL-dWellOiledMachine-960`, is read as the amendment, or an
   amendment after the pass reads as ordered." Observed by AC1, AC2.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md`, whose AC8 carries the fixture text. by value: NO VALUE READERS — the fixture directory is read only by its own script.
 - **S3** — 96 §5's testing line reads "AC1 to AC8, and the arm S3 adds to spec 93's §7". Observed by
   AC1.
 - **S4** — The route. The rev bump is made at BUILD-METHOD M2's cross-read, before the first code
@@ -53,6 +54,7 @@ holding that trap, a prefix-matching id and both orders, so each red case is obs
 - **consumes-from** `TOOL-dWellOiledMachine-96` — §4, §5's testing line and §6, which gain the fixture and AC8 before unit 96's pass
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the fixture loads from spec 95 and runs
 - **hands-off** `TOOL-dWellOiledMachine-102` — AC8, which 96 S4's rewritten join names as an observer
+- **hands-off** `TOOL-dWellOiledMachine-103` — the fixture line that shares the loader string 103 AC1 counts in spec 96
 - **hands-off** `TOOL-dWellOiledMachine-115` — §3 Edges, §4's fixture, §5, §10 and the S2 and AC2 fixture texts, which gain the edge to unit 103, a per-run directory and `build_fixture` (round-5 promotions audit, findings 1, 18 and 31)
 
 ## 4. Design
@@ -64,7 +66,7 @@ The script below is what S1 places in spec 96's §4.
 ```bash
 eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md)"
 export LIB="$PWD/tools/unattended/lib-unattended.sh"
-fx=$(cygpath -u "$TEMP")/abb96; rm -rf "$fx"; git init -q "$fx"; cd "$fx" || exit 1
+fx=$(mktemp -d "$(cygpath -u "$TEMP")/abb96.XXXXXX"); trap 'cd /; rm -rf "$fx"' EXIT; git init -q "$fx"; cd "$fx" || exit 1
 git config user.email fx@fx; git config user.name fx
 s=memory/builds/dWellOiledMachine/spec; mkdir -p "$s"
 c() { git add -A; git commit -qm "$1"; }
@@ -76,7 +78,7 @@ git checkout -q -B pass-only floor; ps 1; check_amended_before_built 93 96 93; e
 git checkout -q -B prefix floor; am 2 TOOL-dWellOiledMachine-960; ps 2; check_amended_before_built 93 96 93; echo "prefix $?"
 git checkout -q -B before floor; am 3 TOOL-dWellOiledMachine-96; ps 3; check_amended_before_built 93 96 93; echo "before $?"
 git checkout -q -B after floor; ps 4; am 4 TOOL-dWellOiledMachine-96; check_amended_before_built 93 96 93; echo "after $?"
-cd - >/dev/null; rm -rf "$fx"
+cd - >/dev/null; rm -rf "$fx"; trap - EXIT
 ```
 
 In `pass-only` the pass commit is the first commit after the floor touching spec 93, as unit 93's
@@ -109,7 +111,8 @@ amendment. In `prefix` the only earlier commit touching spec 93 names a longer i
 - perf / scale — ten commits and four predicate calls.
 - error / empty / loading states — `pass-only` is the empty amendment population.
 - observability — the four printed lines.
-- risks — `cygpath` is Git Bash's; the repository runs there.
+- risks — `cygpath` is Git Bash's; the repository runs there. Each run makes its own directory, so two
+  runs on one machine never share a repository.
 - testing — AC1 to AC3.
 - migration — none.
 - user docs — none: no verb or key a user types changes.
@@ -125,7 +128,8 @@ states.
   Red when: spec 96 carries no red case for its ordering criterion.
 - **AC2** — When the script under spec 96's `### Fixture` runs, it prints `pass-only 1`, `prefix 1`,
   `before 0` and `after 1`.
-  fixture: a git repository under `%TEMP%/abb96`, that exists only while the script runs.
+  fixture: a git repository in a fresh `abb96.XXXXXX` under `%TEMP%` directory, removed when the
+  script exits.
   Red when: a pass commit or a prefix-matching id is read as the amendment, or the late case exits 0.
 - **AC3** — When `check_amended_before_built 96 104 93` runs at this unit's pass, it exits 0.
   Red when: this unit's rev bump of spec 96 lands after unit 93's build commit.
@@ -146,14 +150,26 @@ none
   30 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · S2, §3, §4, §5, AC2, §10 · the amendment tree's wave 3a spec pass applies
+  TOOL-dWellOiledMachine-115 S1 (round-5 promotions audit, finding 1: Edges gains the hands-off line
+  to unit 103, whose AC1 counts the loader string this fixture shares), S14 (finding 31: the fixture
+  makes its own `mktemp -d` directory under `%TEMP%` and removes it on exit, S2's and AC2's fixture
+  texts say so, and §5's risks line says each run makes its own directory) and S21 (finding 18: §10
+  names `build_fixture` in `routed_commits.py` and why the fixture does not use it). M3 fold: S21's
+  `routed_commits.py:387` held `build_fixture` at 05ab0d1f8 and holds other code at HEAD, so §10
+  cites it as `#build_fixture` and pins the line to 05ab0d1f8. A second fold: S14's 'removed when the
+  script exits' makes S2 retire a named thing, so S2 gains the **Readers:** clause 115 S14 carries for
+  the same text, naming spec 96.
 
 ## 10. Reuse audit
 
 The seam reused is TOOL-dWellOiledMachine-98's predicate, loaded from spec 95 exactly as the live
 criteria load it. The probe `python tools/codebase-map/reuse_lookup.py "check that a spec amendment
-commit landed before the unit's build commit"` ranked `build_fixture` as the house fixture builder; it
-builds selftest trees for code suites, not a history in four orders, so no existing seam fits the
-fixture, and the script stays a probe. The recall query below ranked the round-4 report's "stage the
+commit landed before the unit's build commit"` ranked `build_fixture` as the house fixture builder.
+The one that builds history is `tools/memory-tree/routed_commits.py#build_fixture`
+(line 387 at 05ab0d1f8), which builds a scratch repository from an ordered commit list
+in one `git fast-import`. It is not used: it is Python inside a kit self-test, and the fixture must
+run the bash predicate between commits on several branches, so the script stays a probe. The recall query below ranked the round-4 report's "stage the
 red case once" line first.
 
 Recall terms used: `python tools/memory-recall/query.py "how do we check that an amendment of a spec

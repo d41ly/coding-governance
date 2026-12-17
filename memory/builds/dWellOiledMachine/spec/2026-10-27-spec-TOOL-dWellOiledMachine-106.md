@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -53,6 +53,7 @@ placeholder AC15 alone used.
 
 - **consumes-from** `TOOL-dWellOiledMachine-97` — AC15 and the §6 preamble, which this unit rewrites before unit 97's pass
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the rewritten AC15 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-107` — 97 §4's fixture, whose first line carries the loader string 106 AC1 counts, so AC1 reads 97's §6 preamble alone
 - **hands-off** `TOOL-dWellOiledMachine-114` — AC1's last clause, which counts the loader in spec 97's §6 preamble alone (round-5 promotions audit, finding 21)
 - **hands-off** `TOOL-dWellOiledMachine-115` — §3 Edges and §4 Evidence, which gain the edge to unit 107, the two loader copies and bullet-label citations (round-5 promotions audit, findings 2, 9 and 24)
 
@@ -61,13 +62,16 @@ placeholder AC15 alone used.
 ### Evidence
 
 - 97 AC15 is `git log --reverse --format=%s <BASE>..HEAD | grep -E "TOOL-dWellOiledMachine-(91|92|93|94|97)([^0-9]|$)" | head -1`
-  (`spec-97.md:295-297`), and `<BASE>` appears in 97's §6 preamble and in AC15 only
-  (`grep -n "<BASE>"` over spec 97 prints lines 234 and 295, measured 2026-10-27).
+  and `<BASE>` appears in 97's §6 preamble and in AC15 only (`grep -c "<BASE>"` over spec 97 prints
+  2, measured 2026-10-27).
 - Re-run 2026-10-27, AC15's probe prints the subject of e446e9582, which authored specs 91 to 94
   (finding 21's appendix row).
-- 97's Files touched lists specs 91, 92, 93 and 94 (`spec-97.md:199-206`), the four the loop covers.
+- 97's Files touched lists specs 91, 92, 93 and 94, the four the loop covers.
 - `check_amended_before_built 91 97 91` and `94 97 94` exit 1 on this tree today: no amendment and no
   build commit exist (TOOL-dWellOiledMachine-98 §4).
+- After 106 S2 and 107 S1 land, spec 97 carries the loader string twice, once in its §6 preamble and
+  once on the first line of §4's fixture: on a scratch copy built 2026-10-27, 2 over the whole file
+  and 1 in the preamble.
 
 ### Files touched (estimate)
 
@@ -104,7 +108,7 @@ states.
 - **AC1** — When `<AC15 of 97>` is piped to `grep -c 'check_amended_before_built $n 97 $n'` and to
   `grep -c "91 92 93 94"`, each prints 1, and piped to `grep -c "head -1"` it prints 0;
   `grep -c "<BASE>" <spec 97>` prints 0; and
-  `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'" <spec 97>` prints 1.
+  `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 97> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
   Red when: AC15 still orders by the first subject a log prints, covers fewer than four units, or the
   preamble neither loads the predicate nor drops the unused placeholder.
 - **AC2** — When `for n in 91 92 93 94; do check_amended_before_built $n 97 $n || echo $n; done` runs
@@ -130,6 +134,13 @@ none
   21 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-5
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-114, TOOL-dWellOiledMachine-115.
+- rev-3 · 2026-12-17 · AC1, §3, §4 · the amendment tree's wave 3a spec pass applies, in roster
+  order, TOOL-dWellOiledMachine-114 S1 (round-5 promotions audit, finding 21: AC1's last clause
+  counts the loader in 97's §6 preamble alone, its code span on one line) and
+  TOOL-dWellOiledMachine-115 S4 (finding 2: Edges gains the consumes-from line to unit 107, whose
+  fixture shares the loader string), S5 (finding 9: §4 Evidence records the two loader copies) and
+  S17 (finding 24: §4 Evidence drops its line citations of spec 97 and counts `<BASE>` with
+  `grep -c`). No M3 fold: each item's text matched rev-2, and no two items edit one passage.
 
 ## 10. Reuse audit
 
