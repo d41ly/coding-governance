@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-102 — spec 96's S4 says what "before unit 93's pass" means, so its ordering claim names the two commits it compares
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -51,7 +51,7 @@ and the relation TOOL-dWellOiledMachine-98's predicate tests.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-96` — S4, which this unit rewrites before unit 96's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate whose ancestry relation S4 names, and which AC3 runs
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate whose ancestry relation S4 names, and which AC3 ran until §8 F1 rewrote it
 - **consumes-from** `TOOL-dWellOiledMachine-104` — 96 AC8, which S4's join names as an observer
 - **hands-off** `TOOL-dWellOiledMachine-115` — §4 Evidence's citations of spec 96, rewritten by bullet label (round-5 promotions audit, finding 6)
 
@@ -103,15 +103,13 @@ states.
 - **AC1** — When `<S4 of 96>` is piped to `grep -c "not TOOL-dWellOiledMachine-93"`, to
   `grep -c "build_commit"` and to `grep -c "Observed by AC5, AC8"`, each prints 1.
   Red when: S4 still names no commit pair, or lets the subject name the unit it must precede.
-- **AC2** — When `git log --reverse --format=%s 0d8692025..HEAD -- <spec 93>` is piped to
-  `grep -E '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-96([^A-Za-z0-9-]|$)' | head -1` at this unit's pass,
-  it prints one subject, and that subject piped to
-  `grep -cE '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-93([^A-Za-z0-9-]|$)'` prints 0.
-  figure: 0d8692025 is PINNED, the commit adding spec 96, measured 2026-10-27.
-  Red when: no amendment of spec 93 names unit 96, or its subject names unit 93.
-- **AC3** — When `check_amended_before_built 96 102 93` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 96 lands after unit 93's build commit, so unit 96's pass ran
-  the old S4.
+- **AC2** — When `grep -c '^\*\*Status:\*\* CLOSED' <spec 93>` runs, it prints 1.
+  Red when: spec 93 is reopened, so unit 96's amendment of it can land by S4's route again and the
+  subject that amendment carries matters again (§8 F2).
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 96> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-102 S1 (finding 12:"`, it prints 1.
+  Red when: spec 96's revision log records no amendment by this unit, so the S4 that AC1 reads never
+  landed by S2's route (§8 F1).
 
 ## 7. Gates
 
@@ -121,7 +119,26 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 93 is CLOSED?** AC3 ran `check_amended_before_built 96
+  102 93`. Unit 93 built at 4ab47571e, and this unit's rev bump of spec 96 landed at c5e8c0b12, the
+  wave 4b pass, after it, so the call can only read red. The ordering was missed because the
+  amendment tree's spec passes ran after the run had already built unit 93, so M2's cross-read did
+  not precede that code pass. The amendment corrects spec 96's S4, the sentence stating its route,
+  which is spec text only: no code unit 93 built reads it. (a) rewrite AC3 as the observation that
+  spec 96's revision log records this unit's amendment, whose text AC1 reads; (b) keep the call,
+  which can only read red; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — How is AC2 settled, which reads unit 96's amendment of CLOSED spec 93?** AC2 read the
+  subject of the first commit after 0d8692025 that touches spec 93 and names unit 96, and required
+  it not to name unit 93. Spec 93 is CLOSED (P19), built at 4ab47571e, so that amendment never
+  lands: at c5e8c0b12 no such commit exists and AC2 can only read red. It is not an ordering
+  criterion, since it names no build commit, but it fails for the same reason: the run built unit 93
+  before the amendment tree's spec passes ran. Spec 96 owes its amendment of spec 93 as a
+  supersession, written by wave 5b, with no commit to spec 93 whose subject could name the wrong
+  unit. (a) rewrite AC2 as the observation that spec 93 stays CLOSED, which turns red if the
+  amendment can land by S4's route again; (b) keep AC2, which can only read red; (c) delete AC2.
+  RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -133,6 +150,11 @@ none
   TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 96 by
   bullet label, its S4 range as 96 S4, and names AC5 with no range. No M3 fold: the item's text
   matched rev-2.
+- rev-4 · 2026-12-17 · AC2, AC3, §3, §8 · the amendment tree's wave 5a settles each ordering
+  criterion whose built unit is CLOSED: AC3's call against unit 93's build commit can only read red,
+  so by F1 it reads the amendment recorded in spec 96's revision log, and by F2 AC2, which reads an
+  amendment of CLOSED spec 93 that never lands, observes that spec 93 stays CLOSED
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

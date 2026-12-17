@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-101 — spec 95's ordering check is observed red: a fixture where an older spec-set commit names unit 90 and the amendment lands late
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -78,7 +78,7 @@ echo 1 > "$s/x-TOOL-dWellOiledMachine-90.md"
 c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-90"
 echo 1 > "$s/x-TOOL-dWellOiledMachine-95.md"; echo 2 >> "$s/x-TOOL-dWellOiledMachine-90.md"
 c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-95"; git tag floor
-am() { echo "a$1" >> "$s/x-TOOL-dWellOiledMachine-90.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-95 amends spec 90"; }
+am() { printf '## 9.\n- a%s · TOOL-dWellOiledMachine-95\n' "$1" >> "$s/x-TOOL-dWellOiledMachine-90.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-95 amends spec 90"; }
 ps() { mkdir -p tools; echo "p$1" >> tools/x.py; echo "s$1" >> "$s/x-TOOL-dWellOiledMachine-90.md"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-90 built"; }
 git checkout -q -B before floor; am 1; ps 1; check_amended_before_built 90 95 90; echo "before $?"
 git checkout -q -B after floor; ps 2; am 2; check_amended_before_built 90 95 90; echo "after $?"
@@ -89,7 +89,9 @@ cd - >/dev/null; rm -rf "$fx"; trap - EXIT
 
 The first commit stands in for 089c397aa: it names unit 90 and touches spec 90 before the floor. The
 last line is what the old subject-order probe printed on that history, kept so the criterion shows the
-defect beside its fix. The pass commit also touches spec 90, as a real pass flips its status.
+defect beside its fix. The pass commit also touches spec 90, as a real pass flips its status. Each
+amendment writes a §9 line naming `TOOL-dWellOiledMachine-95`, the content the predicate reads
+(TOOL-dWellOiledMachine-98 S4).
 
 ### Evidence
 
@@ -98,6 +100,8 @@ defect beside its fix. The pass commit also touches spec 90, as a real pass flip
 - This script, run 2026-10-27 with TOOL-dWellOiledMachine-98's function loaded from a scratch file,
   printed `before 0`, `after 1`, `unbuilt 1`, then
   `spec(dWellOiledMachine): TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-90`.
+- Re-run 2026-12-17 at c5e8c0b12, with the predicate loaded from spec 98 at rev-7 and the amendment
+  writing its §9 line, it printed the same four lines and removed its directory.
 - `/tmp` in this repository's Git Bash is `%TEMP%` (`cygpath -w /tmp`), and the fixture rule puts a
   repository there under a short name.
 
@@ -152,7 +156,17 @@ No arm is added or moved: the fixture is a probe this unit's AC2 runs.
 
 ## 8. Open questions
 
-none
+- **F1 — Does AC2, whose fixture calls the predicate with built unit 90, stay?** Its unit 90 is a
+  scratch commit in the fixture's own repository, not the CLOSED unit 90 built at cd9a7e690, so the
+  order it reads is the one the fixture stages, and it prints `before 0`, `after 1` and `unbuilt 1`,
+  measured 2026-12-17 (§4 Evidence). (a) keep it; (b) rename the fixture's units, which breaks the
+  stand-in for 089c397aa. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — Does AC3, which orders unit 95's amendment before unit 90's build commits, stay?** It reads
+  pinned commits, and 24ceb3147 is an ancestor of cd9a7e690, 01fb6edd9, 9a3f2457e and eba3fa9b6, read
+  2026-12-17, so it holds. (a) keep it; (b) rewrite it as a text observation, which drops an order
+  that held. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -176,6 +190,11 @@ none
   predicate from spec 98, its one home, Files touched drops spec 95 and the README, AC1 and AC2 read
   this spec in place of spec 95, and AC3 reads unit 95's amendment 24ceb3147 as an ancestor of unit
   90's four build commits (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · §4, §8 · the amendment tree's wave 5a settles the predicate's attribution
+  fault for this fixture: spec 98's predicate now finds the amendment by the amended spec's §9, so
+  the fixture's amendment writes a §9 line naming TOOL-dWellOiledMachine-95, §4 Evidence records the
+  counts it prints, and F1 and F2 keep AC2 and AC3, whose built unit is 90
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

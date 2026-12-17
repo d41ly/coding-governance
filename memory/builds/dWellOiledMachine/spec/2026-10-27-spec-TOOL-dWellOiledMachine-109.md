@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-109 — spec 108's AC12 greps the full paths over 90's AC20 slice, so it reads red until the rewrite is made
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -55,7 +55,7 @@ red on today's spec 90 and green only once the rewrite has landed.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-108` — AC12, which this unit rewrites before unit 108's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 retired the call as moot
 
 ## 4. Design
 
@@ -110,9 +110,9 @@ from the repository root; the predicate is loaded as TOOL-dWellOiledMachine-98 �
   of the rewritten AC12, they print 0, 0 and 0; and when `<spec 90>` at this unit's pass, after unit
   90 has built, is piped the same way, they print 1, 1 and 0.
   Red when: the rewritten AC12 reads green on spec 90 before its AC20 was rewritten.
-- **AC3** — When `check_amended_before_built 108 109 92` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 108 lands after unit 92's build commit, the earliest build
-  that spec 108's corrections reach (through 97 S20).
+- **AC3** — When `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` runs, it prints 1.
+  Red when: unit 92 is no longer WONTDO, so the order of this unit's rev bump of spec 108 against
+  unit 92's build commit, which §8 F1 retired as moot, matters again.
 
 ## 7. Gates
 
@@ -122,18 +122,30 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 92 is WONTDO?** AC3 ran `check_amended_before_built
+  108 109 92`. Unit 92 is the earliest build spec 108's corrections reach, and unit 92 is WONTDO,
+  retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z (TOOL-dPlacedRequest-24 landed
+  the one `write_dir_lock` factory, so no second definition exists for its ask row to warn about),
+  and it has no build commit, so the call can never hold. (a) retire the call as moot, keeping AC3
+  as the observation that unit 92 stays WONTDO, which turns red if the order matters again; (b) keep
+  the call, which can never hold; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-5 promotions, finding
   27 (B1).
+- rev-2 · 2026-12-17 · AC3, §3, §8, §10 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is WONTDO: AC3's call against unit 92's build commit can never hold, so by F1 it
+  is retired as moot and AC3 observes that unit 92 stays WONTDO; the Edges line to
+  TOOL-dWellOiledMachine-98 and §10 name spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 
 The seams reused are spec 108's own `<X of spec N>` slice convention, kept as AC12 already spells
 it, and TOOL-dWellOiledMachine-98's predicate over `build_commit`
-(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 95 rather than copied. No new probe is
+(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 98 rather than copied. No new probe is
 minted. The recall query below ranked this finding's own report second and TOOL-aHonedRuleset-12
 first, the open ask for an anti-vacuity arm that runs criterion greps at base, which §3 leaves to
 that ask.

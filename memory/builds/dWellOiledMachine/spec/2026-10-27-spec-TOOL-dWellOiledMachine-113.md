@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-113 — spec 103's AC1 counts the predicate loader in spec 96's §6 preamble alone, so the fixture's copy no longer reads red
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -54,7 +54,7 @@ unit scopes the count to 96's §6 preamble, the one place 103 S2 writes.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-103` — AC1's last clause, which this unit rewrites before unit 103's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 rewrote AC3
 - **hands-off** `TOOL-dWellOiledMachine-121` — S1 and AC1, which name the rewritten clause by its place and read the whole-file count as gone (round-6 promotions audit, finding 28)
 
 ## 4. Design
@@ -106,8 +106,10 @@ runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine
 - **AC2** — When `<preamble 96>` is piped to `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"`
   at this unit's pass, after 103 S2 and 104 S1 have both landed in spec 96, it prints 1.
   Red when: the scoped count reads the fixture's copy too, or the preamble load is missing.
-- **AC3** — When `check_amended_before_built 103 113 93` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 103 lands after unit 93's build commit.
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 103> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-113 S1 (round-5 promotions audit, finding 20:"`, it prints 1.
+  Red when: spec 103's revision log records no amendment by this unit, so the text AC1 reads
+  never landed by this unit's route (§8 F1).
 
 ## 7. Gates
 
@@ -117,7 +119,15 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 93 is CLOSED?** AC3 ran `check_amended_before_built
+  103 113 93`. Unit 93 built at 4ab47571e, and this unit's rev bump of spec 103 landed at b1b9c4771,
+  the wave 3 pass, after it, so the call can only read red. The ordering was missed because the run
+  built unit 93 before the amendment tree's spec passes ran, so M2's cross-read did not precede that
+  code pass. The amendment corrects 103 AC1's last clause, the loader count in 96's §6 preamble,
+  spec text of an unbuilt unit: no code unit 93 built reads it. (a) rewrite AC3 as the observation
+  that spec 103's revision log records this unit's amendment, whose text AC1 reads; (b) keep
+  the call, which can only read red; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -129,6 +139,11 @@ none
   TOOL-dWellOiledMachine-121 S9 (round-6 promotions audit, finding 28): S1 names the clause it
   rewrites by its place, and AC1 reads the whole-file count as gone. No M3 fold: the item's text
   matched rev-2.
+- rev-4 · 2026-12-17 · AC3, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED: AC3's call against unit 93's build commit can only read red, so by F1
+  it reads the amendment recorded in spec 103's revision log, and the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

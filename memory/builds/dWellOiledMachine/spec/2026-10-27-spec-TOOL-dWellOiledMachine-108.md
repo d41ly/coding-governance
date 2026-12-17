@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -257,7 +257,7 @@ s=memory/builds/dWellOiledMachine/spec; mkdir -p "$s"
 c() { git add -A; git commit -qm "$1"; }
 echo 1 > "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-97"
 echo 1 > "$s/x-TOOL-dWellOiledMachine-108.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108"; git tag floor
-am() { echo a >> "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108 amends spec 97"; }
+am() { printf '## 9.\n- a · TOOL-dWellOiledMachine-108\n' >> "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108 amends spec 97"; }
 ps() { mkdir -p tools; echo p >> "tools/x$1.py"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-$1 built"; }
 run() { r=$(eval "$l" | tr '\n' ' '); check_amended_before_built 97 108 94; echo "$1 [${r% }] old $?"; }
 git checkout -q -B ordered floor; am; for n in 92 91 90 93 94; do ps $n; done; run ordered
@@ -266,8 +266,10 @@ git checkout -q -B unamended floor; for n in 92 91 90 93 94; do ps $n; done; run
 ```
 
 The passes run in build order, unit 92 first, as orders 31, 56, 65, 66 and 67 put them. `old` is the
-exit status of the single call: 0 on the `late` history is the defect, printed beside the loop that
-catches it.
+exit status of the single call. Each amendment writes a §9 line naming this unit, the content the
+predicate reads (TOOL-dWellOiledMachine-98 S4). Since wave 5a AC21's loop holds unit 94 alone (§8
+F2), so the loop and the single call agree: the `late` history, whose amendment precedes unit 94's
+build, reads as ordered, and the `unamended` one names 94.
 
 ### What the walk does not check
 
@@ -409,14 +411,15 @@ pass, after units 90 to 97 have built.
   Red when: a re-run of unit 92's pass appends a second disposition row.
 - **AC20** — When `grep -c "GATES_HEAD" tools/check-spec-tokens.py` runs, it prints 0.
   Red when: the checker keeps a binding nothing reads.
-- **AC21** — When `check_amended_before_built 96 108 93` runs, it exits 0, when
+- **AC21** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 96> | tr -s '\n ' ' '` is piped
+  to `grep -c "TOOL-dWellOiledMachine-108 S1, S2, S5"`, it prints 1, when
   `for c in cd9a7e690 01fb6edd9 9a3f2457e eba3fa9b6; do git merge-base --is-ancestor 24ceb3147 $c || echo $c; done`
-  runs, it prints nothing, and when
-  `for n in 90 91 92 93 94; do check_amended_before_built 97 108 $n || echo $n; done` runs, it prints
-  nothing.
-  Red when: a rev bump of this batch lands after the build commit of a unit whose spec it corrects,
-  directly or through spec 97's own amendments, and the loop prints that unit, or unit 95's
-  amendment is not an ancestor of one of unit 90's build commits.
+  runs, it prints nothing, when `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 97> | tr -s '\n ' ' '`
+  is piped to `grep -c "TOOL-dWellOiledMachine-108's spec-97 items"`, it prints 1, and when
+  `for n in 94; do check_amended_before_built 97 108 $n || echo $n; done` runs, it prints nothing.
+  Red when: spec 96's or spec 97's revision log records no amendment by this batch, unit 95's
+  amendment is not an ancestor of one of unit 90's build commits, or this batch's amendment of spec
+  97 lands after unit 94's build commit and the loop prints 94.
   figure: 24ceb3147, unit 95's amendment of specs 90 and 93, and unit 90's four build commits are
   PINNED, read 2026-12-17.
 - **AC22** — When `<AC1 of spec 97>` is piped to `grep -cF "tr '\n' ' '"` and to
@@ -426,11 +429,12 @@ pass, after units 90 to 97 have built.
   Red when: S12's slice or S13's base line is missing from spec 97.
 - **AC23** — When
   `sed -n '/^### Fixture/,/^### /p' <spec 108> | sed -n '/^eval/,/run unamended$/p;/run unamended$/q' | bash`
-  runs from the repository root, it prints `ordered [] old 0`, `late [92] old 0` and
-  `unamended [90 91 92 93 94] old 1`.
+  runs from the repository root, it prints `ordered [] old 0`, `late [] old 0` and
+  `unamended [94] old 1`.
   fixture: a git repository in a fresh `abb108.XXXXXX` under `%TEMP%` directory, removed when the
   script exits.
-  Red when: AC21's loop reads a bump landed after unit 92's build commit as ordered.
+  Red when: AC21's loop reads an unamended history as ordered, or an amendment landed before unit
+  94's build commit as late.
 
 ## 7. Gates
 
@@ -451,6 +455,21 @@ amended units declare stay on their own §7 lines.
   2026-10-27, delegated): (b); (a) is recorded at the M2 cross-read that lands S11, as a surfaced
   park entry in the run-state file naming the two template paragraphs, so the wrap-up offers it to
   the owner. widens: none · relaxes: none
+- **F2 — How is AC21 settled, whose calls name units 90 to 93 as built?** Unit 90 built at
+  cd9a7e690, 91 at 68853f15f and 93 at 4ab47571e, all CLOSED; unit 92 is WONTDO, retired as moot by
+  RUN.md's rescope entry of 2026-12-13T08:29:02Z. This batch's amendments of specs 96 and 97 landed
+  at c5e8c0b12, the wave 4b and 4c pass, after all three build commits, so `96 108 93` and `97 108
+  $n` for 90, 91 and 93 can only read red, and for 92 can never hold. The ordering was missed
+  because the amendment tree's spec passes ran after the run had already built units 90, 91 and 93,
+  so M2's cross-read did not precede those code passes. What the amendments correct is spec text:
+  the corrections of specs 96 and 97 reach units 90, 91 and 93 only through those specs' own
+  amendments of CLOSED specs, which specs 96 and 97 owe as supersessions, written by wave 5b. (a)
+  For 91, 92 and 93's calls and `96 108 93`, rewrite each clause as the observation that the
+  amending revision line is recorded in spec 96 or 97, drop 92 from the loop as moot, and keep `97
+  108 94`, which can hold; (b) keep the calls, which can only read red; (c) delete AC21. RESOLVED
+  (agent, 2026-12-17, delegated): (a); the pinned 24ceb3147 clause stays, since unit 95's amendment
+  is an ancestor of unit 90's four build commits, read 2026-12-17.
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -492,6 +511,12 @@ amended units declare stay on their own §7 lines.
   and AC21's spec-95 call reads unit 95's amendment 24ceb3147 as an ancestor of unit 90's four build
   commits. The spec-96 and spec-97 items stand for waves 4b and 4c
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-6 · 2026-12-17 · §4, §6, AC21, AC23, §8 · the amendment tree's wave 5a settles the ordering
+  criteria whose built unit is CLOSED or WONTDO: AC21's calls for units 90, 91, 92 and 93 can only
+  read red, so by F2 they become revision-log observations, 92 leaves the loop as moot and 94 stays;
+  the fixture's amendment writes a §9 line naming this unit, the content spec 98's predicate now
+  reads, and AC23 states the counts it prints
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

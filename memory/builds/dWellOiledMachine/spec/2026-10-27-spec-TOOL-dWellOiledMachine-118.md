@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-118 — reverting S6 turns spec 115's AC4 red: its red case names the revert and §4 records the reading that shows it
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 73 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 73 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -56,7 +56,7 @@ at the build, never at S6.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-115` — AC4's red case and §4 Evidence, which this unit rewrites before spec 115's amendments land
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 rewrote AC3
 
 ## 4. Design
 
@@ -114,9 +114,10 @@ predicate is loaded as TOOL-dWellOiledMachine-98 §6 states.
   `sed -E "s#'?tools/runtime/(supervise.py)'? '?tools/memory-tree/(door_fixture.py)'?#\1 \2#"`, the
   same count prints 0.
   Red when: 108 AC8 kept the bare names, or the staged revert still counts a full path.
-- **AC3** — When `check_amended_before_built 115 118 90` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 115 lands after unit 90's build commit, the earliest build
-  that spec 115's corrections reach, as 115 AC17's pair for spec 98 names.
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 115> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-118 (finding 18:"`, it prints 1.
+  Red when: spec 115's revision log records no amendment by this unit, so the text AC1 reads
+  never landed by this unit's route (§8 F1).
 
 ## 7. Gates
 
@@ -127,17 +128,30 @@ unit's pass.
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 90 is CLOSED?** AC3 ran `check_amended_before_built
+  115 118 90`. Unit 90 built at cd9a7e690, and this unit's rev bump of spec 115 landed at 26dbb147a,
+  the wave 2 pass, after it, so the call can only read red. The ordering was missed because the run
+  built unit 90 before the amendment tree's spec passes ran, so M2's cross-read did not precede that
+  code pass. The amendment corrects 115 AC4's red case and §4 Evidence, spec text of an unbuilt
+  unit: no code unit 90 built reads it. (a) rewrite AC3 as the observation that spec 115's revision
+  log records this unit's amendment, whose text AC1 reads; (b) keep the call, which can only
+  read red; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-6 promotions, finding
   18 (H1).
+- rev-2 · 2026-12-17 · AC3, §3, §8, §10 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED: AC3's call against unit 90's build commit can only read red, so by F1
+  it reads the amendment recorded in spec 115's revision log, and the Edges line to
+  TOOL-dWellOiledMachine-98 and §10 name spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 
 The seams reused are 115's own `<X of spec N>` slice and TOOL-dWellOiledMachine-98's predicate over
-`build_commit` (`tools/unattended/lib-unattended.sh:1186`), loaded from spec 95 rather than copied.
+`build_commit` (`tools/unattended/lib-unattended.sh:1186`), loaded from spec 98 rather than copied.
 The staged revert is a pipe, so it mints no fixture.
 
 Probe: `python tools/codebase-map/reuse_lookup.py "slice one section of a spec and count a token in it"`

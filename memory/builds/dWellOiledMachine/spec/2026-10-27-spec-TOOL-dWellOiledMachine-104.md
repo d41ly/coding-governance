@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-104 — spec 96's ordering check is observed red: a fixture where unit 93's own pass touches spec 93 and no amendment precedes it
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -76,7 +76,7 @@ c() { git add -A; git commit -qm "$1"; }
 echo 1 > "$s/x-TOOL-dWellOiledMachine-93.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-93"
 echo 1 > "$s/x-TOOL-dWellOiledMachine-96.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-96"; git tag floor
 ps() { mkdir -p tools; echo "p$1" >> tools/x.py; echo "INPROGRESS $1" >> "$s/x-TOOL-dWellOiledMachine-93.md"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-93 built"; }
-am() { echo "a$1" >> "$s/x-TOOL-dWellOiledMachine-93.md"; c "spec(dWellOiledMachine): $2 amends spec 93"; }
+am() { printf '## 9.\n- a%s · %s\n' "$1" "$2" >> "$s/x-TOOL-dWellOiledMachine-93.md"; c "spec(dWellOiledMachine): $2 amends spec 93"; }
 git checkout -q -B pass-only floor; ps 1; check_amended_before_built 93 96 93; echo "pass-only $?"
 git checkout -q -B prefix floor; am 2 TOOL-dWellOiledMachine-960; ps 2; check_amended_before_built 93 96 93; echo "prefix $?"
 git checkout -q -B before floor; am 3 TOOL-dWellOiledMachine-96; ps 3; check_amended_before_built 93 96 93; echo "before $?"
@@ -86,7 +86,9 @@ cd - >/dev/null; rm -rf "$fx"; trap - EXIT
 
 In `pass-only` the pass commit is the first commit after the floor touching spec 93, as unit 93's
 status flip would be; a predicate reading "first commit touching the spec" would call it the
-amendment. In `prefix` the only earlier commit touching spec 93 names a longer id.
+amendment. In `prefix` the only earlier commit touching spec 93 names a longer id. Each amendment
+writes a §9 line naming the unit its second argument gives, the content the predicate reads
+(TOOL-dWellOiledMachine-98 S4), so `prefix` stages that line naming `TOOL-dWellOiledMachine-960`.
 
 ### Evidence
 
@@ -95,6 +97,8 @@ amendment. In `prefix` the only earlier commit touching spec 93 names a longer i
   this spec alone (finding 31 shows it fails for spec 91).
 - These four cases, run 2026-10-27 with TOOL-dWellOiledMachine-98's function loaded from a scratch
   file, printed 1, 1, 0 and 1 in that order.
+- Re-run 2026-12-17 at c5e8c0b12, with the predicate loaded from spec 98 at rev-7 and each
+  amendment writing its §9 line, they printed `pass-only 1`, `prefix 1`, `before 0` and `after 1`.
 
 ### Files touched (estimate)
 
@@ -134,8 +138,10 @@ states.
   fixture: a git repository in a fresh `abb96.XXXXXX` under `%TEMP%` directory, removed when the
   script exits.
   Red when: a pass commit or a prefix-matching id is read as the amendment, or the late case exits 0.
-- **AC3** — When `check_amended_before_built 96 104 93` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 96 lands after unit 93's build commit.
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 96> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-104 S1 to S3 (finding 30:"`, it prints 1.
+  Red when: spec 96's revision log records no amendment by this unit, so the fixture AC1 and AC2
+  read never landed by its route (§8 F2).
 
 ## 7. Gates
 
@@ -145,7 +151,22 @@ No arm is added or moved: the fixture is a probe that 96 AC8 and this unit's AC2
 
 ## 8. Open questions
 
-none
+- **F1 — Does AC2, whose fixture calls the predicate with built unit 93, stay?** Its unit 93 is a
+  scratch commit in the fixture's own repository, not the CLOSED unit 93 built at 4ab47571e, so the
+  order it reads is the one each case stages; the script prints `pass-only 1`, `prefix 1`,
+  `before 0` and `after 1`, measured 2026-12-17 (§4 Evidence). AC2 runs spec 96's copy, which reads
+  green once wave 5b re-copies this fixture into spec 96. (a) keep it; (b) rename the fixture's
+  units. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — How is AC3 settled, whose built unit 93 is CLOSED?** AC3 ran
+  `check_amended_before_built 96 104 93`. This unit's rev bump of spec 96 landed at c5e8c0b12, the
+  wave 4b pass, after unit 93's build commit 4ab47571e, so the call can only read red. The ordering
+  was missed because the run built unit 93 before the amendment tree's spec passes ran, so M2's
+  cross-read did not precede that code pass. The amendment adds spec 96's fixture, AC8 and testing
+  line, spec text only: no code unit 93 built reads it. (a) rewrite AC3 as the observation that spec
+  96's revision log records this unit's amendment; (b) keep the call; (c) delete AC3. RESOLVED
+  (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -167,6 +188,12 @@ none
   rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
   is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
   spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · §4, AC3, §8 · the amendment tree's wave 5a settles the predicate's attribution
+  fault for this fixture and each ordering criterion whose built unit is CLOSED: the fixture's
+  amendment writes a §9 line naming its unit, the content spec 98's predicate now reads, and §4
+  Evidence records the counts it prints; F1 keeps AC2, whose unit 93 is a scratch commit, and by F2
+  AC3 reads the amendment recorded in spec 96's revision log
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

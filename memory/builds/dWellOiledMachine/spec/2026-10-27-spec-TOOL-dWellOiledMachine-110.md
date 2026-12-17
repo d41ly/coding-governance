@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-110 — spec 108 gains AC22, which reads the S12 and S13 edits in spec 97 that no criterion observed
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -56,7 +56,7 @@ it.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-108` — S12, S13 and §6, which gain the joins, the exact §4 line and AC22 before unit 108's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 retired the call as moot
 - **hands-off** `TOOL-dWellOiledMachine-112` — AC22, which 112 counts when it sets 108's criterion range to AC1 to AC23
 - **hands-off** `TOOL-dWellOiledMachine-121` — S2's AC22 text and §4 Evidence, whose first count keys on `tr '\n' ' '` and whose §4 clause is flattened before its count (round-6 promotions audit, findings 5 and 20)
 
@@ -112,9 +112,9 @@ is loaded as TOOL-dWellOiledMachine-98 §6 states.
   and when they run over `<spec 97>` at this unit's pass, after spec 108's amendments of spec 97 have
   landed, they print 1, 1 and 1.
   Red when: AC22 reads green on spec 97 before S12 and S13 were applied.
-- **AC3** — When `check_amended_before_built 108 110 92` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 108 lands after unit 92's build commit, the earliest build
-  that spec 108's corrections reach (through 97 S20).
+- **AC3** — When `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` runs, it prints 1.
+  Red when: unit 92 is no longer WONTDO, so the order of this unit's rev bump of spec 108 against
+  unit 92's build commit, which §8 F1 retired as moot, matters again.
 
 ## 7. Gates
 
@@ -124,7 +124,14 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 92 is WONTDO?** AC3 ran `check_amended_before_built
+  108 110 92`. Unit 92 is the earliest build spec 108's corrections reach, and unit 92 is WONTDO,
+  retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z (TOOL-dPlacedRequest-24 landed
+  the one `write_dir_lock` factory, so no second definition exists for its ask row to warn about),
+  and it has no build commit, so the call can never hold. (a) retire the call as moot, keeping AC3
+  as the observation that unit 92 stays WONTDO, which turns red if the order matters again; (b) keep
+  the call, which can never hold; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -137,12 +144,17 @@ none
   first count reads `tr '\n' ' '`, a token only 108 S12 writes into 97 AC1, in place of `AC20`, and
   its §4 clause is flattened before its count; §4 Evidence's third bullet says 108 S10 also names
   `AC20` in 97 AC1. No M3 fold: each item's text matched rev-2.
+- rev-4 · 2026-12-17 · AC3, §3, §8, §10 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is WONTDO: AC3's call against unit 92's build commit can never hold, so by F1 it
+  is retired as moot and AC3 observes that unit 92 stays WONTDO; the Edges line to
+  TOOL-dWellOiledMachine-98 and §10 name spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 
 The seams reused are spec 108's own `<X of spec N>` slice and its §6 numbering, extended by one
 criterion, and TOOL-dWellOiledMachine-98's predicate over `build_commit`
-(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 95 rather than copied. No new probe is
+(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 98 rather than copied. No new probe is
 minted. The recall query below ranked this finding's own report and TOOL-aHonedRuleset-12, the open
 ask for criteria greps run at base, among its first hits.
 

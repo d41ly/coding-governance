@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-115 — the round-5 promotions audit's 24 medium and low findings, batched: loader counts, pathspecs, the bare-bash walk, the predicate's cache and attribution, fixture directories and citations
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -120,9 +120,9 @@ spec N's own amendment lands at the same M2 cross-read.
   `subprocess.run(['bash', 'x'] + y)`. 108 AC10 becomes §4's AC10 text, whose spelling counts
   `isinstance(n,(ast.List,ast.Tuple))` and requires `not in ok` absent, which only this walk
   satisfies. Observed by AC7.
-- **S13** — Finding 14 (M6), on TOOL-dWellOiledMachine-98 §4 and §5. 98's predicate becomes §4's
-  function below, which fills `_SUBJ` from one `read_attribution_tokens` pass over the window before
-  `build_commit` walks it. 98 §5's perf line reads "one attribution pass, one `git log` and one
+- **S13** — Finding 14 (M6), on TOOL-dWellOiledMachine-98 §4 and §5. 98's predicate fills `_SUBJ`
+  from one `read_attribution_tokens` pass over the window before `build_commit` walks it; spec 98's
+  §4 holds the function, its one text. 98 §5's perf line reads "one attribution pass, one `git log` and one
   `build_commit` walk per call; uncached, `build_commit` took 5 m 04 s over a 1081-commit window and
   1.2 s with `_SUBJ` filled, measured 2026-10-27." Observed by AC8.
 - **S14** — Finding 31 (M7), on TOOL-dWellOiledMachine-101, -104 and -107 §4, §5 and the criteria
@@ -150,10 +150,13 @@ spec N's own amendment lands at the same M2 cross-read.
   build-order rows are refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render.' 108 AC15's
   first clause reads 'When `<S1 of spec 90>` is piped to `grep -c "tree-wide re-render"`, it prints
   1', a phrase only 108 S17 adds: 95 S1's text for 90's S1 carries none. Observed by AC12.
-- **S20** — Finding 17 (L4), on 98 §4. The predicate finds A with
-  `read_attribution_tokens --reverse "$floor..HEAD"` over the amended spec and keeps the first commit
-  whose tokens hold the amending unit's id, so a `Pass:` trailer attributes A as it attributes P. 98's
-  bullet **A** says so, and names `tools/unattended/lib-unattended.sh:1149`. Observed by AC8.
+- **S20** — Finding 17 (L4), on 98 §4. A subject-only read of A misses an amendment whose `Pass:`
+  trailer names its unit. Wave 3a made A the first commit whose attribution tokens hold the amending
+  unit's id; wave 5a replaced that read, since every amendment commit carries `Pass: none`, which
+  names no unit, with the amended spec's §9 content, which no trailer blanks (98 S4, 98 §8 F2). 98's
+  bullet **A** says so, and names `tools/unattended/lib-unattended.sh:1149`, the superseded reader.
+  Observed by AC8.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md`, whose bullet **A** names the superseded attribution read, and this spec's AC8, which counts it gone. by value: NO VALUE READERS — spec prose no program reads.
 - **S21** — Finding 18 (L5), on 101, 104 and 107 §10. Each names `build_fixture`
   (`tools/memory-tree/routed_commits.py:387`), which builds a scratch repository from an ordered
   commit list in one `git fast-import`, and says why it is not used: it is Python inside a kit
@@ -185,11 +188,11 @@ spec N's own amendment lands at the same M2 cross-read.
 - The report's left-shift gates: each finding here is closed by its own criterion, and a lint over
   specs is a separate mechanism (M2).
 - No code written at this unit's pass: the code the amended specs describe is built by their units.
-- No kit function for the predicate: TOOL-dWellOiledMachine-98 §8 F1 keeps it in spec 95's §6.
+- No kit function for the predicate: TOOL-dWellOiledMachine-98 §8 F1 keeps it in spec 98's §4.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate in §4 and §5's perf line, rewritten before 98's amendment of spec 95 lands, and called by AC17 (S13, S16, S20)
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate in §4 and §5's perf line, rewritten in spec 98's §4, its one home, which AC17 called until §8 F1 settled it (S13, S16, S20)
 - **consumes-from** `TOOL-dWellOiledMachine-99` — §4 Evidence's citations (S15)
 - **consumes-from** `TOOL-dWellOiledMachine-100` — §4 Evidence's citations (S17)
 - **consumes-from** `TOOL-dWellOiledMachine-101` — §4's fixture, §5, §10 and the S2 and AC2 fixture texts (S14, S21)
@@ -243,28 +246,11 @@ two specs."
 
 ### The predicate (S13, S20)
 
-98 §4's function, and so the one 98 S1 places in spec 95's §6, becomes:
-
-```bash
-check_amended_before_built() {  # amended unit, amending unit, built unit: 0 when ordered
-  local d=memory/builds/dWellOiledMachine floor a p
-  floor=$(git log --diff-filter=A --format=%H -- "$d/spec/*-TOOL-dWellOiledMachine-$2.md" | tail -1)
-  [ -n "$floor" ] || return 1
-  read -r a p < <(. "${LIB:-tools/unattended/lib-unattended.sh}" || exit 1
-    declare -A _SUBJ=(); while IFS= read -r l; do _SUBJ[${l%% *}]=" ${l#* } "; done < <(read_attribution_tokens "$floor..HEAD")
-    a=$(read_attribution_tokens --reverse "$floor..HEAD" -- "$d/spec/*-TOOL-dWellOiledMachine-$1.md" \
-      | awk -v id="TOOL-dWellOiledMachine-$2" '{ for (i = 2; i <= NF; i++) if ($i == id) { print $1; exit } }')
-    p=$(build_commit "$floor..HEAD" "TOOL-dWellOiledMachine-$3" "$d" "$(read_conf_value .unattended.conf GENERATED_INDEXES)" \
-      "$(read_conf_value .unattended.conf SHARED_RECORDS)")
-    echo "${a:--} ${p:--}")
-  [ "$a" != - ] && [ "$p" != - ] && [ "$a" != "$p" ] && git merge-base --is-ancestor "$a" "$p"
-}
-```
-
-`_SUBJ` is the cache `build_commit` consults when the caller declares it
-(`tools/unattended/lib-unattended.sh:1226`), built the way `tools/unattended/check-pass-order.sh:275`
-builds it. The whole-token match on A is the field compare of `read_attribution_tokens`' output,
-which keeps 98's guard against `TOOL-dWellOiledMachine-960` and record names.
+98 §4's function took S13's `_SUBJ` cache and S20's trailer-aware attribution at wave 3a; wave 5a
+then found A by the amended spec's §9 in place of S20's attribution read (98 S4, 98 §8 F2). Spec 98's
+§4 holds the function, and no copy is spelled here. `_SUBJ` is the cache `build_commit` consults when
+the caller declares it (`tools/unattended/lib-unattended.sh:1226` at 05ab0d1f8), built the way
+`tools/unattended/check-pass-order.sh:275` builds it.
 
 ### Citations rewritten (S15 to S17)
 
@@ -304,8 +290,8 @@ Probes re-run for this spec on 2026-10-27, at HEAD 05ab0d1f8:
 - `build_commit` over `HEAD~100..HEAD`, 1081 commits once main's landings are counted, took 5 m 04 s
   with no `_SUBJ` and 1.2 s with `_SUBJ` filled from one `read_attribution_tokens` pass (S13).
 - On a scratch history whose amendment of spec 97 carries `Pass: TOOL-dWellOiledMachine-108` and a
-  subject naming no unit, 98's current predicate read every unit as unordered and the function above
-  read every unit as ordered (S20).
+  subject naming no unit, 98's predicate as it stood read every unit as unordered and the
+  token-attributed function read every unit as ordered (S20).
 - A scratch copy of spec 96 with 103 S2 and 104 S1 applied, and of spec 97 with 106 S2 and 107 S1,
   each counted the loader 2 times whole and 1 time in the §6 preamble (S2, S3, S5).
 - `git ls-files --error-unmatch lib-unattended.sh` exited 1 from the root and the full path exited 0
@@ -433,11 +419,11 @@ pass, after units 90 to 114 have built.
   Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes
   though it can spawn a bare `bash`, the `resolve_bash` form reads as bare, or 108 S10 and 94 AC8
   keep three staged cases.
-- **AC8** — When `grep -c "declare -A _SUBJ"` and `grep -c "read_attribution_tokens --reverse"` run
-  over `<spec 95>`, each prints 1, and `grep -c "git log --reverse --format='%H %s'"` prints 0; and
-  `grep -c "1081-commit window"` over `<spec 98>` prints 1; and `grep -c "lib-unattended.sh:1149"`
-  over `<spec 98>` prints 1.
-  Red when: the predicate walks uncached, or A is attributed by subject alone.
+- **AC8** — When `grep -c "declare -A _SUBJ"` and `grep -c "1081-commit window"` run over
+  `<spec 98>`, each prints 1, and `grep -c "read_attribution_tokens --reverse"` prints 0; and
+  `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1.
+  Red when: the predicate walks uncached, or A is read from attribution tokens, which `Pass: none`
+  blanks.
 - **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 95>`, `<spec 96>` and `<spec 97>`, each
   prints 1, and `grep -c 'rm -rf "$fx"; git init'` over each prints 0; and when
   `s=$(<Fixture of spec 95> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
@@ -478,10 +464,11 @@ pass, after units 90 to 114 have built.
   over `<spec 93>`.
   Red when: S11's edits to spec 93 are skipped and AC11 still passes.
 - **AC17** — When
-  `for p in "98 90" "99 90" "100 90" "101 90" "102 93" "103 93" "104 93" "105 92" "106 92" "107 92" "108 92"; do set -- $p; check_amended_before_built $1 115 $2 || echo $1; done`
-  runs, it prints nothing.
-  Red when: this batch's rev bump of a spec lands after the build commit of the earliest unit that
-  spec's corrections reach, and the loop prints that spec.
+  `for n in 98 99 100 101 102 103 104; do awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec $n> | tr -s '\n ' ' ' | grep -q "wave 3a spec pass applies.*TOOL-dWellOiledMachine-115 S" || echo $n; done`
+  runs, it prints nothing, and `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` prints 1.
+  Red when: a spec this batch amends, whose earliest reached unit is CLOSED, records no wave 3a
+  amendment by this unit and the loop prints that spec, or unit 92 is no longer WONTDO, so the order
+  of the amendments of specs 105 to 108, which §8 F1 retired as moot, matters again.
 
 ## 7. Gates
 
@@ -495,7 +482,16 @@ amended units declare stay on their own §7 lines.
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC17 settled, whose loop names units 90, 92 and 93 as built?** Units 90 and 93 are
+  CLOSED, built at cd9a7e690 and 4ab47571e; this batch amended specs 98 to 104 at b1b9c4771, the
+  wave 3 pass, after both, so those seven calls can only read red. The ordering was missed because
+  the run built both units before the amendment tree's spec passes ran, ahead of M2's cross-read.
+  The amendments correct spec text of unbuilt units, which no code unit 90 or 93 built reads. Unit
+  92 is WONTDO, retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so the calls for
+  specs 105 to 108 can never hold. (a) observe each of specs 98 to 104 recording this unit's wave 3a
+  amendment, and retire the unit-92 calls as moot, observing that unit 92 stays WONTDO; (b) keep the
+  loop; (c) delete AC17. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -522,6 +518,11 @@ none
   clause after them. M3 fold: 121 §4's AC7 row ends with the sentence "Fixture: four scratch Python
   files in the run's scratch directory."; it is set as AC7's own `fixture:` line, the field
   TEMPLATE-SPEC names and AC7 already carried, with its words unchanged.
+- rev-4 · 2026-12-17 · S13, S20, §3, §4, AC8, AC17, §8 · the amendment tree's wave 5a: spec 98's
+  §4 now finds A by the amended spec's §9, so §4 points at spec 98 in place of its copy, S13 and S20
+  say so, AC8 reads spec 98 and counts the token read gone, and §3 names spec 98's §4; by F1 AC17's
+  unit-90 and unit-93 calls become revision-log observations and its unit-92 calls retire as moot
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

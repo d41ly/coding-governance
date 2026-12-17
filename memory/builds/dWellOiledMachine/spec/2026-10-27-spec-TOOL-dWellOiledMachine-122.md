@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-122 — spec 121's AC4 counts `not in ok` inside spec 115's walk alone, so the absence checks S5 writes elsewhere in 115 no longer read red
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 75 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 75 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -52,7 +52,7 @@ with a count that shows the cut found the walk.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-121` — AC4's spec-115 clause and red case, which this unit rewrites before spec 121's amendments land
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 rewrote AC3
 
 ## 4. Design
 
@@ -111,9 +111,10 @@ states.
   `grep -c "subprocess calls"` it prints 1; and `grep -c "not in ok" <spec 115>` prints 3 or more.
   Red when: 115's walk keeps the exemption, the cut finds no walk, or the whole file no longer
   carries the absence checks a whole-file count would trip on.
-- **AC3** — When `check_amended_before_built 121 122 90` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 121 lands after unit 90's build commit, the earliest build
-  that spec 121's corrections reach through spec 115, as 121 AC14's first pair names.
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 121> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-122 (finding 1:"`, it prints 1.
+  Red when: spec 121's revision log records no amendment by this unit, so the text AC1 reads
+  never landed by this unit's route (§8 F1).
 
 ## 7. Gates
 
@@ -123,12 +124,25 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 90 is CLOSED?** AC3 ran `check_amended_before_built
+  121 122 90`. Unit 90 built at cd9a7e690, and this unit's rev bump of spec 121 landed at fe079c7c5,
+  the wave 1 pass, after it, so the call can only read red. The ordering was missed because the run
+  built unit 90 before the amendment tree's spec passes ran, so M2's cross-read did not precede that
+  code pass. The amendment corrects 121 AC4's count inside 115's walk, spec text of an unbuilt unit:
+  no code unit 90 built reads it. (a) rewrite AC3 as the observation that spec 121's revision log
+  records this unit's amendment, whose text AC1 reads; (b) keep the call, which can only read
+  red; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-7 promotions, finding
   1 (H1).
+- rev-2 · 2026-12-17 · AC3, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED: AC3's call against unit 90's build commit can only read red, so by F1
+  it reads the amendment recorded in spec 121's revision log, and the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

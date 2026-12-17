@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-100 — spec 95's AC2 checks its ordering by ancestry: each rev bump is an ancestor of unit 90's build commit
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -69,6 +69,8 @@ keeping the second half, the `design_lib` history count, which works.
   writing: no amendment and no build commit existed (TOOL-dWellOiledMachine-98 §4). Unit 95's
   amendment of both specs landed at 24ceb3147, an ancestor of unit 90's build commits cd9a7e690,
   01fb6edd9, 9a3f2457e and eba3fa9b6, as the main loop read with `git merge-base --is-ancestor`.
+- Re-run 2026-12-17 at c5e8c0b12 with spec 98's rev-7 predicate, which finds the amendment by the
+  amended spec's §9, both calls read A as 24ceb3147 and P as cd9a7e690, and each exited 0.
 
 ### Files touched (estimate)
 
@@ -120,7 +122,16 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — Does AC2, which calls the predicate with built unit 90, stay?** Unit 90 is CLOSED, built at
+  cd9a7e690. Under spec 98's rev-7 predicate, which finds the amendment by the amended spec's §9,
+  `90 95 90` and `93 95 90` each read A as 24ceb3147, an ancestor of cd9a7e690, and exit 0, measured
+  2026-12-17 (§4 Evidence), so AC2 holds. (a) keep it; (b) rewrite it as a text observation, which
+  drops an order that held. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — Does AC3, which orders unit 95's amendment before unit 90's build commits, stay?** It reads
+  pinned commits, and 24ceb3147 is an ancestor of all four, read 2026-12-17, so it holds. (a) keep
+  it; (b) drop it as a second reading of AC2's order. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -140,6 +151,10 @@ none
   in place of spec 95's AC2, AC2 keeps its two predicate calls over those commits, and AC3 reads
   24ceb3147 as an ancestor of unit 90's four build commits
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · §4, §8 · the amendment tree's wave 5a settles each ordering criterion whose
+  built unit is CLOSED: §4 Evidence records AC2's two calls exiting 0 under spec 98's §9 content
+  rule, and F1 and F2 keep AC2 and AC3, which hold
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-126 — the round-7 promotions audit's 11 medium and low findings, batched: 97 S1's unquoted pathspec, criteria that observe 108 S8 and S10 and the edges, the token checker's own predicate, a positive count that can fail, a pinned held_halves read and observers that read 115
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 76 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 76 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -102,7 +102,7 @@ text once; an item points at it rather than restating it.
 
 - **consumes-from** `TOOL-dWellOiledMachine-120` — S1, §1, §4, §5, §6's preamble, AC1, AC2 and §10, amended before 120's amendment of spec 115 lands (S1 to S7)
 - **consumes-from** `TOOL-dWellOiledMachine-121` — S15, §4's AC6 row and 115 Evidence text, AC1, AC10 and AC11, amended before 121's amendments of spec 115 land (S8 to S11)
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC8 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC8 called until §8 F1 rewrote AC8
 
 ## 4. Design
 
@@ -324,10 +324,11 @@ have built.
   `grep -c "lib-unattended.sh:1149"` and `<AC9 of spec 115>` to `grep -c "abb97.XXXXXX"` each print 1.
   Red when: the cross-read skipped 121 S1's or S14's clauses in spec 115 and every 121 criterion
   still passed.
-- **AC8** — When `for p in 120 121; do check_amended_before_built $p 126 90 || echo $p; done` runs,
-  it prints nothing.
-  Red when: this batch's rev bump of spec 120 or 121 lands after unit 90's build commit, the earliest
-  build their corrections reach through spec 115, and the loop prints that spec.
+- **AC8** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 120> | tr -s '\n ' ' '` is piped
+  to `grep -c "applies TOOL-dWellOiledMachine-126 (round-7 promotions audit"` and the same slice of
+  `<spec 121>` to `grep -c "TOOL-dWellOiledMachine-126 (findings 3, 11, 15 and 16:"`, each prints 1.
+  Red when: spec 120's or spec 121's revision log records no amendment by this batch, so the text
+  AC1 to AC7 read never landed by this unit's route (§8 F1).
 
 ## 7. Gates
 
@@ -339,12 +340,26 @@ fixtures in this spec's criteria sits inside quotes or is described in prose.
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC8 settled, whose loop names unit 90 as built?** AC8 ran
+  `check_amended_before_built $p 126 90` for specs 120 and 121. Unit 90 is CLOSED, built at
+  cd9a7e690, and this batch's amendments of both specs landed at fe079c7c5, the wave 1 pass, after
+  it, so both calls can only read red. The ordering was missed because the run built unit 90 before
+  the amendment tree's spec passes ran, so M2's cross-read did not precede that code pass. The
+  amendments correct spec text of unbuilt units 120 and 121, which no code unit 90 built reads. (a)
+  rewrite AC8 as the observation that specs 120 and 121 record this batch's amendment in their
+  revision logs, whose text AC1 to AC7 read; (b) keep the loop, which can only read red; (c) delete
+  AC8. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, the round-7 promotions audit's 11 medium and low findings
   batched.
+- rev-2 · 2026-12-17 · AC8, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED: AC8's calls against unit 90's build commit can only read red, so by F1
+  it reads the amendments recorded in specs 120's and 121's revision logs, and the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

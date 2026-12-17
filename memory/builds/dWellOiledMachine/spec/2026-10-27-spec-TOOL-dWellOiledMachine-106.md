@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -111,9 +111,10 @@ states.
   `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 97> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
   Red when: AC15 still orders by the first subject a log prints, covers fewer than four units, or the
   preamble neither loads the predicate nor drops the unused placeholder.
-- **AC2** — When `for n in 91 92 93 94; do check_amended_before_built $n 97 $n || echo $n; done` runs
-  at this unit's pass, after units 91 to 94 have built, it prints nothing.
-  Red when: an amendment of one of the four specs landed after that unit's build commit.
+- **AC2** — When `check_amended_before_built 94 97 94` runs at this unit's pass, after unit 94 has
+  built, it exits 0.
+  Red when: unit 97's amendment of spec 94 landed after unit 94's build commit. Units 91, 92 and 93
+  leave this criterion by §8 F1.
 - **AC3** — When `check_amended_before_built 97 106 94` runs at this unit's pass, it exits 0.
   Red when: this unit's rev bump of spec 97 lands after unit 94's build commit, so unit 97's pass ran
   the old AC15.
@@ -126,7 +127,24 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC2 settled, whose loop names units 91, 92 and 93 as built?** AC2 ran
+  `check_amended_before_built $n 97 $n` for 91 to 94. Units 91 and 93 are CLOSED, built at 68853f15f
+  and 4ab47571e, so specs 91 and 93 are frozen (P19) and unit 97's amendments of them never land: no
+  line naming unit 97 joined either spec's §9 after the floor, and those two calls can only read
+  red. The ordering was missed because the run built both units before the amendment tree's spec
+  passes ran, so M2's cross-read did not precede those code passes. Both amendments correct built
+  code: for unit 91, 97 S4 has the `tools/runtime/stall-recorder.test.sh` cases matching 81's AC1
+  and AC2 pass `session_id: 'fixture-session'`, and `grep -c fixture-session` over that file prints
+  0 at c5e8c0b12, its payload built at `tools/runtime/stall-recorder.test.sh:330`; for unit 93, 97
+  S15 moves `extract_gates` into `design_lib`, and `tools/check-spec-tokens.py:951` and `:954` still
+  bind `GATES_HEAD` and define `extract_gates` beside `tools/memory-tree/design_lib.py:620` and
+  `:623` at c5e8c0b12. Both corrections are owed to spec 97 as supersessions with their Files
+  touched, which wave 5b writes; spec 97 lies outside wave 5a's edits. Unit 92 is WONTDO, retired as
+  moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so its call can never hold. Unit 94 is not
+  built, so `94 97 94` can hold. (a) keep the call for 94 alone, and leave 91, 92 and 93 to spec
+  97's supersessions and the retirement; (b) keep the loop, which can only read red; (c) delete AC2.
+  RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -145,6 +163,10 @@ none
   rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
   is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
   spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · AC2, §8 · the amendment tree's wave 5a settles each ordering criterion whose
+  built unit is CLOSED or WONTDO: AC2's calls for units 91 and 93 can only read red and for 92 can
+  never hold, so by F1 AC2 calls the predicate for unit 94 alone, and F1 names the built code spec
+  97's supersessions correct (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

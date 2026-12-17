@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -109,12 +109,14 @@ states.
   `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 96> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"` prints 1.
   Red when: AC5 still orders by the first subject a log prints, or the preamble neither loads the
   predicate nor drops the unused placeholder.
-- **AC2** — When `check_amended_before_built 93 96 93` runs at this unit's pass, after unit 93 has
-  built, it exits 0.
-  Red when: the amendment of spec 93 landed after unit 93's build commit.
-- **AC3** — When `check_amended_before_built 96 103 93` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 96 lands after unit 93's build commit, so unit 96's pass ran
-  the old AC5.
+- **AC2** — When `grep -cF 'arm.split(" · ")[0]' tools/memory-tree/design_lib.py` runs at this unit's
+  pass, after unit 96 has built, it prints 0.
+  Red when: unit 93's verbatim arm parse, which spec 96's amendment of spec 93 corrects, still reads
+  each arm's suite path in `extract_spec_head` (§8 F1).
+- **AC3** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 96> | tr -s '\n ' ' '` is piped to
+  `grep -c "TOOL-dWellOiledMachine-103 S1 and S2 (finding 20:"`, it prints 1.
+  Red when: spec 96's revision log records no amendment by this unit, so the AC5 and preamble AC1
+  reads never landed by S3's route (§8 F2).
 
 ## 7. Gates
 
@@ -124,7 +126,26 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC2 settled, whose built unit 93 is CLOSED?** AC2 ran `check_amended_before_built 93
+  96 93`. Unit 93 built at 4ab47571e, and spec 93 is CLOSED (P19), so unit 96's amendment of it
+  never lands: no line naming unit 96 joined spec 93's §9 after the floor, and the call can only
+  read red. The ordering was missed because the run built unit 93 before the amendment tree's spec
+  passes ran, so M2's cross-read did not precede that code pass. The amendment corrects built code:
+  unit 93 reads each arm's suite path verbatim, up to the first field separator, at
+  `tools/memory-tree/design_lib.py:685` in `extract_spec_head`, at c5e8c0b12, the parse 96 S3
+  replaces with `derive_arm_suite_path`. That correction is owed to spec 96 as a supersession with
+  its Files touched, which wave 5b writes; spec 96 lies outside wave 5a's edits. (a) rewrite AC2 as
+  the observation that the verbatim parse is gone once unit 96 has built; (b) keep the call, which
+  can only read red; (c) delete AC2. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — How is AC3 settled, whose built unit 93 is CLOSED?** AC3 ran `check_amended_before_built 96
+  103 93`. This unit's rev bump of spec 96 landed at c5e8c0b12, the wave 4b pass, after unit 93's
+  build commit 4ab47571e, so the call can only read red; the ordering was missed for F1's reason.
+  The amendment corrects spec 96's AC5 and §6 preamble, spec text only: no code unit 93 built reads
+  it. (a) rewrite AC3 as the observation that spec 96's revision log records this unit's amendment,
+  whose text AC1 reads; (b) keep the call; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated):
+  (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -143,6 +164,11 @@ none
   rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
   is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
   spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · AC2, AC3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED: AC2's and AC3's calls against unit 93's build commit can only read
+  red, so by F1 AC2 observes unit 93's verbatim arm parse gone after unit 96 builds the correction
+  spec 96 carries, and by F2 AC3 reads the amendment recorded in spec 96's revision log
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

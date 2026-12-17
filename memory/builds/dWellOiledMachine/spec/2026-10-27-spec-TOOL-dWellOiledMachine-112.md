@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-112 — spec 108's ordering check is observed red: a fixture where the amendment of spec 97 lands after unit 92 builds and before unit 94
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -37,10 +37,12 @@ and its fix are observed together.
   29, whose §4 gains a `### Fixture` sub-head holding §4's script below, verbatim. Observed by AC1.
 - **S2** — 108 gains AC23. The same rev bump adds to spec 108's §6: "**AC23** — When
   `sed -n '/^### Fixture/,/^### /p' <spec 108> | sed -n '/^eval/,/run unamended$/p;/run unamended$/q' | bash` runs
-  from the repository root, it prints `ordered [] old 0`, `late [92] old 0` and
-  `unamended [90 91 92 93 94] old 1`. fixture: a git repository in a fresh
-  `abb108.XXXXXX` under `%TEMP%` directory, removed when the script exits. Red when: AC21's loop reads a
-  bump landed after unit 92's build commit as ordered." Observed by AC1, AC2.
+  from the repository root, it prints `ordered [] old 0`, `late [] old 0` and
+  `unamended [94] old 1`. fixture: a git repository in a fresh
+  `abb108.XXXXXX` under `%TEMP%` directory, removed when the script exits. Red when: AC21's loop reads
+  an unamended history as ordered, or an amendment landed before unit 94's build commit as late."
+  Wave 5a set those counts and that red case, after 108 §8 F2 narrowed AC21's loop to unit 94.
+  Observed by AC1, AC2.
   **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md`, the spec the criterion is added to. by value: NO VALUE READERS — spec prose no program reads.
 - **S3** — 108 §5's testing line reads "AC1 to AC23", and 108 S23's "the pass runs AC1 to AC21"
   reads "the pass runs AC1 to AC23", counting TOOL-dWellOiledMachine-110's AC22. Observed by AC1.
@@ -80,7 +82,7 @@ s=memory/builds/dWellOiledMachine/spec; mkdir -p "$s"
 c() { git add -A; git commit -qm "$1"; }
 echo 1 > "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-97"
 echo 1 > "$s/x-TOOL-dWellOiledMachine-108.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108"; git tag floor
-am() { echo a >> "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108 amends spec 97"; }
+am() { printf '## 9.\n- a · TOOL-dWellOiledMachine-108\n' >> "$s/x-TOOL-dWellOiledMachine-97.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-108 amends spec 97"; }
 ps() { mkdir -p tools; echo p >> "tools/x$1.py"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-$1 built"; }
 run() { r=$(eval "$l" | tr '\n' ' '); check_amended_before_built 97 108 94; echo "$1 [${r% }] old $?"; }
 git checkout -q -B ordered floor; am; for n in 92 91 90 93 94; do ps $n; done; run ordered
@@ -90,13 +92,15 @@ git checkout -q -B unamended floor; for n in 92 91 90 93 94; do ps $n; done; run
 
 The passes run in build order, unit 92 first, as orders 31, 56, 65, 66 and 67 put them. The loop is
 read from 108 AC21 and never re-typed, so a wrong unit list or argument order there turns AC23 red.
-`old` is the exit status of the single call AC21 made before TOOL-dWellOiledMachine-111: 0 on the
-`late` history is the defect, printed beside the loop that catches it.
+`old` is the exit status of the single call AC21 made before TOOL-dWellOiledMachine-111. Each
+amendment writes a §9 line naming unit 108, the content the predicate reads (TOOL-dWellOiledMachine-98
+S4). Since wave 5a AC21's loop holds unit 94 alone (108 §8 F2), so the loop and the single call
+agree: the `late` history, whose amendment precedes unit 94's build, reads as ordered.
 
 ### What it does not check
 
-- That the loop's unit list is complete: it observes the five units AC21 names, not the set of units
-  spec 97 reaches. Finding 5's §4 Evidence in TOOL-dWellOiledMachine-111 derives that set.
+- That the loop's unit list is complete: it observes the units AC21 names, unit 94 alone since wave
+  5a, not the set of units spec 97 reaches. Finding 5's §4 Evidence in TOOL-dWellOiledMachine-111 derives that set.
 - AC21's clauses for specs 95 and 96, which the `grep -o` leaves out.
 
 ### Evidence
@@ -104,6 +108,8 @@ read from 108 AC21 and never re-typed, so a wrong unit list or argument order th
 - This script, run 2026-10-27 against a scratch copy of AC21 holding the loop and with the predicate
   loaded from a scratch file, printed `ordered [] old 0`, `late [92] old 0` and
   `unamended [90 91 92 93 94] old 1`, and removed its directory.
+- Re-run 2026-12-17 at c5e8c0b12, cut from spec 108 at rev-6 with the predicate loaded from spec 98
+  at rev-7, it printed `ordered [] old 0`, `late [] old 0` and `unamended [94] old 1`.
 - `mktemp -d` gives each run its own directory, so two runs on one machine do not share a repository
   (finding 31's class, in TOOL-dWellOiledMachine-115).
 
@@ -143,13 +149,15 @@ states.
   each prints 1.
   Red when: spec 108 carries no red case for its ordering criterion.
 - **AC2** — When `sed -n '/^### Fixture/,/^### /p' <spec 108> | sed -n '/^eval/,/run unamended$/p;/run unamended$/q' | bash`
-  runs, it prints `ordered [] old 0`, `late [92] old 0` and `unamended [90 91 92 93 94] old 1`.
+  runs, it prints `ordered [] old 0`, `late [] old 0` and `unamended [94] old 1`.
   fixture: a git repository in a fresh `abb108.XXXXXX` under `%TEMP%` directory, removed when the script
   exits.
   cost: about a minute.
-  Red when: a bump landed after unit 92's build commit reads as ordered.
-- **AC3** — When `check_amended_before_built 108 112 92` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 108 lands after unit 92's build commit.
+  Red when: AC21's loop reads an unamended history as ordered, or an amendment landed before unit
+  94's build commit as late.
+- **AC3** — When `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` runs, it prints 1.
+  Red when: unit 92 is no longer WONTDO, so the order of this unit's rev bump of spec 108 against
+  unit 92's build commit, which §8 F1 retired as moot, matters again.
 
 ## 7. Gates
 
@@ -159,7 +167,14 @@ No arm is added or moved: the fixture is a probe that 108 AC23 and this unit's A
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 92 is WONTDO?** AC3 ran `check_amended_before_built
+  108 112 92`. Unit 92 is the earliest build spec 108's corrections reach, and unit 92 is WONTDO,
+  retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z (TOOL-dPlacedRequest-24 landed
+  the one `write_dir_lock` factory, so no second definition exists for its ask row to warn about),
+  and it has no build commit, so the call can never hold. (a) retire the call as moot, keeping AC3
+  as the observation that unit 92 stays WONTDO, which turns red if the order matters again; (b) keep
+  the call, which can never hold; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -169,6 +184,12 @@ none
   rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
   is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
   spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-3 · 2026-12-17 · S2, §4, AC2, AC3, §8 · the amendment tree's wave 5a settles the predicate's
+  attribution fault for this fixture and each ordering criterion whose built unit is WONTDO: the
+  fixture's amendment writes a §9 line naming unit 108, the content spec 98's predicate now reads,
+  and S2, §4 and AC2 state the counts it prints from AC21's loop as 108 F2 narrows it; AC3's call
+  against unit 92's build commit can never hold, so by F1 it is retired as moot and AC3 observes
+  that unit 92 stays WONTDO (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

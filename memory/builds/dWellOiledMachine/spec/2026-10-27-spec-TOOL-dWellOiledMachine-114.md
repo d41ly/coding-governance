@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-114 — spec 106's AC1 counts the predicate loader in spec 97's §6 preamble alone, so the fixture's copy no longer reads red
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -53,7 +53,7 @@ red at unit 106's pass. This unit scopes the count to 97's §6 preamble, the one
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-106` — AC1's last clause, which this unit rewrites before unit 106's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC3 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC3 called until §8 F1 retired the call as moot
 - **hands-off** `TOOL-dWellOiledMachine-121` — S1 and AC1, which name the rewritten clause by its place and read the whole-file count as gone (round-6 promotions audit, finding 28)
 
 ## 4. Design
@@ -105,9 +105,9 @@ runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine
 - **AC2** — When `<preamble 97>` is piped to `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"`
   at this unit's pass, after 106 S2 and 107 S1 have both landed in spec 97, it prints 1.
   Red when: the scoped count reads the fixture's copy too, or the preamble load is missing.
-- **AC3** — When `check_amended_before_built 106 114 92` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 106 lands after unit 92's build commit, the earliest of the
-  units 91 to 94 whose spec 97 amends.
+- **AC3** — When `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` runs, it prints 1.
+  Red when: unit 92 is no longer WONTDO, so the order of this unit's rev bump of spec 106 against
+  unit 92's build commit, which §8 F1 retired as moot, matters again.
 
 ## 7. Gates
 
@@ -117,7 +117,14 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose built unit 92 is WONTDO?** AC3 ran `check_amended_before_built
+  106 114 92`. Unit 92 is the earliest build spec 106's corrections reach, and unit 92 is WONTDO,
+  retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z (TOOL-dPlacedRequest-24 landed
+  the one `write_dir_lock` factory, so no second definition exists for its ask row to warn about),
+  and it has no build commit, so the call can never hold. (a) retire the call as moot, keeping AC3
+  as the observation that unit 92 stays WONTDO, which turns red if the order matters again; (b) keep
+  the call, which can never hold; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -129,6 +136,11 @@ none
   TOOL-dWellOiledMachine-121 S9 (round-6 promotions audit, finding 28), with spec 106 for 103 and
   spec 97 for 96: S1 names the clause it rewrites by its place, and AC1 reads the whole-file count as
   gone. No M3 fold: the item's text matched rev-2.
+- rev-4 · 2026-12-17 · AC3, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is WONTDO: AC3's call against unit 92's build commit can never hold, so by F1 it
+  is retired as moot and AC3 observes that unit 92 stays WONTDO; the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

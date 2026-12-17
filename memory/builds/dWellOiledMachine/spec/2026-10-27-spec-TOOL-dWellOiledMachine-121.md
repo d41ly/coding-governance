@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -123,7 +123,7 @@ text once; an item points at it rather than restating it.
 - **consumes-from** `TOOL-dWellOiledMachine-110` — S2's AC22 text and §4 Evidence, amended before 110's amendment of spec 108 lands (S11, S17)
 - **consumes-from** `TOOL-dWellOiledMachine-113` — S1 and AC1, amended before 113's amendment of spec 103 lands (S9)
 - **consumes-from** `TOOL-dWellOiledMachine-114` — S1 and AC1, amended before 114's amendment of spec 106 lands (S9)
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC14 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC14 called until §8 F1 rewrote AC14
 - **hands-off** `TOOL-dWellOiledMachine-122` — AC4's spec-115 clause, which counts `not in ok` inside 115's walk alone, and its red case (round-7 promotions audit, finding 1)
 - **hands-off** `TOOL-dWellOiledMachine-123` — AC4's presence counts of the absence checks S5 writes into spec 115, and its red case (round-7 promotions audit, finding 9)
 - **hands-off** `TOOL-dWellOiledMachine-124` — AC4's reading over spec 115 at 454dbf8d7, its red case and §4 Evidence's record of both readings (round-7 promotions audit, finding 13)
@@ -393,11 +393,13 @@ to 120 have built.
   `grep -c 'grep -c "AC20"'` it prints 0; `<§4 of spec 110>` piped to `grep -c "108 S10 also names"`
   prints 1; and `<AC22 of spec 108>` piped to `grep -cF "tr '\n' ' '"` prints 1.
   Red when: AC22's first count reads 1 whether or not 108 S12 was applied.
-- **AC14** — When
-  `for p in "115 90" "110 92" "113 93" "114 92"; do set -- $p; check_amended_before_built $1 121 $2 || echo $1; done`
-  runs, it prints nothing.
-  Red when: this batch's rev bump of a spec lands after the build commit of the earliest unit that
-  spec's corrections reach, and the loop prints that spec.
+- **AC14** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 115> | tr -s '\n ' ' '` is piped
+  to `grep -c "TOOL-dWellOiledMachine-121 (findings 2, 3, 4, 6,"` and the same slice of `<spec 113>`
+  to `grep -c "applies TOOL-dWellOiledMachine-121 S9 (round-6"`, each prints 1, and
+  `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` prints 1.
+  Red when: spec 115's or spec 113's revision log records no amendment by this batch, or unit 92 is
+  no longer WONTDO, so the order of the amendments of specs 110 and 114, which §8 F1 retired as
+  moot, matters again.
 
 ## 7. Gates
 
@@ -408,7 +410,19 @@ amended units declare stay on their own §7 lines.
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC14 settled, whose loop names units 90, 92 and 93 as built?** AC14 ran
+  `check_amended_before_built $1 121 $2` for spec 115 against unit 90, 113 against unit 93, and 110
+  and 114 against unit 92. Units 90 and 93 are CLOSED, built at cd9a7e690 and 4ab47571e, and this
+  batch's amendments of specs 115 and 113 landed at 26dbb147a, the wave 2 pass, after both, so those
+  two calls can only read red. The ordering was missed because the run built units 90 and 93 before
+  the amendment tree's spec passes ran, so M2's cross-read did not precede those code passes. The
+  amendments correct spec text of unbuilt units 115 and 113, which no code unit 90 or 93 built
+  reads. Unit 92 is WONTDO, retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so
+  the calls for specs 110 and 114 can never hold. (a) rewrite AC14 as the observation that specs 115
+  and 113 record this batch's amendment in their revision logs, and retire the calls for specs 110
+  and 114 as moot, observing that unit 92 stays WONTDO; (b) keep the loop, which can only read red;
+  (c) delete AC14. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -427,6 +441,11 @@ none
   revision), of the round-7 promotions audit. 126's AC1 text lands on 125's, keeping 125's 97 AC1
   clauses and red case; 123's and 124's AC4 clauses land after 122's, in that order. No item needed
   an M3 fold: each item's text matched rev-2.
+- rev-4 · 2026-12-17 · AC14, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED or WONTDO: by F1 AC14's calls for units 90 and 93 become revision-log
+  observations and those for unit 92 are retired as moot, and the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 

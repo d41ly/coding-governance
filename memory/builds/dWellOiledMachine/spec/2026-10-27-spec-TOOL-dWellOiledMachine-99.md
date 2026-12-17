@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -134,7 +134,12 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — Does AC4, which orders unit 95's amendment before unit 90's build commits, stay?** Unit 90
+  is CLOSED. AC4 reads pinned commits, and 24ceb3147 is an ancestor of cd9a7e690, 01fb6edd9,
+  9a3f2457e and eba3fa9b6, read 2026-12-17, so it holds: unit 95's amendment landed before unit 90
+  built. (a) keep it; (b) rewrite it as a text observation, which drops an order that held.
+  RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -152,6 +157,9 @@ none
   touched drops spec 95 and the README, S2 drops its Readers clause, AC1 and AC2 read this spec's S1
   and S2 in place of spec 95, and AC4 reads unit 95's amendment 24ceb3147 as an ancestor of unit 90's
   four build commits (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
+- rev-5 · 2026-12-17 · §8 · the amendment tree's wave 5a settles each ordering criterion whose built
+  unit is CLOSED: F1 keeps AC4, which holds on its pinned commits
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
 
 ## 10. Reuse audit
 
