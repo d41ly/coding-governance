@@ -886,7 +886,7 @@ gov's own red/green proof of the ratchet. The ratchet ITSELF is deployed and is 
 tag = "leg.gov.manifest-check-self-test"
 purpose = "runs the kickoff manifest check's scenario suite"
 argv = ["bash", "skills/session-kickoff/manifest-check.test.sh"]
-guard = ["skills/session-kickoff/", "{prefix}/lib/"]
+guard = ["skills/session-kickoff/", "{prefix}/lib/", "{prefix}/runtime/session_binding.py"]
 chunk = "selftests"
 subject = "kit"
 ceiling = 6480

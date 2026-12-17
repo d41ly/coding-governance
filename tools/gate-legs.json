@@ -2919,7 +2919,8 @@
     ],
     "guard": [
       "skills/session-kickoff/",
-      "{prefix}/lib/"
+      "{prefix}/lib/",
+      "{prefix}/runtime/session_binding.py"
     ],
     "chunk": "selftests",
     "subject": "kit",

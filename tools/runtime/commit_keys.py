@@ -45,8 +45,9 @@ The four keys are read through the one trailer reader, which refuses a key the t
 `off` prints `commit keys — off (commits.edge-check: off)`, exit 0; `--message` checks only under `commit-msg`.
 
 WHAT IT DOES NOT CHECK: a commit made with `--no-verify`, which only the push leg grades; an act-made commit with
-no `Gov-Session` under `salted`, which the rule table passes; two first uses racing to write the salt, where the
-later write wins (TOOL-dWellOiledMachine-90's lock); and a macOS keychain, which is not a store read here.
+no `Gov-Session` under `salted`, which the rule table passes; two first uses on two nodes sharing one store, since
+the first-use lock under the node home is this node's alone (TOOL-dWellOiledMachine-90 S55); and a macOS keychain,
+which is not a store read here.
 """
 from __future__ import annotations
 
@@ -62,6 +63,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -70,6 +72,8 @@ import act  # noqa: E402 - the pending act record and the policy reader
 import bindings  # noqa: E402 - the binding reader, its verdict and the one trailer reader
 import session_binding  # noqa: E402 - the I17 session binding
 import secret_scan  # noqa: E402 - the one secret reader and writer, by reference (79 S7)
+import facts  # noqa: E402 - the node home, where the first-use salt lock lives (90 S55)
+import locks  # noqa: E402 - hold_lock (TOOL-dWellOiledMachine-12)
 
 SAY = "commit keys"
 GOV_KEYS = ("Gov-Act", "Gov-Unit", "Gov-Item", "Gov-Session")
@@ -84,6 +88,7 @@ OLD_TARGET = "gov-node-salt"                        # unit 33's Credential Manag
 OLD_ATTRS = ("service", "gov", "key", "node-salt")  # unit 33's libsecret attributes
 OLD_ENV = "GOV_NODE_SALT"                           # unit 33's env-injected variable
 STORE_BOUND = 60  # seconds one secret-tool call may take
+SALT_LOCK_WAIT = 3 * STORE_BOUND   # a first-use mint is a read, a write and a read, each under STORE_BOUND
 noticed = []      # the env-injected fallback's notice, printed once per process
 
 
@@ -156,11 +161,19 @@ def read_node_salt(repo=None) -> str:
         return old
     if home == "env-injected":
         raise SaltMissing(f"runtime.secret-home is env-injected and the service manager set no {SALT_ENV}")
+    # TOOL-dWellOiledMachine-90 S55: first use mints under the node's one exclusive lock and re-reads after
+    # taking it, so two first users racing end with one salt.
     try:
-        secret_scan.write_secret_ref(SALT_NAME, secrets.token_hex(32), home)
+        with locks.hold_lock(facts.resolve_node_home() / "locks" / "node-salt.lock", wait_s=SALT_LOCK_WAIT,
+                             stale_s=SALT_LOCK_WAIT):
+            salt = secret_scan.read_secret_ref(SALT_NAME, home)
+            if not salt:
+                secret_scan.write_secret_ref(SALT_NAME, secrets.token_hex(32), home)
+                salt = secret_scan.read_secret_ref(SALT_NAME, home)
+    except TimeoutError as exc:
+        raise SaltMissing(str(exc)) from None
     except OSError as exc:
-        raise SaltMissing(f"{exc} ({sys.platform})") from None
-    salt = secret_scan.read_secret_ref(SALT_NAME, home)
+        raise SaltMissing(f"no backend can store the node salt: {exc} ({sys.platform})") from None
     if not salt:
         raise SaltMissing("the credential store holds no salt after it was written")
     return salt
@@ -509,6 +522,46 @@ def run_plant_seeded_old_env(fx, top):
                f"{'printed' if notice in out else 'MISSING'} «{out[-160:]}»"
 
 
+def run_plant_first_use_race(fx, top):
+    """90 AC55: two first users started together, twenty times, over an in-memory store standing in for the
+    credential store, whose write lags its read: every round ends with one salt minted and both digests equal."""
+    import threading
+    a = bindings.build_bindings_fixture(top, "salted")
+    write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "os-keychain"\n')
+    store, writes = {}, []
+
+    def write_slow(name, value, home=None):
+        time.sleep(0.05)   # the window two unlocked first users both read empty through
+        writes.append(value)
+        store[f"gov:{name}"] = value
+
+    stubs = {"read_secret_ref": lambda name, home=None: store.get(f"gov:{name}"), "write_secret_ref": write_slow}
+    real, saved = {k: getattr(secret_scan, k) for k in stubs}, os.environ.get("GOV_NODE_HOME")
+    rounds = []
+    try:
+        for k, f in stubs.items():
+            setattr(secret_scan, k, f)
+        os.environ["GOV_NODE_HOME"] = str(top / "node-home")
+        for _ in range(20):
+            store.clear()
+            writes.clear()
+            got = []
+            users = [threading.Thread(target=lambda: got.append(derive_session_digest("s1", a))) for _ in range(2)]
+            for t in users:
+                t.start()
+            for t in users:
+                t.join(120)
+            rounds.append(len(writes) == 1 and len(got) == 2 and got[0] == got[1])
+    finally:
+        for k, f in real.items():
+            setattr(secret_scan, k, f)
+        if saved is None:
+            os.environ.pop("GOV_NODE_HOME", None)
+        else:
+            os.environ["GOV_NODE_HOME"] = saved
+    return all(rounds), f"{rounds.count(True)} of {len(rounds)} round(s) minted one salt and digested alike"
+
+
 def run_plant_off(fx, top):
     """AC8: under `off` an unmarked act commit passes: `--check` and `--message` print the off line, exit 0."""
     a = build_keys_clone(fx, top)
@@ -604,7 +657,7 @@ def run_plant_hooks(fx, top):
 PLANTS = {"queue": run_plant_queue, "unmarked": run_plant_unmarked, "session": run_plant_session,
           "digest": run_plant_digest, "off": run_plant_off, "unregistered": run_plant_unregistered,
           "hooks": run_plant_hooks, "seeded-old-salt": run_plant_seeded_old_salt,
-          "seeded-old-env": run_plant_seeded_old_env}
+          "seeded-old-env": run_plant_seeded_old_env, "first-use-race": run_plant_first_use_race}
 
 
 def run_commit_keys_fixture(plant=None) -> int:

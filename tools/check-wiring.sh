@@ -1125,7 +1125,11 @@ check_packs() {
       local ver=""
       command -v claude >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 &&
         ver=$(timeout 10 claude --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1)
-      onf="$("$PY" "$_kit_file" --read claude-code on-failure ${ver:+"$ver"} 2>/dev/null | tr -d '\r') ${ver:-unknown}"
+      # TOOL-dWellOiledMachine-90 S25: the one verb, `harness.py capability`, its first ` · ` field; exit 1 is `no`.
+      local cap=""
+      cap="$("$PY" "$_kit_file" capability claude-code on-failure ${ver:+--version "$ver"} 2>/dev/null)" || cap=no
+      cap="${cap%$'\r'}"
+      onf="${cap%% · *} ${ver:-unknown}"
     fi
   fi
   # Installed is present in the tree, tracked or not, ignored files excepted: a copy-install lands its

@@ -76,7 +76,9 @@ CHILD_BOUND = 600  # seconds one row's child may take
 ZERO = re.compile(r"0+")
 DEAD = 3
 #: The payloads a coordination write or an adapter publishes (TOOL-dWellOiledMachine-57 S1), a closed set.
-PAYLOAD_POPULATIONS = ("lease", "mail", "beat", "mirror", "request", "adapter")
+#: `life`, `attendance`, `binding` and `decision` are the door's other namespaces (TOOL-dWellOiledMachine-90 S52).
+PAYLOAD_POPULATIONS = ("lease", "mail", "beat", "mirror", "request", "adapter", "life", "attendance", "binding",
+                       "decision")
 #: The identity `build_gov_commit` writes every gov commit under, author and committer alike.
 GOV_IDENTITY = ("gov-claim", "gov-claim@invalid")
 HEX12 = re.compile(r"[0-9a-f]{12}")

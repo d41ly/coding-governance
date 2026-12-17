@@ -240,6 +240,8 @@ case "$MODE" in
      _hp_cur=$(git config core.hooksPath 2>/dev/null || true)
      _hp_a=$(derive_abs_dir "$_hp_trusted") || _hp_a=""
      _hp_b=""; [ -z "$_hp_cur" ] || _hp_b=$(derive_abs_dir "$_hp_cur") || _hp_b=""
+     # TOOL-dWellOiledMachine-90 S24: a Windows path compares case-blind, so `C:/PROJECTS/…` is `c:/projects/…`.
+     case "${OSTYPE:-}" in msys*|cygwin*) _hp_a=${_hp_a,,}; _hp_b=${_hp_b,,} ;; esac
      # A clone not yet moved (§4 Rollout, §8 F11): with no trusted copy, one line, and the landing goes on.
      if [ -z "$_hp_a" ]; then
        echo "hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree" >&2

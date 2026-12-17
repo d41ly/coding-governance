@@ -466,6 +466,11 @@ DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "
 #: The namespaces the fleet-tag rule judges (TOOL-dWellOiledMachine-992 S3), which reads no session, so the sessionless
 #: supervisor's binding write is admitted as the node writer's is; every other ref under `refs/gov/` is scanned only.
 FLEET_NAMESPACES = ("refs/gov/bindings/", "refs/gov/decisions/")
+#: The scan population of each namespace (TOOL-dWellOiledMachine-90 S52), one per namespace the door scans; a lease or
+#: run record, matched by none, is `beat` under a beat or renew verb and `lease` otherwise.
+PAYLOAD_NAMESPACES = (("refs/gov/mail/", "mail"), ("refs/gov/requests/", "request"), ("refs/gov/life/", "life"),
+                      ("refs/gov/attendance", "attendance"), ("refs/gov/bindings/", "binding"),
+                      ("refs/gov/decisions/", "decision"))
 
 
 def resolve_door_entry(ref, entries):
@@ -765,18 +770,16 @@ def check_holder_lease(ref, record, value):
 def check_payload_shape(ref, commits, verb):
     """THE TOKEN-SHAPE ARM (TOOL-dWellOiledMachine-57 S2): None where the messages of `commits`, the write's judged
     first-parent span, `src` first, scan clean under the runtime kit's `secret_scan.py payload <population>`, a
-    subprocess; else `token-shape <class id> … · population <population>`. The population is `mail` under
-    `refs/gov/mail/`, `request` under `refs/gov/requests/`, and for a lease or run record `beat` under
-    `GOV_DOOR_VERB` `lease.beat` or `lease.renew`, `lease` otherwise. DoorUnread where the scan does not answer.
+    subprocess; else `token-shape <class id> … · population <population>`. The population is the ref's namespace's
+    in `PAYLOAD_NAMESPACES`, and for a lease or run record `beat` under `GOV_DOOR_VERB` `lease.beat` or
+    `lease.renew`, `lease` otherwise; a scan exit 2 naming an unknown population is `scan-unknown-population`
+    (TOOL-dWellOiledMachine-90 S52). DoorUnread where the scan does not answer otherwise.
     WHAT IT DOES NOT CHECK: a value outside the core's closed class list; the scan names classes, never values."""
     import os
     import tempfile
     from backlog import resolve_kit_dir   # noqa: E402
-    if ref.startswith("refs/gov/mail/"):
-        population = "mail"
-    elif ref.startswith("refs/gov/requests/"):
-        population = "request"
-    else:
+    population = next((pop for prefix, pop in PAYLOAD_NAMESPACES if ref.startswith(prefix)), None)
+    if population is None:
         population = "beat" if verb in ("lease.beat", "lease.renew") else "lease"
     try:
         rt = resolve_kit_dir("runtime", "secret_scan.py", KIT)
@@ -800,6 +803,8 @@ def check_payload_shape(ref, commits, verb):
     said = (p.stdout.strip().splitlines() or [""])[-1]
     if p.returncode == 1 and said.startswith(f"scan — refused · {population} · "):
         return f"token-shape {said.rsplit(' · ', 1)[1]} · population {population}"
+    if p.returncode == 2 and "unknown population" in said:
+        return "scan-unknown-population"   # 90 S52: a namespace the scan cannot read is refused, never read as clean
     raise DoorUnread(f"the payload scan exited {p.returncode}: {said[-160:]}")
 
 

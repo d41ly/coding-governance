@@ -599,7 +599,9 @@ function readKeptReturn(a, label, inputPrint) {
   return kept && Object.prototype.hasOwnProperty.call(kept, site) ? kept[site] : undefined
 }
 function renderKeptLabel(label, inputPrint) {
-  return label + ' #' + inputPrint
+  // TOOL-dWellOiledMachine-90 S17: the print is a segment before the stage, so the stage stays the last one.
+  const s = String(label).split(' · ')
+  return s.slice(0, -1).concat('#' + inputPrint, s.slice(-1)).join(' · ')
 }
 // The 8-hex print of one spawn's input: its prompt and every option but the label the print joins.
 function deriveInputPrint(prompt, opts) {

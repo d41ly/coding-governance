@@ -49,6 +49,10 @@ THE ATTENDANCE CASES (TOOL-dWellOiledMachine-84 S2): `s1`, the owner's bound ses
 override on the one ref `refs/gov/attendance` through `write_gov_ref` in process. `attendance-owner` then writes a
 second override of `s1` on its tip, which lands; `attendance-foreign` has `s2`, in clone `b`, write one on that tip
 naming `s1`'s session, which the session rule refuses `cross-session`, the ref unchanged.
+THE POPULATION CASES (TOOL-dWellOiledMachine-90 S52): `attendance-token`, `binding-token` and `decision-token` each
+have `s1` write a record carrying a `github-token`-class value on its namespace in process, and the scan refuses
+it under that namespace's own population, as `life-token` does under `life`. `host-parity` builds no world: the
+Python `build_records.read_host_name` and the bash `lib-unattended.sh` one print one name, `COMPUTERNAME` set or not.
 `namespace-coverage` (S3) builds no world: it reads every `refs/gov/<name>` literal `git grep` finds in the runtime,
 unattended and memory-tree kits, and prints each one whose first arm in the `case "$ref"` of `write_gov_ref`, in
 every `gov_ref_sh` copy, runs no door, or that no arm matches, outside `DOOR_EXEMPT`.
@@ -91,7 +95,8 @@ NODE_CASES = ("node-beat", "node-acquire-run", "node-cross-tag", "node-foreign-t
 TOKEN_CASES = ("token-lease", "token-mail", "token-beat", "token-mirror", "token-adapter", "token-request",
                "forged-request-act", "forged-request-raw")
 #: The door's wider namespaces (TOOL-dWellOiledMachine-992 S3).
-NAMESPACE_CASES = ("life-token", "binding-node", "attendance-foreign", "attendance-owner", "namespace-coverage")
+NAMESPACE_CASES = ("life-token", "binding-node", "attendance-foreign", "attendance-owner", "namespace-coverage",
+                   "attendance-token", "binding-token", "decision-token", "host-parity")
 #: The refs `write_gov_ref` pushes with no door, each with its reason (TOOL-dWellOiledMachine-58 S2).
 DOOR_EXEMPT = {"refs/gov/bar-red": "the post-merge hook writes it from no session, and its payload is the bar's own "
                                    "verdict fields"}
@@ -610,8 +615,20 @@ def check_namespace_case(w, case, check_run, check_fact):
             else:
                 check_run("s1's life request carrying the token",
                           *w.run_inproc("s1", CREATE_BODY, REF=ref, MSG=msg, VERB="life.request"), 2,
-                          f"door — refused · {ref} · token-shape github-token · population lease")
+                          f"door — refused · {ref} · token-shape github-token · population life")
                 check_fact("the remote holds no life request", not w.read_remote_ref(ref))
+    elif case in ("attendance-token", "binding-token", "decision-token"):
+        # 90 S52: each namespace scans under its own population, so a token in its record is refused naming it.
+        ref, pop, head = {"attendance-token": ("refs/gov/attendance", "attendance", f"gov-attendance {FX}"),
+                          "binding-token": (f"refs/gov/bindings/act-{secrets.token_hex(6)}", "binding", "gov-binding"),
+                          "decision-token": (f"refs/gov/decisions/{FX}-{secrets.token_hex(3)}", "decision",
+                                             "gov-decision")}[case]
+        msg = (f"{head}\n\nvalue: {derive_token()}\nscope: session\nbuild: {FX}\nsession: s1\nnode: a\nfleet-tag: a\n"
+               "written-utc: 2026-12-17T00:00:00Z")
+        check_run(f"s1's {pop} record carrying the token",
+                  *w.run_inproc("s1", CREATE_BODY, REF=ref, MSG=msg, VERB=""), 2,
+                  f"door — refused · {ref} · token-shape github-token · population {pop}")
+        check_fact(f"the remote holds no {pop} record", not w.read_remote_ref(ref))
     elif case == "binding-node":
         sh = resolve_kit_dir("runtime", "bindings.sh", KIT) / "bindings.sh"
         door = (KIT / "gov_record.py").as_posix()
@@ -682,10 +699,38 @@ def check_namespace_coverage():
     return not misses, lines + [f"{SAY}: namespace-coverage · unmatched · {m}" for m in misses]
 
 
+def check_host_parity():
+    """`(held, lines)` of TOOL-dWellOiledMachine-90 S29: the Python `build_records.read_host_name` and the bash
+    `lib-unattended.sh#read_host_name` print one name with `COMPUTERNAME=AbC` and with it unset. A side that prints
+    nothing misses, so two silent readers never agree."""
+    lib = resolve_kit_dir("unattended", "lib-unattended.sh", KIT) / "lib-unattended.sh"
+    found, _tried, refusal = scan_bash(str(lib))
+    if not found:
+        return False, [f"{SAY}: host-parity · miss · no bash: {refusal}"]
+    lines, misses = [], []
+    for label, cn in (("COMPUTERNAME=AbC", "AbC"), ("COMPUTERNAME unset", None)):
+        env = {k: v for k, v in os.environ.items() if k != "COMPUTERNAME"}
+        if cn:
+            env["COMPUTERNAME"] = cn
+        said = []
+        for argv in ([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import build_records; "
+                      "print(build_records.read_host_name())", str(KIT)],
+                     [found, "-c", '. "$1" >/dev/null 2>&1; read_host_name', "_", lib.as_posix()]):
+            p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                               stdin=subprocess.DEVNULL, timeout=120)
+            said.append(p.stdout.strip())
+        lines.append(f"{SAY}: host-parity · {label} · python {said[0] or '-'} · bash {said[1] or '-'}")
+        if not said[0] or said[0] != said[1]:
+            misses.append(f"{label}: python {said[0]!r}, bash {said[1]!r}")
+    return not misses, lines + [f"{SAY}: host-parity · miss · {m}" for m in misses]
+
+
 def check_case(case, verb, closing):
     """`(held, lines)` of one case over a fresh world."""
     if case == "namespace-coverage":
         return check_namespace_coverage()
+    if case == "host-parity":
+        return check_host_parity()
     lines, misses = [], []
 
     def check_run(label, rc, out, want_rc, *wants):

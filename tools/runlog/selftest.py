@@ -6306,6 +6306,40 @@ def test_record_pruned_head():
           (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
 
 
+def test_record_pruned_idle_and_unparseable():
+    """TOOL-dWellOiledMachine-90 AC16, the `idle-and-unparseable` case: in ONE journal retention empties
+    `pushes.log`, an idle producer (TOOL-dWellOiledMachine-86), and leaves `driver.log` cut to lines newer
+    than the run's start behind a line that does not parse (TOOL-dWellOiledMachine-88): `verify` reads
+    `pruned` naming the first parseable line's instant and the empty producer, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    pushes = j / rl.PRODUCER_FILES["pushes"]
+    pushed = render_push_lines(24, next(iter(fx["shas"].values())))
+    MODEL_LINES.extend(pushed)
+    pushes.write_bytes(render_journal_bytes(b"", pushed))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    cutoff = MODEL_T0 + 35 * 60
+    journal.write_retained_lines(pushes, cutoff)
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(log.read_bytes(), late))
+    journal.write_retained_lines(log, cutoff)
+    log.write_bytes(b"v=1\tp=driver\tev=start\n" + log.read_bytes())
+    head = rl_model.derive_iso(float(late[0]["t"]))
+    check("idle-and-unparseable liveness: pushes.log emptied, driver.log headed by a line that does not parse",
+          (pushes.read_bytes(), log.read_bytes().startswith(b"v=1\tp=driver\tev=start\n")), (b"", True))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-and-unparseable AC16: both cuts in one journal read pruned, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout,
+           r.stdout.rstrip().endswith("pushes empty")), (0, True, True))
+
+
 def test_record_ac7_cli():
     """AC7: `record --write` writes the record and prints, on stdout, the index re-render command and a
     commit subject naming the slug and no unit id; without `--write` it prints the record and writes

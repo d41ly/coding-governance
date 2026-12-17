@@ -176,9 +176,8 @@ From the kit directory:
 
 - `python harness.py capability <adapter> <name>` prints `<value> · <binary-version> · <measured-on>`,
   or `unmeasured` with exit 1. `--version <v>` asks for one binary version; without it the newest
-  measured one answers.
-- `python harness.py --read <adapter> <name> [<version>]` prints the value alone, or `unmeasured`, and
-  exits 0: the form a shell reader takes, as `check-wiring.sh`'s session arm does for `on-failure`.
+  measured one answers. `check-wiring.sh`'s session arm reads `on-failure` this way, taking the first
+  ` · ` field and reading exit 1 as `no`.
 - `python harness.py --check` checks every table: an unknown capability name, a measured row with no
   date or version, a malformed date or version, or two rows for one name and version is refused.
 
@@ -198,6 +197,17 @@ no harness, or more than one, declares a Skill target; codex declares no install
 `python harness.py --check-targets` reads every kit descriptor and lists each one that spells a Skill
 path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
 `[install]` declares.
+
+**The claude-code-only readers.** A few readers outside the kit descriptors and suites spell the
+claude-code Skill path `.claude/skills/runlog/` or `.claude/skills/unattended/` itself rather than
+`{skill_home}`, so under another harness they read nothing: the template-size leg's argv and its
+budget rows (`tools/govkit/registry.toml`, `tools/gate-legs.json`, `tools/template-size-limits.txt`,
+`tools/template-size-highwater.txt`), the policy kit's size cap and its plant (`tools/policy/caps.toml`,
+`tools/policy/check_policy.py`), govkit's note on the rendered unattended Skill (`tools/govkit/govkit.py`),
+and the kits' own prose: the Skill templates' level banners, the runlog README's scaffold line and
+`.unattended.conf.example`. The unattended kit's check 31 resolves its Skill path instead:
+`GOV_SKILL_HOME`, else `harness.py install-target skill` over your `runtime.harnesses`, else
+`.claude/skills`.
 
 ## The conformance fixture: what each harness binary can do, `runtime.binary` and `runtime.owner-harness`
 
@@ -1501,9 +1511,10 @@ node-local store `.git/gov/returns/<key>/<site>.json`, never committed:
   the same work order finds the same directory.
 - **The site** is the agent's label, the one a harness passed to `agent()`, or `direct · <description>`
   for an agent spawned with the Agent tool. The agent id changes on a relaunch and the label does not.
-  A harness's label ends in its **input print**, `<label> #<print>`: eight hex digits of FNV-1a over
-  the prompt and every option but the label, so the site names what the agent was asked as well as
-  where it was spawned.
+  A harness's label carries its **input print** as the segment before the stage,
+  `<slug> · <scope> · #<print> · <stage>`: eight hex digits of FNV-1a over the prompt and every
+  option but the label, so the site names what the agent was asked as well as where it was spawned,
+  and the last segment is still the bare stage.
 - **The return** is the input of the agent's last `StructuredOutput` call, else its last message.
   A persisted return never changes: a second, different return for the same site is refused.
 

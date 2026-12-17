@@ -62,6 +62,17 @@ def remove_ticket(home, ticket) -> bool:
         return False
 
 
+def remove_stale_tickets(home) -> int:
+    """Clear every ticket of `home`'s queue whose `pid` has exited, by `act.check_alive` -> the tickets cleared
+    (TOOL-dWellOiledMachine-90 S28: the sweep both queues run before they read)."""
+    queue = read_queue(home)
+    if not queue:
+        return 0
+    import act   # here, not at the top: its liveness check is needed only where a ticket waits
+    return sum(remove_ticket(home, q["ticket"]) for q in queue
+               if not (isinstance(q.get("pid"), int) and act.check_alive(q["pid"])))
+
+
 def read_ticket_age(ticket) -> float:
     """Seconds since `ticket` was added, read off its name."""
     return (time.time_ns() - int(ticket.split("-", 1)[0])) / 1e9

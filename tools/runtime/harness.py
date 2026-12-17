@@ -13,8 +13,6 @@ application-bundled copies, and `[detect]`, the environment variable and prefix 
 
     python harness.py capability <adapter> <name> [--version <v>]
                                         `<value> · <binary-version> · <measured-on>`, exit 0; `unmeasured`, exit 1
-    python harness.py --read <adapter> <name> [<version>]
-                                        the row's value alone, `unmeasured` where none is measured; exit 0
     python harness.py --check [<table>...]
                                         the row check over each named table, else every registered one; exit 1 a refusal
     python harness.py install-target <kind> [<harness>...]
@@ -279,10 +277,6 @@ def main(argv) -> int:
                 print(UNMEASURED)
                 return 1
             print(f"{row['value']} · {row['binary-version']} · {row['measured-on']}")
-            return 0
-        if argv[:1] == ["--read"] and len(argv) in (3, 4):   # TOOL-dWellOiledMachine-79 S3
-            row = read_capability(argv[1], argv[2], argv[3] if len(argv) == 4 else None)
-            print(UNMEASURED if row is None else row["value"])
             return 0
         if argv[:1] == ["--check"]:
             paths = [pathlib.Path(p) for p in argv[1:]] or [

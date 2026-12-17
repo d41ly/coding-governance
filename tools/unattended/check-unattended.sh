@@ -5353,8 +5353,9 @@ for _fr_f in "$HERE"/*.sh "$HERE"/*.js; do
   case "$_fr_f" in *.test.sh) continue ;; esac
   [ -f "$_fr_f" ] && _fr_files+=("$_fr_f")
 done
-# The resume tick's `pid: ` row left with the tick (TOOL-dWellOiledMachine-79 S36): its read of the
-# driver's --liveness stdout moved to the runtime kit, outside this check's population.
+# The resume tick's `pid: ` row left with the tick (TOOL-dWellOiledMachine-79 S36), and `stop-guard.js`'s
+# `' + key` row with that hook (TOOL-dWellOiledMachine-90 S38): the moved hooks live in the runtime kit, outside
+# this check's population, so their keys are no longer derived here.
 IFS= read -r -d '' _fr_exempt <<'EXEMPT' || :
 unattended.sh	playbook:	the build README's front matter, a scan its `---` close bounds
 unattended.sh	pieces:	the build README's front matter, a scan its `---` close bounds
@@ -5367,7 +5368,6 @@ check-unattended.sh	asks:	the build README's front matter, a scan its `---` clos
 check-unattended.sh	may:	the build README's front matter or a commit's diff of it, never a run-state file
 check-unattended.sh	spec-audit:	the build README's front matter or a commit's diff of it, never a run-state file (TOOL-aWardedAudit-5)
 lib-unattended.sh	(keepalive|	check_lease_only_diff grades git diff -U0 hunk lines, which carry no section to scope to
-stop-guard.js	' + key	parseLiveness reads the driver's --liveness stdout, not a run-state file
 EXEMPT
 _fr_out=$(awk -v KEYS="$_fr_keys" -v EXEMPT="${_fr_exempt%$'\n'}" '
   BEGIN {
@@ -6211,10 +6211,24 @@ _c31_hit() { # <carrier> <path>...
 _c31_routes() { grep -oE '`[^`]+`' | tr -d '`' | grep -E '(^|/)workflows/[A-Za-z0-9_.-]+\.js$' | sort -u; }
 _c31_sec=$(printf '%s\n' ${core:-} | awk -F: -v h=passes-harnessed '$1 == h { print $2; exit }')
 _c31_bm="${M:-}/guides/BUILD-METHOD.md"
-# THE SKILL'S PATH IS THE ADOPTER'S, spelled the one way `adopt-unattended.sh` writes it. It is not a
-# kit path and carries no install prefix: `.claude/skills/` is the harness's own convention and is
-# the same at every prefix, which is why it can be named here at all.
-_c31_skill=".claude/skills/unattended/SKILL.md"
+# THE SKILL'S PATH IS THE ADOPTER'S, at the one `skill` target its harness adapters declare, as
+# `adopt-unattended.sh` writes it: `GOV_SKILL_HOME` where the adopter set one, else the runtime kit's
+# `harness.py install-target skill` over the target's `runtime.harnesses` (TOOL-dWellOiledMachine-90 S45,
+# -14 S5, S6), else `.claude/skills` where no runtime kit or no python answers.
+_c31_home="${GOV_SKILL_HOME:-}"
+if [ -z "$_c31_home" ]; then
+  _c31_py=$(resolve_python 2>/dev/null) || _c31_py=""
+  if [ -n "$_c31_py" ] && _c31_rt=$(resolve_kit_dir "$_c31_py" runtime harness.py "$HERE" 2>/dev/null); then
+    _c31_rt=${_c31_rt%$'\r'}
+    _c31_hs=""
+    _c31_pk=$(resolve_kit_dir "$_c31_py" policy policy.py "$HERE" 2>/dev/null) &&
+      _c31_hs=$("$_c31_py" "${_c31_pk%$'\r'}/policy.py" get runtime.harnesses 2>/dev/null | tr -d '\r[]",')
+    # shellcheck disable=SC2086 # the harness names are word-split on purpose, none where the policy is unread
+    _c31_home=$("$_c31_py" "$_c31_rt/harness.py" install-target skill $_c31_hs 2>/dev/null) || _c31_home=""
+    _c31_home=${_c31_home%$'\r'}
+  fi
+fi
+_c31_skill="${_c31_home:-.claude/skills}/unattended/SKILL.md"
 if [ ! -f "$_c31_skill" ]; then
   report "check 31 skipped for $_c31_skill — this tree carries no rendered Skill, so the carrier an agent actually reads states no route to resolve; the adopter renders it, and a tree without one has taken this kit only halfway"
 else

@@ -2124,7 +2124,7 @@ CARD_POINTERS_AWK='BEGIN { while ((getline l < ENVIRON["PT_SEC"]) > 0) s = s l "
     { print }
     END { if (!done) printf "%s", s }'
 write_session_card() { # startup file, or - for the stored card's · mode · [arg] -> 0 written; 1 not, CARD_DOOR_WHY naming why
-  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l
+  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l home_why="runtime kit not installed"
   CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0
   mkdir -p "$CARD_DIR" 2>/dev/null || { CARD_DOOR_WHY="write $CARD_DIR"; return 1; }
   CARD_LOCK_DIR="$CARD_DIR/$CARD_SID.lock"; CARD_LOCK_TOKEN="$CARD_SID.$$.$RANDOM"
@@ -2187,17 +2187,24 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     # Stored in the binding by `put-card`, which keeps every byte above its card marker; this run's copy follows.
     if resolve_session_binding; then
       tmp="$t/door.store"
-      { cat "$t/door.new" "$t/door.breach" > "$tmp" && run_session_binding put-card "$CARD_SID" < "$tmp" >/dev/null \
-          && mv -f "$tmp" "$CARD_FILE"; } 2>/dev/null \
-        || { rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_BINDING"; }
-      break
+      if cat "$t/door.new" "$t/door.breach" > "$tmp" 2>/dev/null \
+          && run_session_binding put-card "$CARD_SID" < "$tmp" >/dev/null 2>"$t/door.err"; then
+        mv -f "$tmp" "$CARD_FILE" 2>/dev/null || CARD_DOOR_WHY="write $CARD_BINDING"
+        break
+      else
+        # TOOL-dWellOiledMachine-90 S49: any non-zero `put-card` exit falls back to the legacy home, naming the cause.
+        home_why="put-card exited $?"
+        IFS= read -r l < "$t/door.err" 2>/dev/null && home_why="$home_why: ${l%$'\r'}"
+      fi
+      rm -f "$tmp" 2>/dev/null
     fi
-    # No runtime kit: a temp in CARD_DIR renamed into the legacy home, as before TOOL-dWellOiledMachine-38 (73 S2).
+    # No runtime kit, or its `put-card` refused: a temp in CARD_DIR renamed into the legacy home, as before
+    # TOOL-dWellOiledMachine-38 (73 S2).
     tmp=""
     { tmp=$(mktemp "$CARD_DIR/.session.XXXXXX") && cat "$t/door.new" "$t/door.breach" > "$tmp" \
         && mv -f "$tmp" "$CARD_LEGACY" && cp -f "$CARD_LEGACY" "$CARD_FILE"; } 2>/dev/null \
       || { [ -z "$tmp" ] || rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_BINDING"; }
-    [ -n "$CARD_DOOR_WHY" ] || printf 'card — legacy home · runtime kit not installed\n' > "$t/door.home"
+    [ -n "$CARD_DOOR_WHY" ] || printf 'card — legacy home · %s\n' "$home_why" > "$t/door.home"
     break
   done
   [ -n "$CARD_DOOR_WHY" ] || { cat "$t/door.home" 2>/dev/null; write_card_file; } > "$t/door.now"

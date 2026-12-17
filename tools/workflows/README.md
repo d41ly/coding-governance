@@ -881,7 +881,9 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
 Every agent the three declared harnesses spawn carries the label `<slug> · <scope> · <stage>`
 (TOOL-aOrientedCast-27), the parts joined by a space, a middle dot and a space. The scope is the unit
 id where the stage serves one unit, the ids of its group where a spec writer serves several, and else
-the stage's scope.
+the stage's scope. A spawn whose return can be kept carries its input print as one more segment
+before the stage, `<slug> · <scope> · #<print> · <stage>` (TOOL-dWellOiledMachine-90 S17), so the
+stage stays the last segment a reader pops.
 
 | Harness | Stage | Label |
 |---|---|---|

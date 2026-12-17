@@ -10,5 +10,5 @@
   "failure": "open",
   "budget-ms": 10000,
   "key": "none",
-  "witness": {"record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line", "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"}
+  "witness": {"record": "the runtime journal's class=stall line keyed slug=, the stall recorder's line", "reader": "<prefix>/unattended/unattended.sh, which reads the last stall of the run it drives through journal.py read"}
 }

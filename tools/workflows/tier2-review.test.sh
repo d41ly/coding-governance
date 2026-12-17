@@ -4210,15 +4210,17 @@ async function runUnit(extra, answer) {
   // TOOL-dWellOiledMachine-74 AC2 - the spawn's label is the unit label and the print of the args it was given:
   // a return kept under that one label is the result, and one kept under the same label and another print is not.
   const keyed = String(dead.labels[0] || '')
-  const print = (/^tBFix · A-tBFix-1 · build #([0-9a-f]{8})$/.exec(keyed) || [])[1] || ''
+  // TOOL-dWellOiledMachine-90 S17 - the print is a segment before the stage, so the last segment is the bare stage.
+  const print = keyed.split(' · ').pop() === 'build' ? (/^tBFix · A-tBFix-1 · #([0-9a-f]{8}) · build$/.exec(keyed) || [])[1] || '' : ''
+  const keyedOf = (p) => 'tBFix · A-tBFix-1 · #' + p + ' · build'
   const keptReturn = { committed: true, sha: 'abcdef1', why: '', summary: 'kept' }
   const kept = await runUnit({ returns: { [keyed]: keptReturn } }, { committed: false, why: 'spawned' })
   const okKept = !!print && kept.spawned === 0 && kept.r && kept.r.committed === true && kept.r.sha === 'abcdef1' && kept.r.summary === 'kept'
   console.log((okKept ? 'ok   ' : 'FAIL ') + 'DM8 AC5 / DM74 AC2 a return kept under the unit label and its input print spawns no agent and is the result -> ' + keyed + ', spawned ' + kept.spawned)
   const other = (print === '00000000' ? '11111111' : '00000000')
-  const moved = await runUnit({ returns: { [label + ' #' + other]: keptReturn, [label]: keptReturn } }, { committed: false, why: 'spawned' })
-  const okMoved = !!print && moved.spawned === 1 && moved.labels[0] === label + ' #' + print && moved.r && moved.r.why === 'spawned'
-  console.log((okMoved ? 'ok   ' : 'FAIL ') + 'DM74 AC2 a return kept under the unit label and another print, or none, spawns exactly once, its label ending in the print -> ' + JSON.stringify(moved.labels))
+  const moved = await runUnit({ returns: { [keyedOf(other)]: keptReturn, [label]: keptReturn } }, { committed: false, why: 'spawned' })
+  const okMoved = !!print && moved.spawned === 1 && moved.labels[0] === keyedOf(print) && moved.r && moved.r.why === 'spawned'
+  console.log((okMoved ? 'ok   ' : 'FAIL ') + 'DM74 AC2 a return kept under the unit label and another print, or none, spawns exactly once, its print the segment before the stage -> ' + JSON.stringify(moved.labels))
 })()
 JSEOF
 unit_out=$(node "$TMP/run-unit.js" "$ROOT/$UNIT_FILE")

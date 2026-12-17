@@ -61,6 +61,7 @@ import tickets  # noqa: E402 - the one arrival-order ticket queue (79 S28)
 
 QUEUE_WAIT_S = 600   # seconds a call waits for its turn before it is refused
 TICKET_STALE_S = 900  # a ticket older than this is a dead caller's and is dropped
+SWEEP_EVERY_S = 1     # seconds between two dead-pid sweeps of the queue while a call waits
 GIT_BOUND = 300      # seconds one git call may take, a commit's hooks included
 NEXT_BOUND = 660     # seconds `next.py --tail` may take, its engine bound and a margin
 # S1's table: the events each `build.push` value pushes on besides `landing`, which every value pushes on.
@@ -89,12 +90,16 @@ def run_queued(repo, build, fn):
     qdir = read_common_dir(repo) / "gov" / "commit-queue"
     home = qdir / build
     mine = tickets.add_ticket(home, {"pid": os.getpid(), "thread": threading.get_ident()})
-    deadline = time.monotonic() + QUEUE_WAIT_S
+    swept = time.monotonic()
+    deadline = swept + QUEUE_WAIT_S
     try:
         while time.monotonic() < deadline:
             waiting = []
             try:
                 with hold_lock(qdir / f"{build}.lock"):   # held while the tickets are read, never through fn
+                    if time.monotonic() >= swept:   # a dead caller's ticket never blocks the head (90 S28)
+                        tickets.remove_stale_tickets(home)
+                        swept = time.monotonic() + SWEEP_EVERY_S   # each sweep spawns a liveness probe per ticket
                     for q in tickets.read_queue(home):
                         t = q["ticket"]
                         if t != mine and tickets.read_ticket_age(t) > TICKET_STALE_S:
@@ -273,7 +278,7 @@ def write_return_commit(repo, build, workspace, act, paths, event) -> str:
 
 
 # ---- the fixture (TOOL-dWellOiledMachine-79 S4, S28): one scratch repository per plant ---------------------------
-PLANTS = ("pending-act", "ordering")
+PLANTS = ("pending-act", "ordering", "dead-head-ticket")
 
 
 def run_plant_pending_act(top):
@@ -318,12 +323,26 @@ def run_plant_ordering(top):
     return ran == list(range(5))
 
 
+def run_plant_dead_head_ticket(top):
+    """90 S28: a head ticket whose caller's pid has exited is swept, so the next call runs at once."""
+    run_git(top, "init", "-q")
+    home = read_common_dir(top) / "gov" / "commit-queue" / "fx"
+    p = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
+    tickets.add_ticket(home, {"pid": int(p.stdout.strip())})   # a pid that has exited
+    start = time.monotonic()
+    got = run_queued(top, "fx", lambda: "ran")
+    took = time.monotonic() - start
+    print(f"{got} after {took:.1f}s, {len(tickets.read_queue(home))} ticket(s) left")
+    return got == "ran" and took < 30 and not tickets.read_queue(home)
+
+
 def run_fixture(plant=None) -> int:
     import tempfile
     failed = 0
     for name in [plant] if plant else PLANTS:
         with tempfile.TemporaryDirectory(prefix="cq-fx-") as d:
-            ok = {"pending-act": run_plant_pending_act, "ordering": run_plant_ordering}[name](pathlib.Path(d))
+            ok = {"pending-act": run_plant_pending_act, "ordering": run_plant_ordering,
+                  "dead-head-ticket": run_plant_dead_head_ticket}[name](pathlib.Path(d))
         print(f"{'ok' if ok else 'FAIL'}  {name}")
         failed += not ok
     print(f"commit queue fixture — {len(PLANTS) if plant is None else 1} case(s), {failed} failed")

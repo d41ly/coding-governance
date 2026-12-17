@@ -76,7 +76,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import launch  # noqa: E402
-from tickets import add_ticket, read_queue, remove_ticket  # noqa: E402 - the one ticket queue (79 S28)
+from tickets import add_ticket, read_queue, remove_ticket, remove_stale_tickets  # noqa: E402,F401 - the one ticket queue (79 S28, 90 S28)
 
 SAY = "slots"
 LIMIT_KEY = "runtime.agents-in-flight"
@@ -430,16 +430,6 @@ def add_slot_ticket(ledger, owner, run, size, pid, kind="agent") -> str:
     """TOOL-dWellOiledMachine-45 S2: a new ticket at the queue's tail holding the waiter's fields -> its name, through
     the one ticket queue (TOOL-dWellOiledMachine-79 S28)."""
     return add_ticket(ledger, {"owner": owner, "run": run, "size": int(size), "pid": int(pid), "kind": kind})
-
-
-def remove_stale_tickets(ledger) -> int:
-    """Clear every ticket whose `pid` has exited, by `act.check_alive` -> the tickets cleared."""
-    queue = read_queue(ledger)
-    if not queue:
-        return 0
-    import act   # here, not at the top: its liveness check is needed only where a ticket waits
-    return sum(remove_ticket(ledger, q["ticket"]) for q in queue
-               if not (isinstance(q.get("pid"), int) and act.check_alive(q["pid"])))
 
 
 # ------------------------------------------------------------------------------------------ the CLI
