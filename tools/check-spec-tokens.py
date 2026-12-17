@@ -1871,12 +1871,11 @@ def scan_spec_sizes(root, specs, files, answer, highwater, hw_rel, judge):
 
 def read_arm_lines(text):
     """`text`'s `New arm:` lines, the walk `scan_arm_covers` states, as `[(suite path, [covers tokens
-    per field])]`: the suite is the line's first field, its backticks dropped (TOOL-dFairHearing-48 S9)."""
-    gates = extract_gates(text)
-    if gates is None:
-        return []
+    per field])]`: the suite is the line's first field, its backticks dropped (TOOL-dFairHearing-48 S9).
+    The lines are the memory-tree kit's `design_lib.read_spec_arm_lines`, the one arm-line read the
+    build-order write set shares (TOOL-dWellOiledMachine-93 S2)."""
     read = []
-    for arm in scan_arm_lines(gates):
+    for arm in load_design_lib().read_spec_arm_lines(text):
         parts = arm.split(" · ")
         read.append((parts[0].removeprefix("New arm:").strip().strip("`"),
                      [fl.strip().split()[1:] for fl in parts if fl.strip().startswith("covers ")]))

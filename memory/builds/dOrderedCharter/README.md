@@ -267,7 +267,7 @@ Coverage of dOrderedCharter's 37 clause(s) and 30 owned node(s), over 80 spec(s)
 | 24 | `PLAY-dOrderedCharter-5` | no |
 | 25 | `PLAY-dOrderedCharter-4` | no |
 | 26 | `PLAY-dOrderedCharter-8` | no |
-| 27 | `PLAY-dOrderedCharter-14`, `PLAY-dOrderedCharter-43` | yes |
+| 27 | `PLAY-dOrderedCharter-14`, `PLAY-dOrderedCharter-43` | no |
 | 28 | `PLAY-dOrderedCharter-30` | no |
 | 29 | `PLAY-dOrderedCharter-29` | no |
 | 30 | `PLAY-dOrderedCharter-23` | no |

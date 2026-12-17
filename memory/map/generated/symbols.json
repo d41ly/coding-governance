@@ -21275,6 +21275,11 @@
     {
       "id": "extract_gates",
       "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "extract_gates",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -36561,6 +36566,11 @@
       "id": "read_spawn_now",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "read_spec_arm_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_spec_asks",
@@ -53286,6 +53296,11 @@
       "id": "scan_arm_lines",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "scan_arm_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "scan_arm_lines",

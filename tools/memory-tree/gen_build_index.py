@@ -796,10 +796,12 @@ def parse_spec_text(text: str, path: str, alt: str = "(?!)") -> dict | None:
     if unit is None:
         return None
     # The build-order render's two inputs (TOOL-dGroundRules-25 S37, S38): the Files touched
-    # words, None where the sub-head is absent, an unknown write set (TOOL-dGroundRules-32 S13), and
-    # the `consumes-from` targets, read through the one edge read (S17).
-    unit["writes"] = design_lib.read_spec_writes(text)
-    unit["consumes"] = [t for t, _b in design_lib.read_spec_edges(text, "consumes-from")]
+    # words and each `New arm:` suite path (TOOL-dWellOiledMachine-93 S3), None where the sub-head is
+    # absent, an unknown write set (TOOL-dGroundRules-32 S13), and the `consumes-from` targets, read
+    # through the one edge read (S17). The `spec-head` leg reader is the one join, so a leg row and this
+    # text read one write set.
+    head = design_lib.extract_spec_head(text)
+    unit["writes"], unit["consumes"] = head["writes"], head["consumes"]
     return unit
 
 

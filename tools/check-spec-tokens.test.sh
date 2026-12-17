@@ -1134,6 +1134,20 @@ git -C "$d" add -A >/dev/null
 arm "a waiver row keyed on the bare leg name does not consume a guards hit" 1 "$d" '[guards] `guarded leg <- '"${PFX}x/thing.sh"'`'
 git -C "$d" reset -q --hard "$clean"
 
+# TOOL-dWellOiledMachine-93 AC3 — a `New arm:` suite path stays OUT of the guards join: the arm path
+#       trips `guarded leg`, the leg line omits it, and Files touched names nothing under `<prefix>x/`,
+#       so no [guards] hit prints, while the covers join still reads the arm line through
+#       `design_lib.read_spec_arm_lines` and reds its dangling AC9. Staged red by having
+#       `read_spec_writes` return arm paths: the arm path joins the guard-legs join and [guards] prints.
+printf '%s\n' "$GUARD_LEGS" > "$d/${PFX}gate-legs.json"
+printf 'SPEC_GUARD_LEGS_CUTOFF="2026-09-01"\n' > "$d/.memory-tree.conf"
+write_files_touched '### Files touched (estimate)' '`'"${PFX}y/other.sh"'`'
+printf '\nNew arm: %sx/thing.sh · covers AC1 AC9 · a dangling id · none\n' "$PFX" >> "$spec"
+git -C "$d" add -A >/dev/null
+arm "TOOL-dWellOiledMachine-93 AC3 an arm path tripping an omitted guard is no [guards] hit, and its covers line is read" \
+  1 "$d" '`covers <- memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md AC9`' '[guards]'
+git -C "$d" reset -q --hard "$clean"
+
 # closing review F10's rule, for the new key — a non-ISO value is REFUSED, never armed.
 printf 'SPEC_GUARD_LEGS_CUTOFF="2026-9-8"\n' > "$d/.memory-tree.conf"
 git -C "$d" add -A >/dev/null
