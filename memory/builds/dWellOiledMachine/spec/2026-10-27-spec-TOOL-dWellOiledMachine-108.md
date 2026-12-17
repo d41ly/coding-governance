@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -47,12 +47,15 @@ N's own amendment lands at the same M2 cross-read.
 - **S2** — Finding 3 (M2), on 96 S3. Spec 96's S3 also rewrites 93 S3's join site to "`parse_spec_text`'s
   unit entry (`tools/memory-tree/gen_build_index.py:548`)" and 93 S3's Readers line to name
   `parse_spec_text` where it names `collect`. Observed by AC2.
-- **S3** — Finding 4 (M3), on TOOL-dWellOiledMachine-95 S1 and S2. Spec 95 takes a rev bump whose S1
-  also rewrites 90 AC2 to open "When `python tools/memory-tree/gen_build_index.py --write` re-renders
-  the build README" in place of "When the same render runs", and adds to 90's §6 a first line defining
-  `<BASE>` as the build run's pinned `base:` fact in `memory/builds/dWellOiledMachine/RUN.md`; and
-  whose S2 also deletes 93 §4 Evidence's clause "the reading 90 AC1 moves to `no`". Observed by AC3.
-  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md`, the one spec spelling the deleted clause. by value: NO VALUE READERS — spec prose no program reads.
+- **S3** — Finding 4 (M3), on TOOL-dWellOiledMachine-95 S1 and S2, superseded here. Spec 95's S1
+  would also have rewritten 90 AC2 to open "When `python tools/memory-tree/gen_build_index.py --write`
+  re-renders the build README" in place of "When the same render runs", and added to 90's §6 a first
+  line defining `<BASE>` as the build run's pinned `base:` fact in
+  `memory/builds/dWellOiledMachine/RUN.md`; and its S2 would also have deleted 93 §4 Evidence's clause
+  "the reading 90 AC1 moves to `no`". Spec 95 is CLOSED at d2c7b8609, and specs 90 and 93 with it,
+  all frozen (P19), so the correction is recorded here and no pass writes those three specs.
+  Observed by AC3.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md`, the one spec spelling the clause, which stays frozen with it. by value: NO VALUE READERS — spec prose no program reads.
 - **S4** — Finding 5 (M4), on TOOL-dWellOiledMachine-97 S2 and AC1. Spec 97 takes a rev bump whose
   AC1 counts the tree-wide glob only over spec 94's S14 and AC8 bullets,
   `awk '/^- \*\*(S14|AC8)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' <spec 94> | grep -c "tools/\*\*/\*.py"`,
@@ -123,18 +126,21 @@ N's own amendment lands at the same M2 cross-read.
   for the figure. Observed by AC14.
 - **S16** — Finding 17 (L3), on 96 §4 Alternatives rejected. Its first alternative states 244.
   Observed by AC14.
-- **S17** — Finding 10 (L4), on 95 S1 and 97 §3 and S19. Spec 95's S1 text for 90's S1 ends with the
-  sentence 'Its build-order rows are refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render.';
+- **S17** — Finding 10 (L4), on 95 S1 and 97 §3 and S19. Spec 95's S1 text for 90's S1 would have
+  ended with the sentence 'Its build-order rows are refreshed by TOOL-dWellOiledMachine-93's tree-wide
+  re-render.', recorded here because spec 95 is CLOSED at d2c7b8609;
   spec 97's S19 deletes 94 S26's S1 clause and keeps
   its Files touched pointer; 97's consumes-from line to TOOL-dWellOiledMachine-94 gains S26, and 94's
   hands-off line to TOOL-dWellOiledMachine-97 gains S26 in the same rev bump of spec 94, so the edge
   keeps both ends. Observed by AC15.
-- **S18** — Finding 16 (L5), on 95 AC3. Spec 95's AC3 counts
-  `grep -cE "design_lib.py|gen_build_index.py"`, printing 0. Observed by AC16.
+- **S18** — Finding 16 (L5), on 95 AC3, superseded here. Spec 95's AC3 would have counted
+  `grep -cE "design_lib.py|gen_build_index.py"`, printing 0. Spec 95 is CLOSED at d2c7b8609, so that
+  count is recorded here and spec 95's AC3 stands as written. Observed by AC16.
 - **S19** — Finding 18 (L6), on 95 §4 and 97 §4. Each citation of an OPEN spec the report names is
   rewritten by bullet label: in 97, 90's AC14 and AC23 bullets for "lines 85, 401, 402, 407 and 425",
-  and 91's hands-off line to TOOL-dWellOiledMachine-94 for `spec-91.md:70`; in 95, 90's Files touched
-  sub-head for `:316` and 90's AC1 bullet for `:367-369`. Observed by AC17.
+  and 91's hands-off line to TOOL-dWellOiledMachine-94 for `spec-91.md:70`; in 95 they would have
+  read 90's Files touched sub-head for `:316` and 90's AC1 bullet for `:367-369`, recorded here because
+  spec 95 is CLOSED at d2c7b8609. Observed by AC17.
 - **S20** — Finding 22 (L7, the skeptic's grade), on 96 S3. Spec 96's S3 also rewrites 93 S4's
   dispatch sentence to name the parse: "the first whitespace-delimited token of each `New arm:` line's
   first field, after one interpreter word, one trailing comma stripped, when it is a path of two or
@@ -150,9 +156,10 @@ N's own amendment lands at the same M2 cross-read.
   Observed by AC20.
   **Readers:** by name: `tools/check-spec-tokens.py`, which spells `GATES_HEAD` at its binding and its comment. by value: `tools/memory-tree/design_lib.py`, whose `read_spec_gates` reads the pattern once `extract_gates` moves there.
 - **S23** — The route. Every rev bump above is made by the build run's main loop at BUILD-METHOD M2's
-  cross-read, before its first code pass, in a spec pass whose commit touches specs 95, 96 and 97 and
+  cross-read, before its first code pass, in a spec pass whose commit touches specs 96 and 97 and
   whose subject names this unit and none of TOOL-dWellOiledMachine-90 to -94, before the amendments
-  those three specs make are applied, by the route TOOL-dWellOiledMachine-95 §8 F1 takes. At this
+  those two specs make are applied, by the route TOOL-dWellOiledMachine-95 §8 F1 takes. Spec 95 is
+  CLOSED, so S3 and the spec-95 halves of S17 to S19 are recorded here and no pass writes it. At this
   unit's own pass, at order 70, nothing is written: the pass runs AC1 to AC23 and records them.
   Observed by AC21.
 
@@ -168,7 +175,7 @@ N's own amendment lands at the same M2 cross-read.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-95` — S1's text for spec 90, S2, AC3 and §4 Evidence (S3, S17 to S19)
+- **consumes-from** `TOOL-dWellOiledMachine-95` — S1's text for spec 90, S2, AC3 and §4 Evidence (S3, S17 to S19), which this unit supersedes here while spec 95 stays frozen
 - **consumes-from** `TOOL-dWellOiledMachine-96` — §1, S2, S3, §3, §4, AC1 and AC3 (S1, S2, S5 to S7, S11, S15, S16, S20)
 - **consumes-from** `TOOL-dWellOiledMachine-97` — S1, S2, S15, S19, S20, §3 Edges, §4 Evidence, AC1, AC8, AC12 and AC14 (S4, S8 to S10, S12 to S14, S17, S19, S21, S22)
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC21 calls
@@ -239,7 +246,7 @@ TOOL-dWellOiledMachine-111, on a scratch history where the amendment of spec 97 
 92's build commit and before unit 94's.
 
 ```bash
-eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md)"
+eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"
 export LIB="$PWD/tools/unattended/lib-unattended.sh"
 l=$(awk '/^- \*\*AC21\*\*/{p=1} /^- \*\*AC22\*\*/{p=0} /^## 7\./{p=0} p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md | tr -s '\n ' ' ' | grep -o 'for n in [^`]*done')
 [ -n "$l" ] || { echo "no loop in AC21"; exit 1; }
@@ -273,11 +280,10 @@ catches it.
 ### Files touched (estimate)
 
 - `memory/builds/dWellOiledMachine/RUN.md` (the surfaced park entry S11 appends)
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md`
 - `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md`
 - `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-97.md`
 - `memory/builds/dWellOiledMachine/README.md` (re-rendered by
-  `python tools/memory-tree/gen_build_index.py --write`, since three rev cells move)
+  `python tools/memory-tree/gen_build_index.py --write`, since two rev cells move)
 
 ### Alternatives rejected
 
@@ -316,9 +322,10 @@ pass, after units 90 to 97 have built.
   piped to `grep -c "collect"` it prints 0.
   Red when: the join site is named two ways.
 - **AC3** — When `<AC2 of spec 90>` is piped to `grep -c "gen_build_index.py --write"` it prints 1 and
-  to `grep -c "the same render"` it prints 0; `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 90> | grep -c "<BASE>"`
-  prints 1; and `grep -c "90 AC1 moves to"` over `<spec 93>` prints 0.
-  Red when: 90 AC2 has no command, `<BASE>` is undefined, or 93's stale Evidence clause stays.
+  to `grep -c "the same render"` it prints 0; and `<S3 of spec 108>` piped to
+  `grep -c "a first line defining"` and to `grep -c "the reading 90 AC1 moves to"` each prints 1.
+  Red when: 90 AC2 has no command, or the superseding S3 drops the `<BASE>` line or 93's stale
+  Evidence clause.
 - **AC4** — When `awk '/^- \*\*(S14|AC8)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' <spec 94> | grep -c "tools/\*\*/\*.py"`
   runs, it prints 0, and `<AC1 of spec 97>` piped to `grep -c "S14|AC8"` prints 1.
   Red when: the glob count reads the whole spec, evidence included.
@@ -378,18 +385,20 @@ pass, after units 90 to 97 have built.
 - **AC14** — When `grep -c "274"` runs over `<spec 96>`, it prints 0, and `grep -c "244"` prints 2 or
   more.
   Red when: the annotated-line figure is stated two ways.
-- **AC15** — When `<S1 of spec 90>` is piped to `grep -c "tree-wide re-render"`, it prints 1;
+- **AC15** — When `<S17 of spec 108>` is piped to `grep -c "tree-wide re-render"`, it prints 1;
   `<S26 of spec 94>` piped to `grep -c "S1 and Files touched"` prints 0; and the consumes-from line of
   `<spec 97>` naming TOOL-dWellOiledMachine-94 and the hands-off line of `<spec 94>` naming
   TOOL-dWellOiledMachine-97 each name `S26`.
   Red when: two units write 90's S1, or an edge omits S26.
-- **AC16** — When `<AC3 of spec 95>` is piped to `grep -c "design_lib.py|gen_build_index.py"`, it
+- **AC16** — When `<S18 of spec 108>` is piped to `grep -c "design_lib.py|gen_build_index.py"`, it
   prints 1, and `awk '/^### Files touched/{p=1;next} /^#/{p=0} p' <spec 90> | grep -cE "design_lib.py|gen_build_index.py"`
   prints 0.
   Red when: `gen_build_index.py` stays in 90's Files touched and AC3 passes.
 - **AC17** — When `grep -c "spec-91.md:70"` and `grep -c "85, 401, 402, 407 and 425"` run over
-  `<spec 97>`, and `grep -cE ":316|:367-369"` over `<spec 95>`, each prints 0.
-  Red when: a line-number citation of an OPEN spec stays one line off.
+  `<spec 97>`, each prints 0, and `<S19 of spec 108>` piped to `grep -c "90's Files touched sub-head for"`
+  prints 1.
+  Red when: a line-number citation of an OPEN spec stays one line off, or the superseding S19 drops
+  spec 95's bullet-label citations.
 - **AC18** — When `grep -c "derive_arm_suite_path" tools/workflows/unattended-unit.js` runs, it prints
   1 or more, and `<AC5 of spec 93>` piped to `grep -c "derive_arm_suite_path"` prints 1.
   Red when: the dispatch sentence and the render read one arm line by two rules.
@@ -400,12 +409,16 @@ pass, after units 90 to 97 have built.
   Red when: a re-run of unit 92's pass appends a second disposition row.
 - **AC20** — When `grep -c "GATES_HEAD" tools/check-spec-tokens.py` runs, it prints 0.
   Red when: the checker keeps a binding nothing reads.
-- **AC21** — When `check_amended_before_built 95 108 90` and
-  `check_amended_before_built 96 108 93` run, each exits 0, and when
+- **AC21** — When `check_amended_before_built 96 108 93` runs, it exits 0, when
+  `for c in cd9a7e690 01fb6edd9 9a3f2457e eba3fa9b6; do git merge-base --is-ancestor 24ceb3147 $c || echo $c; done`
+  runs, it prints nothing, and when
   `for n in 90 91 92 93 94; do check_amended_before_built 97 108 $n || echo $n; done` runs, it prints
   nothing.
   Red when: a rev bump of this batch lands after the build commit of a unit whose spec it corrects,
-  directly or through spec 97's own amendments, and the loop prints that unit.
+  directly or through spec 97's own amendments, and the loop prints that unit, or unit 95's
+  amendment is not an ancestor of one of unit 90's build commits.
+  figure: 24ceb3147, unit 95's amendment of specs 90 and 93, and unit 90's four build commits are
+  PINNED, read 2026-12-17.
 - **AC22** — When `<AC1 of spec 97>` is piped to `grep -cF "tr '\n' ' '"` and to
   `grep -c "grep -c 'tools/memory-tree/door_fixture.py'"`, each prints 1, and
   `awk '/^## 4\./{p=1;next} /^## 5\./{p=0} p' <spec 97> | tr -s '\n ' ' ' | grep -c "printed 0 on spec 90 as committed at 05ab0d1f8"`
@@ -470,6 +483,15 @@ amended units declare stay on their own §7 lines.
   S10, §4 Evidence and §10 state them as read, keeping 115's decisions: the count line, and a walk
   that exempts nothing. The reason 115 S11 points at in §4 is set as its own Evidence bullet. 108's
   consumes-from line to TOOL-dWellOiledMachine-97 gains AC14, which S21 and AC19 now read.
+- rev-5 · 2026-12-17 · S3, S17, S18, S19, S23, §3, §4, §6, AC3, AC15, AC16, AC17, AC21 · the
+  amendment tree's wave 4a spec pass applies the supersession rule to this unit's spec-95 items:
+  TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so S3, S18 and the spec-95 halves of S17 and S19
+  become a supersession carried here, S23's pass touches specs 96 and 97 only, Files touched drops
+  spec 95, S3's Readers clause names the clause spec 93 keeps, the fixture loads the predicate from spec 98, its one home,
+  AC3, AC15, AC16 and AC17 read this spec's S3, S17, S18 and S19 where they read the superseded text,
+  and AC21's spec-95 call reads unit 95's amendment 24ceb3147 as an ancestor of unit 90's four build
+  commits. The spec-96 and spec-97 items stand for waves 4b and 4c
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -34,8 +34,8 @@ placeholder AC15 alone used.
   commit, for any N from 91 to 94, and the loop prints that N." Observed by AC1, AC2.
 - **S2** — 97's §6 preamble loads the predicate. The same rev bump replaces the preamble's
   "and `<BASE>` is the build run's pinned `base:` fact in `memory/builds/dWellOiledMachine/RUN.md`"
-  with "and `check_amended_before_built` is the function spec 95's §6 defines, loaded by
-  `eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' <spec 95>)"` from the repository root",
+  with "and `check_amended_before_built` is the function spec 98's §4 defines, loaded by
+  `eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' <spec 98>)"` from the repository root",
   the eval code span kept on one line, since no other criterion of spec 97 spells `<BASE>`.
   Observed by AC1.
 - **S3** — The route. The rev bump is made at BUILD-METHOD M2's cross-read, before the first code
@@ -52,7 +52,7 @@ placeholder AC15 alone used.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-97` — AC15 and the §6 preamble, which this unit rewrites before unit 97's pass
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the rewritten AC15 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the rewritten AC15 loads from spec 98 and calls
 - **consumes-from** `TOOL-dWellOiledMachine-107` — 97 §4's fixture, whose first line carries the loader string 106 AC1 counts, so AC1 reads 97's §6 preamble alone
 - **hands-off** `TOOL-dWellOiledMachine-114` — AC1's last clause, which counts the loader in spec 97's §6 preamble alone (round-5 promotions audit, finding 21)
 - **hands-off** `TOOL-dWellOiledMachine-115` — §3 Edges and §4 Evidence, which gain the edge to unit 107, the two loader copies and bullet-label citations (round-5 promotions audit, findings 2, 9 and 24)
@@ -141,11 +141,15 @@ none
   fixture shares the loader string), S5 (finding 9: §4 Evidence records the two loader copies) and
   S17 (finding 24: §4 Evidence drops its line citations of spec 97 and counts `<BASE>` with
   `grep -c`). No M3 fold: each item's text matched rev-2, and no two items edit one passage.
+- rev-4 · 2026-12-17 · S2, §3, §10 · the amendment tree's wave 4a spec pass applies the supersession
+  rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
+  is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
+  spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 
 The seam reused is TOOL-dWellOiledMachine-98's predicate over `build_commit`
-(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 95 rather than copied. The probe
+(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 98 rather than copied. The probe
 `python tools/codebase-map/reuse_lookup.py "check that a spec amendment commit landed before the unit's
 build commit"` ranked `build_commit` among name-stem hits that are not this predicate; the recall query
 below ranked the round-4 report's fix and TOOL-dTotalRecall-67's ancestry criterion among its first

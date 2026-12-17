@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -27,8 +27,9 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 
 ## 2. Scope (IN)
 
-- **S1** — 95 S3 states its terms. Spec 95 takes a rev bump, its §9 line naming this unit and finding
-  11, whose S3 reads: "The rev bumps land before unit 90's pass. S1's and S2's rev bumps are made by
+- **S1** — 95 S3 states its terms, superseded here. Spec 95 is CLOSED at d2c7b8609 and stays frozen
+  (P19), so the S3 it would have taken from finding 11 is recorded in this spec in place of its own,
+  and reads: "The rev bumps land before unit 90's pass. S1's and S2's rev bumps are made by
   the build run's main loop at BUILD-METHOD M2's cross-read, before its first code pass, as one spec
   pass whose commit touches specs 90 and 93 and whose subject names this unit and neither
   TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93. Before unit 90's pass means that commit is
@@ -36,17 +37,16 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
   (`tools/unattended/lib-unattended.sh:1186`) selects, as `check_amended_before_built` tests. At this
   unit's own pass, at order 66, nothing is written: the pass runs AC1 to AC6 and records them.
   Observed by AC2, AC6." Observed by AC1, AC3.
-- **S2** — 95 §5 names the detector. The same rev bump rewrites spec 95's §5 observability line to
+- **S2** — 95 §5 names the detector, superseded here. Spec 95's §5 observability line would have read
   "AC2's ancestry half shows whether each rev bump is an ancestor of unit 90's build commit, and its
-  history half whether unit 90's pass touched `design_lib`", and its risks line to "a build run that
+  history half whether unit 90's pass touched `design_lib`", and its risks line "a build run that
   skips M2's cross-read builds 90 S1 as first written; AC2's ancestry half is red at this unit's pass
   in that case, because no commit naming this unit touches spec 90 before unit 90's build commit, and
-  the remedy is 93 S3 as first written, which reverts the widening". Observed by AC2.
-  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md`, the one spec spelling the replaced lines. by value: NO VALUE READERS — spec prose no program reads.
-- **S3** — The route. S1's and S2's rev bump is made at BUILD-METHOD M2's cross-read, before the first
-  code pass, in a spec pass whose commit touches spec 95 and whose subject names this unit and neither
-  TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93. At this unit's own pass, at order 67,
-  nothing is written: the pass runs AC1 to AC4 and records them. Observed by AC4.
+  the remedy is 93 S3 as first written, which reverts the widening". Both lines are recorded here,
+  and spec 95's own lines stand as written. Observed by AC2.
+- **S3** — The route. Spec 95 is CLOSED, so no spec pass writes it, and this unit's pass writes no
+  file of spec 95. At this unit's own pass, at order 67, nothing is written: the pass runs AC1 to AC4
+  and records them. The order S1 states is read on the commits that made it. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -57,7 +57,7 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-95` — S3 and §5's observability and risks lines, which this unit rewrites before unit 95's pass
+- **consumes-from** `TOOL-dWellOiledMachine-95` — S3 and §5's observability and risks lines, which this unit's S1 and S2 supersede here while spec 95 stays frozen
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate whose ancestry relation S3 names, and which AC4 runs
 - **consumes-from** `TOOL-dWellOiledMachine-101` — 95 AC6, which S3's join names as an observer
 - **hands-off** `TOOL-dWellOiledMachine-115` — §4 Evidence's citations of spec 95, rewritten by bullet label (round-5 promotions audit, finding 6)
@@ -78,9 +78,7 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 
 ### Files touched (estimate)
 
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md` (the rev bump)
-- `memory/builds/dWellOiledMachine/README.md` (re-rendered by
-  `python tools/memory-tree/gen_build_index.py --write`, since 95's rev cell moves)
+None: spec 95 is CLOSED, so S1 and S2 are this spec's own text and the pass writes no file.
 
 ### Alternatives rejected
 
@@ -95,7 +93,7 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 - security — N/A — spec text changes.
 - perf / scale — N/A — no runtime path.
 - error / empty / loading states — AC3 refuses an empty first-amendment subject.
-- observability — 95 §5's rewritten lines.
+- observability — the 95 §5 lines S2 records.
 - risks — none beyond 95's own.
 - testing — AC1 to AC4.
 - migration — none.
@@ -104,25 +102,29 @@ TOOL-dWellOiledMachine-98's predicate tests, and re-points §5 at it.
 ## 6. Acceptance criteria
 
 `<spec N>` is `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-N.md`, and
-`<S3 of 95>` is the output of `awk '/^- \*\*S3\*\*/{p=1} /^## 3\./{p=0} p' <spec 95> | tr -s '\n ' ' '`.
+`<X of 99>` is the bullet labelled X of `<spec 99>`, from its label to the next column-0 `- **` label
+or heading, flattened with `tr -s '\n ' ' '`.
 Each command runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine-98 §6
 states.
 
-- **AC1** — When `<S3 of 95>` is piped to `grep -c "neither TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93"`
+- **AC1** — When `<S1 of 99>` is piped to `grep -c "neither TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93"`
   and to `grep -c "build_commit"`, each prints 1.
-  Red when: S3 still names no commit pair, or lets the subject name the unit it must precede.
-- **AC2** — When `awk '/^- (observability|risks)/{p=1} /^- testing/{p=0} p' <spec 95> | tr -s '\n ' ' '`
-  runs, its output piped to `grep -o "ancestry half" | wc -l` prints 2, and piped to
+  Red when: the superseding S3 names no commit pair, or lets the subject name the unit it must precede.
+- **AC2** — When `<S2 of 99>` is piped to `grep -o "ancestry half" | wc -l`, it prints 2, and piped to
   `grep -c "build commit"` prints 1.
-  Red when: §5 still names the subject-order probe as the detector.
+  Red when: the superseding §5 lines still name the subject-order probe as the detector.
 - **AC3** — When `git log --reverse --format=%s 0d8692025..HEAD -- <spec 90>` is piped to
   `grep -E '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-95([^A-Za-z0-9-]|$)' | head -1` at this unit's pass,
   it prints one subject, and that subject piped to
   `grep -cE '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-9[03]([^A-Za-z0-9-]|$)'` prints 0.
   figure: 0d8692025 is PINNED, the commit adding spec 95, measured 2026-10-27.
   Red when: no amendment of spec 90 names unit 95, or its subject names a unit it must precede.
-- **AC4** — When `check_amended_before_built 95 99 90` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 95 lands after unit 90's build commit.
+- **AC4** — When `for c in cd9a7e690 01fb6edd9 9a3f2457e eba3fa9b6; do git merge-base --is-ancestor 24ceb3147 $c || echo $c; done`
+  runs, it prints nothing.
+  figure: 24ceb3147, unit 95's amendment of specs 90 and 93, and unit 90's four build commits are
+  PINNED, read 2026-12-17.
+  Red when: unit 95's amendment is not a strict ancestor of one of unit 90's build commits, the
+  order S1 states.
 
 ## 7. Gates
 
@@ -144,6 +146,12 @@ none
   TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 95 by
   bullet label, its S3 line as 95 S3, and its §5 line names 95 §5's lines with no range. No M3 fold:
   the item's text matched rev-2.
+- rev-4 · 2026-12-17 · S1, S2, S3, §3, §4, §5, §6, AC1, AC2, AC4 · the amendment tree's wave 4a spec
+  pass applies the supersession rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so S1's and
+  S2's rev bump of spec 95 becomes a supersession carried here, S3 writes no file of spec 95, Files
+  touched drops spec 95 and the README, S2 drops its Readers clause, AC1 and AC2 read this spec's S1
+  and S2 in place of spec 95, and AC4 reads unit 95's amendment 24ceb3147 as an ancestor of unit 90's
+  four build commits (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 

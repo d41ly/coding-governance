@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-112 — spec 108's ordering check is observed red: a fixture where the amendment of spec 97 lands after unit 92 builds and before unit 94
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -58,7 +58,7 @@ and its fix are observed together.
 
 - **consumes-from** `TOOL-dWellOiledMachine-108` — §4, §5's testing line and §6, which gain the fixture and AC23 before unit 108's pass
 - **consumes-from** `TOOL-dWellOiledMachine-111` — the loop in 108 AC21 that the fixture extracts and runs
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the fixture loads from spec 95 and runs
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the fixture loads from spec 98 and runs
 - **consumes-from** `TOOL-dWellOiledMachine-110` — AC22, which the AC1 to AC23 range S3 writes counts
 
 ## 4. Design
@@ -69,7 +69,7 @@ The script below is what S1 places in spec 108's §4. Its first line opens with 
 ends `run unamended`, which is how AC23 cuts it out of the spec.
 
 ```bash
-eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md)"
+eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"
 export LIB="$PWD/tools/unattended/lib-unattended.sh"
 l=$(awk '/^- \*\*AC21\*\*/{p=1} /^- \*\*AC22\*\*/{p=0} /^## 7\./{p=0} p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md | tr -s '\n ' ' ' | grep -o 'for n in [^`]*done')
 [ -n "$l" ] || { echo "no loop in AC21"; exit 1; }
@@ -165,11 +165,15 @@ none
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-5 promotions, finding
   29 (H2).
+- rev-2 · 2026-12-17 · §3, §4, §10 · the amendment tree's wave 4a spec pass applies the supersession
+  rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so TOOL-dWellOiledMachine-98's predicate
+  is never written into spec 95 and spec 98's §4 is its one home; every loader here reads it from
+  spec 98's path in place of spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 
 The seam reused is TOOL-dWellOiledMachine-98's predicate over `build_commit`
-(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 95, and the fixture shape of
+(`tools/unattended/lib-unattended.sh:1186`), loaded from spec 98, and the fixture shape of
 TOOL-dWellOiledMachine-107. `build_fixture` (`tools/memory-tree/routed_commits.py:387`) builds a
 scratch repository from an ordered commit list in one `git fast-import`, but it is Python inside a
 kit self-test, and this fixture must run the bash predicate between commits on three branches, so it

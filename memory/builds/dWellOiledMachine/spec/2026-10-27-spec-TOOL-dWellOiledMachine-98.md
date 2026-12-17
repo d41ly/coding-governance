@@ -1,6 +1,6 @@
-# TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 95: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints
+# TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 98: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,9 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-98-deviation-981.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-98-deviation-981.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-98-deviation-982.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-98-deviation-982.md) | deviation | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-98-1-prompt-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-98-1-prompt-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-98-2-spec-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-98-2-spec-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 |
 
 <!-- /gen:spec-records -->
@@ -25,27 +28,29 @@ and 13, 21 and 31 (-105, -106 and -107 on spec 97). Finding 1 is the class: one 
 `git log --reverse --format=%s <BASE>..HEAD | grep -E "<ids>" | head -1`, is copied into 95 AC2, 96
 AC5 and 97 AC15, and in every copy the first matching subject is an older spec-set commit (089c397aa
 or e446e9582), so it can never print the amendment. This unit defines the replacement once, as a
-shell function in spec 95's §6 that the other two specs load, so the three criteria read one
+shell function in this spec's §4 that every criterion calling it loads, so the criteria read one
 ordering predicate: the amending unit's first commit touching the amended spec is a strict ancestor
 of the built unit's build commit.
 
 ## 2. Scope (IN)
 
-- **S1** — The predicate, defined once. Spec 95 takes a rev bump, its §9 line naming this unit and
-  finding 1 of the round-4 promotions audit, whose §6 preamble gains the sentence "The ordering probe
-  of this build is `check_amended_before_built`, defined below and loaded by
-  `eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md)"` from the repository
+- **S1** — The predicate, defined once, in this spec. Spec 95's §6 preamble would have gained the
+  sentence naming `check_amended_before_built` as this build's ordering probe, loaded by the `sed -n`
+  range over spec 95's own file, followed by §4's fenced function, verbatim. Spec 95 is CLOSED at
+  d2c7b8609 and stays frozen (P19), so that text is recorded here, as a supersession: this spec's §4
+  is the predicate's one home, and every criterion loads it by
+  `eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"` from the repository
   root, that code span on one line;
   `LIB` may name the checkout's `tools/unattended/lib-unattended.sh` when the caller's working
-  directory is elsewhere." followed by §4's fenced function, verbatim. Observed by AC1, AC3.
-- **S2** — No second copy. Specs 96 and 97 spell no definition of the function and no subject-order
-  probe; their criteria load spec 95's (TOOL-dWellOiledMachine-103 and -106 rewrite those criteria).
-  Observed by AC1, AC2.
-- **S3** — The route. S1's rev bump is made by the build run's main loop at BUILD-METHOD M2's
-  cross-read, before its first code pass, in a spec pass whose commit touches spec 95 and whose
-  subject names this unit and neither TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93, the
-  route TOOL-dWellOiledMachine-95 §8 F1 takes. At this unit's own pass, at order 67, nothing is
-  written: the pass runs AC1 to AC4 and records them. Observed by AC4.
+  directory is elsewhere. §8 F1's (a) stands in kind, a fenced function in spec text that the other
+  specs load, with this spec as its home. Observed by AC1, AC3.
+- **S2** — No second copy. Specs 95, 96 and 97 spell no definition of the function, and specs 96 and
+  97 no subject-order probe; their criteria load this spec's (TOOL-dWellOiledMachine-103 and -106
+  rewrite those criteria). Observed by AC1, AC2.
+- **S3** — The route. Spec 95 is CLOSED, so no spec pass writes it, and this unit's pass writes no
+  file of spec 95. At this unit's own pass, at order 67, nothing is written: the pass runs AC1 to AC4
+  and records them. The order the superseded text guarded, unit 95's amendment before unit 90's
+  build, is read on the commits that made it. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -58,21 +63,21 @@ of the built unit's build commit.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-95` — its §6 preamble, which gains the predicate before unit 95's pass runs AC2
-- **hands-off** `TOOL-dWellOiledMachine-99` — the predicate whose ancestry relation 95 S3 names as its meaning of before unit 90's pass
-- **hands-off** `TOOL-dWellOiledMachine-100` — the predicate 95 AC2 calls for specs 90 and 93
-- **hands-off** `TOOL-dWellOiledMachine-101` — the predicate 95's staged red case runs on a fixture repository
+- **consumes-from** `TOOL-dWellOiledMachine-95` — its §6 preamble, which would have gained the predicate before unit 95's pass ran AC2, and which this unit's S1 supersedes here while spec 95 stays frozen
+- **hands-off** `TOOL-dWellOiledMachine-99` — the predicate whose ancestry relation 99 S1 records, superseding 95 S3, as its meaning of before unit 90's pass
+- **hands-off** `TOOL-dWellOiledMachine-100` — the predicate 100 S1's superseding AC2 for spec 95 calls for specs 90 and 93
+- **hands-off** `TOOL-dWellOiledMachine-101` — the predicate 101's staged red case runs on a fixture repository, recorded in spec 101 in place of spec 95
 - **hands-off** `TOOL-dWellOiledMachine-102` — the predicate whose ancestry relation 96 S4 names
-- **hands-off** `TOOL-dWellOiledMachine-103` — the predicate 96 AC5 loads from spec 95 and calls for spec 93
+- **hands-off** `TOOL-dWellOiledMachine-103` — the predicate 96 AC5 loads from spec 98 and calls for spec 93
 - **hands-off** `TOOL-dWellOiledMachine-104` — the predicate 96's staged red case runs on a fixture repository
 - **hands-off** `TOOL-dWellOiledMachine-105` — the predicate whose ancestry relation 97 S24 names
-- **hands-off** `TOOL-dWellOiledMachine-106` — the predicate 97 AC15 loads from spec 95 and calls for specs 91 to 94
+- **hands-off** `TOOL-dWellOiledMachine-106` — the predicate 97 AC15 loads from spec 98 and calls for specs 91 to 94
 - **hands-off** `TOOL-dWellOiledMachine-107` — the predicate 97's staged red case runs on a fixture repository
 - **hands-off** `TOOL-dWellOiledMachine-108` — the predicate the batch's ordering criteria call for its own rev bumps
 - **hands-off** `TOOL-dWellOiledMachine-109` — the predicate 109's ordering check calls for its rev bump of spec 108 (round-5 promotions audit, finding 27)
 - **hands-off** `TOOL-dWellOiledMachine-110` — the predicate 110's ordering check calls for its rev bump of spec 108 (round-5 promotions audit, finding 4)
 - **hands-off** `TOOL-dWellOiledMachine-111` — the predicate 108 AC21's rewritten loop and 111's ordering check call (round-5 promotions audit, finding 5)
-- **hands-off** `TOOL-dWellOiledMachine-112` — the predicate 112's fixture loads from spec 95 and runs (round-5 promotions audit, finding 29)
+- **hands-off** `TOOL-dWellOiledMachine-112` — the predicate 112's fixture loads from spec 98 and runs (round-5 promotions audit, finding 29)
 - **hands-off** `TOOL-dWellOiledMachine-113` — the predicate 113's ordering check calls for its rev bump of spec 103 (round-5 promotions audit, finding 20)
 - **hands-off** `TOOL-dWellOiledMachine-114` — the predicate 114's ordering check calls for its rev bump of spec 106 (round-5 promotions audit, finding 21)
 - **hands-off** `TOOL-dWellOiledMachine-115` — §4's predicate, §4 Evidence and §5's perf line, which gain the `_SUBJ` cache, trailer-aware attribution and bullet-label citations before this unit's amendment of spec 95 lands (round-5 promotions audit, findings 14, 15 and 17)
@@ -136,8 +141,8 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
   creates bare temp files. A commit naming the built unit that touches only such an index is read as
   its build, which moves P earlier. On this run's linear branch that can only turn a true verdict
   false, never the reverse, and the backlog row TOOL-aRepatriatedFork-48 is the same direction.
-- A later commit naming the amending unit that touches the amended spec before the M2 spec pass. S3
-  and the routes of units 99, 102 and 105 make the M2 spec pass the first such commit.
+- A later commit naming the amending unit that touches the amended spec before the M2 spec pass. The
+  routes of units 102 and 105 make the M2 spec pass the first such commit.
 
 ### Evidence
 
@@ -156,13 +161,11 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `check_amended_before_built` | shell function in spec 95's §6, never in code | `sh.function`, `check`, OK |
+| `check_amended_before_built` | shell function in this spec's §4, never in code | `sh.function`, `check`, OK |
 
 ### Files touched (estimate)
 
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md` (S1's rev bump)
-- `memory/builds/dWellOiledMachine/README.md` (re-rendered by
-  `python tools/memory-tree/gen_build_index.py --write`, since 95's rev cell moves)
+None: spec 95 is CLOSED, so S1 is this spec's own text and the pass writes no file.
 
 ### Alternatives rejected
 
@@ -179,8 +182,8 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
   2026-10-27.
 - error / empty / loading states — an absent floor, amendment or build commit returns 1.
 - observability — the verdict is the exit status; AC3 shows the empty populations read red.
-- risks — a later commit naming this unit touching spec 95 first would be read as the amendment; S3
-  makes the M2 spec pass that commit.
+- risks — a later commit naming an amending unit that touches the amended spec first is read as the
+  amendment (§4, the last bullet under What it does not check).
 - testing — AC1 to AC4.
 - migration — none.
 - user docs — none: no verb or key a user types changes.
@@ -189,21 +192,25 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
 
 `<spec N>` is `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-N.md`.
 Each command runs from the repository root, after the predicate is loaded by
-`eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' <spec 95>)"`.
+`eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' <spec 98>)"`.
 
-- **AC1** — When `grep -c '^check_amended_before_built() {'` runs over `<spec 95>`, it prints 1, and
-  over `<spec 96>` and `<spec 97>` each prints 0; and `type check_amended_before_built` after the load
-  prints a function.
-  Red when: the predicate is missing from spec 95, or a copy is spelled in spec 96 or 97.
-- **AC2** — When `grep -c -- '--format=%s <BASE>..HEAD |'` runs over `<spec 95>`, `<spec 96>` and
-  `<spec 97>`, each prints 0.
-  Red when: a criterion still orders by the first subject a log prints.
+- **AC1** — When `grep -c '^check_amended_before_built() {'` runs over `<spec 98>`, it prints 1, and
+  over `<spec 95>`, `<spec 96>` and `<spec 97>` each prints 0; and `type check_amended_before_built`
+  after the load prints a function.
+  Red when: the predicate is missing from this spec, or a copy is spelled in spec 95, 96 or 97.
+- **AC2** — When `grep -c -- '--format=%s <BASE>..HEAD |'` runs over `<spec 96>` and `<spec 97>`, each
+  prints 0. Spec 95's AC2 keeps its subject-order probe, frozen, and TOOL-dWellOiledMachine-100 S1
+  supersedes it.
+  Red when: a criterion of an open spec still orders by the first subject a log prints.
 - **AC3** — When `check_amended_before_built 90 95 999` and `check_amended_before_built 90 999 90`
   run, each exits 1.
   Red when: a built unit with no build commit, or an amending unit with no spec, reads as ordered.
-- **AC4** — When `check_amended_before_built 95 98 90` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 95 lands after unit 90's build commit, so unit 95's pass
-  ran the old AC2.
+- **AC4** — When `for c in cd9a7e690 01fb6edd9 9a3f2457e eba3fa9b6; do git merge-base --is-ancestor 24ceb3147 $c || echo $c; done`
+  runs, it prints nothing.
+  figure: 24ceb3147, unit 95's amendment of specs 90 and 93, and unit 90's four build commits are
+  PINNED, read 2026-12-17.
+  Red when: unit 95's amendment is not an ancestor of one of unit 90's build commits, so unit 90
+  built on the text unit 95 corrects.
 
 ## 7. Gates
 
@@ -240,6 +247,13 @@ No arm is added or moved: the predicate is a probe in spec text, and each criter
   05ab0d1f8, where 115's evidence was read, and holds other code at HEAD, so bullet **A** keeps S20's
   spelling pinned to 05ab0d1f8 and adds the `#read_attribution_tokens` form TEMPLATE-SPEC prefers;
   bullet **P** gains one sentence naming the cache the new function fills.
+- rev-6 · 2026-12-17 · §1, S1, S2, S3, §3, §4, §5, §6, AC1, AC2, AC4 · the amendment tree's wave 4a
+  spec pass applies the supersession rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609, so S1's
+  rev bump of spec 95 becomes a supersession carried here, this spec's §4 is the predicate's one home
+  and every loader reads it from this spec's path, Files touched drops spec 95 and the README, AC1
+  and AC2 read this spec in place of spec 95, and AC4 reads unit 95's amendment 24ceb3147 as an
+  ancestor of unit 90's four build commits
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-101 — spec 95's ordering check is observed red: a fixture where an older spec-set commit names unit 90 and the amendment lands late
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -22,26 +22,29 @@ finding 29, item H1, at HIGH. Item H1 also carries findings 1, 11, 19, 12, 20, 3
 closed by TOOL-dWellOiledMachine-98 to -100 and -102 to -107. Finding 29 is the failure envelope of
 95 AC2: "read literally, AC2 is always red; read loosely, always green", because the commit the probe
 reached was an older spec-set commit naming unit 90. A replacement probe nobody has seen go red is no
-better. This unit adds to spec 95 a criterion that runs TOOL-dWellOiledMachine-98's predicate on a
-scratch fixture repository holding that same older commit, in three orders, so the red case is
+better. This unit carries, for spec 95, a criterion that runs TOOL-dWellOiledMachine-98's predicate
+on a scratch fixture repository holding that same older commit, in three orders, so the red case is
 observed and not argued.
 
 ## 2. Scope (IN)
 
-- **S1** — 95 gains its fixture. Spec 95 takes a rev bump, its §9 line naming this unit and finding
-  29, whose §4 gains a `### Fixture` sub-head holding §4's script below, verbatim. Observed by AC1.
-- **S2** — 95 gains AC6. The same rev bump adds to spec 95's §6: "**AC6** — When §4's fixture script
+- **S1** — 95's fixture, superseded here. Spec 95's §4 would have gained a `### Fixture` sub-head
+  holding §4's script below, verbatim. Spec 95 is CLOSED at d2c7b8609 and stays frozen (P19), so the
+  fixture is recorded in this spec, under §4's `### The fixture`, and spec 95's §4 stands as written.
+  Observed by AC1.
+- **S2** — 95's AC6, superseded here. Spec 95's §6 would have gained, and this spec records in its
+  place: "**AC6** — When §4's fixture script
   runs from the repository root, it prints `before 0`, `after 1` and `unbuilt 1`, and its last line is
   the subject of the fixture's first commit, which names `TOOL-dWellOiledMachine-90`. fixture: a git
   repository in a fresh `abb95.XXXXXX` under `%TEMP%` directory, removed when the script exits. Red
   when: an amendment that follows unit 90's build commit, or one with no build commit after it, reads
-  as ordered, or the older commit naming unit 90 is read as the amendment." Observed by AC1, AC2.
-  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md`, whose AC6 carries the fixture text. by value: NO VALUE READERS — the fixture directory is read only by its own script.
-- **S3** — 95 §5's testing line reads "AC1 to AC6". Observed by AC1.
-- **S4** — The route. The rev bump is made at BUILD-METHOD M2's cross-read, before the first code
-  pass, in a spec pass whose commit touches spec 95 and whose subject names this unit and neither
-  TOOL-dWellOiledMachine-90 nor TOOL-dWellOiledMachine-93. At this unit's own pass, at order 67,
-  nothing is written: the pass runs AC1 to AC3 and records them. Observed by AC3.
+  as ordered, or the older commit naming unit 90 is read as the amendment." This unit's AC2 runs it.
+  Observed by AC1, AC2.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-101.md`, whose S2 records the fixture text. by value: NO VALUE READERS — the fixture directory is read only by its own script.
+- **S3** — 95 §5's testing line would have read "AC1 to AC6", recorded here with S2. Observed by AC1.
+- **S4** — The route. Spec 95 is CLOSED, so no spec pass writes it, and this unit's pass writes no
+  file of spec 95. At this unit's own pass, at order 67, nothing is written: the pass runs AC1 to AC3
+  and records them. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -52,7 +55,7 @@ observed and not argued.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-95` — §4, §5's testing line and §6, which gain the fixture and AC6 before unit 95's pass
+- **consumes-from** `TOOL-dWellOiledMachine-95` — §4, §5's testing line and §6, which would have gained the fixture and AC6, and which this unit's S1 to S3 supersede here while spec 95 stays frozen
 - **consumes-from** `TOOL-dWellOiledMachine-98` — the predicate the fixture runs
 - **hands-off** `TOOL-dWellOiledMachine-99` — AC6, which 95 S3's rewritten join names as an observer
 - **hands-off** `TOOL-dWellOiledMachine-115` — §4's fixture, §5, §10 and the S2 and AC2 fixture texts, which gain a per-run directory and name `build_fixture` (round-5 promotions audit, findings 18 and 31)
@@ -61,11 +64,11 @@ observed and not argued.
 
 ### The fixture
 
-The script below is what S1 places in spec 95's §4. It loads the predicate from spec 95, points `LIB`
-at the checkout's library, builds the fixture, runs three cases from one floor and removes it.
+The script below is what S1 records for spec 95's §4. It loads the predicate from spec 98, points
+`LIB` at the checkout's library, builds the fixture, runs three cases from one floor and removes it.
 
 ```bash
-eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md)"
+eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"
 export LIB="$PWD/tools/unattended/lib-unattended.sh"
 fx=$(mktemp -d "$(cygpath -u "$TEMP")/abb95.XXXXXX"); trap 'cd /; rm -rf "$fx"' EXIT; git init -q "$fx"; cd "$fx" || exit 1
 git config user.email fx@fx; git config user.name fx
@@ -100,9 +103,7 @@ defect beside its fix. The pass commit also touches spec 90, as a real pass flip
 
 ### Files touched (estimate)
 
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md` (the rev bump)
-- `memory/builds/dWellOiledMachine/README.md` (re-rendered by
-  `python tools/memory-tree/gen_build_index.py --write`, since 95's rev cell moves)
+None: spec 95 is CLOSED, so S1 to S3 are this spec's own text and the pass writes no file.
 
 ### Alternatives rejected
 
@@ -129,22 +130,25 @@ defect beside its fix. The pass commit also touches spec 90, as a real pass flip
 Each command runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine-98 §6
 states.
 
-- **AC1** — When `grep -c "^### Fixture"`, `grep -c "^- \*\*AC6\*\*"` and `grep -c "testing — AC1 to AC6"`
-  run over `<spec 95>`, each prints 1.
-  Red when: spec 95 carries no red case for its ordering criterion.
-- **AC2** — When the script under spec 95's `### Fixture` runs, it prints `before 0`, `after 1`,
+- **AC1** — When `grep -c "^### The fixture"`, `grep -c '^  place: "\*\*AC6\*\* — When'` and
+  `grep -c "^- \*\*S3\*\* — 95 §5's testing line would have read"` run over `<spec 101>`, each prints 1.
+  Red when: this spec carries no red case for spec 95's ordering criterion.
+- **AC2** — When the script under this spec's `### The fixture` runs, it prints `before 0`, `after 1`,
   `unbuilt 1` and a last line naming `TOOL-dWellOiledMachine-90`.
   fixture: a git repository in a fresh `abb95.XXXXXX` under `%TEMP%` directory, removed when the
   script exits.
   Red when: the late or unbuilt case exits 0, or the in-order case exits 1.
-- **AC3** — When `check_amended_before_built 95 101 90` runs at this unit's pass, it exits 0.
-  Red when: this unit's rev bump of spec 95 lands after unit 90's build commit.
+- **AC3** — When `for c in cd9a7e690 01fb6edd9 9a3f2457e eba3fa9b6; do git merge-base --is-ancestor 24ceb3147 $c || echo $c; done`
+  runs, it prints nothing.
+  figure: 24ceb3147, unit 95's amendment of specs 90 and 93, and unit 90's four build commits are
+  PINNED, read 2026-12-17.
+  Red when: unit 95's amendment is not an ancestor of one of unit 90's build commits.
 
 ## 7. Gates
 
 `memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `policy fixtures`
 
-No arm is added or moved: the fixture is a probe that 95 AC6 and this unit's AC2 run.
+No arm is added or moved: the fixture is a probe this unit's AC2 runs.
 
 ## 8. Open questions
 
@@ -165,10 +169,17 @@ none
   cites it as `#build_fixture` and pins the line to 05ab0d1f8. A second fold: S14's 'removed when the
   script exits' makes S2 retire a named thing, so S2 gains the **Readers:** clause 115 S14 carries for
   the same text, naming spec 95.
+- rev-4 · 2026-12-17 · §1, S1, S2, S3, S4, §3, §4, §6, AC1, AC2, AC3, §7, §10 · the amendment tree's
+  wave 4a spec pass applies the supersession rule: TOOL-dWellOiledMachine-95 is CLOSED at d2c7b8609,
+  so the fixture, AC6 and testing line S1 to S3 owed spec 95 become a supersession carried here, S4
+  writes no file of spec 95, S2's Readers clause names this spec, the fixture and §10 load the
+  predicate from spec 98, its one home, Files touched drops spec 95 and the README, AC1 and AC2 read
+  this spec in place of spec 95, and AC3 reads unit 95's amendment 24ceb3147 as an ancestor of unit
+  90's four build commits (2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief).
 
 ## 10. Reuse audit
 
-The seam reused is TOOL-dWellOiledMachine-98's predicate, loaded from spec 95 exactly as the live
+The seam reused is TOOL-dWellOiledMachine-98's predicate, loaded from spec 98 exactly as the live
 criteria load it, so the fixture exercises the text that ships rather than a copy. The probe
 `python tools/codebase-map/reuse_lookup.py "check that a spec amendment commit landed before the
 unit's build commit"` ranked `build_fixture` as the house fixture builder. The one that builds
