@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-93 — a new arm's suite path joins the build-order write set in the caller, never in the token read the guard-legs join shares
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 66 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 66 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -47,8 +47,8 @@ reader of `New arm:` lines that the spec-token checker's covers join shares, and
   suite path of each `read_spec_arm_lines(text)` line, the text between `New arm:` and the first ` · `
   with backticks stripped, without repeats; `None` stays `None`, so a spec with no Files touched
   sub-head keeps its `unknown` step. `read_spec_writes` reads Files touched only, its body and
-  docstring as at this spec's base (`tools/memory-tree/design_lib.py:528-540`), and any arm read a
-  prior pass put into it is removed. Observed by AC1, AC2, AC4.
+  docstring as at this spec's base (`tools/memory-tree/design_lib.py:528-540`). Observed by AC1, AC2,
+  AC4.
   **Readers:** by name: `tools/memory-tree/gen_build_index.py` (`collect`) and `tools/memory-tree/design_lib.py` (`read_spec_writes`). by value: `tools/memory-tree/gen_build_index.py`, whose write-set step reads the widened list.
 - **S4** — The dispatch declaration says the same. The `--dispatch` sentence of `DRIVER_STEPS` in
   `tools/workflows/unattended-unit.js:245` names, as the paths to pass with `--writes`, every path
@@ -58,9 +58,7 @@ reader of `New arm:` lines that the spec-token checker's covers join shares, and
   every build README whose build-order region S3 changes, and `python tools/codebase-map/gen_map.py --write`
   re-renders `memory/map/generated/symbols.json` for the new function; each README re-rendered outside
   this build is a shared render under the build README's rule and is listed in this unit's departures
-  record. Spec 90 takes a rev bump at this unit's pass: its S1 points at this unit for the arm paths
-  and no longer names `read_spec_writes` as their reader, its §9 line naming this unit and finding 25.
-  Observed by AC4, AC6.
+  record. Observed by AC4, AC6.
 
 ## 3. Non-goals (OUT)
 
@@ -74,7 +72,7 @@ reader of `New arm:` lines that the spec-token checker's covers join shares, and
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-90` — S1's arm paths in the build-order write set and the re-render of this build's README, which this unit moves out of `read_spec_writes` into the caller
+- **consumes-from** `TOOL-dWellOiledMachine-90` — S1, handed to this unit whole: the arm paths in the build-order write set, joined in the caller, and the re-render of this build's README, so `read_spec_writes` is never widened
 - **hands-off** `TOOL-dWellOiledMachine-94` — the tree-wide re-render this unit makes, which the batch's item for finding 26 records against spec 90 and checks with `gen_build_index.py --check`
 - **hands-off** `TOOL-dWellOiledMachine-95` — S3's revert clause and S5's rev bump of spec 90, deleted before this unit builds, since 90's S1 no longer widens the shared token read (round-3 promotions audit, finding 1)
 - **hands-off** `TOOL-dWellOiledMachine-96` — S3's suite-path parse, S2's field split and the annotated-arm selftest case, amended into this spec before it builds (round-3 promotions audit, finding 25)
@@ -120,7 +118,6 @@ reader of `New arm:` lines that the spec-token checker's covers join shares, and
 - `memory/builds/dWellOiledMachine/README.md` and every other build README `gen_build_index.py --check`
   names stale after S3 (re-rendered), at this base including `memory/builds/dDeclaredLoop/README.md`
 - `memory/map/generated/symbols.json` (re-rendered)
-- `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md` (S5's rev bump)
 
 ### Alternatives rejected
 
@@ -196,6 +193,10 @@ New arm: tools/check-spec-tokens.test.sh · covers AC3 · a fixture spec whose a
   `tools/workflows/unattended-unit.js`, which §4 Files touched names, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-17 · §2 S3, S5 · §3 · Edges · §4 Files touched · S3's revert clause and S5's rev bump
+  of spec 90 deleted, spec 90's file dropped from Files touched, and the consumes-from line names 90's
+  S1 as handed to this unit whole, by TOOL-dWellOiledMachine-95 S2 and finding 1 of the round-3
+  promotions audit 2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit.
 
 ## 10. Reuse audit
 

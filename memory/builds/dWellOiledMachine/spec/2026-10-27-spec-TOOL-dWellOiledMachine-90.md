@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted
 
-**Status:** DEFERRED · rev-7 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -43,11 +43,9 @@ declaration in `tools/runtime/kit.toml` (4, 47), so no split into two disjoint h
 Each item names its finding, its report item and the unit or spec it lands on. "Spec N takes a rev
 bump" means spec N is amended at this unit's pass, its §9 line naming this unit and the finding.
 
-- **S1** — Finding 2 (M1), on TOOL-dWellOiledMachine-68 and -13. `read_spec_writes`
-  (`tools/memory-tree/design_lib.py`) adds the suite path of every `New arm:` line of a spec's §7 to
-  that spec's write set, so `derive_parallel_step` (`tools/memory-tree/gen_build_index.py:1724`) and
-  `--dispatch` see the file an arm writes; the README's build-order region is re-rendered. Observed by
-  AC1.
+- **S1** — Finding 2 (M1), on TOOL-dWellOiledMachine-68 and -13. NOT BUILT HERE: the suite path
+  of each `New arm:` line joins the build-order write set in its one caller, through
+  TOOL-dWellOiledMachine-93 S3, and this unit edits no `design_lib` spec reader. Observed by AC1.
 - **S2** — Finding 3 (M2), on TOOL-dWellOiledMachine-74 and -7. Spec 74 takes a rev bump listing
   `tools/runtime/supervise.py` under Files touched, the file its AC3 plant and §7 arm write, so S1's
   join and the estimate agree. Observed by AC2.
@@ -246,8 +244,7 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - Every HIGH of the report: TOOL-dWellOiledMachine-80 to -89, one unit each.
 - The report's left-shift gates that are spec-set lints (a field-source lint, a reader-inventory lint,
   a chmod-plant ban and their kin): each finding here is closed by its own criterion, and a lint over
-  specs is a separate mechanism (M2). S1 is the one exception, because the parallel join is the
-  finding itself.
+  specs is a separate mechanism (M2).
 - No re-measurement of a live harness: S6 adds a synthetic log as 36 S3 does, marked so.
 
 ### Edges
@@ -282,7 +279,7 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **consumes-from** `TOOL-dWellOiledMachine-80` — `check_supervisor_claim_stale`, whose `unknown` reading S50 adds (S50)
 - **consumes-from** `TOOL-dWellOiledMachine-86` — the empty-file reading of `pruned` (S16)
 - **consumes-from** `TOOL-dWellOiledMachine-88` — the population and head of `pruned` (S16)
-- **hands-off** `TOOL-dWellOiledMachine-93` — S1's arm paths in the build-order write set, which that unit moves out of `read_spec_writes` into the caller (finding 25)
+- **hands-off** `TOOL-dWellOiledMachine-93` — S1 whole, the arm paths in the build-order write set, which that unit joins in the caller, so this unit never widens `read_spec_writes` (finding 25)
 - **hands-off** `TOOL-dWellOiledMachine-94` — S1, S4, S10, S22, S23, S48 and S54, and AC4, AC6, AC7, AC14, AC19, AC20, AC23, AC31, AC48 and AC55 (findings 2, 4, 7, 8, 9, 10, 11, 12, 13, 14, 26, 27, 30, 32, 34)
 - **hands-off** `TOOL-dWellOiledMachine-95` — S1, AC1, Files touched and the sentences naming S1 as built here, rewritten before this unit builds so S1 is 93's caller-side join and this unit edits no `design_lib` spec reader (round-3 promotions audit, finding 1)
 
@@ -323,8 +320,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/design_lib.py`, `tools/memory-tree/gen_build_index.py`,
-  `memory/builds/dWellOiledMachine/README.md` (re-rendered)
+- `memory/builds/dWellOiledMachine/README.md` (re-rendered)
 - `tools/memory-tree/gov_record.py`, `tools/memory-tree/door_fixture.py`
 - `tools/runtime/supervise.py`, `tools/runtime/resume-tick.sh`, `tools/runtime/limits_fixture.py`,
   `tools/runtime/commit_keys.py`, `tools/runtime/tickets.py`, `tools/runtime/commit_queue.py`,
@@ -365,8 +361,8 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 - perf / scale — S37 prices the widened `runtime selftest` leg.
 - error / empty / loading states — S43 gives `reset=none` a finite hold; S47 names every rename
   outcome; S49 and S51 fail closed on a failed preferred path and a missing directory.
-- observability — S2's and S1's re-rendered build order shows which steps are serial.
-- risks — until this unit builds, steps 8 and 32 of the build order must be dispatched serially: the
+- observability — S2's re-rendered build order shows which steps are serial.
+- risks — until TOOL-dWellOiledMachine-93 builds, steps 8 and 32 of the build order must be dispatched serially: the
   builders of units 68 and 74 add the arm file to the path list `--dispatch` records. The criteria
   these findings name stand answered by this unit's criterion of the same finding.
 - testing — AC1 to AC55 and the arms in §7.
@@ -376,9 +372,9 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python tools/memory-tree/gen_build_index.py --write` re-renders the build README, the
-  build-order row of step 8 reads `no`. Red when: a `New arm:` path stays outside the write set and
-  step 8 reads `yes`.
+- **AC1** — When `git log --format=%s <BASE>..HEAD -- tools/memory-tree/design_lib.py` runs at
+  this unit's pass, no subject names this unit. Red when: this unit's pass edits a `design_lib` spec
+  reader.
 - **AC2** — When the same render runs, step 32's row reads `no`, and `grep -n "supervise.py"`
   over spec 74's Files touched prints a line. Red when: step 32 reads `yes`.
 - **AC3** — When `grep -c "runtime selftest"` over the run-gates budget file `selftest-budgets.txt`
@@ -527,10 +523,15 @@ none
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-7 · 2026-12-14 · §7 · names the commit-keys selftest leg that §4's `tools/runtime/commit_keys.py` trips; the runtime points registry leg that §4's `tools/runtime/supervise.py` trips; the runtime session-binding fixtures leg that §4's `tools/runtime/locks.py` trips; the runtime workspace fixtures leg that §4's `tools/runtime/commit_queue.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-8 · 2026-12-17 · §2 S1 · §3 · Edges · §4 Files touched · §5 · §6 AC1 · §10 · S1 handed whole
+  to TOOL-dWellOiledMachine-93's caller-side join, so this unit edits no `design_lib` spec reader, by
+  TOOL-dWellOiledMachine-95 S1, finding 1 of the round-3 promotions audit
+  2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit and finding 25 of the round-2 promotions
+  audit 2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.
 
 ## 10. Reuse audit
 
-Each item extends the seam its finding names: `read_spec_writes` (S1), `read_secret_ref` (S4, S55),
+Each item extends the seam its finding names: `read_secret_ref` (S4, S55),
 the door and `door_fixture.py` (S5, S29, S52), `derive_conformance_rows`' synthetic record (S6),
 `resolve_bash` (S20), `journal.py read` (S21, S34, S53), `harness.py capability` (S25),
 `check_pid_alive` and `derive_winpid`'s reasoning (S19, S50), `renderAgentLabel` (S17), `hold_lock`
