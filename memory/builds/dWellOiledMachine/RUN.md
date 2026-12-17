@@ -1115,3 +1115,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-17T20:11:11Z draw · re-dispatch · TOOL-dWellOiledMachine-94 · 151/258 · 20261217T201111Z-7c487a
 
 2026-12-17T20:11:11Z dispatch · item 24b57d47 TOOL-dWellOiledMachine-94 · reason memory/map/generated/symbols.json memory/project/spawn-idiom-sites.txt tools/govkit/govkit.py tools/govkit/selftest.py tools/memory-tree/door_fixture.py tools/memory-tree/gov_record.py tools/process-monitor/procmon-hook.js tools/runlog/selftest.py tools/runtime/commit_keys.py tools/runtime/limits_fixture.py tools/runtime/resume-tick.sh tools/runtime/stall-recorder.test.sh tools/runtime/supervise.py tools/settings-merge.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-94-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-94-deviation-942.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-94-deviation-943.md
+2026-12-17T21:56:20Z draw · fix-pass · TOOL-dWellOiledMachine-94 · 152/258 · 20261217T215620Z-a349d3
+
+2026-12-17T21:56:20Z dispatch · item 6bac069c TOOL-dWellOiledMachine-94 · reason tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-94-acceptance-ledger.md
+
+2026-12-17T21:56:20Z fix-of · item 6bac069c TOOL-dWellOiledMachine-94 · reason leg:install-prefix (shipped surface)

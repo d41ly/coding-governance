@@ -626,6 +626,7 @@ def remove_legacy_entries(hooks: dict, frag: dict, hook_path: str) -> None:
 # runs are the target root's table (`resolve_pack_table`), never the settings file itself.
 DISPATCHER = "dispatch.js"
 PACK_TABLE = "hook-packs.json"
+RUNTIME_HOME = "runtime"   # the home `resolve_dispatcher` hands the sibling-kit resolver; its fixture plants there too
 BASELINE = "baseline.settings.json"
 # `fragment` LAST (TOOL-dWellOiledMachine-71 S2): two adopters read the table as text and split a row only
 # where `"matcher"` directly follows its dropped `"name"`.
@@ -638,7 +639,7 @@ def resolve_dispatcher() -> Path:
     where no runtime kit resolves: a dispatcher entry naming a missing script would block every call
     it matches under `onFailure: "block"`, so the render refuses rather than guessing a prefix."""
     try:
-        return Path(resolve_kit_dir("runtime", DISPATCHER, Path(__file__).resolve().parent))
+        return Path(resolve_kit_dir(RUNTIME_HOME, DISPATCHER, Path(__file__).resolve().parent))
     except LookupError as e:
         raise ValueError(f"no runtime kit holding {DISPATCHER} in this install ({e}); every pack runs "
                          f"behind its dispatcher, so nothing is wired without it") from None
@@ -988,8 +989,8 @@ def check_table_root(root, capf) -> None:
     t = root / "table-root"
     (t / ".git").mkdir(parents=True)
     copy = t / "s" / Path(__file__).name
-    (copy.parent / "runtime").mkdir(parents=True)   # the home `resolve_dispatcher` probes beside the script
-    (copy.parent / "runtime" / DISPATCHER).write_text("// a stub: the render resolves it, nothing runs it\n",
+    (copy.parent / RUNTIME_HOME).mkdir(parents=True)   # the home `resolve_dispatcher` probes beside the script
+    (copy.parent / RUNTIME_HOME / DISPATCHER).write_text("// a stub: the render resolves it, nothing runs it\n",
                                                        encoding="utf-8")
     copy.write_bytes(Path(__file__).read_bytes())
     (t / "hook.js").write_text("// stub\n", encoding="utf-8")
