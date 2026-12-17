@@ -298,7 +298,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 806 bound to this build, across 4 record folder(s).
+Records: 807 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 355 more under prompts/ |
+| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-98-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md` and 356 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-934.md`, `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-933.md` and 200 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
