@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dTotalRecall](../dTotalRecall/README.md)
-- **Child builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dMindYourWords](../dMindYourWords/README.md), [dShippedRelease](../dShippedRelease/README.md)
+- **Child builds:** [aNamedWedge](../aNamedWedge/README.md), [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dMindYourWords](../dMindYourWords/README.md), [dShippedRelease](../dShippedRelease/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->

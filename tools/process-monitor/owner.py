@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """owner.py — which session, call or launcher every process was started for, and one verdict for it.
 
-gov:kit process-monitor@0.28
+gov:kit process-monitor@0.29
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md
 
@@ -448,11 +448,14 @@ def read_windows_identity(pid, start):
 # Each variable is emptied before each row: a row whose files vanish otherwise repeats the row before
 # it. The three names are matched to their shapes BEFORE anything is printed. `!` is a chain that did
 # not parse. The last line is `end <rows>`, and a read without it is blind. SIGHUP is ignored from the
-# first line, and so by the `find` too: reads here died of it for minutes. A start that exits 256 anyway
-# is resumed: a row prints its first five fields before its environ is read, so a dead start leaves its
-# whole rows and the row it died on, which is kept with no environment and reads unread, and the next
-# start walks only the entries sorting after `/proc/$1`, the last of them. A read ended by any other
-# signal is blind still. A process that does not answer Cygwin's environment request reads one
+# first line, and so by the `find` too: reads here died of it for minutes. A row prints its mark, msys
+# pid, winpid, ppid and sid BEFORE its status is read, its SigIgn mask after it, and the rest after its
+# environ. A start that exits 256 anyway is resumed: one that died in an environ read leaves its whole
+# rows and the row it died on, six fields, which is kept with no environment and reads unread, and the
+# next start walks only the entries sorting after `/proc/$1`, the last of them; a row it died on in its
+# status is dropped and walked again. A start that does not answer within its bound names the msys pid
+# of the row it hung on, which `MSYS_PROBE` grades wedged or slow (TOOL-aNamedWedge-2). A read ended by
+# any other signal is blind still. A process that does not answer Cygwin's environment request reads one
 # `<defunct>` entry: no environment.
 MSYS_BODY = r"""
 trap '' HUP
@@ -461,8 +464,9 @@ for d in /proc/[0-9]*; do
   [[ $d > /proc/$1 ]] || continue
   w= p= s= g= a= b= x= e1= e2= e3=; t=()
   read -r w <"$d/winpid"; read -r p <"$d/ppid"; read -r s <"$d/sid"
+  printf 'r\037%s\037%s\037%s\037%s' "${d#/proc/}" "$w" "$p" "$s"
   while read -r a b; do [[ $a == SigIgn: ]] && g=$b; done <"$d/status"
-  printf 'r\037%s\037%s\037%s\037%s\037%s' "${d#/proc/}" "$w" "$p" "$s" "$g"
+  printf '\037%s' "$g"
   mapfile -d '' -t t <"$d/environ"
   [[ ${#t[@]} == 1 && ${t[0]} == '<defunct>'* ]] && t=()
   for x in "${t[@]}"; do case $x in
@@ -477,6 +481,14 @@ done 2>/dev/null
 [ $? -le 1 ] || exit 3
 printf 'end %s\n' "$n"
 """.replace("@OWNERS@", OWNERS_ENV)
+
+# The bounded probe of one msys pid a timed-out read hung on: its status and environ, as the read
+# reads them. It prints nothing, so no environment value can reach a refusal.
+MSYS_PROBE = r"""
+trap '' HUP
+while read -r _; do :; done <"/proc/$1/status"
+mapfile -d '' -t t <"/proc/$1/environ"
+"""
 
 _SHELL = []
 
@@ -518,8 +530,11 @@ def run_shell(argv, bound):
             except subprocess.TimeoutExpired:
                 K32.CloseHandle(job)  # ends the shell and all it started, so the pipe closes
                 job = None
-                proc.communicate()
-                raise OwnerRefused("%s: did not answer within %ss" % (argv[0], bound))
+                out, _err = proc.communicate()  # CPython keeps what it read before the timeout
+                refused = OwnerRefused("%s: did not answer within %ss" % (argv[0], bound))
+                refused.timed_out = True
+                refused.text = (out or b"").decode("utf-8", "replace")
+                raise refused
         if proc.returncode != 0:
             refused = OwnerRefused("%s: exit %s" % (argv[0], proc.returncode))
             refused.exit = proc.returncode
@@ -610,6 +625,22 @@ def read_msys_identities():
         try:
             text = run_shell(argv, SHELL_BOUND_S)
         except OwnerRefused as exc:
+            # TOOL-aNamedWedge-2: a start that did not answer names the row in flight, its tail after
+            # the last whole row, and probes that pid. A hang before the row's first printf leaves an
+            # empty tail, so no pid is named rather than the row before it. The read stays blind.
+            if getattr(exc, "timed_out", False):
+                tail = getattr(exc, "text", "").rpartition("\x1e")[2].split("\x1f")
+                if not (tail[0] == "r" and len(tail) in (5, 6) and tail[1].isdigit()):
+                    raise
+                try:
+                    run_shell([bash, "-c", MSYS_PROBE, "owner", tail[1]], SHELL_BOUND_S)
+                    wedged = False
+                except OwnerRefused as probe:
+                    wedged = getattr(probe, "timed_out", False)
+                raise OwnerRefused("%s on msys pid %s, which is %s" % (exc, tail[1], (
+                    "wedged: a probe of its status and environ did not answer within %ss either"
+                    % SHELL_BOUND_S) if wedged else (
+                    "not wedged: a probe of its status and environ answered, so the host was slow")))
             # What sends the hangup is unknown (TOOL-aTetheredBrood-19 and -40): a start dies of it
             # before `trap '' HUP` and part-way through the walk, so a death costs the row it was on.
             if getattr(exc, "exit", None) != HUP_EXIT:
