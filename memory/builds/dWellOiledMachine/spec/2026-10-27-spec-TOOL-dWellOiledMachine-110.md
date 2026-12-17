@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-110 — spec 108 gains AC22, which reads the S12 and S13 edits in spec 97 that no criterion observed
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 71 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -34,9 +34,9 @@ it.
   piped to `grep -c 'tools/memory-tree/door_fixture.py'`, printed 0 on spec 90 as committed at
   05ab0d1f8, before 97 S1's rewrite." Observed by AC1, AC2.
 - **S2** — 108 gains AC22. The same rev bump adds to spec 108's §6, after AC21: "**AC22** — When
-  `<AC1 of spec 97>` is piped to `grep -c "AC20"` and to
+  `<AC1 of spec 97>` is piped to `grep -cF "tr '\n' ' '"` and to
   `grep -c "grep -c 'tools/memory-tree/door_fixture.py'"`, each prints 1, and
-  `awk '/^## 4\./{p=1;next} /^## 5\./{p=0} p' <spec 97> | grep -c "printed 0 on spec 90 as committed at 05ab0d1f8"`
+  `awk '/^## 4\./{p=1;next} /^## 5\./{p=0} p' <spec 97> | tr -s '\n ' ' ' | grep -c "printed 0 on spec 90 as committed at 05ab0d1f8"`
   prints 1. Red when: S12's slice or S13's base line is missing from spec 97." Observed by AC1, AC2.
 - **S3** — The joins. The same rev bump has 108 S12 read "Observed by AC12, AC22" and 108 S13 read
   "Observed by AC12, AC22". Observed by AC1.
@@ -69,8 +69,9 @@ it.
   `error-unmatch`. 97's §4 holds one line naming `door_fixture.py` and none reading "printed 0".
 - 108 AC12 pipes only `<spec 90>`, and 108 S13 says "Observed by AC12" (finding 4's appendix row).
 - After 108 S8, 97 AC1 spells both full paths in its `git ls-files --error-unmatch` clause as well,
-  so a full-path count over 97 AC1 cannot tell S12's clause from S8's. `AC20` and the quoted
-  `grep -c 'tools/memory-tree/door_fixture.py'` occur in 97 AC1 only through S12.
+  so a full-path count over 97 AC1 cannot tell S12's clause from S8's. 108 S10 also names `AC20` in
+  97 AC1, since 97 AC1 runs 90 AC20's walk, so an `AC20` count cannot tell S12 apart; `tr '\n' ' '`
+  and the quoted `grep -c 'tools/memory-tree/door_fixture.py'` occur in 97 AC1 only through S12.
 
 ### Files touched (estimate)
 
@@ -131,6 +132,11 @@ none
   4 (H1).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-6
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-121.
+- rev-3 · 2026-12-17 · S2, §4 · the amendment tree's wave 2 spec pass applies
+  TOOL-dWellOiledMachine-121 S11 and S17 (round-6 promotions audit, findings 5 and 20): AC22's
+  first count reads `tr '\n' ' '`, a token only 108 S12 writes into 97 AC1, in place of `AC20`, and
+  its §4 clause is flattened before its count; §4 Evidence's third bullet says 108 S10 also names
+  `AC20` in 97 AC1. No M3 fold: each item's text matched rev-2.
 
 ## 10. Reuse audit
 

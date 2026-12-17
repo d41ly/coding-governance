@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-114 — spec 106's AC1 counts the predicate loader in spec 97's §6 preamble alone, so the fixture's copy no longer reads red
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -30,8 +30,9 @@ red at unit 106's pass. This unit scopes the count to 97's §6 preamble, the one
 ## 2. Scope (IN)
 
 - **S1** — 106 AC1's last clause rewritten. Spec 106 takes a rev bump, its §9 line naming this unit
-  and finding 21, whose AC1 replaces
-  "and `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'" <spec 97>` prints 1" with "and
+  and finding 21, whose AC1 replaces AC1's last clause, the whole-file count of the loader string
+  over `<spec 97>`, which opens with 'and' at the end of one line of spec 106 and carries its code
+  span on the next, with "and
   `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 97> | grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"`
   prints 1", that code span on one line. Observed by AC1, AC2.
 - **S2** — The route. The rev bump is made at BUILD-METHOD M2's cross-read, before the first code
@@ -98,8 +99,9 @@ red at unit 106's pass. This unit scopes the count to 97's §6 preamble, the one
 and `<preamble 97>` is `awk '/^## 6\./{p=1;next} /^- \*\*AC1\*\*/{p=0} p' <spec 97>`. Each command
 runs from the repository root; the predicate is loaded as TOOL-dWellOiledMachine-98 §6 states.
 
-- **AC1** — When `<AC1 of 106>` is piped to `grep -c "awk '/^## 6"`, it prints 1.
-  Red when: AC1 still counts the loader over the whole of spec 97.
+- **AC1** — When `<AC1 of 106>` is piped to `grep -c "awk '/^## 6"`, it prints 1, and piped to
+  `grep -c "p'\" <spec 97>"` it prints 0.
+  Red when: AC1 still counts the loader over the whole of spec 97, alone or beside the scoped count.
 - **AC2** — When `<preamble 97>` is piped to `grep -c "sed -n '/^check_amended_before_built() {/,/^}/p'"`
   at this unit's pass, after 106 S2 and 107 S1 have both landed in spec 97, it prints 1.
   Red when: the scoped count reads the fixture's copy too, or the preamble load is missing.
@@ -123,6 +125,10 @@ none
   21 (H4).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-6
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-121.
+- rev-3 · 2026-12-17 · S1, AC1 · the amendment tree's wave 2 spec pass applies
+  TOOL-dWellOiledMachine-121 S9 (round-6 promotions audit, finding 28), with spec 106 for 103 and
+  spec 97 for 96: S1 names the clause it rewrites by its place, and AC1 reads the whole-file count as
+  gone. No M3 fold: the item's text matched rev-2.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-115 — the round-5 promotions audit's 24 medium and low findings, batched: loader counts, pathspecs, the bare-bash walk, the predicate's cache and attribution, fixture directories and citations
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-115-deviation-1151.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-115-deviation-1151.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-115-spec-pass-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-115-spec-pass-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-109-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-109-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 |
 
 <!-- /gen:spec-records -->
@@ -71,9 +72,18 @@ spec N's own amendment lands at the same M2 cross-read.
   spec 97 carries the loader string twice, once in its §6 preamble and once on the first line of §4's
   fixture: on a scratch copy built 2026-10-27, 2 over the whole file and 1 in the preamble." Observed
   by AC2.
-- **S6** — Finding 3 (M3), on TOOL-dWellOiledMachine-108 AC8. Spec 108's AC8 runs
-  `git ls-files --error-unmatch tools/runtime/supervise.py tools/memory-tree/door_fixture.py` in place
-  of the bare names. Observed by AC4.
+- **S6** — Finding 3 (M3), with finding 17 of the round-6 promotions audit (H2) and findings 4, 5
+  and 14 of the round-7 promotions audit, on TOOL-dWellOiledMachine-108 AC8, S8, S9 and S10. Spec
+  108's AC8 runs
+  `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'` in
+  place of the bare names, and 108 S8 spells the same quoted pathspec, so 97 AC1 and, through 108 S9,
+  94 AC8 and 90 AC20 receive it quoted as their liveness half; 108 S10 has 90 AC20 run its walk over
+  `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, and has 97 S1's clause for 94
+  AC8 run 90 AC20's walk over the same quoted pair, in place of its `git grep` line and that line's
+  unquoted pathspec. Each path sits inside single quotes, so the `spec tokens` paths join skips it
+  before units 90 and 94 build the files. The rev bump of spec 108 that applies this item adds S8 and
+  S9 to 108's hands-off line to TOOL-dWellOiledMachine-115. Observed by AC4's clause on 108 S8 and
+  S10.
 - **S7** — Finding 11 (M3), on 108 §4 Evidence. It gains the line "From the repository root,
   `git ls-files --error-unmatch lib-unattended.sh` exits 1 and
   `git ls-files --error-unmatch tools/unattended/lib-unattended.sh` exits 0, measured 2026-10-27: a
@@ -89,18 +99,25 @@ spec N's own amendment lands at the same M2 cross-read.
   every List or Tuple literal whose first element is the constant `'bash'` wherever it sits: a direct
   argv, a variable or walrus target, an `args=` keyword, or the left operand of `+`. 108 §4's
   Evidence line on the walk is replaced by the first line of this spec's §4 Evidence, and 108 §4
-  gains the sub-head `### What the walk does not check` with the four bullets below. Observed by AC6.
-- **S11** — Finding 16 (M5), on 108 S10 and §10. The walk exempts a literal inside an argument of a
-  call to `resolve_shell_argv`, the resolved form at `tools/govkit/matrix.py:911`, and prints one last
-  line, `subprocess calls <k>`, the liveness count of `test_no_bare_bash_argv`
-  (`tools/run-gates/measure_legs.py:2682`). 108 S10 has 90 AC20 expect exactly that one line with `k`
-  of 1 or more, and S10 and 108 §10 cite `test_no_bare_bash_argv` as the guard this walk widens.
-  Observed by AC6.
+  gains the sub-head `### What the walk does not check` with the three bullets below. Observed by AC6.
+- **S11** — Finding 16 (M5), with findings 2, 13, 15 and 22 of the round-6 promotions audit, on 108
+  S10 and §10. The walk exempts nothing, a `resolve_shell_argv` argument included, for the reason §4
+  gives. It prints one last line, `subprocess calls <k>`, a liveness count modelled on
+  `test_no_bare_bash_argv` (`tools/run-gates/measure_legs.py:2682`). 108 S10 has every consumer of
+  the walk expect exactly that one line with `k` of 1 or more: 90 AC20; 94 AC8, whose 'expecting no
+  output' in 97 S1 reads 'expecting exactly the line `subprocess calls <k>`'; and 97 AC1, whose 'it
+  prints nothing' reads 'it prints exactly the line `subprocess calls <k>`' and whose files, 'the
+  supervisor and the door fixture, `supervise.py` and `door_fixture.py`', read
+  `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`. S10 and 108 §10 cite
+  `test_no_bare_bash_argv` as the guard the walk is modelled on and leaves unchanged: that guard scans
+  only its own `__file__`, reads only calls with `n.args` and asserts `calls >= 3`, while the walk
+  reads every `bash`-led literal in the two files and expects `k` of 1 or more. Observed by AC6.
 - **S12** — Finding 30 (M5, the skeptic's corrected fix), on 108 S10 and AC10. 94 AC8's red arm
   stages six cases in a scratch copy of `supervise.py`: the three 108 S10 names, then
   `cmd = ['bash', 'x']; subprocess.run(cmd)`, `subprocess.run(args=['bash', 'x'])` and
-  `subprocess.run(['bash', 'x'] + y)`. 108 AC10 becomes §4's AC10 text, whose spelling grep counts
-  `id(n) not in ok`, a substring only the new walk carries. Observed by AC7.
+  `subprocess.run(['bash', 'x'] + y)`. 108 AC10 becomes §4's AC10 text, whose spelling counts
+  `isinstance(n,(ast.List,ast.Tuple))` and requires `not in ok` absent, which only this walk
+  satisfies. Observed by AC7.
 - **S13** — Finding 14 (M6), on TOOL-dWellOiledMachine-98 §4 and §5. 98's predicate becomes §4's
   function below, which fills `_SUBJ` from one `read_attribution_tokens` pass over the window before
   `build_commit` walks it. 98 §5's perf line reads "one attribution pass, one `git log` and one
@@ -126,8 +143,11 @@ spec N's own amendment lands at the same M2 cross-read.
   1', and no count is added to its AC12. Observed by AC19." 108 AC19 gains "`<AC14 of spec 97>` piped
   to `grep -c "exactly 1"` prints 1, and `<AC12 of spec 97>` piped to `grep -c "SEV · "` prints 0".
   Observed by AC11.
-- **S19** — Finding 13 (L3), on 108 AC15. Its first clause reads "When `<S1 of spec 90>` is piped to
-  `grep -c "TOOL-dWellOiledMachine-93"`, it prints 1", a token only 108 S17 adds. Observed by AC12.
+- **S19** — Finding 13 (L3), with finding 3 of the round-6 promotions audit (M3), on 108 AC15 and
+  S17. 108 S17's pointer is spelled: spec 95's S1 text for 90's S1 ends with the sentence 'Its
+  build-order rows are refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render.' 108 AC15's
+  first clause reads 'When `<S1 of spec 90>` is piped to `grep -c "tree-wide re-render"`, it prints
+  1', a phrase only 108 S17 adds: 95 S1's text for 90's S1 carries none. Observed by AC12.
 - **S20** — Finding 17 (L4), on 98 §4. The predicate finds A with
   `read_attribution_tokens --reverse "$floor..HEAD"` over the amended spec and keeps the first commit
   whose tokens hold the amending unit's id, so a `Pass:` trailer attributes A as it attributes P. 98's
@@ -177,7 +197,7 @@ spec N's own amendment lands at the same M2 cross-read.
 - **consumes-from** `TOOL-dWellOiledMachine-105` — §4 Evidence's citations (S15)
 - **consumes-from** `TOOL-dWellOiledMachine-106` — §3 Edges and §4 Evidence (S4, S5, S17)
 - **consumes-from** `TOOL-dWellOiledMachine-107` — §3 Edges, §4's fixture, §5, §10 and the S2 and AC2 fixture texts (S4, S14, S21, S22)
-- **consumes-from** `TOOL-dWellOiledMachine-108` — S10, S11, S21, §4, AC8, AC10, AC11, AC15 and AC19 (S6 to S12, S16, S18, S19, S23, S24)
+- **consumes-from** `TOOL-dWellOiledMachine-108` — S8, S9, S10, S11, S21, §4, AC8, AC10, AC11, AC15 and AC19 (S6 to S12, S16, S18, S19, S23, S24)
 - **hands-off** `TOOL-dWellOiledMachine-116` — AC4's second clause, rewritten to count the two full paths S6 writes into 108 AC8 and the bare pathspec as gone (round-6 promotions audit, finding 1)
 - **hands-off** `TOOL-dWellOiledMachine-117` — AC4's first clause and §4 Evidence, which ask git for the two files at their repository paths and record why (round-6 promotions audit, finding 9)
 - **hands-off** `TOOL-dWellOiledMachine-118` — AC4's red case and §4 Evidence, which name a reverted S6 and record the reading that shows it red (round-6 promotions audit, finding 18)
@@ -191,26 +211,33 @@ spec N's own amendment lands at the same M2 cross-read.
 
 108 S10 has 90 AC20 run this walk over the two files, its code span on one line:
 
-`python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];ok={id(x) for f,t in T for c in ast.walk(t) if isinstance(c,ast.Call) and getattr(c.func,'id',getattr(c.func,'attr',None))=='resolve_shell_argv' for a in c.args for x in ast.walk(a)};[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash' and id(n) not in ok];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
+`python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash'];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
+
+The walk exempts nothing. A `bash`-led literal passed to `resolve_shell_argv`, inline or held in a
+variable, is flagged, because that function (`tools/govkit/govkit.py:1200`) returns its argv
+unchanged, still led by a bare `bash`, when no bash resolves. 90 S20 prescribes `resolve_bash()`
+(`tools/lib/resolve_bash.py:15`), whose call leads the argv and is not a literal.
 
 It prints `<file> <line>` per bare argv literal, then `subprocess calls <k>`. 108 AC10 reads: "When 90
-AC20's walk runs over the two files, it prints exactly one line, `subprocess calls <k>` with `k` of 1
-or more; over a scratch copy of `supervise.py` holding S10's six staged cases it prints six
-`<file> <line>` lines before that one; over a scratch file whose only spawn is
-`subprocess.run(resolve_shell_argv(["bash", "x"]))` it prints only `subprocess calls 1`; and
-`grep -c "id(n) not in ok"` prints 1 over `<spec 90>` and 0 over `<spec 94>`, and counts 0 in
-`<AC1 of spec 97>`. Red when: a variable-held, keyword or concatenated argv passes, the resolver form
-reads as bare, or the walk is spelled in two specs."
+AC20's walk runs over `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints
+exactly one line, `subprocess calls <k>` with `k` of 1 or more; over a scratch copy of
+`'tools/runtime/supervise.py'` holding S10's six staged cases it prints six `<file> <line>` lines
+before that one; over a scratch file whose only spawn is `subprocess.run([resolve_bash(s), s])` it
+prints only `subprocess calls 1`, and over one whose only spawn is
+`subprocess.run(resolve_shell_argv(["bash", "x"]))` it prints one `<file> <line>` line before it;
+`grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 over `<spec 90>` and 0 over `<spec 94>`,
+`grep -c "not in ok"` prints 0 over `<spec 90>`, and the first count prints 0 over
+`<AC1 of spec 97>`. Red when: a variable-held, keyword or concatenated argv passes, a
+`resolve_shell_argv` form passes, the `resolve_bash` form reads as bare, or the walk is spelled in
+two specs."
 
 ### What the walk does not check (the sub-head S10 adds to 108 §4)
 
 - An argv whose first element is not the literal `'bash'`: a name such as `BASH`, `'bash.exe'`, or a
   path to bash.
 - A command string run with `shell=True`, `os.system` or `os.exec*`.
-- A `bash`-led literal anywhere inside an argument of `resolve_shell_argv`, which is exempt even where
-  it is not the argv that call resolves.
-- It flags a `bash`-led literal that is never spawned, such as a list of candidate names. That is a
-  false red, which surfaces as a deviation and passes nothing wrong.
+- A `bash`-led literal that is never spawned, such as a list of candidate names or a self-test's
+  fixture rows, which it flags as a false red that surfaces as a deviation and passes nothing wrong.
 
 ### The predicate (S13, S20)
 
@@ -260,12 +287,16 @@ which keeps 98's guard against `TOOL-dWellOiledMachine-960` and record names.
 Each finding's evidence is its row of the report's appendix, which its skeptic re-read and confirmed.
 Probes re-run for this spec on 2026-10-27, at HEAD 05ab0d1f8:
 
-- The walk above, over a scratch file, printed the direct list, the variable-held list, the `args=`
-  keyword, the walrus target, the `+` operand, the tuple and the list split across lines, and its
-  count line. Over a file holding only `resolve_shell_argv(["bash", ...])`, its `+` form,
-  `["bash.exe", "x"]` and `[BASH, "x"]`, it printed only the count line. Over
-  `tools/run-gates/held_halves.py` it printed line 129, `["bash", SHIM, "--leg"] + list(...)`. 108
-  S10's current walk missed four of the seven and flagged the resolver form (S10 to S12).
+- The walk above, re-run 2026-10-27 over scratch files, printed the direct list, the list held in a
+  variable, the `args=` keyword, the walrus target, the `+` operand, the tuple and the list split
+  across lines, then `subprocess calls 7`. Over `["bash.exe", "x"]` and `[BASH, "x"]` it printed only
+  the count line. Over `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and over the same call
+  with the list held in a variable, it printed one line each, and over
+  `subprocess.run([resolve_bash(s), s])` only the count line. Over `tools/run-gates/held_halves.py`
+  at 63dbec5e8 it printed lines 129, 516, 518, 519, 520 and 543, then `subprocess calls 1`: line 129
+  is a row argv, `["bash", SHIM, "--leg"] + list(...)`, that reaches a spawn later, and lines 516 to
+  543 are self-test fixture rows and a comparison literal that are never spawned, the last 'does not
+  check' bullet's class.
 - `test_no_bare_bash_argv` is defined at `tools/run-gates/measure_legs.py:2682`; it limits itself to
   `subprocess.<attr>` calls, unwraps `ast.BinOp` and asserts `calls >= 3` (S11).
 - `build_commit` over `HEAD~100..HEAD`, 1081 commits once main's landings are counted, took 5 m 04 s
@@ -281,6 +312,16 @@ Probes re-run for this spec on 2026-10-27, at HEAD 05ab0d1f8:
   §7 and Files touched count `kit/dogfood doc parity` and `tools/memory-tree/README.md` 0 times
   (S24).
 - `grep -c "<BASE>"` prints 2 over spec 96 and 2 over spec 97 (S17).
+- From the repository root at 63dbec5e8,
+  `git ls-files --error-unmatch supervise.py door_fixture.py` exits 1 because neither file sits at the
+  root, and the same command over `tools/runtime/supervise.py` and `tools/memory-tree/door_fixture.py`
+  exits 1 because units 90 and 94 have not built them; AC4 runs after both have (finding 9).
+- 108 AC8 as committed at 63dbec5e8 counts each full path 0 times and `error-unmatch supervise.py`
+  once, and a scratch copy with S6 applied counts 1 and 0, so a reverted S6 turns AC4 red: no green
+  path through AC4 restores a bare pathspec (finding 18).
+- A scratch copy of spec 90 whose S1 is 95 S1's text, built 2026-10-27, counts `tree-wide re-render`
+  0 times and `TOOL-dWellOiledMachine-93` once in `<S1 of spec 90>`, so a key on the unit id reads 1
+  whether or not 108 S17 was applied (finding 3).
 
 ### Files touched (estimate)
 
@@ -319,7 +360,10 @@ Probes re-run for this spec on 2026-10-27, at HEAD 05ab0d1f8:
   fixture exits 1 on an AC15 with no loop.
 - observability — the walk prints each bare argv's file and line.
 - risks — a build run that skips M2's cross-read builds units 90 to 97 on uncorrected text; AC17 is
-  red at this unit's pass in that case.
+  red at this unit's pass in that case. An untracked path written unquoted into a criterion's code
+  span of an OPEN spec reds the `spec tokens` paths join, and `--dispatch` refuses every unit while it
+  does, until the unit that builds the file has built it; S6 quotes every path of this kind that the
+  cross-read writes.
 - testing — AC1 to AC17.
 - migration — none.
 - user docs — none: no verb or key a user types changes.
@@ -329,7 +373,8 @@ Probes re-run for this spec on 2026-10-27, at HEAD 05ab0d1f8:
 `<spec N>` is `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-N.md`,
 `<X of spec N>` is the bullet labelled X of that spec, from its label to the next column-0 `- **`
 label or heading, flattened with `tr -s '\n ' ' '`, `<§4 of spec N>` is
-`awk '/^## 4\./{p=1;next} /^## 5\./{p=0} p' <spec N>`, and `<loader>` is the pattern
+`awk '/^## 4\./{p=1;next} /^## 5\./{p=0} p' <spec N> | tr -s '\n ' ' '`, `<Fixture of spec N>` is
+`awk '/^### Fixture/{p=1;next} /^### |^## [0-9]+\./{p=0} p' <spec N>`, and `<loader>` is the pattern
 `sed -n '/^check_amended_before_built() {/,/^}/p'`. Each command runs from the repository root, and
 the predicate is loaded as TOOL-dWellOiledMachine-98 §6 states. Each criterion runs at this unit's
 pass, after units 90 to 114 have built.
@@ -342,39 +387,61 @@ pass, after units 90 to 114 have built.
 - **AC2** — When `<§4 of spec 103>` and `<§4 of spec 106>` are each piped to
   `grep -c "once on the first line of §4's fixture"`, each prints 1.
   Red when: the second copy of the loader is recorded nowhere.
-- **AC3** — When `sed -n '/^### Fixture/,/^### /p'` over `<spec 96>` and over `<spec 97>` is each
-  piped to `grep -c "<loader>"`, each prints 1.
+- **AC3** — When `<Fixture of spec 96>` and `<Fixture of spec 97>` are each piped to
+  `grep -c "<loader>"`, each prints 1.
   Red when: a fixture's loader line was stripped to make a whole-file count read 1.
-- **AC4** — When `git ls-files --error-unmatch supervise.py door_fixture.py`
-  runs, it exits 0; `<AC8 of spec 108>` piped to
-  `grep -c "error-unmatch supervise.py door_fixture.py"` and to
-  `grep -c "only a file at the repository root"` each prints 1; and `<§4 of spec 108>` piped to
-  `grep -c "error-unmatch lib-unattended.sh"` prints 1.
-  Red when: AC8 keeps a bare pathspec, which exits 1 even after both files are tracked.
+- **AC4** — When
+  `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`
+  runs, it exits 0; `<AC8 of spec 108>` piped to `grep -c "tools/runtime/supervise.py"`, to
+  `grep -c "tools/memory-tree/door_fixture.py"` and to `grep -c "only a file at the repository root"`
+  each prints 1, and piped to `grep -c "error-unmatch supervise.py"` prints 0; and
+  `<§4 of spec 108>` piped to `grep -c "error-unmatch lib-unattended.sh"` prints 1; and
+  `<S8 of spec 108>` and `<S10 of spec 108>` are each piped to
+  `grep -c "'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'"`, each printing 1, and
+  to `grep -oE "(^|[^'\"])tools/(runtime/supervise|memory-tree/door_fixture)[.]py" | grep -c .`, each
+  printing 0.
+  Red when: AC8 keeps a bare pathspec, which exits 1 even after both files are tracked, or S6 is
+  reverted, which leaves no full path in 108 AC8, or 108 S8 or S10 leaves a fixture path unquoted.
 - **AC5** — When `<§4 of spec 108>` is piped to `grep -c "0 for each full path and 1 for each bare name"`,
   it prints 1.
   Red when: the base reading of AC12's red case is not recorded.
-- **AC6** — When 90 AC20's walk runs over `supervise.py` and
-  `door_fixture.py`, it prints one line matching `^subprocess calls [1-9]`;
-  `grep -c "id(n) not in ok"` prints 1 over `<spec 90>`; `<S10 of spec 108>` piped to
+- **AC6** — When 90 AC20's walk runs, as 90 AC20 spells it, over
+  `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints one line matching
+  `^subprocess calls [1-9]`; `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and
+  `grep -c "not in ok"` prints 0 over `<spec 90>`; `<S10 of spec 108>` piped to
   `grep -c "test_no_bare_bash_argv"` prints 1; and `grep -c "^### What the walk does not check"` over
-  `<spec 108>` prints 1.
-  Red when: the walk reads no spawn, or 90 AC20 still runs the narrower walk.
-- **AC7** — When the walk runs over a scratch copy of `supervise.py` holding S12's six staged cases,
-  it prints six `<file> <line>` lines and the count line; over a scratch file whose only spawn is
-  `subprocess.run(resolve_shell_argv(["bash", "x"]))` it prints only `subprocess calls 1`; and
-  `<AC10 of spec 108>` piped to `grep -c "id(n) not in ok"` prints 1 and to
-  `grep -c "isinstance(n.args"` prints 0.
-  fixture: two scratch Python files in the run's scratch directory.
-  Red when: a variable-held, keyword or concatenated argv passes, or the resolver form reads as bare.
+  `<spec 108>` prints 1; `awk '/^## 10\./{p=1} p' <spec 108>` piped to
+  `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`,
+  `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to
+  `grep -c "exactly the line .subprocess calls"` print 1 and to
+  `grep -cE "prints nothing|expecting no output"` print 0.
+  Red when: the walk reads no spawn, or 90 AC20 still runs the narrower walk, or it runs over a bare
+  name, which raises `FileNotFoundError` from the root and prints no count line, or a consumer of the
+  walk still expects no output.
+- **AC7** — When 90 AC20's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding
+  S12's six staged cases, it prints six `<file> <line>` lines and the count line; over a scratch file
+  whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`;
+  over a scratch file whose only spawn is `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and
+  over one holding `argv = ["bash", "x.sh"]; subprocess.run(resolve_shell_argv(argv))`, it prints one
+  `<file> <line>` line before `subprocess calls 1`; `<AC10 of spec 108>` piped to
+  `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and to `grep -c "isinstance(n.args"` prints
+  0; and `<S10 of spec 108>` and `<AC8 of spec 94>` are each piped to `grep -cF "cmd = ['bash'"`,
+  `grep -cF "args=['bash'"` and `grep -cF "] + y"`, each printing 1.
+  fixture: four scratch Python files in the run's scratch directory.
+  Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes
+  though it can spawn a bare `bash`, the `resolve_bash` form reads as bare, or 108 S10 and 94 AC8
+  keep three staged cases.
 - **AC8** — When `grep -c "declare -A _SUBJ"` and `grep -c "read_attribution_tokens --reverse"` run
   over `<spec 95>`, each prints 1, and `grep -c "git log --reverse --format='%H %s'"` prints 0; and
-  `grep -c "1081-commit window"` over `<spec 98>` prints 1.
+  `grep -c "1081-commit window"` over `<spec 98>` prints 1; and `grep -c "lib-unattended.sh:1149"`
+  over `<spec 98>` prints 1.
   Red when: the predicate walks uncached, or A is attributed by subject alone.
 - **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 95>`, `<spec 96>` and `<spec 97>`, each
   prints 1, and `grep -c 'rm -rf "$fx"; git init'` over each prints 0; and when
-  `s=$(sed -n '/^### Fixture/,/^### /p' <spec 95> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
-  runs, it prints `3` twice.
+  `s=$(<Fixture of spec 95> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
+  runs, it prints `3` twice; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'`
+  over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and
+  `grep -c "never share a repository"` over each of the three prints 1.
   fixture: two git repositories, each in its own fresh `abb95.XXXXXX` under `%TEMP%` directory.
   cost: about a minute.
   Red when: two runs share one repository and one deletes the other's commits.
@@ -387,14 +454,16 @@ pass, after units 90 to 114 have built.
   `<AC12 of spec 97>` piped to `grep -c "SEV · "` prints 0; and `<S21 of spec 108>` piped to
   `grep -c "AC14"` prints 1.
   Red when: one disposition row is counted by two criteria of spec 97.
-- **AC12** — When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "TOOL-dWellOiledMachine-93"'`, it
-  prints 1, and to `grep -c 'grep -c "re-render"'` it prints 0.
-  Red when: AC15's first clause stays green on spec 90 as it is today.
+- **AC12** — When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "tree-wide re-render"'`, it
+  prints 1, and to `grep -c 'grep -c "TOOL-dWellOiledMachine-93"'` and `grep -c 'grep -c "re-render"'`
+  it prints 0; and `<S17 of spec 108>` piped to
+  `grep -c "refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render"` prints 1.
+  Red when: AC15's first clause reads 1 whether or not 108 S17 was applied.
 - **AC13** — When `awk '/^## 10\./{p=1} p'` over `<spec 101>`, `<spec 104>` and `<spec 107>` is each
   piped to `grep -c "routed_commits.py"`, each prints 1.
   Red when: a reuse audit still says no history-fixture seam exists.
 - **AC14** — When the script under spec 97's `### Fixture` runs, it prints `ordered []`, `late [94]`
-  and `unamended [91 92 93 94]`; and `sed -n '/^### Fixture/,/^### /p' <spec 97>` piped to
+  and `unamended [91 92 93 94]`; and `<Fixture of spec 97>` piped to
   `grep -c "^loop() { r=\"\"; for n"` prints 0 and to `grep -c "AC15"` prints 1 or more.
   fixture: a git repository in a fresh `abb97.XXXXXX` under `%TEMP%` directory, removed when the script
   exits.
@@ -403,7 +472,7 @@ pass, after units 90 to 114 have built.
   runs, it prints 1, and `<S11 of spec 108>` piped to `grep -c "park entry"` prints 1.
   Red when: F1's run-state write is missing from the write set.
 - **AC16** — When `<AC11 of spec 108>` is piped to `grep -c "kit/dogfood doc parity"` and to
-  `grep -c "tools/memory-tree/README.md"`, each prints 1, and the two counts it adds print 1 each
+  `grep -cF "Files touched/{p=1;next}"`, each prints 1, and the two counts it adds print 1 each
   over `<spec 93>`.
   Red when: S11's edits to spec 93 are skipped and AC11 still passes.
 - **AC17** — When
@@ -415,6 +484,9 @@ pass, after units 90 to 114 have built.
 ## 7. Gates
 
 `memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `policy fixtures`
+
+`spec tokens` grades every word of an acceptance code span of an OPEN spec, and S6's quoted paths are
+words it skips (`NOT_A_TOKEN`), so the leg stays green before units 90 and 94 build the files.
 
 No arm is added or moved at this unit's pass: each criterion is a probe or a grep, and the arms the
 amended units declare stay on their own §7 lines.
@@ -429,12 +501,32 @@ none
   batched.
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-6
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-116, TOOL-dWellOiledMachine-117, TOOL-dWellOiledMachine-118, TOOL-dWellOiledMachine-119, TOOL-dWellOiledMachine-120, TOOL-dWellOiledMachine-121.
+- rev-3 · 2026-12-17 · S6, S10, S11, S12, S19, §3, §4, §5, §6's preamble, AC3, AC4, AC6 to AC9,
+  AC12, AC14, AC16, §7, §10 · the amendment tree's wave 2 spec pass applies, in roster order, the
+  round-6 promotions audit's units: TOOL-dWellOiledMachine-116 (finding 1: AC4 counts the two full
+  paths in 108 AC8 and the bare pathspec as gone), TOOL-dWellOiledMachine-117 (finding 9: AC4 asks
+  git for the two quoted repository paths, §4 Evidence records the root reading),
+  TOOL-dWellOiledMachine-118 (finding 18: AC4's red case names a reverted S6, §4 Evidence records
+  the reading), TOOL-dWellOiledMachine-119 (finding 21: AC6 runs the walk over the two quoted
+  repository paths, its red case names a bare name), TOOL-dWellOiledMachine-120 (finding 17: S6
+  quotes every fixture path it writes into 108 AC8, S8, S9 and S10, AC4 reads 108 S8 and S10, §5's
+  risks line and §7 state the class, the consumes-from line to TOOL-dWellOiledMachine-108 gains S8
+  and S9) and TOOL-dWellOiledMachine-121 (findings 2, 3, 4, 6, 7, 8, 10, 11, 13, 15, 22, 24, 25 and
+  27: the walk exempts nothing, S11 and every walk consumer expect the count line, S19 and AC12 key
+  on `tree-wide re-render`, the `<§4 of spec N>` slice is flattened, `<Fixture of spec N>` closes the
+  fixture range, §4 Evidence, AC6 to AC9, AC16 and §10 as its §4 spells them). Later units land on
+  earlier units' text: AC4's clauses are 117's, 116's, then 120's, and its red case is 118's with
+  120's clause appended; AC6's first clause and red case are 119's, with 121's clauses and red-case
+  clause after them. M3 fold: 121 §4's AC7 row ends with the sentence "Fixture: four scratch Python
+  files in the run's scratch directory."; it is set as AC7's own `fixture:` line, the field
+  TEMPLATE-SPEC names and AC7 already carried, with its words unchanged.
 
 ## 10. Reuse audit
 
-Each item extends the seam its finding names: `test_no_bare_bash_argv`
-(`tools/run-gates/measure_legs.py:2682`), widened from `subprocess.<attr>` calls to every `bash`-led
-literal and kept with its liveness count (S10 to S12); `build_commit`'s `_SUBJ` cache and
+Each item extends the seam its finding names: the walk modelled on `test_no_bare_bash_argv`
+(`tools/run-gates/measure_legs.py:2682`), which it leaves unchanged: that guard reads its own file
+and asserts at least three calls, and the walk reads the two fixture files and asserts one (S10 to
+S12); `build_commit`'s `_SUBJ` cache and
 `read_attribution_tokens` (`tools/unattended/lib-unattended.sh:1149`), as
 `tools/unattended/check-pass-order.sh:275` uses them (S13, S20); `mktemp -d` with an exit trap for
 the fixtures (S14); and spec 108's own slice convention for every criterion. The probe
