@@ -306,7 +306,10 @@ RT_SRC=$(resolve_kit_dir "$TESTPY" runtime journal.py "$HERE") || { echo "stall-
 RT_SRC="$(cd "$HERE" && git rev-parse --show-toplevel)/$RT_SRC/journal.py"
 KIT="$TMP/kit/${HERE##*/}"; mkdir -p "$KIT" "$TMP/kit/runtime"
 cp "$HERE/stall-recorder.js" "$HERE/run-lease.js" "$KIT/" 2>/dev/null
-cp "$RT_SRC" "$TMP/kit/runtime/" 2>/dev/null
+RT_COPY="$TMP/kit/runtime"
+# TOOL-dWellOiledMachine-90 S40: the journal is written through `bash pyrun.sh journal.py`, the bash resolved by
+# `dispatch.js`, both of the hook's runtime dir, so both join the copy or no stall line is ever written.
+cp "$RT_SRC" "${RT_SRC%/*}/dispatch.js" "${RT_SRC%/*}/pyrun.sh" "$RT_COPY/" 2>/dev/null
 HOOK="$KIT/stall-recorder.js"
 SID="11111111-2222-3333-4444-555555555555"
 
@@ -425,6 +428,20 @@ check_same "unwritable stdout empty" "$OUT" ""
 check_hit "$ERR" "journal-unwritten" "unwritable says so on stderr"
 check_same "unwritable wrote nothing" "$(cat "$F/.git/runlog")" "a file where the directory goes"
 
+# ---- TOOL-dWellOiledMachine-90 S40 (AC9): the hook's lazy sibling `dispatch.js`, required inside writeStallLine,
+# ---- moved aside in the scratch copy: rc 0, the stall unrecorded, and the hook says so on stderr. RED against a
+# ---- copy that never held `dispatch.js`: its control, the same payload with the file in place, writes no line.
+F=$(build_fixture BUILDING "$SID")
+run_hook "$(build_payload "$F" '{"error":"rate_limit"}')"
+check_same "DW90 AC9 with dispatch.js in place the stall is written" "$(measure_lines "$F")|$ERR" "1|"
+F=$(build_fixture BUILDING "$SID")
+mv "$RT_COPY/dispatch.js" "$RT_COPY/dispatch.js.off"
+run_hook "$(build_payload "$F" '{"error":"rate_limit"}')"
+mv "$RT_COPY/dispatch.js.off" "$RT_COPY/dispatch.js"
+check_same "DW90 AC9 with dispatch.js moved aside rc" "$RC" "0"
+check_hit "$ERR" "stall-recorder: journal-unwritten" "DW90 AC9 with dispatch.js moved aside the hook says journal-unwritten"
+check_same "DW90 AC9 ...and writes no stall line" "$(measure_lines "$F")" "0"
+
 # ---- TOOL-dWellOiledMachine-81 AC1-AC3: the reset is read from the transcript `transcript_path` names,
 # ---- the runtime kit's measured limit fixture (its reset is epoch 1789000000, 2026-09-10T00:26:40Z, its
 # ---- record dated 100 seconds before), and never from a payload field; the line names the payload's
@@ -500,7 +517,7 @@ eval "$(sed -n '/^seed() {/,/^}/p' "$DRV_HERE/adopt-unattended.test.sh")"
 FR="$GITTMP/real"; rm -rf "$FR"; mkdir -p "$GITTMP"; FR_DRV="${TR_T}${DRV_HERE##*/}"
 HERE="$DRV_HERE" KIT_REL="$FR_DRV" seed "$FR" >/dev/null 2>&1
 mkdir -p "$FR/$KIT_REL" && cp "$HERE/stall-recorder.js" "$HERE/run-lease.js" "$FR/$KIT_REL/"
-mkdir -p "$FR/${TR_T}runtime" && cp "$RT_SRC" "$FR/${TR_T}runtime/"
+mkdir -p "$FR/${TR_T}runtime" && cp "$RT_SRC" "${RT_SRC%/*}/dispatch.js" "${RT_SRC%/*}/pyrun.sh" "$FR/${TR_T}runtime/"
 # The driver's `--liveness` checks the slug against the memory-tree kit's slug grammar, which the seed's
 # stub checklist dir does not carry, so the kit is copied over it whole, found through the resolver.
 MT_SRC=$(resolve_kit_dir "$TESTPY" memory-tree id_grammar.py "$HERE") \

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted
 
-**Status:** INPROGRESS · rev-10 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-10 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-90-deviation-902.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-90-deviation-902.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md) | deviation | — |
 | [2026-12-06-build-TOOL-dWellOiledMachine-90-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-90-acceptance-ledger.md) | journal | — |
+| [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1262.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-1262.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-904.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-904.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-905.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-905.md) | deviation | — |
 | [2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-906.md](../build/2026-12-17-build-TOOL-dWellOiledMachine-90-deviation-906.md) | deviation | — |

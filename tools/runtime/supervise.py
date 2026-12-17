@@ -36,12 +36,14 @@ first read saw, kills every act session it launched through `reap.py --kill`, jo
 `witness=void` where `act_binding.run_reconcile` found an agent its harness declares no spawn for, its
 act record through `act.write_act_record`, the `shared_rows` its JSON result returns committed alone (S10), and a
 relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
-launches nothing; neither does a limit hold (S9), the slug's last `stall` journal line whose `reset`, the stall
-recorder's (TOOL-dWellOiledMachine-65), is still ahead, journaled `limit-hold` once per reset and written to the node's plan
+launches nothing; neither does a limit hold (S9), the slug's last recorder `stall` journal line, one carrying
+`error=`, newer than its last `act-launch`, `limit-hold` close or hand-over line, whose `reset`, the stall
+recorder's (TOOL-dWellOiledMachine-65), is still ahead, `reset=none` read as the hold ceiling past the line
+(TOOL-dWellOiledMachine-90 S43), journaled `limit-hold` once per reset and written to the node's plan
 ledger as the act harness's pool read at 0 hours until the reset (TOOL-dWellOiledMachine-53 S8), and declared once
 as the wait `limit-hold <act> <slug>` (TOOL-dWellOiledMachine-47 S1, `waits.declare_wait`, `on` `-`), its deadline
 `runtime.hold-ceiling` hours read by the policy kit's `get`, a refusal taking the catalogue default 6 with its line
-printed, its outcome the holder-only `hand-over`; at the reset the wait is closed and launches go on. Then the pending relaunches and
+printed, its outcome the holder-only `hand-over`; at the reset the wait is closed, journaled `limit-hold` with `state=closed`, and launches go on. Then the pending relaunches and
 the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
 launches one act session (S4), `command:<name>` or `executor:<name>` runs through its adapter row (S8), `hook` and
 `owner` launch nothing and are asked again at the next beat, and a kind `check_actor_handler` answers no handler
@@ -891,17 +893,40 @@ class Supervisor:
         print(f"{SAY} — {self.slug} · fenced · epoch {self.epoch} → {lease['epoch']} · fleet {lease['fleet']}", flush=True)
         return 3
 
+    def read_recorder_stall(self):
+        """TOOL-dWellOiledMachine-90 S43: the slug's last recorder `stall` line, one carrying `error=`, newer than
+        the slug's last cut: an `act-launch` line, a `limit-hold` close (`state=closed`), or the hand-over's `stall`
+        line `reason=hold-ceiling`, which raises the item the owner's `resume` answers. An admission stall
+        (`reason=admission`) carries no `error=` and is never read. -> its fields, or {} where none."""
+        path = journal.resolve_journal_root(self.repo) / journal.PRODUCER_FILES["runtime"]
+        last = {}
+        for f in (ln.fields for ln in journal.read_journal(path).lines):
+            if f.get("slug") != self.slug:
+                continue
+            cls = f.get("class")
+            if cls == "act-launch" or (cls == "limit-hold" and f.get("state") == "closed") or (
+                    cls == "stall" and f.get("reason") == "hold-ceiling"):
+                last = {}
+            elif cls == "stall" and "error" in f:
+                last = f
+        return last
+
     def check_limit_hold(self) -> bool:
-        """S9: True while the slug's last stall journal line, `journal.py read --class stall --key slug=<slug>
-        --last 1`'s, carries a `reset` ahead of now: the stall recorder's `extractResetUtc`, the one parser of the
-        StopFailure payload (TOOL-dWellOiledMachine-65 S2). `reset=none`, or a line with no `reset`, holds nothing
-        and waits for the next stall line rather than invent an instant."""
-        last = (self.read_journal_fields("stall") or [{}])[-1]
+        """S9: True while the slug's last recorder stall line, `read_recorder_stall`'s, carries a `reset` ahead of
+        now: the stall recorder's `extractResetUtc`, the one parser of the StopFailure payload
+        (TOOL-dWellOiledMachine-65 S2). `reset=none` holds as a reset at `runtime.hold-ceiling` hours past the
+        line's own time, so the hold's hand-over ends it (TOOL-dWellOiledMachine-90 S43); a line with no `reset`, or
+        one the recorder's instant does not parse, holds nothing."""
+        last = self.read_recorder_stall()
         try:
             reset = datetime.datetime.strptime(last.get("reset", ""), "%Y-%m-%dT%H:%M:%SZ").replace(
                 tzinfo=datetime.timezone.utc)
         except ValueError:   # `none`, absent, or not the recorder's instant
             reset = None
+        if reset is None and last.get("reset") == "none":
+            hours, _text = read_ceiling_hours(self.here, self.repo, "runtime.hold-ceiling", HOLD_CEILING_DEFAULT)
+            reset = datetime.datetime.fromtimestamp(float(last.get("t", 0)) + hours * 3600,
+                                                    datetime.timezone.utc).replace(microsecond=0)
         if reset is None or reset <= datetime.datetime.now(datetime.timezone.utc):
             self.set_limit_hold_closed()
             return False
@@ -944,6 +969,8 @@ class Supervisor:
         except waits.Refused as exc:
             print(f"{waits.SAY} — refused · {exc}", flush=True)
             rc = 2
+        # TOOL-dWellOiledMachine-90 S43: the close journaled, the cut `read_recorder_stall` reads past
+        self.write_line("limit-hold", act=self.held_act, state="closed")
         self.held_act = self.held_reset = None
         return rc
 
@@ -1781,7 +1808,7 @@ def run_stall_recorder(repo, session, resets_at, limit="five_hour"):
     `session` in a run-state record, or the recorder writes nothing. The record is dated as it is written, in the
     transcript's own form, so the recorder reads it as this session's, fresh and in force
     (TOOL-dWellOiledMachine-91 S5); `resets_at` must lie ahead."""
-    recorder = launch.resolve_kit_dir("unattended", "stall-recorder.js", HERE) / "stall-recorder.js"
+    recorder = HERE / "stall-recorder.js"   # this kit's own hook since TOOL-dWellOiledMachine-28 S1
     transcript = resolve_common_dir(repo) / "limit-transcript.jsonl"
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     record = {"type": "assistant", "sessionId": session, "timestamp": stamp, "isApiErrorMessage": True,
@@ -1801,9 +1828,7 @@ def run_plant_limit(fx):
     """AC4: a limit stall the stall recorder journals, resetting in an hour, holds the beat, its `limit-hold` line
     naming that reset (TOOL-dWellOiledMachine-65 AC2)."""
     fx.set_stub("hold")
-    record = fx.clone / "memory" / "builds" / FX_SLUG / "RUN.md"
-    record.parent.mkdir(parents=True, exist_ok=True)
-    record.write_text("# fx - run state\n\n## Run facts\nphase: RUNNING\nsession: s-1\n", encoding="utf-8")
+    write_fixture_run_state(fx)
     at = int(time.time()) + 3600
     rec = run_stall_recorder(fx.clone, "s-1", at)
     reset = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1817,6 +1842,57 @@ def run_plant_limit(fx):
             ("AC4 limit: limit-hold journaled naming the reset and nothing launched",
              len(holds) == 1 and holds[0].get("reset") == reset and not fx.read_stub_log(),
              (holds, fx.read_stub_log()))]
+
+
+def write_fixture_run_state(fx):
+    """The run-state record binding session `s-1`, without which the stall recorder writes nothing."""
+    record = fx.clone / "memory" / "builds" / FX_SLUG / "RUN.md"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("# fx - run state\n\n## Run facts\nphase: RUNNING\nsession: s-1\n", encoding="utf-8")
+
+
+def run_plant_stall_from_admission_newest(fx):
+    """90 AC43: a recorder stall resetting in an hour, then the supervisor's admission stall, the slug's newest
+    `stall` line: the beat holds on the recorder line. RED against a hold reading the last `stall` line of any
+    reason, which reads the admission line's absent reset and launches."""
+    fx.set_stub("hold")
+    write_fixture_run_state(fx)
+    at = int(time.time()) + 3600
+    rec = run_stall_recorder(fx.clone, "s-1", at)
+    reset = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    journal.write_journal_line("stall", {"session": "s-2", "slug": FX_SLUG, "ticket": "1-fx", "waited": "999",
+                                         "holders": "none", "reason": "admission"}, root=fx.clone)
+    stalls = fx.read_journal("stall")
+    fx.build_supervisor().run_beat()
+    holds = fx.read_journal("limit-hold")
+    return [("90 AC43 under a newer admission stall the beat holds on the recorder line, nothing launched",
+             [f.get("reason", f.get("reset")) for f in stalls] == [reset, "admission"]
+             and [f.get("reset") for f in holds] == [reset] and not fx.read_stub_log(),
+             (stalls, holds, fx.read_stub_log(), rec.stderr[-300:]))]
+
+
+def run_plant_reset_none_after_resume(fx):
+    """90 AC43: a recorder stall reading `reset=none`, its reset already past when recorded, holds as a reset at
+    `runtime.hold-ceiling` hours; the hold's hand-over past the ceiling raises the item the owner answers `resume`,
+    and the resumed build's supervisor launches without holding again. RED against a `reset=none` that holds
+    nothing, and against a hold that reads past the hand-over and loops on the stale line."""
+    fx.set_stub("hold")
+    write_fixture_run_state(fx)
+    rec = run_stall_recorder(fx.clone, "s-1", int(time.time()) - 3600)
+    stalls = fx.read_journal("stall")
+    fx.build_supervisor().run_beat()
+    held, launched = fx.read_journal("limit-hold"), len(fx.read_stub_log())
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        hand_over(FX_SLUG, "none", fx.clone)
+    fx.build_supervisor().run_beat()
+    holds = [f for f in fx.read_journal("limit-hold") if f.get("state") != "closed"]
+    return [("90 AC43 a reset=none recorder line holds at the hold ceiling, nothing launched",
+             [f.get("reset") for f in stalls] == ["none"] and len(held) == 1 and held[0].get("reset", "") > read_utc_now()
+             and launched == 0, (stalls, held, launched, rec.stderr[-300:])),
+            ("90 AC43 after the hand-over and the owner's resume the next supervisor launches and holds no more",
+             "hand-over — fx · " in said.getvalue() and len(fx.read_stub_log()) == 1 and len(holds) == 1,
+             (said.getvalue()[-400:], len(fx.read_stub_log()), holds))]
 
 
 def run_plant_takeover(fx):
@@ -2016,6 +2092,76 @@ def run_plant_stale_claim(fx):
              f"{SAY} — fx · starting elsewhere" in one and "started ·" not in one, one[-600:]),
             ("78 AC4 a dead tick's stale claim is removed and one supervisor starts",
              two.count(f"{SAY} — fx · started") == 1 and not left, (two[-600:], left))]
+
+
+def run_plant_msys_winpid(fx):
+    """90 AC19, S19: a live tick holding its claim past two beats keeps it. The copy's beat is one second, and the
+    policy shim the tick asks first under its claim waits on a release file, so the first tick holds the claim
+    while a second tick runs three seconds later. The claim records the tick's pid as `check_pid_alive` reads it,
+    the Windows pid under MSYS, with its image; RED against a claim recording `$$`, which `tasklist` reads dead."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    sv = fx.runtime / "supervise.py"
+    sv.write_text(re.sub(r"(?m)^SUPERVISOR_BEAT_SECONDS = \d+", "SUPERVISOR_BEAT_SECONDS = 1",
+                         sv.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    shim, hold, release = fx.policy / "policy-shim.sh", fx.top / "hold", fx.top / "release"
+    taken = hold.with_suffix(".taken")   # the first shim call takes the hold, so no later call waits
+    wait = (f'mv "{hold.as_posix()}" "{taken.as_posix()}" 2>/dev/null && {{ i=0; '
+            f'while [ ! -f "{release.as_posix()}" ] && [ $i -lt 600 ]; do sleep 0.2; i=$((i+1)); done; }}\n')
+    shim.write_text(shim.read_text(encoding="utf-8").replace("\n", "\n" + wait, 1), encoding="utf-8", newline="\n")
+    hold.write_text("", encoding="utf-8")
+    claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
+    tick = fx.unattended / "resume-tick.sh"
+    first = subprocess.Popen([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(fx.clone)],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             text=True, encoding="utf-8", errors="replace")
+    try:
+        end, rec = time.monotonic() + BOUND, []
+        while not (len(rec) == 3 and taken.exists()) and first.poll() is None and time.monotonic() < end:
+            time.sleep(0.3)
+            try:
+                rec = (claim / "tick").read_text(encoding="utf-8").split(maxsplit=2)
+            except OSError:
+                rec = []
+        rec = [s.strip() for s in rec]
+        live = len(rec) == 3 and rec[0].isdigit() and read_pid_image(int(rec[0])) == rec[2]
+        time.sleep(3)
+        second = fx.run_tick()
+    finally:
+        release.write_text("", encoding="utf-8")
+        out = first.communicate(timeout=600)[0]
+        run_supervisor_kill(fx)   # a second supervisor, the red path's, is no pid file's
+    return [("90 AC19 the claim records the tick's own pid as the probe reads it, with that image",
+             live, rec),
+            ("90 AC19 a live tick's claim older than two beats is kept: starting elsewhere, nothing started",
+             f"{SAY} — fx · starting elsewhere" in second and "started ·" not in second, second[-600:]),
+            ("90 AC19 the holding tick starts one supervisor once released", out.count(f"{SAY} — fx · started") == 1,
+             out[-600:])]
+
+
+def run_plant_unknown_old_claim(fx):
+    """90 AC19, S50: the image probe fails (a `tasklist` exiting 1 first on PATH, and elsewhere a `uname` naming
+    MSYS so it is the probe asked), so a claim's tick reads `unknown`: young it holds, older than two beats it is
+    reaped and one supervisor starts. RED against a stale test reaping only on `no`: the old claim blocks."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    (fx.bin / "tasklist").write_bytes(b"#!/bin/sh\nexit 1\n")
+    if os.name != "nt":
+        (fx.bin / "uname").write_bytes(b"#!/bin/sh\necho MINGW64_NT-fixture\n")
+    for f in ("tasklist", "uname"):
+        if (fx.bin / f).exists():
+            (fx.bin / f).chmod(0o755)
+    claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
+    claim.mkdir(parents=True)
+    (claim / "tick").write_text(f"{os.getpid()} {read_utc_now()} python.exe\n", encoding="utf-8", newline="\n")
+    young = fx.run_tick()
+    (claim / "tick").write_text(f"{os.getpid()} 2020-01-01T00:00:00Z python.exe\n", encoding="utf-8", newline="\n")
+    old = fx.run_tick()
+    left = [p.name for p in claim.parent.iterdir() if ".starting" in p.name]
+    return [("90 AC19 a young claim whose tick reads unknown holds: starting elsewhere, nothing started",
+             f"{SAY} — fx · starting elsewhere" in young and "started ·" not in young, young[-600:]),
+            ("90 AC19 an unknown claim older than two beats is reaped and one supervisor starts",
+             old.count(f"{SAY} — fx · started") == 1 and not left, (old[-600:], left))]
 
 
 def run_plant_incomplete_claim(fx, tick, age):
@@ -2322,10 +2468,13 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "binding-unreachable": run_plant_binding_unreachable,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
+          "stall-from-admission-newest": run_plant_stall_from_admission_newest,
+          "reset-none-after-resume": run_plant_reset_none_after_resume,
           "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,
           "shared-row": run_plant_shared_row, "double-tick": run_plant_double_tick,
           "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
-          "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
+          "stale-claim": run_plant_stale_claim, "msys-winpid": run_plant_msys_winpid,
+          "unknown-old-claim": run_plant_unknown_old_claim, "empty-claim": run_plant_empty_claim,
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
           "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns,

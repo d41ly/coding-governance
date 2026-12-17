@@ -929,7 +929,7 @@ run_mirror_catchup() {
 # the pid file first, with the launcher's pid, so a tick inside the supervisor's start reads it live.
 # ONE START PER BUILD (TOOL-dWellOiledMachine-78): a liveness `unknown` starts nothing; a start is
 # claimed by `<slug>.starting` beside the pid file, taken through the library's directory lock,
-# `write_dir_lock` with the token `<pid> <utc stamp>` and `check_supervisor_claim_stale` as its stale
+# `write_dir_lock` with the token `<pid> <utc stamp> <image>` (TOOL-dWellOiledMachine-90 S19) and `check_supervisor_claim_stale` as its stale
 # test (TOOL-dWellOiledMachine-83), so a stale claim is broken only under its `.break` guard and
 # re-read there, and no breaker removes a claim another breaker made; a break appends the health event
 # `supervisor-start-lock-broken`, a cleared abandoned guard `supervisor-start-guard-cleared`. The
@@ -943,6 +943,18 @@ run_mirror_catchup() {
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is `check_supervisor_restarts`'s (TOOL-dWellOiledMachine-47 S7).
 RS_COMMON=""
+# THE TICK'S OWN PID, IMAGE AND START, for its claim (TOOL-dWellOiledMachine-90 S19): under MSYS the Windows pid,
+# `/proc/$$/winpid`, which the library's `check_pid_alive` reads through `tasklist`, and `$$` elsewhere; its image
+# through `read_pid_image`, `absent` where none reads. The claim's own stamp is its start bound: the tick began
+# before it, and a later holder of the number began after it. Read once a tick, into TS_PID and TS_IMG.
+TS_PID=""; TS_IMG=""
+read_tick_self() {
+  local w=""
+  { read -r w </proc/$$/winpid; } 2>/dev/null
+  w=${w%$'\r'}; [[ $w =~ ^[0-9]+$ ]] || w=$$
+  TS_PID=$w
+  TS_IMG=$(read_pid_image "$TS_PID") || TS_IMG=absent
+}
 run_supervisors() {
   local claimsf leasef me="" name fleet status _rest pidf claim tok err
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
@@ -966,7 +978,8 @@ run_supervisors() {
     if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
     err=$(mkdir -p "${pidf%/*}" 2>&1) \
       || { echo "supervisor — $name · not started · cannot make ${pidf%/*}: ${err//$'\n'/ }"; continue; }
-    CS_AGE=""; tok="$$ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    [ -n "$TS_PID" ] || read_tick_self
+    CS_AGE=""; tok="$TS_PID $(date -u +%Y-%m-%dT%H:%M:%SZ) $TS_IMG"
     if ! write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale; then
       if [ -d "$claim" ]; then echo "supervisor — $name · starting elsewhere"
       else echo "supervisor — $name · not started · claim $claim not created"; fi
@@ -1002,21 +1015,24 @@ check_supervisor_live() { # slug · pid file
 # (TOOL-dWellOiledMachine-80): stale once the directory itself is older than two beats, by the
 # `find -maxdepth 0 -mmin` reading the library's dir-lock age arm takes, its age in seconds left in
 # CS_AGE for the reap line; younger, its writer may still be writing, so it holds. The pid is the
-# tick's `$$`, which TOOL-dWellOiledMachine-90 reads as the Windows pid. -> 0 stale, 1 not.
+# tick's own, `read_tick_self`'s, judged by `check_pid_alive` under its recorded image and stamp
+# (TOOL-dWellOiledMachine-90 S19). A tick reading `yes` is kept at any age; one reading `unknown`, a probe that
+# could not look, is judged by the age bound alone, as `no` is (90 S50), so a dead probe never blocks every
+# start. A claim written before the image was recorded keeps the pid-and-stamp reading. -> 0 stale, 1 not.
 CS_AGE=""
 check_supervisor_claim_stale() { # claim directory
-  local tpid="" tutc="" beat cutoff
+  local tpid="" tutc="" timg="" beat cutoff
   CS_AGE=""
   beat=$(sed -n 's/^SUPERVISOR_BEAT_SECONDS = \([0-9][0-9]*\).*/\1/p' "$RK_DIR/supervise.py")
   [ -n "$beat" ] || return 1
-  { IFS=' ' read -r tpid tutc < "$1/tick"; } 2>/dev/null
-  tutc=${tutc%$'\r'}
+  { IFS=' ' read -r tpid tutc timg < "$1/tick"; } 2>/dev/null
+  tutc=${tutc%$'\r'}; timg=${timg%$'\r'}
   if ! [[ $tpid =~ ^[0-9]+$ && $tutc =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
     [ -n "$(find "$1" -maxdepth 0 -mmin +$(( (2 * beat + 59) / 60 )) 2>/dev/null)" ] || return 1
     CS_AGE=$(date -r "$1" +%s 2>/dev/null) || return 1
     CS_AGE=$(( EPOCHSECONDS - CS_AGE )); return 0
   fi
-  [ "$(check_pid_alive "$tpid")" = no ] || return 1
+  [ "$(check_pid_alive "$tpid" "$timg" "$tutc")" != yes ] || return 1
   cutoff=$(date -u -d "@$(( EPOCHSECONDS - 2 * beat ))" +%Y-%m-%dT%H:%M:%SZ)
   [ "$tutc" \< "$cutoff" ]
 }

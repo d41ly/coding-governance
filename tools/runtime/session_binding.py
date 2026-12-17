@@ -37,7 +37,8 @@ machine launcher sets, else `yes`; and
 on `resume` or `fork` `after` is the first `sessionId` the transcript's first line carries where it differs
 from this session's. It prints nothing on stdout, since a SessionStart hook's stdout reaches the session.
 
-`misses` lists each binding whose `source` is `resume`, `compact` or `fork` and whose `owner` is `yes`,
+`misses` lists each binding whose `source` is `resume`, `compact` or `fork` and whose `owner` is `yes` or
+`machine`, a machine-launched session's card replayed as the owner's (TOOL-dWellOiledMachine-90 S31),
 when its `## delivery` section holds no `delivered —` line within DELIVERY_WINDOW_S of its `bound-utc`
 (`hook never ran`) or holds a `not delivered — <reason>` line (that reason), then `card misses — <n>`.
 
@@ -382,7 +383,8 @@ def run_misses(since=None, repo=None) -> list:
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
         header, sections = parse_binding(extract_card(path.read_bytes().decode("utf-8", "replace"))[0])
         bound = parse_utc(header.get("bound-utc"))
-        if header.get("source") not in REPLAYED_SOURCES or header.get("owner") != "yes" or bound is None:
+        if (header.get("source") not in REPLAYED_SOURCES or header.get("owner") not in ("yes", MACHINE)
+                or bound is None):
             continue
         if floor is not None and bound < floor:
             continue

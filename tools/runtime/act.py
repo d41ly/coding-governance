@@ -387,6 +387,23 @@ ORDER = {"role": "fx", "fan": 2, "script": "fx.js", "text": "x", "key": "item.fx
 SHIPPED_RE = re.compile(r"launch — (branch preset|branch returned|refused) · preset-session-id \S+( · .+)?")
 
 
+def run_pid_probe(verb, *args, here=HERE) -> str:
+    """The unattended library's pid probe `verb`, `check_pid_alive <pid> [image] [not-after-utc]` or
+    `read_pid_image <pid>`, sourced and run under bash -> its last stdout line, empty where the library, bash or the
+    probe does not answer (TOOL-dWellOiledMachine-90 S32)."""
+    if verb not in ("check_pid_alive", "read_pid_image"):
+        raise ValueError(f"no pid probe {verb!r}")
+    import hosts   # here, not at the top: only a caller probing a recorded pid needs the bash resolver
+    try:
+        lib = launch.resolve_kit_dir("unattended", "lib-unattended.sh", here) / "lib-unattended.sh"
+        p = subprocess.run([hosts.resolve_bash(str(lib)), "-c", '. "$1" >/dev/null 2>&1; shift; "$@"', "_", str(lib),
+                            verb, *map(str, args)], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120)
+    except (LookupError, OSError, subprocess.TimeoutExpired):
+        return ""
+    return (p.stdout.strip().splitlines() or [""])[-1].strip()
+
+
 def check_alive(pid):
     """Whether process `pid` is alive."""
     if os.name == "nt":

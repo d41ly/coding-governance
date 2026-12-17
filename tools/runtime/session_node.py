@@ -202,9 +202,16 @@ def read_mail_to(repo, ref, msg_id):
 
 
 def resolve_session_harness(repo, header, cache) -> str:
-    """F6: an act's session takes `runtime.act-harness`, any other `resolve_owner_harness`; ValueError or
-    ConformanceRefused carrying the refusal's line."""
-    kind = "act" if ACT_RE.fullmatch(header.get("owner", "")) else "owner"
+    """F6: an act's session takes `runtime.act-harness`; the owner's, `owner: yes`, and a machine-launched one's,
+    `owner: machine`, read as `yes` (TOOL-dWellOiledMachine-90 S31), take `resolve_owner_harness`; any other owner
+    is refused. ValueError or ConformanceRefused carrying the refusal's line."""
+    owner = header.get("owner", "")
+    if owner in ("yes", "machine"):
+        kind = "owner"
+    elif ACT_RE.fullmatch(owner):
+        kind = "act"
+    else:
+        raise ValueError(f"{SAY} — refused · owner {owner or NONE} is neither yes, machine nor an act id")
     if kind not in cache:
         import conformance  # imported here: the owner's and the act's harness readers
         try:

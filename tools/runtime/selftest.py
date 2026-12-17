@@ -99,7 +99,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   on (TOOL-dWellOiledMachine-51 AC1-AC3).
 - `check_hooks_load` over this kit: every module requiring through `path.join` loaded under node, and every hook
   message key they name rendered from `messages.json`; and over a scratch copy with `run-lease.js` removed and one
-  whose table lacks a key, each red (TOOL-dWellOiledMachine-64 AC2, AC3).
+  whose table lacks a key, each red (TOOL-dWellOiledMachine-64 AC2, AC3); every `__dirname` sibling literal, lazy
+  ones included, resolved statically, the copy without `run-lease.js` naming each module requiring it
+  (TOOL-dWellOiledMachine-90 AC9).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -2103,6 +2105,10 @@ def test_map_reads():
 
 
 HOOK_KEY_RE = re.compile(r"'(hooks\.[a-z-]+\.[a-z.-]+)'")
+SIBLING_REQUIRE_RE = re.compile(r"require\(path\.join\(__dirname, *'([^']+)'\)\)")
+# Each argv path after the script resolved with require.resolve; one line per path that does not.
+SIBLING_RESOLVE_JS = ("for (const f of process.argv.slice(1)) { try { require.resolve(f) }"
+                      " catch { console.log(f) } }")
 # Every key the sources name, each looked up in `<dir>/messages.json` and rendered through `<lease>`'s
 # loadMessages with `<slot>` per declared slot: one line per key that is absent or renders `unavailable`.
 HOOK_RENDER_JS = (
@@ -2119,11 +2125,19 @@ def check_hooks_load(kit):
     """The misses of the kit directory `kit`: each `*.js` whose source requires through `path.join` that does
     not load under node with empty stdin, naming its `Cannot find module` line; and each `'hooks.<pack>.<rule>…'`
     key literal in those sources that is no key of `kit`'s `messages.json` or renders `unavailable` through this
-    kit's `run-lease.js#loadMessages`, naming the module. An empty module or key population is a miss."""
+    kit's `run-lease.js#loadMessages`, naming the module. Each `require(path.join(__dirname, '<f>'))` literal, a lazy
+    one inside a function body included, is also resolved statically with `require.resolve` from `kit`, and a miss
+    names the module and the sibling (TOOL-dWellOiledMachine-90 S9). An empty module or key population is a miss."""
     mods = sorted(p for p in kit.glob("*.js") if "require(path.join(" in p.read_text(encoding="utf-8"))
     if not mods:
         return ["no module requires through path.join: an empty population is a refusal, never a pass"]
     misses, keys = [], {}
+    sibs = {(m.name, f) for m in mods for f in SIBLING_REQUIRE_RE.findall(m.read_text(encoding="utf-8"))}
+    p = subprocess.run(["node", "-e", SIBLING_RESOLVE_JS, *sorted({str(kit / f) for _, f in sibs})], cwd=kit,
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=60)
+    unresolved = {pathlib.Path(ln.strip()).name for ln in p.stdout.splitlines() if ln.strip()}
+    misses += [f"{name} requires {f}, which does not resolve" for name, f in sorted(sibs) if f in unresolved]
     for m in mods:
         p = subprocess.run(["node", "-e", "require(process.argv[1])", str(m)], cwd=kit, stdin=subprocess.DEVNULL,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
@@ -2147,8 +2161,9 @@ def test_hooks_load():
     """TOOL-dWellOiledMachine-64 S4 (AC2, AC3): every module of this kit requiring through `path.join` loads, and
     every hook message key those modules name is in this kit's `messages.json` and renders. Red against a scratch
     copy of the modules with `run-lease.js` removed, and against a copy of the table with one hook key deleted.
-    WHAT IT DOES NOT CHECK: a lazy `require` inside a function body (TOOL-dWellOiledMachine-90's static probe),
-    and a key built at runtime rather than written as a literal."""
+    A lazy `require` of a `__dirname` sibling is resolved statically (TOOL-dWellOiledMachine-90 S9, AC9).
+    WHAT IT DOES NOT CHECK: a require whose path is built at runtime rather than written as a `__dirname` literal,
+    `render-message.js` among them, and a key built at runtime rather than written as a literal."""
     got = check_hooks_load(HERE)
     check("64 AC2 AC3 every path.join-requiring module loads and every hook key it names renders from messages.json",
           got == [], got)
@@ -2162,6 +2177,9 @@ def test_hooks_load():
         got = check_hooks_load(scratch)
         check("64 AC3 a copy with run-lease.js removed reds, naming stop-guard.js and run-lease.js",
               any(m.startswith("stop-guard.js does not load: ") and "run-lease.js" in m for m in got), got)
+        check("90 AC9 the static probe names every module requiring run-lease.js, gate-guard.js's lazy ones included",
+              {m.split()[0] for m in got if m.endswith("requires run-lease.js, which does not resolve")}
+              == {"gate-guard.js", "mail-notice.js", "stall-recorder.js", "stop-guard.js"}, got)
         shutil.copy(HERE / "run-lease.js", scratch / "run-lease.js")
         table = json.loads((HERE / "messages.json").read_text(encoding="utf-8"))
         del table["messages"]["hooks.mail-notice.unread"]

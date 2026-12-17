@@ -327,7 +327,8 @@ def run_plant_dead_head_ticket(top):
     """90 S28: a head ticket whose caller's pid has exited is swept, so the next call runs at once."""
     run_git(top, "init", "-q")
     home = read_common_dir(top) / "gov" / "commit-queue" / "fx"
-    p = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True,
+                       encoding="utf-8")
     tickets.add_ticket(home, {"pid": int(p.stdout.strip())})   # a pid that has exited
     start = time.monotonic()
     got = run_queued(top, "fx", lambda: "ran")

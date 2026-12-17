@@ -656,6 +656,16 @@ check_same "DW966 AC4 with no messages.json the stop is still blocked, naming th
   "$(grep -c 'message hooks.stop-guard.landing-unstamped.block unavailable (no messages.json)' <<<"$R")|$(tail -n 1 <<<"$R")" \
   "1|rule — landing-unstamped"
 mv "$KIT/messages.json.off" "$KIT/messages.json"
+# TOOL-dWellOiledMachine-90 S40 (AC9): the hooks kit's renderer moved aside in the copy, the stop is still blocked
+# by run-lease.js's stand-in, naming `render-message.js not loaded`, its rule line last.
+mv "$KIT/hooks/render-message.js" "$KIT/hooks/render-message.js.off"
+F=$(build_fixture LANDING "$SID"); set_liveness LANDING FINISHED-UNSTAMPED
+run_hook "$(build_payload "$F" '{"stop_hook_active":true}')"
+R=$(read_reason "$OUT")
+check_same "DW90 AC9 with render-message.js absent the stop is still blocked, naming it not loaded, its rule line last" \
+  "$(grep -c 'message hooks.stop-guard.landing-unstamped.block unavailable (render-message.js not loaded)' <<<"$R")|$(tail -n 1 <<<"$R")" \
+  "1|rule — landing-unstamped"
+mv "$KIT/hooks/render-message.js.off" "$KIT/hooks/render-message.js"
 
 # ---- TOOL-dWellOiledMachine-28 AC4: the pack reaches the driver through `driver.sh` beside it, never an
 # ---- `unattended.sh` of its own directory. A second copy holds a `driver.sh` whose `--dir` names another

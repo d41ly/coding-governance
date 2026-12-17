@@ -187,7 +187,8 @@ def derive_session_digest(session, repo=None) -> str:
 def read_commit_binding(repo=None, act_id=None) -> dict:
     """The binding a commit site runs under, `{"act", "unit", "item", "session"}` each where it is named: an
     act's (`act_id`, else GOV_ACT) from its pending record, else the session binding of CLAUDE_CODE_SESSION_ID,
-    an act's or the owner's. LookupError naming why there is none."""
+    an act's, or the owner's, `owner: machine` read as `yes` so a machine-launched session's commits carry their
+    trailers (TOOL-dWellOiledMachine-90 S31). LookupError naming why there is none."""
     act_id = act_id or os.environ.get("GOV_ACT", "").strip() or None
     if act_id is None:
         sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
@@ -202,7 +203,7 @@ def read_commit_binding(repo=None, act_id=None) -> dict:
         header = held[0]
         if header.get("act", "none") != "none":
             act_id = header["act"]
-        elif header.get("owner") == "yes":
+        elif header.get("owner") in ("yes", session_binding.MACHINE):
             return {"session": sid}
         else:
             raise LookupError(f"the session binding of {sid} reads owner {header.get('owner')} and names no act")

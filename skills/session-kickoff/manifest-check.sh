@@ -1765,7 +1765,8 @@ render_next_line() { # -> one next — line on stdout; 0 always
 }
 
 # THE DEFAULT LOAD (TOOL-dWellOiledMachine-23 S1 to S3, S7): the set `memory.default-load` names, read through
-# `read_card_policy`, for a session whose binding reads `owner: yes` alone. `card` adds nothing; `card-and-map` the
+# `read_card_policy`, for a session whose binding reads `owner: yes` or `machine`, a machine-launched session
+# loading as the owner's does (TOOL-dWellOiledMachine-90 S31), never an act's. `card` adds nothing; `card-and-map` the
 # level-0 map, the memory-tree kit's `gov_map.py` run with no argument under CARD_LOAD_BOUND; `card-and-live` the
 # memory root's generated `LIVE.md`. The extra is armed only under a measured `session-start-output-cap` row, read
 # by the runtime kit's `harness.py capability`. Sets LOAD_LINE, the one `load —` line, or empty; LOAD_EXTRA, a file
@@ -1776,7 +1777,7 @@ render_next_line() { # -> one next — line on stdout; 0 always
 LOAD_LINE=""; LOAD_EXTRA=""; LOAD_VALUE=""; LOAD_KIND=""; LOAD_CAP=""
 derive_default_load() { # -> 0 always, the LOAD_ globals set
   local src="" h py out rc mr
-  [ "$(read_binding_owner)" = yes ] || return 0
+  case "$(read_binding_owner)" in yes|machine) ;; *) return 0 ;; esac
   LOAD_VALUE=$(read_card_policy memory.default-load 2>/dev/null) || { LOAD_LINE='load — card only: memory.default-load refused'; return 0; }
   case "$LOAD_VALUE" in
     card-and-map) LOAD_KIND=map
