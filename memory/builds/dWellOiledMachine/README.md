@@ -254,7 +254,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-84 — the record door matches a namespace entry exactly or by prefix, so the single attendance ref sits behind its session rule](spec/2026-10-27-spec-TOOL-dWellOiledMachine-84.md) | 64 | 2 | CLOSED | rev-3 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-85 — the node salt carried from its old store names to the new ones, so no digest written before the rename stops joining](spec/2026-10-27-spec-TOOL-dWellOiledMachine-85.md) | 64 | 2 | CLOSED | rev-5 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-992 — spec 79's five unbuilt items: the unit lease fence, the runtime legs' declarations, the door on every governance ref, the node salt's upgrade step and the stale parity comments](spec/2026-12-16-spec-TOOL-dWellOiledMachine-992.md) | 64 | 2 | CLOSED | rev-1 | 2026-12-17 |
-| [TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted](spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md) | 65 | 2 | DEFERRED | rev-8 | 2026-12-17 |
+| [TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted](spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md) | 65 | 2 | DEFERRED | rev-9 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-93 — a new arm's suite path joins the build-order write set in the caller, never in the token read the guard-legs join shares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md) | 66 | 2 | DEFERRED | rev-4 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-95 — unit 90 never widens the shared spec token read: its S1 is handed whole to unit 93's caller-side join before unit 90 builds](spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md) | 66 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-100 — spec 95's AC2 checks its ordering by ancestry: each rev bump is an ancestor of unit 90's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-100.md) | 67 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -298,7 +298,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 777 bound to this build, across 4 record folder(s).
+Records: 780 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 337 more under prompts/ |
+| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 340 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

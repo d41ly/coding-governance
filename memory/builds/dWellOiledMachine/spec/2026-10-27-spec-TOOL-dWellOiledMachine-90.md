@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted
 
-**Status:** DEFERRED · rev-8 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-17 · node a · Tier-2 · base 0689e7fa · streams tooling · order 65 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,9 @@
 | [2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-90-deviation-903.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-90-1-prompt-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-90-1-prompt-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-90-2-spec-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-90-2-spec-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-90-rev9-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-90-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 |
 
 <!-- /gen:spec-records -->
@@ -49,6 +52,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S2** — Finding 3 (M2), on TOOL-dWellOiledMachine-74 and -7. Spec 74 takes a rev bump listing
   `tools/runtime/supervise.py` under Files touched, the file its AC3 plant and §7 arm write, so S1's
   join and the estimate agree. Observed by AC2.
+  **Mark:** withdrawn whole under P19: spec 74 is CLOSED, so its rev bump is never this unit's, and
+  nothing else is left; AC2 is withdrawn with it.
 - **S3** — Finding 4 (M3), on TOOL-dWellOiledMachine-79 S13. The `runtime selftest` row unit 1 added to
   `tools/run-gates/selftest-budgets.txt` is re-pointed, never duplicated, and the leg's argv in its
   one declaration, its `[[gate_leg]]` row of `tools/runtime/kit.toml`, runs `selftest.py --modules`,
@@ -58,6 +63,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
   scratch policy whose `runtime.secret-home` is `env-injected`, the home `read_secret_ref` reads
   (TOOL-dWellOiledMachine-17 S4); an unset variable is a refusal case; no case writes the real
   keychain. Spec 79 takes a rev bump restating S7 as resolved from that one home. Observed by AC4.
+  **Mark:** "Spec 79 takes a rev bump restating S7" is withdrawn under P19: spec 79 is CLOSED. The
+  `commit_keys.py` salt cases stand.
 - **S5** — Finding 6 (M5), on TOOL-dWellOiledMachine-79 S47. `door_fixture.py` gains
   `bindings-foreign-tag`, a `refs/gov/bindings/` write naming another fleet tag, refused, and
   `bindings-own-supervisor`, the sessionless supervisor's own binding write, admitted. The attendance
@@ -66,15 +73,20 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
   `tools/runtime/fixtures/conformance/claude-code-2.1.292/` gains a prompt-submit log marked
   `synthetic`, as TOOL-dWellOiledMachine-36 S3 does for codex, and specs 79 and 67 take rev bumps
   spelling the replay argument as 36's directory path. Observed by AC6.
+  **Mark:** "specs 79 and 67 take rev bumps" is withdrawn under P19: specs 79 and 67 are CLOSED. The
+  synthetic prompt-submit log stands.
 - **S7** — Finding 8 (M7, with 55), on TOOL-dWellOiledMachine-65 AC4. Spec 65 takes a rev bump whose AC4
   is the class grep of S41 here, never the one line unit 34 S7 removes before 65 builds. Observed by
   AC7.
+  **Mark:** withdrawn whole under P19: spec 65 is CLOSED, and nothing else is left. AC7 stands for S41.
 - **S8** — Finding 9 (M8), on specs 14, 16, 38, 8, 12 and 9. Each correction a round-1 promotion
   promised its sibling is checked by text only that correction adds, and written where missing: spec
   14's `eight` `to` rows (unit 68), spec 16's §4 naming `check_commitment` (unit 72), and specs 38, 8
   and 12 each carrying a §9 entry with the literal `correction for finding <n>` for findings 50
   (unit 73), 59 (unit 74) and 63 (unit 77), the words their existing edge lines never spell; spec 9 no
   longer claims its lock `survives` (unit 70). Observed by AC8.
+  **Mark:** withdrawn whole under P19: specs 14, 16, 38, 8, 12 and 9 are CLOSED, every correction here
+  is a rev bump of one of them, and nothing else is left; AC8 is withdrawn with it.
 - **S9** — Finding 10 (M9, with 15, 52), on TOOL-dWellOiledMachine-64 S4. The load probe becomes static:
   for each moved module under `tools/runtime/`, every `require(path.join(__dirname, '<f>'))` literal
   in its source, lazy ones included, is resolved with `require.resolve` from `tools/runtime/`, and a
@@ -86,11 +98,16 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S11** — Finding 12 (L1), on TOOL-dWellOiledMachine-65 S1. Spec 65 takes a rev bump stating the
   reset's format once, as extended with seconds and a trailing `Z` (as `2026-10-27T09:00:00Z`), the form TOOL-dWellOiledMachine-81 renders,
   and dropping "basic". Observed by AC11.
+  **Mark:** withdrawn whole under P19: spec 65 is CLOSED, and nothing else is left.
 - **S12** — Finding 14 (L2, with 17, 49), on TOOL-dWellOiledMachine-63 AC6. Spec 63 takes a rev bump
   whose AC6 greps `help/runtime.md`, never a bare `runtime.md`. Observed by AC12.
+  **Mark:** withdrawn whole under P19: spec 63 is CLOSED, and nothing else is left; AC12 is withdrawn
+  with it.
 - **S13** — Finding 15 (M9), on TOOL-dWellOiledMachine-64 §4. Spec 64 takes a rev bump correcting its
   Evidence to read: `gate-guard.js` requires `run-lease.js` and `stop-guard.js` lazily inside
   `checkAsk` (`tools/unattended/gate-guard.js:710`, `:721`), never at load. Observed by AC13.
+  **Mark:** withdrawn whole under P19: spec 64 is CLOSED, and nothing else is left; AC13 is withdrawn
+  with it.
 - **S14** — Finding 17 (L2), on TOOL-dWellOiledMachine-63 S5. `check_writer_binding`'s docstring in
   `tools/memory-tree/gov_record.py` states the node writer's reach, the first of 63 S5's three places.
   Observed by AC14.
@@ -98,6 +115,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
   turnstile's holder reaps use a nonce-guarded `rm -rf` (`tools/run-gates/run-gates.sh:1757`,
   `:1766`), not a rename, and its race is a named open item linking TOOL-aReapedTicket-4. Observed by
   AC15.
+  **Mark:** withdrawn whole under P19: spec 70 is CLOSED, and nothing else is left; AC15 is withdrawn
+  with it.
 - **S16** — Finding 20 (M12), on TOOL-dWellOiledMachine-72. `tools/runlog/selftest.py` gains the case
   `idle-and-unparseable`: one producer emptied and one starting with an unparseable line in ONE
   journal, verifying `pruned` under the rules of TOOL-dWellOiledMachine-86 and -88 together.
@@ -142,10 +161,13 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S26** — Finding 32 (M13), on TOOL-dWellOiledMachine-74 S3. `readKeptReturn` keys on the whole label
   of S17, and spec 74 takes a rev bump whose §5 drops "readers matching by prefix keep matching".
   Observed by AC17.
+  **Mark:** "spec 74 takes a rev bump whose §5 drops" its sentence is withdrawn under P19: spec 74 is
+  CLOSED. `readKeptReturn` keying on the whole label stands.
   **Readers:** by name: READER NOT IN TREE — `readKeptReturn` is TOOL-dWellOiledMachine-8's, unbuilt at HEAD. by value: NO VALUE READERS — the label is read only by that function.
 - **S27** — Finding 33 (M19), on TOOL-dWellOiledMachine-65 §3 and §10. Spec 65 takes a rev bump whose
   third non-goal and §10 name the measured transcript record TOOL-dWellOiledMachine-81 reads.
   Observed by AC11.
+  **Mark:** withdrawn whole under P19: spec 65 is CLOSED, and nothing else is left.
 - **S28** — Finding 35 (M20), on TOOL-dWellOiledMachine-79 S28. `tools/runtime/tickets.py` holds all
   four ticket functions 45 S2 names, `remove_stale_tickets` included, and `commit_queue.py` calls the
   sweep before it reads its queue. Observed by AC28.
@@ -155,6 +177,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S30** — Finding 37 (L5), on TOOL-dWellOiledMachine-79 §7. Spec 79 takes a rev bump naming
   `push-main self-test` and `settings-merge selftest` on its leg line, with a `New arm:` line for each.
   Observed by AC30.
+  **Mark:** withdrawn whole under P19: spec 79 is CLOSED, and nothing else is left; AC30 is withdrawn
+  with it.
 - **S31** — Finding 38 (M21), on TOOL-dWellOiledMachine-77 S1. The binding value `machine` gets an
   explicit arm in each reader of `owner`: card replay (TOOL-dWellOiledMachine-12 S3), the map extra
   (-23 S3), the `Gov-*` trailer filler (-33 S4) and the session node (-35 S2) treat it as `yes`; the
@@ -166,6 +190,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S33** — Finding 43 (M13), on TOOL-dWellOiledMachine-74 §4. `tools/workflows/tier2-review.test.sh`,
   `tools/workflows/unattended-build.test.sh` and `tools/workflows/README.md` are updated for S17's
   label, and spec 74 takes a rev bump listing them under Files touched. Observed by AC17.
+  **Mark:** "spec 74 takes a rev bump listing them" is withdrawn under P19: spec 74 is CLOSED. The
+  three file updates stand.
 - **S34** — Finding 44 (M10), on TOOL-dWellOiledMachine-79 S35. `tools/process-monitor/selftest.py`
   reads the health events through `journal.py read --producer health`, never
   `os.path.join(tmp, "health.log")` or `resolve_health_log`. Observed by AC21.
@@ -176,6 +202,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S36** — Finding 46 (M24), on TOOL-dWellOiledMachine-64 §4. Spec 64 takes a rev bump whose Files
   touched names the moved renderer's old path unbackticked, so no bare `tools/unattended/` token
   widens its write set. Observed by AC36.
+  **Mark:** withdrawn whole under P19: spec 64 is CLOSED, and nothing else is left; AC36 is withdrawn
+  with it.
 - **S37** — Finding 47 (L6), on TOOL-dWellOiledMachine-79 S13. `selftest.py --modules` is measured once
   and that figure plus a stated margin is written into its budget row and the `ceiling` of the leg's
   `[[gate_leg]]` declaration, rendered as S3's is, the row's reason naming the measurement and its date. Observed by AC37.
@@ -197,6 +225,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
   Spec 65 takes a rev bump whose §5 risk line names the reset's measured source
   (TOOL-dWellOiledMachine-81) instead of "today's field", and whose AC1 names that source.
   Observed by AC11.
+  **Mark:** withdrawn whole under P19: spec 65 is CLOSED, and nothing else is left; with S11 and S27,
+  AC11 is withdrawn.
 - **S43** — Finding 54 (M25), on TOOL-dWellOiledMachine-65 S2. The hold reads only recorder lines, those
   carrying `error=`, newer than the act's `act-launch` line, the last `limit-hold` close and the
   owner's last `resume`; a `reset=none` line holds as a reset at TOOL-dWellOiledMachine-47's hold
@@ -204,6 +234,8 @@ bump" means spec N is amended at this unit's pass, its §9 line naming this unit
 - **S44** — Finding 56 (M26), on TOOL-dWellOiledMachine-67 S1. 32 S5's `ACT_START_SECONDS` timeout,
   tree kill, `state: failed` and exit 3 move onto the `returned` branch in `launch_act`, and spec 32
   takes a rev bump keying S5 on `returned`. Observed by AC44.
+  **Mark:** "spec 32 takes a rev bump" is withdrawn under P19: spec 32 is CLOSED. The move onto the
+  `returned` branch in `launch_act` stands.
 - **S45** — Finding 57 (M17), on TOOL-dWellOiledMachine-68, the skeptic's corrected fix. Check 31 of
   `tools/unattended/check-unattended.sh` resolves its Skill path from the target's harness adapter
   value (TOOL-dWellOiledMachine-14 S5, S6, through `harness.py`), falling back to `.claude/skills`.
@@ -342,8 +374,6 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   TOOL-dWitnessedBar-11 lands a hand edit of the manifest row stands in, and the pass records it
 - `memory/project/spawn-idiom-sites.txt`, `memory/project/substitution-fed-loops.txt`
 - `skills/session-kickoff/manifest-check.sh`, `help/runtime.md`
-- the rev bumps of specs 8, 9, 12, 14, 16, 32, 38, 63, 64, 65, 67, 70, 74 and 79 under
-  `memory/builds/dWellOiledMachine/spec/`
 
 ### Alternatives rejected
 
@@ -375,8 +405,11 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 - **AC1** — When `git log --format=%s <BASE>..HEAD -- tools/memory-tree/design_lib.py` runs at
   this unit's pass, no subject names this unit. Red when: this unit's pass edits a `design_lib` spec
   reader.
-- **AC2** — When the same render runs, step 32's row reads `no`, and `grep -n "supervise.py"`
-  over spec 74's Files touched prints a line. Red when: step 32 reads `yes`.
+- **AC2** — When `python tools/memory-tree/gen_build_index.py --write` re-renders the build README,
+  step 32's row reads `no`, and `grep -n "supervise.py"` over spec 74's Files touched prints a line.
+  Red when: step 32 reads `yes`.
+  **Mark:** dropped under P19 with S2: its grep reads CLOSED spec 74, and its render reads S1's join,
+  which is TOOL-dWellOiledMachine-93's, so it observes no part this unit builds.
 - **AC3** — When `grep -c "runtime selftest"` over the run-gates budget file `selftest-budgets.txt`
   prints 1, and `grep -l -- --fixture` over the runtime kit's Python modules lists every module the
   runner's `--modules` population names. Red when: the row is duplicated, or the population is staged empty and the list exits 0.
@@ -396,6 +429,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   `correction for finding 50`, `correction for finding 59` and `correction for finding 63`, and
   `grep -c "survives"` over spec 9 prints 0. Red when: a promised correction is missing, as each of
   these greps reads at this spec's base.
+  **Mark:** dropped under P19 with S8: it reads only CLOSED specs.
 - **AC9** — When the static probe runs over a scratch `tools/runtime/` with `render-message.js`
   renamed, it exits 1 naming each module requiring it, `gate-guard.js` included; the `stop-guard.js`
   and `stall-recorder.js` refusal cases each fail with the renderer renamed. Red when: a lazy require
@@ -406,15 +440,19 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   `grep -n "TOOL-dWellOiledMachine-81"` there names its third non-goal, its §5 risk line, its AC1 and
   its §10, beyond the §3 edge line it carries at this spec's base. Red when: the format or the
   field's source is still unstated.
+  **Mark:** dropped under P19 with S11, S27 and S42: it reads only CLOSED spec 65.
 - **AC12** — When `grep -c "VERBS.template.md runtime.md"` runs over spec 63's file it prints 0, and its
   AC6 names `runtime.md`. Red when: AC6 still names a bare `runtime.md`, as it does at this
   spec's base.
+  **Mark:** dropped under P19 with S12: it reads only CLOSED spec 63.
 - **AC13** — When `grep -c "lazily inside"` runs over spec 64's file it prints 1 or more. Red when: §4
   still calls `gate-guard.js:710` a load-time require, as it does at this spec's base.
+  **Mark:** dropped under P19 with S13: it reads only CLOSED spec 64.
 - **AC14** — When `grep -c "node writer" gov_record.py` and
   `grep -c "node writer" runtime.md` run, each prints 1 or more. Red when: either is 0.
 - **AC15** — When `grep -n "rm -rf"` and `grep -n "TOOL-aReapedTicket-4"` run over spec 70's file, both
   print. Red when: §10 still claims a rename reap.
+  **Mark:** dropped under P19 with S15: it reads only CLOSED spec 70.
 - **AC16** — When the `idle-and-unparseable` fixture case, on its §7 `New arm:` line, runs, `verify` prints
   `pruned` and exits 0. Red when: either cut alone reads `mismatch`.
 - **AC17** — When the tier2-review stub runner spawns a kept-return agent, `label.split(' · ').pop()`
@@ -444,6 +482,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   unset, the Python and bash readers print the same name. Red when: they differ.
 - **AC30** — When `grep -n "push-main self-test"` runs over spec 79's §7, the leg line names it with
   `settings-merge selftest`. Red when: either leg is absent.
+  **Mark:** dropped under P19 with S30: it reads only CLOSED spec 79.
 - **AC31** — When a session is resumed under the tick's environment, binding `machine`, its card is
   replayed and its commit carries `Gov-*` trailers, and the orientation gate still asks for a card.
   Red when: `machine` reads as not-`yes` in any of the five readers.
@@ -455,6 +494,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
   Red when: the held suite's guard misses the kit.
 - **AC36** — When `grep -n "moved from"` runs over spec 64's file and finds the bare directory token, it prints
   nothing. Red when: the bare directory token remains.
+  **Mark:** dropped under P19 with S36: it reads only CLOSED spec 64.
 - **AC37** — When `grep -n "runtime selftest" tools/run-gates/selftest-budgets.txt` runs, its reason
   names the measured figure and its date, and the `ceiling` of the leg's declaration in
   the runtime kit's `kit.toml` is at least that figure. Red when:
@@ -528,6 +568,15 @@ none
   TOOL-dWellOiledMachine-95 S1, finding 1 of the round-3 promotions audit
   2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit and finding 25 of the round-2 promotions
   audit 2026-10-27-review-TOOL-dWellOiledMachine-80-spec-audit.
+- rev-9 · 2026-12-17 · §2 S2 S4 S6 S7 S8 S11 S12 S13 S15 S26 S27 S30 S33 S36 S42 S44 · §4 Files
+  touched · §6 AC2 AC8 AC11 AC12 AC13 AC15 AC30 AC36 · every rev bump of a CLOSED spec dropped, specs
+  8, 9, 12, 14, 16, 32, 38, 63, 64, 65, 67, 70, 74 and 79 being CLOSED at 24ceb3147 and a CLOSED spec
+  frozen (P19), by the brief 2026-12-17-prompt-TOOL-dWellOiledMachine-90-rev9-brief. Each dropped part
+  keeps its text with a `Mark:` line. S2, S7, S8, S11, S12, S13, S15, S27, S30, S36 and S42 are dropped
+  whole; S4, S6, S26, S33 and S44 keep their code part. AC8, AC11, AC12, AC13, AC15, AC30 and AC36
+  read only CLOSED specs and are dropped; AC2 names the render it meant, the README re-render by
+  `gen_build_index.py --write`, and is dropped with S2. The §2 `Mark:` lines say withdrawn, since
+  hygiene check 25 reads a dropped item as a retired name owing a Readers clause.
 
 ## 10. Reuse audit
 
