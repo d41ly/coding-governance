@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-96 — an arm line's suite path is its first path-shaped token, so an annotated arm still joins the build-order write set
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -20,13 +20,15 @@
 Promoted from the spec audit of the round-3 promotions
 (`memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-91-spec-audit.md`),
 finding 25, item H2, at HIGH. TOOL-dWellOiledMachine-93 S3 takes an arm's suite path as all the text
-between `New arm:` and the first ` · `, backticks stripped. 274 live arm lines carry words after the
-path, such as `tools/run-gates/measure_legs.py --selftest` or `tools/lib/resolve-python.test.sh, the
-S12 ban`, and the overlap rule tests containment only, so such a segment never meets the real path. Two
+between `New arm:` and the first ` · `, backticks stripped. 244 live arm lines carry words after the
+path (§4's table, its three rows of a path followed by words), such as
+`tools/run-gates/measure_legs.py --selftest` or `tools/lib/resolve-python.test.sh, the S12 ban`, and
+the overlap rule tests containment only, so such a segment never meets the real path. Two
 units sharing an annotated suite would still render `yes` for parallel, the misreading 93 exists to
 remove, and 93 S5's tree-wide re-render would publish it into other builds' READMEs. This unit fixes
-the parse: the suite path is the first whitespace-delimited token of the first field, kept only when
-it is path-shaped, read through one field split the covers join shares.
+the parse: the suite path is the first whitespace-delimited token of the first field, after one
+leading interpreter word, kept only when it is path-shaped, read through one field split the covers
+join shares.
 
 ## 2. Scope (IN)
 
@@ -35,34 +37,52 @@ it is path-shaped, read through one field split the covers join shares.
   (`tools/check-spec-tokens.py:1355`) reads its fields through it, so the covers join and the write
   set split one arm line one way. Observed by AC1, AC6.
 - **S2** — The suite path. `design_lib` gains `derive_arm_suite_path(line)`: `None` when
-  `read_arm_fields` gives fewer than two fields; otherwise the first field with backticks removed, its
-  first whitespace-delimited token, one trailing comma stripped, returned only when `check_dir_shaped`
-  (`tools/memory-tree/design_lib.py:579`) holds for that token with any trailing `/` replaced by one
-  `/`, which is two or more real segments and no deploy-time token or glob; else `None`. So `none`, a
-  bare filename and a line with no ` · ` add nothing. Observed by AC1, AC3.
+  `read_arm_fields` gives fewer than two fields; otherwise the first field with backticks removed, one
+  leading interpreter token, `python`, `python3`, `bash`, `sh` or `node`, skipped, then its first
+  whitespace-delimited token, one trailing comma stripped, returned without a trailing `/`, only when
+  `check_dir_shaped(token.rstrip("/") + "/")` (`tools/memory-tree/design_lib.py#check_dir_shaped`)
+  holds, which is two or more real segments and no deploy-time token or glob; else `None`. So `none`,
+  a bare filename and a line with no ` · ` add nothing. Observed by AC1, AC3.
   **Readers:** by name: `tools/memory-tree/design_lib.py`, which gains the reader, and `tools/memory-tree/gen_build_index.py`, its caller. by value: `tools/memory-tree/gen_build_index.py`, whose write set takes the returned path.
 - **S3** — Spec 93 carries the parse. Spec 93 takes a rev bump, its §9 line naming this unit and
   finding 25 of the round-3 promotions audit: S3's suite path of each `read_spec_arm_lines` line is
-  `derive_arm_suite_path(line)`, a `None` adding nothing; S2 re-points `scan_arm_covers`' field split
-  to `read_arm_fields`; §4 Inventory lists both functions; §6 gains an AC7 that renders a step from two
-  fixture specs, one whose arm line is
-  `New arm: tools/memory-tree/design_lib.py (its selftest) · covers AC1 · s · none` and one listing
-  `tools/memory-tree/design_lib.py` under Files touched, and reads `no`; and §7 gains
+  `derive_arm_suite_path(line)`, a `None` adding nothing, the token returned without a trailing `/`,
+  only when `check_dir_shaped(token.rstrip("/") + "/")` holds, and the join site is
+  `parse_spec_text`'s unit entry (`tools/memory-tree/gen_build_index.py#parse_spec_text`), which S3's
+  Readers line names where it names `collect`; S2 re-points `scan_arm_covers`' field split to
+  `read_arm_fields`; S4's dispatch sentence names the parse, "the first whitespace-delimited token of
+  each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it
+  is a path of two or more segments (`design_lib.derive_arm_suite_path`)"; unit 93 states that rule
+  where the build order is derived, `derive_arm_suite_path`'s docstring and the `--new-spec` paragraph
+  of `tools/memory-tree/README.md` saying that the first path-shaped token of two or more segments in a
+  `New arm:` line's first field, after one interpreter word, joins the build-order write set, and that
+  a bare filename joins nothing; §4 Inventory lists both functions, and Files touched gains
+  `tools/memory-tree/README.md`; §6 gains an AC7 that renders a step from two fixture specs, one whose
+  arm line is `New arm: tools/memory-tree/design_lib.py (its selftest) · covers AC1 · s · none` and
+  which lists `tools/memory-tree/gen_build_index.py` under Files touched, as this spec's AC2 does, and
+  one listing `tools/memory-tree/design_lib.py` under Files touched, and reads `no`; AC5 also requires
+  `grep -c "derive_arm_suite_path" tools/workflows/unattended-unit.js` to print 1 or more; and §7's
+  leg line gains `kit/dogfood doc parity`, and §7 gains
   `New arm: tools/memory-tree/gen_build_index.py · covers AC7 · a selftest case staged against a suite path read verbatim up to the first field separator · none`.
   Observed by AC2, AC4.
 - **S4** — The rev bump lands before unit 93's pass, by the route TOOL-dWellOiledMachine-95 §8 F1
   takes: the build run's main loop makes it at BUILD-METHOD M2's cross-read, before its first code
-  pass, as one spec pass whose commit subject names this unit, so unit 93's builder builds S1 to S3.
-  At this unit's own pass, at order 67, nothing is written: the pass runs AC1 to AC7 and records them.
-  Observed by AC5.
+  pass, as one spec pass whose commit touches spec 93 and whose subject names this unit and not
+  TOOL-dWellOiledMachine-93. Before unit 93's pass means that commit is a strict ancestor of unit 93's
+  build commit, the one `build_commit` (`tools/unattended/lib-unattended.sh#build_commit`) selects, as
+  `check_amended_before_built` tests; unit 93's own commits touching spec 93 never count, because
+  their subjects do not name this unit. At this unit's own pass, at order 67, nothing is written: the
+  pass runs AC1 to AC8 and records them. Observed by AC5, AC8.
 
 ## 3. Non-goals (OUT)
 
 - No change to the overlap rule, `check_writes_intersect`, or to `derive_parallel_step`'s own path
   filter.
 - No change to which arm lines exist or how `read_spec_arm_lines` joins continuations: 93 S1 stands.
-- A bare filename such as `check_roles.py` stays outside the write set: it names no path the overlap
-  rule could meet, and 31 live arm lines are of that shape (§4).
+- A bare filename such as `check_roles.py`, and a prose phrase that names a path only later, stay
+  outside the write set: a bare filename names no path the overlap rule could meet, and a prose
+  phrase's path is a fixture, a manifest or a directory as often as the suite. The 19 bare-filename
+  lines and the 5 prose lines of §4's table are the measured residual, MEASURED 2026-10-27.
 - No lint over free-text spec fields parsed by a tool: the report's left-shift line, a separate
   mechanism (M2).
 - Moving `extract_gates` into `design_lib` is finding 18 (M7), carried by the minors batch
@@ -101,13 +121,42 @@ it is path-shaped, read through one field split the covers join shares.
 | a path followed by words | 141 | the path |
 | a backticked path followed by words, backticked or not | 75 | the path |
 | a path with a trailing comma, then words | 28 | the path |
-| a one-segment name such as `row_grammar.py --selftest` | 31 | `None` |
+| a one-segment name such as `row_grammar.py --selftest` | 19 | `None` |
+| an interpreter word, then a path | 7 | the path |
+| a prose phrase naming a path later | 5 | `None` |
 | `none` | 9 | `None` |
 | no ` · ` at all, 16 opening `none` | 17 | `None` |
 
 - An earlier spec audit proposed the same rule for another build's suite paths, the first
   whitespace-delimited word of the first field
   (`memory/builds/dWitnessedBar/reviews/2026-10-25-review-TOOL-dWitnessedBar-1-spec-audit-round1.md:142`).
+
+### Fixture
+
+AC8 runs this script from the repository root: TOOL-dWellOiledMachine-98's predicate on a scratch
+history holding unit 93's own pass commit, a prefix-matching id and both orders.
+
+```bash
+eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"
+export LIB="$PWD/tools/unattended/lib-unattended.sh"
+fx=$(mktemp -d "$(cygpath -u "$TEMP")/abb96.XXXXXX"); trap 'cd /; rm -rf "$fx"' EXIT; git init -q "$fx"; cd "$fx" || exit 1
+git config user.email fx@fx; git config user.name fx
+s=memory/builds/dWellOiledMachine/spec; mkdir -p "$s"
+c() { git add -A; git commit -qm "$1"; }
+echo 1 > "$s/x-TOOL-dWellOiledMachine-93.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-93"
+echo 1 > "$s/x-TOOL-dWellOiledMachine-96.md"; c "spec(dWellOiledMachine): TOOL-dWellOiledMachine-96"; git tag floor
+ps() { mkdir -p tools; echo "p$1" >> tools/x.py; echo "INPROGRESS $1" >> "$s/x-TOOL-dWellOiledMachine-93.md"; c "build(dWellOiledMachine): TOOL-dWellOiledMachine-93 built"; }
+am() { echo "a$1" >> "$s/x-TOOL-dWellOiledMachine-93.md"; c "spec(dWellOiledMachine): $2 amends spec 93"; }
+git checkout -q -B pass-only floor; ps 1; check_amended_before_built 93 96 93; echo "pass-only $?"
+git checkout -q -B prefix floor; am 2 TOOL-dWellOiledMachine-960; ps 2; check_amended_before_built 93 96 93; echo "prefix $?"
+git checkout -q -B before floor; am 3 TOOL-dWellOiledMachine-96; ps 3; check_amended_before_built 93 96 93; echo "before $?"
+git checkout -q -B after floor; ps 4; am 4 TOOL-dWellOiledMachine-96; check_amended_before_built 93 96 93; echo "after $?"
+cd - >/dev/null; rm -rf "$fx"; trap - EXIT
+```
+
+In `pass-only` the pass commit is the first commit after the floor touching spec 93, as unit 93's
+status flip would be; a predicate reading "first commit touching the spec" would call it the
+amendment. In `prefix` the only earlier commit touching spec 93 names a longer id.
 
 ### Inventory
 
@@ -128,7 +177,7 @@ The code S1 and S2 name is written by unit 93's pass, under 93's Files touched, 
 
 ### Alternatives rejected
 
-- **The segment verbatim, 93 S3 as written.** It is the finding: 274 annotated lines never join.
+- **The segment verbatim, 93 S3 as written.** It is the finding: 244 annotated lines never join.
 - **Every path-shaped token of the first field.** A field such as
   `tools/memory-tree/check-arms.py, its --selftest` names one suite; prose after it may name a fixture
   path the arm only reads, which would serialise steps on files nobody writes.
@@ -147,25 +196,28 @@ The code S1 and S2 name is written by unit 93's pass, under 93's Files touched, 
 - observability — the re-rendered build order shows which steps an annotated arm makes serial.
 - risks — steps of other builds sharing an annotated suite flip to `no`; that is the correct reading,
   and 93 S5's re-render carries them.
-- testing — AC1 to AC7, and the arm S3 adds to spec 93's §7.
+- testing — AC1 to AC8, and the arm S3 adds to spec 93's §7.
 - migration — none: the README regions are generated.
 - user docs — none: no verb or key a user types changes.
 
 ## 6. Acceptance criteria
 
 Each `python -c` call runs from `tools/memory-tree/` and imports `design_lib`; `<spec 93>` is the file
-under Files touched, and `<BASE>` is the build run's pinned `base:` fact in
-`memory/builds/dWellOiledMachine/RUN.md`.
+under Files touched, and `check_amended_before_built` is the function spec 98's §4 defines, loaded by
+`eval "$(sed -n '/^check_amended_before_built() {/,/^}/p' memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md)"` from the repository
+root.
 
-- **AC1** — When `python -c` prints `derive_arm_suite_path` over seven lines, one per shape class of
-  §4's table: `New arm: tools/memory-tree/design_lib.py · covers AC1 · s · none`,
+- **AC1** — When `python -c` prints `derive_arm_suite_path` over eight lines, one per shape class of
+  §4's table but the prose phrase: `New arm: tools/memory-tree/design_lib.py · covers AC1 · s · none`,
   `New arm: tools/memory-tree/design_lib.py (its selftest) · covers AC1 · s · none`, the same path
   backticked and followed by a backticked `--selftest`,
   a `New arm:` line whose first field is the resolver library's path with a trailing comma and the words `its arm`,
+  `New arm: python3 tools/memory-tree/gen_build_index.py --selftest · s · none`,
   `New arm: row_grammar.py --selftest · s · none`, `New arm: none · s · none` and
   `New arm: none. prose`, it prints `tools/memory-tree/design_lib.py` three times,
-  `tools/lib/resolve-python.sh`, then `None` three times.
-  Red when: an annotated segment is returned verbatim, or a one-segment name or `none` is returned.
+  `tools/lib/resolve-python.sh`, `tools/memory-tree/gen_build_index.py`, then `None` three times.
+  Red when: an annotated segment is returned verbatim, an interpreter word is taken as the suite, or a
+  one-segment name or `none` is returned.
 - **AC2** — When `python -c` imports `gen_build_index`, builds two unit entries with `parse_spec_text`
   from two fixture spec texts sharing `order 1`, one whose §7 arm line is
   `New arm: tools/memory-tree/design_lib.py (its selftest) · covers AC1 · s · none` and whose Files
@@ -176,22 +228,31 @@ under Files touched, and `<BASE>` is the build run's pinned `base:` fact in
 - **AC3** — When `python -c` runs `derive_arm_suite_path` over every line
   `git grep -h "^New arm:" -- 'memory/builds/*/spec/*.md'` prints, it prints 0 for the paths carrying a
   space, a backtick, a parenthesis or a trailing comma, and prints `tools/govkit/govkit.py` among the
-  paths, from the annotated line `tools/govkit/govkit.py selfcheck 7j4`.
-  figure: 0 is the bound; the path set is DERIVED from the tree at observation time.
-  Red when: an annotated segment reaches the write set verbatim.
+  paths, from the annotated line `tools/govkit/govkit.py selfcheck 7j4`; and it prints 0 for the
+  lines yielding `None` whose first field, backticks removed, opens with `python`, `python3`, `bash`,
+  `sh` or `node` and then a token of two or more segments.
+  figure: 0 is the bound; the path and line sets are DERIVED from the tree at observation time.
+  Red when: an annotated segment reaches the write set verbatim, or an interpreter-led suite path
+  yields `None`.
 - **AC4** — When `awk '/^- \*\*S3\*\*/{p=1} /^- \*\*S4\*\*/{p=0} p' <spec 93> | grep -c derive_arm_suite_path`
   runs, it prints 1 or more, and `grep -c "^New arm: .*gen_build_index.py" <spec 93>`
   prints 1.
   Red when: 93's S3 still reads the segment verbatim, or the annotated case has no arm.
-- **AC5** — When `git log --reverse --format=%s <BASE>..HEAD | grep -E "TOOL-dWellOiledMachine-(93|96)([^0-9]|$)" | head -1`
-  runs at this unit's pass, it prints this unit's amendment commit.
-  Red when: the amendment lands after unit 93's pass, and 93 builds the verbatim parse.
+- **AC5** — When `check_amended_before_built 93 96 93` runs at this unit's pass, it exits 0.
+  Red when: the amendment of spec 93 is not an ancestor of unit 93's build commit, and 93 builds the
+  verbatim parse.
 - **AC6** — When `grep -c 'split(" · ")' tools/check-spec-tokens.py` runs, it prints 0, and
   `grep -c "read_arm_fields" tools/check-spec-tokens.py` prints 1 or more.
   Red when: the covers join keeps its own split beside the kit's.
 - **AC7** — When `python tools/memory-tree/gen_build_index.py --check` and
   `python tools/codebase-map/gen_map.py --check` run at this unit's pass, each exits 0.
   Red when: a README whose build order the parse moved, or the symbol render, is left stale.
+- **AC8** — When §4's fixture script runs from the repository root, it prints `pass-only 1`,
+  `prefix 1`, `before 0` and `after 1`.
+  fixture: a git repository in a fresh `abb96.XXXXXX` under `%TEMP%` directory, removed when the
+  script exits.
+  Red when: unit 93's own pass commit, or a commit naming `TOOL-dWellOiledMachine-960`, is read as the
+  amendment, or an amendment after the pass reads as ordered.
 
 ## 7. Gates
 
@@ -216,6 +277,26 @@ No arm is added at this unit's pass: the selftest case S3 declares lands on spec
   25 (H2).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-4
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-102, TOOL-dWellOiledMachine-103, TOOL-dWellOiledMachine-104, TOOL-dWellOiledMachine-108.
+- rev-3 · 2026-12-17 · §1, S2, S3, S4, §3, §4, §5, §6 preamble, AC1, AC3, AC5, AC8 · the amendment
+  tree's wave 4b spec pass applies, in roster order, the round-4 promotions audit's units:
+  TOOL-dWellOiledMachine-102 S1 (finding 12: S4 states the commit pair and the ancestry relation),
+  TOOL-dWellOiledMachine-103 S1 and S2 (finding 20: AC5 calls the ordering predicate, and the §6
+  preamble loads it from spec 98 in place of the pinned-base placeholder), TOOL-dWellOiledMachine-104
+  S1 to S3 (finding 30: §4's `### Fixture`, AC8, and §5's testing line) and
+  TOOL-dWellOiledMachine-108 S1, S2, S5, S6, S7, S11, S15, S16 and S20 (findings 2, 3, 6, 14, 28,
+  23, 9, 17 and 22: S2 skips one interpreter token and tests `token.rstrip("/") + "/"`, S3 carries
+  that wording, the `parse_spec_text` join site, the second Files touched line of 93's AC7 fixture,
+  the stated first-field rule and the dispatch sentence into spec 93, AC1 gains the `python3` line,
+  §4's table splits the one-segment row in three, §3 and AC3 name the residual and the interpreter
+  case, and §1 and the first rejected alternative state 244). Later units land on earlier units'
+  text: 108 S1 and S6 rewrite one S2 sentence, and 108 S1, S2, S5, S11 and S20 one S3 bullet. M3
+  folds: 102 S1's `lib-unattended.sh:1186` and 108 S2's `gen_build_index.py:548` hold other code at
+  HEAD (`build_commit` is at `:1850`, `parse_spec_text` at `:780`), and S2's `design_lib.py:579`
+  likewise, so S2, S3 and S4 cite `#build_commit`, `#parse_spec_text` and `#check_dir_shaped`; §1's
+  rule gains "after one leading interpreter word" so it matches 108 S6's S2; AC1 reads eight lines,
+  every table class but the prose phrase, since 108 S7's prose row has no fixture line. Not applied
+  here: 108 S11's park entry in `memory/builds/dWellOiledMachine/RUN.md` is no edit of spec 96, so
+  the M2 cross-read that lands S11 appends it (2026-12-17-prompt-TOOL-dWellOiledMachine-104-spec-pass-brief).
 
 ## 10. Reuse audit
 

@@ -20,7 +20,7 @@ hold-reason: the owner paused the run after unit 37's pass, for a take-over on a
 hold-until: owner
 hold-code: host-owner-action
 held-from: RUNNING
-refreshed-at: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1 · handoff · 0 touching
+refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 96d39d6e15762cac357bc9acf4f1b7ee14f1e372
 phase: RUNNING
@@ -1106,3 +1106,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-17T07:17:46Z brief · item TOOL-dWellOiledMachine-95 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-17T07:40:43Z fix-pass · item TOOL-dWellOiledMachine-95 · reason reds 0 · CONVERGED
+
+2026-12-17T09:02:03Z decision · item State the New arm first-field rule in the two spec templates, memory/TEMPLATE-SPEC.md and tools/memory-tree/SPEC-TEMPLATE.template.md (TOOL-dWellOiledMachine-108 F1, finding 23) · reason options: (a) state it in both template paragraphs, the report's fix; (b) state it in derive_arm_suite_path's docstring and the kit README's --new-spec paragraph, which spec 96 S3 carries; (c) nowhere. Refused (a) because the templates are governance carriers that M3 veto 2 reserves to the owner, and PLAY-dClosedLoop-3's may: grant names no spec template; (b) is built, and (a) is surfaced for the owner at the wrap-up
