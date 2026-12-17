@@ -65,7 +65,7 @@ Folded by M3 in the second pass:
 - S32: the library's `check_pid_alive` is reached from Python through the new `act.run_pid_probe`, which admits
   `check_pid_alive` and `read_pid_image` alone. `run.py#read_live_supervisor` keeps its own inline call of the
   same function. Re-pointing it needs `run.py` declared, and the `--dispatch --writes` call that would have declared
-  it did not return within its 110 s bound, so it was skipped. That second copy is OWED to a follow-on pass.
+  it did not return within its 110 s bound, so it was skipped. That second copy is OWED to a follow-on pass. (PINNED 2026-12-17)
 - S47: on node a, a handle held open inside a slot makes the reap's rename raise `PermissionError` (observed). The
   reap now names that skip on stderr and leaves the slot for the next reap. `FileNotFoundError` stays a silent
   lost race.
@@ -117,8 +117,8 @@ Folded by M3 in the second pass:
   untouched. Nothing was built for S18. The dispatcher half is `dispatch.test.sh`'s `DW75 AC2 closed` case, whose
   run is owed at the close (PINNED 2026-12-17).
 - AC19 — `python supervise.py --fixture --plant msys-winpid` printed three `ok` lines. The claim's `tick` file named
-  the tick's own pid as `read_pid_image` reads it, with that image. A second tick, run 3 s after the claim under a
-  1 s beat, printed `starting elsewhere` and started nothing, and the holding tick started one supervisor once
+  the tick's own pid as `read_pid_image` reads it, with that image. A second tick, run 3 s after the claim under a (PINNED 2026-12-17)
+  1 s beat, printed `starting elsewhere` and started nothing, and the holding tick started one supervisor once (PINNED 2026-12-17)
   released. RED with the copy's tick recording `$$`: the claim read `839037 … absent`, the second tick reaped the
   live claim, and those two checks failed. `--plant unknown-old-claim` printed three `ok` lines. The failing probe
   reads the claim's tick `unknown`. A young claim whose tick reads `unknown` holds. One stamped 2020 is reaped and
