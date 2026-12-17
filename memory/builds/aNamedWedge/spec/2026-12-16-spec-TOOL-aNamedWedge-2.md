@@ -9,6 +9,7 @@
 | [2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md](../build/2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-16-build-TOOL-aNamedWedge-2-override-2.md](../build/2026-12-16-build-TOOL-aNamedWedge-2-override-2.md) | override | — |
 | [2026-12-16-build-TOOL-aNamedWedge-2-widen-1.md](../build/2026-12-16-build-TOOL-aNamedWedge-2-widen-1.md) | widen | — |
+| [2026-12-17-build-TOOL-aNamedWedge-2-deviation-21.md](../build/2026-12-17-build-TOOL-aNamedWedge-2-deviation-21.md) | deviation | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md) | research | TOOL-aNamedWedge-1 |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md) | log | — |
