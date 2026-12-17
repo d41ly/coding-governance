@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-126 — the round-7 promotions audit's 11 medium and low findings, batched: 97 S1's unquoted pathspec, criteria that observe 108 S8 and S10 and the edges, the token checker's own predicate, a positive count that can fail, a pinned held_halves read and observers that read 115
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 76 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-12-18 · node a · Tier-2 · base 0689e7fa · streams tooling · order 76 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -188,7 +188,7 @@ print 1 and to `grep -cE "prints nothing|expecting no output"` print 0", in plac
 `grep -c "subprocess calls"` count. The rest of the row stays.
 
 **121 AC10** gains, before "Red when:": "; and `<AC8 of spec 115>` piped to
-`grep -c "lib-unattended.sh:1149"`, `<AC9 of spec 115>` piped to `grep -c "abb97.XXXXXX"` and
+`grep -c "lib-unattended.sh@05ab0d1f8:1149"`, `<AC9 of spec 115>` piped to `grep -c "abb97.XXXXXX"` and
 `<AC6 of spec 115>` piped to `grep -cF "awk '/^## 10"` each print 1".
 
 **121 AC11** reads: "When `<§4 of spec 115>` and `<§4 of spec 108>` are each piped to
@@ -321,7 +321,7 @@ have built.
 - **AC7** — When `<AC1 of spec 121>` is piped to `grep -cF "<AC6 of spec 115>"` and
   `<AC10 of spec 121>` to `grep -cF "<AC8 of spec 115>"` and to `grep -cF "<AC9 of spec 115>"`, each
   prints 1; and `<AC6 of spec 115>` piped to `grep -cF "awk '/^## 10"`, `<AC8 of spec 115>` to
-  `grep -c "lib-unattended.sh:1149"` and `<AC9 of spec 115>` to `grep -c "abb97.XXXXXX"` each print 1.
+  `grep -c "lib-unattended.sh@05ab0d1f8:1149"` and `<AC9 of spec 115>` to `grep -c "abb97.XXXXXX"` each print 1.
   Red when: the cross-read skipped 121 S1's or S14's clauses in spec 115 and every 121 criterion
   still passed.
 - **AC8** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 120> | tr -s '\n ' ' '` is piped
@@ -360,6 +360,10 @@ fixtures in this spec's criteria sits inside quotes or is described in prose.
   it reads the amendments recorded in specs 120's and 121's revision logs, and the Edges line to
   TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-3 · 2026-12-18 · §4, AC7 · the pin pass `6bac069c7` restated spec 98's cite, which spec 115's
+  AC8 counts, as `tools/unattended/lib-unattended.sh@05ab0d1f8:1149`, so §4's text for 121 AC10 and
+  AC7's count over `<AC8 of spec 115>` read `lib-unattended.sh@05ab0d1f8:1149`, as spec 121 rev-6
+  does (2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief).
 
 ## 10. Reuse audit
 

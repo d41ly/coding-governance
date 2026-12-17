@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-12-18 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -60,7 +60,7 @@ text once; an item points at it rather than restating it.
   `'tools/runtime/supervise.py'`, as §4's AC7 text spells. Observed by AC3.
 - **S5** — Finding 13 (M4), on 115 S11, §4 and AC6. The walk exempts nothing: §4's walk is the
   one 115 §4 carries, without the `ok` set; §4's S11 text says why, citing
-  `tools/govkit/govkit.py:1200`; 115 §4's "What the walk does not check" holds §4's three bullets in
+  `tools/govkit/govkit.py@05ab0d1f8:1200`; 115 §4's "What the walk does not check" holds §4's three bullets in
   place of four; 115 S10 says "three bullets"; and 115 S12's spelling note and AC6's spelling clause
   count `isinstance(n,(ast.List,ast.Tuple))` and require `not in ok` absent. Observed by AC4.
 - **S6** — Finding 24 (M5), on 115 AC7. AC7 reads `<S10 of spec 108>` and `<AC8 of spec 94>` for
@@ -87,7 +87,7 @@ text once; an item points at it rather than restating it.
 - **S13** — Finding 7 (L4), on 115 AC16. Its count over `<AC11 of spec 108>` keys on
   `Files touched/{p=1;next}`, which only 115 S24 adds, in place of the README path. Observed by AC9.
 - **S14** — Finding 8 (L5), on 115 AC6, AC8 and AC9. AC9 counts each fixture directory and §5 line
-  115 S14 writes in specs 101, 104 and 107; AC8 counts `lib-unattended.sh:1149` in spec 98; AC6
+  115 S14 writes in specs 101, 104 and 107; AC8 counts `lib-unattended.sh@05ab0d1f8:1149` in spec 98; AC6
   counts `test_no_bare_bash_argv` in 108's §10. §4 spells each clause. Observed by AC10.
 - **S15** — Finding 11 (L6), on 115 §4 Evidence. Its first bullet becomes §4's Evidence bullet,
   which records every line the walk prints over `tools/run-gates/held_halves.py` at 63dbec5e8, the
@@ -139,7 +139,7 @@ text once; an item points at it rather than restating it.
 `python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash'];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
 
 115 §4 then says: "The walk exempts nothing. A `bash`-led literal passed to `resolve_shell_argv`,
-inline or held in a variable, is flagged, because that function (`tools/govkit/govkit.py:1200`)
+inline or held in a variable, is flagged, because that function (`tools/govkit/govkit.py@05ab0d1f8:1200`)
 returns its argv unchanged, still led by a bare `bash`, when no bash resolves. 90 S20 prescribes
 `resolve_bash()` (`tools/lib/resolve_bash.py:15`), whose call leads the argv and is not a literal."
 
@@ -206,7 +206,7 @@ The §6 preamble's `<§4 of spec N>` reads
 | AC3 | "When `<Fixture of spec 96>` and `<Fixture of spec 97>` are each piped to `grep -c "<loader>"`, each prints 1." Its red case stays. |
 | AC6 | Its clause `grep -c "id(n) not in ok"` prints 1 over `<spec 90>` reads "`grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and `grep -c "not in ok"` prints 0 over `<spec 90>`". Before "Red when:" it gains "; `awk '/^## 10\./{p=1} p' <spec 108>` piped to `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`, `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to `grep -c "exactly the line .subprocess calls"` print 1 and to `grep -cE "prints nothing\|expecting no output"` print 0". Its red case gains ", or a consumer of the walk still expects no output" before its full stop. Its first clause and the rest of its red case are TOOL-dWellOiledMachine-119's. |
 | AC7 | "When 90 AC20's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding S12's six staged cases, it prints six `<file> <line>` lines and the count line; over a scratch file whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`; over a scratch file whose only spawn is `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and over one holding `argv = ["bash", "x.sh"]; subprocess.run(resolve_shell_argv(argv))`, it prints one `<file> <line>` line before `subprocess calls 1`; `<AC10 of spec 108>` piped to `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and to `grep -c "isinstance(n.args"` prints 0; and `<S10 of spec 108>` and `<AC8 of spec 94>` are each piped to `grep -cF "cmd = ['bash'"`, `grep -cF "args=['bash'"` and `grep -cF "] + y"`, each printing 1." Fixture: four scratch Python files in the run's scratch directory. Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes though it can spawn a bare `bash`, the `resolve_bash` form reads as bare, or 108 S10 and 94 AC8 keep three staged cases. |
-| AC8 | Gains "; and `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1" before "Red when:". |
+| AC8 | Gains "; and `grep -c "tools/unattended/lib-unattended.sh@05ab0d1f8:1149"` over `<spec 98>` prints 1" before "Red when:". |
 | AC9 | Its first `sed -n` range reads `awk '/^### The fixture/{p=1;next} /^### \|^## [0-9]+\./{p=0} p' <spec 101>`, spec 101's fixture. Before "Red when:" it gains "; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and `grep -c "never share a repository"` over each of the three prints 1". |
 | AC12 | "When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "tree-wide re-render"'`, it prints 1, and to `grep -c 'grep -c "TOOL-dWellOiledMachine-93"'` and `grep -c 'grep -c "re-render"'` it prints 0; and `<S17 of spec 108>` piped to `grep -c "refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render"` prints 1. Red when: AC15's first clause reads 1 whether or not 108 S17 was applied." |
 | AC14 | Its `sed -n` range reads `<Fixture of spec 97>`. |
@@ -338,7 +338,7 @@ to 120 have built.
   `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`; and `grep -c "not in ok"`
   prints 0 over `<spec 90>`; `<§4 of spec 115>` piped to `grep -o 'python -c "[^"]*"'`, which cuts it
   to its walk, then to `grep -c "not in ok"` prints 0 and to `grep -c "subprocess calls"` prints 1,
-  and `grep -c "govkit.py:1200"` over `<spec 115>` prints 1 or more; and `<S12 of spec 115>` piped to
+  and `grep -c "govkit.py@05ab0d1f8:1200"` over `<spec 115>` prints 1 or more; and `<S12 of spec 115>` piped to
   `grep -c "requires .not in ok. absent"`, and `<AC6 of spec 115>` and `<§4 of spec 115>` each piped
   to `grep -cF 'grep -c "not in ok"'`, each print 1; and
   `git show 454dbf8d7:<spec 115> | awk '/^## 4\./{p=1;next} /^## [0-9]+\./{p=0} p' | tr -s '\n ' ' ' | grep -o 'python -c "[^"]*"' | grep -c "not in ok"`
@@ -372,9 +372,9 @@ to 120 have built.
   Red when: AC16 keeps a clause already green before 115 S24 lands.
 - **AC10** — When `grep -c 'abb95.XXXXXX'` runs over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over
   `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>`, each prints 2 or more;
-  `grep -c "never share a repository"` over each of the three prints 1; `grep -c "lib-unattended.sh:1149"`
+  `grep -c "never share a repository"` over each of the three prints 1; `grep -c "lib-unattended.sh@05ab0d1f8:1149"`
   over `<spec 98>` prints 1; and `awk '/^## 10\./{p=1} p' <spec 108> | grep -c test_no_bare_bash_argv`
-  prints 1 or more; and `<AC8 of spec 115>` piped to `grep -c "lib-unattended.sh:1149"`,
+  prints 1 or more; and `<AC8 of spec 115>` piped to `grep -c "lib-unattended.sh@05ab0d1f8:1149"`,
   `<AC9 of spec 115>` piped to `grep -c "abb97.XXXXXX"` and `<AC6 of spec 115>` piped to
   `grep -cF "awk '/^## 10"` each print 1.
   Red when: 115 S14 or S20 is skipped and every criterion of spec 115 still passes.
@@ -450,6 +450,12 @@ amended units declare stay on their own §7 lines.
   115 at spec 101: spec 95 is CLOSED and its fixture is recorded in TOOL-dWellOiledMachine-101 under
   `### The fixture`, so the row's first `sed -n` range reads that sub-head of spec 101 in place of
   spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
+- rev-6 · 2026-12-18 · S5, S14, §4, AC4, AC10 · the pin pass `6bac069c7` restated the cites spec 98
+  and spec 115 carry as `tools/unattended/lib-unattended.sh@05ab0d1f8:1149` and
+  `tools/govkit/govkit.py@05ab0d1f8:1200`, so the texts S5, S14 and §4 spell for spec 115 and the
+  counts AC4 and AC10 run over specs 98 and 115 take those forms, read at HEAD. §4 Evidence's
+  readings at 63dbec5e8 and the code cites in §4 Evidence and §10 keep the form they read
+  (2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief).
 
 ## 10. Reuse audit
 

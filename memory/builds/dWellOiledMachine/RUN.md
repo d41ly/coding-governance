@@ -1120,3 +1120,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-17T21:56:20Z dispatch · item 6bac069c TOOL-dWellOiledMachine-94 · reason tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-94-acceptance-ledger.md
 
 2026-12-17T21:56:20Z fix-of · item 6bac069c TOOL-dWellOiledMachine-94 · reason leg:install-prefix (shipped surface)
+
+2026-12-17T22:16:15Z fix-pass · item TOOL-dWellOiledMachine-94 · reason reds 0 · CONVERGED
+
+2026-12-17T22:16:42Z rescope · item add TOOL-dWellOiledMachine-993 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 94's deviation 942 finds tools/check-wiring.sh reading the pack table beside the settings file at three sites, a reader spec 94's S16 and S17 did not name; spec 94 is CLOSED and frozen (P19), so the re-point is carried by a unit of its own
