@@ -219,9 +219,9 @@ spec N's own amendment lands at the same M2 cross-read.
 `python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash'];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
 
 The walk exempts nothing. A `bash`-led literal passed to `resolve_shell_argv`, inline or held in a
-variable, is flagged, because that function (`tools/govkit/govkit.py:1200`) returns its argv
+variable, is flagged, because that function (`tools/govkit/govkit.py@05ab0d1f8:1200`) returns its argv
 unchanged, still led by a bare `bash`, when no bash resolves. 90 S20 prescribes `resolve_bash()`
-(`tools/lib/resolve_bash.py:15`), whose call leads the argv and is not a literal.
+(`tools/lib/resolve_bash.py@05ab0d1f8:15`), whose call leads the argv and is not a literal.
 
 It prints `<file> <line>` per bare argv literal, then `subprocess calls <k>`. 108 AC10 reads: "When 90
 AC20's walk runs over `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints
@@ -421,7 +421,7 @@ pass, after units 90 to 114 have built.
   keep three staged cases.
 - **AC8** — When `grep -c "declare -A _SUBJ"` and `grep -c "1081-commit window"` run over
   `<spec 98>`, each prints 1, and `grep -c "read_attribution_tokens --reverse"` prints 0; and
-  `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1.
+  `grep -c "tools/unattended/lib-unattended.sh@05ab0d1f8:1149"` over `<spec 98>` prints 1.
   Red when: the predicate walks uncached, or A is read from attribution tokens, which `Pass: none`
   blanks.
 - **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 96>` and `<spec 97>`, each prints 1, and
@@ -508,6 +508,20 @@ amended units declare stay on their own §7 lines.
   (b) keep them, red-only; (c) delete the clauses. (a) keeps each criterion's observation where the
   text now lives. RESOLVED (agent, 2026-12-17, delegated): (a).
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F4 — How are §4's two code cites and AC8's pattern restated, when other specs' criteria grep
+  them?** TOOL-dWellOiledMachine-96's pin pass read the code at HEAD 2026-12-17: `resolve_shell_argv`
+  has left `tools/govkit/govkit.py` for `tools/govkit/upgrade_steps.py#resolve_shell_argv` and
+  refuses, and `tools/lib/resolve_bash.py` no longer defines `resolve_bash`; at 05ab0d1f8 the two
+  cited lines held both functions as §4 describes them, and spec 108 §9 states the first as read at
+  HEAD. AC8 greps spec 98 for its cite of `read_attribution_tokens`, which the same pass pins to
+  05ab0d1f8. TOOL-dWellOiledMachine-121 AC4 greps this spec for the bare `govkit.py` line cite, and
+  121 AC10 and TOOL-dWellOiledMachine-126 AC7 grep spec 98 and this AC8 for the bare
+  `lib-unattended.sh` one; both specs lie outside the pass. (a) pin both §4 cites to 05ab0d1f8, where
+  §4's reading held, and set AC8's pattern to spec 98's pinned form, the matching patterns in specs
+  121 and 126 owed to the next spec pass over them; (b) cite both by symbol at HEAD, rewriting what
+  §4 says the functions do, which spec 108 already states; (c) keep the bare lines, which the
+  positional leg refuses in an open spec. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 

@@ -180,7 +180,8 @@ No arm is added or moved: the fixture is a probe that 96 AC8 and this unit's AC2
   makes its own `mktemp -d` directory under `%TEMP%` and removes it on exit, S2's and AC2's fixture
   texts say so, and §5's risks line says each run makes its own directory) and S21 (finding 18: §10
   names `build_fixture` in `routed_commits.py` and why the fixture does not use it). M3 fold: S21's
-  `routed_commits.py:387` held `build_fixture` at 05ab0d1f8 and holds other code at HEAD, so §10
+  `tools/memory-tree/routed_commits.py@05ab0d1f8:387` held `build_fixture` at 05ab0d1f8 and holds
+  other code at HEAD, so §10
   cites it as `#build_fixture` and pins the line to 05ab0d1f8. A second fold: S14's 'removed when the
   script exits' makes S2 retire a named thing, so S2 gains the **Readers:** clause 115 S14 carries for
   the same text, naming spec 96.

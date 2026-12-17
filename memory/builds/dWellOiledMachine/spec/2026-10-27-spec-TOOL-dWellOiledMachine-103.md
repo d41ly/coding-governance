@@ -132,8 +132,8 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
   never lands: no line naming unit 96 joined spec 93's §9 after the floor, and the call can only
   read red. The ordering was missed because the run built unit 93 before the amendment tree's spec
   passes ran, so M2's cross-read did not precede that code pass. The amendment corrects built code:
-  unit 93 reads each arm's suite path verbatim, up to the first field separator, at
-  `tools/memory-tree/design_lib.py:685` in `extract_spec_head`, at c5e8c0b12, the parse 96 S3
+  unit 93 reads each arm's suite path verbatim, up to the first field separator, in
+  `tools/memory-tree/design_lib.py#extract_spec_head`, at c5e8c0b12, the parse 96 S3
   replaces with `derive_arm_suite_path`. That correction is owed to spec 96 as a supersession with
   its Files touched, which wave 5b writes; spec 96 lies outside wave 5a's edits. (a) rewrite AC2 as
   the observation that the verbatim parse is gone once unit 96 has built; (b) keep the call, which

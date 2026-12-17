@@ -89,8 +89,8 @@ N's own amendment lands at the same M2 cross-read.
   or the left operand of `+`. It exempts nothing, a `resolve_shell_argv` argument included, for the
   reason §4 gives. It prints `<file> <line>` per bare argv literal, then one last line,
   `subprocess calls <k>`, a liveness count modelled on `test_no_bare_bash_argv`
-  (`tools/run-gates/measure_legs.py:3051`), which it leaves unchanged: that guard runs
-  `scan_bare_bash` (`:2941`) over every tracked `*.py` and `*.js`, reads a call's first argument only
+  (`tools/run-gates/measure_legs.py#test_no_bare_bash_argv`), which it leaves unchanged: that guard
+  runs `tools/run-gates/measure_legs.py#scan_bare_bash` over every tracked `*.py` and `*.js`, reads a call's first argument only
   where the literal sits inline, and counts an unread population as a hit, while the walk reads every
   `bash`-led literal in the two files, one bound to a name and spawned later included, and expects `k`
   of 1 or more. Every consumer of the walk expects
@@ -219,7 +219,7 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 - The walk exempts nothing because it tests literals, not calls: 90 S20 prescribes `resolve_bash()`,
   whose call leads the argv and is not a literal, so the one prescribed form passes and a `bash`-led
   literal handed to `resolve_shell_argv`, inline or held in a variable, is flagged. Read at HEAD
-  2026-12-17, `resolve_shell_argv` (`tools/govkit/upgrade_steps.py:532`) refuses when no bash
+  2026-12-17, `resolve_shell_argv` (`tools/govkit/upgrade_steps.py#resolve_shell_argv`) refuses when no bash
   resolves rather than returning a bare `bash`, so that flag is a red the walk keeps to stay one
   literal test, not a spawn it catches (S10).
 - From the repository root, `git ls-files --error-unmatch lib-unattended.sh` exits 1 and
@@ -507,10 +507,10 @@ amended units declare stay on their own §7 lines.
   `RUN.md`, AC11 reads spec 93's §7 and Files touched, the hands-off line to
   TOOL-dWellOiledMachine-115 gains S8 and S9). Later units land on earlier units' text: AC22 and
   AC23 follow 111's AC21, and 115 leaves AC12, AC21 and S23 as 109, 111 and 112 set them. M3 folds:
-  115 S10 and S11 cite `test_no_bare_bash_argv` at `measure_legs.py:2682` as a guard over its own
-  `__file__` asserting `calls >= 3`, and `resolve_shell_argv` at `govkit.py:1200` as returning a
-  bare `bash`; read at HEAD 2026-12-17, the guard is at `:3051` and runs `scan_bare_bash` over every
-  tracked file, and `resolve_shell_argv` is at `tools/govkit/upgrade_steps.py:532` and refuses, so
+  115 S10 and S11 cite `test_no_bare_bash_argv` at `tools/run-gates/measure_legs.py@05ab0d1f8:2682`
+  as a guard over its own `__file__` asserting `calls >= 3`, and `resolve_shell_argv` at
+  `tools/govkit/govkit.py@05ab0d1f8:1200` as returning a bare `bash`; read at HEAD 2026-12-17, the guard is at `:3051` and runs `scan_bare_bash` over every
+  tracked file, and `resolve_shell_argv` is `tools/govkit/upgrade_steps.py#resolve_shell_argv` and refuses, so
   S10, §4 Evidence and §10 state them as read, keeping 115's decisions: the count line, and a walk
   that exempts nothing. The reason 115 S11 points at in §4 is set as its own Evidence bullet. 108's
   consumes-from line to TOOL-dWellOiledMachine-97 gains AC14, which S21 and AC19 now read.
@@ -540,7 +540,7 @@ amended units declare stay on their own §7 lines.
 Each item extends the seam its finding names: `check_dir_shaped` and `derive_arm_suite_path` (S1, S6,
 S7, S11, S20), `parse_spec_text` (S2), 90's own criteria and 94's leg line (S3, S8 to S10, S12 to
 S14), the walk's count line modelled on `test_no_bare_bash_argv`
-(`tools/run-gates/measure_legs.py:3051`), which the walk leaves unchanged: that guard runs
+(`tools/run-gates/measure_legs.py#test_no_bare_bash_argv`), which the walk leaves unchanged: that guard runs
 `scan_bare_bash` over every tracked file and sees no `bash` literal bound to a name and spawned
 later, and the walk reads the two fixture files, that form included, and asserts one spawn (S10), the builds-mode ask row and its key (S21), `design_lib`'s spec readers (S22), and
 TOOL-dWellOiledMachine-98's predicate (S23). The probe `python tools/codebase-map/reuse_lookup.py "take

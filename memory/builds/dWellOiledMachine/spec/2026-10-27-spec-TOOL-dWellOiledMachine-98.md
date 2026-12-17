@@ -85,7 +85,7 @@ tree carries `Pass: none`, which names no unit, and every call found no launcher
 
 - **consumes-from** `TOOL-dWellOiledMachine-95` — its §6 preamble, which would have gained the predicate before unit 95's pass ran AC2, and which this unit's S1 supersedes here while spec 95 stays frozen
 - **hands-off** `TOOL-dWellOiledMachine-99` — the predicate whose ancestry relation 99 S1 records, superseding 95 S3, as its meaning of before unit 90's pass
-- **hands-off** `TOOL-dWellOiledMachine-100` — the predicate 100 S1's superseding AC2 for spec 95 calls for specs 90 and 93
+- **hands-off** `TOOL-dWellOiledMachine-100` — the predicate that 100 S1's AC2, superseding spec 95's, calls for specs 90 and 93
 - **hands-off** `TOOL-dWellOiledMachine-101` — the predicate 101's staged red case runs on a fixture repository, recorded in spec 101 in place of spec 95
 - **hands-off** `TOOL-dWellOiledMachine-102` — the predicate whose ancestry relation 96 S4 names
 - **hands-off** `TOOL-dWellOiledMachine-103` — the predicate 96 AC5 loads from spec 98 and calls for spec 93
@@ -150,7 +150,7 @@ check_amended_before_built() {  # amended unit, amending unit, built unit: 0 whe
   and a record name such as `TOOL-dWellOiledMachine-98-spec-audit` do not match
   (`memory/gotchas/id-matched-as-a-substring`). It replaces the attribution read 115 S20 set,
   `read_attribution_tokens` walked oldest first over the amended spec
-  (`tools/unattended/lib-unattended.sh:1149` at 05ab0d1f8), under which a `Pass: none` trailer leaves
+  (`tools/unattended/lib-unattended.sh@05ab0d1f8:1149`), under which a `Pass: none` trailer leaves
   every amendment naming no unit.
 - **The launcher** is `resolve_python`, sourced from `tools/lib/resolve-python.sh` beside the kit
   library the predicate loads (S5), as the kit's own entry scripts carry its canonical copy inline.
@@ -217,9 +217,8 @@ None: spec 95 is CLOSED, so S1 is this spec's own text and the pass writes no fi
 
 - security — N/A — no write path, secret or surface; the probe reads history.
 - perf / scale — one attribution pass, one `git log` and one `build_commit` walk per call, plus one
-  `git show` per commit touching the amended spec in the window; uncached,
-  `build_commit` took 5 m 04 s over a 1081-commit window and 1.2 s with `_SUBJ` filled, measured
-  2026-10-27.
+  `git show` per commit touching the amended spec in the window; uncached, `build_commit` took
+  5 m 04 s over a 1081-commit window and 1.2 s with `_SUBJ` filled, PINNED 2026-10-27.
 - error / empty / loading states — an absent floor, amended spec, amendment or build commit returns
   1, and so does a library or launcher that does not load.
 - observability — the verdict is the exit status; AC3 shows the empty populations read red.
@@ -299,7 +298,7 @@ No arm is added or moved: the predicate is a probe in spec text, and each criter
   drops an order that held. RESOLVED (agent, 2026-12-17, delegated): (a).
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 - **F5 — Does AC6, which calls the predicate with built unit 90, stay?** `90 95 90` and `93 95 90`
-  exit 0 under the content rule, measured 2026-12-17 (§4 Evidence): the §9 lines unit 95's
+  exit 0 under the content rule, PINNED 2026-12-17 (§4 Evidence): the §9 lines unit 95's
   amendment wrote land at 24ceb3147, before cd9a7e690. (a) keep it, as the live case the content
   rule must read green; (b) drop it. RESOLVED (agent, 2026-12-17, delegated): (a).
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18

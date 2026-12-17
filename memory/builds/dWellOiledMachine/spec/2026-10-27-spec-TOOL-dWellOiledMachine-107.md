@@ -189,7 +189,8 @@ No arm is added or moved: the fixture is a probe that 97 AC16 and this unit's AC
   names `build_fixture` in `routed_commits.py` and why the fixture does not use it) and S22 (finding
   19: the fixture reads 97 AC15's loop before its `cd`, exits 1 when it is empty, and `loop` evals
   it; §4's prose and §10 say so). S14 and S22 both edit the fixture and land on separate lines. M3
-  fold: S21's `routed_commits.py:387` held `build_fixture` at 05ab0d1f8 and holds other code at
+  fold: S21's `tools/memory-tree/routed_commits.py@05ab0d1f8:387` held `build_fixture` at 05ab0d1f8
+  and holds other code at
   HEAD, so §10 cites it as `#build_fixture` and pins the line to 05ab0d1f8. A second fold: S14's
   'removed when the script exits' makes S2 retire a named thing, so S2 gains the **Readers:** clause
   115 S14 carries for the same text, naming spec 97.

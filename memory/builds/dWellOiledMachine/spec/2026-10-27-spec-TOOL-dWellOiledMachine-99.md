@@ -93,7 +93,7 @@ None: spec 95 is CLOSED, so S1 and S2 are this spec's own text and the pass writ
 - security — N/A — spec text changes.
 - perf / scale — N/A — no runtime path.
 - error / empty / loading states — AC3 refuses an empty first-amendment subject.
-- observability — the 95 §5 lines S2 records.
+- observability — the lines of 95's §5 that S2 records.
 - risks — none beyond 95's own.
 - testing — AC1 to AC4.
 - migration — none.
@@ -112,7 +112,7 @@ states.
   Red when: the superseding S3 names no commit pair, or lets the subject name the unit it must precede.
 - **AC2** — When `<S2 of 99>` is piped to `grep -o "ancestry half" | wc -l`, it prints 2, and piped to
   `grep -c "build commit"` prints 1.
-  Red when: the superseding §5 lines still name the subject-order probe as the detector.
+  Red when: the superseding lines of §5 still name the subject-order probe as the detector.
 - **AC3** — When `git log --reverse --format=%s 0d8692025..HEAD -- <spec 90>` is piped to
   `grep -E '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-95([^A-Za-z0-9-]|$)' | head -1` at this unit's pass,
   it prints one subject, and that subject piped to

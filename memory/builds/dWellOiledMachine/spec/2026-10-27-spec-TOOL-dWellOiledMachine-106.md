@@ -136,10 +136,12 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
   passes ran, so M2's cross-read did not precede those code passes. Both amendments correct built
   code: for unit 91, 97 S4 has the `tools/runtime/stall-recorder.test.sh` cases matching 81's AC1
   and AC2 pass `session_id: 'fixture-session'`, and `grep -c fixture-session` over that file prints
-  0 at c5e8c0b12, its payload built at `tools/runtime/stall-recorder.test.sh:330`; for unit 93, 97
-  S15 moves `extract_gates` into `design_lib`, and `tools/check-spec-tokens.py:951` and `:954` still
-  bind `GATES_HEAD` and define `extract_gates` beside `tools/memory-tree/design_lib.py:620` and
-  `:623` at c5e8c0b12. Both corrections are owed to spec 97 as supersessions with their Files
+  0 at c5e8c0b12, its payload built by `tools/runtime/stall-recorder.test.sh#build_payload`; for
+  unit 93, 97 S15 moves `extract_gates` into `design_lib`, and the checker still binds
+  `tools/check-spec-tokens.py#GATES_HEAD` and defines `tools/check-spec-tokens.py#extract_gates`
+  beside `tools/memory-tree/design_lib.py#GATES_HEAD` and
+  `tools/memory-tree/design_lib.py#extract_gates` at c5e8c0b12. Both corrections are owed to spec 97
+  as supersessions with their Files
   touched, which wave 5b writes; spec 97 lies outside wave 5a's edits. Unit 92 is WONTDO, retired as
   moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so its call can never hold. Unit 94 is not
   built, so `94 97 94` can hold. (a) keep the call for 94 alone, and leave 91, 92 and 93 to spec

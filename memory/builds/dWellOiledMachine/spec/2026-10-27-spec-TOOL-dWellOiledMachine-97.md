@@ -87,7 +87,7 @@ those at HEAD 1244c2ad8.
   pass the same session. Unit 91 built that. The cases observing 81 AC1 and AC2 pass the `sessionId`
   the fixture's last line carries, `00000000-0000-0000-0000-000000000081`, read from the fixture,
   beside the clock `2026-09-10T00:25:20Z` (`tools/runtime/stall-recorder.test.sh@9277a5db8:454-470`),
-  and 91 §4 records that those cases supersede 81's AC1 and AC2 text. The fixture keeps that
+  and 91's §4 states that those cases supersede 81's AC1 and AC2 text. The fixture keeps that
   `sessionId`, so a payload naming `fixture-session` reads as another session's and gives `none`. No
   code is owed (§8 F2). Observed by AC2.
 - **S5** — Finding 12 (M2), on 91 AC7. 91's AC7 would also have required
@@ -547,7 +547,8 @@ probe or a grep.
   appear exactly once; S15 drops 93 S2's binding of `GATES_HEAD`). Later units land on earlier
   units' text: 105 S1's S24 names AC16, which 107 adds, and 108's AC1 clauses replace the
   pre-105-to-107 ones, leaving AC15 and the preamble as 106 sets them. M3 folds: 105 S1 cites
-  `build_commit` at `lib-unattended.sh:1186`, which sits at `:1850` at HEAD 2026-12-17, so S24 cites
+  `build_commit` at `tools/unattended/lib-unattended.sh@05ab0d1f8:1186`, which sits at `:1850` at
+  HEAD 2026-12-17, so S24 cites
   it as `#build_commit`; 108 S22 names one checker comment at `:363` at base, which is `:648` at HEAD
   beside a second comment naming `GATES_HEAD` at `:628`, so S15 rewords both, blob-pinned, as 108
   AC20's zero count needs; and the hands-off line to TOOL-dWellOiledMachine-108 gains AC14, the

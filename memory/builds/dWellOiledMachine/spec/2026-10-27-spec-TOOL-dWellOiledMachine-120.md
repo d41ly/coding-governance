@@ -130,7 +130,7 @@ class in 115's §5 risks and §7.
   `<unquoted>` approximates `check_path_shaped` in both directions: it reads 0 on a quoted path behind
   `--path=`, which the checker grades, and counts an unquoted path in §6 prose, which the checker
   never reads. It stays as the spelling half; the verdict on what the checker grades is `<graded>`'s,
-  which still repeats the checker's bullet pattern (`tools/check-spec-tokens.py:1560`).
+  which still repeats the checker's bullet pattern (`tools/check-spec-tokens.py#scan_live_spec`).
 - testing — AC1 to AC3.
 - migration — none.
 - user docs — none: no verb or key a user types changes.
@@ -199,6 +199,15 @@ unaffected by them.
   records this unit's amendment, whose text AC1 reads; (b) keep the call, which can only read
   red; (c) delete AC3. RESOLVED (agent, 2026-12-17, delegated): (a).
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — Where do §5's and §10's cites into the checker point, now that its lines moved?**
+  TOOL-dWellOiledMachine-96's pin pass read `tools/check-spec-tokens.py` at HEAD 2026-12-17: the
+  lines §5's risks line and §10 cited hold other code, the bullet pattern now sits in
+  `scan_live_spec`, and `check_path_shaped`, `extract_acceptance` and `TICK` are defined elsewhere in
+  the file; each cited line held its code at 05ab0d1f8. (a) cite each by symbol at HEAD, the code
+  `<graded>` will call; (b) pin each line to 05ab0d1f8, naming the code as it then stood; (c) keep
+  the bare lines, which the positional leg refuses in an open spec. RESOLVED (agent, 2026-12-17,
+  delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -225,8 +234,9 @@ The seam reused is the spec-token checker's own skip rule, `NOT_A_TOKEN`
 applies to every word; quoting a path uses that rule rather than adding a waiver row or a new
 exemption. The ordering is TOOL-dWellOiledMachine-98's predicate over `build_commit`
 (`tools/unattended/lib-unattended.sh:1186`). `<graded>` calls `check_path_shaped`
-(`tools/check-spec-tokens.py:1104`), `extract_acceptance` (`:539`) and `TICK` (`:315`) from the
-checker itself, so AC2's verdict is the checker's rather than a regex copy of it (round-7 promotions
+(`tools/check-spec-tokens.py#check_path_shaped`), `extract_acceptance`
+(`tools/check-spec-tokens.py#extract_acceptance`) and `TICK` (`tools/check-spec-tokens.py#TICK`)
+from the checker itself, so AC2's verdict is the checker's rather than a regex copy of it (round-7 promotions
 audit, finding 8).
 
 Probe: `python tools/codebase-map/reuse_lookup.py "skip a quoted word when grading a path token in a spec criterion"`
