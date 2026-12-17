@@ -425,7 +425,10 @@ const DRIVER_STEPS =
       'this one.\n'
     : "The main loop declared this unit's write set with `" + cfg.driver + ' --dispatch ' + cfg.slug +
       ' --pass ' + cfg.unitId + ' --writes <path>` before it spawned you, naming every path under the ' +
-      'spec\'s Files touched estimate and every `New arm:` suite path in its Gates section, since ' +
+      'spec\'s Files touched estimate and every `New arm:` suite path in its Gates section: the first ' +
+      'whitespace-delimited token of each `New arm:` line\'s first field, after one interpreter word, one ' +
+      'trailing comma stripped, when it is a path of two or more segments ' +
+      '(`design_lib.derive_arm_suite_path`), since ' +
       '--dispatch reads the paths its caller passes and no spec. Before you write a path outside that ' +
       'set, declare it with the same command, naming ' +
       'only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ' +

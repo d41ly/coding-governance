@@ -1873,12 +1873,12 @@ def read_arm_lines(text):
     """`text`'s `New arm:` lines, the walk `scan_arm_covers` states, as `[(suite path, [covers tokens
     per field])]`: the suite is the line's first field, its backticks dropped (TOOL-dFairHearing-48 S9).
     The lines are the memory-tree kit's `design_lib.read_spec_arm_lines`, the one arm-line read the
-    build-order write set shares (TOOL-dWellOiledMachine-93 S2)."""
-    read = []
-    for arm in load_design_lib().read_spec_arm_lines(text):
-        parts = arm.split(" · ")
-        read.append((parts[0].removeprefix("New arm:").strip().strip("`"),
-                     [fl.strip().split()[1:] for fl in parts if fl.strip().startswith("covers ")]))
+    build-order write set shares (TOOL-dWellOiledMachine-93 S2), each split into its fields by the kit's
+    `design_lib.read_arm_fields`, the one field split the write set reads too (TOOL-dWellOiledMachine-96 S1)."""
+    dl, read = load_design_lib(), []
+    for arm in dl.read_spec_arm_lines(text):
+        parts = dl.read_arm_fields(arm)
+        read.append((parts[0].strip("`"), [fl.split()[1:] for fl in parts if fl.startswith("covers ")]))
     return read
 
 

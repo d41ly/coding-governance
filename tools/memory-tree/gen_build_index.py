@@ -9256,15 +9256,16 @@ def cmd_selftest() -> int:
 
         # TOOL-dGroundRules-25 S37, S38 — a step's Parallel column, from two parsed fixture specs at
         # one order: `yes` only where their Files touched are disjoint and neither consumes the other.
-        def _render_step(writes_b, edge_b=""):
-            def spec(uid, writes, edge):
+        def _render_step(writes_b, edge_b="", writes_a=("tools/x/a.py",), arm_b=""):
+            def spec(uid, writes, edge, arm=""):
                 return (f"# {uid} — a fixture unit\n\n**Status:** SPECCED · rev-1 · 2026-09-14 · node d · "
                         f"Tier-2 · base abc12345 · order 1\n\n## 3. Non-goals (OUT)\n\n- none\n\n### Edges\n\n"
                         f"{edge or 'none'}\n\n## 4. Design\n\n"
                         + ("" if writes is None else "### Files touched (estimate)\n\n"
-                           + "".join(f"- `{w}`\n" for w in writes)) + "\n## 5. Next\n")
-            units = [parse_spec_text(spec("EXMP-aFoo-1", ["tools/x/a.py"], ""), "a.md", "EXMP"),
-                     parse_spec_text(spec("EXMP-aFoo-2", writes_b, edge_b), "b.md", "EXMP")]
+                           + "".join(f"- `{w}`\n" for w in writes)) + "\n## 5. Next\n"
+                        + (f"\n## 7. Gates\n\n{arm}\n" if arm else ""))
+            units = [parse_spec_text(spec("EXMP-aFoo-1", list(writes_a), ""), "a.md", "EXMP"),
+                     parse_spec_text(spec("EXMP-aFoo-2", writes_b, edge_b, arm_b), "b.md", "EXMP")]
             return render_order({"units": units}).split("\n")[4]
         arm("two units whose Files touched name one path render `no`", "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | no |",
             lambda: _render_step(["tools/x/a.py"]))
@@ -9277,6 +9278,14 @@ def cmd_selftest() -> int:
         # TOOL-dGroundRules-32 S13: a unit with no Files touched sub-head declared no write set.
         arm("a unit with no Files touched sub-head renders its step `unknown`",
             "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | unknown |", lambda: _render_step(None))
+        # TOOL-dWellOiledMachine-96 S3: an annotated arm line's suite path is its first path-shaped token,
+        # so it meets the sibling's Files touched path. The two paths are this kit's own two files, each
+        # spelled from its module's location (install-prefix leg).
+        dl_rel, gbi_rel = ("/".join(pathlib.Path(m).resolve().parts[-3:]) for m in (design_lib.__file__, __file__))
+        arm("an annotated `New arm:` line's suite path joins its unit's write set, so the step renders `no`",
+            "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | no |",
+            lambda: _render_step([gbi_rel], writes_a=(dl_rel,),
+                                 arm_b=f"New arm: {dl_rel} (its selftest) · covers AC1 · s · none"))
 
         # ------------------------------------------- TOOL-dDerivedDocket-7 — the family view
         # ONE fixture repo for every arm below. `_build_backlog_fixture` wipes and restages its memory

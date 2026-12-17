@@ -15593,6 +15593,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "derive_arm_suite_path",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_aside_why",
       "kind": "function",
       "file": "tools/runtime/pick.py"
@@ -28976,6 +28981,11 @@
       "id": "read_argv_tokens",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_arm_fields",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_arm_findings",

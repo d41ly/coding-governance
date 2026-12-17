@@ -664,13 +664,44 @@ def read_spec_arm_lines(text):
     return scan_arm_lines(extract_gates(text.replace("\r", "")) or "")
 
 
+def read_arm_fields(line):
+    """The fields of one `New arm:` line: its text after `New arm:`, split on ` · `, each field stripped
+    (TOOL-dWellOiledMachine-96 S1). The spec-token checker's covers join and the build-order write set
+    split an arm line here, one way."""
+    return [f.strip() for f in line.removeprefix("New arm:").split(" · ")]
+
+
+#: the interpreter words `derive_arm_suite_path` skips before an arm's suite path
+ARM_INTERPRETERS = ("python", "python3", "bash", "sh", "node")
+
+
+def derive_arm_suite_path(line):
+    """The suite path of one `New arm:` line, or None (TOOL-dWellOiledMachine-96 S2): the first
+    whitespace-delimited token of the line's first field, backticks removed and after one leading
+    interpreter word, one trailing comma stripped, returned without a trailing `/` when it is a path of
+    two or more segments by `check_dir_shaped`. A line with fewer than two fields, `none`, a bare filename
+    and a prose phrase that names its path only later join nothing to the build-order write set."""
+    fields = read_arm_fields(line)
+    if len(fields) < 2:
+        return None
+    words = fields[0].replace("`", "").split()
+    if words[:1] and words[0] in ARM_INTERPRETERS:
+        words = words[1:]
+    if not words:
+        return None
+    tok = words[0].removesuffix(",").rstrip("/")
+    return tok if check_dir_shaped(tok + "/") else None
+
+
 def extract_spec_head(text, _arg=None):
     """The `spec-head` leg reader (TOOL-dTotalRecall-23 S2), beside the readers it calls: a spec's first
     five unfenced lines, its build-order write set and its `read_spec_edges` consumes targets, the
     path-independent half of the index generator's `parse_spec_text`; `{"undecodable": true}` for a blob
     that is not UTF-8. The write set is `read_spec_writes`' words followed by each `New arm:` line's suite
-    path, its first ` · ` field with backticks stripped, without repeats, and None stays None
-    (TOOL-dWellOiledMachine-93 S3): the arm paths join here, never in `read_spec_writes`, the token read
+    path, without repeats, and None stays None (TOOL-dWellOiledMachine-93 S3): the first path-shaped token
+    of two or more segments in a `New arm:` line's first field, after one interpreter word, joins the
+    build-order write set, and a bare filename joins nothing (`derive_arm_suite_path`,
+    TOOL-dWellOiledMachine-96 S3). The arm paths join here, never in `read_spec_writes`, the token read
     the spec-token checker's guard-legs join shares, which keeps an arm path out of the leg join."""
     if text is None:
         return {"undecodable": True}
@@ -682,7 +713,7 @@ def extract_spec_head(text, _arg=None):
     writes = read_spec_writes(text)
     if writes is not None:
         for arm in read_spec_arm_lines(text):
-            suite = arm.split(" · ")[0].removeprefix("New arm:").strip().strip("`")
+            suite = derive_arm_suite_path(arm)
             if suite and suite not in writes:
                 writes.append(suite)
     return {"head": head, "writes": writes,

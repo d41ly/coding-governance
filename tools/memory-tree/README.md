@@ -640,6 +640,11 @@ is a slot opening with the fill marker `<fill:`, which hygiene check 12 refuses 
 skeleton placeholder on both tiers. It refuses before writing on a bad tier, id, family, slug,
 duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. After
 filling every slot, run `git add <the printed path>` and then `python <kit>/gen_build_index.py --write`.
+In the filled spec's Gates section, the first path-shaped token of two or more segments in a `New arm:`
+line's first field, after one interpreter word (`python`, `python3`, `bash`, `sh` or `node`) and with
+one trailing comma stripped, joins the build-order write set beside the Files touched words, so an
+annotated arm such as `<kit>/gen_build_index.py --selftest` still serialises its step; a bare filename
+or `none` joins nothing (`design_lib.derive_arm_suite_path`).
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run
