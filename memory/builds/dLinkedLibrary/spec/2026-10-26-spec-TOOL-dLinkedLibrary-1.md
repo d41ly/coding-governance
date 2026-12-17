@@ -114,6 +114,7 @@
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-widen-45.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-widen-45.md) | widen | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46.md) | widen | — |
 | [2026-12-17-build-TOOL-dLinkedLibrary-1-override-2.md](../build/2026-12-17-build-TOOL-dLinkedLibrary-1-override-2.md) | override | — |
+| [2026-12-17-build-TOOL-dLinkedLibrary-1-red-fix-95.md](../build/2026-12-17-build-TOOL-dLinkedLibrary-1-red-fix-95.md) | red-fix | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
