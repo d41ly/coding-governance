@@ -16,9 +16,13 @@ The sites are the commit queue (`commit_queue.enqueue_commit`), the lander (`pus
 THE NODE SALT is read by `read_node_salt` from the node's credential store and never from a file, through the one
 secret reader `secret_scan.read_secret_ref("node_salt")` (TOOL-dWellOiledMachine-79 S7): the Windows Credential
 Manager target `gov:node_salt`, libsecret's `service gov name node_salt`, or, where `runtime.secret-home` reads
-`env-injected`, `GOV_SECRET_NODE_SALT` as the service manager hands it to the process. A store holding none is
-written once with 32 random bytes through `secret_scan.write_secret_ref`; no store reachable is exit 2,
-`commit keys — salted needs a node salt: <why>`. The salt is never printed, logged or passed to a child.
+`env-injected`, `GOV_SECRET_NODE_SALT` as the service manager hands it to the process. Where the new name holds
+nothing, `read_old_node_salt` reads unit 33's name in the same home (TOOL-dWellOiledMachine-85): the target
+`gov-node-salt`, libsecret's `service gov key node-salt`, or `GOV_NODE_SALT`. An old salt in a writable home is
+copied under the new name, the old entry kept; under `env-injected` it is read on every call, with one notice per
+process naming `GOV_SECRET_NODE_SALT`. Only a home holding neither is written once with 32 random bytes through
+`secret_scan.write_secret_ref`; no store reachable is exit 2, `commit keys — salted needs a node salt: <why>`.
+The salt is never printed or logged.
 
 THE CHECK, `check_commit_keys(repo, rng, identity)`: the `Gov-Act:` half is `bindings.check_bindings` over the
 act-made commits of the range, called and never copied (`no act`, `unmarked` and `malformed` red, `not-local`
@@ -46,8 +50,10 @@ later write wins (TOOL-dWellOiledMachine-90's lock); and a macOS keychain, which
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
+import io
 import os
 import pathlib
 import re
@@ -74,6 +80,11 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 TRAILER_RE = re.compile(r"[A-Za-z0-9-]+: ")
 SALT_NAME = "node_salt"   # the secret reference the salt is read and written under (TOOL-dWellOiledMachine-79 S7)
 SALT_ENV = secret_scan.derive_env_name(SALT_NAME)   # GOV_SECRET_NODE_SALT, the env-injected home's variable
+OLD_TARGET = "gov-node-salt"                        # unit 33's Credential Manager target (TOOL-dWellOiledMachine-85)
+OLD_ATTRS = ("service", "gov", "key", "node-salt")  # unit 33's libsecret attributes
+OLD_ENV = "GOV_NODE_SALT"                           # unit 33's env-injected variable
+STORE_BOUND = 60  # seconds one secret-tool call may take
+noticed = []      # the env-injected fallback's notice, printed once per process
 
 
 class SaltMissing(LookupError):
@@ -96,10 +107,34 @@ def read_trace_identity(repo=None) -> str:
     return value
 
 
+def read_old_secret_tool() -> str | None:
+    """What `secret-tool lookup service gov key node-salt` prints, or None; the value stays in this process."""
+    try:
+        p = subprocess.run(["secret-tool", "lookup", *OLD_ATTRS], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=STORE_BOUND, env=secret_scan.derive_child_env())
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return (p.stdout.rstrip("\n") or None) if p.returncode == 0 else None
+
+
+def read_old_node_salt(home) -> str | None:
+    """The salt under unit 33's name in `home` (TOOL-dWellOiledMachine-85 S1): `GOV_NODE_SALT` under
+    `env-injected`, else the Credential Manager target `gov-node-salt` on Windows and libsecret's
+    `service gov key node-salt` on Linux; None where none holds one."""
+    if home == "env-injected":
+        return os.environ.get(OLD_ENV) or None
+    if home != "os-keychain":
+        return None
+    if os.name == "nt":
+        return secret_scan.read_credential_manager(OLD_TARGET)
+    return read_old_secret_tool() if sys.platform.startswith("linux") else None
+
+
 def read_node_salt(repo=None) -> str:
     """S6, as TOOL-dWellOiledMachine-79 S7 re-points it: this node's salt through the one secret reader,
-    `read_secret_ref("node_salt")`, written once with 32 random bytes through `write_secret_ref` where the home
-    holds none. SaltMissing naming why where no store is reachable."""
+    `read_secret_ref("node_salt")`; where that holds none, unit 33's name in the same home, copied under the new
+    name where the home is writable (TOOL-dWellOiledMachine-85); written once with 32 random bytes through
+    `write_secret_ref` only where neither holds one. SaltMissing naming why where no store is reachable."""
     try:
         home = read_policy_key("runtime.secret-home", repo)
     except ValueError as exc:
@@ -107,6 +142,18 @@ def read_node_salt(repo=None) -> str:
     salt = secret_scan.read_secret_ref(SALT_NAME, home)
     if salt:
         return salt
+    old = read_old_node_salt(home)
+    if old:
+        if home == "env-injected":
+            if not noticed:
+                noticed.append(True)
+                print(f"{SAY} — node salt read from {OLD_ENV}; set {SALT_ENV}", file=sys.stderr)
+            return old
+        try:
+            secret_scan.write_secret_ref(SALT_NAME, old, home)
+        except OSError:
+            pass  # ponytail: a refused copy is retried at the next call; the old salt still answers (unit 94 owns it)
+        return old
     if home == "env-injected":
         raise SaltMissing(f"runtime.secret-home is env-injected and the service manager set no {SALT_ENV}")
     try:
@@ -292,7 +339,7 @@ FX_SID = "6c1f0b8e-2a7d-4f43-9e0b-1d2c3b4a5f60"
 FX_KEY = "item.fx.unit@TOOL-tFix-33#0a1b2c3d"
 FX_SALT = "fixture-store-" + "5a" * 16
 FX_CHARTER = "Co-Authored-By: Fx <fx@example.invalid>"
-SCRUBBED = ("GOV_ACT", "CLAUDE_CODE_SESSION_ID", SALT_ENV, "GOV_REMOTE", "GOV_DEFAULT_BRANCH", "GOV_BUILD")
+SCRUBBED = ("GOV_ACT", "CLAUDE_CODE_SESSION_ID", SALT_ENV, OLD_ENV, "GOV_REMOTE", "GOV_DEFAULT_BRANCH", "GOV_BUILD")
 
 
 def set_fixture_hooks(clone, hooks) -> None:
@@ -410,6 +457,58 @@ def run_plant_digest(fx, top):
                 f"salt in {leaks or 'no file'}")
 
 
+def run_plant_seeded_old_salt(fx, top):
+    """85 AC1, AC3: under `os-keychain`, over an in-memory store standing in for the credential store so no real
+    one is touched, `ab` seeded under the old name only gives two `digest s1` calls its HMAC and is copied under the
+    new name, the old entry kept; a store holding `cd` under the new name and `ab` under the old digests under `cd`."""
+    global read_old_secret_tool
+    a = bindings.build_bindings_fixture(top, "salted")
+    write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "os-keychain"\n')
+    store = {}
+    stubs = {"read_secret_ref": lambda name, home=None: store.get(f"gov:{name}"),
+             "write_secret_ref": lambda name, value, home=None: store.__setitem__(f"gov:{name}", value),
+             "read_credential_manager": lambda target: store.get(target)}
+    real, real_tool = {k: getattr(secret_scan, k) for k in stubs}, read_old_secret_tool
+
+    def run_digest():
+        out = io.StringIO()
+        with contextlib.chdir(a), contextlib.redirect_stdout(out):
+            rc = run_cli(["digest", "s1"])
+        return rc, out.getvalue().strip()
+
+    try:
+        for k, f in stubs.items():
+            setattr(secret_scan, k, f)
+        read_old_secret_tool = lambda: store.get(OLD_TARGET)   # noqa: E731 - the libsecret stand-in
+        store[OLD_TARGET] = "ab"
+        got = [run_digest(), run_digest()]
+        copied = store.get(f"gov:{SALT_NAME}") == "ab" and store.get(OLD_TARGET) == "ab"
+        store[f"gov:{SALT_NAME}"] = "cd"
+        both = run_digest()
+    finally:
+        for k, f in real.items():
+            setattr(secret_scan, k, f)
+        read_old_secret_tool = real_tool
+    want = [(0, hmac.new(s.encode(), b"s1", hashlib.sha256).hexdigest()) for s in ("ab", "cd")]
+    ok = got == [want[0]] * 2 and copied and both == want[1]
+    return ok, (f"old-only digests {'match' if got == [want[0]] * 2 else 'DIFFER: ' + str(got)}, "
+                f"{'copied, old kept' if copied else 'NOT COPIED'}, both names "
+                f"{'digest under the new' if both == want[1] else 'WRONG: ' + str(both)}")
+
+
+def run_plant_seeded_old_env(fx, top):
+    """85 AC2: under `env-injected`, `GOV_NODE_SALT=ab` and no `GOV_SECRET_NODE_SALT` digests under `ab`, and the
+    notice names `GOV_SECRET_NODE_SALT`."""
+    a = bindings.build_bindings_fixture(top, "salted")
+    write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "env-injected"\n')
+    rc, out = run_keys_cli(a, "digest", "s1", env={OLD_ENV: "ab"})
+    want = hmac.new(b"ab", b"s1", hashlib.sha256).hexdigest()
+    notice = f"{SAY} — node salt read from {OLD_ENV}; set {SALT_ENV}"
+    ok = rc == 0 and want in out.splitlines() and notice in out.splitlines()
+    return ok, f"digest exit {rc}, {'the HMAC under ab' if want in out else 'NOT the HMAC under ab'}, notice " \
+               f"{'printed' if notice in out else 'MISSING'} «{out[-160:]}»"
+
+
 def run_plant_off(fx, top):
     """AC8: under `off` an unmarked act commit passes: `--check` and `--message` print the off line, exit 0."""
     a = build_keys_clone(fx, top)
@@ -504,7 +603,8 @@ def run_plant_hooks(fx, top):
 
 PLANTS = {"queue": run_plant_queue, "unmarked": run_plant_unmarked, "session": run_plant_session,
           "digest": run_plant_digest, "off": run_plant_off, "unregistered": run_plant_unregistered,
-          "hooks": run_plant_hooks}
+          "hooks": run_plant_hooks, "seeded-old-salt": run_plant_seeded_old_salt,
+          "seeded-old-env": run_plant_seeded_old_env}
 
 
 def run_commit_keys_fixture(plant=None) -> int:
