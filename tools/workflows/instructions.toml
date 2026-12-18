@@ -2081,3 +2081,826 @@ scope = ["message.harness.tier2-review.synth-twin-flags-field"]
 budget = "line"
 text = ", `twinFlags`"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+# ---- unattended-build's prompt texts (TOOL-dWellOiledMachine-969) --------------------------------------------------
+# Every fixed line unattended-build.js hands an agent, each unit scoped to the `message.harness.unattended-build.<name>`
+# section(s) of the playbook kit's harness-prompt template that render it into the script's gov:harness-prompts
+# region. A prompt keeps its words: a line over 598 bytes is cut at a sentence, then a `; `, then a `, ` boundary,
+# and a unit no value or definition types carries one code span around one of its words (spec 968, R4).
+# Edit a unit here, then re-render with `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground"]
+budget = "block"
+text = "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground"]
+budget = "block"
+text = "The build is `{slug}` and its record is `memory/builds/{slug}/`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground"]
+budget = "block"
+text = "The ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's section 7 lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground-attended.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground-attended"]
+budget = "line"
+text = "`ATTENDED`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground-unattended.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground-unattended"]
+budget = "line"
+text = "`unattended`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground-owner.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground-owner"]
+budget = "line"
+text = "`There` is an OWNER in the loop: this run holds no mandate, and the driver's recording verbs are unavailable because there is no run-state file to record against."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.ground-silent.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.ground-silent"]
+budget = "line"
+text = "`Speak` only in your return value: nobody reads a transcript under a mandate."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.role-stamp.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.role-stamp"]
+budget = "line"
+text = "`This` stage runs as the {role} agent type: your role is your system prompt, and this message is your task."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-opb.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-opb"]
+budget = "line"
+text = "  `order` {order} | {id} | spec {spec} | brief {brief}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-opw.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-opw"]
+budget = "line"
+text = "  `order` {order} | {id} | spec {spec} | brief (to be written under {brief-root})"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-oab.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-oab"]
+budget = "line"
+text = "  `order` {order} | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief {brief}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-oaw.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-oaw"]
+budget = "line"
+text = "  `order` {order} | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief (to be written under {brief-root})"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-upb.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-upb"]
+budget = "line"
+text = "  `unordered` | {id} | spec {spec} | brief {brief}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-upw.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-upw"]
+budget = "line"
+text = "  `unordered` | {id} | spec {spec} | brief (to be written under {brief-root})"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-uab.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-uab"]
+budget = "line"
+text = "  `unordered` | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief {brief}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.roster-uaw.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.roster-uaw"]
+budget = "line"
+text = "  `unordered` | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief (to be written under {brief-root})"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.closes-line.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.closes-line"]
+budget = "line"
+text = "  {id}: `this` unit closes {asks}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-write.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-write"]
+budget = "line"
+text = "`SPEC` every unit below, IN THIS ORDER. This is YOUR GROUP and it is all you are responsible for; other writers hold the rest of this build concurrently."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-briefs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-briefs"]
+budget = "line"
+text = "`Read` the brief for each unit that names one, and no other brief:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-closes.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-closes"]
+budget = "line"
+text = "The asks each unit below answers. Write that unit's list into ITS spec header as the `closes` verb, and into no other unit's:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-each.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-each"]
+budget = "block"
+text = "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-each.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-each"]
+budget = "block"
+text = "A writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-template.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-template"]
+budget = "line"
+text = " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather than a claim"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-criteria.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.spec-criteria"]
+budget = "block"
+text = "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section 7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.spec-criteria.p2"
+level = 6
+type = "definition"
+scope = ["message.harness.unattended-build.spec-criteria"]
+budget = "line"
+text = "It authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. "
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "line"
+text = "`COMMIT` the specs this build's SPEC writers just authored, in ONE commit: {authored}. Every writer has returned, so you are the only writer. Do not edit any spec. In {repo}, in this order:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "1. Find each id's spec: the file under `{spec-folder}` whose H1 line opens `# <id> —`, which is the key `gen_build_index.py` reads the id from; its basename ends `-spec-<id>.md`, and the status header carries no id. Return them as `specs`, one `{id, path}` per id, repo-relative and forward-slashed. Then run `{driver} --check-specs {slug} {ids}` in {repo}; when it exits non-zero, run nothing further and return `committed: false` with its stdout in `why`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "2. Run the block below in {repo} exactly as written, except that every `<spec paths>` becomes those paths, space-separated, and `<attribution trailer>` becomes the attribution trailer the charter mandates. It is the only copy of this stage's git sequence: add no step to it. Run it as ONE Bash invocation: its record of the tree is a shell variable, and your Bash tool keeps no shell state between calls, so a block split across calls loses the record and refuses."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "`Its` lines, in order: record the tree before anything is staged, every untracked file listed singly, and every path that record lists other than those specs is FOREIGN, and is never staged by this stage; refuse, with nothing staged or rendered, when that record is missing;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "`refuse`, with nothing staged or rendered, when an input of the build-index generator carries a change the index does not hold, the inputs being the memory root the specs sit under, the memory-tree conf and the generator's own directory, because the generator reads tracked bytes off the disk and would render views the commit does not hold; stage the specs, because the generator renders over tracked specs only; render the generated views without writing bytecode caches; stage the specs AGAIN, because the render rewrote their records region after they were staged;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p6"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "refuse when the record is missing there, naming the cleanup the staged specs and rendered views leave owed; stage each path the render changed whose PATH the record does not list, listed the same way and compared by path alone, which are the generator's outputs; commit ONCE on the checked-out branch, naming only the specs and the paths that loop staged, so an entry already staged before the block stays staged and out of the commit, the message closing on one trailer block of `Pass: none` and the attribution trailer; and list the specs' own status, which must be empty."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p7"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "line"
+text = "Never `git add -A` or `git add -u`, never --no-verify, never amend, never push or merge."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p8"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "```sh\nset -e\nrec=$(git status --porcelain --untracked-files=all)\nif [ -z \"${rec+x}\" ]; then echo \"refused, nothing staged or rendered: the record of step 1, rec, is unset, so this block was split across Bash calls; run it as ONE invocation\" >&2; exit 1; fi\nroot=$(set -- <spec paths>; printf '%s' \"${1%%/builds/*}\")\nchanged=$(git diff --name-only -- \"$root\" .memory-tree.conf {{MEMORY_TREE_DIR}})\ndirty=''\nfor f in $changed; do case \" <spec paths> \" in *\" $f \"*) ;; *) dirty=\"$dirty $f\" ;; esac; done"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p9"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "if [ -n \"$(git ls-files --others -- .memory-tree.conf)\" ]; then dirty=\"$dirty .memory-tree.conf\"; fi\nif [ -n \"$dirty\" ]; then echo \"refused, nothing staged or rendered: an input of the build-index generator carries a change the index does not hold:$dirty\" >&2; exit 1; fi\ngit add -- <spec paths>\npython -B {{MEMORY_TREE_DIR}}/gen_build_index.py --write\ngit add -- <spec paths>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p10"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "if [ -z \"${rec+x}\" ]; then echo \"refused before the commit: the record of step 1, rec, is unset, so this block was split across Bash calls; the specs are staged and the views rendered, so restore every unstaged path under the memory root other than <spec paths>, then run git reset -q -- <spec paths>, then run the block again as ONE invocation\" >&2; exit 1; fi\ndelta=()\nwhile IFS= read -r line; do\n  if printf '%s\\n' \"$rec\" | cut -c4- | grep -xF -- \"${line#???}\" >/dev/null; then :; else git add -- \"${line#???}\"; delta+=(\"${line#???}\"); fi\ndone < <(git status --porcelain --untracked-files=all)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p11"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "git commit --only -q -m 'spec({slug}): {ids}' -m 'Committed by the spec commit stage of the build harness.' --trailer 'Pass: none' --trailer '<attribution trailer>' -- <spec paths> \"${delta[@]}\"\ngit status --porcelain -- <spec paths>\n```\n3. A step that exits non-zero stops the block: return `committed: false` with that step's output in `why`. That is how a refusal from the input check, a hook, the generator or git reaches this program. Do not edit a spec to clear it, and do not retry around it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.commit.p12"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.commit"]
+budget = "block"
+text = "4. When the block's last line prints anything, a spec is left dirty after the commit: return `committed: false` and quote those porcelain lines in `why`.\n5. Return `sha` as the full 40-hex `git rev-parse HEAD`.\n6. Run `{checklist}` over the commit just made and return its stdout VERBATIM as `checklist`, whatever its exit status; an empty selection returns an empty string."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.subjects.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.subjects"]
+budget = "line"
+text = "`Resolve` the blob of every spec in this build so an audit can be pinned at immutable bytes."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.subjects-rest.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.subjects-rest"]
+budget = "block"
+text = "For each unit above that HAS a spec path, run `git rev-parse HEAD:<specPath>` and `git hash-object <specPath>` in {repo} and return both as the full 40-character object names — `blob` and `tree` respectively, one entry per spec. Also read the first `**Status:**` line of `git show HEAD:<specPath>` and return the integer N of its `rev-N` field as `rev`. Return ONLY units whose spec exists and whose blob resolves; an unspecced unit is omitted rather than given an invented hash. Paths are repo-relative and forward-slashed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.subjects-rest.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.subjects-rest"]
+budget = "line"
+text = "A spec path that EXISTS in the working tree and does NOT resolve at HEAD goes in `notAtHead` as `{path}`, and never in `subjects`: it is a spec nothing has committed, so no blob can pin it.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.subjects-rest.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.subjects-rest"]
+budget = "block"
+text = "Then the bug-class checklist: read each resolved spec's `### Files touched (estimate)` section, the sub-head spelled with or without ` (estimate)`, collect its backticked paths, union them, and run `{checklist} <paths>` in {repo} with a 120-second timeout. Return its stdout verbatim as `checklist` and the paths as `checklistPaths`. Return NO `checklist` and a `checklistError` naming why instead when no path was declared, the command exits non-zero (name the code), it times out, or its stdout carries no line starting `- ` (write `no bug class selected`)."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.record.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.record"]
+budget = "line"
+text = "`Record` AUDIT round {round} with the driver and return its convergence token.\n\nRun exactly:\n  {command}\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.record-token.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.unattended-build.record-token"]
+budget = "block"
+text = "Return the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES saying the subject already carries a terminal review round, return terminalSubject: true with its stderr and no token — do not retry under another subject. If the command fails for any other reason, return its stderr rather than a token."
+
+[[unit]]
+tag = "unit.harness.unattended-build.record-token-held.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.record-token-held"]
+budget = "block"
+text = "Return the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal exit and the disposal records it afterwards: do NOT retry. Return terminalExit: true and exitState, the state word of the refusal's `exits <state>` clause, with no token."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.record-token-retry.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.record-token-retry"]
+budget = "block"
+text = "`Return` the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal exit: run the SAME command once more with{counts} --disposition promote appended, and return THAT run's token and exit code."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.record-token-held.p2"
+level = 6
+type = "definition"
+scope = ["message.harness.unattended-build.record-token-held", "message.harness.unattended-build.record-token-retry"]
+budget = "block"
+text = "If the command REFUSES saying the subject already carries a terminal review round, return terminalSubject: true with its stderr and no token — do not retry under another subject. If the command fails for any other reason, return its stderr rather than a token."
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "BEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope"]
+budget = "block"
+text = "Each NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope"]
+budget = "block"
+text = "Each {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-ask-nature-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope"]
+budget = "block"
+text = "Each NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-ask-nature-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope"]
+budget = "block"
+text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `memory/builds/{slug}/BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope"]
+budget = "block"
+text = "A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-ask-nature-readme"]
+budget = "block"
+text = "PROMOTE every NEW MECHANISM finding: add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-ask-sev-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope"]
+budget = "block"
+text = "Each {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-ask-sev-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope"]
+budget = "block"
+text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `memory/builds/{slug}/BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-ask-sev-readme"]
+budget = "block"
+text = "BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-rescope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-sev-rescope"]
+budget = "block"
+text = "BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-nature-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Each NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`)."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-nature-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-nature-readme.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-nature-readme"]
+budget = "block"
+text = "FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id. PROMOTE every NEW MECHANISM finding: add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-nature-rescope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "line"
+text = "FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-rescope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "PROMOTE every NEW MECHANISM finding: run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-sev-readme.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "Each {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`)."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-sev-readme.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-sev-readme"]
+budget = "block"
+text = "Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-record-sev-rescope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "GIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p6"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-record-nature-readme"]
+budget = "block"
+text = "Never guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-rescope.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Never guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p7"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Do not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-readme.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-record-sev-readme"]
+budget = "block"
+text = "Never guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-rescope.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "Never guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p8"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "RUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `memory/builds/{slug}/BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p9"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "EVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p10"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "Return `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p11"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Return in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-nature-readme.p12"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope"]
+budget = "block"
+text = "Return in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispose-block-sev-readme.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
+budget = "block"
+text = "Return in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.own-all.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.own-all"]
+budget = "line"
+text = "`BLOCKER`, HIGH, MEDIUM or LOW"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.own-blocker.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.own-blocker"]
+budget = "line"
+text = "`BLOCKER`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.own-high.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.own-high"]
+budget = "line"
+text = "`BLOCKER` or HIGH"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.promote-blocker.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.promote-blocker"]
+budget = "line"
+text = "`PROMOTE` every BLOCKER:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.promote-high.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.promote-high"]
+budget = "line"
+text = "`PROMOTE` every BLOCKER and every HIGH:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-all.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-all"]
+budget = "block"
+text = "PROMOTE every MEDIUM and every LOW too, each into a unit of its own (`review.findings all-own`), never batched: each unit's spec names its finding by report id in its §1. Add each such unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-all-nature.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-all-nature"]
+budget = "block"
+text = "PROMOTE every NEW MECHANISM MEDIUM and LOW too, each into a unit of its own (`review.findings all-own`), never batched: each unit's spec names its finding by report id in its §1. Add each such unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-blocker.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-blocker"]
+budget = "block"
+text = "PROMOTE every HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-blocker-nature.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-blocker-nature"]
+budget = "block"
+text = "PROMOTE every NEW MECHANISM HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-high.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-high"]
+budget = "block"
+text = "PROMOTE every MEDIUM and every LOW too, BATCHED: all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.batch-high-nature.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.batch-high-nature"]
+budget = "block"
+text = "PROMOTE every NEW MECHANISM MEDIUM and LOW too, BATCHED: all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.owner-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.owner-item"]
+budget = "line"
+text = ", `each` an owner item"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.edge-why.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.edge-why"]
+budget = "line"
+text = "A bullet written at one end only reds the hygiene gate's §3 edge join and leaves the other author having never read the handoff, which is the whole reason that join exists. "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-build.dispositions-promote.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-build.dispositions-promote"]
+budget = "block"
+text = " Return in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry. Every entry's `nature` is `new-mechanism`, because nothing folds under this rule."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"

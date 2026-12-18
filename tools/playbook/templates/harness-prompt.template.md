@@ -1090,3 +1090,412 @@
 
 ## harness.tier2-review.synth-twin-flags-field
 <!-- units: message.harness.tier2-review.synth-twin-flags-field -->
+
+## harness.unattended-build.ground
+<!-- units: message.harness.unattended-build.ground -->
+<!-- slot: mode -->
+<!-- slot: repo -->
+<!-- slot: slug -->
+<!-- slot: scratch -->
+<!-- slot: mode-line -->
+
+## harness.unattended-build.ground-attended
+<!-- units: message.harness.unattended-build.ground-attended -->
+
+## harness.unattended-build.ground-unattended
+<!-- units: message.harness.unattended-build.ground-unattended -->
+
+## harness.unattended-build.ground-owner
+<!-- units: message.harness.unattended-build.ground-owner -->
+
+## harness.unattended-build.ground-silent
+<!-- units: message.harness.unattended-build.ground-silent -->
+
+## harness.unattended-build.role-stamp
+<!-- units: message.harness.unattended-build.role-stamp -->
+<!-- slot: role -->
+
+## harness.unattended-build.roster-opb
+<!-- units: message.harness.unattended-build.roster-opb -->
+<!-- slot: order -->
+<!-- slot: id -->
+<!-- slot: spec -->
+<!-- slot: brief -->
+
+## harness.unattended-build.roster-opw
+<!-- units: message.harness.unattended-build.roster-opw -->
+<!-- slot: order -->
+<!-- slot: id -->
+<!-- slot: spec -->
+<!-- slot: brief-root -->
+
+## harness.unattended-build.roster-oab
+<!-- units: message.harness.unattended-build.roster-oab -->
+<!-- slot: order -->
+<!-- slot: id -->
+<!-- slot: slug -->
+<!-- slot: brief -->
+
+## harness.unattended-build.roster-oaw
+<!-- units: message.harness.unattended-build.roster-oaw -->
+<!-- slot: order -->
+<!-- slot: id -->
+<!-- slot: slug -->
+<!-- slot: brief-root -->
+
+## harness.unattended-build.roster-upb
+<!-- units: message.harness.unattended-build.roster-upb -->
+<!-- slot: id -->
+<!-- slot: spec -->
+<!-- slot: brief -->
+
+## harness.unattended-build.roster-upw
+<!-- units: message.harness.unattended-build.roster-upw -->
+<!-- slot: id -->
+<!-- slot: spec -->
+<!-- slot: brief-root -->
+
+## harness.unattended-build.roster-uab
+<!-- units: message.harness.unattended-build.roster-uab -->
+<!-- slot: id -->
+<!-- slot: slug -->
+<!-- slot: brief -->
+
+## harness.unattended-build.roster-uaw
+<!-- units: message.harness.unattended-build.roster-uaw -->
+<!-- slot: id -->
+<!-- slot: slug -->
+<!-- slot: brief-root -->
+
+## harness.unattended-build.closes-line
+<!-- units: message.harness.unattended-build.closes-line -->
+<!-- slot: id -->
+<!-- slot: asks -->
+
+## harness.unattended-build.spec-write
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.spec-write -->
+<!-- slot: roster -->
+<!-- slot: rest -->
+
+## harness.unattended-build.spec-briefs
+<!-- units: message.harness.unattended-build.spec-briefs -->
+<!-- slot: briefs -->
+
+## harness.unattended-build.spec-closes
+<!-- units: message.harness.unattended-build.spec-closes -->
+<!-- slot: closes -->
+
+## harness.unattended-build.spec-each
+<!-- units: message.harness.unattended-build.spec-each -->
+<!-- slot: template -->
+<!-- slot: criteria -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: ids -->
+<!-- slot: repo -->
+
+## harness.unattended-build.spec-template
+<!-- units: message.harness.unattended-build.spec-template -->
+
+## harness.unattended-build.spec-criteria
+<!-- units: message.harness.unattended-build.spec-criteria -->
+
+## harness.unattended-build.commit
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.commit -->
+<!-- slot: authored -->
+<!-- slot: repo -->
+<!-- slot: spec-folder -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: ids -->
+<!-- slot: checklist -->
+
+## harness.unattended-build.subjects
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.subjects -->
+<!-- slot: roster -->
+<!-- slot: rest -->
+
+## harness.unattended-build.subjects-rest
+<!-- units: message.harness.unattended-build.subjects-rest -->
+<!-- slot: repo -->
+<!-- slot: checklist -->
+
+## harness.unattended-build.record
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.record -->
+<!-- slot: token -->
+<!-- slot: round -->
+<!-- slot: command -->
+
+## harness.unattended-build.record-token
+<!-- units: message.harness.unattended-build.record-token -->
+
+## harness.unattended-build.record-token-held
+<!-- units: message.harness.unattended-build.record-token-held -->
+
+## harness.unattended-build.record-token-retry
+<!-- units: message.harness.unattended-build.record-token-retry -->
+<!-- slot: counts -->
+
+## harness.unattended-build.dispose-block-nature-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-block-nature-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: report-stem -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: slug -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-block-nature-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-block-nature-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: report-stem -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-block-sev-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-block-sev-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: promote -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: slug -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.dispose-block-sev-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-block-sev-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: promote -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.dispose-ask-nature-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-ask-nature-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: slug -->
+<!-- slot: report-stem -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-ask-nature-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-ask-nature-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: slug -->
+<!-- slot: report-stem -->
+<!-- slot: driver -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-ask-sev-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-ask-sev-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: slug -->
+<!-- slot: report-stem -->
+<!-- slot: promote -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.dispose-ask-sev-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-ask-sev-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: slug -->
+<!-- slot: report-stem -->
+<!-- slot: promote -->
+<!-- slot: driver -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.dispose-record-nature-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-record-nature-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: report-stem -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: slug -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-record-nature-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-record-nature-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: report-stem -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+
+## harness.unattended-build.dispose-record-sev-readme
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-record-sev-readme -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: promote -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: slug -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.dispose-record-sev-rescope
+<!-- slot: ground -->
+<!-- units: message.harness.unattended-build.dispose-record-sev-rescope -->
+<!-- slot: report -->
+<!-- slot: verdict -->
+<!-- slot: confirmed -->
+<!-- slot: blockers -->
+<!-- slot: highs -->
+<!-- slot: unverified -->
+<!-- slot: own -->
+<!-- slot: promote -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: batch -->
+<!-- slot: left-shift -->
+<!-- slot: owner-item -->
+<!-- slot: edge-why -->
+<!-- slot: dispositions -->
+
+## harness.unattended-build.own-all
+<!-- units: message.harness.unattended-build.own-all -->
+
+## harness.unattended-build.own-blocker
+<!-- units: message.harness.unattended-build.own-blocker -->
+
+## harness.unattended-build.own-high
+<!-- units: message.harness.unattended-build.own-high -->
+
+## harness.unattended-build.promote-blocker
+<!-- units: message.harness.unattended-build.promote-blocker -->
+
+## harness.unattended-build.promote-high
+<!-- units: message.harness.unattended-build.promote-high -->
+
+## harness.unattended-build.batch-all
+<!-- units: message.harness.unattended-build.batch-all -->
+
+## harness.unattended-build.batch-all-nature
+<!-- units: message.harness.unattended-build.batch-all-nature -->
+
+## harness.unattended-build.batch-blocker
+<!-- units: message.harness.unattended-build.batch-blocker -->
+
+## harness.unattended-build.batch-blocker-nature
+<!-- units: message.harness.unattended-build.batch-blocker-nature -->
+
+## harness.unattended-build.batch-high
+<!-- units: message.harness.unattended-build.batch-high -->
+
+## harness.unattended-build.batch-high-nature
+<!-- units: message.harness.unattended-build.batch-high-nature -->
+
+## harness.unattended-build.owner-item
+<!-- units: message.harness.unattended-build.owner-item -->
+
+## harness.unattended-build.edge-why
+<!-- units: message.harness.unattended-build.edge-why -->
+
+## harness.unattended-build.dispositions-promote
+<!-- units: message.harness.unattended-build.dispositions-promote -->

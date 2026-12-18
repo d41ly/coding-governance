@@ -623,6 +623,16 @@
       "file": "tools/runtime/progress_fixture.py"
     },
     {
+      "id": "ROLE_STAMP",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "ROLE_STAMP",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
       "id": "Ranked",
       "kind": "class",
       "file": "tools/codebase-map/reuse_lookup.py"

@@ -990,10 +990,10 @@ cw1=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-2 · spec-write'
 o=$(run_wf "$CL_NONE" "$CL_RET")
 cn0=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-1 · spec-write' | grep '^prompt:')
 cn1=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-2 · spec-write' | grep '^prompt:')
-has    "closes: the unit's ids reach its own writer" "$cw0" "A-tBFix-1: this unit closes EXMP-aFoo-3 EXMP-aFoo-4"
+has    "closes: the unit's ids reach its own writer" "$cw0" "A-tBFix-1: \`this\` unit closes EXMP-aFoo-3 EXMP-aFoo-4"
 hasnt_ "closes: the other unit's writer is not handed them" "$cw1" "EXMP-aFoo-3"
 same   "closes: a unit with no closes gets its prompt unchanged" "$cw1" "$cn1"
-hasnt_ "closes: with no closes anywhere, no writer is told of any" "$cn0" "this unit closes"
+hasnt_ "closes: with no closes anywhere, no writer is told of any" "$cn0" "unit closes"
 n=$((n+1)); if [ -n "$cw1" ] && [ -n "$cn1" ]; then echo "ok   closes: both controls captured a prompt"; else echo "FAIL closes: a control captured no prompt, so the byte comparison above compared two empty strings"; st=1; fi
 o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","closes":"EXMP-aFoo-3"}]}' "$CL_RET")
 has "closes: a string in place of a list THROWS by name" "$o" "carries a \`closes\` that is not a non-empty array of ask ids"
@@ -3402,15 +3402,15 @@ has    "OC4 AC2 typed: the disposal spawns as its type" "$OC_TYPED" "type:dispos
 has    "OC4 AC2 typed: the resolver keeps today's spawn" "$OC_TYPED" "type:subjects:-"
 has    "OC4 AC2 typed: the round recorder keeps today's spawn" "$OC_TYPED" "type:record:-"
 OC_P=$(printf '%s' "$OC_TYPED" | grep '^prompt:spec-write:')
-has    "OC4 AC2 typed: the spec prompt carries the stamp" "$OC_P" "This stage runs as the gov-spec-writer agent type: your role is your system prompt"
+has    "OC4 AC2 typed: the spec prompt carries the stamp" "$OC_P" "\`This\` stage runs as the gov-spec-writer agent type: your role is your system prompt"
 hasnt_ "OC4 AC2 typed: the spec prompt leaves out the criterion craft" "$OC_P" "stalls for hours"
 hasnt_ "OC4 AC2 typed: ...and the no-code order" "$OC_P" "DO NOT WRITE PRODUCT CODE"
 hasnt_ "OC4 AC2 typed: ...and the reuse craft" "$OC_P" "real probe rather than a claim"
 has    "OC4 AC2 typed: the spec prompt keeps the order sentence, rejoined" "$OC_P" "Otherwise author it, and give its status header the \`order\` verb this roster names."
 has    "OC4 AC2 typed: ...and the id sentence" "$OC_P" "Name every unit in"
-has    "OC4 AC2 typed: the commit prompt carries its stamp" "$(printf '%s' "$OC_TYPED" | grep '^prompt:commit:')" "This stage runs as the gov-x agent type"
+has    "OC4 AC2 typed: the commit prompt carries its stamp" "$(printf '%s' "$OC_TYPED" | grep '^prompt:commit:')" "\`This\` stage runs as the gov-x agent type"
 OC_P=$(printf '%s' "$OC_TYPED" | grep '^prompt:dispose:')
-has    "OC4 AC2 typed: the disposal prompt carries its stamp" "$OC_P" "This stage runs as the gov-spec-writer agent type"
+has    "OC4 AC2 typed: the disposal prompt carries its stamp" "$OC_P" "\`This\` stage runs as the gov-spec-writer agent type"
 hasnt_ "OC4 AC2 typed: ...and leaves out the edge join's rationale" "$OC_P" "the whole reason that join exists"
 has    "OC4 AC2 typed: ...and still asks for edges" "$OC_P" "Return in \`edges\` EVERY §3 edge bullet"
 OC_P=$(printf '%s' "$OC_UNTYPED" | grep '^prompt:spec-write:')
@@ -3418,7 +3418,7 @@ has    "OC4 AC2 untyped: the spans stand in an untyped prompt" "$OC_P" "real pro
 has    "OC4 AC1 untyped: the spec prompt keeps the criterion craft" "$OC_P" "stalls for hours"
 has    "OC4 AC1 untyped: ...and the no-code order" "$OC_P" "DO NOT WRITE PRODUCT CODE"
 has    "OC4 AC1 untyped: the disposal prompt keeps the edge join's rationale" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:dispose:')" "the whole reason that join exists"
-hasnt_ "OC4 AC1 untyped: no prompt carries a role stamp" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:')" "This stage runs as the"
+hasnt_ "OC4 AC1 untyped: no prompt carries a role stamp" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:')" "stage runs as the"
 same   "OC4 AC2 typed: the audit forwards its three review roles" "$(printf '%s' "$OC_TYPED" | grep '^wfroles:' | sort -u)" 'wfroles:{"skeptic":"gov-skeptic","specFinder":"gov-reviewer","synthesis":"gov-synthesizer"}'
 has    "OC4 AC2 typed: ...beside workerType none" "$(printf '%s' "$OC_TYPED" | grep '^wargs:' | head -1)" '"workerType":"none"'
 has    "OC4 AC2 typed: the builder type travels to the child" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"roles":{"builder":"gov-builder"}'
@@ -3743,7 +3743,7 @@ has    "FA3 AC1 ...and the row counts the fold" "$(printf '%s\n' "$o" | grep '^p
 has    "FA3 AC1 ...and the log names the rule" "$o" "disposing by nature, on CONVERGED too"
 p=$(printf '%s\n' "$o" | grep '^prompt:dispose:')
 for fa3 in 'BY NATURE, independent of severity' 'a section 9 line naming `r` and the finding id.' \
-  'PROMOTE every NEW MECHANISM finding:' 'Each NEW MECHANISM BLOCKER or HIGH id is its own unit' \
+  'PROMOTE every NEW MECHANISM finding:' 'Each NEW MECHANISM `BLOCKER` or HIGH id is its own unit' \
   'PROMOTE every NEW MECHANISM MEDIUM and LOW too, BATCHED:' 'Return in `dispositions` one entry per finding per spec' \
   '`**Specs:**` line'; do
   has  "FA3 AC1 the by-nature prompt carries: $fa3" "$p" "$fa3"
@@ -3843,7 +3843,10 @@ has    "FA3 AC7 ...the retry is today's" "$(printf '%s\n' "$o" | grep '^prompt:r
 o=$(run_wf "$FA3_BAD" '{}')
 has    "FA3 AC8 a value outside the pair refuses by name" "$o" 'THROW unattended-build: `disposal` must be one of by-nature, promote-all'
 hasnt_ "FA3 AC8 ...before any agent spawns" "$o" "agent:"
-same   "FA3 AC9 the render states the rule on one line" "$(grep -c 'disposes a spec audit BY NATURE' "$F")" "1"
+# TOOL-dWellOiledMachine-969 - the rule is the units of the by-nature host-line sections, one line each in PROMPTS
+# (spec 968 R9), so the lines spelling it are exactly those sections, and at least one.
+fa3_n=$(grep -c '"harness\.unattended-build\.dispose-[a-z]*-nature-[a-z]*": {' "$F")
+same   "FA3 AC9 the render states the rule in its by-nature sections alone" "$(grep -c 'disposes a spec audit BY NATURE' "$F") $([ "$fa3_n" -ge 1 ] && echo floor)" "$fa3_n floor"
 
 # ================================================== TOOL-dFoldedAudit-4 — A REPAIR EDITS ITS UNBUILT SIBLING
 # The FA3 doubles, so every run is strict and a schema that loses `siblingEdits` loses it here. The staged
