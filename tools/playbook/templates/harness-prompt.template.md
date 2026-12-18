@@ -1,0 +1,1092 @@
+## harness.tier2-review.checklist
+<!-- units: message.harness.tier2-review.checklist -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: head -->
+
+## harness.tier2-review.probe
+<!-- units: message.harness.tier2-review.probe -->
+<!-- slot: step-two -->
+<!-- slot: step-three -->
+<!-- slot: probe-rest -->
+<!-- slot: repo -->
+
+## harness.tier2-review.probe-blobs
+<!-- units: message.harness.tier2-review.probe-blobs -->
+<!-- slot: paths -->
+<!-- slot: repo -->
+
+## harness.tier2-review.probe-shas
+<!-- units: message.harness.tier2-review.probe-shas -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: head -->
+
+## harness.tier2-review.probe-dir-spec
+<!-- units: message.harness.tier2-review.probe-dir-spec -->
+<!-- slot: key -->
+
+## harness.tier2-review.probe-dir-diff
+<!-- units: message.harness.tier2-review.probe-dir-diff -->
+<!-- slot: kind -->
+<!-- slot: round -->
+<!-- slot: print -->
+
+## harness.tier2-review.probe-rest
+<!-- units: message.harness.tier2-review.probe-rest -->
+<!-- slot: repo -->
+<!-- slot: manifest -->
+<!-- slot: shape -->
+
+## harness.tier2-review.probe-shape-spec
+<!-- units: message.harness.tier2-review.probe-shape-spec -->
+
+## harness.tier2-review.probe-shape-diff
+<!-- units: message.harness.tier2-review.probe-shape-diff -->
+
+## harness.tier2-review.brief-repo
+<!-- units: message.harness.tier2-review.brief-repo -->
+<!-- slot: repo -->
+
+## harness.tier2-review.brief-subjects
+<!-- units: message.harness.tier2-review.brief-subjects -->
+<!-- slot: subjects -->
+
+## harness.tier2-review.brief-subject
+<!-- units: message.harness.tier2-review.brief-subject -->
+<!-- slot: path -->
+<!-- slot: blob -->
+
+## harness.tier2-review.brief-subject-moved
+<!-- units: message.harness.tier2-review.brief-subject-moved -->
+<!-- slot: path -->
+<!-- slot: blob -->
+<!-- slot: now -->
+
+## harness.tier2-review.brief-diff
+<!-- units: message.harness.tier2-review.brief-diff -->
+<!-- slot: diff -->
+
+## harness.tier2-review.brief-context
+<!-- units: message.harness.tier2-review.brief-context -->
+<!-- slot: context -->
+
+## harness.tier2-review.round-first
+<!-- units: message.harness.tier2-review.round-first -->
+<!-- slot: round -->
+
+## harness.tier2-review.round-degraded
+<!-- units: message.harness.tier2-review.round-degraded -->
+<!-- slot: round -->
+
+## harness.tier2-review.round-fold
+<!-- units: message.harness.tier2-review.round-fold -->
+<!-- slot: subjects -->
+<!-- slot: round -->
+
+## harness.tier2-review.fold-subject-none
+<!-- units: message.harness.tier2-review.fold-subject-none -->
+<!-- slot: path -->
+
+## harness.tier2-review.fold-subject-same
+<!-- units: message.harness.tier2-review.fold-subject-same -->
+<!-- slot: path -->
+
+## harness.tier2-review.fold-subject-diff
+<!-- units: message.harness.tier2-review.fold-subject-diff -->
+<!-- slot: path -->
+<!-- slot: repo -->
+<!-- slot: prev -->
+<!-- slot: blob -->
+
+## harness.tier2-review.round-fold-diff
+<!-- units: message.harness.tier2-review.round-fold-diff -->
+<!-- slot: round -->
+
+## harness.tier2-review.brief-scope
+<!-- units: message.harness.tier2-review.brief-scope -->
+<!-- slot: repo -->
+<!-- slot: base -->
+
+## harness.tier2-review.by-design-skeptic
+<!-- units: message.harness.tier2-review.by-design-skeptic -->
+<!-- slot: by-design -->
+
+## harness.tier2-review.by-design-finder
+<!-- units: message.harness.tier2-review.by-design-finder -->
+<!-- slot: by-design -->
+
+## harness.tier2-review.prior-skeptic
+<!-- units: message.harness.tier2-review.prior-skeptic -->
+<!-- slot: prior -->
+
+## harness.tier2-review.prior-finder
+<!-- units: message.harness.tier2-review.prior-finder -->
+<!-- slot: prior -->
+
+## harness.tier2-review.prior-no-ref
+<!-- units: message.harness.tier2-review.prior-no-ref -->
+
+## harness.tier2-review.prior-no-claim
+<!-- units: message.harness.tier2-review.prior-no-claim -->
+
+## harness.tier2-review.prior-none-supplied
+<!-- units: message.harness.tier2-review.prior-none-supplied -->
+<!-- slot: round -->
+
+## harness.tier2-review.prior-first
+<!-- units: message.harness.tier2-review.prior-first -->
+<!-- slot: reviewed -->
+
+## harness.tier2-review.prior-whole-spec
+<!-- units: message.harness.tier2-review.prior-whole-spec -->
+
+## harness.tier2-review.prior-whole-diff
+<!-- units: message.harness.tier2-review.prior-whole-diff -->
+
+## harness.tier2-review.intent-sibling
+<!-- units: message.harness.tier2-review.intent-sibling -->
+<!-- slot: listed -->
+
+## harness.tier2-review.intent-sibling-none
+<!-- units: message.harness.tier2-review.intent-sibling-none -->
+
+## harness.tier2-review.intent
+<!-- units: message.harness.tier2-review.intent -->
+<!-- slot: intent-rest -->
+
+## harness.tier2-review.intent-named
+<!-- units: message.harness.tier2-review.intent-named -->
+<!-- slot: listed -->
+<!-- slot: named-read -->
+
+## harness.tier2-review.intent-named-read
+<!-- units: message.harness.tier2-review.intent-named-read -->
+<!-- slot: repo -->
+
+## harness.tier2-review.intent-commits
+<!-- units: message.harness.tier2-review.intent-commits -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: head -->
+<!-- slot: no-spec -->
+
+## harness.tier2-review.intent-no-spec
+<!-- units: message.harness.tier2-review.intent-no-spec -->
+
+## harness.tier2-review.probe-policy
+<!-- units: message.harness.tier2-review.probe-policy -->
+<!-- slot: repo -->
+<!-- slot: scratch -->
+
+## harness.tier2-review.walk-brief
+<!-- units: message.harness.tier2-review.walk-brief -->
+<!-- slot: scenarios -->
+<!-- slot: walk-rest -->
+<!-- slot: run -->
+<!-- slot: runs -->
+<!-- slot: slicing -->
+<!-- slot: slot -->
+<!-- slot: cell-count -->
+<!-- slot: item-count -->
+<!-- slot: scenario-count -->
+
+## harness.tier2-review.walk-items
+<!-- units: message.harness.tier2-review.walk-items -->
+<!-- slot: items -->
+<!-- slot: walk-rest -->
+
+## harness.tier2-review.walk-item
+<!-- units: message.harness.tier2-review.walk-item -->
+<!-- slot: tag -->
+<!-- slot: step -->
+
+## harness.tier2-review.walk-cells
+<!-- units: message.harness.tier2-review.walk-cells -->
+<!-- slot: cells -->
+<!-- slot: seed -->
+
+## harness.tier2-review.walk-seed-none
+<!-- units: message.harness.tier2-review.walk-seed-none -->
+
+## harness.tier2-review.walk-seed
+<!-- units: message.harness.tier2-review.walk-seed -->
+<!-- slot: seed -->
+<!-- slot: key-sha -->
+
+## harness.tier2-review.lens-note
+<!-- units: message.harness.tier2-review.lens-note -->
+<!-- slot: note -->
+
+## harness.tier2-review.checklist-block
+<!-- units: message.harness.tier2-review.checklist-block -->
+<!-- slot: checklist-rest -->
+
+## harness.tier2-review.checklist-share
+<!-- units: message.harness.tier2-review.checklist-share -->
+<!-- slot: share-items -->
+<!-- slot: sweep -->
+<!-- slot: held -->
+<!-- slot: total -->
+
+## harness.tier2-review.checklist-item
+<!-- units: message.harness.tier2-review.checklist-item -->
+<!-- slot: n -->
+<!-- slot: text -->
+
+## harness.tier2-review.checklist-sweep
+<!-- units: message.harness.tier2-review.checklist-sweep -->
+<!-- slot: subject -->
+
+## harness.tier2-review.checklist-subject-spec
+<!-- units: message.harness.tier2-review.checklist-subject-spec -->
+
+## harness.tier2-review.checklist-subject-diff
+<!-- units: message.harness.tier2-review.checklist-subject-diff -->
+
+## harness.tier2-review.checklist-none
+<!-- units: message.harness.tier2-review.checklist-none -->
+<!-- slot: total -->
+
+## harness.tier2-review.acquire-spec
+<!-- units: message.harness.tier2-review.acquire-spec -->
+<!-- slot: lens -->
+<!-- slot: repo -->
+
+## harness.tier2-review.acquire-spec-role
+<!-- units: message.harness.tier2-review.acquire-spec-role -->
+<!-- slot: repo -->
+
+## harness.tier2-review.acquire-diff
+<!-- units: message.harness.tier2-review.acquire-diff -->
+<!-- slot: lens -->
+<!-- slot: diff -->
+
+## harness.tier2-review.acquire-diff-role
+<!-- units: message.harness.tier2-review.acquire-diff-role -->
+<!-- slot: diff -->
+
+## harness.tier2-review.find
+<!-- slot: brief -->
+<!-- slot: acquire -->
+<!-- units: message.harness.tier2-review.find -->
+<!-- slot: lens-rest -->
+<!-- slot: lens-brief -->
+
+## harness.tier2-review.emit-spec
+<!-- units: message.harness.tier2-review.emit-spec -->
+<!-- slot: repo -->
+<!-- slot: nits -->
+
+## harness.tier2-review.emit-nits
+<!-- units: message.harness.tier2-review.emit-nits -->
+
+## harness.tier2-review.emit-diff
+<!-- units: message.harness.tier2-review.emit-diff -->
+<!-- slot: scope -->
+
+## harness.tier2-review.emit-scope-role
+<!-- units: message.harness.tier2-review.emit-scope-role -->
+
+## harness.tier2-review.emit-scope
+<!-- units: message.harness.tier2-review.emit-scope -->
+
+## harness.tier2-review.rubric
+<!-- units: message.harness.tier2-review.rubric -->
+<!-- slot: blocker -->
+<!-- slot: high -->
+<!-- slot: medium -->
+<!-- slot: low -->
+
+## harness.tier2-review.rubric-blocker-spec
+<!-- units: message.harness.tier2-review.rubric-blocker-spec -->
+
+## harness.tier2-review.rubric-blocker-diff
+<!-- units: message.harness.tier2-review.rubric-blocker-diff -->
+
+## harness.tier2-review.rubric-high-spec
+<!-- units: message.harness.tier2-review.rubric-high-spec -->
+
+## harness.tier2-review.rubric-medium-spec
+<!-- units: message.harness.tier2-review.rubric-medium-spec -->
+
+## harness.tier2-review.rubric-low-spec
+<!-- units: message.harness.tier2-review.rubric-low-spec -->
+
+## harness.tier2-review.rubric-low-diff
+<!-- units: message.harness.tier2-review.rubric-low-diff -->
+
+## harness.tier2-review.durability-find
+<!-- units: message.harness.tier2-review.durability-find -->
+<!-- slot: key -->
+<!-- slot: key-dir -->
+<!-- slot: name -->
+
+## harness.tier2-review.durability-find-how
+<!-- units: message.harness.tier2-review.durability-find-how -->
+<!-- slot: key -->
+<!-- slot: key-dir -->
+<!-- slot: name -->
+<!-- slot: repo -->
+
+## harness.tier2-review.no-write
+<!-- units: message.harness.tier2-review.no-write -->
+
+## harness.tier2-review.return-walk
+<!-- units: message.harness.tier2-review.return-walk -->
+<!-- slot: lens -->
+
+## harness.tier2-review.return-spec
+<!-- units: message.harness.tier2-review.return-spec -->
+<!-- slot: lens -->
+
+## harness.tier2-review.return-diff
+<!-- units: message.harness.tier2-review.return-diff -->
+<!-- slot: lens -->
+
+## harness.tier2-review.verify
+<!-- slot: brief -->
+<!-- slot: judge -->
+<!-- units: message.harness.tier2-review.verify -->
+<!-- slot: verify-rest -->
+
+## harness.tier2-review.verify-judge-spec
+<!-- units: message.harness.tier2-review.verify-judge-spec -->
+<!-- slot: stance -->
+
+## harness.tier2-review.verify-stance-spec-role
+<!-- units: message.harness.tier2-review.verify-stance-spec-role -->
+
+## harness.tier2-review.verify-stance-spec
+<!-- units: message.harness.tier2-review.verify-stance-spec -->
+
+## harness.tier2-review.verify-judge-diff
+<!-- units: message.harness.tier2-review.verify-judge-diff -->
+<!-- slot: stance -->
+
+## harness.tier2-review.verify-stance-diff-role
+<!-- units: message.harness.tier2-review.verify-stance-diff-role -->
+
+## harness.tier2-review.verify-stance-diff
+<!-- units: message.harness.tier2-review.verify-stance-diff -->
+
+## harness.tier2-review.verify-findings
+<!-- slot: rubric -->
+<!-- units: message.harness.tier2-review.verify-findings -->
+<!-- slot: findings -->
+<!-- slot: verify-close -->
+
+## harness.tier2-review.verify-none
+<!-- units: message.harness.tier2-review.verify-none -->
+
+## harness.tier2-review.verify-finding
+<!-- units: message.harness.tier2-review.verify-finding -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+
+## harness.tier2-review.verify-finding-spec
+<!-- units: message.harness.tier2-review.verify-finding-spec -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+<!-- slot: evidence -->
+
+## harness.tier2-review.verify-cells
+<!-- units: message.harness.tier2-review.verify-cells -->
+<!-- slot: cells -->
+
+## harness.tier2-review.verify-cell
+<!-- units: message.harness.tier2-review.verify-cell -->
+<!-- slot: item -->
+<!-- slot: scenario -->
+<!-- slot: actor -->
+<!-- slot: needs -->
+<!-- slot: witness -->
+<!-- slot: route -->
+
+## harness.tier2-review.fix-class
+<!-- units: message.harness.tier2-review.fix-class -->
+
+## harness.tier2-review.fix-instance
+<!-- units: message.harness.tier2-review.fix-instance -->
+<!-- slot: touched -->
+
+## harness.tier2-review.fix-touched-spec
+<!-- units: message.harness.tier2-review.fix-touched-spec -->
+
+## harness.tier2-review.fix-touched-code
+<!-- units: message.harness.tier2-review.fix-touched-code -->
+
+## harness.tier2-review.verify-fix-verdict
+<!-- slot: fix-question -->
+<!-- units: message.harness.tier2-review.verify-fix-verdict -->
+
+## harness.tier2-review.durability-verify
+<!-- units: message.harness.tier2-review.durability-verify -->
+<!-- slot: key -->
+<!-- slot: batch -->
+<!-- slot: ids -->
+<!-- slot: key-dir -->
+<!-- slot: n -->
+
+## harness.tier2-review.durability-verify-how
+<!-- units: message.harness.tier2-review.durability-verify-how -->
+<!-- slot: key -->
+<!-- slot: batch -->
+<!-- slot: ids -->
+<!-- slot: key-dir -->
+<!-- slot: n -->
+<!-- slot: repo -->
+
+## harness.tier2-review.verify-return
+<!-- units: message.harness.tier2-review.verify-return -->
+<!-- slot: instance -->
+<!-- slot: count -->
+<!-- slot: ids -->
+<!-- slot: cells-return -->
+
+## harness.tier2-review.verify-instance
+<!-- units: message.harness.tier2-review.verify-instance -->
+
+## harness.tier2-review.verify-cells-return
+<!-- units: message.harness.tier2-review.verify-cells-return -->
+
+## harness.tier2-review.synthesis
+<!-- units: message.harness.tier2-review.synthesis -->
+<!-- slot: report-body -->
+<!-- slot: context -->
+
+## harness.tier2-review.synth-walk-gaps
+<!-- units: message.harness.tier2-review.synth-walk-gaps -->
+<!-- slot: gaps -->
+<!-- slot: gap-count -->
+
+## harness.tier2-review.synth-confirmed
+<!-- units: message.harness.tier2-review.synth-confirmed -->
+<!-- slot: confirmed-items -->
+<!-- slot: unverified-block -->
+
+## harness.tier2-review.none-listed
+<!-- units: message.harness.tier2-review.none-listed -->
+
+## harness.tier2-review.synth-confirmed-item
+<!-- units: message.harness.tier2-review.synth-confirmed-item -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-confirmed-item-run
+<!-- units: message.harness.tier2-review.synth-confirmed-item-run -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: lens -->
+<!-- slot: run -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-regraded-item
+<!-- units: message.harness.tier2-review.synth-regraded-item -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-regraded-item-run
+<!-- units: message.harness.tier2-review.synth-regraded-item-run -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: run -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-ungraded-item
+<!-- units: message.harness.tier2-review.synth-ungraded-item -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-ungraded-item-run
+<!-- units: message.harness.tier2-review.synth-ungraded-item-run -->
+<!-- slot: id -->
+<!-- slot: grade -->
+<!-- slot: lens -->
+<!-- slot: run -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix-line -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-unverified
+<!-- units: message.harness.tier2-review.synth-unverified -->
+<!-- slot: unverified-items -->
+<!-- slot: after-unverified -->
+
+## harness.tier2-review.synth-uncertain-item
+<!-- units: message.harness.tier2-review.synth-uncertain-item -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-uncertain-item-bare
+<!-- units: message.harness.tier2-review.synth-uncertain-item-bare -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+
+## harness.tier2-review.synth-cell-item
+<!-- units: message.harness.tier2-review.synth-cell-item -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+<!-- slot: cell -->
+
+## harness.tier2-review.synth-unverdicted-item
+<!-- units: message.harness.tier2-review.synth-unverdicted-item -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: impact -->
+<!-- slot: fix -->
+
+## harness.tier2-review.synth-refuted
+<!-- units: message.harness.tier2-review.synth-refuted -->
+<!-- slot: refuted-items -->
+<!-- slot: pairs -->
+
+## harness.tier2-review.synth-refuted-item
+<!-- units: message.harness.tier2-review.synth-refuted-item -->
+<!-- slot: id -->
+<!-- slot: severity -->
+<!-- slot: lens -->
+<!-- slot: ref -->
+<!-- slot: claim -->
+<!-- slot: reason -->
+
+## harness.tier2-review.synth-pairs
+<!-- units: message.harness.tier2-review.synth-pairs -->
+<!-- slot: pair-items -->
+<!-- slot: twin-flags -->
+
+## harness.tier2-review.synth-pair
+<!-- units: message.harness.tier2-review.synth-pair -->
+<!-- slot: confirmed -->
+<!-- slot: refuted -->
+<!-- slot: file -->
+<!-- slot: at -->
+
+## harness.tier2-review.synth-twin-flags
+<!-- units: message.harness.tier2-review.synth-twin-flags -->
+
+## harness.tier2-review.synth-twin-run
+<!-- units: message.harness.tier2-review.synth-twin-run -->
+<!-- slot: cross-items -->
+<!-- slot: candidate -->
+
+## harness.tier2-review.synth-cross-pair
+<!-- units: message.harness.tier2-review.synth-cross-pair -->
+<!-- slot: a -->
+<!-- slot: b -->
+<!-- slot: file -->
+<!-- slot: at -->
+
+## harness.tier2-review.synth-twin-candidate
+<!-- units: message.harness.tier2-review.synth-twin-candidate -->
+
+## harness.tier2-review.synth-grades
+<!-- slot: rubric -->
+<!-- units: message.harness.tier2-review.synth-grades -->
+<!-- slot: lens-yield -->
+<!-- slot: integrity -->
+<!-- slot: report-address -->
+<!-- slot: repo -->
+<!-- slot: review-dir -->
+<!-- slot: instance-fix -->
+<!-- slot: intensity -->
+<!-- slot: raw -->
+<!-- slot: confirmed -->
+<!-- slot: refuted -->
+<!-- slot: merged -->
+<!-- slot: unverified -->
+<!-- slot: uncertain -->
+<!-- slot: precision -->
+
+## harness.tier2-review.synth-address-spec
+<!-- units: message.harness.tier2-review.synth-address-spec -->
+
+## harness.tier2-review.synth-address-diff
+<!-- units: message.harness.tier2-review.synth-address-diff -->
+
+## harness.tier2-review.synth-instance-fix
+<!-- units: message.harness.tier2-review.synth-instance-fix -->
+
+## harness.tier2-review.synth-integrity
+<!-- units: message.harness.tier2-review.synth-integrity -->
+<!-- slot: facts -->
+
+## harness.tier2-review.integrity-read
+<!-- units: message.harness.tier2-review.integrity-read -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: read-notes -->
+
+## harness.tier2-review.integrity-class-read
+<!-- units: message.harness.tier2-review.integrity-class-read -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: instance -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: read-notes -->
+
+## harness.tier2-review.integrity-read-unread
+<!-- units: message.harness.tier2-review.integrity-read-unread -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: read-notes -->
+<!-- slot: unread-notes -->
+
+## harness.tier2-review.integrity-class-read-unread
+<!-- units: message.harness.tier2-review.integrity-class-read-unread -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: instance -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: read-notes -->
+<!-- slot: unread-notes -->
+
+## harness.tier2-review.integrity-unread
+<!-- units: message.harness.tier2-review.integrity-unread -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: unread-notes -->
+
+## harness.tier2-review.integrity-class-unread
+<!-- units: message.harness.tier2-review.integrity-class-unread -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: instance -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+<!-- slot: unread-notes -->
+
+## harness.tier2-review.integrity-none
+<!-- units: message.harness.tier2-review.integrity-none -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+
+## harness.tier2-review.integrity-class-none
+<!-- units: message.harness.tier2-review.integrity-class-none -->
+<!-- slot: live -->
+<!-- slot: running -->
+<!-- slot: dead -->
+<!-- slot: batches-ok -->
+<!-- slot: batches -->
+<!-- slot: batches-dead -->
+<!-- slot: conflicts -->
+<!-- slot: orphans -->
+<!-- slot: merged -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: sound -->
+<!-- slot: unsound -->
+<!-- slot: instance -->
+<!-- slot: none -->
+<!-- slot: unjudged -->
+<!-- slot: ungraded -->
+<!-- slot: regraded -->
+<!-- slot: uncertain -->
+<!-- slot: no-verdict -->
+
+## harness.tier2-review.synth-roles
+<!-- units: message.harness.tier2-review.synth-roles -->
+<!-- slot: find-type -->
+<!-- slot: verify-type -->
+<!-- slot: synth-type -->
+
+## harness.tier2-review.synth-preset
+<!-- units: message.harness.tier2-review.synth-preset -->
+<!-- slot: preset -->
+<!-- slot: lens-keys -->
+
+## harness.tier2-review.synth-walk
+<!-- units: message.harness.tier2-review.synth-walk -->
+<!-- slot: run -->
+<!-- slot: runs -->
+<!-- slot: slicing -->
+<!-- slot: seed -->
+<!-- slot: cell-count -->
+<!-- slot: skipped -->
+<!-- slot: sampled -->
+<!-- slot: refuted -->
+<!-- slot: gap-count -->
+<!-- slot: red -->
+
+## harness.tier2-review.synth-walk-full
+<!-- units: message.harness.tier2-review.synth-walk-full -->
+<!-- slot: run -->
+<!-- slot: runs -->
+<!-- slot: slicing -->
+<!-- slot: seed -->
+<!-- slot: cell-count -->
+<!-- slot: sampled -->
+<!-- slot: refuted -->
+<!-- slot: gap-count -->
+<!-- slot: red -->
+
+## harness.tier2-review.synth-walk-red
+<!-- units: message.harness.tier2-review.synth-walk-red -->
+
+## harness.tier2-review.synth-optin
+<!-- units: message.harness.tier2-review.synth-optin -->
+<!-- slot: swaps -->
+
+## harness.tier2-review.synth-light
+<!-- units: message.harness.tier2-review.synth-light -->
+<!-- slot: skipped -->
+
+## harness.tier2-review.synth-intent-specs
+<!-- units: message.harness.tier2-review.synth-intent-specs -->
+<!-- slot: count -->
+<!-- slot: whose -->
+
+## harness.tier2-review.synth-intent-context
+<!-- units: message.harness.tier2-review.synth-intent-context -->
+<!-- slot: whose -->
+
+## harness.tier2-review.synth-intent-none
+<!-- units: message.harness.tier2-review.synth-intent-none -->
+<!-- slot: whose -->
+
+## harness.tier2-review.intent-whose-spec
+<!-- units: message.harness.tier2-review.intent-whose-spec -->
+
+## harness.tier2-review.intent-whose-diff
+<!-- units: message.harness.tier2-review.intent-whose-diff -->
+
+## harness.tier2-review.intent-whose-none-diff
+<!-- units: message.harness.tier2-review.intent-whose-none-diff -->
+
+## harness.tier2-review.synth-checklist
+<!-- units: message.harness.tier2-review.synth-checklist -->
+<!-- slot: count -->
+<!-- slot: lenses -->
+<!-- slot: shares -->
+
+## harness.tier2-review.synth-checklist-acquired
+<!-- units: message.harness.tier2-review.synth-checklist-acquired -->
+<!-- slot: count -->
+<!-- slot: base -->
+<!-- slot: head -->
+<!-- slot: lenses -->
+<!-- slot: shares -->
+
+## harness.tier2-review.synth-checklist-none
+<!-- units: message.harness.tier2-review.synth-checklist-none -->
+<!-- slot: absence -->
+
+## harness.tier2-review.synth-by-design
+<!-- units: message.harness.tier2-review.synth-by-design -->
+<!-- slot: by-design-rest -->
+<!-- slot: sources -->
+
+## harness.tier2-review.synth-move-dead
+<!-- units: message.harness.tier2-review.synth-move-dead -->
+
+## harness.tier2-review.synth-move
+<!-- units: message.harness.tier2-review.synth-move -->
+<!-- slot: moved -->
+
+## harness.tier2-review.synth-move-unchecked
+<!-- units: message.harness.tier2-review.synth-move-unchecked -->
+<!-- slot: moved -->
+<!-- slot: unchecked -->
+
+## harness.tier2-review.synth-move-none
+<!-- units: message.harness.tier2-review.synth-move-none -->
+
+## harness.tier2-review.synth-fold
+<!-- units: message.harness.tier2-review.synth-fold -->
+<!-- slot: carried -->
+<!-- slot: subjects -->
+<!-- slot: degraded -->
+
+## harness.tier2-review.synth-fold-degraded
+<!-- units: message.harness.tier2-review.synth-fold-degraded -->
+
+## harness.tier2-review.synth-shown
+<!-- units: message.harness.tier2-review.synth-shown -->
+<!-- slot: refuted -->
+<!-- slot: pairs -->
+
+## harness.tier2-review.synth-legs-line
+<!-- units: message.harness.tier2-review.synth-legs-line -->
+<!-- slot: unclassed -->
+<!-- slot: slugs -->
+<!-- slot: legs -->
+<!-- slot: manifest -->
+
+## harness.tier2-review.synth-legs-line-none
+<!-- units: message.harness.tier2-review.synth-legs-line-none -->
+<!-- slot: unclassed -->
+<!-- slot: slugs -->
+<!-- slot: manifest -->
+
+## harness.tier2-review.synth-dispositions
+<!-- units: message.harness.tier2-review.synth-dispositions -->
+<!-- slot: unclassed-line -->
+<!-- slot: slugs-line -->
+<!-- slot: legs-block -->
+<!-- slot: refused-whole -->
+<!-- slot: class-slug -->
+
+## harness.tier2-review.synth-unclassed
+<!-- units: message.harness.tier2-review.synth-unclassed -->
+<!-- slot: unclassed -->
+<!-- slot: rule -->
+
+## harness.tier2-review.unclassed-refuse
+<!-- units: message.harness.tier2-review.unclassed-refuse -->
+
+## harness.tier2-review.unclassed-reason
+<!-- units: message.harness.tier2-review.unclassed-reason -->
+
+## harness.tier2-review.unclassed-owner
+<!-- units: message.harness.tier2-review.unclassed-owner -->
+
+## harness.tier2-review.synth-slugs
+<!-- units: message.harness.tier2-review.synth-slugs -->
+<!-- slot: count -->
+<!-- slot: slugs -->
+
+## harness.tier2-review.synth-slugs-none
+<!-- units: message.harness.tier2-review.synth-slugs-none -->
+
+## harness.tier2-review.synth-legs
+<!-- units: message.harness.tier2-review.synth-legs -->
+<!-- slot: leg-lines -->
+<!-- slot: count -->
+
+## harness.tier2-review.synth-legs-none
+<!-- units: message.harness.tier2-review.synth-legs-none -->
+<!-- slot: manifest -->
+
+## harness.tier2-review.synth-refused-whole
+<!-- units: message.harness.tier2-review.synth-refused-whole -->
+<!-- slot: record -->
+<!-- slot: shape-ask -->
+
+## harness.tier2-review.synth-record-diff
+<!-- units: message.harness.tier2-review.synth-record-diff -->
+<!-- slot: base -->
+<!-- slot: head -->
+<!-- slot: round -->
+<!-- slot: kind -->
+
+## harness.tier2-review.synth-record-spec
+<!-- units: message.harness.tier2-review.synth-record-spec -->
+<!-- slot: reviewed -->
+<!-- slot: opening -->
+<!-- slot: round -->
+
+## harness.tier2-review.synth-record-opening
+<!-- units: message.harness.tier2-review.synth-record-opening -->
+<!-- slot: serves -->
+<!-- slot: items-ask -->
+
+## harness.tier2-review.synth-record-items
+<!-- units: message.harness.tier2-review.synth-record-items -->
+<!-- slot: specs-ask -->
+
+## harness.tier2-review.synth-specs-ask
+<!-- units: message.harness.tier2-review.synth-specs-ask -->
+
+## harness.tier2-review.synth-shape-ask
+<!-- units: message.harness.tier2-review.synth-shape-ask -->
+<!-- slot: shape -->
+<!-- slot: round-ask -->
+
+## harness.tier2-review.synth-round
+<!-- units: message.harness.tier2-review.synth-round -->
+<!-- slot: close -->
+<!-- slot: round-line -->
+
+## harness.tier2-review.synth-twin-line
+<!-- units: message.harness.tier2-review.synth-twin-line -->
+<!-- slot: twin-line -->
+
+## harness.tier2-review.synth-walk-table
+<!-- units: message.harness.tier2-review.synth-walk-table -->
+<!-- slot: walk-table -->
+
+## harness.tier2-review.synth-appendix
+<!-- units: message.harness.tier2-review.synth-appendix -->
+<!-- slot: appendix -->
+
+## harness.tier2-review.synth-return
+<!-- units: message.harness.tier2-review.synth-return -->
+<!-- slot: twin-flags -->
+
+## harness.tier2-review.synth-twin-flags-field
+<!-- units: message.harness.tier2-review.synth-twin-flags-field -->

@@ -131,7 +131,8 @@ optin = false
 brief = "Alternatives and cost: is there a materially simpler or cheaper mechanism meeting the same contract, and what does this one cost? Report an existing seam, a checker in place of an agent, or one process in place of many that meets the same requirement or invariant, saying which; and every agent, session, spawn, token and wall-clock cost the design adds that carries no ceiling, no enforcer, or a ceiling nobody measured."
 
 # The WALKER rows (TOOL-dFairHearing-18): the `whole-design` preset's five slots, each brief naming its slot alone.
-# What every walker is told is the harness's WALK_RULES, interpolated with that walker's own slice of the grid.
+# What every walker is told is the harness prompt section `harness.tier2-review.walk-brief`, filled with that
+# walker's own slice of the grid.
 
 [[lens]]
 key = "walk-1"

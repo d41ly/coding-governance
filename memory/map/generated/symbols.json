@@ -39953,6 +39953,16 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
       "id": "renderHeartbeat",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -40271,6 +40281,16 @@
       "id": "renderSlots",
       "kind": "function",
       "file": "tools/hooks/render-message.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
     },
     {
       "id": "renderSpawnName",

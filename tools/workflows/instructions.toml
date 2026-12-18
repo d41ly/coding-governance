@@ -204,3 +204,1880 @@ budget = "block"
 text = "If the line below names the places the pack looked, install the hooks kit at one of them: `govkit apply --kits agent-cap`, or `govkit update --kits agent-cap` where the install receipt already claims it."
 help = "The load error names where the pack looked, so the remedy is the install that puts the hooks kit there."
 owner = "dWellOiledMachine"
+
+# ---- tier2-review's prompt texts (TOOL-dWellOiledMachine-968) ------------------------------------------------------
+# Every fixed line tier2-review.js hands an agent, each unit scoped to the `message.harness.tier2-review.<name>`
+# section(s) of the playbook kit's harness-prompt template that render it into the script's gov:harness-prompts
+# region. A prompt keeps its words: a line over 598 bytes is cut at a sentence, then a `; `, then a `, ` boundary,
+# and a unit no value or definition types carries one code span around one of its words (spec 968, R4).
+# Edit a unit here, then re-render with `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist"]
+budget = "block"
+text = "You are the CHECKLIST AGENT of a Tier-2 review. You run one command and report its output. You judge nothing, review nothing and write nothing.\n\n1. Run `git -C \"{repo}\" ls-files --error-unmatch {{TOOL_ROOT}}memory-tree/gotchas.py`; when it fails, run `git -C \"{repo}\" ls-files --error-unmatch {{TOOL_ROOT}}gotchas.py`. The checker is the first of the two that is tracked; when neither is, return NO checklist and checklistError `no checker tracked`.\n2. In {repo}, run `python <checker> --for-diff {base}..{head}` with a 120-second timeout."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist"]
+budget = "block"
+text = "3. Return its stdout VERBATIM as checklist. Return NO checklist and a checklistError naming why instead when it exits non-zero (name the code), it times out, or its stdout carries no line starting `- ` (write `no bug class selected`).\nReturn JSON {checklist} or {checklistError}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe"]
+budget = "block"
+text = "You are the RESUME PROBE of a Tier-2 review. You read files and report them. You judge nothing, review nothing and write nothing.\n\n1. Run `git -C \"{repo}\" rev-parse --git-common-dir`. Turn the answer into an ABSOLUTE path with forward slashes (a relative answer is relative to {repo}) and return it as commonDir."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-blobs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-blobs"]
+budget = "line"
+text = "2. For EACH path below, run `git -C \"{repo}\" hash-object <path>` and return blobs: one {path, now} per path, now being the hash it prints, or an empty string when the command fails. Compare nothing:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-shas.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-shas"]
+budget = "block"
+text = "2. Run `git -C \"{repo}\" rev-parse --verify {base}^{commit}` and `git -C \"{repo}\" rev-parse --verify {head}^{commit}` and return the two FULL shas as base and head. Return an empty string for one that does not resolve."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-dir-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-dir-spec"]
+budget = "line"
+text = "3. The review directory is <commonDir>/review-lenses/{key}/ . If it does not exist, return finds: [] and verifies: [] - that is the normal first run."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-dir-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-dir-diff"]
+budget = "block"
+text = "3. The review directory is <commonDir>/review-lenses/{kind}-r{round}-<the first 12 hex of the base sha>-<the first 12 hex of the head sha>-{print}/ . If it does not exist, return finds: [] and verifies: [] - that is the normal first run."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-rest.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-rest"]
+budget = "block"
+text = "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-rest.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-rest"]
+budget = "block"
+text = "5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-shape-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-shape-spec"]
+budget = "line"
+text = "`blobs`:[...], "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-shape-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-shape-diff"]
+budget = "line"
+text = "`base`, head, "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-repo.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-repo"]
+budget = "line"
+text = "REPO: {repo} — run every git command as `git -C \"{repo}\" …`; every path below is relative to it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-subjects.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-subjects"]
+budget = "line"
+text = "`SUBJECT`: the spec set, each file at its pinned blob:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-subject.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-subject"]
+budget = "line"
+text = "  - {path}  `blob` {blob}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-subject-moved.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-subject-moved"]
+budget = "line"
+text = "  - {path}  `blob` {blob}  MOVED since pinned, now {now}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-diff"]
+budget = "line"
+text = "SUBJECT: the diff `{diff}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-context.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-context"]
+budget = "line"
+text = "`CONTEXT`: {context}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.round-first.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.round-first"]
+budget = "line"
+text = "`REVIEW` ROUND: {round}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.round-degraded.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.round-degraded"]
+budget = "block"
+text = "`REVIEW` ROUND: {round} - a DEGRADED fold review: no subject carries prevBlob and no priorFindings were supplied, so nothing names the text the previous round's fixes introduced. Review every subject whole."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.round-fold.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.round-fold"]
+budget = "block"
+text = "`REVIEW` ROUND: {round} - this is a FOLD review.\nFOLD DIFF - the PRIMARY subject is the text the previous round's fixes introduced. Read each diff\nbelow FIRST, then each file whole for agreement. A diff command that fails means its file is\nreviewed whole."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fold-subject-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fold-subject-none"]
+budget = "line"
+text = "  - {path}: `no` prevBlob was supplied - review this file whole"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fold-subject-same.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fold-subject-same"]
+budget = "line"
+text = "  - {path}: `unchanged` since the previous round"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fold-subject-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fold-subject-diff"]
+budget = "line"
+text = "  - {path}: `git` -C \"{repo}\" diff {prev} {blob}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.round-fold-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.round-fold-diff"]
+budget = "line"
+text = "`REVIEW` ROUND: {round} - this is a FOLD review. The diff above is what the previous round's fixes introduced, not the whole build."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.brief-scope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.brief-scope"]
+budget = "block"
+text = "SCOPE: a finding is in scope only if this diff introduced its defect or made it reachable. A defect present unchanged at the base is PRE-EXISTING: refute it. Check with `git -C \"{repo}\" show {base}:<path>`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.by-design-skeptic.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.by-design-skeptic"]
+budget = "line"
+text = "`BY` DESIGN (refute any finding one of these covers): {by-design}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.by-design-finder.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.by-design-finder"]
+budget = "line"
+text = "`BY` DESIGN (do NOT re-report these): {by-design}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-skeptic.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-skeptic"]
+budget = "line"
+text = "`PRIOR` ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. A finding that re-raises one of these originals, rather than a defect in its fix, is refuted as a duplicate:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-finder.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-finder"]
+budget = "line"
+text = "`PRIOR` ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. Judge the FIX, and do not re-raise the original:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-no-ref.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-no-ref"]
+budget = "line"
+text = "(`no` ref)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-no-claim.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-no-claim"]
+budget = "line"
+text = "(`no` claim)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-none-supplied.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-none-supplied"]
+budget = "line"
+text = "`PRIOR` ROUND'S FINDINGS: none supplied for this round-{round} review."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-first.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-first"]
+budget = "line"
+text = "`PRIOR` ROUND'S FINDINGS: none - this is a first-round review of {reviewed}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-whole-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-whole-spec"]
+budget = "line"
+text = "`the` whole spec set"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.prior-whole-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.prior-whole-diff"]
+budget = "line"
+text = "`the` whole diff"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-sibling.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.intent-sibling"]
+budget = "line"
+text = "SIBLING CONTEXT — documents NOT under audit, named by the caller as what the subjects must agree with. Read them for agreement and report nothing against them:"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-sibling-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-sibling-none"]
+budget = "line"
+text = "`SIBLING` CONTEXT — none supplied; the subjects are their own statement of intent."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.intent"]
+budget = "line"
+text = "INTENT — what this change was meant to do."
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-named.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-named"]
+budget = "line"
+text = "`The` caller named these documents as its statement of intent:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-named-read.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-named-read"]
+budget = "line"
+text = "`Read` the ones your lens or your finding touches; the intent lens reads every one WHOLE before it reads the diff. A listed document that does not exist in {repo} is itself a finding against its path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-commits.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-commits"]
+budget = "line"
+text = "Read the range's commit messages, `git -C \"{repo}\" log --format=%B {base}..{head}`, and any spec or design document the diff touches or those messages name.{no-spec}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-no-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-no-spec"]
+budget = "line"
+text = " `No` spec was supplied, so these are the statement of intent."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-policy.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-policy"]
+budget = "block"
+text = "PROBE POLICY — repository {repo}, scratch directory {scratch}.\n- Establish every claim with a read-only command, and record the command and what it printed.\n- Run each section-6 criterion's own command or check when it is read-only and bounded, and record what it printed: a criterion already green before the unit is built cannot fail.\n- Grep the consumers of every name, value or path the spec renames, retires or changes.\n- Time a stated wall-clock goal once, when one run of it is bounded."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-policy.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-policy"]
+budget = "block"
+text = "- `READ`-ONLY: write nothing under the repository, with ONE exception, the DURABILITY file this prompt names. Never run a command that writes the tree or the index: no --write, --render, --fix or --in-place, no git add, commit, checkout, switch, reset, restore, stash, merge, rebase, clone or worktree, and no redirect into the repository. Read another revision with git show <rev>:<path>.\n- Every temporary file goes under the scratch directory named above, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp or a bare mktemp."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-policy.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-policy"]
+budget = "block"
+text = "- Write temporary files only under a subdirectory of the scratch directory named for your own role, <lens key> for a finder or verify-<batch> for a skeptic, created on first use.\n- Bound every command at 120 seconds. Never run a merge bar, a *.test.sh suite or a self-test runner, a --selftest flag included.\n- A probe that needs a write, such as a staged break, or one of the runs banned above, is DESCRIBED in the finding's fix as the probe the build must run. It is never performed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-brief.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-brief"]
+budget = "block"
+text = "WALK — run {run} of {runs}, sliced by {slicing}. You are walker slot {slot} of 5, and your slice is {cell-count} cell(s): {item-count} item(s) through {scenario-count} scenario(s).\nWALK RULES:\n- Walk ONLY the cells listed under CELLS below: each is one item read through one scenario, whose line under SCENARIOS says what it walks.\n- Open with a PRE-MORTEM: the design shipped and failed inside your slice. Write down why, then walk the cells to find out whether it would."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-brief.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-brief"]
+budget = "block"
+text = "- Read each item a failure reaches for its failure mode, its effect and how the failure is detected, and each data flow crossing a trust boundary for its threats.\n- For EACH cell return one walk row: the actor, the needs, the witness and the route the scenario finds there, each `=` where it reads as the design declares it and NEVER empty, and the verdict: holds; finding, with `findings` listing the zero-based indexes of the findings in your own findings array that the cell raised; or not-on-path, with a reason saying why the scenario never reaches the item."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-brief.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-brief"]
+budget = "block"
+text = "- Address each finding by `file` and a `where` naming the [section tag] it sits under, with the clause id or the item tag that carries it.\n- A cell with no row or two, a row for a cell outside your slice, an empty field, or a verdict outside the three is a GAP, and the harness reds the run on any gap.\nSCENARIOS of your slice, each with what it walks:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-items.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-items"]
+budget = "line"
+text = "`ITEMS` of your slice, each with its step:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-item"]
+budget = "line"
+text = "  - {tag} (`step` {step})"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-cells.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-cells"]
+budget = "line"
+text = "`CELLS` of your slice, one walk row each:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-seed-none.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.walk-seed-none"]
+budget = "line"
+text = "SEED: none — this walk is not seeded."
+
+[[unit]]
+tag = "unit.harness.tier2-review.walk-seed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.walk-seed"]
+budget = "line"
+text = "SEED: {seed} — the design carries planted defects, and the key naming them has the SHA-256 {key-sha}. The key is sealed: never open, search for or ask for it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.lens-note.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.lens-note"]
+budget = "line"
+text = "`PROJECT` NOTE FOR THIS LENS (from the caller's lensNotes): {note}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-block.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.checklist-block"]
+budget = "line"
+text = "CHECKLIST — the project's recurring bug classes, split across the lenses so each is swept once."
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-share.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-share"]
+budget = "line"
+text = "`This` lens holds {held} of the {total} items; the others hold the rest."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-item"]
+budget = "line"
+text = "`C`{n} {text}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-sweep.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-sweep"]
+budget = "block"
+text = "`Sweep` EACH class above against {subject} and report only a FRESH hit: a defect of that class {subject} introduces or touches. Begin such a finding's claim with its C<n> label. A class with no hit needs no finding."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-subject-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-subject-spec"]
+budget = "line"
+text = "`the` spec set"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-subject-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-subject-diff"]
+budget = "line"
+text = "`the` diff"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.checklist-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.checklist-none"]
+budget = "line"
+text = "`This` lens holds none of the {total} items; the other lenses hold them all."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.acquire-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.acquire-spec"]
+budget = "block"
+text = "You are the {lens} reviewer of a SPEC SET. For EACH subject listed under SUBJECT above: first run `git -C \"{repo}\" hash-object <path>` and compare the result to the pinned blob. A mismatch means the spec MOVED since this review was commissioned: review the file as it now stands, and read the moved text with `git -C \"{repo}\" diff <blob> -- <path>` as unreviewed fold text. Report a defect IN that text as a finding graded by the SEVERITY RUBRIC below; the move itself is not a finding. Then Read the file WHOLE.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.acquire-spec-role.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.acquire-spec-role"]
+budget = "block"
+text = "For EACH subject listed under SUBJECT above: first run `git -C \"{repo}\" hash-object <path>` and compare the result to the pinned blob. A mismatch means the spec MOVED since this review was commissioned: review the file as it now stands, and read the moved text with `git -C \"{repo}\" diff <blob> -- <path>` as unreviewed fold text. Report a defect IN that text as a finding graded by the SEVERITY RUBRIC below; the move itself is not a finding. Then Read the file WHOLE.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.acquire-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.acquire-diff"]
+budget = "line"
+text = "You are the {lens} reviewer. Review ONLY the diff named under SUBJECT above (run `{diff}`, then Read/Grep the touched files + their immediate callers).\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.acquire-diff-role.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.acquire-diff-role"]
+budget = "line"
+text = "Review ONLY the diff named under SUBJECT above (run `{diff}`, then Read/Grep the touched files + their immediate callers).\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.find.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.find"]
+budget = "line"
+text = "`LENS`: {lens-brief}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.emit-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.emit-spec"]
+budget = "block"
+text = "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"section 2 S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: []."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.emit-nits.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.emit-nits"]
+budget = "line"
+text = " `No` speculation, no style nits."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.emit-diff.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.emit-diff"]
+budget = "line"
+text = "Emit CONCRETE findings only — each needs file, line, severity (blocker|high|medium|low), a one-line claim, the impact, and a proposed fix. {scope} If nothing real, return findings: []."
+
+[[unit]]
+tag = "unit.harness.tier2-review.emit-scope-role.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.emit-scope-role"]
+budget = "line"
+text = "`Nothing` outside the diff."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.emit-scope.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.emit-scope"]
+budget = "line"
+text = "`No` speculation, no style nits, nothing outside the diff."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric"]
+budget = "block"
+text = "`SEVERITY` RUBRIC - grade every finding by its CONSEQUENCE. blocker: {blocker} a wrong result, a security hole or data loss, or a check that certifies what it does not check. high: {high}the same consequence on a narrow or unlikely path, or a defect that will mislead the next change. medium: {medium}a real defect whose effect is contained. low: {low}, with no effect on behaviour. A grade follows the consequence, never the confidence or how alarming the defect looks."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-blocker-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-blocker-spec"]
+budget = "line"
+text = "`the` design, built as written, would ship"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-blocker-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-blocker-diff"]
+budget = "line"
+text = "`on` a reachable path it ships"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-high-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-high-spec"]
+budget = "line"
+text = "`the` design, built as written, would cause "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-medium-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-medium-spec"]
+budget = "line"
+text = "the `design`, built as written, would ship "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-low-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-low-spec"]
+budget = "line"
+text = "`the` design, built as written, would differ only cosmetically or in a comment"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.rubric-low-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.rubric-low-diff"]
+budget = "line"
+text = "`cosmetic`, or a comment"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.durability-find.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.durability-find"]
+budget = "block"
+text = "DURABILITY — BEFORE you return, whatever you found, Write the exact JSON object you are about to return, plus one more field \"key\":\"{key}\", to {key-dir}/{name}, creating the directory if it is missing. Set path to that file's absolute, forward-slash path."
+
+[[unit]]
+tag = "unit.harness.tier2-review.durability-find-how.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.durability-find-how"]
+budget = "block"
+text = "DURABILITY — BEFORE you return, whatever you found, Write the exact JSON object you are about to return, plus one more field \"key\":\"{key}\", to {key-dir}/{name}, creating the directory if it is missing. <common-dir> is the absolute, forward-slash form of what `git -C \"{repo}\" rev-parse --git-common-dir` prints. Set path to that file's absolute, forward-slash path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.no-write.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.no-write"]
+budget = "line"
+text = "`Write` no file. Set path to an empty string."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.return-walk.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.return-walk"]
+budget = "line"
+text = "`Return` JSON {lens:\"{lens}\", path, findings:[{file,where,severity,claim,impact,fix,evidence}], walk:[{item,scenario,actor,needs,witness,route,verdict,findings,reason}]}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.return-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.return-spec"]
+budget = "line"
+text = "`Return` JSON {lens:\"{lens}\", path, findings:[{file,where,severity,claim,impact,fix,evidence}]}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.return-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.return-diff"]
+budget = "line"
+text = "`Return` JSON {lens:\"{lens}\", path, findings:[{file,line,severity,claim,impact,fix}]}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify"]
+budget = "block"
+text = "`WHEN` YOU CANNOT ESTABLISH A FINDING either way: one the finder graded medium or low (the bracketed grade) is \"refuted\"; one the finder graded blocker or high is answered \"uncertain\", and its reason says what you could not establish. \"uncertain\" is never a substitute for a judgment you can make.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-judge-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-judge-spec"]
+budget = "block"
+text = "{stance} the cited spec at the cited section and the siblings it names; a claim about code or a record is checked against that code or record, never against the spec's account of it. Then re-run the finding's evidence under the PROBE POLICY above: run the command it names, or re-read the path and line it names, and say in `reason` what you observed.\n\"confirmed\" when the claim is TRUE of the spec set, and of the tree where it makes a claim about the tree, AT ANY RUBRIC SEVERITY: the rubric grades it, confirmation does not."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-judge-spec.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-judge-spec"]
+budget = "block"
+text = "\"refuted\" in these cases only: (1) a NON-GOAL or a PARKED FORK withholds what it asks; (2) the cited section ALREADY SAYS it; (3) the premise is FALSE ON RE-PROBE, including evidence that does not reproduce, meaning what you observed contradicts the claim; (4) BY DESIGN, a case the BY DESIGN block covers; (5) a DUPLICATE, opening `reason` with `duplicate of id=<n>` for another finding in this batch that you CONFIRM in this same answer, or `duplicate of prior <ref>` for a prior round's original; (6) a PREFERENCE that names no defect the rubric grades, not even a low."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-judge-spec.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-judge-spec"]
+budget = "block"
+text = "Evidence that reads `-` was not recorded: probe the claim yourself and never confirm on the finder's word. A probe you could not run inside its bound is a finding you cannot establish; apply the default by the finder's grade, and never call it evidence that does not reproduce.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-stance-spec-role.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-stance-spec-role"]
+budget = "line"
+text = "`For` EACH finding below, read"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-stance-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-stance-spec"]
+budget = "line"
+text = "`You` are an adversarial skeptic. For EACH finding below, try hard to REFUTE it. Read"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-judge-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-judge-diff"]
+budget = "block"
+text = "{stance}read the actual code (Read/Grep the cited line and its callers) and decide \"confirmed\" (real, reachable, impactful) or \"refuted\" (not reachable / not a bug / by-design / duplicate).\nA DUPLICATE opens `reason` with `duplicate of id=<n>` for another finding in this batch that you CONFIRM in this same answer.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-stance-diff-role.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-stance-diff-role"]
+budget = "line"
+text = "`For` EACH finding below, "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-stance-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-stance-diff"]
+budget = "line"
+text = "`You` are an adversarial skeptic. For EACH finding below, try hard to REFUTE it — "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-findings.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-findings"]
+budget = "line"
+text = "For each finding you CONFIRM, also return `severity`, graded by this rubric against what you read, independent of the finder's bracketed grade.\n\nFindings to judge:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-none.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verify-none"]
+budget = "line"
+text = "  (none — this batch judges the clean cells below alone)"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-finding.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verify-finding"]
+budget = "line"
+text = "id={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-finding-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-finding-spec"]
+budget = "line"
+text = "`id`={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix} | evidence: {evidence}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-cells.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-cells"]
+budget = "block"
+text = "\nCLEAN CELLS, A THIRD QUESTION - the walkers read each cell below as holding, `=` meaning the item reads there as the design declares it. Try hard to REFUTE each: walk the item through the scenario yourself, against the design and the tree. Return `cells`, one {cell, verdict, reason, file, where, severity} per cell below, `cell` copied exactly as it is written before its first \" — \": \"holds\" when it does; \"refuted\" when you can show it does not, with file and where addressing the defect, severity graded by the rubric, and reason saying what fails there."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-cell.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verify-cell"]
+budget = "line"
+text = "- {item} · {scenario} — actor {actor} | needs {needs} | witness {witness} | route {route}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fix-class.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fix-class"]
+budget = "block"
+text = "THE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix by the defect's CLASS, as `fixVerdict`: \"sound\" when applying it cures the defect's class, every instance of the pattern the claim names in the subject and the code or specs it reaches, and introduces none you can see; \"instance\" when it cures the cited instance and leaves another of its class standing; \"unsound\" when it does not cure the cited instance, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; \"none\" when no fix was proposed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fix-class.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fix-class"]
+budget = "line"
+text = "For \"unsound\", `fixNote` holds ONLY the corrected fix, and for \"instance\" ONLY the class-level fix; either is empty when you have none. Say why in `reason`, never in `fixNote`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fix-instance.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fix-instance"]
+budget = "block"
+text = "THE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix, as `fixVerdict`: \"sound\" when applying it cures the defect and introduces none you can see in the {touched} it touches; \"unsound\" when it does not cure the defect, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; \"none\" when no fix was proposed. For \"unsound\", `fixNote` holds ONLY the corrected fix, and is empty when you have none; say why the fix is unsound in `reason`, never in `fixNote`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fix-touched-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fix-touched-spec"]
+budget = "line"
+text = "`spec`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.fix-touched-code.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.fix-touched-code"]
+budget = "line"
+text = "`code`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-fix-verdict.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-fix-verdict"]
+budget = "line"
+text = "`The` fix verdict NEVER changes the finding's verdict: judge the claim on its own, then the fix on its own."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.durability-verify.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.durability-verify"]
+budget = "block"
+text = "`DURABILITY` — BEFORE you return, Write the exact JSON object you are about to return, plus three more fields \"key\":\"{key}\", \"batch\":\"{batch}\" and \"ids\":[{ids}], to {key-dir}/verify-batch-{n}.json, creating the directory if it is missing. Set path to that file's absolute, forward-slash path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.durability-verify-how.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.durability-verify-how"]
+budget = "block"
+text = "DURABILITY — BEFORE you return, Write the exact JSON object you are about to return, plus three more fields \"key\":\"{key}\", \"batch\":\"{batch}\" and \"ids\":[{ids}], to {key-dir}/verify-batch-{n}.json, creating the directory if it is missing. <common-dir> is the absolute, forward-slash form of what `git -C \"{repo}\" rev-parse --git-common-dir` prints. Set path to that file's absolute, forward-slash path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-return.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verify-return"]
+budget = "block"
+text = "Return JSON {path, verdicts:[{id:<the integer id shown above>, verdict:\"confirmed\"|\"refuted\"|\"uncertain\", reason, severity:\"blocker\"|\"high\"|\"medium\"|\"low\" (on a confirmed verdict), fixVerdict:\"sound\"|\"unsound\"|\"none\"{instance}, fixNote}]}. Emit EXACTLY one verdict per finding above ({count} verdicts, ids {ids}). Copy the integer id — do NOT re-type the file path, and do not renumber.{cells-return}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-instance.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-instance"]
+budget = "line"
+text = "|\"`instance`\""
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.verify-cells-return.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.verify-cells-return"]
+budget = "line"
+text = " `Beside` verdicts, return cells:[{cell, verdict:\"holds\"|\"refuted\", reason, file, where, severity}], one per clean cell above."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synthesis.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synthesis"]
+budget = "line"
+text = "Write the Tier-2 review report for: {context}\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-walk-gaps.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-walk-gaps"]
+budget = "block"
+text = "WALK GAPS - the harness checked each walker's walk table against its slice, and the walk table has {gap-count} gap(s): a cell with no row or two, a row outside its slice, an empty field, or a malformed verdict. The walk is RED. The report lists each gap below FIRST, before any finding, and its `## Verdict:` token is BLOCKED."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-confirmed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-confirmed"]
+budget = "line"
+text = "`CONFIRMED` findings (survived an adversarial skeptic; the bracketed grade is BINDING):"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.none-listed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.none-listed"]
+budget = "line"
+text = "  (`none`)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-confirmed-item.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-confirmed-item"]
+budget = "line"
+text = "- id={id} [{grade}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-confirmed-item-run.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-confirmed-item-run"]
+budget = "line"
+text = "- id={id} [{grade}] lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-regraded-item.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-regraded-item"]
+budget = "line"
+text = "- id={id} [{grade}] (finder graded {severity}, skeptic graded {grade}) lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-regraded-item-run.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-regraded-item-run"]
+budget = "line"
+text = "- id={id} [{grade}] (finder graded {severity}, skeptic graded {grade}) lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-ungraded-item.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-ungraded-item"]
+budget = "line"
+text = "- id={id} [{grade}] (no skeptic grade - the finder's binds) lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-ungraded-item-run.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-ungraded-item-run"]
+budget = "line"
+text = "- id={id} [{grade}] (no skeptic grade - the finder's binds) lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-unverified.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-unverified"]
+budget = "line"
+text = "\nUNVERIFIED findings (no confirmed or refuted verdict — OUTSTANDING, not cleared; read the code yourself before classifying each):"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-uncertain-item.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-uncertain-item"]
+budget = "line"
+text = "- id={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: UNCERTAIN - the skeptic could not establish it: {reason}"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-uncertain-item-bare.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-uncertain-item-bare"]
+budget = "line"
+text = "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: UNCERTAIN - the skeptic could not establish it: (no reason given)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-cell-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-cell-item"]
+budget = "line"
+text = "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: a CLEAN CELL a skeptic refuted ({cell}), raised by one skeptic and judged by none"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-unverdicted-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-unverdicted-item"]
+budget = "line"
+text = "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: NO USABLE VERDICT came back"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-refuted.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-refuted"]
+budget = "line"
+text = "\n`REFUTED` findings (refuted by an adversarial skeptic, and shown ONLY so a twin of a confirmed finding can be seen: none may be reinstated, regraded or counted):"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-refuted-item.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-refuted-item"]
+budget = "line"
+text = "- `id`={id} [{severity}] lens={lens} {ref} — {claim} | refuted because: {reason}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-pairs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-pairs"]
+budget = "line"
+text = "\n`SAME`-ADDRESS PAIRS (a confirmed and a refuted finding citing one address):"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-pair.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-pair"]
+budget = "line"
+text = "- `confirmed` id={confirmed} and refuted id={refuted}, both at {file} {at}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-twin-flags.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-twin-flags"]
+budget = "block"
+text = "\nFor each pair above, and for any refuted finding whose claim reads as the same defect as a confirmed one, decide whether the two describe one defect. Where they do, note the refuted one as a twin beside the confirmed finding in the report and return the pair in `twinFlags` as {refuted, confirmed}. Two different defects at one address are not twins and get no flag. A flag changes no verdict, grade, item or count."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-twin-run.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-twin-run"]
+budget = "block"
+text = "\n`TWIN` RUN - this review ran its finder lenses twice over one subject, as run a and run b, and each CONFIRMED finding above names its run. Merge the two runs into one report: make one item per defect, its ids from either run or both, so a defect both runs found is ONE item holding an id of each run.\nCROSS-RUN CANDIDATE PAIRS (a confirmed finding of each run citing one address):"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-cross-pair.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-cross-pair"]
+budget = "line"
+text = "- `run` a id={a} and run b id={b}, both at {file} {at}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-twin-candidate.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-twin-candidate"]
+budget = "line"
+text = "`A` pair is a candidate only: where its two findings describe different defects, they are two items."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-grades.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-grades"]
+budget = "block"
+text = "Each CONFIRMED finding's bracketed grade is its BINDING grade under this rubric. Make one item per defect: the findings on one defect form one item whatever their grades. Give each item `grades`, mapping each confirmed id it holds to the grade that id takes, its binding grade unless you judge another grade right, and then write the reason in the report beside that finding. Set the item's severity to the highest of its grades, and rank the report's items by that severity, blockers first.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-grades.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-grades"]
+budget = "block"
+text = "`Write` a markdown report (severity-ranked, blockers first, each with {report-address} + fix + a left-shift gate suggestion) to a file under {repo}/{review-dir}. Each CONFIRMED finding's fix line says whether a skeptic judged its fix. Where it is REJECTED, write the skeptic's corrected fix into the report, never the rejected one; where the note gives no correction, say the fix is still to be designed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-grades.p3"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-grades"]
+budget = "block"
+text = "Where it is NOT JUDGED, present it as the finder's proposal only. {instance-fix}State the review shape near the top — intensity {intensity}, raw {raw}, confirmed {confirmed}, refuted {refuted}, merged {merged}, unverified {unverified} ({uncertain} uncertain), precision {precision}. "
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-grades.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-grades"]
+budget = "block"
+text = "\n`LENS` YIELD - the table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-address-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-address-spec"]
+budget = "line"
+text = "`its` file and section address"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-address-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-address-diff"]
+budget = "line"
+text = "the blob-pinned line <path>@<sha8>:<line> at the reviewed sha"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-instance-fix.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-instance-fix"]
+budget = "block"
+text = "`Where` it is judged INSTANCE-ONLY, write the skeptic's class-level fix into the report as the fix, and name the finder's proposal as curing the cited instance alone; where the note gives no class-level fix, say the class fix is still to be designed. "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-integrity.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-integrity"]
+budget = "line"
+text = "`LENS` YIELD>>>\n\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-read.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-read", "message.harness.tier2-review.integrity-read-unread", "message.harness.tier2-review.integrity-unread", "message.harness.tier2-review.integrity-none"]
+budget = "block"
+text = "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s); fixes on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-read.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-read"]
+budget = "block"
+text = "`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-read.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-read", "message.harness.tier2-review.integrity-class-read-unread", "message.harness.tier2-review.integrity-class-unread", "message.harness.tier2-review.integrity-class-none"]
+budget = "block"
+text = "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-read.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-read"]
+budget = "block"
+text = "`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-read-unread.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-read-unread"]
+budget = "block"
+text = "`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}; lens notes for skipped lenses, unread: {unread-notes}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-read-unread.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-read-unread"]
+budget = "block"
+text = "`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes};"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-unread.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-unread"]
+budget = "block"
+text = "`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: no lens that ran; lens notes for skipped lenses, unread: {unread-notes}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-unread.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-unread"]
+budget = "block"
+text = "`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: no lens that ran;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-read-unread.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-read-unread", "message.harness.tier2-review.integrity-class-unread"]
+budget = "line"
+text = "`lens` notes for skipped lenses, unread: {unread-notes}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-none"]
+budget = "block"
+text = "`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes: none supplied, so every lens ran on the kit's generic brief."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.integrity-class-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.integrity-class-none"]
+budget = "block"
+text = "`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes: none supplied, so every lens ran on the kit's generic brief."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-roles.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-roles"]
+budget = "line"
+text = "`Roles`: finders {find-type}, skeptic batches {verify-type}, synthesis {synth-type}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-preset.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-preset"]
+budget = "line"
+text = "`preset`: {preset} - the {preset} lenses ran: {lens-keys}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-walk.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-walk"]
+budget = "block"
+text = "`walk`: run {run} of {runs}, sliced by {slicing}, seed {seed}; {cell-count} cell(s); walker slot(s) with no slice, so not dispatched: {skipped}; clean cells sampled {sampled}, refuted {refuted}; walk gaps {gap-count}{red}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-walk-full.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-walk-full"]
+budget = "line"
+text = "`walk`: run {run} of {runs}, sliced by {slicing}, seed {seed}; {cell-count} cell(s); every walker slot had a slice; clean cells sampled {sampled}, refuted {refuted}; walk gaps {gap-count}{red}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-walk-red.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-walk-red"]
+budget = "line"
+text = " - `the` walk is RED"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-optin.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-optin"]
+budget = "line"
+text = "`optIn`: {swaps} - the replaced lens(es) did NOT run, so their classes went unswept."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-light.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-light"]
+budget = "line"
+text = "`Intensity`: light - the {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-intent-specs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-intent-specs"]
+budget = "line"
+text = "Intent: {count} spec document(s) supplied as `specs`{whose}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-intent-context.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-intent-context"]
+budget = "line"
+text = "Intent: no spec was supplied; `context` was the caller's statement{whose}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-intent-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-intent-none"]
+budget = "line"
+text = "Intent: NEITHER `specs` nor `context` was supplied{whose} - the report must say so."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-whose-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-whose-spec"]
+budget = "line"
+text = ", `as` sibling context"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-whose-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-whose-diff"]
+budget = "line"
+text = ", `beside` the range's commit messages"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.intent-whose-none-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.intent-whose-none-diff"]
+budget = "line"
+text = ", `so` the lenses had only the range's commit messages"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-checklist.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-checklist"]
+budget = "line"
+text = "`Checklist`: {count} item(s), each assigned to exactly one of {lenses} lens(es): {shares}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-checklist-acquired.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-checklist-acquired"]
+budget = "line"
+text = "`Checklist`: {count} item(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-checklist-none.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.synth-checklist-none"]
+budget = "line"
+text = "Checklist: NONE swept — {absence}; a zero count is not evidence the project's recurring bug classes are absent."
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-by-design.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-by-design"]
+budget = "line"
+text = "`By` design: {sources}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-move-dead.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-move-dead"]
+budget = "line"
+text = "`move` check: the resume probe died, so no subject's current blob was checked."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-move.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-move"]
+budget = "line"
+text = "`move` check: {moved}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-move-unchecked.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-move-unchecked"]
+budget = "line"
+text = "`move` check: {moved}; UNCHECKED, no usable current blob: {unchecked}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-move-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-move-none"]
+budget = "line"
+text = "`no` checked subject moved"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-fold.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-fold"]
+budget = "line"
+text = "`fold` diff: {carried} of {subjects} subject(s) carried prevBlob{degraded}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-fold-degraded.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-fold-degraded"]
+budget = "line"
+text = " - `a` DEGRADED fold review: no priorFindings either, so nothing named the text the previous round's fixes introduced and every subject was reviewed whole"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-shown.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-shown"]
+budget = "line"
+text = "`refuted` findings shown: {refuted}; same-address pairs shown: {pairs}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-legs-line.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-legs-line"]
+budget = "line"
+text = "`dispositions`: unclassed {unclassed}; {slugs} class slug(s) handed; {legs} leg name(s) read from {manifest}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-legs-line-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-legs-line-none"]
+budget = "line"
+text = "`dispositions`: unclassed {unclassed}; {slugs} class slug(s) handed; no leg manifest was read from {manifest}, so every gate: disposition is refused."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-dispositions.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-dispositions"]
+budget = "block"
+text = "If lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\n\nDISPOSITIONS - give EVERY CONFIRMED finding above exactly one disposition, in one of these four forms, and return them as `dispositions`, one {id, disposition, reason} per confirmed id:\n- class:<slug> - an instance of a recurring class this run was handed, <slug> being one of the class slugs below;\n- gate:<leg> - a defect an existing gate leg should catch, <leg> being one of the leg names below, spelled exactly;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-dispositions.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-dispositions"]
+budget = "block"
+text = "- new:<slug> - a recurring class no slug below names, <slug> matching {class-slug};\n- none - nothing above homes it, with a non-empty reason, and only as the unclassed value admits. The reason becomes the appendix cell `none — <reason>`, which the harness encodes, so return it as plain text."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-unclassed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-unclassed"]
+budget = "line"
+text = "`unclassed`: {unclassed} - {rule}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.unclassed-refuse.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.unclassed-refuse"]
+budget = "line"
+text = "`none` is refused: home every confirmed finding as class:, gate: or new:."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.unclassed-reason.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.unclassed-reason"]
+budget = "line"
+text = "`none` is admitted with a non-empty reason."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.unclassed-owner.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.unclassed-owner"]
+budget = "line"
+text = "`none` is admitted with a non-empty reason, and each id disposed none is raised for the owner to rule."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-slugs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-slugs"]
+budget = "line"
+text = "`Class` slugs ({count}): {slugs}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-slugs-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-slugs-none"]
+budget = "line"
+text = "`Class` slugs: none handed, as no checklist item is slug-led, so every class: disposition is refused."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-legs.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-legs"]
+budget = "line"
+text = "`Leg` names ({count}), one per line:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-legs-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-legs-none"]
+budget = "line"
+text = "`Leg` names: no leg manifest was read from {manifest}, so every gate: disposition is refused."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-refused-whole.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-refused-whole"]
+budget = "line"
+text = "`A` set that leaves a confirmed id with no disposition, gives one twice, names an id that is not confirmed, or uses a form or a name outside these is refused whole.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-diff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-diff"]
+budget = "block"
+text = "Open the report with a line naming the reviewed range as {base}...{head}, and state the ROUND as {round}. THE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. First the `**Serves:**` binding line described below. Directly under it the `**Caused-by:**` cause line described below. Then the report's title and provenance. Then the range line named above. Then, as a heading of its own, the literal `## Verdict: ` followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-diff.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-diff"]
+budget = "block"
+text = "`The` set is closed: no fourth token, no tally appended to the line, no qualifier on it. A count or a caveat goes in the paragraph beneath that heading, never on it. The report's FIRST line must be the record's binding line, exactly: **Serves:** {kind} followed by every unit id in the diff, space-separated. A kind with no id is malformed under the project's record-binding grammar, so never emit the kind alone."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-diff.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-diff"]
+budget = "block"
+text = "Its SECOND line must be the record's cause line, exactly: **Caused-by:** followed by the FIRST unit id of that binding line, bare, with no @rev pin, so the record names a cause the project's causes check resolves. Return `items`, one entry per item AS YOU ADJUDICATED IT in the report: `severity` is BLOCKER, HIGH, MEDIUM or LOW, and `ids` lists the integer id of every CONFIRMED finding that item covers, and `grades` maps each of those ids, as a string key, to the BLOCKER, HIGH, MEDIUM or LOW grade it takes. When you merge several findings into one item, that item lists all of their ids."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-diff.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-diff"]
+budget = "block"
+text = "Every CONFIRMED id above appears in EXACTLY ONE item; an UNVERIFIED id you list is not counted. The harness counts `blockers` and `highs` from the per-id grades in `grades`, so both count RAW confirmed findings and never items, and a list that leaves a confirmed id out or names one twice returns neither count. In the review shape, state the adjudicated tally BOTH ways, by item and by raw confirmed finding, so the table you wrote and the ids you return agree. "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-spec"]
+budget = "block"
+text = "`The` report's subjects line is the harness's value too, rendered from each subject's path and pinned blob: copy the line between the two marker lines below VERBATIM, alone on its own line, neither marker line copied and nothing added to it, and state the ROUND as {round} on a line of its own after it.\n<<<REVIEWED"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-opening.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-opening"]
+budget = "line"
+text = "`REVIEWED`>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-opening.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-opening"]
+budget = "block"
+text = "THE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. First the `**Serves:**` binding line described below. Directly under it the `**Caused-by:**` cause line described below. Then the report's title and provenance. Then the range line named above. Then, as a heading of its own, the literal `## Verdict: ` followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED. The set is closed: no fourth token, no tally appended to the line, no qualifier on it. A count or a caveat goes in the paragraph beneath that heading, never on it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-opening.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-opening"]
+budget = "block"
+text = "The report's FIRST line must be the record's binding line, which the harness rendered from each subject's pinned revision, and its SECOND line the record's `**Caused-by:**` cause line, rendered from the first subject's id: copy the two lines between the two marker lines below VERBATIM, each alone on its own line and in this order, neither marker line copied, and add, drop or reorder no id on either."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-opening.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-opening"]
+budget = "line"
+text = "<<<`SERVES`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-items.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-items"]
+budget = "line"
+text = "`SERVES`>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-items.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-items"]
+budget = "block"
+text = "Return `items`, one entry per item AS YOU ADJUDICATED IT in the report: `severity` is BLOCKER, HIGH, MEDIUM or LOW, and `ids` lists the integer id of every CONFIRMED finding that item covers, and `grades` maps each of those ids, as a string key, to the BLOCKER, HIGH, MEDIUM or LOW grade it takes. When you merge several findings into one item, that item lists all of their ids. Every CONFIRMED id above appears in EXACTLY ONE item; an UNVERIFIED id you list is not counted."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-record-items.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-record-items"]
+budget = "block"
+text = "The harness counts `blockers` and `highs` from the per-id grades in `grades`, so both count RAW confirmed findings and never items, and a list that leaves a confirmed id out or names one twice returns neither count. In the review shape, state the adjudicated tally BOTH ways, by item and by raw confirmed finding, so the table you wrote and the ids you return agree. {specs-ask}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-specs-ask.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-specs-ask"]
+budget = "block"
+text = "On each BLOCKER or HIGH item also return `specs`, the unit ids whose spec the item's fix would change, naming every one of them, because a narrower list can stop the audit's chain early. In the report, put one line directly under each BLOCKER or HIGH item, exactly `**Specs:** <unit id> <unit id>`, listing the same ids. A BLOCKER or HIGH item holding a confirmed id with no well-formed `specs` returns neither count. "
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-shape-ask.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-shape-ask"]
+budget = "line"
+text = "\n`REVIEW`-SHAPE LINE - copy the review-shape line between the two marker lines below VERBATIM, alone on its own line, immediately above the appendix heading, and neither marker line copied.\n<<<SHAPE"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-round.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-round"]
+budget = "line"
+text = "`SHAPE`>>>\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-round.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-round"]
+budget = "block"
+text = "`REVIEW`-ROUND LINE - copy the review-round line between the two marker lines below VERBATIM, alone on its own line, directly below the review-shape line, and neither marker line copied.\n<<<ROUND\n{round-line}\nROUND>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-twin-line.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-twin-line"]
+budget = "block"
+text = "\n`REVIEW`-TWIN LINE - copy the review-twin line between the two marker lines below VERBATIM, alone on its own line, directly below the review-shape line, and neither marker line copied.\n<<<TWIN\n{twin-line}\nTWIN>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-walk-table.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-walk-table"]
+budget = "block"
+text = "\n`WALK` TABLE - the block between the two marker lines below goes into the report directly BEFORE the appendix, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<WALK TABLE\n{walk-table}\nWALK TABLE>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-appendix.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-appendix"]
+budget = "block"
+text = "\nAPPENDIX - the report's LAST section, after everything else, is the text between the two marker lines below, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied. The one exception is each `(synthesis)` cell of the disposition column: write it as the disposition you return for that row's id, a none as `none — <reason>`. In that cell, which you write and the harness does not encode, put the reason on one line, with each `|` written as `\\|`.\n<<<APPENDIX\n{appendix}\nAPPENDIX>>>"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-return.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-return"]
+budget = "line"
+text = "Return JSON {path, items, summary{twin-flags}} with a FORWARD-SLASH path, and `dispositions` beside them as the DISPOSITIONS block asks."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-twin-flags-field.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-twin-flags-field"]
+budget = "line"
+text = ", `twinFlags`"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"

@@ -27,6 +27,1448 @@ function chunk(a, n) {
   return out
 }
 
+// --- TOOL-dWellOiledMachine-968 — every text this script hands an agent, as `PROMPTS` ------------------------
+// One `harness.tier2-review.<name>` section of the playbook kit's harness-prompt template per text and per
+// fragment a text composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6). Edit a unit or
+// a section, then re-render: never edit the region. A helper below chooses a section and fills its slots; it
+// holds no prompt prose (spec 968 R6). A value carried inside a line renders once more on its own line at its
+// section's end (R3), a line over a unit's cap is cut at a sentence, `; ` or `, ` boundary (R4), and a fixed
+// line no value or definition types carries one code span around one of its words (R4, F3).
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.tier2-review.acquire-diff": {
+    "text": "You are the {lens} reviewer. Review ONLY the diff named under SUBJECT above (run `{diff}`, then Read/Grep the touched files + their immediate callers).\n\n{lens}\n{diff}",
+    "slots": [
+      "lens",
+      "diff"
+    ]
+  },
+  "harness.tier2-review.acquire-diff-role": {
+    "text": "Review ONLY the diff named under SUBJECT above (run `{diff}`, then Read/Grep the touched files + their immediate callers).\n\n{diff}",
+    "slots": [
+      "diff"
+    ]
+  },
+  "harness.tier2-review.acquire-spec": {
+    "text": "You are the {lens} reviewer of a SPEC SET. For EACH subject listed under SUBJECT above: first run `git -C \"{repo}\" hash-object <path>` and compare the result to the pinned blob. A mismatch means the spec MOVED since this review was commissioned: review the file as it now stands, and read the moved text with `git -C \"{repo}\" diff <blob> -- <path>` as unreviewed fold text. Report a defect IN that text as a finding graded by the SEVERITY RUBRIC below; the move itself is not a finding. Then Read the file WHOLE.\n\n{lens}\n{repo}",
+    "slots": [
+      "lens",
+      "repo"
+    ]
+  },
+  "harness.tier2-review.acquire-spec-role": {
+    "text": "For EACH subject listed under SUBJECT above: first run `git -C \"{repo}\" hash-object <path>` and compare the result to the pinned blob. A mismatch means the spec MOVED since this review was commissioned: review the file as it now stands, and read the moved text with `git -C \"{repo}\" diff <blob> -- <path>` as unreviewed fold text. Report a defect IN that text as a finding graded by the SEVERITY RUBRIC below; the move itself is not a finding. Then Read the file WHOLE.\n\n{repo}",
+    "slots": [
+      "repo"
+    ]
+  },
+  "harness.tier2-review.brief-context": {
+    "text": "`CONTEXT`: {context}\n{context}",
+    "slots": [
+      "context"
+    ]
+  },
+  "harness.tier2-review.brief-diff": {
+    "text": "SUBJECT: the diff `{diff}`.\n{diff}",
+    "slots": [
+      "diff"
+    ]
+  },
+  "harness.tier2-review.brief-repo": {
+    "text": "REPO: {repo} — run every git command as `git -C \"{repo}\" …`; every path below is relative to it.\n{repo}",
+    "slots": [
+      "repo"
+    ]
+  },
+  "harness.tier2-review.brief-scope": {
+    "text": "SCOPE: a finding is in scope only if this diff introduced its defect or made it reachable. A defect present unchanged at the base is PRE-EXISTING: refute it. Check with `git -C \"{repo}\" show {base}:<path>`.\n{repo}\n{base}",
+    "slots": [
+      "repo",
+      "base"
+    ]
+  },
+  "harness.tier2-review.brief-subject": {
+    "text": "  - {path}  `blob` {blob}\n{path}\n{blob}",
+    "slots": [
+      "path",
+      "blob"
+    ]
+  },
+  "harness.tier2-review.brief-subject-moved": {
+    "text": "  - {path}  `blob` {blob}  MOVED since pinned, now {now}\n{path}\n{blob}\n{now}",
+    "slots": [
+      "path",
+      "blob",
+      "now"
+    ]
+  },
+  "harness.tier2-review.brief-subjects": {
+    "text": "`SUBJECT`: the spec set, each file at its pinned blob:\n{subjects}",
+    "slots": [
+      "subjects"
+    ]
+  },
+  "harness.tier2-review.by-design-finder": {
+    "text": "`BY` DESIGN (do NOT re-report these): {by-design}\n{by-design}",
+    "slots": [
+      "by-design"
+    ]
+  },
+  "harness.tier2-review.by-design-skeptic": {
+    "text": "`BY` DESIGN (refute any finding one of these covers): {by-design}\n{by-design}",
+    "slots": [
+      "by-design"
+    ]
+  },
+  "harness.tier2-review.checklist": {
+    "text": "You are the CHECKLIST AGENT of a Tier-2 review. You run one command and report its output. You judge nothing, review nothing and write nothing.\n\n1. Run `git -C \"{repo}\" ls-files --error-unmatch tools/memory-tree/gotchas.py`; when it fails, run `git -C \"{repo}\" ls-files --error-unmatch tools/gotchas.py`. The checker is the first of the two that is tracked; when neither is, return NO checklist and checklistError `no checker tracked`.\n2. In {repo}, run `python <checker> --for-diff {base}..{head}` with a 120-second timeout.\n3. Return its stdout VERBATIM as checklist. Return NO checklist and a checklistError naming why instead when it exits non-zero (name the code), it times out, or its stdout carries no line starting `- ` (write `no bug class selected`).\nReturn JSON {checklist} or {checklistError}.\n{repo}\n{base}\n{head}",
+    "slots": [
+      "repo",
+      "base",
+      "head"
+    ]
+  },
+  "harness.tier2-review.checklist-block": {
+    "text": "CHECKLIST — the project's recurring bug classes, split across the lenses so each is swept once.\n{checklist-rest}",
+    "slots": [
+      "checklist-rest"
+    ]
+  },
+  "harness.tier2-review.checklist-item": {
+    "text": "`C`{n} {text}\n{n}\n{text}",
+    "slots": [
+      "n",
+      "text"
+    ]
+  },
+  "harness.tier2-review.checklist-none": {
+    "text": "`This` lens holds none of the {total} items; the other lenses hold them all.\n{total}",
+    "slots": [
+      "total"
+    ]
+  },
+  "harness.tier2-review.checklist-share": {
+    "text": "`This` lens holds {held} of the {total} items; the others hold the rest.\n{share-items}\n{sweep}\n{held}\n{total}",
+    "slots": [
+      "share-items",
+      "sweep",
+      "held",
+      "total"
+    ]
+  },
+  "harness.tier2-review.checklist-subject-diff": {
+    "text": "`the` diff",
+    "slots": []
+  },
+  "harness.tier2-review.checklist-subject-spec": {
+    "text": "`the` spec set",
+    "slots": []
+  },
+  "harness.tier2-review.checklist-sweep": {
+    "text": "`Sweep` EACH class above against {subject} and report only a FRESH hit: a defect of that class {subject} introduces or touches. Begin such a finding's claim with its C<n> label. A class with no hit needs no finding.\n{subject}",
+    "slots": [
+      "subject"
+    ]
+  },
+  "harness.tier2-review.durability-find": {
+    "text": "DURABILITY — BEFORE you return, whatever you found, Write the exact JSON object you are about to return, plus one more field \"key\":\"{key}\", to {key-dir}/{name}, creating the directory if it is missing. Set path to that file's absolute, forward-slash path.\n{key}\n{key-dir}\n{name}",
+    "slots": [
+      "key",
+      "key-dir",
+      "name"
+    ]
+  },
+  "harness.tier2-review.durability-find-how": {
+    "text": "DURABILITY — BEFORE you return, whatever you found, Write the exact JSON object you are about to return, plus one more field \"key\":\"{key}\", to {key-dir}/{name}, creating the directory if it is missing. <common-dir> is the absolute, forward-slash form of what `git -C \"{repo}\" rev-parse --git-common-dir` prints. Set path to that file's absolute, forward-slash path.\n{key}\n{key-dir}\n{name}\n{repo}",
+    "slots": [
+      "key",
+      "key-dir",
+      "name",
+      "repo"
+    ]
+  },
+  "harness.tier2-review.durability-verify": {
+    "text": "`DURABILITY` — BEFORE you return, Write the exact JSON object you are about to return, plus three more fields \"key\":\"{key}\", \"batch\":\"{batch}\" and \"ids\":[{ids}], to {key-dir}/verify-batch-{n}.json, creating the directory if it is missing. Set path to that file's absolute, forward-slash path.\n{key}\n{batch}\n{ids}\n{key-dir}\n{n}",
+    "slots": [
+      "key",
+      "batch",
+      "ids",
+      "key-dir",
+      "n"
+    ]
+  },
+  "harness.tier2-review.durability-verify-how": {
+    "text": "DURABILITY — BEFORE you return, Write the exact JSON object you are about to return, plus three more fields \"key\":\"{key}\", \"batch\":\"{batch}\" and \"ids\":[{ids}], to {key-dir}/verify-batch-{n}.json, creating the directory if it is missing. <common-dir> is the absolute, forward-slash form of what `git -C \"{repo}\" rev-parse --git-common-dir` prints. Set path to that file's absolute, forward-slash path.\n{key}\n{batch}\n{ids}\n{key-dir}\n{n}\n{repo}",
+    "slots": [
+      "key",
+      "batch",
+      "ids",
+      "key-dir",
+      "n",
+      "repo"
+    ]
+  },
+  "harness.tier2-review.emit-diff": {
+    "text": "Emit CONCRETE findings only — each needs file, line, severity (blocker|high|medium|low), a one-line claim, the impact, and a proposed fix. {scope} If nothing real, return findings: [].\n{scope}",
+    "slots": [
+      "scope"
+    ]
+  },
+  "harness.tier2-review.emit-nits": {
+    "text": " `No` speculation, no style nits.",
+    "slots": []
+  },
+  "harness.tier2-review.emit-scope": {
+    "text": "`No` speculation, no style nits, nothing outside the diff.",
+    "slots": []
+  },
+  "harness.tier2-review.emit-scope-role": {
+    "text": "`Nothing` outside the diff.",
+    "slots": []
+  },
+  "harness.tier2-review.emit-spec": {
+    "text": "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"section 2 S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: [].\n{repo}\n{nits}",
+    "slots": [
+      "repo",
+      "nits"
+    ]
+  },
+  "harness.tier2-review.find": {
+    "text": "{brief}\n{acquire}\n`LENS`: {lens-brief}\n{lens-rest}\n{lens-brief}",
+    "slots": [
+      "brief",
+      "acquire",
+      "lens-rest",
+      "lens-brief"
+    ]
+  },
+  "harness.tier2-review.fix-class": {
+    "text": "THE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix by the defect's CLASS, as `fixVerdict`: \"sound\" when applying it cures the defect's class, every instance of the pattern the claim names in the subject and the code or specs it reaches, and introduces none you can see; \"instance\" when it cures the cited instance and leaves another of its class standing; \"unsound\" when it does not cure the cited instance, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; \"none\" when no fix was proposed.\nFor \"unsound\", `fixNote` holds ONLY the corrected fix, and for \"instance\" ONLY the class-level fix; either is empty when you have none. Say why in `reason`, never in `fixNote`.",
+    "slots": []
+  },
+  "harness.tier2-review.fix-instance": {
+    "text": "THE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix, as `fixVerdict`: \"sound\" when applying it cures the defect and introduces none you can see in the {touched} it touches; \"unsound\" when it does not cure the defect, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; \"none\" when no fix was proposed. For \"unsound\", `fixNote` holds ONLY the corrected fix, and is empty when you have none; say why the fix is unsound in `reason`, never in `fixNote`.\n{touched}",
+    "slots": [
+      "touched"
+    ]
+  },
+  "harness.tier2-review.fix-touched-code": {
+    "text": "`code`",
+    "slots": []
+  },
+  "harness.tier2-review.fix-touched-spec": {
+    "text": "`spec`",
+    "slots": []
+  },
+  "harness.tier2-review.fold-subject-diff": {
+    "text": "  - {path}: `git` -C \"{repo}\" diff {prev} {blob}\n{path}\n{repo}\n{prev}\n{blob}",
+    "slots": [
+      "path",
+      "repo",
+      "prev",
+      "blob"
+    ]
+  },
+  "harness.tier2-review.fold-subject-none": {
+    "text": "  - {path}: `no` prevBlob was supplied - review this file whole\n{path}",
+    "slots": [
+      "path"
+    ]
+  },
+  "harness.tier2-review.fold-subject-same": {
+    "text": "  - {path}: `unchanged` since the previous round\n{path}",
+    "slots": [
+      "path"
+    ]
+  },
+  "harness.tier2-review.integrity-class-none": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);\n`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes: none supplied, so every lens ran on the kit's generic brief.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{instance}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "instance",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict"
+    ]
+  },
+  "harness.tier2-review.integrity-class-read": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);\n`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{instance}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{read-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "instance",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "read-notes"
+    ]
+  },
+  "harness.tier2-review.integrity-class-read-unread": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);\n`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes};\n`lens` notes for skipped lenses, unread: {unread-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{instance}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{read-notes}\n{unread-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "instance",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "read-notes",
+      "unread-notes"
+    ]
+  },
+  "harness.tier2-review.integrity-class-unread": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);\n`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: no lens that ran;\n`lens` notes for skipped lenses, unread: {unread-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{instance}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{unread-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "instance",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "unread-notes"
+    ]
+  },
+  "harness.tier2-review.integrity-none": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s); fixes on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more;\n`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes: none supplied, so every lens ran on the kit's generic brief.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict"
+    ]
+  },
+  "harness.tier2-review.integrity-read": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s); fixes on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more;\n`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{read-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "read-notes"
+    ]
+  },
+  "harness.tier2-review.integrity-read-unread": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s); fixes on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more;\n`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: {read-notes}; lens notes for skipped lenses, unread: {unread-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{read-notes}\n{unread-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "read-notes",
+      "unread-notes"
+    ]
+  },
+  "harness.tier2-review.integrity-unread": {
+    "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s); fixes on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more;\n`severity` on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes supplied for: no lens that ran; lens notes for skipped lenses, unread: {unread-notes}.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}\n{unread-notes}",
+    "slots": [
+      "live",
+      "running",
+      "dead",
+      "batches-ok",
+      "batches",
+      "batches-dead",
+      "conflicts",
+      "orphans",
+      "merged",
+      "spurious",
+      "duplicates",
+      "sound",
+      "unsound",
+      "none",
+      "unjudged",
+      "ungraded",
+      "regraded",
+      "uncertain",
+      "no-verdict",
+      "unread-notes"
+    ]
+  },
+  "harness.tier2-review.intent": {
+    "text": "INTENT — what this change was meant to do.\n{intent-rest}",
+    "slots": [
+      "intent-rest"
+    ]
+  },
+  "harness.tier2-review.intent-commits": {
+    "text": "Read the range's commit messages, `git -C \"{repo}\" log --format=%B {base}..{head}`, and any spec or design document the diff touches or those messages name.{no-spec}\n{repo}\n{base}\n{head}\n{no-spec}",
+    "slots": [
+      "repo",
+      "base",
+      "head",
+      "no-spec"
+    ]
+  },
+  "harness.tier2-review.intent-named": {
+    "text": "`The` caller named these documents as its statement of intent:\n{listed}\n{named-read}",
+    "slots": [
+      "listed",
+      "named-read"
+    ]
+  },
+  "harness.tier2-review.intent-named-read": {
+    "text": "`Read` the ones your lens or your finding touches; the intent lens reads every one WHOLE before it reads the diff. A listed document that does not exist in {repo} is itself a finding against its path.\n{repo}",
+    "slots": [
+      "repo"
+    ]
+  },
+  "harness.tier2-review.intent-no-spec": {
+    "text": " `No` spec was supplied, so these are the statement of intent.",
+    "slots": []
+  },
+  "harness.tier2-review.intent-sibling": {
+    "text": "SIBLING CONTEXT — documents NOT under audit, named by the caller as what the subjects must agree with. Read them for agreement and report nothing against them:\n{listed}",
+    "slots": [
+      "listed"
+    ]
+  },
+  "harness.tier2-review.intent-sibling-none": {
+    "text": "`SIBLING` CONTEXT — none supplied; the subjects are their own statement of intent.",
+    "slots": []
+  },
+  "harness.tier2-review.intent-whose-diff": {
+    "text": ", `beside` the range's commit messages",
+    "slots": []
+  },
+  "harness.tier2-review.intent-whose-none-diff": {
+    "text": ", `so` the lenses had only the range's commit messages",
+    "slots": []
+  },
+  "harness.tier2-review.intent-whose-spec": {
+    "text": ", `as` sibling context",
+    "slots": []
+  },
+  "harness.tier2-review.lens-note": {
+    "text": "`PROJECT` NOTE FOR THIS LENS (from the caller's lensNotes): {note}\n{note}",
+    "slots": [
+      "note"
+    ]
+  },
+  "harness.tier2-review.no-write": {
+    "text": "`Write` no file. Set path to an empty string.",
+    "slots": []
+  },
+  "harness.tier2-review.none-listed": {
+    "text": "  (`none`)",
+    "slots": []
+  },
+  "harness.tier2-review.prior-finder": {
+    "text": "`PRIOR` ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. Judge the FIX, and do not re-raise the original:\n{prior}",
+    "slots": [
+      "prior"
+    ]
+  },
+  "harness.tier2-review.prior-first": {
+    "text": "`PRIOR` ROUND'S FINDINGS: none - this is a first-round review of {reviewed}.\n{reviewed}",
+    "slots": [
+      "reviewed"
+    ]
+  },
+  "harness.tier2-review.prior-no-claim": {
+    "text": "(`no` claim)",
+    "slots": []
+  },
+  "harness.tier2-review.prior-no-ref": {
+    "text": "(`no` ref)",
+    "slots": []
+  },
+  "harness.tier2-review.prior-none-supplied": {
+    "text": "`PRIOR` ROUND'S FINDINGS: none supplied for this round-{round} review.\n{round}",
+    "slots": [
+      "round"
+    ]
+  },
+  "harness.tier2-review.prior-skeptic": {
+    "text": "`PRIOR` ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. A finding that re-raises one of these originals, rather than a defect in its fix, is refuted as a duplicate:\n{prior}",
+    "slots": [
+      "prior"
+    ]
+  },
+  "harness.tier2-review.prior-whole-diff": {
+    "text": "`the` whole diff",
+    "slots": []
+  },
+  "harness.tier2-review.prior-whole-spec": {
+    "text": "`the` whole spec set",
+    "slots": []
+  },
+  "harness.tier2-review.probe": {
+    "text": "You are the RESUME PROBE of a Tier-2 review. You read files and report them. You judge nothing, review nothing and write nothing.\n\n1. Run `git -C \"{repo}\" rev-parse --git-common-dir`. Turn the answer into an ABSOLUTE path with forward slashes (a relative answer is relative to {repo}) and return it as commonDir.\n{step-two}\n{step-three}\n{probe-rest}\n{repo}",
+    "slots": [
+      "step-two",
+      "step-three",
+      "probe-rest",
+      "repo"
+    ]
+  },
+  "harness.tier2-review.probe-blobs": {
+    "text": "2. For EACH path below, run `git -C \"{repo}\" hash-object <path>` and return blobs: one {path, now} per path, now being the hash it prints, or an empty string when the command fails. Compare nothing:\n{paths}\n{repo}",
+    "slots": [
+      "paths",
+      "repo"
+    ]
+  },
+  "harness.tier2-review.probe-dir-diff": {
+    "text": "3. The review directory is <commonDir>/review-lenses/{kind}-r{round}-<the first 12 hex of the base sha>-<the first 12 hex of the head sha>-{print}/ . If it does not exist, return finds: [] and verifies: [] - that is the normal first run.\n{kind}\n{round}\n{print}",
+    "slots": [
+      "kind",
+      "round",
+      "print"
+    ]
+  },
+  "harness.tier2-review.probe-dir-spec": {
+    "text": "3. The review directory is <commonDir>/review-lenses/{key}/ . If it does not exist, return finds: [] and verifies: [] - that is the normal first run.\n{key}",
+    "slots": [
+      "key"
+    ]
+  },
+  "harness.tier2-review.probe-policy": {
+    "text": "PROBE POLICY — repository {repo}, scratch directory {scratch}.\n- Establish every claim with a read-only command, and record the command and what it printed.\n- Run each section-6 criterion's own command or check when it is read-only and bounded, and record what it printed: a criterion already green before the unit is built cannot fail.\n- Grep the consumers of every name, value or path the spec renames, retires or changes.\n- Time a stated wall-clock goal once, when one run of it is bounded.\n- `READ`-ONLY: write nothing under the repository, with ONE exception, the DURABILITY file this prompt names. Never run a command that writes the tree or the index: no --write, --render, --fix or --in-place, no git add, commit, checkout, switch, reset, restore, stash, merge, rebase, clone or worktree, and no redirect into the repository. Read another revision with git show <rev>:<path>.\n- Every temporary file goes under the scratch directory named above, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp or a bare mktemp.\n- Write temporary files only under a subdirectory of the scratch directory named for your own role, <lens key> for a finder or verify-<batch> for a skeptic, created on first use.\n- Bound every command at 120 seconds. Never run a merge bar, a *.test.sh suite or a self-test runner, a --selftest flag included.\n- A probe that needs a write, such as a staged break, or one of the runs banned above, is DESCRIBED in the finding's fix as the probe the build must run. It is never performed.\n{repo}\n{scratch}",
+    "slots": [
+      "repo",
+      "scratch"
+    ]
+  },
+  "harness.tier2-review.probe-rest": {
+    "text": "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}.\n{repo}\n{manifest}\n{shape}",
+    "slots": [
+      "repo",
+      "manifest",
+      "shape"
+    ]
+  },
+  "harness.tier2-review.probe-shape-diff": {
+    "text": "`base`, head, ",
+    "slots": []
+  },
+  "harness.tier2-review.probe-shape-spec": {
+    "text": "`blobs`:[...], ",
+    "slots": []
+  },
+  "harness.tier2-review.probe-shas": {
+    "text": "2. Run `git -C \"{repo}\" rev-parse --verify {base}^{commit}` and `git -C \"{repo}\" rev-parse --verify {head}^{commit}` and return the two FULL shas as base and head. Return an empty string for one that does not resolve.\n{repo}\n{base}\n{head}",
+    "slots": [
+      "repo",
+      "base",
+      "head"
+    ]
+  },
+  "harness.tier2-review.return-diff": {
+    "text": "`Return` JSON {lens:\"{lens}\", path, findings:[{file,line,severity,claim,impact,fix}]}.\n{lens}",
+    "slots": [
+      "lens"
+    ]
+  },
+  "harness.tier2-review.return-spec": {
+    "text": "`Return` JSON {lens:\"{lens}\", path, findings:[{file,where,severity,claim,impact,fix,evidence}]}.\n{lens}",
+    "slots": [
+      "lens"
+    ]
+  },
+  "harness.tier2-review.return-walk": {
+    "text": "`Return` JSON {lens:\"{lens}\", path, findings:[{file,where,severity,claim,impact,fix,evidence}], walk:[{item,scenario,actor,needs,witness,route,verdict,findings,reason}]}.\n{lens}",
+    "slots": [
+      "lens"
+    ]
+  },
+  "harness.tier2-review.round-degraded": {
+    "text": "`REVIEW` ROUND: {round} - a DEGRADED fold review: no subject carries prevBlob and no priorFindings were supplied, so nothing names the text the previous round's fixes introduced. Review every subject whole.\n{round}",
+    "slots": [
+      "round"
+    ]
+  },
+  "harness.tier2-review.round-first": {
+    "text": "`REVIEW` ROUND: {round}\n{round}",
+    "slots": [
+      "round"
+    ]
+  },
+  "harness.tier2-review.round-fold": {
+    "text": "`REVIEW` ROUND: {round} - this is a FOLD review.\nFOLD DIFF - the PRIMARY subject is the text the previous round's fixes introduced. Read each diff\nbelow FIRST, then each file whole for agreement. A diff command that fails means its file is\nreviewed whole.\n{subjects}\n{round}",
+    "slots": [
+      "subjects",
+      "round"
+    ]
+  },
+  "harness.tier2-review.round-fold-diff": {
+    "text": "`REVIEW` ROUND: {round} - this is a FOLD review. The diff above is what the previous round's fixes introduced, not the whole build.\n{round}",
+    "slots": [
+      "round"
+    ]
+  },
+  "harness.tier2-review.rubric": {
+    "text": "`SEVERITY` RUBRIC - grade every finding by its CONSEQUENCE. blocker: {blocker} a wrong result, a security hole or data loss, or a check that certifies what it does not check. high: {high}the same consequence on a narrow or unlikely path, or a defect that will mislead the next change. medium: {medium}a real defect whose effect is contained. low: {low}, with no effect on behaviour. A grade follows the consequence, never the confidence or how alarming the defect looks.\n{blocker}\n{high}\n{medium}\n{low}",
+    "slots": [
+      "blocker",
+      "high",
+      "medium",
+      "low"
+    ]
+  },
+  "harness.tier2-review.rubric-blocker-diff": {
+    "text": "`on` a reachable path it ships",
+    "slots": []
+  },
+  "harness.tier2-review.rubric-blocker-spec": {
+    "text": "`the` design, built as written, would ship",
+    "slots": []
+  },
+  "harness.tier2-review.rubric-high-spec": {
+    "text": "`the` design, built as written, would cause ",
+    "slots": []
+  },
+  "harness.tier2-review.rubric-low-diff": {
+    "text": "`cosmetic`, or a comment",
+    "slots": []
+  },
+  "harness.tier2-review.rubric-low-spec": {
+    "text": "`the` design, built as written, would differ only cosmetically or in a comment",
+    "slots": []
+  },
+  "harness.tier2-review.rubric-medium-spec": {
+    "text": "the `design`, built as written, would ship ",
+    "slots": []
+  },
+  "harness.tier2-review.synth-address-diff": {
+    "text": "the blob-pinned line <path>@<sha8>:<line> at the reviewed sha",
+    "slots": []
+  },
+  "harness.tier2-review.synth-address-spec": {
+    "text": "`its` file and section address",
+    "slots": []
+  },
+  "harness.tier2-review.synth-appendix": {
+    "text": "\nAPPENDIX - the report's LAST section, after everything else, is the text between the two marker lines below, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied. The one exception is each `(synthesis)` cell of the disposition column: write it as the disposition you return for that row's id, a none as `none — <reason>`. In that cell, which you write and the harness does not encode, put the reason on one line, with each `|` written as `\\|`.\n<<<APPENDIX\n{appendix}\nAPPENDIX>>>\n{appendix}",
+    "slots": [
+      "appendix"
+    ]
+  },
+  "harness.tier2-review.synth-by-design": {
+    "text": "`By` design: {sources}.\n{by-design-rest}\n{sources}",
+    "slots": [
+      "by-design-rest",
+      "sources"
+    ]
+  },
+  "harness.tier2-review.synth-cell-item": {
+    "text": "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: a CLEAN CELL a skeptic refuted ({cell}), raised by one skeptic and judged by none\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}\n{cell}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix",
+      "cell"
+    ]
+  },
+  "harness.tier2-review.synth-checklist": {
+    "text": "`Checklist`: {count} item(s), each assigned to exactly one of {lenses} lens(es): {shares}.\n{count}\n{lenses}\n{shares}",
+    "slots": [
+      "count",
+      "lenses",
+      "shares"
+    ]
+  },
+  "harness.tier2-review.synth-checklist-acquired": {
+    "text": "`Checklist`: {count} item(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}.\n{count}\n{base}\n{head}\n{lenses}\n{shares}",
+    "slots": [
+      "count",
+      "base",
+      "head",
+      "lenses",
+      "shares"
+    ]
+  },
+  "harness.tier2-review.synth-checklist-none": {
+    "text": "Checklist: NONE swept — {absence}; a zero count is not evidence the project's recurring bug classes are absent.\n{absence}",
+    "slots": [
+      "absence"
+    ]
+  },
+  "harness.tier2-review.synth-confirmed": {
+    "text": "`CONFIRMED` findings (survived an adversarial skeptic; the bracketed grade is BINDING):\n{confirmed-items}\n{unverified-block}",
+    "slots": [
+      "confirmed-items",
+      "unverified-block"
+    ]
+  },
+  "harness.tier2-review.synth-confirmed-item": {
+    "text": "- id={id} [{grade}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-confirmed-item-run": {
+    "text": "- id={id} [{grade}] lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{lens}\n{run}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "lens",
+      "run",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-cross-pair": {
+    "text": "- `run` a id={a} and run b id={b}, both at {file} {at}\n{a}\n{b}\n{file}\n{at}",
+    "slots": [
+      "a",
+      "b",
+      "file",
+      "at"
+    ]
+  },
+  "harness.tier2-review.synth-dispositions": {
+    "text": "If lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\n\nDISPOSITIONS - give EVERY CONFIRMED finding above exactly one disposition, in one of these four forms, and return them as `dispositions`, one {id, disposition, reason} per confirmed id:\n- class:<slug> - an instance of a recurring class this run was handed, <slug> being one of the class slugs below;\n- gate:<leg> - a defect an existing gate leg should catch, <leg> being one of the leg names below, spelled exactly;\n- new:<slug> - a recurring class no slug below names, <slug> matching {class-slug};\n- none - nothing above homes it, with a non-empty reason, and only as the unclassed value admits. The reason becomes the appendix cell `none — <reason>`, which the harness encodes, so return it as plain text.\n{unclassed-line}\n{slugs-line}\n{legs-block}\n{refused-whole}\n{class-slug}",
+    "slots": [
+      "unclassed-line",
+      "slugs-line",
+      "legs-block",
+      "refused-whole",
+      "class-slug"
+    ]
+  },
+  "harness.tier2-review.synth-fold": {
+    "text": "`fold` diff: {carried} of {subjects} subject(s) carried prevBlob{degraded}.\n{carried}\n{subjects}\n{degraded}",
+    "slots": [
+      "carried",
+      "subjects",
+      "degraded"
+    ]
+  },
+  "harness.tier2-review.synth-fold-degraded": {
+    "text": " - `a` DEGRADED fold review: no priorFindings either, so nothing named the text the previous round's fixes introduced and every subject was reviewed whole",
+    "slots": []
+  },
+  "harness.tier2-review.synth-grades": {
+    "text": "{rubric}\nEach CONFIRMED finding's bracketed grade is its BINDING grade under this rubric. Make one item per defect: the findings on one defect form one item whatever their grades. Give each item `grades`, mapping each confirmed id it holds to the grade that id takes, its binding grade unless you judge another grade right, and then write the reason in the report beside that finding. Set the item's severity to the highest of its grades, and rank the report's items by that severity, blockers first.\n\n`Write` a markdown report (severity-ranked, blockers first, each with {report-address} + fix + a left-shift gate suggestion) to a file under {repo}/{review-dir}. Each CONFIRMED finding's fix line says whether a skeptic judged its fix. Where it is REJECTED, write the skeptic's corrected fix into the report, never the rejected one; where the note gives no correction, say the fix is still to be designed.\nWhere it is NOT JUDGED, present it as the finder's proposal only. {instance-fix}State the review shape near the top — intensity {intensity}, raw {raw}, confirmed {confirmed}, refuted {refuted}, merged {merged}, unverified {unverified} ({uncertain} uncertain), precision {precision}. \n\n`LENS` YIELD - the table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD\n{lens-yield}\n{integrity}\n{report-address}\n{repo}\n{review-dir}\n{instance-fix}\n{intensity}\n{raw}\n{confirmed}\n{refuted}\n{merged}\n{unverified}\n{uncertain}\n{precision}",
+    "slots": [
+      "rubric",
+      "lens-yield",
+      "integrity",
+      "report-address",
+      "repo",
+      "review-dir",
+      "instance-fix",
+      "intensity",
+      "raw",
+      "confirmed",
+      "refuted",
+      "merged",
+      "unverified",
+      "uncertain",
+      "precision"
+    ]
+  },
+  "harness.tier2-review.synth-instance-fix": {
+    "text": "`Where` it is judged INSTANCE-ONLY, write the skeptic's class-level fix into the report as the fix, and name the finder's proposal as curing the cited instance alone; where the note gives no class-level fix, say the class fix is still to be designed. ",
+    "slots": []
+  },
+  "harness.tier2-review.synth-integrity": {
+    "text": "`LENS` YIELD>>>\n\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:\n{facts}",
+    "slots": [
+      "facts"
+    ]
+  },
+  "harness.tier2-review.synth-intent-context": {
+    "text": "Intent: no spec was supplied; `context` was the caller's statement{whose}.\n{whose}",
+    "slots": [
+      "whose"
+    ]
+  },
+  "harness.tier2-review.synth-intent-none": {
+    "text": "Intent: NEITHER `specs` nor `context` was supplied{whose} - the report must say so.\n{whose}",
+    "slots": [
+      "whose"
+    ]
+  },
+  "harness.tier2-review.synth-intent-specs": {
+    "text": "Intent: {count} spec document(s) supplied as `specs`{whose}.\n{count}\n{whose}",
+    "slots": [
+      "count",
+      "whose"
+    ]
+  },
+  "harness.tier2-review.synth-legs": {
+    "text": "`Leg` names ({count}), one per line:\n{leg-lines}\n{count}",
+    "slots": [
+      "leg-lines",
+      "count"
+    ]
+  },
+  "harness.tier2-review.synth-legs-line": {
+    "text": "`dispositions`: unclassed {unclassed}; {slugs} class slug(s) handed; {legs} leg name(s) read from {manifest}.\n{unclassed}\n{slugs}\n{legs}\n{manifest}",
+    "slots": [
+      "unclassed",
+      "slugs",
+      "legs",
+      "manifest"
+    ]
+  },
+  "harness.tier2-review.synth-legs-line-none": {
+    "text": "`dispositions`: unclassed {unclassed}; {slugs} class slug(s) handed; no leg manifest was read from {manifest}, so every gate: disposition is refused.\n{unclassed}\n{slugs}\n{manifest}",
+    "slots": [
+      "unclassed",
+      "slugs",
+      "manifest"
+    ]
+  },
+  "harness.tier2-review.synth-legs-none": {
+    "text": "`Leg` names: no leg manifest was read from {manifest}, so every gate: disposition is refused.\n{manifest}",
+    "slots": [
+      "manifest"
+    ]
+  },
+  "harness.tier2-review.synth-light": {
+    "text": "`Intensity`: light - the {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review.\n{skipped}",
+    "slots": [
+      "skipped"
+    ]
+  },
+  "harness.tier2-review.synth-move": {
+    "text": "`move` check: {moved}.\n{moved}",
+    "slots": [
+      "moved"
+    ]
+  },
+  "harness.tier2-review.synth-move-dead": {
+    "text": "`move` check: the resume probe died, so no subject's current blob was checked.",
+    "slots": []
+  },
+  "harness.tier2-review.synth-move-none": {
+    "text": "`no` checked subject moved",
+    "slots": []
+  },
+  "harness.tier2-review.synth-move-unchecked": {
+    "text": "`move` check: {moved}; UNCHECKED, no usable current blob: {unchecked}.\n{moved}\n{unchecked}",
+    "slots": [
+      "moved",
+      "unchecked"
+    ]
+  },
+  "harness.tier2-review.synth-optin": {
+    "text": "`optIn`: {swaps} - the replaced lens(es) did NOT run, so their classes went unswept.\n{swaps}",
+    "slots": [
+      "swaps"
+    ]
+  },
+  "harness.tier2-review.synth-pair": {
+    "text": "- `confirmed` id={confirmed} and refuted id={refuted}, both at {file} {at}\n{confirmed}\n{refuted}\n{file}\n{at}",
+    "slots": [
+      "confirmed",
+      "refuted",
+      "file",
+      "at"
+    ]
+  },
+  "harness.tier2-review.synth-pairs": {
+    "text": "\n`SAME`-ADDRESS PAIRS (a confirmed and a refuted finding citing one address):\n{pair-items}\n{twin-flags}",
+    "slots": [
+      "pair-items",
+      "twin-flags"
+    ]
+  },
+  "harness.tier2-review.synth-preset": {
+    "text": "`preset`: {preset} - the {preset} lenses ran: {lens-keys}.\n{preset}\n{lens-keys}",
+    "slots": [
+      "preset",
+      "lens-keys"
+    ]
+  },
+  "harness.tier2-review.synth-record-diff": {
+    "text": "Open the report with a line naming the reviewed range as {base}...{head}, and state the ROUND as {round}. THE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. First the `**Serves:**` binding line described below. Directly under it the `**Caused-by:**` cause line described below. Then the report's title and provenance. Then the range line named above. Then, as a heading of its own, the literal `## Verdict: ` followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED.\n`The` set is closed: no fourth token, no tally appended to the line, no qualifier on it. A count or a caveat goes in the paragraph beneath that heading, never on it. The report's FIRST line must be the record's binding line, exactly: **Serves:** {kind} followed by every unit id in the diff, space-separated. A kind with no id is malformed under the project's record-binding grammar, so never emit the kind alone.\nIts SECOND line must be the record's cause line, exactly: **Caused-by:** followed by the FIRST unit id of that binding line, bare, with no @rev pin, so the record names a cause the project's causes check resolves. Return `items`, one entry per item AS YOU ADJUDICATED IT in the report: `severity` is BLOCKER, HIGH, MEDIUM or LOW, and `ids` lists the integer id of every CONFIRMED finding that item covers, and `grades` maps each of those ids, as a string key, to the BLOCKER, HIGH, MEDIUM or LOW grade it takes. When you merge several findings into one item, that item lists all of their ids.\nEvery CONFIRMED id above appears in EXACTLY ONE item; an UNVERIFIED id you list is not counted. The harness counts `blockers` and `highs` from the per-id grades in `grades`, so both count RAW confirmed findings and never items, and a list that leaves a confirmed id out or names one twice returns neither count. In the review shape, state the adjudicated tally BOTH ways, by item and by raw confirmed finding, so the table you wrote and the ids you return agree. \n{base}\n{head}\n{round}\n{kind}",
+    "slots": [
+      "base",
+      "head",
+      "round",
+      "kind"
+    ]
+  },
+  "harness.tier2-review.synth-record-items": {
+    "text": "`SERVES`>>>\nReturn `items`, one entry per item AS YOU ADJUDICATED IT in the report: `severity` is BLOCKER, HIGH, MEDIUM or LOW, and `ids` lists the integer id of every CONFIRMED finding that item covers, and `grades` maps each of those ids, as a string key, to the BLOCKER, HIGH, MEDIUM or LOW grade it takes. When you merge several findings into one item, that item lists all of their ids. Every CONFIRMED id above appears in EXACTLY ONE item; an UNVERIFIED id you list is not counted.\nThe harness counts `blockers` and `highs` from the per-id grades in `grades`, so both count RAW confirmed findings and never items, and a list that leaves a confirmed id out or names one twice returns neither count. In the review shape, state the adjudicated tally BOTH ways, by item and by raw confirmed finding, so the table you wrote and the ids you return agree. {specs-ask}\n{specs-ask}",
+    "slots": [
+      "specs-ask"
+    ]
+  },
+  "harness.tier2-review.synth-record-opening": {
+    "text": "`REVIEWED`>>>\nTHE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. First the `**Serves:**` binding line described below. Directly under it the `**Caused-by:**` cause line described below. Then the report's title and provenance. Then the range line named above. Then, as a heading of its own, the literal `## Verdict: ` followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED. The set is closed: no fourth token, no tally appended to the line, no qualifier on it. A count or a caveat goes in the paragraph beneath that heading, never on it.\nThe report's FIRST line must be the record's binding line, which the harness rendered from each subject's pinned revision, and its SECOND line the record's `**Caused-by:**` cause line, rendered from the first subject's id: copy the two lines between the two marker lines below VERBATIM, each alone on its own line and in this order, neither marker line copied, and add, drop or reorder no id on either.\n<<<`SERVES`\n{serves}\n{items-ask}",
+    "slots": [
+      "serves",
+      "items-ask"
+    ]
+  },
+  "harness.tier2-review.synth-record-spec": {
+    "text": "`The` report's subjects line is the harness's value too, rendered from each subject's path and pinned blob: copy the line between the two marker lines below VERBATIM, alone on its own line, neither marker line copied and nothing added to it, and state the ROUND as {round} on a line of its own after it.\n<<<REVIEWED\n{reviewed}\n{opening}\n{round}",
+    "slots": [
+      "reviewed",
+      "opening",
+      "round"
+    ]
+  },
+  "harness.tier2-review.synth-refused-whole": {
+    "text": "`A` set that leaves a confirmed id with no disposition, gives one twice, names an id that is not confirmed, or uses a form or a name outside these is refused whole.\n\n{record}\n{shape-ask}",
+    "slots": [
+      "record",
+      "shape-ask"
+    ]
+  },
+  "harness.tier2-review.synth-refuted": {
+    "text": "\n`REFUTED` findings (refuted by an adversarial skeptic, and shown ONLY so a twin of a confirmed finding can be seen: none may be reinstated, regraded or counted):\n{refuted-items}\n{pairs}",
+    "slots": [
+      "refuted-items",
+      "pairs"
+    ]
+  },
+  "harness.tier2-review.synth-refuted-item": {
+    "text": "- `id`={id} [{severity}] lens={lens} {ref} — {claim} | refuted because: {reason}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{reason}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-regraded-item": {
+    "text": "- id={id} [{grade}] (finder graded {severity}, skeptic graded {grade}) lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-regraded-item-run": {
+    "text": "- id={id} [{grade}] (finder graded {severity}, skeptic graded {grade}) lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{severity}\n{lens}\n{run}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "severity",
+      "lens",
+      "run",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-return": {
+    "text": "Return JSON {path, items, summary{twin-flags}} with a FORWARD-SLASH path, and `dispositions` beside them as the DISPOSITIONS block asks.\n{twin-flags}",
+    "slots": [
+      "twin-flags"
+    ]
+  },
+  "harness.tier2-review.synth-roles": {
+    "text": "`Roles`: finders {find-type}, skeptic batches {verify-type}, synthesis {synth-type}.\n{find-type}\n{verify-type}\n{synth-type}",
+    "slots": [
+      "find-type",
+      "verify-type",
+      "synth-type"
+    ]
+  },
+  "harness.tier2-review.synth-round": {
+    "text": "`SHAPE`>>>\n\n`REVIEW`-ROUND LINE - copy the review-round line between the two marker lines below VERBATIM, alone on its own line, directly below the review-shape line, and neither marker line copied.\n<<<ROUND\n{round-line}\nROUND>>>\n{close}\n{round-line}",
+    "slots": [
+      "close",
+      "round-line"
+    ]
+  },
+  "harness.tier2-review.synth-shape-ask": {
+    "text": "\n`REVIEW`-SHAPE LINE - copy the review-shape line between the two marker lines below VERBATIM, alone on its own line, immediately above the appendix heading, and neither marker line copied.\n<<<SHAPE\n{shape}\n{round-ask}",
+    "slots": [
+      "shape",
+      "round-ask"
+    ]
+  },
+  "harness.tier2-review.synth-shown": {
+    "text": "`refuted` findings shown: {refuted}; same-address pairs shown: {pairs}.\n{refuted}\n{pairs}",
+    "slots": [
+      "refuted",
+      "pairs"
+    ]
+  },
+  "harness.tier2-review.synth-slugs": {
+    "text": "`Class` slugs ({count}): {slugs}.\n{count}\n{slugs}",
+    "slots": [
+      "count",
+      "slugs"
+    ]
+  },
+  "harness.tier2-review.synth-slugs-none": {
+    "text": "`Class` slugs: none handed, as no checklist item is slug-led, so every class: disposition is refused.",
+    "slots": []
+  },
+  "harness.tier2-review.synth-specs-ask": {
+    "text": "On each BLOCKER or HIGH item also return `specs`, the unit ids whose spec the item's fix would change, naming every one of them, because a narrower list can stop the audit's chain early. In the report, put one line directly under each BLOCKER or HIGH item, exactly `**Specs:** <unit id> <unit id>`, listing the same ids. A BLOCKER or HIGH item holding a confirmed id with no well-formed `specs` returns neither count. ",
+    "slots": []
+  },
+  "harness.tier2-review.synth-twin-candidate": {
+    "text": "`A` pair is a candidate only: where its two findings describe different defects, they are two items.",
+    "slots": []
+  },
+  "harness.tier2-review.synth-twin-flags": {
+    "text": "\nFor each pair above, and for any refuted finding whose claim reads as the same defect as a confirmed one, decide whether the two describe one defect. Where they do, note the refuted one as a twin beside the confirmed finding in the report and return the pair in `twinFlags` as {refuted, confirmed}. Two different defects at one address are not twins and get no flag. A flag changes no verdict, grade, item or count.",
+    "slots": []
+  },
+  "harness.tier2-review.synth-twin-flags-field": {
+    "text": ", `twinFlags`",
+    "slots": []
+  },
+  "harness.tier2-review.synth-twin-line": {
+    "text": "\n`REVIEW`-TWIN LINE - copy the review-twin line between the two marker lines below VERBATIM, alone on its own line, directly below the review-shape line, and neither marker line copied.\n<<<TWIN\n{twin-line}\nTWIN>>>\n{twin-line}",
+    "slots": [
+      "twin-line"
+    ]
+  },
+  "harness.tier2-review.synth-twin-run": {
+    "text": "\n`TWIN` RUN - this review ran its finder lenses twice over one subject, as run a and run b, and each CONFIRMED finding above names its run. Merge the two runs into one report: make one item per defect, its ids from either run or both, so a defect both runs found is ONE item holding an id of each run.\nCROSS-RUN CANDIDATE PAIRS (a confirmed finding of each run citing one address):\n{cross-items}\n{candidate}",
+    "slots": [
+      "cross-items",
+      "candidate"
+    ]
+  },
+  "harness.tier2-review.synth-uncertain-item": {
+    "text": "- id={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: UNCERTAIN - the skeptic could not establish it: {reason}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}\n{reason}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-uncertain-item-bare": {
+    "text": "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: UNCERTAIN - the skeptic could not establish it: (no reason given)\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix"
+    ]
+  },
+  "harness.tier2-review.synth-unclassed": {
+    "text": "`unclassed`: {unclassed} - {rule}\n{unclassed}\n{rule}",
+    "slots": [
+      "unclassed",
+      "rule"
+    ]
+  },
+  "harness.tier2-review.synth-ungraded-item": {
+    "text": "- id={id} [{grade}] (no skeptic grade - the finder's binds) lens={lens} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-ungraded-item-run": {
+    "text": "- id={id} [{grade}] (no skeptic grade - the finder's binds) lens={lens} run={run} {ref} — {claim}\n  impact: {impact}\n  {fix-line}\n  why-real: {reason}\n{id}\n{grade}\n{lens}\n{run}\n{ref}\n{claim}\n{impact}\n{fix-line}\n{reason}",
+    "slots": [
+      "id",
+      "grade",
+      "lens",
+      "run",
+      "ref",
+      "claim",
+      "impact",
+      "fix-line",
+      "reason"
+    ]
+  },
+  "harness.tier2-review.synth-unverdicted-item": {
+    "text": "- `id`={id} [{severity}] lens={lens} {ref} — {claim}\n  impact: {impact}\n  fix: {fix}\n  status: NO USABLE VERDICT came back\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix"
+    ]
+  },
+  "harness.tier2-review.synth-unverified": {
+    "text": "\nUNVERIFIED findings (no confirmed or refuted verdict — OUTSTANDING, not cleared; read the code yourself before classifying each):\n{unverified-items}\n{after-unverified}",
+    "slots": [
+      "unverified-items",
+      "after-unverified"
+    ]
+  },
+  "harness.tier2-review.synth-walk": {
+    "text": "`walk`: run {run} of {runs}, sliced by {slicing}, seed {seed}; {cell-count} cell(s); walker slot(s) with no slice, so not dispatched: {skipped}; clean cells sampled {sampled}, refuted {refuted}; walk gaps {gap-count}{red}.\n{run}\n{runs}\n{slicing}\n{seed}\n{cell-count}\n{skipped}\n{sampled}\n{refuted}\n{gap-count}\n{red}",
+    "slots": [
+      "run",
+      "runs",
+      "slicing",
+      "seed",
+      "cell-count",
+      "skipped",
+      "sampled",
+      "refuted",
+      "gap-count",
+      "red"
+    ]
+  },
+  "harness.tier2-review.synth-walk-full": {
+    "text": "`walk`: run {run} of {runs}, sliced by {slicing}, seed {seed}; {cell-count} cell(s); every walker slot had a slice; clean cells sampled {sampled}, refuted {refuted}; walk gaps {gap-count}{red}.\n{run}\n{runs}\n{slicing}\n{seed}\n{cell-count}\n{sampled}\n{refuted}\n{gap-count}\n{red}",
+    "slots": [
+      "run",
+      "runs",
+      "slicing",
+      "seed",
+      "cell-count",
+      "sampled",
+      "refuted",
+      "gap-count",
+      "red"
+    ]
+  },
+  "harness.tier2-review.synth-walk-gaps": {
+    "text": "WALK GAPS - the harness checked each walker's walk table against its slice, and the walk table has {gap-count} gap(s): a cell with no row or two, a row outside its slice, an empty field, or a malformed verdict. The walk is RED. The report lists each gap below FIRST, before any finding, and its `## Verdict:` token is BLOCKED.\n{gaps}\n{gap-count}",
+    "slots": [
+      "gaps",
+      "gap-count"
+    ]
+  },
+  "harness.tier2-review.synth-walk-red": {
+    "text": " - `the` walk is RED",
+    "slots": []
+  },
+  "harness.tier2-review.synth-walk-table": {
+    "text": "\n`WALK` TABLE - the block between the two marker lines below goes into the report directly BEFORE the appendix, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<WALK TABLE\n{walk-table}\nWALK TABLE>>>\n{walk-table}",
+    "slots": [
+      "walk-table"
+    ]
+  },
+  "harness.tier2-review.synthesis": {
+    "text": "Write the Tier-2 review report for: {context}\n\n{report-body}\n{context}",
+    "slots": [
+      "report-body",
+      "context"
+    ]
+  },
+  "harness.tier2-review.unclassed-owner": {
+    "text": "`none` is admitted with a non-empty reason, and each id disposed none is raised for the owner to rule.",
+    "slots": []
+  },
+  "harness.tier2-review.unclassed-reason": {
+    "text": "`none` is admitted with a non-empty reason.",
+    "slots": []
+  },
+  "harness.tier2-review.unclassed-refuse": {
+    "text": "`none` is refused: home every confirmed finding as class:, gate: or new:.",
+    "slots": []
+  },
+  "harness.tier2-review.verify": {
+    "text": "{brief}\n{judge}\n`WHEN` YOU CANNOT ESTABLISH A FINDING either way: one the finder graded medium or low (the bracketed grade) is \"refuted\"; one the finder graded blocker or high is answered \"uncertain\", and its reason says what you could not establish. \"uncertain\" is never a substitute for a judgment you can make.\n\n{verify-rest}",
+    "slots": [
+      "brief",
+      "judge",
+      "verify-rest"
+    ]
+  },
+  "harness.tier2-review.verify-cell": {
+    "text": "- {item} · {scenario} — actor {actor} | needs {needs} | witness {witness} | route {route}\n{item}\n{scenario}\n{actor}\n{needs}\n{witness}\n{route}",
+    "slots": [
+      "item",
+      "scenario",
+      "actor",
+      "needs",
+      "witness",
+      "route"
+    ]
+  },
+  "harness.tier2-review.verify-cells": {
+    "text": "\nCLEAN CELLS, A THIRD QUESTION - the walkers read each cell below as holding, `=` meaning the item reads there as the design declares it. Try hard to REFUTE each: walk the item through the scenario yourself, against the design and the tree. Return `cells`, one {cell, verdict, reason, file, where, severity} per cell below, `cell` copied exactly as it is written before its first \" — \": \"holds\" when it does; \"refuted\" when you can show it does not, with file and where addressing the defect, severity graded by the rubric, and reason saying what fails there.\n{cells}",
+    "slots": [
+      "cells"
+    ]
+  },
+  "harness.tier2-review.verify-cells-return": {
+    "text": " `Beside` verdicts, return cells:[{cell, verdict:\"holds\"|\"refuted\", reason, file, where, severity}], one per clean cell above.",
+    "slots": []
+  },
+  "harness.tier2-review.verify-finding": {
+    "text": "id={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix"
+    ]
+  },
+  "harness.tier2-review.verify-finding-spec": {
+    "text": "`id`={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix} | evidence: {evidence}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}\n{evidence}",
+    "slots": [
+      "id",
+      "severity",
+      "lens",
+      "ref",
+      "claim",
+      "impact",
+      "fix",
+      "evidence"
+    ]
+  },
+  "harness.tier2-review.verify-findings": {
+    "text": "{rubric}\nFor each finding you CONFIRM, also return `severity`, graded by this rubric against what you read, independent of the finder's bracketed grade.\n\nFindings to judge:\n{findings}\n{verify-close}",
+    "slots": [
+      "rubric",
+      "findings",
+      "verify-close"
+    ]
+  },
+  "harness.tier2-review.verify-fix-verdict": {
+    "text": "{fix-question}\n`The` fix verdict NEVER changes the finding's verdict: judge the claim on its own, then the fix on its own.",
+    "slots": [
+      "fix-question"
+    ]
+  },
+  "harness.tier2-review.verify-instance": {
+    "text": "|\"`instance`\"",
+    "slots": []
+  },
+  "harness.tier2-review.verify-judge-diff": {
+    "text": "{stance}read the actual code (Read/Grep the cited line and its callers) and decide \"confirmed\" (real, reachable, impactful) or \"refuted\" (not reachable / not a bug / by-design / duplicate).\nA DUPLICATE opens `reason` with `duplicate of id=<n>` for another finding in this batch that you CONFIRM in this same answer.\n\n{stance}",
+    "slots": [
+      "stance"
+    ]
+  },
+  "harness.tier2-review.verify-judge-spec": {
+    "text": "{stance} the cited spec at the cited section and the siblings it names; a claim about code or a record is checked against that code or record, never against the spec's account of it. Then re-run the finding's evidence under the PROBE POLICY above: run the command it names, or re-read the path and line it names, and say in `reason` what you observed.\n\"confirmed\" when the claim is TRUE of the spec set, and of the tree where it makes a claim about the tree, AT ANY RUBRIC SEVERITY: the rubric grades it, confirmation does not.\n\"refuted\" in these cases only: (1) a NON-GOAL or a PARKED FORK withholds what it asks; (2) the cited section ALREADY SAYS it; (3) the premise is FALSE ON RE-PROBE, including evidence that does not reproduce, meaning what you observed contradicts the claim; (4) BY DESIGN, a case the BY DESIGN block covers; (5) a DUPLICATE, opening `reason` with `duplicate of id=<n>` for another finding in this batch that you CONFIRM in this same answer, or `duplicate of prior <ref>` for a prior round's original; (6) a PREFERENCE that names no defect the rubric grades, not even a low.\nEvidence that reads `-` was not recorded: probe the claim yourself and never confirm on the finder's word. A probe you could not run inside its bound is a finding you cannot establish; apply the default by the finder's grade, and never call it evidence that does not reproduce.\n\n{stance}",
+    "slots": [
+      "stance"
+    ]
+  },
+  "harness.tier2-review.verify-none": {
+    "text": "  (none — this batch judges the clean cells below alone)",
+    "slots": []
+  },
+  "harness.tier2-review.verify-return": {
+    "text": "Return JSON {path, verdicts:[{id:<the integer id shown above>, verdict:\"confirmed\"|\"refuted\"|\"uncertain\", reason, severity:\"blocker\"|\"high\"|\"medium\"|\"low\" (on a confirmed verdict), fixVerdict:\"sound\"|\"unsound\"|\"none\"{instance}, fixNote}]}. Emit EXACTLY one verdict per finding above ({count} verdicts, ids {ids}). Copy the integer id — do NOT re-type the file path, and do not renumber.{cells-return}\n{instance}\n{count}\n{ids}\n{cells-return}",
+    "slots": [
+      "instance",
+      "count",
+      "ids",
+      "cells-return"
+    ]
+  },
+  "harness.tier2-review.verify-stance-diff": {
+    "text": "`You` are an adversarial skeptic. For EACH finding below, try hard to REFUTE it — ",
+    "slots": []
+  },
+  "harness.tier2-review.verify-stance-diff-role": {
+    "text": "`For` EACH finding below, ",
+    "slots": []
+  },
+  "harness.tier2-review.verify-stance-spec": {
+    "text": "`You` are an adversarial skeptic. For EACH finding below, try hard to REFUTE it. Read",
+    "slots": []
+  },
+  "harness.tier2-review.verify-stance-spec-role": {
+    "text": "`For` EACH finding below, read",
+    "slots": []
+  },
+  "harness.tier2-review.walk-brief": {
+    "text": "WALK — run {run} of {runs}, sliced by {slicing}. You are walker slot {slot} of 5, and your slice is {cell-count} cell(s): {item-count} item(s) through {scenario-count} scenario(s).\nWALK RULES:\n- Walk ONLY the cells listed under CELLS below: each is one item read through one scenario, whose line under SCENARIOS says what it walks.\n- Open with a PRE-MORTEM: the design shipped and failed inside your slice. Write down why, then walk the cells to find out whether it would.\n- Read each item a failure reaches for its failure mode, its effect and how the failure is detected, and each data flow crossing a trust boundary for its threats.\n- For EACH cell return one walk row: the actor, the needs, the witness and the route the scenario finds there, each `=` where it reads as the design declares it and NEVER empty, and the verdict: holds; finding, with `findings` listing the zero-based indexes of the findings in your own findings array that the cell raised; or not-on-path, with a reason saying why the scenario never reaches the item.\n- Address each finding by `file` and a `where` naming the [section tag] it sits under, with the clause id or the item tag that carries it.\n- A cell with no row or two, a row for a cell outside your slice, an empty field, or a verdict outside the three is a GAP, and the harness reds the run on any gap.\nSCENARIOS of your slice, each with what it walks:\n{scenarios}\n{walk-rest}\n{run}\n{runs}\n{slicing}\n{slot}\n{cell-count}\n{item-count}\n{scenario-count}",
+    "slots": [
+      "scenarios",
+      "walk-rest",
+      "run",
+      "runs",
+      "slicing",
+      "slot",
+      "cell-count",
+      "item-count",
+      "scenario-count"
+    ]
+  },
+  "harness.tier2-review.walk-cells": {
+    "text": "`CELLS` of your slice, one walk row each:\n{cells}\n{seed}",
+    "slots": [
+      "cells",
+      "seed"
+    ]
+  },
+  "harness.tier2-review.walk-item": {
+    "text": "  - {tag} (`step` {step})\n{tag}\n{step}",
+    "slots": [
+      "tag",
+      "step"
+    ]
+  },
+  "harness.tier2-review.walk-items": {
+    "text": "`ITEMS` of your slice, each with its step:\n{items}\n{walk-rest}",
+    "slots": [
+      "items",
+      "walk-rest"
+    ]
+  },
+  "harness.tier2-review.walk-seed": {
+    "text": "SEED: {seed} — the design carries planted defects, and the key naming them has the SHA-256 {key-sha}. The key is sealed: never open, search for or ask for it.\n{seed}\n{key-sha}",
+    "slots": [
+      "seed",
+      "key-sha"
+    ]
+  },
+  "harness.tier2-review.walk-seed-none": {
+    "text": "SEED: none — this walk is not seeded.",
+    "slots": []
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
+
 // --- TOOL-dDerivedDocket-29 — the review KEY, derived from the inputs and nothing else ----------
 // Under `workerType: 'none'` a lens or a skeptic batch writes its result to
 // `<git-common-dir>/review-lenses/<key>/` BEFORE it returns, so a fan that dies on a session limit
@@ -1191,48 +2633,29 @@ const WALK_VERDICT_SCHEMA = {
 // costliest disposal there is (a BLOCKER or HIGH is promoted to a unit, TOOL-aProbedUnit-9), and no
 // prompt defined a grade. It is interpolated byte-identically into every finder, verify and synthesis
 // prompt of the run and restated nowhere; the spec kind reads each grade as what the design would do.
-const SEVERITY_RUBRIC =
-  `SEVERITY RUBRIC - grade every finding by its CONSEQUENCE. ` +
-  `blocker: ${isSpec ? 'the design, built as written, would ship' : 'on a reachable path it ships'} a wrong result, a security hole or data loss, or a check that certifies what it does not check. ` +
-  `high: ${isSpec ? 'the design, built as written, would cause ' : ''}the same consequence on a narrow or unlikely path, or a defect that will mislead the next change. ` +
-  `medium: ${isSpec ? 'the design, built as written, would ship ' : ''}a real defect whose effect is contained. ` +
-  `low: ${isSpec ? 'the design, built as written, would differ only cosmetically or in a comment' : 'cosmetic, or a comment'}, with no effect on behaviour. ` +
-  `A grade follows the consequence, never the confidence or how alarming the defect looks.`
+// TOOL-dWellOiledMachine-968 - the section `harness.tier2-review.rubric`, each kind's grade wording a section of its own.
+const SEVERITY_RUBRIC = isSpec
+  ? renderHarnessPrompt('harness.tier2-review.rubric', {
+    blocker: renderHarnessPrompt('harness.tier2-review.rubric-blocker-spec', {}),
+    high: renderHarnessPrompt('harness.tier2-review.rubric-high-spec', {}),
+    medium: renderHarnessPrompt('harness.tier2-review.rubric-medium-spec', {}),
+    low: renderHarnessPrompt('harness.tier2-review.rubric-low-spec', {}) })
+  : renderHarnessPrompt('harness.tier2-review.rubric', {
+    blocker: renderHarnessPrompt('harness.tier2-review.rubric-blocker-diff', {}), high: '', medium: '',
+    low: renderHarnessPrompt('harness.tier2-review.rubric-low-diff', {}) })
 
-// TOOL-aEvidencedLens-2 S2 - the PROBE POLICY, spec-kind data. A spec lens may now establish a claim
+// TOOL-aEvidencedLens-2 S2 - the probe policy, spec-kind data. A spec lens may now establish a claim
 // from anywhere in the tree, read-only: about two in five of the defects that got past the audit needed
-// a command run, a consumer grepped or a goal timed (measured 2026-10-05, session study). The rules
-// interpolate NOTHING, so they join the input print; the block's header line carries `scratch`, which
-// changes every session and therefore does not (a resumed run must reuse its lens files). The one write
+// a command run, a consumer grepped or a goal timed (measured 2026-10-05, session study). Its rules are
+// the units of the section `harness.tier2-review.probe-policy` (TOOL-dWellOiledMachine-968 S5), whose text the
+// input print hashes; `scratch` is a slot, so a resumed run in a new session keeps its key. The one write
 // the READ-ONLY rule excepts is the DURABILITY file the same prompt demands two lines later.
-const PROBE_RULES = [
-  'Establish every claim with a read-only command, and record the command and what it printed.',
-  'Run each section-6 criterion\'s own command or check when it is read-only and bounded, and record what it printed: a criterion already green before the unit is built cannot fail.',
-  'Grep the consumers of every name, value or path the spec renames, retires or changes.',
-  'Time a stated wall-clock goal once, when one run of it is bounded.',
-  'READ-ONLY: write nothing under the repository, with ONE exception, the DURABILITY file this prompt names. Never run a command that writes the tree or the index: no --write, --render, --fix or --in-place, no git add, commit, checkout, switch, reset, restore, stash, merge, rebase, clone or worktree, and no redirect into the repository. Read another revision with git show <rev>:<path>.',
-  'Every temporary file goes under the scratch directory named above, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp or a bare mktemp.',
-  // TOOL-aEvidencedLens-21 S5 (replay id 37): every probing agent shares that one directory, so two lenses
-  // writing a same-named probe file overwrote each other. Constant text, so the print and the two slices hold.
-  'Write temporary files only under a subdirectory of the scratch directory named for your own role, <lens key> for a finder or verify-<batch> for a skeptic, created on first use.',
-  'Bound every command at 120 seconds. Never run a merge bar, a *.test.sh suite or a self-test runner, a --selftest flag included.',
-  'A probe that needs a write, such as a staged break, or one of the runs banned above, is DESCRIBED in the finding\'s fix as the probe the build must run. It is never performed.',
-]
-// TOOL-dFairHearing-18 S3 - THE WALK RULES, what every whole-design walker is told, held once and interpolated
-// into each walker prompt above that walker's own slice. They interpolate nothing, so they join the input print
-// on a whole-design run alone; the slice, the scenarios and the seed line are rendered per walker.
-const WALK_RULES = [
-  'Walk ONLY the cells listed under CELLS below: each is one item read through one scenario, whose line under SCENARIOS says what it walks.',
-  'Open with a PRE-MORTEM: the design shipped and failed inside your slice. Write down why, then walk the cells to find out whether it would.',
-  'Read each item a failure reaches for its failure mode, its effect and how the failure is detected, and each data flow crossing a trust boundary for its threats.',
-  'For EACH cell return one walk row: the actor, the needs, the witness and the route the scenario finds there, each `=` where it reads as the design declares it and NEVER empty, and the verdict: holds; finding, with `findings` listing the zero-based indexes of the findings in your own findings array that the cell raised; or not-on-path, with a reason saying why the scenario never reaches the item.',
-  'Address each finding by `file` and a `where` naming the [section tag] it sits under, with the clause id or the item tag that carries it.',
-  'A cell with no row or two, a row for a cell outside your slice, an empty field, or a verdict outside the three is a GAP, and the harness reds the run on any gap.',
-]
-// Built once, after `scratch` is validated; '' on the diff kind, whose prompts stay byte-identical.
-const probeBlock = isSpec
-  ? `PROBE POLICY — repository ${repo}, scratch directory ${scratch}.\n- ` + PROBE_RULES.join('\n- ') + `\n`
-  : ''
+// TOOL-aEvidencedLens-21 S5 (replay id 37): every probing agent shares that one directory, so two lenses
+// writing a same-named probe file overwrote each other; the rule naming a subdirectory per role is constant.
+// TOOL-dFairHearing-18 S3 - the walk rules, what every whole-design walker is told, are the units of the section
+// `harness.tier2-review.walk-brief`, held once and rendered into each walker prompt above that walker's own slice.
+// Built once, after `scratch` is validated; '' on the diff kind.
+const probeBlock = isSpec ? renderHarnessPrompt('harness.tier2-review.probe-policy', { repo: repo, scratch: scratch }) : ''
 
 // S3 - the spec kind's schema. `where` replaces `line` and is REQUIRED, so the address obligation is
 // machine-enforced on both kinds rather than relaxed on one.
@@ -1424,7 +2847,7 @@ const DESIGN_LENSES = [ // gov:lens-slots design-audit
 ]
 
 // TOOL-dFairHearing-18 S3 - the `whole-design` preset's five walkers, `walk-1` to `walk-5`, the `whole-design` rows
-// of `lenses.toml`, each brief naming its slot alone (spec section 8 F2); what every walker is told is WALK_RULES.
+// of `lenses.toml`, each brief naming its slot alone (spec section 8 F2); what every walker is told is the section `harness.tier2-review.walk-brief`.
 // A slot's position here is its walker slot, the position deriveWalkSlices deals cells to.
 const WHOLE_DESIGN_LENSES = [ // gov:lens-slots whole-design
   deriveSlotLens('whole-design', {
@@ -1623,16 +3046,7 @@ let acquiredChecklist = null
 let checklistWhy = null
 if (!isSpec && a.checklist === undefined) {
   const res = await runWithRetries(
-    `You are the CHECKLIST AGENT of a Tier-2 review. You run one command and report its output. You judge ` +
-      `nothing, review nothing and write nothing.\n\n` +
-      `1. Run \`git -C "${repo}" ls-files --error-unmatch tools/memory-tree/gotchas.py\`; when it fails, run ` +
-      `\`git -C "${repo}" ls-files --error-unmatch tools/gotchas.py\`. The checker is the first of the two that is ` +
-      `tracked; when neither is, return NO checklist and checklistError \`no checker tracked\`.\n` +
-      `2. In ${repo}, run \`python <checker> --for-diff ${base}..${head}\` with a 120-second timeout.\n` +
-      `3. Return its stdout VERBATIM as checklist. Return NO checklist and a checklistError naming why instead when ` +
-      `it exits non-zero (name the code), it times out, or its stdout carries no line starting \`- \` (write ` +
-      `\`no bug class selected\`).\n` +
-      `Return JSON {checklist} or {checklistError}.`,
+    renderHarnessPrompt('harness.tier2-review.checklist', { repo: repo, base: base, head: head }),
     Object.assign({
       label: renderAgentLabel(reviewScope, 'resume:checklist'),
       phase: 'Resume',
@@ -1685,21 +3099,19 @@ const checklistAbsence = checklistWhy !== null ? 'not acquired: ' + checklistWhy
 // TOOL-aSightedSkeptic-7 S7 - over the RUNNING keys, so a skipped lens takes no share and no item is
 // lost with it. On a full run these are LENS_KEYS, and the split is unchanged.
 const checklistShares = deriveChecklistShares(CHECKLIST_ITEMS, runningLensKeys)
-const checklistSubject = isSpec ? 'the spec set' : 'the diff'
+const checklistSubject = isSpec ? renderHarnessPrompt('harness.tier2-review.checklist-subject-spec', {})
+  : renderHarnessPrompt('harness.tier2-review.checklist-subject-diff', {})
 // One block per lens, built here rather than in the prompt. Skeptics get none (S3).
 const checklistBlock = {}
 for (const k of runningLensKeys) {
   const share = checklistShares[k]
   checklistBlock[k] = !CHECKLIST_ITEMS.length
     ? ''
-    : `CHECKLIST — the project's recurring bug classes, split across the lenses so each is swept once.\n` +
-      (checklist.preamble ? checklist.preamble + '\n' : '') +
-      (share.length
-        ? `This lens holds ${share.length} of the ${CHECKLIST_ITEMS.length} items; the others hold the rest.\n` +
-          share.map((x) => `C${x.n} ${x.text}`).join('\n') + '\n' +
-          `Sweep EACH class above against ${checklistSubject} and report only a FRESH hit: a defect of that class ` +
-          `${checklistSubject} introduces or touches. Begin such a finding's claim with its C<n> label. A class with no hit needs no finding.\n`
-        : `This lens holds none of the ${CHECKLIST_ITEMS.length} items; the other lenses hold them all.\n`)
+    : renderHarnessPrompt('harness.tier2-review.checklist-block', { 'checklist-rest': [checklist.preamble || '', share.length
+      ? renderHarnessPrompt('harness.tier2-review.checklist-share', { held: share.length, total: CHECKLIST_ITEMS.length,
+        'share-items': share.map((x) => renderHarnessPrompt('harness.tier2-review.checklist-item', { n: x.n, text: x.text })).join('\n'),
+        sweep: renderHarnessPrompt('harness.tier2-review.checklist-sweep', { subject: checklistSubject }) })
+      : renderHarnessPrompt('harness.tier2-review.checklist-none', { total: CHECKLIST_ITEMS.length })].filter(Boolean).join('\n') })
 }
 // S4/S5 - the assignment is recoverable from the log; an absence is ANNOUNCED, worded per cause.
 if (CHECKLIST_ITEMS.length)
@@ -1749,8 +3161,9 @@ const REVIEW_SHAPE = 'lenses5-r4'
 // TOOL-aSightedSkeptic-7 S8 - and so does `intensity`: a light run and a full run never share a lens file.
 // TOOL-aMendedFleet-67 S2 - and so does `workerType`, only when it names a type, so a `none` key equals
 // every pre-type key and a run under a type is never answered from a `none` run's lens files.
-// TOOL-aEvidencedLens-2 S5 - and, on the spec kind only, PROBE_RULES, spread so the diff print object is
-// unchanged. `scratch` is a location, not content, and stays out: a resumed run has a new scratchpad.
+// TOOL-aEvidencedLens-2 S5 - and, on the spec kind only, the probe policy's rules, spread so the diff print object is
+// unchanged: since TOOL-dWellOiledMachine-968 S5, the text of the section `harness.tier2-review.probe-policy` read
+// from PROMPTS, so a reworded rule still moves the key. `scratch` is a location, not content, and stays out: a resumed run has a new scratchpad.
 // TOOL-aEvidencedLens-4 S7 - and `prevBlobs`, one per subject in order, null where absent, ONLY when some
 // subject carries one: a run carrying none, the diff kind included, keeps its print and so its key.
 // TOOL-aOrientedCast-5 S6 - and `roles` as `{ find, verify }`, the types this run's finders and skeptics
@@ -1767,13 +3180,14 @@ const REVIEW_SHAPE = 'lenses5-r4'
 // or verify files, and every untwinned key holds. The probe's type stays out: it writes no keyed file.
 // TOOL-dFairHearing-8 S2 - and `fixJudge` ONLY under `class`, so a class-judged verify file is never reused by an
 // `instance` run and every key a run without it derives holds. `unclassed` and `gateManifest` reach the synthesis alone, and stay out.
-const inputPrint = deriveFnv1a(renderCanonical(Object.assign({ shape: REVIEW_SHAPE, context: context, byDesign: byDesign, priorFindings: priorFindings, lensNotes: runNotes, specs: SPECS, checklist: checklist, intensity: intensity, ...(isSpec ? { probeRules: PROBE_RULES } : {}),
+const inputPrint = deriveFnv1a(renderCanonical(Object.assign({ shape: REVIEW_SHAPE, context: context, byDesign: byDesign, priorFindings: priorFindings, lensNotes: runNotes, specs: SPECS, checklist: checklist, intensity: intensity, ...(isSpec ? { probeRules: PROMPTS['harness.tier2-review.probe-policy'].text } : {}),
   ...(prevBlobCount ? { prevBlobs: subjects.map((x) => (x && typeof x === 'object' && x.prevBlob !== undefined ? x.prevBlob : null)) } : {}) }, workerType ? { workerType: workerType } : {},
   roledJudges ? { roles: { find: roles[finderKey] || null, verify: roles.skeptic || null } } : {}, preset !== 'unit-spec' ? { preset: preset } : {},
   optInKeys.length ? { optIn: optIn } : {}, twinned ? { twin: true } : {}, fixJudge === 'class' ? { fixJudge: fixJudge } : {},
-  // TOOL-dFairHearing-18 S1 - and the checked `walk` with WALK_RULES on a whole-design run alone, since the walker
-  // prompts interpolate both, so every other run's key holds and each run of a walk keys apart.
-  isWalk ? { walk: walk, walkRules: WALK_RULES } : {})))
+  // TOOL-dFairHearing-18 S1 - and the checked `walk` with the walk rules on a whole-design run alone, since the walker
+  // prompts carry both, so every other run's key holds and each run of a walk keys apart; the rules are the text of
+  // the section `harness.tier2-review.walk-brief`, read from PROMPTS (TOOL-dWellOiledMachine-968 S5).
+  isWalk ? { walk: walk, walkRules: PROMPTS['harness.tier2-review.walk-brief'].text } : {})))
 const specSubject = isSpec
   ? deriveFnv1a(subjects.map((x) => (x && typeof x === 'object' ? `${x.path}@${x.blob}` : String(x))).join('\n'))
   : ''
@@ -1791,31 +3205,20 @@ function renderStageShape(at, counts, agents) {
 }
 // `phase('Resume')` opened above the checklist agent (TOOL-dFairHearing-15 S1).
 const probe = await runWithRetries(
-  `You are the RESUME PROBE of a Tier-2 review. You read files and report them. You judge nothing, ` +
-    `review nothing and write nothing.\n\n` +
-    `1. Run \`git -C "${repo}" rev-parse --git-common-dir\`. Turn the answer into an ABSOLUTE path with ` +
-    `forward slashes (a relative answer is relative to ${repo}) and return it as commonDir.\n` +
-    (isSpec
+  renderHarnessPrompt('harness.tier2-review.probe', {
+    repo: repo,
+    'step-two': isSpec
       // TOOL-aEvidencedLens-4 S4 - the move check's read half. The probe reports; the HARNESS compares.
-      ? `2. For EACH path below, run \`git -C "${repo}" hash-object <path>\` and return blobs: one {path, now} per path, ` +
-        `now being the hash it prints, or an empty string when the command fails. Compare nothing:\n` +
-        subjects.map((x) => `  - ${x && typeof x === 'object' ? x.path : String(x)}`).join('\n') + `\n`
-      : `2. Run \`git -C "${repo}" rev-parse --verify ${base}^{commit}\` and \`git -C "${repo}" rev-parse --verify ${head}^{commit}\` ` +
-        `and return the two FULL shas as base and head. Return an empty string for one that does not resolve.\n`) +
-    `3. The review directory is <commonDir>/review-lenses/` +
-    (isSpec
-      ? deriveReviewKey('', '')
-      : `${kind}-r${round}-<the first 12 hex of the base sha>-<the first 12 hex of the head sha>-${inputPrint}`) +
-    `/ . If it does not exist, return finds: [] and verifies: [] - that is the normal first run.\n` +
-    `4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each ` +
-    `find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus ` +
-    `a name field holding its file name. Do not repair, complete or re-judge anything: a file that ` +
-    `does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n` +
-    // TOOL-dFairHearing-8 S4 - the leg manifest, read here because the harness has no filesystem (spec section 8 F4).
-    `5. Whatever steps 3 and 4 found, Read ${repo}/${gateManifest}, the leg manifest. When it parses as JSON whose top level ` +
-    `is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of ` +
-    `elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\n` +
-    `Return JSON {commonDir, ${isSpec ? 'blobs:[...], ' : 'base, head, '}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}.`,
+      ? renderHarnessPrompt('harness.tier2-review.probe-blobs', { repo: repo,
+        paths: subjects.map((x) => `  - ${x && typeof x === 'object' ? x.path : String(x)}`).join('\n') })
+      : renderHarnessPrompt('harness.tier2-review.probe-shas', { repo: repo, base: base, head: head }),
+    'step-three': isSpec
+      ? renderHarnessPrompt('harness.tier2-review.probe-dir-spec', { key: deriveReviewKey('', '') })
+      : renderHarnessPrompt('harness.tier2-review.probe-dir-diff', { kind: kind, round: round, print: inputPrint }),
+    // TOOL-dFairHearing-8 S4 - step 5 reads the leg manifest, because the harness has no filesystem (spec section 8 F4).
+    'probe-rest': renderHarnessPrompt('harness.tier2-review.probe-rest', { repo: repo, manifest: gateManifest,
+      shape: isSpec ? renderHarnessPrompt('harness.tier2-review.probe-shape-spec', {}) : renderHarnessPrompt('harness.tier2-review.probe-shape-diff', {}) }),
+  }),
   Object.assign({
     label: renderAgentLabel(reviewScope, 'resume:probe'),
     phase: 'Resume',
@@ -1881,9 +3284,6 @@ const reviewKey = deriveReviewKey(baseSha, headSha)
 const keyDir = probeLive
   ? `${String(probe.commonDir).replace(/\\/g, '/').replace(/\/+$/, '')}/review-lenses/${reviewKey}`
   : `<common-dir>/review-lenses/${reviewKey}`
-const keyDirHow = probeLive
-  ? ''
-  : ` <common-dir> is the absolute, forward-slash form of what \`git -C "${repo}" rev-parse --git-common-dir\` prints.`
 const diffCmd = `git -C "${repo}" diff ${baseSha}...${headSha}`
 const presentFinds = probeLive && Array.isArray(probe.finds) ? probe.finds : []
 const presentVerifies = probeLive && Array.isArray(probe.verifies) ? probe.verifies : []
@@ -1932,81 +3332,75 @@ function renderIntent() {
   const listed = SPECS.map((p) => `  - ${p}`).join('\n')
   if (isSpec)
     return SPECS.length
-      ? `SIBLING CONTEXT — documents NOT under audit, named by the caller as what the subjects must agree with. Read them for agreement and report nothing against them:\n${listed}`
-      : `SIBLING CONTEXT — none supplied; the subjects are their own statement of intent.`
-  return `INTENT — what this change was meant to do.\n` +
-    (SPECS.length
-      ? `The caller named these documents as its statement of intent:\n${listed}\n` +
-        `Read the ones your lens or your finding touches; the intent lens reads every one WHOLE before it reads the diff. ` +
-        `A listed document that does not exist in ${repo} is itself a finding against its path.\n`
-      : '') +
-    `Read the range's commit messages, \`git -C "${repo}" log --format=%B ${baseSha}..${headSha}\`, and any spec or design document the diff touches or those messages name.` +
-    (SPECS.length ? '' : ' No spec was supplied, so these are the statement of intent.')
+      ? renderHarnessPrompt('harness.tier2-review.intent-sibling', { listed: listed })
+      : renderHarnessPrompt('harness.tier2-review.intent-sibling-none', {})
+  const commits = renderHarnessPrompt('harness.tier2-review.intent-commits', { repo: repo, base: baseSha, head: headSha,
+    'no-spec': SPECS.length ? '' : renderHarnessPrompt('harness.tier2-review.intent-no-spec', {}) })
+  return renderHarnessPrompt('harness.tier2-review.intent', { 'intent-rest': SPECS.length
+    ? renderHarnessPrompt('harness.tier2-review.intent-named', { listed: listed,
+      'named-read': renderHarnessPrompt('harness.tier2-review.intent-named-read', { repo: repo }) }) + '\n' + commits
+    : commits })
 }
 
+// The brief ends with one line break: its section renders it as a slot line, so the blank line after it is the
+// line break that slot line ends with.
 function renderBrief(role) {
   const skeptic = role === 'skeptic'
   const lines = [
-    `REPO: ${repo} — run every git command as \`git -C "${repo}" …\`; every path below is relative to it.`,
+    renderHarnessPrompt('harness.tier2-review.brief-repo', { repo: repo }),
     isSpec
-      ? `SUBJECT: the spec set, each file at its pinned blob:\n` + subjects.map((x) => {
+      ? renderHarnessPrompt('harness.tier2-review.brief-subjects', { subjects: subjects.map((x) => {
         const mv = movedSubjects.find((m) => m.path === x.path)
-        return `  - ${x.path}  blob ${x.blob}` + (mv ? `  MOVED since pinned, now ${mv.now}` : '')
-      }).join('\n')
-      : `SUBJECT: the diff \`${diffCmd}\`.`,
-    `CONTEXT: ${context}`,
+        return mv ? renderHarnessPrompt('harness.tier2-review.brief-subject-moved', { path: x.path, blob: x.blob, now: mv.now })
+          : renderHarnessPrompt('harness.tier2-review.brief-subject', { path: x.path, blob: x.blob })
+      }).join('\n') })
+      : renderHarnessPrompt('harness.tier2-review.brief-diff', { diff: diffCmd }),
+    renderHarnessPrompt('harness.tier2-review.brief-context', { context: context }),
     renderIntent(),
     // TOOL-aEvidencedLens-4 S2/S3 - a spec fold round NAMES its fold text: one diff per subject from the
     // blob the previous round audited, or says plainly that nothing names it. Round 1 is unchanged.
-    `REVIEW ROUND: ${round}${round > 1
-      ? (isSpec
-        ? (foldDegraded
-          ? ' - a DEGRADED fold review: no subject carries prevBlob and no priorFindings were supplied, so nothing names the text the previous round\'s fixes introduced. Review every subject whole.'
-          : ' - this is a FOLD review.\nFOLD DIFF - the PRIMARY subject is the text the previous round\'s fixes introduced. Read each diff\n' +
-            'below FIRST, then each file whole for agreement. A diff command that fails means its file is\nreviewed whole.\n' +
-            subjects.map((x) => `  - ${x.path}: ` + (x.prevBlob === undefined
-              ? 'no prevBlob was supplied - review this file whole'
-              : String(x.prevBlob).indexOf(String(x.blob)) === 0 || String(x.blob).indexOf(String(x.prevBlob)) === 0
-                ? 'unchanged since the previous round'
-                : `git -C "${repo}" diff ${x.prevBlob} ${x.blob}`)).join('\n'))
-        : ' - this is a FOLD review. The diff above is what the previous round\'s fixes introduced, not the whole build.')
-      : ''}`,
+    !(round > 1) ? renderHarnessPrompt('harness.tier2-review.round-first', { round: round })
+      : !isSpec ? renderHarnessPrompt('harness.tier2-review.round-fold-diff', { round: round })
+        : foldDegraded ? renderHarnessPrompt('harness.tier2-review.round-degraded', { round: round })
+          : renderHarnessPrompt('harness.tier2-review.round-fold', { round: round, subjects: subjects.map((x) => (x.prevBlob === undefined
+            ? renderHarnessPrompt('harness.tier2-review.fold-subject-none', { path: x.path })
+            : String(x.prevBlob).indexOf(String(x.blob)) === 0 || String(x.blob).indexOf(String(x.prevBlob)) === 0
+              ? renderHarnessPrompt('harness.tier2-review.fold-subject-same', { path: x.path })
+              : renderHarnessPrompt('harness.tier2-review.fold-subject-diff', { path: x.path, repo: repo, prev: x.prevBlob, blob: x.blob }))).join('\n') }),
   ]
   if (skeptic && !isSpec)
-    lines.push(`SCOPE: a finding is in scope only if this diff introduced its defect or made it reachable. A defect present unchanged at the base is PRE-EXISTING: refute it. Check with \`git -C "${repo}" show ${baseSha}:<path>\`.`)
-  lines.push(skeptic ? `BY DESIGN (refute any finding one of these covers): ${byDesign}` : `BY DESIGN (do NOT re-report these): ${byDesign}`)
+    lines.push(renderHarnessPrompt('harness.tier2-review.brief-scope', { repo: repo, base: baseSha }))
+  lines.push(skeptic ? renderHarnessPrompt('harness.tier2-review.by-design-skeptic', { 'by-design': byDesign })
+    : renderHarnessPrompt('harness.tier2-review.by-design-finder', { 'by-design': byDesign }))
+  const prior = priorFindings.map((f) => `  - ${f.ref || renderHarnessPrompt('harness.tier2-review.prior-no-ref', {})} - ` +
+    `${f.claim || f.title || renderHarnessPrompt('harness.tier2-review.prior-no-claim', {})}`).join('\n')
   lines.push(priorFindings.length
-    ? (skeptic
-      ? `PRIOR ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. A finding that re-raises one of these originals, rather than a defect in its fix, is refuted as a duplicate:\n`
-      : `PRIOR ROUND'S CONFIRMED FINDINGS - these were RAISED AND FIXED. Judge the FIX, and do not re-raise the original:\n`) +
-      priorFindings.map((f) => `  - ${f.ref || '(no ref)'} - ${f.claim || f.title || '(no claim)'}`).join('\n')
+    ? (skeptic ? renderHarnessPrompt('harness.tier2-review.prior-skeptic', { prior: prior })
+      : renderHarnessPrompt('harness.tier2-review.prior-finder', { prior: prior }))
     : isSpec && round > 1
-      ? `PRIOR ROUND'S FINDINGS: none supplied for this round-${round} review.`
-      : `PRIOR ROUND'S FINDINGS: none - this is a first-round review of ${isSpec ? 'the whole spec set' : 'the whole diff'}.`)
-  return lines.join('\n') + '\n\n'
+      ? renderHarnessPrompt('harness.tier2-review.prior-none-supplied', { round: round })
+      : renderHarnessPrompt('harness.tier2-review.prior-first', { reviewed: isSpec
+        ? renderHarnessPrompt('harness.tier2-review.prior-whole-spec', {}) : renderHarnessPrompt('harness.tier2-review.prior-whole-diff', {}) }))
+  return lines.join('\n') + '\n'
 }
 
 // TOOL-dFairHearing-11 S6 - ONE LENS'S CALL, for either finder run: its prompt, every option but its stage's,
 // and `ready`, what a skipped or reused lens resolves to without a spawn, else null. Both fans below call it
 // at call time, since the brief needs the shas the probe resolved, and keep their agent( call inline.
-// TOOL-dFairHearing-18 S3 - ONE WALKER'S BRIEF: its run's slicing, WALK_RULES, the scenarios and items its slice
+// TOOL-dFairHearing-18 S3 - ONE WALKER'S BRIEF: its run's slicing, the walk rules, the scenarios and items its slice
 // holds and no other slot's, its cells, and the seed line, which names the key's SHA-256 only when the walk is seeded.
 function renderWalkBrief(w) {
   const cells = walkSlices[w]
   const ids = cells.map((c) => c[1]).filter((x, i, all) => all.indexOf(x) === i)
   const tags = cells.map((c) => c[0]).filter((x, i, all) => all.indexOf(x) === i)
-  return `WALK — run ${walk.run} of ${walk.runs}, sliced by ${WALK_SLICING[walk.run - 1]}. You are walker slot ${w + 1} of 5, and your slice is ` +
-    `${cells.length} cell(s): ${tags.length} item(s) through ${ids.length} scenario(s).\n` +
-    `WALK RULES:\n- ` + WALK_RULES.join('\n- ') + `\n` +
-    `SCENARIOS of your slice, each with what it walks:\n` +
-    walk.scenarios.filter((s) => ids.indexOf(s.id) !== -1).map((s) => `  - ${s.id} — ${renderPromptLine(s.name)}: ${renderPromptLine(s.walks)}`).join('\n') + `\n` +
-    `ITEMS of your slice, each with its step:\n` +
-    walk.items.filter((x) => tags.indexOf(x.tag) !== -1).map((x) => `  - ${x.tag} (step ${x.step})`).join('\n') + `\n` +
-    `CELLS of your slice, one walk row each:\n` + cells.map((c) => `  - ${c[0]} · ${c[1]}`).join('\n') + `\n` +
-    (walk.seed === 'none'
-      ? `SEED: none — this walk is not seeded.\n`
-      : `SEED: ${walk.seed} — the design carries planted defects, and the key naming them has the SHA-256 ${walk.keySha}. ` +
-        `The key is sealed: never open, search for or ask for it.\n`)
+  return renderHarnessPrompt('harness.tier2-review.walk-brief', { run: walk.run, runs: walk.runs, slicing: WALK_SLICING[walk.run - 1],
+    slot: w + 1, 'cell-count': cells.length, 'item-count': tags.length, 'scenario-count': ids.length,
+    scenarios: walk.scenarios.filter((s) => ids.indexOf(s.id) !== -1).map((s) => `  - ${s.id} — ${renderPromptLine(s.name)}: ${renderPromptLine(s.walks)}`).join('\n'),
+    'walk-rest': renderHarnessPrompt('harness.tier2-review.walk-items', {
+      items: walk.items.filter((x) => tags.indexOf(x.tag) !== -1).map((x) => renderHarnessPrompt('harness.tier2-review.walk-item', { tag: String(x.tag), step: String(x.step) })).join('\n'),
+      'walk-rest': renderHarnessPrompt('harness.tier2-review.walk-cells', { cells: cells.map((c) => `  - ${c[0]} · ${c[1]}`).join('\n'),
+        seed: walk.seed === 'none' ? renderHarnessPrompt('harness.tier2-review.walk-seed-none', {})
+          : renderHarnessPrompt('harness.tier2-review.walk-seed', { seed: walk.seed, 'key-sha': walk.keySha }) }) }) })
 }
 function buildLensCall(L, run) {
   const name = renderLensFileName(L, run)
@@ -2015,53 +3409,46 @@ function buildLensCall(L, run) {
   // TOOL-dWellOiledMachine-8 S5 - a return kept under the lens's label is ready too, and spawns nothing.
   // TOOL-dWellOiledMachine-74 S2/S3 - asked with the print of the prompt and options it spawns with, below.
   const label = renderAgentLabel(reviewScope, renderLensStage(L, run))
+  // S6 - the spec kind's acquire sentence. The lens holds a filesystem and the orchestrator does
+  // not, so the BLOB COMPARISON happens here. Without it S5 is a string test any caller
+  // satisfies. TOOL-aEvidencedLens-4 S5 - the move is no longer a fixed BLOCKER: the resume probe
+  // reports it to RUN INTEGRITY, and a defect IN the moved text is graded by the rubric like any other.
+  // TOOL-aOrientedCast-5 S5 - under a role, the identity and posture sentences are the role's block.
+  const acquire = isSpec
+    ? (roles[finderKey] ? renderHarnessPrompt('harness.tier2-review.acquire-spec-role', { repo: repo })
+      : renderHarnessPrompt('harness.tier2-review.acquire-spec', { lens: L.key, repo: repo }))
+    : (roles[finderKey] ? renderHarnessPrompt('harness.tier2-review.acquire-diff-role', { diff: diffCmd })
+      : renderHarnessPrompt('harness.tier2-review.acquire-diff', { lens: L.key, diff: diffCmd }))
+  const emit = isSpec
+    ? renderHarnessPrompt('harness.tier2-review.emit-spec', { repo: repo,
+      nits: roles[finderKey] ? '' : renderHarnessPrompt('harness.tier2-review.emit-nits', {}) })
+    : renderHarnessPrompt('harness.tier2-review.emit-diff', { scope: roles[finderKey]
+      ? renderHarnessPrompt('harness.tier2-review.emit-scope-role', {}) : renderHarnessPrompt('harness.tier2-review.emit-scope', {}) })
+  // TOOL-dDerivedDocket-29 S1 - WRITE BEFORE RETURN. A fan that dies on a session limit loses
+  // every structured return with it; a file on disk survives, and the next run's probe reuses it.
+  // TOOL-aMendedFleet-67 S2 - a judge under `workerType` holds no Write tool, so it is told none.
+  // TOOL-aOrientedCast-5 S4 - nor under a role, and a mixed run's untyped judges follow `durable`.
+  // A dead probe resolved no common dir, so the line then says how to find it (`-how`).
+  const durability = !durable ? renderHarnessPrompt('harness.tier2-review.no-write', {})
+    : probeLive ? renderHarnessPrompt('harness.tier2-review.durability-find', { key: reviewKey, 'key-dir': keyDir, name: name })
+      : renderHarnessPrompt('harness.tier2-review.durability-find-how', { key: reviewKey, 'key-dir': keyDir, name: name, repo: repo })
+  const ret = isWalk ? renderHarnessPrompt('harness.tier2-review.return-walk', { lens: L.key })
+    : isSpec ? renderHarnessPrompt('harness.tier2-review.return-spec', { lens: L.key })
+      : renderHarnessPrompt('harness.tier2-review.return-diff', { lens: L.key })
   const call = {
     opts: { label: label, phase: 'Find', schema: LENS_SCHEMA },
-    prompt:
-      renderBrief('finder') +
-      (isSpec
-        // S6 - the spec kind's acquire sentence. The lens holds a filesystem and the orchestrator does
-        // not, so the BLOB COMPARISON happens here. Without it S5 is a string test any caller
-        // satisfies. TOOL-aEvidencedLens-4 S5 - the move is no longer a fixed BLOCKER: the resume probe
-        // reports it to RUN INTEGRITY, and a defect IN the moved text is graded by the rubric like any other.
-        // TOOL-aOrientedCast-5 S5 - under a role, the identity and posture sentences are the role's block.
-        ? (roles[finderKey] ? '' : `You are the ${L.key} reviewer of a SPEC SET. `) +
-          `For EACH subject listed under SUBJECT above: first run ` +
-          `\`git -C "${repo}" hash-object <path>\` and compare the result to the pinned blob. A mismatch ` +
-          `means the spec MOVED since this review was commissioned: review the file as it now stands, and read ` +
-          `the moved text with \`git -C "${repo}" diff <blob> -- <path>\` as unreviewed fold text. Report a defect IN ` +
-          `that text as a finding graded by the SEVERITY RUBRIC below; the move itself is not a finding. ` +
-          `Then Read the file WHOLE.\n\n`
-        : (roles[finderKey] ? '' : `You are the ${L.key} reviewer. `) + `Review ONLY the diff named under SUBJECT above (run \`${diffCmd}\`, then Read/Grep the touched files + their immediate callers).\n\n`) +
-        `LENS: ${L.brief}\n` +
+    prompt: renderHarnessPrompt('harness.tier2-review.find', { brief: renderBrief('finder'), acquire: acquire, 'lens-brief': L.brief,
+      'lens-rest': [
         // TOOL-aEvidencedLens-2 S2 - the probe policy directly under the brief; '' on the diff kind.
-        probeBlock +
-        // TOOL-dFairHearing-18 S3 - a walker's WALK_RULES and its own slice, under the probe policy; '' on every other preset.
-        (isWalk ? renderWalkBrief(LENSES.indexOf(L)) : '') +
+        probeBlock,
+        // TOOL-dFairHearing-18 S3 - a walker's walk rules and its own slice, under the probe policy; '' on every other preset.
+        isWalk ? renderWalkBrief(LENSES.indexOf(L)) : '',
         // TOOL-aSightedSkeptic-5 S5 - this lens's note and no other's, directly under its brief.
-        (notedLenses.indexOf(L.key) !== -1 ? `PROJECT NOTE FOR THIS LENS (from the caller's lensNotes): ${runNotes[L.key]}\n` : '') +
+        notedLenses.indexOf(L.key) !== -1 ? renderHarnessPrompt('harness.tier2-review.lens-note', { note: runNotes[L.key] }) : '',
         // TOOL-aSightedSkeptic-4 S3 - this lens's checklist share, and no other's.
-        checklistBlock[L.key] +
-        `\n` +
-        (isSpec
-          ? `Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with "where" being the section address, e.g. "section 2 S5", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in ${repo} at HEAD.` +
-            (roles[finderKey] ? '' : ` No speculation, no style nits.`) + ` If nothing real, return findings: [].\n`
-          : `Emit CONCRETE findings only — each needs file, line, severity (blocker|high|medium|low), a one-line claim, the impact, and a proposed fix. ` +
-            (roles[finderKey] ? `Nothing outside the diff.` : `No speculation, no style nits, nothing outside the diff.`) + ` If nothing real, return findings: [].\n`) +
+        checklistBlock[L.key],
         // TOOL-aSightedSkeptic-6 S2 - the rubric beside the instruction that asks for a severity.
-        SEVERITY_RUBRIC + `\n` +
-        // TOOL-dDerivedDocket-29 S1 - WRITE BEFORE RETURN. A fan that dies on a session limit loses
-        // every structured return with it; a file on disk survives, and the next run's probe reuses it.
-        // TOOL-aMendedFleet-67 S2 - a judge under `workerType` holds no Write tool, so it is told none.
-        // TOOL-aOrientedCast-5 S4 - nor under a role, and a mixed run's untyped judges follow `durable`.
-        (!durable
-          ? `\nWrite no file. Set path to an empty string.\n`
-          : `\nDURABILITY — BEFORE you return, whatever you found, Write the exact JSON object you are about to return, plus one more field "key":"${reviewKey}", to ${keyDir}/${name}, creating the directory if it is missing.${keyDirHow} Set path to that file's absolute, forward-slash path.\n`) +
-        (isWalk
-          ? `Return JSON {lens:"${L.key}", path, findings:[{file,where,severity,claim,impact,fix,evidence}], walk:[{item,scenario,actor,needs,witness,route,verdict,findings,reason}]}.`
-          : isSpec
-          ? `Return JSON {lens:"${L.key}", path, findings:[{file,where,severity,claim,impact,fix,evidence}]}.`
-          : `Return JSON {lens:"${L.key}", path, findings:[{file,line,severity,claim,impact,fix}]}.`),
+      ].filter(Boolean).concat(['', emit, SEVERITY_RUBRIC, '', durability, ret]).join('\n') }),
   }
   const print = deriveInputPrint(call.prompt, Object.assign({}, call.opts, findOpts))
   const kept = readKeptReturn(a, label, print)
@@ -2327,87 +3714,54 @@ const reusedBatch = batches.map((g, gi) => {
 })
 
 function renderVerifyPrompt(group, gi) {
-  return (
-      renderBrief('skeptic') +
-      // TOOL-aEvidencedLens-3 S1-S5 - the spec skeptic confirms by the rubric, at any grade, re-runs the
-      // finder's evidence under the SAME probe-policy bytes the finders read (spec section 8 F3: one copy
-      // of one rule), and refutes in six named cases only. The old test, "unbuildable or wrong", made a
-      // LOW unreachable beside a rubric that defines one. The diff kind is untouched (shared invariant 2).
-      (isSpec
-        ? probeBlock + `\n` +
-          // TOOL-aOrientedCast-5 S5 - under a role, the try-to-refute stance is the role's block.
-          (roles.skeptic ? `For EACH finding below, read` : `You are an adversarial skeptic. For EACH finding below, try hard to REFUTE it. Read`) +
-          ` the cited spec at the cited section and the siblings it names; ` +
-          `a claim about code or a record is checked against that code or record, never against the spec's account of it. ` +
-          `Then re-run the finding's evidence under the PROBE POLICY above: run the command it names, or re-read the path and line it names, and say in \`reason\` what you observed.\n` +
-          `"confirmed" when the claim is TRUE of the spec set, and of the tree where it makes a claim about the tree, AT ANY RUBRIC SEVERITY: the rubric grades it, confirmation does not.\n` +
-          `"refuted" in these cases only: (1) a NON-GOAL or a PARKED FORK withholds what it asks; (2) the cited section ALREADY SAYS it; ` +
-          `(3) the premise is FALSE ON RE-PROBE, including evidence that does not reproduce, meaning what you observed contradicts the claim; ` +
-          `(4) BY DESIGN, a case the BY DESIGN block covers; (5) a DUPLICATE, opening \`reason\` with \`duplicate of id=<n>\` for another finding in this batch that you CONFIRM in this same answer, ` +
-          `or \`duplicate of prior <ref>\` for a prior round's original; (6) a PREFERENCE that names no defect the rubric grades, not even a low.\n` +
-          `Evidence that reads \`-\` was not recorded: probe the claim yourself and never confirm on the finder's word. ` +
-          `A probe you could not run inside its bound is a finding you cannot establish; apply the default by the finder's grade, and never call it evidence that does not reproduce.\n\n`
-        : (roles.skeptic ? `For EACH finding below, ` : `You are an adversarial skeptic. For EACH finding below, try hard to REFUTE it — `) + `read the actual code (Read/Grep the cited line and its callers) and decide "confirmed" (real, reachable, impactful) or "refuted" (not reachable / not a bug / by-design / duplicate).\n` +
-          // TOOL-dFairHearing-5 S3 - the spec skeptic's case (5) form, so a diff duplicate is read as one.
-          `A DUPLICATE opens \`reason\` with \`duplicate of id=<n>\` for another finding in this batch that you CONFIRM in this same answer.\n\n`) +
-        // TOOL-aSightedSkeptic-6 S4 - the default follows the FINDER's grade (spec section 8 F3). An
-        // unsure skeptic refuting a real blocker loses the defect; one answering uncertain on every
-        // low-precision nit floods disposal. So only a costly finding is left outstanding.
-        `WHEN YOU CANNOT ESTABLISH A FINDING either way: one the finder graded medium or low (the bracketed grade) is "refuted"; ` +
-        `one the finder graded blocker or high is answered "uncertain", and its reason says what you could not establish. ` +
-        `"uncertain" is never a substitute for a judgment you can make.\n\n` +
-        SEVERITY_RUBRIC + `\n` +
-        `For each finding you CONFIRM, also return \`severity\`, graded by this rubric against what you read, independent of the finder's bracketed grade.\n\n` +
-        `Findings to judge:\n` +
-        // TOOL-aSightedSkeptic-8 S2 - `lens=` after the grade; `id=<n> [` stays first for the stubs' id pattern.
-        // TOOL-aEvidencedLens-3 S3 - the spec kind appends the finder's evidence, folded to one line
-        // (absent or blank reads `-`). TOOL-aEvidencedLens-12 S2 - renderPromptLine, never renderCell:
-        // the skeptic RE-RUNS this command, so a pipe in it must reach the prompt unescaped.
-        (group.length ? '' : `  (none — this batch judges the clean cells below alone)`) +
-        group
-          .map((f) => `id=${f.id} [${f.severity}] lens=${f.lens} ${f.ref} — ${f.claim} | impact: ${f.impact} | fix: ${f.fix}` +
-            (isSpec ? ` | evidence: ${renderPromptLine(f.evidence)}` : ''))
-          .join('\n') +
-        // TOOL-dFairHearing-18 S6 - a whole-design batch's clean cells, a third question; '' on every other run.
-        (batchCells[gi].length
-          ? `\n\nCLEAN CELLS, A THIRD QUESTION - the walkers read each cell below as holding, \`=\` meaning the item reads there ` +
-            `as the design declares it. Try hard to REFUTE each: walk the item through the scenario yourself, against the design ` +
-            `and the tree. Return \`cells\`, one {cell, verdict, reason, file, where, severity} per cell below, \`cell\` copied ` +
-            `exactly as it is written before its first " — ": "holds" when it does; "refuted" when you can show it does not, with ` +
-            `file and where addressing the defect, severity graded by the rubric, and reason saying what fails there.\n` +
-            batchCells[gi].map((x) => `- ${x.item} · ${x.scenario} — actor ${renderPromptLine(x.actor)} | needs ${renderPromptLine(x.needs)} | ` +
-              `witness ${renderPromptLine(x.witness)} | route ${renderPromptLine(x.route)}`).join('\n')
-          : '') +
-        // TOOL-aSightedSkeptic-2 S2 - the fix is judged as a SECOND, separate question. It never moves
-        // the claim's verdict (spec section 8 F1): a real defect with a bad fix is still a real defect.
-        // TOOL-dFairHearing-8 S2 - under `fixJudge: 'class'` the second variant, judged by the defect's class; the
-        // first keeps the pre-switch bytes, so an `instance` run's verify prompt is unchanged.
-        (fixJudge === 'class'
-          ? `\n\nTHE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix by the defect's CLASS, as \`fixVerdict\`: ` +
-            `"sound" when applying it cures the defect's class, every instance of the pattern the claim names in the subject and the code ` +
-            `or specs it reaches, and introduces none you can see; ` +
-            `"instance" when it cures the cited instance and leaves another of its class standing; ` +
-            `"unsound" when it does not cure the cited instance, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; ` +
-            `"none" when no fix was proposed. For "unsound", \`fixNote\` holds ONLY the corrected fix, and for "instance" ONLY the ` +
-            `class-level fix; either is empty when you have none. Say why in \`reason\`, never in \`fixNote\`. `
-          : `\n\nTHE FIX, A SECOND AND SEPARATE QUESTION. For each finding also judge its proposed fix, as \`fixVerdict\`: ` +
-            `"sound" when applying it cures the defect and introduces none you can see in the ${isSpec ? 'spec' : 'code'} it touches; ` +
-            `"unsound" when it does not cure the defect, breaks a caller, an invariant or a sibling path, or introduces a defect of its own; ` +
-            // Closing review round 1, M3 - fixNote carries the CORRECTION and nothing else, so an empty note
-            // is the one way to say "no correction", and the harness branches on exactly that.
-            `"none" when no fix was proposed. For "unsound", \`fixNote\` holds ONLY the corrected fix, and is empty when you have none; ` +
-            `say why the fix is unsound in \`reason\`, never in \`fixNote\`. `) +
-        `The fix verdict NEVER changes the finding's verdict: judge the claim on its own, then the fix on its own.` +
-        (!durable
-          ? `\n\nWrite no file. Set path to an empty string.`
-          : `\n\nDURABILITY — BEFORE you return, Write the exact JSON object you are about to return, plus three more fields ` +
-            `"key":"${reviewKey}", "batch":"${batchPrints[gi]}" and "ids":[${group.map((f) => f.id).join(',')}], to ${keyDir}/verify-batch-${gi + 1}.json, ` +
-            `creating the directory if it is missing.${keyDirHow} Set path to that file's absolute, forward-slash path.`) +
-        `\n\nReturn JSON {path, verdicts:[{id:<the integer id shown above>, verdict:"confirmed"|"refuted"|"uncertain", reason, severity:"blocker"|"high"|"medium"|"low" (on a confirmed verdict), fixVerdict:"sound"|"unsound"|"none"${fixJudge === 'class' ? '|"instance"' : ''}, fixNote}]}. ` +
-        `Emit EXACTLY one verdict per finding above (${group.length} verdicts, ids ${group.map((f) => f.id).join(', ')}). ` +
-        `Copy the integer id — do NOT re-type the file path, and do not renumber.` +
-        (batchCells[gi].length ? ` Beside verdicts, return cells:[{cell, verdict:"holds"|"refuted", reason, file, where, severity}], one per clean cell above.` : '')
-  )
+  // TOOL-aEvidencedLens-3 S1-S5 - the spec skeptic confirms by the rubric, at any grade, re-runs the
+  // finder's evidence under the SAME probe-policy bytes the finders read (spec section 8 F3: one copy
+  // of one rule), and refutes in six named cases only. The old test, "unbuildable or wrong", made a
+  // LOW unreachable beside a rubric that defines one. The diff kind is untouched (shared invariant 2).
+  // TOOL-aOrientedCast-5 S5 - under a role, the try-to-refute stance is the role's block.
+  // TOOL-dFairHearing-5 S3 - the diff skeptic carries the spec skeptic's case (5) form, so a diff duplicate is read as one.
+  const judge = isSpec
+    ? probeBlock + '\n\n' + renderHarnessPrompt('harness.tier2-review.verify-judge-spec', { stance: roles.skeptic
+      ? renderHarnessPrompt('harness.tier2-review.verify-stance-spec-role', {}) : renderHarnessPrompt('harness.tier2-review.verify-stance-spec', {}) })
+    : renderHarnessPrompt('harness.tier2-review.verify-judge-diff', { stance: roles.skeptic
+      ? renderHarnessPrompt('harness.tier2-review.verify-stance-diff-role', {}) : renderHarnessPrompt('harness.tier2-review.verify-stance-diff', {}) })
+  // TOOL-aSightedSkeptic-8 S2 - `lens=` after the grade; `id=<n> [` stays first for the stubs' id pattern.
+  // TOOL-aEvidencedLens-3 S3 - the spec kind appends the finder's evidence, folded to one line
+  // (absent or blank reads `-`). TOOL-aEvidencedLens-12 S2 - renderPromptLine, never renderCell:
+  // the skeptic RE-RUNS this command, so a pipe in it must reach the prompt unescaped.
+  const findings = !group.length ? renderHarnessPrompt('harness.tier2-review.verify-none', {}) : group.map((f) => {
+    const v = { id: f.id, severity: String(f.severity), lens: String(f.lens), ref: String(f.ref), claim: String(f.claim), impact: String(f.impact), fix: String(f.fix) }
+    return isSpec ? renderHarnessPrompt('harness.tier2-review.verify-finding-spec', Object.assign({ evidence: renderPromptLine(f.evidence) }, v))
+      : renderHarnessPrompt('harness.tier2-review.verify-finding', v)
+  }).join('\n')
+  // TOOL-dFairHearing-18 S6 - a whole-design batch's clean cells, a third question; none on every other run.
+  const cells = batchCells[gi].length
+    ? renderHarnessPrompt('harness.tier2-review.verify-cells', { cells: batchCells[gi].map((x) => renderHarnessPrompt('harness.tier2-review.verify-cell', {
+      item: String(x.item), scenario: String(x.scenario), actor: renderPromptLine(x.actor), needs: renderPromptLine(x.needs),
+      witness: renderPromptLine(x.witness), route: renderPromptLine(x.route) })).join('\n') })
+    : null
+  // TOOL-aSightedSkeptic-2 S2 - the fix is judged as a SECOND, separate question. It never moves
+  // the claim's verdict (spec section 8 F1): a real defect with a bad fix is still a real defect.
+  // TOOL-dFairHearing-8 S2 - under `fixJudge: 'class'` the second variant, judged by the defect's class.
+  // Closing review round 1, M3 - fixNote carries the CORRECTION and nothing else, so an empty note
+  // is the one way to say "no correction", and the harness branches on exactly that.
+  const fixQuestion = fixJudge === 'class' ? renderHarnessPrompt('harness.tier2-review.fix-class', {})
+    : renderHarnessPrompt('harness.tier2-review.fix-instance', { touched: isSpec
+      ? renderHarnessPrompt('harness.tier2-review.fix-touched-spec', {}) : renderHarnessPrompt('harness.tier2-review.fix-touched-code', {}) })
+  const ids = group.map((f) => f.id)
+  const durability = !durable ? renderHarnessPrompt('harness.tier2-review.no-write', {})
+    : probeLive ? renderHarnessPrompt('harness.tier2-review.durability-verify', { key: reviewKey, batch: batchPrints[gi], ids: ids.join(','), 'key-dir': keyDir, n: gi + 1 })
+      : renderHarnessPrompt('harness.tier2-review.durability-verify-how', { key: reviewKey, batch: batchPrints[gi], ids: ids.join(','), 'key-dir': keyDir, n: gi + 1, repo: repo })
+  const ret = renderHarnessPrompt('harness.tier2-review.verify-return', { count: group.length, ids: ids.join(', '),
+    instance: fixJudge === 'class' ? renderHarnessPrompt('harness.tier2-review.verify-instance', {}) : '',
+    'cells-return': batchCells[gi].length ? renderHarnessPrompt('harness.tier2-review.verify-cells-return', {}) : '' })
+  // TOOL-aSightedSkeptic-6 S4 - the default follows the FINDER's grade (spec section 8 F3). An
+  // unsure skeptic refuting a real blocker loses the defect; one answering uncertain on every
+  // low-precision nit floods disposal. So only a costly finding is left outstanding: the section `verify`.
+  return renderHarnessPrompt('harness.tier2-review.verify', { brief: renderBrief('skeptic'), judge: judge,
+    'verify-rest': renderHarnessPrompt('harness.tier2-review.verify-findings', { rubric: SEVERITY_RUBRIC, findings: findings,
+      'verify-close': [cells, '', renderHarnessPrompt('harness.tier2-review.verify-fix-verdict', { 'fix-question': fixQuestion }), '', durability, '', ret]
+        .filter((x) => x !== null).join('\n') }) })
 }
 const verdictResults = await boundedParallel(
   batches.map((group, gi) => () =>
@@ -2783,334 +4137,193 @@ const preSynthYield = deriveLensYield(ledger, null)
 phase('Synthesize')
 // TOOL-dFairHearing-18 S4/S5 - the walk's red is the harness's computed fact, and the agent states it.
 const walkTableText = isWalk ? renderWalkTable(walk, walkRows) : ''
-const synth = await runWithRetries(
-  `Write the Tier-2 review report for: ${context}\n\n` +
-    (walkRed
-      ? `WALK GAPS - the harness checked each walker's walk table against its slice, and the walk table has ${walkGaps.length} gap(s): ` +
-        `a cell with no row or two, a row outside its slice, an empty field, or a malformed verdict. The walk is RED. The report ` +
-        `lists each gap below FIRST, before any finding, and its \`## Verdict:\` token is BLOCKED.\n` +
-        walkGaps.map((g) => `- ${renderPromptLine(g)}`).join('\n') + `\n\n`
-      : '') +
-    // TOOL-aSightedSkeptic-6 S6 - the bracket is the BINDING grade, and both grades follow it when the
-    // skeptic's differs from the finder's.
-    `CONFIRMED findings (survived an adversarial skeptic; the bracketed grade is BINDING):\n` +
-    (confirmed.length
-      ? confirmed
-          .map((f) => {
-            const g = deriveBindingSeverity(f)
-            const grades = g !== f.severity
-              ? ` (finder graded ${f.severity}, skeptic graded ${g})`
-              : ungradedIds.indexOf(f.id) !== -1 ? ` (no skeptic grade - the finder's binds)` : ''
-            // TOOL-dFairHearing-11 S7 - a twinned run names each confirmed finding's run.
-            return `- id=${f.id} [${g}]${grades} lens=${f.lens}${twinned ? ' run=' + f.run : ''} ${f.ref} — ${f.claim}\n  impact: ${f.impact}\n  ${renderFixLine(f)}\n  why-real: ${verdictById.get(f.id)?.reason || ''}`
-          })
-          .join('\n')
-      : '  (none)') +
-    // TOOL-aSightedSkeptic-6 S8 - each UNVERIFIED finding says which of the two kinds it is.
-    `\n\nUNVERIFIED findings (no confirmed or refuted verdict — OUTSTANDING, not cleared; read the code yourself before classifying each):\n` +
-    (unverified.length
-      ? unverified
-          .map((f) => `- id=${f.id} [${f.severity}] lens=${f.lens} ${f.ref} — ${f.claim}\n  impact: ${f.impact}\n  fix: ${f.fix}\n  ` +
-            (verdictById.get(f.id)?.verdict === 'uncertain'
-              ? `status: UNCERTAIN - the skeptic could not establish it: ${verdictById.get(f.id).reason || '(no reason given)'}`
-              : f.lens === 'cell-sample'
-                ? `status: a CLEAN CELL a skeptic refuted (${f.cell}), raised by one skeptic and judged by none`
-                : `status: NO USABLE VERDICT came back`))
-          .join('\n')
-      : '  (none)') +
-    // TOOL-dFairHearing-7 S3 - under `shown` only, the refuted claims and the same-address pairs, so a refuted
-    // twin of a confirmed finding can be flagged; a flag moves nothing. Every agent string through renderPromptLine.
-    (addressTwins === 'shown'
-      ? `\n\nREFUTED findings (refuted by an adversarial skeptic, and shown ONLY so a twin of a confirmed finding can be ` +
-        `seen: none may be reinstated, regraded or counted):\n` +
-        (refuted.length
-          ? refuted.map((f) => `- id=${f.id} [${f.severity}] lens=${f.lens} ${f.ref} — ${renderPromptLine(f.claim)} | refuted because: ${renderPromptLine(verdictById.get(f.id).reason)}`).join('\n')
-          : '  (none)') +
-        `\n\nSAME-ADDRESS PAIRS (a confirmed and a refuted finding citing one address):\n` +
-        (twinPairs.length
-          ? twinPairs.map((p) => {
-              const k = deriveAddressKey(confirmed.find((f) => f.id === p.confirmed))
-              return `- confirmed id=${p.confirmed} and refuted id=${p.refuted}, both at ${k.file} ${k.at}`
-            }).join('\n')
-          : '  (none)') +
-        `\n\nFor each pair above, and for any refuted finding whose claim reads as the same defect as a confirmed one, ` +
-        `decide whether the two describe one defect. Where they do, note the refuted one as a twin beside the confirmed ` +
-        `finding in the report and return the pair in \`twinFlags\` as {refuted, confirmed}. Two different defects at one ` +
-        `address are not twins and get no flag. A flag changes no verdict, grade, item or count.`
-      : '') +
-    // TOOL-dFairHearing-11 S7 - THE TWIN MERGE, on a twinned run only, so an untwinned prompt is byte-identical.
-    // A different block from the same-address twins above: those are one run's refuted twins, these two runs.
-    (twinned
-      ? `\n\nTWIN RUN - this review ran its finder lenses twice over one subject, as run a and run b, and each ` +
-        `CONFIRMED finding above names its run. Merge the two runs into one report: make one item per defect, its ids ` +
-        `from either run or both, so a defect both runs found is ONE item holding an id of each run.\n` +
-        `CROSS-RUN CANDIDATE PAIRS (a confirmed finding of each run citing one address):\n` +
-        (crossRunPairs.length
-          ? crossRunPairs.map((p) => {
-              const k = deriveAddressKey(confirmed.find((f) => f.id === p.a))
-              return `- run a id=${p.a} and run b id=${p.b}, both at ${k.file} ${k.at}`
-            }).join('\n')
-          : '  (none)') +
-        `\nA pair is a candidate only: where its two findings describe different defects, they are two items.`
-      : '') +
-    `\n\n` + SEVERITY_RUBRIC + ` ` +
-    // TOOL-dFairHearing-6 S2 - one item per defect whatever its findings' grades: the grade is carried per id
-    // in `grades`, so a mixed-grade defect no longer splits into one item per grade.
-    `Each CONFIRMED finding's bracketed grade is its BINDING grade under this rubric. Make one item per defect: the ` +
-    `findings on one defect form one item whatever their grades. Give each item \`grades\`, mapping each confirmed id it ` +
-    `holds to the grade that id takes, its binding grade unless you judge another grade right, and then write the reason ` +
-    `in the report beside that finding. Set the item's severity to the highest of its grades, and rank the report's items ` +
-    `by that severity, blockers first.` +
-    `\n\nWrite a markdown report (severity-ranked, blockers first, each with ${isSpec ? 'its file and section address' : 'the blob-pinned line <path>@<sha8>:<line> at the reviewed sha'} + fix + a left-shift gate suggestion) to a file under ${repo}/${reviewDir}. ` +
-    // TOOL-aSightedSkeptic-2 S3 - a REJECTED fix never reaches the report as the fix.
-    `Each CONFIRMED finding's fix line says whether a skeptic judged its fix. Where it is REJECTED, write the skeptic's ` +
-    `corrected fix into the report, never the rejected one; where the note gives no correction, say the fix is still to be ` +
-    `designed. Where it is NOT JUDGED, present it as the finder's proposal only. ` +
-    // TOOL-dFairHearing-8 S2 - an instance-only fix, under `fixJudge: 'class'` alone.
-    (fixJudge === 'class'
-      ? `Where it is judged INSTANCE-ONLY, write the skeptic's class-level fix into the report as the fix, and name the ` +
-        `finder's proposal as curing the cited instance alone; where the note gives no class-level fix, say the class fix is still to be designed. `
-      : '') +
-    // TOOL-aSightedSkeptic-7 S6 - the intensity, in the review-shape sentence, on every run.
-    `State the review shape near the top — intensity ${intensity}, raw ${allFindings.length}, confirmed ${confirmed.length}, refuted ${refuted.length}, merged ${merged.length}, unverified ${unverified.length} (${uncertainFindings.length} uncertain), precision ${precision.toFixed(2)}. ` +
-    // TOOL-aEvidencedLens-6 S6 - copied, as the appendix is, and not verified; the return holds the rows.
-    `\n\nLENS YIELD - the table between the two marker lines below goes into the report directly after the review-shape ` +
-    `sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n` +
-    `<<<LENS YIELD\n${renderLensYield(preSynthYield)}\nLENS YIELD>>>` +
-    // TOOL-aWeldedTribunal-4 — RUN INTEGRITY. This harness computes every counter below and logged
-    // them to stdout, which is not the record; the AGENT writes the record, so a run whose lenses
-    // half died wrote a durable report that could not say so. The two drift-audit siblings were
-    // given this block by TOOL-dTieredTribunal-3 and the reference harness they were copied from
-    // was not. Class: memory/gotchas/degradation-known-but-unreported.md.
-    //
-    // THE TWO SENTENCES ARE THE POINT, not the numbers. A report that prints every counter and still
-    // opens with "no issues found" has reported nothing, so the instruction not to call the run
-    // complete and the clause that a zero is not evidence of absence both ship with the counts.
-    //
-    // `conflicts` is here and `downgrades` is not: this file computes the first (line ~434, findings
-    // whose skeptics disagreed and were demoted to UNVERIFIED) and does not compute the second.
-    // Interpolating a counter nothing derives would put an invented number in a durable record.
-    `\n\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:\n` +
-    `lenses ${liveResults.length}/${findersRunning} returned, ${lensesDead} DIED; ` +
-    `skeptic batches ${batches.length - skepticsDead}/${batches.length} returned, ${skepticsDead} DIED; ` +
-    `${conflicts.size} contradictory verdict(s) demoted to unverified, ` +
-    // TOOL-aEvidencedLens-3 S6 - TOOL-dFairHearing-5 S2/S4: on both kinds, the diff prompt's bytes moving here.
-    `${orphanDuplicates.size} orphaned duplicate refutation(s) demoted to unverified, ` +
-    `${merged.length} duplicate refutation(s) counted as merged confirmations, ` +
-    `${spurious} spurious verdict(s) discarded, ${duplicates} duplicate(s); ` +
-    // TOOL-aSightedSkeptic-2 S4 - how many confirmed fixes a skeptic actually judged.
-    `fixes on confirmed findings: ${fixCounts.sound} judged sound, ${fixCounts.unsound} judged UNSOUND, ` +
-    // TOOL-dFairHearing-8 S2 - the instance-only count, under `fixJudge: 'class'` alone.
-    (fixJudge === 'class' ? `${fixCounts.instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, ` : '') +
-    `${fixCounts.none} none proposed, ${unjudgedFixIds.length} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; ` +
-    // TOOL-aSightedSkeptic-6 S5/S8 - the grades, and the two kinds of unverified finding, apart.
-    `severity on confirmed findings: ${ungradedIds.length} UNGRADED by the skeptic (bound at the finder's grade), ` +
-    `${skepticRegradedIds.length} RE-GRADED by the skeptic; ` +
-    `unverified findings: ${uncertainFindings.length} answered UNCERTAIN by a skeptic, ${noVerdict.length} with NO usable verdict; ` +
-    (notedLenses.length
-      ? `lens notes supplied for: ${readNotes.length ? readNotes.join(', ') : 'no lens that ran'}` +
-        (unreadNotes.length ? `; lens notes for skipped lenses, unread: ${unreadNotes.join(', ')}` : '') + `.\n`
-      : `lens notes: none supplied, so every lens ran on the kit's generic brief.\n`) +
-    // TOOL-aOrientedCast-5 S8 - a run where `roles` named a stage it reads says so; a classic run carries no clause.
-    (roles[finderKey] || roles.skeptic || roles.synthesis
-      ? `Roles: finders ${findType}, skeptic batches ${verifyType}, synthesis ${synthType}.\n`
-      : '') +
-    // TOOL-dFairHearing-2 S5 - spec kind only, so the report says which lens literal ran.
-    (isSpec ? `preset: ${preset} - the ${preset} lenses ran: ${LENS_KEYS.join(', ')}.\n` : '') +
-    // TOOL-dFairHearing-18 S2/S6 - the walk's run, its idle walker slots, the clean cells and the gaps; '' off the preset.
-    (isWalk
-      ? `walk: run ${walk.run} of ${walk.runs}, sliced by ${WALK_SLICING[walk.run - 1]}, seed ${walk.seed}; ${walkRows.length} cell(s); ` +
-        (skippedLenses.length ? `walker slot(s) with no slice, so not dispatched: ${skippedLenses.join(', ')}` : 'every walker slot had a slice') +
-        `; clean cells sampled ${cellsSampled}, refuted ${cellsRefuted}; walk gaps ${walkGaps.length}` +
-        (walkRed ? ' - the walk is RED' : '') + `.\n`
-      : '') +
-    // TOOL-dFairHearing-3 S5 - a run where a swap ran names each, and the default whose coverage it dropped.
-    (swappedLenses.length
-      ? `optIn: ${swappedLenses.map((L) => `${L.key} ran in the slot of ${L.replaces}`).join(', ')} - the replaced lens(es) did NOT run, so their classes went unswept.\n`
-      : '') +
-    // TOOL-aSightedSkeptic-7 S6 - a light run names every skipped lens; a full run carries no clause.
-    (skippedLenses.length && !isWalk
-      ? `Intensity: light - the ${skippedLenses.join(', ')} lens(es) were NOT run, so their classes were swept only ` +
-        `through the checklist shares; do NOT describe this run as a full review.\n`
-      : '') +
-    // TOOL-aSightedSkeptic-3 S4 - where intent came from, stated on EVERY run.
-    (SPECS.length
-      ? `Intent: ${SPECS.length} spec document(s) supplied as \`specs\`${isSpec ? ', as sibling context' : ', beside the range\'s commit messages'}.\n`
-      : a.context
-        ? `Intent: no spec was supplied; \`context\` was the caller's statement${isSpec ? '' : ', beside the range\'s commit messages'}.\n`
-        : `Intent: NEITHER \`specs\` nor \`context\` was supplied${isSpec ? '' : ', so the lenses had only the range\'s commit messages'} - the report must say so.\n`) +
-    // TOOL-aSightedSkeptic-4 S4/S5 - which lens held which share, or that nothing was swept.
-    (CHECKLIST_ITEMS.length
-      ? `Checklist: ${CHECKLIST_ITEMS.length} item(s)${acquiredChecklist !== null ? `, acquired by the harness from --for-diff ${base}..${head}` : ''}, ` +
-        `each assigned to exactly one of ${lensesRunning} lens(es): ` +
-        runningLensKeys.map((k) => `${k} ${checklistShares[k].length}`).join(', ') + `.\n`
-      // TOOL-dFairHearing-15 S3 - a checklist the agent did not hand over is named by its reason, never as absent.
-      : `Checklist: NONE swept — ${checklistAbsence}; a zero count is not ` +
-        `evidence the project's recurring bug classes are absent.\n`) +
-    // TOOL-aGraftedHelix-3 S8 - where the by-design list came from, in the words the log used.
-    `By design: ${byDesignSources.join('; ')}.\n` +
+// TOOL-dWellOiledMachine-968 - the synthesis prompt, each block a section of the harness-prompt template, chained
+// through its trailing slots in the order the report reads them.
+const NONE_LISTED = renderHarnessPrompt('harness.tier2-review.none-listed', {})
+// TOOL-aSightedSkeptic-6 S6 - the bracket is the BINDING grade, and both grades follow it when the
+// skeptic's differs from the finder's. TOOL-dFairHearing-11 S7 - a twinned run names each confirmed finding's run.
+const confirmedItems = confirmed.length ? confirmed.map((f) => {
+  const g = deriveBindingSeverity(f)
+  const v = { id: f.id, grade: String(g), severity: String(f.severity), lens: String(f.lens), run: String(f.run), ref: String(f.ref), claim: String(f.claim), impact: String(f.impact),
+    'fix-line': renderFixLine(f), reason: String(verdictById.get(f.id)?.reason || '') }
+  const variant = g !== f.severity ? 'regraded' : ungradedIds.indexOf(f.id) !== -1 ? 'ungraded' : 'confirmed'
+  if (variant !== 'regraded') delete v.severity
+  if (!twinned) delete v.run
+  if (variant === 'regraded') return twinned ? renderHarnessPrompt('harness.tier2-review.synth-regraded-item-run', v)
+    : renderHarnessPrompt('harness.tier2-review.synth-regraded-item', v)
+  if (variant === 'ungraded') return twinned ? renderHarnessPrompt('harness.tier2-review.synth-ungraded-item-run', v)
+    : renderHarnessPrompt('harness.tier2-review.synth-ungraded-item', v)
+  return twinned ? renderHarnessPrompt('harness.tier2-review.synth-confirmed-item-run', v)
+    : renderHarnessPrompt('harness.tier2-review.synth-confirmed-item', v)
+}).join('\n') : NONE_LISTED
+// TOOL-aSightedSkeptic-6 S8 - each UNVERIFIED finding says which of the two kinds it is.
+const unverifiedItems = unverified.length ? unverified.map((f) => {
+  const v = { id: f.id, severity: String(f.severity), lens: String(f.lens), ref: String(f.ref), claim: String(f.claim), impact: String(f.impact), fix: String(f.fix) }
+  if (verdictById.get(f.id)?.verdict === 'uncertain')
+    return verdictById.get(f.id).reason
+      ? renderHarnessPrompt('harness.tier2-review.synth-uncertain-item', Object.assign({ reason: String(verdictById.get(f.id).reason) }, v))
+      : renderHarnessPrompt('harness.tier2-review.synth-uncertain-item-bare', v)
+  return f.lens === 'cell-sample' ? renderHarnessPrompt('harness.tier2-review.synth-cell-item', Object.assign({ cell: String(f.cell) }, v))
+    : renderHarnessPrompt('harness.tier2-review.synth-unverdicted-item', v)
+}).join('\n') : NONE_LISTED
+// TOOL-dFairHearing-7 S3 - under `shown` only, the refuted claims and the same-address pairs, so a refuted
+// twin of a confirmed finding can be flagged; a flag moves nothing. Every agent string through renderPromptLine.
+const refutedBlock = addressTwins !== 'shown' ? null : renderHarnessPrompt('harness.tier2-review.synth-refuted', {
+  'refuted-items': refuted.length ? refuted.map((f) => renderHarnessPrompt('harness.tier2-review.synth-refuted-item', { id: f.id, severity: String(f.severity),
+    lens: String(f.lens), ref: String(f.ref), claim: renderPromptLine(f.claim), reason: renderPromptLine(verdictById.get(f.id).reason) })).join('\n') : NONE_LISTED,
+  pairs: renderHarnessPrompt('harness.tier2-review.synth-pairs', {
+    'pair-items': twinPairs.length ? twinPairs.map((p) => {
+      const k = deriveAddressKey(confirmed.find((f) => f.id === p.confirmed))
+      return renderHarnessPrompt('harness.tier2-review.synth-pair', { confirmed: p.confirmed, refuted: p.refuted, file: String(k.file), at: String(k.at) })
+    }).join('\n') : NONE_LISTED,
+    'twin-flags': renderHarnessPrompt('harness.tier2-review.synth-twin-flags', {}) }) })
+// TOOL-dFairHearing-11 S7 - THE TWIN MERGE, on a twinned run only. A different block from the same-address
+// twins above: those are one run's refuted twins, these two runs.
+const twinBlock = !twinned ? null : renderHarnessPrompt('harness.tier2-review.synth-twin-run', {
+  'cross-items': crossRunPairs.length ? crossRunPairs.map((p) => {
+    const k = deriveAddressKey(confirmed.find((f) => f.id === p.a))
+    return renderHarnessPrompt('harness.tier2-review.synth-cross-pair', { a: p.a, b: p.b, file: String(k.file), at: String(k.at) })
+  }).join('\n') : NONE_LISTED,
+  candidate: renderHarnessPrompt('harness.tier2-review.synth-twin-candidate', {}) })
+// TOOL-aWeldedTribunal-4 — RUN INTEGRITY. This harness computes every counter below and logged
+// them to stdout, which is not the record; the AGENT writes the record, so a run whose lenses
+// half died wrote a durable report that could not say so. Class: memory/gotchas/degradation-known-but-unreported.md.
+// THE TWO SENTENCES ARE THE POINT, not the numbers: the instruction not to call the run complete and the clause
+// that a zero is not evidence of absence both ship with the counts. `conflicts` is here and `downgrades` is not:
+// this file computes the first and does not compute the second.
+// TOOL-aSightedSkeptic-2 S4, TOOL-dFairHearing-8 S2 - the fix counts, the instance-only count under `fixJudge: 'class'`
+// alone; TOOL-aSightedSkeptic-6 S5/S8 - the grades, and the two kinds of unverified finding, apart.
+const integrityVariant = !notedLenses.length ? 'none' : !readNotes.length ? 'unread' : unreadNotes.length ? 'read-unread' : 'read'
+const integrityValues = { live: liveResults.length, running: findersRunning, dead: lensesDead, 'batches-ok': batches.length - skepticsDead,
+  batches: batches.length, 'batches-dead': skepticsDead, conflicts: conflicts.size, orphans: orphanDuplicates.size, merged: merged.length,
+  spurious: spurious, duplicates: duplicates, sound: fixCounts.sound, unsound: fixCounts.unsound, none: fixCounts.none, unjudged: unjudgedFixIds.length,
+  ungraded: ungradedIds.length, regraded: skepticRegradedIds.length, uncertain: uncertainFindings.length, 'no-verdict': noVerdict.length }
+if (fixJudge === 'class') integrityValues.instance = fixCounts.instance
+if (readNotes.length) integrityValues['read-notes'] = readNotes.join(', ')
+if (unreadNotes.length) integrityValues['unread-notes'] = unreadNotes.join(', ')
+const integrityLine = fixJudge === 'class'
+  ? (integrityVariant === 'none' ? renderHarnessPrompt('harness.tier2-review.integrity-class-none', integrityValues)
+    : integrityVariant === 'unread' ? renderHarnessPrompt('harness.tier2-review.integrity-class-unread', integrityValues)
+      : integrityVariant === 'read-unread' ? renderHarnessPrompt('harness.tier2-review.integrity-class-read-unread', integrityValues)
+        : renderHarnessPrompt('harness.tier2-review.integrity-class-read', integrityValues))
+  : (integrityVariant === 'none' ? renderHarnessPrompt('harness.tier2-review.integrity-none', integrityValues)
+    : integrityVariant === 'unread' ? renderHarnessPrompt('harness.tier2-review.integrity-unread', integrityValues)
+      : integrityVariant === 'read-unread' ? renderHarnessPrompt('harness.tier2-review.integrity-read-unread', integrityValues)
+        : renderHarnessPrompt('harness.tier2-review.integrity-read', integrityValues))
+const intentWhose = isSpec ? (SPECS.length ? renderHarnessPrompt('harness.tier2-review.intent-whose-spec', {}) : '')
+  : SPECS.length || a.context ? renderHarnessPrompt('harness.tier2-review.intent-whose-diff', {})
+    : renderHarnessPrompt('harness.tier2-review.intent-whose-none-diff', {})
+const facts = [
+  integrityLine,
+  // TOOL-aOrientedCast-5 S8 - a run where `roles` named a stage it reads says so; a classic run carries no clause.
+  roles[finderKey] || roles.skeptic || roles.synthesis
+    ? renderHarnessPrompt('harness.tier2-review.synth-roles', { 'find-type': findType, 'verify-type': verifyType, 'synth-type': synthType }) : null,
+  // TOOL-dFairHearing-2 S5 - spec kind only, so the report says which lens literal ran.
+  isSpec ? renderHarnessPrompt('harness.tier2-review.synth-preset', { preset: preset, 'lens-keys': LENS_KEYS.join(', ') }) : null,
+  // TOOL-dFairHearing-18 S2/S6 - the walk's run, its idle walker slots, the clean cells and the gaps; none off the preset.
+  !isWalk ? null : skippedLenses.length
+    ? renderHarnessPrompt('harness.tier2-review.synth-walk', { run: walk.run, runs: walk.runs, slicing: WALK_SLICING[walk.run - 1], seed: walk.seed,
+      'cell-count': walkRows.length, skipped: skippedLenses.join(', '), sampled: cellsSampled, refuted: cellsRefuted, 'gap-count': walkGaps.length,
+      red: walkRed ? renderHarnessPrompt('harness.tier2-review.synth-walk-red', {}) : '' })
+    : renderHarnessPrompt('harness.tier2-review.synth-walk-full', { run: walk.run, runs: walk.runs, slicing: WALK_SLICING[walk.run - 1], seed: walk.seed,
+      'cell-count': walkRows.length, sampled: cellsSampled, refuted: cellsRefuted, 'gap-count': walkGaps.length,
+      red: walkRed ? renderHarnessPrompt('harness.tier2-review.synth-walk-red', {}) : '' }),
+  // TOOL-dFairHearing-3 S5 - a run where a swap ran names each, and the default whose coverage it dropped.
+  swappedLenses.length ? renderHarnessPrompt('harness.tier2-review.synth-optin', { swaps: swappedLenses.map((L) => `${L.key} ran in the slot of ${L.replaces}`).join(', ') }) : null,
+  // TOOL-aSightedSkeptic-7 S6 - a light run names every skipped lens; a full run carries no clause.
+  skippedLenses.length && !isWalk ? renderHarnessPrompt('harness.tier2-review.synth-light', { skipped: skippedLenses.join(', ') }) : null,
+  // TOOL-aSightedSkeptic-3 S4 - where intent came from, stated on EVERY run.
+  SPECS.length ? renderHarnessPrompt('harness.tier2-review.synth-intent-specs', { count: SPECS.length, whose: intentWhose })
+    : a.context ? renderHarnessPrompt('harness.tier2-review.synth-intent-context', { whose: intentWhose })
+      : renderHarnessPrompt('harness.tier2-review.synth-intent-none', { whose: intentWhose }),
+  // TOOL-aSightedSkeptic-4 S4/S5 - which lens held which share, or that nothing was swept.
+  // TOOL-dFairHearing-15 S3 - a checklist the agent did not hand over is named by its reason, never as absent.
+  !CHECKLIST_ITEMS.length ? renderHarnessPrompt('harness.tier2-review.synth-checklist-none', { absence: checklistAbsence })
+    : acquiredChecklist !== null
+      ? renderHarnessPrompt('harness.tier2-review.synth-checklist-acquired', { count: CHECKLIST_ITEMS.length, base: base, head: head, lenses: lensesRunning,
+        shares: runningLensKeys.map((k) => `${k} ${checklistShares[k].length}`).join(', ') })
+      : renderHarnessPrompt('harness.tier2-review.synth-checklist', { count: CHECKLIST_ITEMS.length, lenses: lensesRunning,
+        shares: runningLensKeys.map((k) => `${k} ${checklistShares[k].length}`).join(', ') }),
+  // TOOL-aGraftedHelix-3 S8 - where the by-design list came from, in the words the log used.
+  renderHarnessPrompt('harness.tier2-review.synth-by-design', { sources: byDesignSources.join('; '), 'by-design-rest': [
     // TOOL-aEvidencedLens-4 S6 - spec kind only: the move check, and at round > 1 how the fold text was named.
-    (isSpec
-      ? `move check: ` + (!probeLive
-        ? 'the resume probe died, so no subject\'s current blob was checked.\n'
-        : (movedSubjects.length ? movedSubjects.map((m) => `${m.path} MOVED from pinned ${m.blob} to ${m.now}`).join('; ') : 'no checked subject moved') +
-          (uncheckedSubjects.length ? `; UNCHECKED, no usable current blob: ${uncheckedSubjects.join(', ')}` : '') + `.\n`) +
-        (round > 1
-          ? `fold diff: ${prevBlobCount} of ${subjects.length} subject(s) carried prevBlob` +
-            (foldDegraded ? ` - a DEGRADED fold review: no priorFindings either, so nothing named the text the previous round's fixes introduced and every subject was reviewed whole` : '') + `.\n`
-          : '')
-      : '') +
+    !isSpec ? null : !probeLive ? renderHarnessPrompt('harness.tier2-review.synth-move-dead', {})
+      : (function () {
+        const moved = movedSubjects.length ? movedSubjects.map((m) => `${m.path} MOVED from pinned ${m.blob} to ${m.now}`).join('; ')
+          : renderHarnessPrompt('harness.tier2-review.synth-move-none', {})
+        return uncheckedSubjects.length ? renderHarnessPrompt('harness.tier2-review.synth-move-unchecked', { moved: moved, unchecked: uncheckedSubjects.join(', ') })
+          : renderHarnessPrompt('harness.tier2-review.synth-move', { moved: moved })
+      })(),
+    isSpec && round > 1 ? renderHarnessPrompt('harness.tier2-review.synth-fold', { carried: prevBlobCount, subjects: subjects.length,
+      degraded: foldDegraded ? renderHarnessPrompt('harness.tier2-review.synth-fold-degraded', {}) : '' }) : null,
     // TOOL-dFairHearing-7 S3 - what the twin blocks held, so a run that flagged nothing is told from one handed nothing.
-    (addressTwins === 'shown' ? `refuted findings shown: ${refuted.length}; same-address pairs shown: ${twinPairs.length}.\n` : '') +
+    addressTwins === 'shown' ? renderHarnessPrompt('harness.tier2-review.synth-shown', { refuted: refuted.length, pairs: twinPairs.length }) : null,
     // TOOL-dFairHearing-8 S4-S6 - what the disposition check below is handed, on every run.
-    `dispositions: unclassed ${unclassed}; ${classSlugs.length} class slug(s) handed; ` +
-    (legs ? `${legs.length} leg name(s) read from ${gateManifest}.\n` : `no leg manifest was read from ${gateManifest}, so every gate: disposition is refused.\n`) +
-    `If lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. ` +
-    `Say so where you would otherwise call a zero positive evidence.\n\n` +
+    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: classSlugs.length, legs: legs.length, manifest: gateManifest })
+      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: classSlugs.length, manifest: gateManifest }),
     // TOOL-dFairHearing-8 S6 - THE DISPOSITIONS, `review.report`'s grammar, the report step's to assign (spec section 8
     // F1). The harness checks what comes back against exactly what this block names.
-    `DISPOSITIONS - give EVERY CONFIRMED finding above exactly one disposition, in one of these four forms, and return ` +
-    `them as \`dispositions\`, one {id, disposition, reason} per confirmed id:\n` +
-    `- class:<slug> - an instance of a recurring class this run was handed, <slug> being one of the class slugs below;\n` +
-    `- gate:<leg> - a defect an existing gate leg should catch, <leg> being one of the leg names below, spelled exactly;\n` +
-    `- new:<slug> - a recurring class no slug below names, <slug> matching ${CLASS_SLUG};\n` +
-    `- none - nothing above homes it, with a non-empty reason, and only as the unclassed value admits. The reason ` +
-    `becomes the appendix cell \`none — <reason>\`, which the harness encodes, so return it as plain text.\n` +
-    `unclassed: ${unclassed} - ` + (unclassed === 'refuse'
-      ? 'none is refused: home every confirmed finding as class:, gate: or new:.'
-      : unclassed === 'reason'
-        ? 'none is admitted with a non-empty reason.'
-        : 'none is admitted with a non-empty reason, and each id disposed none is raised for the owner to rule.') + `\n` +
-    (classSlugs.length
-      ? `Class slugs (${classSlugs.length}): ${classSlugs.join(', ')}.\n`
-      : `Class slugs: none handed, as no checklist item is slug-led, so every class: disposition is refused.\n`) +
-    (legs
-      ? `Leg names (${legs.length}), one per line:\n` + legs.map((x) => `  - ${renderPromptLine(x)}`).join('\n') + `\n`
-      : `Leg names: no leg manifest was read from ${gateManifest}, so every gate: disposition is refused.\n`) +
-    `A set that leaves a confirmed id with no disposition, gives one twice, names an id that is not confirmed, or uses a ` +
-    `form or a name outside these is refused whole.\n\n` +
-    // The range line is what the unattended kit's `closing-review-recorded` joins on, so the value
-    // reaches the record without a human remembering to type it. HONEST LIMIT: `base` is required
-    // but may still be a REF, and a caller who passes one at round 1 writes a line carrying no sha,
-    // which satisfies nothing. The harness cannot tell whether a mandate is in force — it has no
-    // filesystem and no repo access — so M8 spelling the invocation with the pinned sha is what
-    // makes this work, and the failure surfaces as an unmet DoD item naming the run's own record.
-    (isSpec
-      // S9 - a spec audit has no range. Its anchor is the pinned blob per subject, which is what
-      // makes "which rev was reviewed" answerable from the record instead of from recollection.
-      // TOOL-dTrueNorth-13 S3 - the subjects line is the HARNESS'S literal, copied like the binding line:
-      // the memory tree's pin grading reads its paths, so a word added to it reads as one more path.
-      ? `The report's subjects line is the harness's value too, rendered from each subject's path and pinned ` +
-        `blob: copy the line between the two marker lines below VERBATIM, alone on its own line, neither marker ` +
-        `line copied and nothing added to it, and state the ROUND as ${round} on a line of its own after it.\n` +
-        `<<<REVIEWED\n${renderReviewedLine(subjects)}\nREVIEWED>>>\n`
-      : `Open the report with a line naming the reviewed range as ${baseSha}...${headSha}, and state the ROUND as ${round}. `) +
-    // TOOL-dTieredTribunal-1 S4 - the record's opening ORDER. THREE sentences in this prompt each
-    // claim the record's opening: the binding line below, the range line above, and the verdict
-    // heading this unit adds. Instructing a second "first line" leaves the agent to resolve the
-    // collision, so the order is stated once, here, and names all three. Keeping the binding line
-    // first is also what satisfies check 21's 12-line binding-head window by construction.
-    // S4b - the token set is READ from the carrier that ENFORCES it on a diff-review record, which
-    // is hygiene check 22 in check-memory-hygiene.sh (gated by REVIEW_VERDICT_CUTOFF). It is not a
-    // new rule invented here, and the build method is not the enforcing carrier for this kind.
-    // TOOL-dTotalRecall-36 S1 - the cause line is counted here, the second of the five, directly under
-    // the binding line, so both sit inside the memory tree's header window.
-    `THE RECORD'S OPENING IS ORDERED, and these five things precede the body, in this order. ` +
-    `First the \`**Serves:**\` binding line described below. Directly under it the \`**Caused-by:**\` ` +
-    `cause line described below. Then the report's title and provenance. ` +
-    `Then the range line named above. Then, as a heading of its own, the literal \`## Verdict: \` ` +
-    `followed by exactly ONE token from the CLOSED set CLEAN, CLEAN WITH FIXES, BLOCKED. ` +
-    `The set is closed: no fourth token, no tally appended to the line, no qualifier on it. ` +
-    `A count or a caveat goes in the paragraph beneath that heading, never on it. ` +
-    // TOOL-aBoundedVerdict-14 S7 - the record's BINDING LINE, instructed here because the harness does
-    // not write the record: the synth AGENT does. Rev-1 said the harness writes one lacking a kind
-    // token; `grep -ni serves` over this file returned NOTHING, so it wrote no binding line at all and
-    // the premise was wrong in both halves. It must carry a kind AND at least one id: a kind with no
-    // id is MALFORMED under memory/HYGIENE.md's grammar, so emitting the kind alone would trade a
-    // missing line for an unparseable one. The FILENAME's id projection stays with M8's rename, which
-    // check 21's fourth branch also requires and which a harness with no repo access cannot perform.
-    // TOOL-dTieredTribunal-11 S8 - the kind token is the PARAMETER, not a hardcoded string. S1 closes
-    // the legal set to two, and both are members of the memory tree's closed record-kind vocabulary,
-    // so this token cannot leave that vocabulary without S1's refusal firing first.
-    // TOOL-dTrueNorth-5 S1 - on the spec kind the line is the HARNESS'S value, rendered from each
-    // subject's pin, and the agent copies it: an agent composing the id list cannot know the revision
-    // each spec's header carried at its blob, and a prompt-held list did not hold under a merging
-    // synthesis (the TOOL-dMergedTally-1 note below). The diff kind keeps its sentence.
-    (isSpec
-      ? `The report's FIRST line must be the record's binding line, which the harness rendered from each ` +
-        `subject's pinned revision, and its SECOND line the record's \`**Caused-by:**\` cause line, rendered ` +
-        `from the first subject's id: copy the two lines between the two marker lines below VERBATIM, each ` +
-        `alone on its own line and in this order, neither marker line copied, and add, drop or reorder no id ` +
-        `on either.\n` +
-        `<<<SERVES\n${renderAuditBinding(subjects)}\n${renderCauseLine(subjects.map(function (x) { return x.id }))}\nSERVES>>>\n`
-      : `The report's FIRST line must be the record's binding line, exactly: **Serves:** ${kind} ` +
-        `followed by every unit id in the diff, space-separated. A kind with no id is malformed under the ` +
-        `project's record-binding grammar, so never emit the kind alone. Its SECOND line must be the ` +
-        `record's cause line, exactly: **Caused-by:** followed by the FIRST unit id of that binding line, ` +
-        `bare, with no @rev pin, so the record names a cause the project's causes check resolves. `) +
-    // TOOL-dMergedTally-1 - THE AGENT RETURNS IDS AND THIS FILE COUNTS THEM. TOOL-dTieredTribunal-1
-    // S5 defined `blockers` and `highs` as the CONFIRMED findings at each severity and had the agent
-    // type both integers, and its own note said the agreement was a property of this prompt and not
-    // of a mechanism. The prompt did not hold: a synthesis that MERGES several raw findings into one
-    // adjudicated item counts ITEMS, while `confirmed` counts RAW findings and the build harness's
-    // disposal guard subtracts one from the other. Measured on dLoggedFlight's round-1 spec audit of
-    // units 14 and 15: 13 confirmed merged into 10 items came back as blockers 1 and highs 5 against
-    // a raw split of 3 and 6, so the guard demanded 7 folds of 4 raw MEDIUMs and no honest disposal
-    // could pass. The sentence already said CONFIRMED findings, so rewording it is the fix that had
-    // already failed. The item list below carries the raw ids, and the counts are derived from it.
-    `Return \`items\`, one entry per item AS YOU ADJUDICATED IT in the report: \`severity\` is ` +
-    `BLOCKER, HIGH, MEDIUM or LOW, and \`ids\` lists the integer id of every CONFIRMED finding that ` +
-    `item covers, and \`grades\` maps each of those ids, as a string key, to the BLOCKER, HIGH, MEDIUM or ` +
-    `LOW grade it takes. When you merge several findings into one item, that item lists all of their ids. ` +
-    `Every CONFIRMED id above appears in EXACTLY ONE item; an UNVERIFIED id you list is not counted. ` +
-    `The harness counts \`blockers\` and \`highs\` from the per-id grades in \`grades\`, so both count ` +
-    `RAW confirmed findings and never items, and a list that leaves a confirmed ` +
-    `id out or names one twice returns neither count. In the review shape, state the adjudicated ` +
-    `tally BOTH ways, by item and by raw confirmed finding, so the table you wrote and the ids you ` +
-    `return agree. ` +
-    // TOOL-dFoldedAudit-5 S1 - THE ADDRESS, on a spec subject alone. A spec audit's chain stops when every
-    // high sits in the previous round's own work, which cannot be derived from a record naming no spec a
-    // high would change. A diff review has no such chain, so its prompt holds no byte of this, and neither
-    // does an undeclared spec audit's (TOOL-dFoldedAudit-15 S8).
-    (addressOwed
-      ? `On each BLOCKER or HIGH item also return \`specs\`, the unit ids whose spec the item's fix would ` +
-        `change, naming every one of them, because a narrower list can stop the audit's chain early. In the ` +
-        `report, put one line directly under each BLOCKER or HIGH item, exactly \`**Specs:** <unit id> <unit id>\`, ` +
-        `listing the same ids. A BLOCKER or HIGH item holding a confirmed id with no well-formed \`specs\` ` +
-        `returns neither count. `
-      : '') +
-    // TOOL-aSightedSkeptic-8 S7 - the harness renders the appendix and the agent only copies it: a
-    // table composed from these lines would miss every refuted finding, which no line above shows.
-    // The copy is NOT verified here (spec F2); the return's `appendix` holds the exact text.
-    // TOOL-aMendedFleet-18 S4 - the shape line rides the same copy instruction; the return's `shape` holds it.
-    `\n\nREVIEW-SHAPE LINE - copy the review-shape line between the two marker lines below VERBATIM, alone on its own line, immediately above the appendix heading, and neither marker line copied.\n` +
-    `<<<SHAPE\n${synthShape}\nSHAPE>>>` +
-    // TOOL-dFairHearing-17 S4 - the round line rides the same copy instruction; the return's `roundState` holds it.
-    `\n\nREVIEW-ROUND LINE - copy the review-round line between the two marker lines below VERBATIM, alone on its own line, ` +
-    `directly below the review-shape line, and neither marker line copied.\n<<<ROUND\n${roundLine}\nROUND>>>` +
-    // TOOL-dFairHearing-11 S7 - the twin record line rides beside the shape line, copied the same way.
-    (twinned
-      ? `\n\nREVIEW-TWIN LINE - copy the review-twin line between the two marker lines below VERBATIM, alone on its own line, ` +
-        `directly below the review-shape line, and neither marker line copied.\n<<<TWIN\n${twinLine}\nTWIN>>>`
-      : '') +
-    // TOOL-dFairHearing-18 S5 - the walk table rides the same copy instruction, directly before the appendix; the
-    // return's `walkTable` holds its rows, and the copy is not verified, as the appendix's is not.
-    (isWalk
-      ? `\n\nWALK TABLE - the block between the two marker lines below goes into the report directly BEFORE the appendix, ` +
-        `copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n` +
-        `<<<WALK TABLE\n${walkTableText}\nWALK TABLE>>>`
-      : '') +
-    // TOOL-dFairHearing-8 S8 - the one exception to the copy: each `(synthesis)` cell, written with its disposition.
-    (synthAppendix
-      ? `\n\nAPPENDIX - the report's LAST section, after everything else, is the text between the two marker lines ` +
-        `below, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied. ` +
-        `The one exception is each \`(synthesis)\` cell of the disposition column: write it as the disposition you return ` +
-        `for that row's id, a none as \`none — <reason>\`. In that cell, which you write and the harness does not encode, ` +
-        `put the reason on one line, with each \`|\` written as \`\\|\`.\n` +
-        `<<<APPENDIX\n${synthAppendix}\nAPPENDIX>>>\n\n`
-      : '') +
-    `Return JSON {path, items, summary${addressTwins === 'shown' ? ', twinFlags' : ''}} with a FORWARD-SLASH path, and ` +
-    `\`dispositions\` beside them as the DISPOSITIONS block asks.`,
+    renderHarnessPrompt('harness.tier2-review.synth-dispositions', { 'class-slug': CLASS_SLUG,
+      'unclassed-line': renderHarnessPrompt('harness.tier2-review.synth-unclassed', { unclassed: unclassed, rule: unclassed === 'refuse'
+        ? renderHarnessPrompt('harness.tier2-review.unclassed-refuse', {}) : unclassed === 'reason'
+          ? renderHarnessPrompt('harness.tier2-review.unclassed-reason', {}) : renderHarnessPrompt('harness.tier2-review.unclassed-owner', {}) }),
+      'slugs-line': classSlugs.length ? renderHarnessPrompt('harness.tier2-review.synth-slugs', { count: classSlugs.length, slugs: classSlugs.join(', ') })
+        : renderHarnessPrompt('harness.tier2-review.synth-slugs-none', {}),
+      'legs-block': legs ? renderHarnessPrompt('harness.tier2-review.synth-legs', { count: legs.length, 'leg-lines': legs.map((x) => `  - ${renderPromptLine(x)}`).join('\n') })
+        : renderHarnessPrompt('harness.tier2-review.synth-legs-none', { manifest: gateManifest }),
+      'refused-whole': renderHarnessPrompt('harness.tier2-review.synth-refused-whole', {
+        // The range line is what the unattended kit's `closing-review-recorded` joins on, so the value reaches the
+        // record without a human remembering to type it. HONEST LIMIT: `base` is required but may still be a REF.
+        // S9 - a spec audit has no range: its anchor is the pinned blob per subject. TOOL-dTrueNorth-13 S3 - the
+        // subjects line is the HARNESS'S literal, copied like the binding line. TOOL-dTieredTribunal-1 S4 - the
+        // record's opening ORDER, stated once. TOOL-aBoundedVerdict-14 S7, TOOL-dTieredTribunal-11 S8 - the binding
+        // line carries a kind AND at least one id; TOOL-dTrueNorth-5 S1 - on the spec kind it is the HARNESS'S value.
+        // TOOL-dMergedTally-1 - THE AGENT RETURNS IDS AND THIS FILE COUNTS THEM. TOOL-dFoldedAudit-5 S1 - THE
+        // ADDRESS, on a spec subject alone, and only on a declared audit (TOOL-dFoldedAudit-15 S8).
+        record: isSpec
+          ? renderHarnessPrompt('harness.tier2-review.synth-record-spec', { round: round, reviewed: renderReviewedLine(subjects),
+            opening: renderHarnessPrompt('harness.tier2-review.synth-record-opening', {
+              serves: renderAuditBinding(subjects) + '\n' + renderCauseLine(subjects.map(function (x) { return x.id })),
+              'items-ask': renderHarnessPrompt('harness.tier2-review.synth-record-items', {
+                'specs-ask': addressOwed ? renderHarnessPrompt('harness.tier2-review.synth-specs-ask', {}) : '' }) }) })
+          : renderHarnessPrompt('harness.tier2-review.synth-record-diff', { base: baseSha, head: headSha, round: round, kind: kind }),
+        // TOOL-aSightedSkeptic-8 S7 - the harness renders the appendix and the agent only copies it; the copy is NOT
+        // verified here (spec F2). TOOL-aMendedFleet-18 S4, TOOL-dFairHearing-17 S4, TOOL-dFairHearing-11 S7 - the
+        // shape, round and twin lines ride the same copy instruction. TOOL-dFairHearing-18 S5 - so does the walk
+        // table, directly before the appendix. TOOL-dFairHearing-8 S8 - the one exception to the copy: each
+        // `(synthesis)` cell, written with its disposition.
+        'shape-ask': renderHarnessPrompt('harness.tier2-review.synth-shape-ask', { shape: synthShape,
+          'round-ask': renderHarnessPrompt('harness.tier2-review.synth-round', { 'round-line': roundLine, close: [
+            twinned ? renderHarnessPrompt('harness.tier2-review.synth-twin-line', { 'twin-line': twinLine }) : null,
+            isWalk ? renderHarnessPrompt('harness.tier2-review.synth-walk-table', { 'walk-table': walkTableText }) : null,
+            synthAppendix ? renderHarnessPrompt('harness.tier2-review.synth-appendix', { appendix: synthAppendix }) : null,
+            synthAppendix ? '' : null,
+            renderHarnessPrompt('harness.tier2-review.synth-return', { 'twin-flags': addressTwins === 'shown'
+              ? renderHarnessPrompt('harness.tier2-review.synth-twin-flags-field', {}) : '' }),
+          ].filter((x) => x !== null).join('\n') }) }) }) }),
+  ].filter((x) => x !== null).join('\n') }),
+].filter((x) => x !== null).join('\n')
+// TOOL-dFairHearing-6 S2 - one item per defect whatever its findings' grades: the grade is carried per id in
+// `grades`. TOOL-aSightedSkeptic-2 S3 - a REJECTED fix never reaches the report as the fix; TOOL-dFairHearing-8 S2 -
+// an instance-only fix, under `fixJudge: 'class'` alone. TOOL-aSightedSkeptic-7 S6 - the intensity, in the
+// review-shape sentence, on every run. TOOL-aEvidencedLens-6 S6 - the lens yield, copied as the appendix is.
+const synthGrades = renderHarnessPrompt('harness.tier2-review.synth-grades', { rubric: SEVERITY_RUBRIC,
+  'report-address': isSpec ? renderHarnessPrompt('harness.tier2-review.synth-address-spec', {}) : renderHarnessPrompt('harness.tier2-review.synth-address-diff', {}),
+  repo: repo, 'review-dir': reviewDir,
+  'instance-fix': fixJudge === 'class' ? renderHarnessPrompt('harness.tier2-review.synth-instance-fix', {}) : '',
+  intensity: intensity, raw: allFindings.length, confirmed: confirmed.length, refuted: refuted.length, merged: merged.length,
+  unverified: unverified.length, uncertain: uncertainFindings.length, precision: precision.toFixed(2),
+  'lens-yield': renderLensYield(preSynthYield),
+  integrity: renderHarnessPrompt('harness.tier2-review.synth-integrity', { facts: facts }) })
+const synthBody = renderHarnessPrompt('harness.tier2-review.synth-confirmed', { 'confirmed-items': confirmedItems,
+  'unverified-block': renderHarnessPrompt('harness.tier2-review.synth-unverified', { 'unverified-items': unverifiedItems,
+    'after-unverified': [refutedBlock, twinBlock, '', synthGrades].filter((x) => x !== null).join('\n') }) })
+const synth = await runWithRetries(
+  renderHarnessPrompt('harness.tier2-review.synthesis', { context: context, 'report-body': walkRed
+    // TOOL-dFairHearing-18 S4/S5 - the walk's red is the harness's computed fact, and the agent states it.
+    ? renderHarnessPrompt('harness.tier2-review.synth-walk-gaps', { 'gap-count': walkGaps.length,
+      gaps: walkGaps.map((g) => `- ${renderPromptLine(g)}`).join('\n') }) + '\n\n' + synthBody
+    : synthBody }),
   {
     ...synthOpts,
     label: renderAgentLabel(reviewScope, 'synth'),
