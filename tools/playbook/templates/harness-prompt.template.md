@@ -1506,3 +1506,92 @@
 
 ## harness.unattended-build.dispositions-promote
 <!-- units: message.harness.unattended-build.dispositions-promote -->
+
+## harness.drift-audit-code.find
+<!-- units: message.harness.drift-audit-code.find -->
+<!-- slot: measured -->
+<!-- slot: rest -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: stack -->
+<!-- slot: product -->
+
+## harness.drift-audit-code.find-known
+<!-- units: message.harness.drift-audit-code.find-known -->
+<!-- slot: by-design -->
+<!-- slot: rest -->
+
+## harness.drift-audit-code.find-rules
+<!-- units: message.harness.drift-audit-code.find-rules -->
+<!-- slot: brief -->
+<!-- slot: framework -->
+<!-- slot: out -->
+
+## harness.drift-audit-code.stack-none
+<!-- units: message.harness.drift-audit-code.stack-none -->
+
+## harness.drift-audit-code.product-none
+<!-- units: message.harness.drift-audit-code.product-none -->
+
+## harness.drift-audit-code.measured-none
+<!-- units: message.harness.drift-audit-code.measured-none -->
+
+## harness.drift-audit-code.known-none
+<!-- units: message.harness.drift-audit-code.known-none -->
+
+## harness.drift-audit-code.framework-none
+<!-- units: message.harness.drift-audit-code.framework-none -->
+
+## harness.drift-audit-code.lens-dead-code
+<!-- units: message.harness.drift-audit-code.lens-dead-code -->
+
+## harness.drift-audit-code.lens-unwired
+<!-- units: message.harness.drift-audit-code.lens-unwired -->
+
+## harness.drift-audit-code.lens-duplication
+<!-- units: message.harness.drift-audit-code.lens-duplication -->
+
+## harness.drift-audit-code.lens-inefficient
+<!-- units: message.harness.drift-audit-code.lens-inefficient -->
+
+## harness.drift-audit-code.lens-instruments
+<!-- units: message.harness.drift-audit-code.lens-instruments -->
+
+## harness.drift-audit-code.verify
+<!-- units: message.harness.drift-audit-code.verify -->
+<!-- slot: by-design -->
+<!-- slot: rest -->
+<!-- slot: repo -->
+<!-- slot: base -->
+
+## harness.drift-audit-code.verify-batch
+<!-- units: message.harness.drift-audit-code.verify-batch -->
+<!-- slot: findings -->
+<!-- slot: batch -->
+
+## harness.drift-audit-code.verify-known-none
+<!-- units: message.harness.drift-audit-code.verify-known-none -->
+
+## harness.drift-audit-code.synthesis
+<!-- units: message.harness.drift-audit-code.synthesis -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: out -->
+<!-- slot: raw -->
+<!-- slot: confirmed -->
+<!-- slot: partial -->
+<!-- slot: refuted -->
+<!-- slot: unverified -->
+<!-- slot: precision -->
+<!-- slot: lenses-run -->
+<!-- slot: lenses -->
+<!-- slot: lenses-dead -->
+<!-- slot: batches-run -->
+<!-- slot: batches -->
+<!-- slot: skeptics-dead -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: conflicts -->
+<!-- slot: downgrades -->
+<!-- slot: lens-writeups -->
+<!-- slot: judged -->

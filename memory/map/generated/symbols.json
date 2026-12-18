@@ -39965,6 +39965,16 @@
     {
       "id": "renderHarnessPrompt",
       "kind": "function",
+      "file": "tools/workflows/drift-audit-code.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
+      "file": "tools/workflows/drift-audit-code.template.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -40291,6 +40301,16 @@
       "id": "renderSlots",
       "kind": "function",
       "file": "tools/hooks/render-message.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/drift-audit-code.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/drift-audit-code.template.js"
     },
     {
       "id": "renderSlots",
