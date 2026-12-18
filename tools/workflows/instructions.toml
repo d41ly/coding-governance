@@ -2104,7 +2104,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.ground"]
 budget = "block"
-text = "The build is `{slug}` and its record is `memory/builds/{slug}/`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository."
+text = "The build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2185,7 +2185,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.roster-oab"]
 budget = "line"
-text = "  `order` {order} | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief {brief}"
+text = "  `order` {order} | {id} | spec (to be authored under {build-folder}spec/) | brief {brief}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2194,7 +2194,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.roster-oaw"]
 budget = "line"
-text = "  `order` {order} | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief (to be written under {brief-root})"
+text = "  `order` {order} | {id} | spec (to be authored under {build-folder}spec/) | brief (to be written under {brief-root})"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2221,7 +2221,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.roster-uab"]
 budget = "line"
-text = "  `unordered` | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief {brief}"
+text = "  `unordered` | {id} | spec (to be authored under {build-folder}spec/) | brief {brief}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2230,7 +2230,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.roster-uaw"]
 budget = "line"
-text = "  `unordered` | {id} | spec (to be authored under memory/builds/{slug}/spec/) | brief (to be written under {brief-root})"
+text = "  `unordered` | {id} | spec (to be authored under {build-folder}spec/) | brief (to be written under {brief-root})"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2542,7 +2542,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope"]
 budget = "block"
-text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `memory/builds/{slug}/BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity."
+text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2578,7 +2578,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope"]
 budget = "block"
-text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `memory/builds/{slug}/BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`."
+text = "An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]
@@ -2731,7 +2731,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.dispose-block-nature-readme", "message.harness.unattended-build.dispose-block-nature-rescope", "message.harness.unattended-build.dispose-block-sev-readme", "message.harness.unattended-build.dispose-block-sev-rescope", "message.harness.unattended-build.dispose-ask-nature-readme", "message.harness.unattended-build.dispose-ask-nature-rescope", "message.harness.unattended-build.dispose-ask-sev-readme", "message.harness.unattended-build.dispose-ask-sev-rescope", "message.harness.unattended-build.dispose-record-nature-readme", "message.harness.unattended-build.dispose-record-nature-rescope", "message.harness.unattended-build.dispose-record-sev-readme", "message.harness.unattended-build.dispose-record-sev-rescope"]
 budget = "block"
-text = "RUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `memory/builds/{slug}/BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`."
+text = "RUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 
 [[unit]]

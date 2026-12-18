@@ -1096,6 +1096,7 @@
 <!-- slot: mode -->
 <!-- slot: repo -->
 <!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: scratch -->
 <!-- slot: mode-line -->
 
@@ -1133,14 +1134,14 @@
 <!-- units: message.harness.unattended-build.roster-oab -->
 <!-- slot: order -->
 <!-- slot: id -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: brief -->
 
 ## harness.unattended-build.roster-oaw
 <!-- units: message.harness.unattended-build.roster-oaw -->
 <!-- slot: order -->
 <!-- slot: id -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: brief-root -->
 
 ## harness.unattended-build.roster-upb
@@ -1158,13 +1159,13 @@
 ## harness.unattended-build.roster-uab
 <!-- units: message.harness.unattended-build.roster-uab -->
 <!-- slot: id -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: brief -->
 
 ## harness.unattended-build.roster-uaw
 <!-- units: message.harness.unattended-build.roster-uaw -->
 <!-- slot: id -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: brief-root -->
 
 ## harness.unattended-build.closes-line
@@ -1253,7 +1254,7 @@
 <!-- slot: report-stem -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 
@@ -1272,6 +1273,7 @@
 <!-- slot: slug -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 
@@ -1288,7 +1290,7 @@
 <!-- slot: promote -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 <!-- slot: dispositions -->
@@ -1308,6 +1310,7 @@
 <!-- slot: slug -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 <!-- slot: dispositions -->
@@ -1322,7 +1325,7 @@
 <!-- slot: highs -->
 <!-- slot: unverified -->
 <!-- slot: own -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: report-stem -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
@@ -1339,6 +1342,7 @@
 <!-- slot: highs -->
 <!-- slot: unverified -->
 <!-- slot: own -->
+<!-- slot: build-folder -->
 <!-- slot: slug -->
 <!-- slot: report-stem -->
 <!-- slot: driver -->
@@ -1357,7 +1361,7 @@
 <!-- slot: highs -->
 <!-- slot: unverified -->
 <!-- slot: own -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: report-stem -->
 <!-- slot: promote -->
 <!-- slot: batch -->
@@ -1376,6 +1380,7 @@
 <!-- slot: highs -->
 <!-- slot: unverified -->
 <!-- slot: own -->
+<!-- slot: build-folder -->
 <!-- slot: slug -->
 <!-- slot: report-stem -->
 <!-- slot: promote -->
@@ -1399,7 +1404,7 @@
 <!-- slot: report-stem -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 
@@ -1418,6 +1423,7 @@
 <!-- slot: slug -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 
@@ -1434,7 +1440,7 @@
 <!-- slot: promote -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
-<!-- slot: slug -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 <!-- slot: dispositions -->
@@ -1454,6 +1460,7 @@
 <!-- slot: slug -->
 <!-- slot: batch -->
 <!-- slot: left-shift -->
+<!-- slot: build-folder -->
 <!-- slot: owner-item -->
 <!-- slot: edge-why -->
 <!-- slot: dispositions -->

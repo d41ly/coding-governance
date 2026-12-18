@@ -84,3 +84,38 @@ Owed to the main loop at the close: the gate legs §7 names, the unattended-buil
 script syntax leg among them, and the RED-first observation of the §7 arm: each re-pointed needle of
 `tools/workflows/unattended-build.test.sh` staged against a prompt that loses its line or rejoins a cut, and the
 FA3 AC9 count staged against a render spelling the rule once more outside the by-nature sections.
+
+## Fix pass — the record path leaves the eight units
+
+The record legs over `71227ff3e..efe870414` redded the writing-practice leg's rationale-apart check on eight units
+this pass added, each spelling the build record path: `ground.p2`, `roster-oab.p1`, `roster-oaw.p1`,
+`roster-uab.p1`, `roster-uaw.p1`, `dispose-ask-nature-readme.p2`, `dispose-ask-sev-readme.p2` and
+`dispose-block-nature-readme.p8`. The fix pass started from base `07cef3074`. As DRIVER was folded, the folder is
+composed once in code, `buildFolder` in `tools/workflows/unattended-build.template.js` (the brief, review and spec
+folders now derive from it), and reaches each section as the one slot `build-folder`: 17 sections declare it
+(PINNED 2026-12-18), the ground, the four `roster-*a*` sections and the twelve disposal sections. In the eight
+sections where the record path was the slug's only use, `build-folder` replaces the `slug` slot in place; the
+ground and the six `--rescope` disposal sections keep `slug` and add it. The harness region was re-rendered by
+`render_playbook.py --render-scope messages` and the script by `check-protocol-parity.test.sh --render
+--tracked-only`, never by hand. No test needle read these texts, so none moved, and no arm was added.
+
+**Evidences:** TOOL-dWellOiledMachine-969
+- Rationale apart — `check_rationale_apart`, imported from `tools/playbook/writing_practice.py` over
+  `read_populations('.')` by a scratch probe, printed 0 reds over the 574 units, 0 of them under
+  `unit.harness.unattended-build.` (PINNED 2026-12-18). Liveness: the same check over `ground.p2` with the path
+  spelled back into its text printed 1 red (PINNED 2026-12-18).
+- Units — `check_statement`, `check_unit_row` and `check_one_fact`, imported from
+  `tools/playbook/instruction_units.py`, graded the tree's 528 units with 0 reds each; the probe took 190.81 s
+  wall (PINNED 2026-12-18).
+- Render — `render_playbook.py --check-render --scope messages` exited 0, 6 files checked, 0 drifted, in 3.39 s
+  (PINNED 2026-12-18). `check-workflow-syntax.js` over the rendered script printed `1 workflow script(s)
+  parsed clean`; plain `node --check` refuses the top-level `return` of a workflow body, at efe870414 as here.
+- Lexicon — `lexicon.py --check` printed OK in 17.59 s (PINNED 2026-12-18); `--tags` graded no new tag, since
+  the fix mints none, and a slot name is no tag.
+- Trace — the AC5 probe over the same 11 argument sets traced 67 texts in 0.088 s, each changed against
+  efe870414's render (PINNED 2026-12-18), and with every line equal to a whole slot value set aside 0 changed
+  (PINNED 2026-12-18). The whole difference is R3 value lines: 85 `memory/builds/tBFix/` value lines added and 12
+  `tBFix` value lines gone (PINNED 2026-12-18), the slug line of each section where the folder replaced it. The
+  classifier's 12 `base line lost` are exactly those 12 lines (PINNED 2026-12-18). Byte-identity cannot hold with
+  a new slot: unit 968's R3 renders every declared slot on its own line at its section's end, so the slot the fix
+  names adds its value line wherever it is declared.
