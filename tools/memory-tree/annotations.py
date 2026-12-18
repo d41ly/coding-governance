@@ -243,9 +243,13 @@ REF_FAULT_RE = re.compile(r"[\s,\[\](){}<>]")
 RULE_WORD_RE = re.compile(r"\b(?:MUST|NEVER)\b")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 #: the three policy keys, each with its values, the catalogue default first
-GRAMMAR_KEY, GRAMMAR_VALUES = "annotations.grammar", ("voluntary", "required", "pushed-at-read")
-SCOPE_KEY, SCOPE_VALUES = "annotations.resolve-scope", ("every-comment-ref", "notes")
-LOOKUP_KEY, LOOKUP_VALUES = "annotations.lookup", ("query-and-map", "query", "map-index")
+#: one name per line, so the policy kit's reader scan binds each key to the call that reads it
+GRAMMAR_KEY = "annotations.grammar"
+GRAMMAR_VALUES = ("voluntary", "required", "pushed-at-read")
+SCOPE_KEY = "annotations.resolve-scope"
+SCOPE_VALUES = ("every-comment-ref", "notes")
+LOOKUP_KEY = "annotations.lookup"
+LOOKUP_VALUES = ("query-and-map", "query", "map-index")
 #: the conf key `--base` sets, since every arm takes `(root, conf)`
 BASE_KEY = "ANNOTATIONS_BASE"
 #: an anchor string of a reuse entry, the prefix the feature arm grades
