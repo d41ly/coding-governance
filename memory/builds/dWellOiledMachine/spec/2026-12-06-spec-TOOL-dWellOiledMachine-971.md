@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-3 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 84 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 84 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,8 +23,8 @@ into its rendered `PROMPTS` region, by the migration rule TOOL-dWellOiledMachine
 
 - **S1** — drift-audit-state's sections and units. One `## harness.drift-audit-state.<key>` section per
   text and per fragment of §4 "This script's texts", in the harness-prompt template spec 21 S1
-  creates, under unit 968's R1 to R3 and R9 to R11, and the fixed text of each as rows of
-  `tools/workflows/instructions.toml` under its R4 and R10. Observed by AC2, AC4.
+  creates, under unit 968's R1 to R3 and R9 to R12, and the fixed text of each as rows of
+  `tools/workflows/instructions.toml` under its R4, R10 and R12. Observed by AC2, AC4.
 - **S2** — The call sites. The find fan's, the verify fan's and the synthesis's `agent(` calls each
   take a `renderHarnessPrompt(...)` result (spec 21 S6, F7). `#COMMON` and each `#ALL_LENSES` row's
   `brief` hold no prompt prose: the shared head is its own section, each lens's brief another, and
@@ -50,7 +50,7 @@ into its rendered `PROMPTS` region, by the migration rule TOOL-dWellOiledMachine
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first
-- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R11, and its §8 F1 to F8, which this unit applies
+- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R12, and its §8 F1 to F10, which this unit applies
 
 ## 4. Design
 
@@ -146,10 +146,11 @@ None beyond the kit update: an adopter receives the region with the workflows ki
   the pass, it exits 0; after one `unit.harness.drift-audit-state.` row's text changes, it exits 1
   naming `tools/workflows/drift-audit-state.template.js`.
   Red when: a stale region passes.
-- **AC4** — When `python tools/playbook/instruction_units.py schema` and
+- **AC4** — When `python tools/playbook/instruction_units.py schema one-fact` and
   `python tools/playbook/instruction_units.py grammar` run, neither prints a red naming a
   `unit.harness.drift-audit-state.` tag.
-  Red when: a unit is over its budget, untyped, or typed against its text.
+  Red when: a unit is over its budget, untyped, or typed against its text, or two units hold one
+  text or two definitions one term.
 - **AC5** — When unit 968's scratchpad probe, `node prompt-trace.js`, evaluates the base's render,
   read by `git show` at `2513c881`, and the pass's `tools/workflows/drift-audit-state.js` with
   recording stub agents returning one finding per lens and a verdict per id, once with every
@@ -190,6 +191,12 @@ none
   over the cap at clause boundaries, which AC5 admits through its R7. `tools/workflows/messages.json`
   leaves Files touched, since the `messages` scope writes no harness key there. By the brief
   2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.
+- rev-4 · 2026-12-18 · S2 · §3 · AC4 · aligned to unit 968's rev-4, a spec-audit correction on
+  TOOL-dWellOiledMachine-968's hand-back of workflow run `wf_a99ac218-622`. Its R4 types each unit
+  in row order and gives F3's code span to a unit whose chosen type a grader reds, and its R12
+  rules a wordless line. S2 names R12, AC4 runs `one-fact` beside `schema`, and the edge names R1
+  to R12 and F1 to F10. By the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief.
 
 ## 10. Reuse audit
 

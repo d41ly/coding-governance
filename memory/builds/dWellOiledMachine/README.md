@@ -291,16 +291,16 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-124 — spec 121's AC4 is observed both ways: its walk count reads red over spec 115 before the cross-read and green after, and §4 records both readings](spec/2026-10-27-spec-TOOL-dWellOiledMachine-124.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-125 — 97 AC1 runs 90 AC20's walk over the two files at their repository paths, as spec 121 has 108 S10 spell it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-125.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-126 — the round-7 promotions audit's 11 medium and low findings, batched: 97 S1's unquoted pathspec, criteria that observe 108 S8 and S10 and the edges, the token checker's own predicate, a positive count that can fail, a pinned held_halves read and observers that read 115](spec/2026-10-27-spec-TOOL-dWellOiledMachine-126.md) | 76 | 2 | CLOSED | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule](spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md) | 81 | 2 | INPROGRESS | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md) | 82 | 2 | DEFERRED | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-970 — drift-audit-code's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-970.md) | 83 | 2 | DEFERRED | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-971.md) | 84 | 2 | DEFERRED | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-972 — unattended-unit's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-972.md) | 85 | 2 | DEFERRED | rev-3 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-973 — orient-counterfactual's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-973.md) | 86 | 2 | DEFERRED | rev-3 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule](spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md) | 81 | 2 | INPROGRESS | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md) | 82 | 2 | DEFERRED | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-970 — drift-audit-code's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-970.md) | 83 | 2 | DEFERRED | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-971.md) | 84 | 2 | DEFERRED | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-972 — unattended-unit's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-972.md) | 85 | 2 | DEFERRED | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-973 — orient-counterfactual's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-973.md) | 86 | 2 | DEFERRED | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 888 bound to this build, across 4 record folder(s).
+Records: 891 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -470,7 +470,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief.md`, `2026-12-18-prompt-TOOL-dWellOiledMachine-993-2-spec-writer.md` and 385 more under prompts/ |
+| briefs | `2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief.md`, `2026-12-18-prompt-TOOL-dWellOiledMachine-993-2-spec-writer.md` and 388 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-12-17-build-TOOL-dWellOiledMachine-94-deviation-943.md`, `2026-12-17-build-TOOL-dWellOiledMachine-94-deviation-942.md` and 202 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

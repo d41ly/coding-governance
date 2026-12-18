@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule
 
-**Status:** INPROGRESS · rev-3 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 81 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-4 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 81 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,7 +15,10 @@
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-968-3-spec-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-3-spec-writer.md) | log | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-968-4-prompt-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-4-prompt-writer.md) | log | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-968-5-spec-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-5-spec-writer.md) | log | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-6-prompt-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-6-prompt-writer.md) | log | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-8-spec-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-8-spec-writer.md) | log | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md) | journal | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief.md) | journal | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
@@ -30,7 +33,7 @@ rule TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973 apply to the other
 
 ## 2. Scope (IN)
 
-- **S1** — The migration rule, §4 "The migration rule", R1 to R11: how a harness text becomes
+- **S1** — The migration rule, §4 "The migration rule", R1 to R12: how a harness text becomes
   sections, slots and units on spec 21's interface without changing what the prompt says. This unit
   applies it to tier2-review, and the five sibling units apply it to their scripts. Observed by AC1,
   AC2, AC5.
@@ -79,11 +82,11 @@ rule TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973 apply to the other
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first, and nothing here renders without it
-- **hands-off** `TOOL-dWellOiledMachine-969` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to unattended-build's prompts
-- **hands-off** `TOOL-dWellOiledMachine-970` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to drift-audit-code's prompts
-- **hands-off** `TOOL-dWellOiledMachine-971` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to drift-audit-state's prompts
-- **hands-off** `TOOL-dWellOiledMachine-972` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to unattended-unit's prompt
-- **hands-off** `TOOL-dWellOiledMachine-973` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to orient-counterfactual's prompt
+- **hands-off** `TOOL-dWellOiledMachine-969` — §4 "The migration rule" and §8 F1 to F10, which that unit applies to unattended-build's prompts
+- **hands-off** `TOOL-dWellOiledMachine-970` — §4 "The migration rule" and §8 F1 to F10, which that unit applies to drift-audit-code's prompts
+- **hands-off** `TOOL-dWellOiledMachine-971` — §4 "The migration rule" and §8 F1 to F10, which that unit applies to drift-audit-state's prompts
+- **hands-off** `TOOL-dWellOiledMachine-972` — §4 "The migration rule" and §8 F1 to F10, which that unit applies to unattended-unit's prompt
+- **hands-off** `TOOL-dWellOiledMachine-973` — §4 "The migration rule" and §8 F1 to F10, which that unit applies to orient-counterfactual's prompt
 
 ## 4. Design
 
@@ -125,28 +128,56 @@ Read at base `2513c881`.
   splits at sentence boundaries into parts within the cap.
 - The synthesis's RUN INTEGRITY counts line, the line after its `RUN INTEGRITY - state these` line
   (`tools/workflows/tier2-review.template.js@444deae3:2798`), is one sentence of clauses joined by
-  `; ` and `, `. Its R9 copies combine the `fixJudge` branch with the three lens-notes texts.
-  Traced over the suite's stubs with one-digit values it measured 708 bytes, and 790 under
-  `fixJudge: 'class'`. As unit text, each value a `{name}` kebab-cased from its expression, it
-  measured 914 to 1,066 bytes across the six combinations. Its `; ` cuts give parts of 414 bytes and
-  at most 596 (PINNED 2026-12-18, at HEAD `86c76213f`). The second pass handed back on
-  it (workflow run `wf_dbc57048-656`, 2026-12-18), and rev-2's figure of 551 bytes for the longest
-  sentence had missed it.
+  `; ` and `, `. Its R9 copies combine the `fixJudge` branch with the four lens-notes texts, so
+  they are eight combinations. The supplied branch nests a `'no lens that ran'` fallback beside the
+  read lenses, and either takes the unread clause or not. The fallback comes only with the unread
+  clause, since a noted lens no run read is an unread one
+  (`tools/workflows/tier2-review.template.js@444deae3:1494`), and the none-supplied branch is the
+  fourth text. Traced over the suite's stubs with one-digit values it measured 708 bytes, and 790
+  under `fixJudge: 'class'`. As unit text, each value a `{name}` kebab-cased from its last
+  identifier, it measured 827 to 977 bytes across the eight combinations, and its `; ` cuts give
+  parts of at most 595 bytes (PINNED 2026-12-18, at HEAD `dd67d425d`). Rev-3 counted three
+  lens-notes texts and six combinations. The second pass handed back on this line (workflow run
+  `wf_dbc57048-656`, 2026-12-18). Rev-2's figure of 551 bytes for the longest sentence had missed it.
 - unattended-build's spec-commit stage holds a fixed line, its step 2
   (`tools/workflows/unattended-build.template.js@bc0175d4:1463`), of 1,968 bytes with `{repo}`.
   Its sentence opening `Its lines, in order:` measured 1,414 bytes, and its `; ` cuts give parts of
-  272, 566 and 574 bytes (PINNED 2026-12-18, at HEAD `86c76213f`).
+  272, 566 and 574 bytes (PINNED 2026-12-18, at HEAD `dd67d425d`).
 - Every other fixed line of the six scripts specs 968 to 973 migrate cuts at sentence boundaries,
-  and no sentence among them measured over 559 bytes (PINNED 2026-12-18, at HEAD `86c76213f`). No
-  line needs the `, ` cut, and none is left without a cut. tier2-review was read by the builder's
-  trace over the diff-kind, spec-kind and `fixJudge: 'class'` arguments. All six scripts were read
-  statically: each `+` and ternary chain of literals joined, each value read as an 18-byte `{name}`,
-  and both branches of a ternary kept, which over-reads. A candidate over the cap was then read by
-  hand. The static read does not check a line composed across two functions, and it reads a lens
-  brief as the slot value §3 leaves it. One lens brief holds a 666-byte sentence, and
-  `#BUDGET_BYTES` never grades it. Five candidates are no prompt text under §3: the meta
-  description, a disposal fault string, the DEGRADED note and two `nextAction` strings.
-- `tools/playbook/instruction_units.py#check_one_fact` reds two active units whose texts hash alike.
+  and no sentence among them measured over 572 bytes (PINNED 2026-12-18, at HEAD `dd67d425d`). No
+  line needs the `, ` cut, and none is left without a cut. The read is the rev-4 grading probe's,
+  below, and rev-3's token read put it at 559 bytes. A lens brief
+  is read as the slot value §3 leaves it. One lens brief holds a 666-byte sentence, and
+  `#BUDGET_BYTES` never grades it.
+- The rev-4 grading probe, a scratchpad pair `extract.js` and `grade.py`, gave the unit texts and
+  types R1 to R12 give across the six scripts. It graded them as one population with the real
+  `#check_statement`, `#check_one_fact` and `#check_unit_row`'s budget arm, imported from
+  `tools/playbook/instruction_units.py` (PINNED 2026-12-18, at HEAD `dd67d425d`). It parses each
+  script with the acorn parser node bundles. From each `agent(` call's first argument it follows
+  string composition, declarations, assignments, pushes, parameters' call-site arguments and local
+  functions' returns. It reads every other reference as a `{name}` kebab-cased from its last
+  identifier, and expands each ternary and `||` in place, up to 400 combinations an expression. It
+  gave 651 unit rows, 327 of them scoped to several sections. On first typing, 265 held no value and
+  no definition shape, and 40 were a second definition of a held term. Another 11 hashed alike with
+  a held text whose bytes differ. Each of these took F3's code span, six of them past a first word
+  whose span hashed alike. The rows then type 604 `constraint` and 47 `definition`, and the three
+  graders print no red, nor do they with the tree's 227 units added. Three rules were each seen red
+  without them. R12 leaves 37 wordless runs to their callers; without it, 26 wordless units red
+  `#check_statement` and one reds `#check_one_fact`. Without R4's two bytes of room, one spanned unit measures 602 bytes. With one
+  line a unit in place of R4's fill, 159 units red `#check_statement` and two red
+  `#check_one_fact`: a short line such as `  (none)` stands several times in one section, with
+  fewer words than alike copies. The probe over-reads. It reads the literals of helpers that
+  compose a value as prompt lines, and reads a ternary in place where R2
+  makes it a section. It reads every member but `prompt` and `brief` as a value, and does not check
+  a combination past its cap.
+- `tools/playbook/instruction_units.py#check_one_fact` has two arms over active units. Its
+  identical-text arm reds two units of one type whose texts hash alike under `#derive_unit_pin`, which
+  folds each whitespace run to one space (`tools/memory-tree/design_lib.py#derive_pin_hash`), so two
+  texts that differ only by a blank line hash alike. Its shared-term arm reds two `definition` units
+  whose texts share the term before ` — `. The third pass handed back on the shared-term arm
+  (workflow run `wf_a99ac218-622`, 2026-12-18). Rev-3's R4 typed four units `definition` that
+  share terms: the finder's and the skeptic's `DURABILITY — BEFORE you return, …` lines, and
+  `#renderIntent`'s two `SIBLING CONTEXT — …` branches.
   A unit whose `scope` holds several `message.<key>` selectors is one row, and each section renders
   the units it selects in `tools/playbook/instruction_units.py#derive_unit_selection`'s order: level,
   then manifest path, then row order (`tools/playbook/render_playbook.py#render_message_section`).
@@ -177,10 +208,11 @@ Read at base `2513c881`.
 ### The migration rule
 
 These rules apply spec 21 S1, S4, S6 and F13 to a harness text. They decide nothing spec 21
-decides, and §8 F1 to F8 record the choices they make.
+decides, and §8 F1 to F10 record the choices they make.
 
 - **R1 — Keys.** One section per prompt text, `harness.<script>.<stage>`, and one per fragment a text
-  composes: a helper's output, a prose constant, a run-time variant or a per-item line. Each
+  composes: a helper's output, a prose constant, a run-time variant or a per-item line, but for
+  R12's wordless runs. Each
   fragment's key is `harness.<script>.<name>`, `<name>` one segment naming the helper or constant
   it replaces. A unit's tag is `unit.harness.<script>.<stage-or-name>.<part>`, within the 64-byte cap.
 - **R2 — Variants (F2).** Prose a caller chooses at run time, a ternary's branch or a `||` fallback,
@@ -198,9 +230,13 @@ decides, and §8 F1 to F8 record the choices they make.
   grammar's one forced addition, one line per in-line value. A section whose fixed text opens a
   code fence closes it in the same units, so its value lines land after the fence and never inside a
   block an agent runs.
-- **R4 — Units (F3, F5).** Each unit holds whole lines of one fixed run, at most 600 bytes (PINNED 2026-12-06) as
-  `#BUDGET_BYTES` grades it, at level 6, with `budget` `line` where its text fits 200 bytes (PINNED 2026-12-06)
-  and `block` otherwise. A fixed line longer than the cap is cut, and its parts stand in
+- **R4 — Units (F3, F5, F10).** Each unit holds whole lines of one fixed run, at level 6, with
+  `budget` `line` where its text fits 200 bytes (PINNED 2026-12-06) and `block` otherwise. The cap
+  is 598 bytes as `#BUDGET_BYTES` grades a text, two under its 600-byte `block` budget (PINNED
+  2026-12-06), so the two backticks of F3's code span keep a unit within the budget. A run's lines
+  fill its units in order: each unit takes the next whole line while its text stays within the cap.
+  The fill adds no line to a unit holding a part a cut makes, nor to R10's closer unit, which holds
+  the lines R10 names. A fixed line longer than the cap is cut, and its parts stand in
   consecutive units, one part each, in order. A cut puts a line break in place of one space outside a
   code span, and changes no word. The line is cut first at sentence boundaries, a sentence boundary
   being the space after a `.`, `?` or `!` that a capital letter follows. Each part runs to the last
@@ -209,17 +245,23 @@ decides, and §8 F1 to F8 record the choices they make.
   same way at its clause boundaries, each the space after a `;`. A part no clause boundary brings
   within the cap is cut the same way at the space after a `,`. These cuts are the one change the cap
   adds. A part no `, ` brings within the cap has no cut, and the pass hands back naming its line.
-  §4 "Evidence" names the two lines that take clause cuts at HEAD `86c76213f`, and no line there
-  needs the `, ` cut. A unit text that two sections hold alike, as R9's host-line copies and the
-  parts R4 cuts from them do, is one unit whose `scope` names each section's `message.<key>`, since
-  `#check_one_fact` reds two units of one text. Its row stands where each section's units, read in
-  `#derive_unit_selection`'s order, give that section's lines in order. Where no row order serves
-  every section, the pass hands back naming the sections. A unit's `type` is
-  `constraint` where its text holds a value by `#VALUE_RE`, with `enforced-by` the string
+  §4 "Evidence" names the two lines that take clause cuts at HEAD `dd67d425d`, and no line there
+  needs the `, ` cut. A unit text that two sections hold alike byte for byte, as R9's host-line
+  copies and the parts R4 cuts from them do, is one unit whose `scope` names each section's
+  `message.<key>`, since `#check_one_fact` reds two units of one text. Its row stands where each
+  section's units, read in `#derive_unit_selection`'s order, give that section's lines in order.
+  Where no row order serves every section, the pass hands back naming the sections. R4 types each
+  unit in row order. A unit's `type` is `constraint` where its text holds a value by `#VALUE_RE`,
+  with `enforced-by` the string
   `none — a prompt line the agent reads; the return schema holds what it returns`. Otherwise it is
-  `definition` where its text opens in the definition shape. A unit with neither takes one code span
-  around one word already in its text, adding no word, and the pass names each such word in its
-  acceptance ledger.
+  `definition` where its text opens in the definition shape. Where its text holds neither, or where
+  an arm of `#check_statement` or `#check_one_fact` reds the type it chose against the units typed
+  before it, the unit takes F3's code span. A second definition of a held term reds that way, and so
+  does a text that hashes alike with a held text whose bytes differ. F3's code span is one code span
+  around one word already in the text, adding no word, so the unit types `constraint`. A word is a
+  run of letters outside a code span and a `{name}`, and the span goes around the first word whose
+  span leaves every arm green; where none does, the pass hands back naming the unit. The pass names
+  each spanned word in its acceptance ledger.
 - **R5 — Slot names.** A slot name is `[a-z-]+` and never a single-word brace span its section's
   fixed text carries, so `{checklist}` stays prose. A value from an agent's return keeps the
   sanitizer the caller applies today, such as `#renderPromptLine`, and is never read again by the
@@ -251,6 +293,13 @@ decides, and §8 F1 to F8 record the choices they make.
   fixed run, as `#renderBrief`'s output opens the find and verify texts, is a slot line standing
   before its section's units line. Spec 21's grammar reads and renders a section's lines in their
   order (§4 "Evidence"), so R3's "last" binds the slot lines of in-line values alone.
+- **R12 — A wordless line (F9).** A fixed line holding no value by `#VALUE_RE` and no word, as R4
+  defines a word, is wordless: `  - {p}`, `---` and a lone code fence are. A wordless line never
+  stands as a unit alone. Where R4's fill would leave it alone, it joins the unit before it in its
+  run, or the unit after it where it opens the run. Where that carries a unit past the 600-byte
+  budget, the pass hands back naming the line. A run whose every line is wordless, such as a
+  per-item line `  - {p}`, is no section. Its caller composes it as the value it fills, and R6
+  counts no wordless literal as prompt text. §4 "Evidence" counts its cases at HEAD `dd67d425d`.
 
 ### This script's texts
 
@@ -305,8 +354,8 @@ An adopter receives the region with the workflows kit.
 - security — a slot value from an agent's return, such as a finding's claim, is filled once and never
   read again (spec 21 F13), so a returned `{repo}` is not expanded; the caller's sanitizer stays (R5).
 - perf / scale — one fill per prompt. Each prompt grows by one line per in-line value (R3), by each
-  value R10 copies once more, and by one line per cut R4 makes at a sentence, clause or comma
-  boundary.
+  value R10 copies once more, by one line per cut R4 makes at a sentence, clause or comma
+  boundary, and by two backticks per code span F3 adds.
 - error / empty / loading states — a missing declared slot throws naming the key and the slot (spec 21
   S6), before any agent spawns for that prompt.
 - observability — `--check-render --scope messages` names a drifted region by path.
@@ -337,7 +386,8 @@ An adopter receives the region with the workflows kit.
   `python tools/playbook/instruction_units.py grammar` run, neither prints a red naming a
   `unit.harness.tier2-review.` tag.
   Red when: a unit is over its budget, untyped, or typed against its text, as a lone copy-marker
-  closer would be, or two units hold one text, as two rows of one R9 host-line part would.
+  closer would be, or two units hold one text, as two rows of one R9 host-line part would, or two
+  definitions hold one term, as the finder's and the skeptic's `DURABILITY` lines would.
 - **AC5** — When a scratchpad probe, `node prompt-trace.js`, evaluates the
   base's render, read by `git show` at `2513c881`, and the pass's `tools/workflows/tier2-review.js`
   the way the review harness's suite evaluates the script, with that suite's recording stubs and its
@@ -387,10 +437,20 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose pr
   every independent choice, and (c) types one fact in many rows. RESOLVED (agent, 2026-12-06,
   delegated): (a), by the same rule and brief as F1.
   options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
-- **F3 — How is a unit typed whose text holds no value and no definition shape?** Options: (a) one
-  code span around one word already in it, adding no word; (b) a modal prepended to make it a
-  directive, adding a word. Option (b) changes the sentence. RESOLVED (agent, 2026-12-06, delegated):
-  (a), by the same rule and brief as F1.
+- **F3 — How is a unit typed whose text holds no value and no definition shape, or whose chosen
+  type a grader reds?** Options: (a) one code span around one word already in it, adding no word,
+  so it types `constraint`; (b) a modal prepended to make it a directive, adding a word; (c) the
+  term or text reworded so no two units share it; (d) an exemption for harness units in
+  `#check_one_fact`. Option (b) changes the sentence, and (c) rewords a prompt, which §3 excludes.
+  Option (d) changes a grader no unit of this build owns. RESOLVED (agent, 2026-12-06, delegated):
+  (a), by the same rule and brief as F1, for a text with neither. Three passes each found one more
+  grader the rule had not modelled, so rev-4 gates the class. R4 types a unit in row order, and a
+  unit whose chosen type an arm of `#check_statement` or `#check_one_fact` reds takes (a). Its span
+  goes around the first word whose span leaves every arm green, and R4's cap keeps two bytes of room
+  for it. RESOLVED (agent, 2026-12-18, delegated): (a), decided by the main loop by the build
+  method's fork rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`)
+  and the brief 2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief, on the
+  hand-back of workflow run `wf_a99ac218-622`.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 - **F4 — Where does the migration rule live?** Options: (a) here, in §4, which the five sibling units
   consume by their edges; (b) restated in each of the six specs. Option (b) is one fact in six places.
@@ -432,6 +492,23 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose pr
   brief variant's key, so `harness.tier2-review.find` would not hold it. RESOLVED (agent, 2026-12-18,
   delegated): (a), by the same rule and brief as F5.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F9 — How is a fixed line typed that holds no value and no word?** Options: (a) it shares a unit
+  with a neighbouring line of its run, and a run of such lines alone is its caller's value; (b) a
+  code span around one of its values, so `  - {p}` renders as `` - `{p}` ``; (c) a code span around
+  its punctuation. Option (b) changes how each value renders, and (c) breaks the list or fence the
+  punctuation marks, so neither keeps the prompt's bytes as R7 asks. Option (a) keeps a wordless
+  literal in the script, which R12 counts as no prompt text. RESOLVED (agent, 2026-12-18,
+  delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief, whose step 2 probe found the
+  class.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F10 — How do a run's lines group into units?** Options: (a) each unit filled with whole lines in
+  order up to R4's cap; (b) one line a unit; (c) the grouping left to the builder. Option (b) leaves a
+  short line that stands several times in one section, such as `  (none)`, more alike copies than
+  words to span, and §4 "Evidence" counts its reds. Option (c) leaves the units, and so their types,
+  underived. RESOLVED (agent, 2026-12-18, delegated): (a), by the same rule and brief as F9.
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -450,6 +527,14 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose pr
   `tools/workflows/messages.json` leaves Files touched, since no harness key lands there. The status
   stays as the main loop sets it. A spec-audit correction on the hand-back of workflow run
   `wf_dbc57048-656`, by the brief 2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.
+- rev-4 · 2026-12-18 · S1 · §3 · §4 · R4 · R12 · §5 · AC4 · §8 F3, F9, F10 · R4 types each unit in
+  row order, and a unit whose chosen type an arm of `#check_statement` or `#check_one_fact` reds
+  takes F3's code span on the first word that clears every arm. R4 fills units to a 598-byte cap,
+  keeping room for the span, and R12 rules a wordless line. §4 "Evidence" names both arms of
+  `#check_one_fact`, counts four lens-notes texts and eight combinations on the RUN INTEGRITY line,
+  and pins the grading probe's counts over the six scripts. The status stays as the main loop sets
+  it. A spec-audit correction on the hand-back of workflow run `wf_a99ac218-622`, by the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief.
 
 ## 10. Reuse audit
 
@@ -463,7 +548,9 @@ run 2026-12-06, ranked `load_workflows`, `derive_repository_slot` and `extract_p
 roles, work orders or overlay units, and none renders a harness prompt, so no existing code seam fits
 beyond spec 21's. Rev-2's cut and typing rules read `#BUDGET_BYTES` and `#check_statement` as they
 stand and add no seam. Rev-3's shared units read `#check_one_fact` and `#derive_unit_selection` as
-they stand, and the clause cut adds none. `tools/workflows/render_lenses.py` is the precedent for
+they stand, and the clause cut adds none. Rev-4's typing reads `#check_statement`,
+`#check_one_fact` and `#derive_unit_pin` as they stand, and adds none.
+`tools/workflows/render_lenses.py` is the precedent for
 rendered prose in a harness template, and its lens briefs stay its own (§3).
 
 Recall terms used: `python tools/memory-recall/query.py "how does a workflow harness agent prompt
