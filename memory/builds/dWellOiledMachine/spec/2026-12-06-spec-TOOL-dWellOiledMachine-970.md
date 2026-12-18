@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-970 — drift-audit-code's agent() prompts move into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-2 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 83 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 83 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -103,7 +103,6 @@ None beyond the kit update: an adopter receives the region with the workflows ki
 - `tools/workflows/drift-audit-code.template.js` — S2, S3
 - `tools/workflows/drift-audit-code.js` — the workflows kit's render of the template
 - `tools/workflows/instructions.toml` — S1's units
-- `tools/workflows/messages.json` — where the `messages` scope writes this kit's keys (spec 21 S4)
 - `tools/playbook/templates/harness-prompt.template.md` — S1's sections
 - `memory/map/generated/symbols.json` — the region's functions
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
@@ -184,6 +183,11 @@ none
   sentence-boundary cut among them, and §5 points at unit 968's §5 for the growth. S1 names its R9
   to R11 for sections and R10 for units, and the edge names R1 to R11 and F1 to F8. By the brief
   2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.
+- rev-3 · 2026-12-18 · §4 · aligned to unit 968's rev-3, a spec-audit correction on
+  TOOL-dWellOiledMachine-968's hand-back of workflow run `wf_dbc57048-656`. Its R4 cuts a sentence
+  over the cap at clause boundaries, which AC5 admits through its R7. `tools/workflows/messages.json`
+  leaves Files touched, since the `messages` scope writes no harness key there. By the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.
 
 ## 10. Reuse audit
 
