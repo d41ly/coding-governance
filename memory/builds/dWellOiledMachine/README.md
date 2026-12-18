@@ -282,7 +282,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-115 — the round-5 promotions audit's 24 medium and low findings, batched: loader counts, pathspecs, the bare-bash walk, the predicate's cache and attribution, fixture directories and citations](spec/2026-10-27-spec-TOOL-dWellOiledMachine-115.md) | 72 | 2 | CLOSED | rev-6 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-116 — spec 115's AC4 greps 108 AC8 for the two full paths S6 writes, and for the bare pathspec as gone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-116.md) | 73 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-117 — spec 115's AC4 asks git for the two files at their repository paths, grounded by a reading from the root](spec/2026-10-27-spec-TOOL-dWellOiledMachine-117.md) | 73 | 2 | CLOSED | rev-2 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-118 — reverting S6 turns spec 115's AC4 red: its red case names the revert and §4 records the reading that shows it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-118.md) | 73 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-118 — reverting S6 turns spec 115's AC4 red: its red case names the revert and §4 records the reading that shows it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-118.md) | 73 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-119 — spec 115's AC6 runs 90 AC20's walk over the two files at their repository paths](spec/2026-10-27-spec-TOOL-dWellOiledMachine-119.md) | 73 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-120 — every path to the two unbuilt fixtures that the cross-read writes into a criterion is quoted, so the spec-token join skips it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-120.md) | 73 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base](spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md) | 74 | 2 | DEFERRED | rev-6 | 2026-12-18 |
@@ -300,7 +300,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 873 bound to this build, across 4 record folder(s).
+Records: 874 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -477,7 +477,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md`, `2026-12-18-build-TOOL-dWellOiledMachine-99-widen-69.md` and 75 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 133 more under build/ |
+| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 134 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
