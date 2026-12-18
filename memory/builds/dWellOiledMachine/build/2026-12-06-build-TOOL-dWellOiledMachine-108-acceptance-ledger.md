@@ -24,8 +24,8 @@ the repository root in Git Bash. Every count below is PINNED 2026-12-18 unless m
   grep over `<spec 96>` printed `1`.
 - AC7 — over the 4332 lines `git grep -h "^New arm:" -- 'memory/builds/*/spec/*.md'` printed (DERIVED), the parse
   returned `None` for 50 (DERIVED), and of those the count whose first field, backticks removed, opens with `python`,
-  `python3`, `bash`, `sh` or `node` and then a token holding a `/` printed `0`; `grep -c "an interpreter word, then a
-  path" <spec 96>` printed `1`.
+  `python3`, `bash`, `sh` or `node` and then a token holding a `/` printed `0`;
+  `grep -c "an interpreter word, then a path" <spec 96>` printed `1`.
 - AC8 — `git ls-files --error-unmatch 'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'` listed both
   and exited `0`, and `<AC1 of spec 97>` piped to `grep -c "error-unmatch"` printed `1`.
 - AC9 — `<AC8 of spec 94>` and `<S1 of spec 97>` piped to `grep -c "error-unmatch"` printed `1` and `1`.
