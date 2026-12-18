@@ -1348,3 +1348,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T21:18:59Z fix-of · item 07cef307 TOOL-dWellOiledMachine-969 · reason leg:writing practice (records and units)
 
 2026-12-18T21:37:38Z fix-pass · item TOOL-dWellOiledMachine-969 · reason reds 0 · CONVERGED
+
+2026-12-18T22:11:05Z dispatch · item ed1e28e2 TOOL-dWellOiledMachine-970 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/playbook/templates/harness-prompt.template.md tools/workflows/drift-audit-code.js tools/workflows/drift-audit-code.template.js tools/workflows/instructions.toml memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-970-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-970.md
+
+2026-12-18T22:11:18Z brief · item TOOL-dWellOiledMachine-970 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T22:30:39Z fix-pass · item TOOL-dWellOiledMachine-970 · reason reds 0 · CONVERGED
