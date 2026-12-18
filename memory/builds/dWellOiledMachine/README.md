@@ -289,7 +289,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-122 — spec 121's AC4 counts `not in ok` inside spec 115's walk alone, so the absence checks S5 writes elsewhere in 115 no longer read red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-122.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-123 — spec 121's AC4 requires the absence checks S5 writes into spec 115, so deleting them can never turn AC4 green](spec/2026-10-27-spec-TOOL-dWellOiledMachine-123.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-124 — spec 121's AC4 is observed both ways: its walk count reads red over spec 115 before the cross-read and green after, and §4 records both readings](spec/2026-10-27-spec-TOOL-dWellOiledMachine-124.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-125 — 97 AC1 runs 90 AC20's walk over the two files at their repository paths, as spec 121 has 108 S10 spell it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-125.md) | 75 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-125 — 97 AC1 runs 90 AC20's walk over the two files at their repository paths, as spec 121 has 108 S10 spell it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-125.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-126 — the round-7 promotions audit's 11 medium and low findings, batched: 97 S1's unquoted pathspec, criteria that observe 108 S8 and S10 and the edges, the token checker's own predicate, a positive count that can fail, a pinned held_halves read and observers that read 115](spec/2026-10-27-spec-TOOL-dWellOiledMachine-126.md) | 76 | 2 | DEFERRED | rev-3 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule](spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md) | 81 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md) | 82 | 2 | DEFERRED | rev-1 | 2026-12-06 |
@@ -300,7 +300,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 880 bound to this build, across 4 record folder(s).
+Records: 881 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -477,7 +477,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md`, `2026-12-18-build-TOOL-dWellOiledMachine-99-widen-69.md` and 75 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 140 more under build/ |
+| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 141 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
