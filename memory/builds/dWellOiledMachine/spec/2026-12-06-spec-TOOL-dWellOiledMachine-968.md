@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 81 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 81 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,9 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md) | log | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md) | log | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-3-spec-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-3-spec-writer.md) | log | — |
+| [2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
@@ -24,7 +27,7 @@ rule TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973 apply to the other
 
 ## 2. Scope (IN)
 
-- **S1** — The migration rule, §4 "The migration rule", R1 to R8: how a harness text becomes
+- **S1** — The migration rule, §4 "The migration rule", R1 to R11: how a harness text becomes
   sections, slots and units on spec 21's interface without changing what the prompt says. This unit
   applies it to tier2-review, and the five sibling units apply it to their scripts. Observed by AC1,
   AC2, AC5.
@@ -73,11 +76,11 @@ rule TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973 apply to the other
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first, and nothing here renders without it
-- **hands-off** `TOOL-dWellOiledMachine-969` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to unattended-build's prompts
-- **hands-off** `TOOL-dWellOiledMachine-970` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to drift-audit-code's prompts
-- **hands-off** `TOOL-dWellOiledMachine-971` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to drift-audit-state's prompts
-- **hands-off** `TOOL-dWellOiledMachine-972` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to unattended-unit's prompt
-- **hands-off** `TOOL-dWellOiledMachine-973` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to orient-counterfactual's prompt
+- **hands-off** `TOOL-dWellOiledMachine-969` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to unattended-build's prompts
+- **hands-off** `TOOL-dWellOiledMachine-970` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to drift-audit-code's prompts
+- **hands-off** `TOOL-dWellOiledMachine-971` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to drift-audit-state's prompts
+- **hands-off** `TOOL-dWellOiledMachine-972` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to unattended-unit's prompt
+- **hands-off** `TOOL-dWellOiledMachine-973` — §4 "The migration rule" and §8 F1 to F8, which that unit applies to orient-counterfactual's prompt
 
 ## 4. Design
 
@@ -112,11 +115,36 @@ Read at base `2513c881`.
   `tools/playbook/tag_index.py#TAG_MAX_BYTES` caps a tag at 64 bytes (PINNED 2026-12-06).
 - `tools/workflows/check-workflow-syntax.js` parses each script and, in a second pass, reds a code
   line carrying `git commit` and no ` -- `. The region's lines are code lines to it.
+- `#BUDGET_BYTES` grades a unit's text as UTF-8 bytes (`tools/playbook/instruction_units.py#check_unit_row`).
+  The builder's first pass traced the base's prompts over the suite's stubs (workflow run
+  `wf_37555c0d-fff`, 2026-12-18). Fixed lines over 600 bytes include the severity rubric, the
+  skeptic's fix question and the synthesis's report, items and record-opening lines. Each splits at
+  sentence boundaries into parts within the cap, and the longest sentence among them measured 551
+  bytes (PINNED 2026-12-18).
+- A section renders its lines in their order, a slot line as `{<name>}` on a line of its own and its
+  units line as its units' lines (`tools/playbook/render_playbook.py#render_message_section`).
+  `tools/playbook/render_playbook.py#read_message_sections` takes units and slot lines in any order.
+  A second units line selecting the section's key would render its units again, so a section holds
+  one. The fill replaces every `{name}` its section declares (`tools/hooks/render-message.js#renderSlots`),
+  so a declared value in a unit's text and its slot line each render it.
+- `#renderBrief` returns whole lines and a blank line
+  (`tools/workflows/tier2-review.template.js@41a7425d:1851`), and the find and verify texts open with
+  it.
+- Some branches hold a value inside a line: the finder identity
+  (`tools/workflows/tier2-review.template.js@41a7425d:1892`), the probe's diff key path
+  (`tools/workflows/tier2-review.template.js@41a7425d:1673`), `#keyDirHow`
+  (`tools/workflows/tier2-review.template.js@41a7425d:1749`), and the per-finding line's grades clause and
+  ` run=` value (`tools/workflows/tier2-review.template.js@41a7425d:2651`).
+- The synthesis wraps four copied values in marker lines, each closer followed by a branch or its
+  branch's end (`tools/workflows/tier2-review.template.js@41a7425d:2936` to `:2956`). The suite asserts
+  `<<<ROUND`, the round line and `ROUND>>>` as consecutive lines
+  (`tools/workflows/tier2-review.test.sh@411f3c3a:2400`). A unit holding only a marker line carries no
+  digit, code span, em dash, modal or trigger word, so no statement type grades it (`#check_statement`).
 
 ### The migration rule
 
 These rules apply spec 21 S1, S4, S6 and F13 to a harness text. They decide nothing spec 21
-decides, and §8 F1 to F4 record the choices they make.
+decides, and §8 F1 to F8 record the choices they make.
 
 - **R1 — Keys.** One section per prompt text, `harness.<script>.<stage>`, and one per fragment a text
   composes: a helper's output, a prose constant, a run-time variant or a per-item line. Each
@@ -124,19 +152,28 @@ decides, and §8 F1 to F4 record the choices they make.
   it replaces. A unit's tag is `unit.harness.<script>.<stage-or-name>.<part>`, within the 64-byte cap.
 - **R2 — Variants (F2).** Prose a caller chooses at run time, a ternary's branch or a `||` fallback,
   is one section per branch. The caller renders the branch it takes and passes the text as a slot
-  of the section around it. A branch that is the empty string stays an empty slot value, with no
-  section.
+  of the section around it. A branch that is the empty string has no section. Spec 21 S4 renders
+  every slot line as a line, so branches that stand side by side at one place, and the fragment
+  after them, reach it as one slot value. The caller joins the texts it renders on a line break, so a
+  branch not taken adds no line. A line break is no prompt text under R6.
 - **R3 — Values (F1).** A value today's prompt carries inside a line is `{name}` at its place in the
   unit text. A value or rendered fragment that today's prompt carries as whole lines is its slot
-  line alone, at its place. A section holds one units line, so fixed text after such a slot line is
-  the next fragment's section, passed in as a later slot. The slot line declaring an in-line value
+  line alone, at its place, but for R10's copied values. A section holds one units line, so its fixed text is one run. A whole-line
+  slot line stands before that run (R11) or after it, and fixed text on both sides of one is two
+  sections, the later passed in as a later slot. The slot line declaring an in-line value
   stands last in its section, and renders that value once more on its own line (spec 21 S4): the
   grammar's one forced addition, one line per in-line value. A section whose fixed text opens a
   code fence closes it in the same units, so its value lines land after the fence and never inside a
   block an agent runs.
-- **R4 — Units (F3).** Each unit holds whole lines of one fixed run, at most 600 bytes (PINNED 2026-12-06), at level 6,
-  with `budget` `line` where its text fits 200 bytes (PINNED 2026-12-06) and `block` otherwise. Its `type` is
-  `constraint` where its text holds a value, with `enforced-by` the string
+- **R4 — Units (F3, F5).** Each unit holds whole lines of one fixed run, at most 600 bytes (PINNED 2026-12-06) as
+  `#BUDGET_BYTES` grades it, at level 6, with `budget` `line` where its text fits 200 bytes (PINNED 2026-12-06)
+  and `block` otherwise. A fixed line longer than the cap is cut at sentence boundaries, and its
+  parts stand in consecutive units, one part each, in order. A boundary is the one space after a `.`, `?` or `!`
+  that a capital letter follows, outside a code span, and the cut puts a line break in that space's
+  place. The line takes the fewest cuts that bring every part within the cap, each at the last
+  boundary that keeps its part within it. This cut is the one change the cap adds. A line holding
+  a sentence over the cap has no such cut, and the pass hands back naming it. A unit's `type` is
+  `constraint` where its text holds a value by `#VALUE_RE`, with `enforced-by` the string
   `none — a prompt line the agent reads; the return schema holds what it returns`. Otherwise it is
   `definition` where its text opens in the definition shape. A unit with neither takes one code span
   around one word already in its text, adding no word, and the pass names each such word in its
@@ -149,10 +186,29 @@ decides, and §8 F1 to F4 record the choices they make.
   `renderHarnessPrompt('<key>', {...})` result whose key is a single-quoted literal at the call site
   that picks the text. Outside the region, the script holds no string literal of prompt text.
 - **R7 — Meaning kept.** For fixed arguments, each prompt the script hands an agent equals the one it
-  handed at the base, but for R3's value lines and R4's code spans. The probe of AC5 observes it.
+  handed at the base, but for R3's value lines, R4's sentence-boundary cuts and R4's code spans. The
+  probe of AC5 observes it.
 - **R8 — Generated copies.** A script whose `.template.js` renders to its `.js` carries the region in
   the template, and the workflows kit's render copies it. Placeholders such as `{{TOOL_ROOT}}` pass
   the fill verbatim (spec 21 F13), so that render still fills them.
+- **R9 — A branch holding a value (F6).** A branch R2 makes a section, whose text sits inside a line
+  and holds a value, renders its whole host line. Each branch's section holds that line's fixed text
+  around the branch, so the value lines R3 adds follow the line and never split it. A host line
+  holding several such branches takes one section per combination of them, bounded by that line's
+  branches. §4 "Evidence" names this base's cases.
+- **R10 — Copy markers (F7).** A copy-marker closer whose next line in its section would be a slot
+  line or the section's end keeps its bytes and never stands as a unit alone. At this base these are
+  `ROUND>>>`, `TWIN>>>`, `WALK TABLE>>>` and `APPENDIX>>>`. Such a closer shares one unit with its
+  opener and the fixed line before the opener, or that line's last part where R4 cuts it, and that
+  line types the unit under R4. The value
+  copied between the markers stands in that unit's text as `{name}` on a line of its own, placed as
+  R3 places an in-line value: its slot line stands last in the section and renders the value once
+  more, after the closer. A closer that fixed text follows, `SHAPE>>>` at this base, shares a unit
+  with that text under R4 alone.
+- **R11 — A leading fragment (F8).** A fragment the base carries as whole lines ahead of a text's
+  fixed run, as `#renderBrief`'s output opens the find and verify texts, is a slot line standing
+  before its section's units line. Spec 21's grammar reads and renders a section's lines in their
+  order (§4 "Evidence"), so R3's "last" binds the slot lines of in-line values alone.
 
 ### This script's texts
 
@@ -192,7 +248,7 @@ An adopter receives the region with the workflows kit.
 - `tools/workflows/messages.json` — where the `messages` scope writes this kit's keys (spec 21 S4)
 - `tools/playbook/templates/harness-prompt.template.md` — S2's sections
 - `tools/workflows/tier2-review.test.sh` — S6, and each arm whose prompt needle spans a value line
-  R3 adds
+  R3 adds or a sentence boundary R4 cuts
 - `tools/workflows/README.md` and `tools/workflows/lenses.toml` — S5, the two lines naming `WALK_RULES`
 - `memory/map/generated/symbols.json` — the region's functions and the deleted constants
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
@@ -207,12 +263,14 @@ An adopter receives the region with the workflows kit.
 
 - security — a slot value from an agent's return, such as a finding's claim, is filled once and never
   read again (spec 21 F13), so a returned `{repo}` is not expanded; the caller's sanitizer stays (R5).
-- perf / scale — one fill per prompt; each prompt grows by one line per in-line value (R3).
+- perf / scale — one fill per prompt. Each prompt grows by one line per in-line value (R3), by each
+  value R10 copies once more, and by one line per sentence-boundary cut (R4).
 - error / empty / loading states — a missing declared slot throws naming the key and the slot (spec 21
   S6), before any agent spawns for that prompt.
 - observability — `--check-render --scope messages` names a drifted region by path.
 - risks — this script runs every Tier-2 review, this build's included, so a broken render stops
-  reviews; AC5's probe and AC7's parse run before the pass commits.
+  reviews; AC5's probe and AC7's parse run before the pass commits. R10's second copy of a copied
+  table follows its closer, and the copy instruction names the text between the markers alone.
 - testing — AC1 to AC7, and §7's arm.
 - migration — §4 "Migration": review keys move once.
 - user docs — N/A — no page under `help/` quotes these prompts; `help/runtime.md` documents how a
@@ -236,14 +294,17 @@ An adopter receives the region with the workflows kit.
 - **AC4** — When `python tools/playbook/instruction_units.py schema` and
   `python tools/playbook/instruction_units.py grammar` run, neither prints a red naming a
   `unit.harness.tier2-review.` tag.
-  Red when: a unit is over its budget, untyped, or typed against its text.
+  Red when: a unit is over its budget, untyped, or typed against its text, as a lone copy-marker
+  closer would be.
 - **AC5** — When a scratchpad probe, `node prompt-trace.js`, evaluates the
   base's render, read by `git show` at `2513c881`, and the pass's `tools/workflows/tier2-review.js`
   the way the review harness's suite evaluates the script, with that suite's recording stubs and its
   diff-kind, spec-kind and whole-design arguments, and `diff` compares the two printed
-  prompt traces, every changed line is a value line R3 adds or a line differing only by R4's code
-  spans.
-  Red when: a prompt loses, reorders or rewords a line, or a fill expands `{checklist}`.
+  prompt traces, every changed line is one of three. It is a value line R3 adds, R10's copies
+  included; a line of a run R4 cut from one base line, the run joined by one space equal to that
+  line and each cut at a sentence boundary; or a line differing only by R4's code spans.
+  Red when: a prompt loses, reorders or rewords a line, a cut falls off a sentence boundary, a branch
+  not taken adds a line, or a fill expands `{checklist}`.
   cost: one node run per argument set, seconds; the builder writes the probe from the suite's stubs.
 - **AC6** — When the AC5 probe runs over a copy of the pass's script whose region rewords the rule
   `Time a stated wall-clock goal once, when one run of it is bounded.`, the spec-kind run returns a
@@ -262,7 +323,7 @@ The legs the Files touched guards trip are derived by
 instruction legs carry no guard and are named for the region and the units they read.
 
 New arm: tools/workflows/tier2-review.test.sh · covers AC6 · the probe-rule arm re-pointed to the region's text, staged against an input print that still hashes the removed `PROBE_RULES` literal · none
-New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose prompt needle spans a value line R3 adds, re-pointed to the rendered prompt, staged against a prompt that loses the needle's line · none
+New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose prompt needle spans a value line R3 adds or a sentence boundary R4 cuts, re-pointed to the rendered prompt, staged against a prompt that loses the needle's line or rejoins a cut line · none
 
 ## 8. Open questions
 
@@ -292,11 +353,47 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose pr
   consume by their edges; (b) restated in each of the six specs. Option (b) is one fact in six places.
   RESOLVED (agent, 2026-12-06, delegated): (a), by the same rule and brief as F1.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F5 — How does a fixed line longer than R4's cap become units?** Options: (a) the line cut at
+  sentence boundaries into consecutive units, a line break in each cut space's place; (b) the unit
+  cap raised for harness units; (c) a unit holding part of a line, which the renderer joins. Option
+  (b) changes `#BUDGET_BYTES`, a governance constant its owner holds, which an unattended run may not
+  change. Option (c) changes spec 21's renderer, which §3 excludes. RESOLVED (agent, 2026-12-18,
+  delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief, on the hand-back of workflow run
+  `wf_37555c0d-fff`.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F6 — Where does a branch go whose text holds a value inside a line?** Options: (a) its section
+  holds the whole host line, so its value lines follow the line; (b) its section holds the branch
+  alone, filled into the host line, so the value lines its slot lines render split that line. Option
+  (b) breaks a sentence across lines, which R7 refuses. Option (a) types the host line's fixed text
+  in each branch's section, bounded by that line's branches. RESOLVED (agent, 2026-12-18, delegated):
+  (a), by the same rule and brief as F5.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F7 — How is a unit typed that holds a copy-marker closer?** Options: (a) the closer shares a unit
+  with its opener and the line before it, the copied value in that unit as `{name}`, which renders
+  it once more after the closer; (b) the closer a unit alone, typed by a code span around its marker
+  word; (c) a statement type, or a grading exemption, for a marker line. Option (b) changes the bytes
+  the synthesis copies between and the suite asserts. Option (c) changes `#check_statement`'s grammar,
+  which no unit of this build owns. Option (a) grows the prompt by the copied value. RESOLVED (agent,
+  2026-12-18, delegated): (a), by the same rule and brief as F5.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F8 — Where does a fragment go that opens a text?** Options: (a) its slot line before the
+  section's units line, which spec 21's grammar reads in order; (b) the fragment its own section,
+  carrying the text's fixed run as a later slot. Option (b) puts the find text's start under each
+  brief variant's key, so `harness.tier2-review.find` would not hold it. RESOLVED (agent, 2026-12-18,
+  delegated): (a), by the same rule and brief as F5.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-06 · initial draft, by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-18 · S1 · §3 · §4 · §5 · AC4 · AC5 · §7 · §8 F5 to F8 · R4's cap cuts an over-cap
+  line at sentence boundaries, and R7 and AC5 admit the cut. R2 joins side-by-side branches, R3 lets
+  a whole-line slot open a section, and R9 to R11 rule the three gaps of the hand-back of workflow
+  run `wf_37555c0d-fff`. AC4 to AC7 re-checked and the AC5 arm's staging revised, by the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.
 
 ## 10. Reuse audit
 
@@ -308,7 +405,8 @@ evaluation is the model for AC5's probe. The probe
 run 2026-12-06, ranked `load_workflows`, `derive_repository_slot` and `extract_prompt_marker`
 (`tools/roles/roles_lib.py`), and `derive_slot_units` (`tools/playbook/overlay.py`). Each reads
 roles, work orders or overlay units, and none renders a harness prompt, so no existing code seam fits
-beyond spec 21's. `tools/workflows/render_lenses.py` is the precedent for rendered prose in a harness
+beyond spec 21's. Rev-2's cut and typing rules read `#BUDGET_BYTES` and `#check_statement` as they
+stand and add no seam. `tools/workflows/render_lenses.py` is the precedent for rendered prose in a harness
 template, and its lens briefs stay its own (§3).
 
 Recall terms used: `python tools/memory-recall/query.py "how does a workflow harness agent prompt

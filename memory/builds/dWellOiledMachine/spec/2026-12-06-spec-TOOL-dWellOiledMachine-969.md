@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 82 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 82 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,8 +23,8 @@ to its own unit (its §8 F10). This unit moves unattended-build's five prompt te
 
 - **S1** — unattended-build's sections and units. One `## harness.unattended-build.<key>` section per
   text and per fragment of §4 "This script's texts", in the harness-prompt template spec 21 S1
-  creates, under unit 968's R1 to R3, and the fixed text of each as rows of
-  `tools/workflows/instructions.toml` under its R4. Observed by AC2, AC4.
+  creates, under unit 968's R1 to R3 and R9 to R11, and the fixed text of each as rows of
+  `tools/workflows/instructions.toml` under its R4 and R10. Observed by AC2, AC4.
 - **S2** — The call sites. The spec-write fan's `agent(` call, the commit stage's, `#writeRound`'s and
   the disposal's each take a `renderHarnessPrompt(...)` result, and the subjects resolver's text
   reaches `tools/workflows/unattended-build.template.js#runWithRetries` as one its caller renders
@@ -57,7 +57,7 @@ to its own unit (its §8 F10). This unit moves unattended-build's five prompt te
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first
-- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R8, and its §8 F1 to F4, which this unit applies
+- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R11, and its §8 F1 to F8, which this unit applies
 
 ## 4. Design
 
@@ -122,7 +122,7 @@ flight keeps the script it started with.
 - `tools/workflows/messages.json` — where the `messages` scope writes this kit's keys (spec 21 S4)
 - `tools/playbook/templates/harness-prompt.template.md` — S1's sections
 - `tools/workflows/unattended-build.test.sh` — each arm whose prompt needle spans a value line unit
-  968's R3 adds, and the DBR90 arms should a call line of S2 move
+  968's R3 adds or a sentence boundary its R4 cuts, and the DBR90 arms should a call line of S2 move
 - `memory/map/generated/symbols.json` — the region's functions
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
   index renders the close moves
@@ -136,7 +136,7 @@ flight keeps the script it started with.
 
 - security — values from the plan and from agents' returns are filled once and never read again
   (spec 21 F13); the commit block stays inside its fence (S5).
-- perf / scale — one fill per prompt; each prompt grows by one line per in-line value (unit 968 R3).
+- perf / scale — one fill per prompt; each prompt grows as unit 968 §5 states.
 - error / empty / loading states — a missing declared slot throws naming the key and the slot (spec
   21 S6) before the stage spawns.
 - observability — `--check-render --scope messages` names a drifted region by path.
@@ -170,8 +170,8 @@ flight keeps the script it started with.
   read by `git show` at `2513c881`, and the pass's `tools/workflows/unattended-build.js` the way the
   build harness's suite evaluates the script, with that suite's recording stubs and an attended and
   an unattended spec-audit run, and `diff` compares the two printed prompt traces, every changed line
-  is a value line unit 968's R3 adds outside every fence, or a line differing only by its R4's code
-  spans; the returned `dispatch.args.ground` holds the scratch root.
+  is a change unit 968's R7 admits, each value line outside every fence; the returned
+  `dispatch.args.ground` holds the scratch root.
   Red when: a prompt loses, reorders or rewords a line, or a value line lands inside the commit block.
   cost: one node run per argument set, seconds.
 - **AC6** — When `node tools/workflows/check-workflow-syntax.js tools/workflows/unattended-build.js`
@@ -186,7 +186,7 @@ The legs the Files touched guards trip are derived by
 `python tools/check-spec-tokens.py --legs-for <path>...` over §4's paths; the parity, syntax and
 instruction legs carry no guard and are named for the region and the units they read.
 
-New arm: tools/workflows/unattended-build.test.sh · covers AC5 · each arm whose prompt needle spans a value line unit 968's R3 adds, re-pointed to the rendered prompt, staged against a prompt that loses the needle's line · none
+New arm: tools/workflows/unattended-build.test.sh · covers AC5 · each arm whose prompt needle spans a value line unit 968's R3 adds or a sentence boundary its R4 cuts, re-pointed to the rendered prompt, staged against a prompt that loses the needle's line or rejoins a cut line · none
 
 ## 8. Open questions
 
@@ -196,6 +196,11 @@ none
 
 - rev-1 · 2026-12-06 · initial draft, by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-18 · S1 · §3 · §4 · §5 · AC5 · §7 ·
+  aligned to unit 968's rev-2 migration rule. AC5 admits the changes unit 968's R7 admits, its R4's
+  sentence-boundary cut among them, and §5 points at unit 968's §5 for the growth. S1 names its R9
+  to R11 for sections and R10 for units, and the edge names R1 to R11 and F1 to F8. The Files touched suite line and the AC5 arm take needles spanning its R4 cuts. By the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.
 
 ## 10. Reuse audit
 

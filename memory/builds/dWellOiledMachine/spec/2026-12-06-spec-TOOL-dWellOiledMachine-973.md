@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-973 — orient-counterfactual's agent() prompt moves into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 86 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 86 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,8 +23,8 @@ to its own unit (its §8 F10). This unit moves orient-counterfactual's one promp
 
 - **S1** — orient-counterfactual's sections and units. One `## harness.orient-counterfactual.<key>`
   section for the prompt and one per variant of §4 "This script's text", in the harness-prompt
-  template spec 21 S1 creates, under unit 968's R1 to R3, and the fixed text of each as rows of
-  `tools/workflows/instructions.toml` under its R4. Observed by AC2, AC4.
+  template spec 21 S1 creates, under unit 968's R1 to R3 and R9 to R11, and the fixed text of each as rows of
+  `tools/workflows/instructions.toml` under its R4 and R10. Observed by AC2, AC4.
 - **S2** — The call sites. `#renderPrompt` holds no prompt prose: it chooses the variant sections and
   returns a `renderHarnessPrompt(...)` result, which both `agent(` calls take as today (spec 21 S6,
   F7). Observed by AC1, AC2.
@@ -48,7 +48,7 @@ to its own unit (its §8 F10). This unit moves orient-counterfactual's one promp
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first
-- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R8, and its §8 F1 to F4, which this unit applies
+- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R11, and its §8 F1 to F8, which this unit applies
 
 ## 4. Design
 
@@ -111,7 +111,7 @@ after it.
 ## 5. Production-readiness checklist
 
 - security — the task and paths the caller passes are filled once and never read again (spec 21 F13).
-- perf / scale — one fill per kickoff; the prompt grows by one line per in-line value (unit 968 R3),
+- perf / scale — one fill per kickoff; the prompt grows as unit 968 §5 states,
   the same in every arm, so a matched pair stays matched.
 - error / empty / loading states — a missing declared slot throws naming the key and the slot (spec
   21 S6) before the run spawns.
@@ -145,8 +145,7 @@ after it.
 - **AC5** — When unit 968's scratchpad probe, `node prompt-trace.js`, evaluates the base's script,
   read by `git show` at `2513c881`, and the pass's `tools/workflows/orient-counterfactual.js` with
   stub agents returning a spawned run, over the eight arms of `engine` given or not and each probe
-  IN or OUT, and `diff` compares the two printed prompt traces, every changed line is a value line
-  unit 968's R3 adds or a line differing only by its R4's code spans.
+  IN or OUT, and `diff` compares the two printed prompt traces, every changed line is a change unit 968's R7 admits.
   Red when: the prompt loses, reorders or rewords a line, or an arm's IN or OUT clause is swapped.
   cost: eight node runs, seconds; the tree holds no stub fixture for this script, so the probe writes
   its own.
@@ -170,6 +169,11 @@ none
 
 - rev-1 · 2026-12-06 · initial draft, by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-18 · S1 · §3 · §5 · AC5 ·
+  aligned to unit 968's rev-2 migration rule. AC5 admits the changes unit 968's R7 admits, its R4's
+  sentence-boundary cut among them, and §5 points at unit 968's §5 for the growth. S1 names its R9
+  to R11 for sections and R10 for units, and the edge names R1 to R11 and F1 to F8. By the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.
 
 ## 10. Reuse audit
 

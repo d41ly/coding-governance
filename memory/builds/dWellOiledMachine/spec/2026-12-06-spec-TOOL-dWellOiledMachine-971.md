@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 84 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 84 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,8 +23,8 @@ into its rendered `PROMPTS` region, by the migration rule TOOL-dWellOiledMachine
 
 - **S1** — drift-audit-state's sections and units. One `## harness.drift-audit-state.<key>` section per
   text and per fragment of §4 "This script's texts", in the harness-prompt template spec 21 S1
-  creates, under unit 968's R1 to R3, and the fixed text of each as rows of
-  `tools/workflows/instructions.toml` under its R4. Observed by AC2, AC4.
+  creates, under unit 968's R1 to R3 and R9 to R11, and the fixed text of each as rows of
+  `tools/workflows/instructions.toml` under its R4 and R10. Observed by AC2, AC4.
 - **S2** — The call sites. The find fan's, the verify fan's and the synthesis's `agent(` calls each
   take a `renderHarnessPrompt(...)` result (spec 21 S6, F7). `#COMMON` and each `#ALL_LENSES` row's
   `brief` hold no prompt prose: the shared head is its own section, each lens's brief another, and
@@ -50,7 +50,7 @@ into its rendered `PROMPTS` region, by the migration rule TOOL-dWellOiledMachine
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first
-- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R8, and its §8 F1 to F4, which this unit applies
+- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R11, and its §8 F1 to F8, which this unit applies
 
 ## 4. Design
 
@@ -121,7 +121,7 @@ None beyond the kit update: an adopter receives the region with the workflows ki
 
 - security — the batch and data JSON from agents' returns are filled once and never read again (spec
   21 F13).
-- perf / scale — one fill per prompt; each prompt grows by one line per in-line value (unit 968 R3).
+- perf / scale — one fill per prompt; each prompt grows as unit 968 §5 states.
 - error / empty / loading states — a missing declared slot throws naming the key and the slot (spec
   21 S6) before the stage spawns.
 - observability — `--check-render --scope messages` names a drifted region by path.
@@ -155,8 +155,7 @@ None beyond the kit update: an adopter receives the region with the workflows ki
   read by `git show` at `2513c881`, and the pass's `tools/workflows/drift-audit-state.js` with
   recording stub agents returning one finding per lens and a verdict per id, once with every
   optional argument supplied and two lenses selected, and once with none, and `diff` compares the two printed prompt traces,
-  every changed line is a value line unit 968's R3 adds or a line differing only by its R4's code
-  spans.
+  every changed line is a change unit 968's R7 admits.
   Red when: a prompt loses, reorders or rewords a line, or a fallback sentence is lost.
   cost: two node runs, seconds; the tree holds no stub fixture for this script, so the probe writes
   its own.
@@ -182,6 +181,11 @@ none
 
 - rev-1 · 2026-12-06 · initial draft, by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-18 · S1 · §3 · §5 · AC5 ·
+  aligned to unit 968's rev-2 migration rule. AC5 admits the changes unit 968's R7 admits, its R4's
+  sentence-boundary cut among them, and §5 points at unit 968's §5 for the growth. S1 names its R9
+  to R11 for sections and R10 for units, and the edge names R1 to R11 and F1 to F8. By the brief
+  2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.
 
 ## 10. Reuse audit
 

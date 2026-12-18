@@ -1266,3 +1266,57 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T10:54:24Z dispatch · item 7857f2cb TOOL-dWellOiledMachine-118 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-115.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-118-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-118.md
 
 2026-12-18T10:57:28Z brief · item TOOL-dWellOiledMachine-118 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T11:05:42Z fix-pass · item TOOL-dWellOiledMachine-118 · reason reds 0 · CONVERGED
+
+2026-12-18T11:13:56Z dispatch · item 1c8494f5 TOOL-dWellOiledMachine-119 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-115.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-119-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-119.md
+
+2026-12-18T11:14:05Z brief · item TOOL-dWellOiledMachine-119 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T11:31:03Z fix-pass · item TOOL-dWellOiledMachine-119 · reason reds 0 · CONVERGED
+
+2026-12-18T11:39:18Z dispatch · item 444c0854 TOOL-dWellOiledMachine-120 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-115.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-120-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-120.md
+
+2026-12-18T11:39:27Z brief · item TOOL-dWellOiledMachine-120 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T11:51:24Z fix-pass · item TOOL-dWellOiledMachine-120 · reason reds 0 · CONVERGED
+
+2026-12-18T11:59:51Z dispatch · item 2b0e193c TOOL-dWellOiledMachine-121 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-110.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-113.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-114.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-115.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-121-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md
+
+2026-12-18T12:02:58Z brief · item TOOL-dWellOiledMachine-121 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T12:14:46Z fix-pass · item TOOL-dWellOiledMachine-121 · reason reds 0 · CONVERGED
+
+2026-12-18T12:23:11Z dispatch · item 59a4fcd0 TOOL-dWellOiledMachine-122 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-122-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-122.md
+
+2026-12-18T12:23:20Z brief · item TOOL-dWellOiledMachine-122 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T12:32:05Z fix-pass · item TOOL-dWellOiledMachine-122 · reason reds 0 · CONVERGED
+
+2026-12-18T12:40:25Z dispatch · item d5076886 TOOL-dWellOiledMachine-123 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-123-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-123.md
+
+2026-12-18T12:40:34Z brief · item TOOL-dWellOiledMachine-123 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T12:48:32Z fix-pass · item TOOL-dWellOiledMachine-123 · reason reds 0 · CONVERGED
+
+2026-12-18T12:57:11Z dispatch · item f9e30865 TOOL-dWellOiledMachine-124 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-124-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-124.md
+
+2026-12-18T13:00:26Z brief · item TOOL-dWellOiledMachine-124 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T13:08:36Z fix-pass · item TOOL-dWellOiledMachine-124 · reason reds 0 · CONVERGED
+
+2026-12-18T13:16:57Z dispatch · item 060039cd TOOL-dWellOiledMachine-125 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-125-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-125.md
+
+2026-12-18T13:17:06Z brief · item TOOL-dWellOiledMachine-125 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T13:25:09Z fix-pass · item TOOL-dWellOiledMachine-125 · reason reds 0 · CONVERGED
+
+2026-12-18T13:36:49Z dispatch · item e26fe6ce TOOL-dWellOiledMachine-126 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-120.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-126-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-126.md
+
+2026-12-18T13:37:31Z brief · item TOOL-dWellOiledMachine-126 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T13:48:56Z fix-pass · item TOOL-dWellOiledMachine-126 · reason reds 0 · CONVERGED
+
+2026-12-18T13:57:32Z dispatch · item 3fa2ad02 TOOL-dWellOiledMachine-968 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/playbook/templates/harness-prompt.template.md tools/workflows/README.md tools/workflows/instructions.toml tools/workflows/lenses.toml tools/workflows/messages.json tools/workflows/tier2-review.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-968-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md
+
+2026-12-18T14:00:47Z brief · item TOOL-dWellOiledMachine-968 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
