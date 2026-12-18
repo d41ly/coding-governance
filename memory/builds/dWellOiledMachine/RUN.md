@@ -1124,3 +1124,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-17T22:16:15Z fix-pass · item TOOL-dWellOiledMachine-94 · reason reds 0 · CONVERGED
 
 2026-12-17T22:16:42Z rescope · item add TOOL-dWellOiledMachine-993 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 94's deviation 942 finds tools/check-wiring.sh reading the pack table beside the settings file at three sites, a reader spec 94's S16 and S17 did not name; spec 94 is CLOSED and frozen (P19), so the re-point is carried by a unit of its own
+
+2026-12-17T23:14:47Z dispatch · item 29e21c98 TOOL-dWellOiledMachine-96 · reason memory/map/generated/symbols.json tools/check-spec-tokens.py tools/memory-tree/README.md tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/workflows/unattended-unit.js memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-96-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md
+
+2026-12-17T23:23:29Z dispatch · item 29e21c98 TOOL-dWellOiledMachine-98 · reason memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-98-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md
+
+2026-12-17T23:24:09Z brief · item TOOL-dWellOiledMachine-96 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-17T23:24:14Z brief · item TOOL-dWellOiledMachine-98 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
