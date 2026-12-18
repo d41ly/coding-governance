@@ -115,6 +115,7 @@
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46.md) | widen | — |
 | [2026-12-17-build-TOOL-dLinkedLibrary-1-override-2.md](../build/2026-12-17-build-TOOL-dLinkedLibrary-1-override-2.md) | override | — |
 | [2026-12-17-build-TOOL-dLinkedLibrary-1-red-fix-95.md](../build/2026-12-17-build-TOOL-dLinkedLibrary-1-red-fix-95.md) | red-fix | — |
+| [2026-12-18-build-TOOL-dLinkedLibrary-1-override-4.md](../build/2026-12-18-build-TOOL-dLinkedLibrary-1-override-4.md) | override | — |
 | [2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-96.md](../build/2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-96.md) | red-fix | — |
 | [2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-97.md](../build/2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-97.md) | red-fix | — |
 | [2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-98.md](../build/2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-98.md) | red-fix | — |
