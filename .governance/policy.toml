@@ -12,6 +12,7 @@ on-invalid = "last-valid"
 agents-in-flight = 6
 
 [memory]
+library-views = ["research", "holds-now", "reuse"]
 staged-render = "on"
 
 [verdict]
@@ -19,3 +20,6 @@ blocks = "own-mixed-contended"
 
 [actions]
 free = "read-only-probes"
+
+[gotchas]
+fields = ["cause", "language", "platform", "from"]

@@ -78,7 +78,7 @@ KINDS = ("class", "superseded", "invariant")
 # the compatibility research's cause table plus `concurrency`, `logic` and `method`; `none` as a
 # language marks a `method` class. `platform` is `any` or one lowercase token: its membership in the
 # policy kit's `platforms.supported` set waits for `policy.py get --allowed`, and a run that grades a
-# platform says so once. `GOTCHA_FIELDS` in the conf names the keys every class must carry.
+# platform says so once. The policy list key `gotchas.fields` names the keys every class must carry.
 CAUSES = ("line-endings", "quoting", "shell", "process-cost", "interpreter-discovery", "paths",
           "encoding", "concurrency", "logic", "method")
 LANGUAGES = ("python", "bash", "javascript", "powershell", "awk", "any", "none")
@@ -87,7 +87,7 @@ PLATFORM_RE = re.compile(r"any|[a-z][a-z0-9-]*")
 FROM_ITEM_RE = re.compile(r"(?P<stem>[0-9]{4}-[0-9]{2}-[0-9]{2}-review-[^#\s,]+)#(?P<finding>[A-Za-z0-9][A-Za-z0-9.-]*)")
 FROM_NONE = "none — "
 PLATFORM_UNCHECKED = "gotchas: platform values unchecked — policy.py get --allowed is not built"
-FIELDS_BLANK = "gotchas: GOTCHA_FIELDS is blank — no class field is required"
+FIELDS_BLANK = "gotchas: gotchas.fields is empty — no class field is required"
 # TOOL-dLinkedLibrary-24 S1 — a class's gate keys, read beside `CLASS_FIELDS` and never joining it, so
 # no conf can require a class to claim a gate. `observed:` is `--observe`'s alone to write.
 SHAPES = ("syntactic", "judgement")
@@ -161,10 +161,10 @@ def write(path, text):
 # and the python half mis-read REMOVED coverage with the gate still green. TOOL-aRepatriatedFork-9
 # moved it into `tree_lib.py`, so this engine no longer needs a sibling ENGINE to import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tree_lib import FM_RE, kit_rel, parse_conf, parse_leg_rows  # noqa: E402  the kit's ONE conf parser
+from tree_lib import FM_RE, kit_rel, parse_conf, parse_leg_rows, read_policy_value  # noqa: E402  the kit's ONE conf parser
 
 def load_conf(root: str) -> dict:
-    conf = {"MEMORY_ROOT": "memory", "UNIVERSAL_BUDGET": "", "LEG_MANIFEST": "", "GOTCHA_FIELDS": ""}
+    conf = {"MEMORY_ROOT": "memory", "UNIVERSAL_BUDGET": "", "LEG_MANIFEST": ""}
     p = os.path.join(root, ".memory-tree.conf")
     if os.path.isfile(p):
         parse_conf(read(p), conf)
@@ -625,13 +625,21 @@ def check_invariant(rec: dict, tracked: set, legs, defined, why_undefined: str) 
 
 
 # ---------------------------------------------------------------------------------------- rendering
-def read_required_fields(conf: dict) -> list:
-    """The keys `GOTCHA_FIELDS` requires of every class, in the conf's order; [] when blank or absent.
-    A word outside `CLASS_FIELDS` is a named failure, never a key silently required of nobody."""
-    words = (conf.get("GOTCHA_FIELDS") or "").split()
+def read_required_fields(root, words=None) -> list:
+    """The keys the policy list key `gotchas.fields` requires of every class, read at `root`'s HEAD in its
+    order, or `words` where a caller hands them (TOOL-dLinkedLibrary-52 S27); [] when empty, or, its
+    catalogue default, where no policy kit resolves. A word outside `CLASS_FIELDS` is a named failure,
+    never a key silently required of nobody, and so is the policy reader's refusal."""
+    if words is None:
+        try:
+            words = read_policy_value("gotchas.fields", root, many=True, rev="HEAD")
+        except LookupError:
+            words = []
+        except ValueError as exc:
+            raise Problem(f"gotchas: {exc}") from None
     stray = [w for w in words if w not in CLASS_FIELDS]
     if stray:
-        raise Problem(f"gotchas: GOTCHA_FIELDS names {' '.join(stray)}, which is not one of "
+        raise Problem(f"gotchas: gotchas.fields names {' '.join(stray)}, which is not one of "
                       f"{' '.join(CLASS_FIELDS)}")
     return words
 
@@ -647,7 +655,7 @@ def check_class_fields(rec: dict, required: list, reviews: dict, read_review) ->
     p, bad = rec["path"], []
     missing = [k for k in required if not rec.get(k)]
     if missing:
-        bad.append(f"class fields: {p} lacks {', '.join(missing)}, which GOTCHA_FIELDS requires of every class")
+        bad.append(f"class fields: {p} lacks {', '.join(missing)}, which gotchas.fields requires of every class")
     cause, lang, plat, src = rec.get("cause"), rec.get("language"), rec.get("platform"), rec.get("from")
     if cause and cause not in CAUSES:
         bad.append(f"class fields: {p} cause: '{cause}' is not one of {', '.join(CAUSES)}")
@@ -791,7 +799,7 @@ def cmd_check(root: str, conf: dict) -> int:
             tracked = set(paths)
         # TOOL-dLinkedLibrary-22 S1, S2 — the class fields' inputs: the required keys, and the tracked
         # review records a `from` resolves against, read from the listing above, each text read once.
-        required = read_required_fields(conf)
+        required = read_required_fields(root)
         review_re = re.compile(re.escape(m) + r"/builds/[^/]+/reviews/[^/]+\.md")
         reviews = {os.path.basename(x)[:-3]: x for x in paths if review_re.fullmatch(x)}
         review_texts = {}
@@ -1999,7 +2007,7 @@ def cmd_selftest() -> int:
             and "\n# by anchor specificity: 1 path · 0 directory · 0 basename · 0 record;" in ktext else 1)
 
         # ---- TOOL-dLinkedLibrary-22 AC1-AC3: a class's four fields, each value graded against its set,
-        # ---- a `from` resolved against the tracked review records, and GOTCHA_FIELDS as the switch.
+        # ---- a `from` resolved against the tracked review records, and gotchas.fields as the switch.
         conf_base = 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nUNIVERSAL_BUDGET="1"\n'
         review = "memory/builds/bFix/reviews/2026-01-01-review-ARCH-tFix-1-diff-round1.md"
 
@@ -2007,8 +2015,10 @@ def cmd_selftest() -> int:
             t = os.path.join(base, name); os.makedirs(t)
             recs = {f"{k}.md": "---\nname: " + k + "\ndescription: d\n" + "".join(f"{a}: {b}\n" for a, b in v)
                     + f"---\n\nFires on `{PFX}some-gate.sh`. Gated by the hygiene gate.\n" for k, v in fields.items()}
-            c = _scratch(t, recs, {".memory-tree.conf": conf_base + f'GOTCHA_FIELDS="{gfields}"\n',
-                                   review: "## Verdict: CLEAN\n\n### M3 — a finding\n"})
+            plant = {".memory-tree.conf": conf_base, review: "## Verdict: CLEAN\n\n### M3 — a finding\n"}
+            if gfields:
+                plant[".governance/policy.toml"] = "[gotchas]\nfields = [%s]\n" % ", ".join(f'"{w}"' for w in gfields.split())
+            c = _scratch(t, recs, plant)
             cmd_write(t, c); run("git", "add", "-A", cwd=t); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t)
             return t, c
 
@@ -2040,10 +2050,10 @@ def cmd_selftest() -> int:
             and "c-found.md" not in ftext and "c-none.md" not in ftext and "[rc=1]" in ftext else 1)
         tb, cb = build_fields("fields-blank", {"c-bare": []})
         btext = run_capture_rc(tb, cb)
-        arm("GOTCHA_FIELDS blank: a class with no field passes and the blank switch is announced", "[rc=0]",
+        arm("gotchas.fields empty: a class with no field passes and the blank switch is announced", "[rc=0]",
             lambda: 0 if "[rc=0]" in btext and FIELDS_BLANK in btext else 1)
         ts, cs = build_fields("fields-set", {"c-bare": []}, "cause language platform from")
-        arm("GOTCHA_FIELDS set: the same class is refused naming the four missing keys",
+        arm("gotchas.fields set: the same class is refused naming the four missing keys",
             "c-bare.md lacks cause, language, platform, from", lambda: run_capture_rc(ts, cs))
 
         # ---- TOOL-dLinkedLibrary-24 AC1-AC6 AC12 AC13: the gate status derived from a stub leg seen to
@@ -2125,8 +2135,8 @@ def cmd_selftest() -> int:
             arm(label, want, lambda: (print(ltext + gtext), 0)[1])
         arm("AC1 well-formed gate keys draw no class-fields finding, and the red run exits 1", "[rc=0]",
             lambda: (print(gtext), 0 if "c-legal.md" not in gtext and "[rc=1]" in gtext else 1)[1])
-        arm("AC1 GOTCHA_FIELDS cannot require `gate`", "GOTCHA_FIELDS names gate",
-            lambda: read_required_fields({"GOTCHA_FIELDS": "cause gate"}) and 0)
+        arm("AC1 gotchas.fields cannot require `gate`", "gotchas.fields names gate",
+            lambda: read_required_fields(None, ["cause", "gate"]) and 0)
         pd = run_cli(tg, "--declares")
         arm("AC13 the retired --declares answers the usage line at exit 2", "[rc=0]",
             lambda: 0 if pd.returncode == 2 and pd.stdout.startswith("usage: gotchas.py [") else 1)

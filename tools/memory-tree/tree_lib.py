@@ -403,23 +403,25 @@ def derive_constant_charges(tree, module, is_needle) -> list:
     return sorted(found)
 
 
-def read_policy_value(key, root):
-    """`key` at `root`'s landed revision, through the policy kit's `policy.py get`, run as a process and
-    found beside this kit by the inline resolver: memory-tree's `requires` is empty, so the policy kit may
-    be absent, and that is a LookupError its caller degrades on (TOOL-dTotalRecall-43 S50); ValueError,
-    the reader's last line in it, where the reader refuses. The kit's one policy read
-    (TOOL-aNimbleMend-8 S7): each caller passes the key as a literal first argument."""
+def read_policy_value(key, root, many=False, rev=None):
+    """`key` at `root`'s landed revision, or at `rev`, through the policy kit's `policy.py get`, run as a
+    process and found beside this kit by the inline resolver: memory-tree's `requires` is empty, so the
+    policy kit may be absent, and that is a LookupError its caller degrades on (TOOL-dTotalRecall-43 S50);
+    ValueError, the reader's last line in it, where the reader refuses. Under `many`, a list key's members,
+    `get`'s stdout lines, zero or more, as house_index.py reads them; else exactly one token. The kit's one
+    policy read (TOOL-aNimbleMend-8 S7): each caller passes the key as a literal first argument."""
     import sys
     from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
     kit = resolve_kit_dir("policy", "policy.py", pathlib.Path(__file__).resolve().parent)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", key], cwd=str(root), env=env,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", key] + (["--rev", rev] if rev else []),
+                       cwd=str(root), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       stdin=subprocess.DEVNULL)
     said = p.stdout.split()
-    if p.returncode != 0 or len(said) != 1:
+    if p.returncode != 0 or (not many and len(said) != 1):
         why = (p.stderr or p.stdout).strip().splitlines()
         raise ValueError(f"{key} did not read: {why[-1] if why else f'exit {p.returncode}'}")
-    return said[0]
+    return [ln.strip() for ln in p.stdout.splitlines() if ln.strip()] if many else said[0]
 
 
 def kit_rel() -> str:

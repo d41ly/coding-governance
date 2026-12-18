@@ -282,10 +282,6 @@ UNIVERSAL_BUDGET="3"
 # the repository a lane commit reds as `LEG_MANIFEST is blank`. The write gate takes the same
 # fallback from the hooks kit: blank, its lane opens on that manifest and stays closed with none.
 LEG_MANIFEST=""
-# gotchas.py: the front-matter keys every `kind: class` record must carry, any of `cause language
-# platform from`. Ships BLANK: blank, no key is required and every run says so, while a value a
-# record does write is graded either way. Declare the keys after your catalogue carries them.
-GOTCHA_FIELDS=""
 
 # memory-recall only (safe to delete if that kit is not adopted): the optional keys below.
 # `id_grammar.py` in this kit is their reader, and the memory-recall kit's README owns the full text.
@@ -549,9 +545,3 @@ DEVIATION_BUILDS_CUTOFF=""
 # `research_returns.py --backfill` writes; set it to the date you run that backfill. BLANK turns the
 # dated arm off and the check says so, so a tree with no research returns is untouched.
 RESEARCH_RETURN_CUTOFF=""
-
-# LIBRARY_VIEWS — the library views `gen_build_index.py --write` renders under `<MEMORY_ROOT>/views/` and
-# `--check` compares (TOOL-dLinkedLibrary-6), space-separated. `research` renders `views/research.md`, every
-# research return by build, date and question, and an empty render is red. A name no library view holds is
-# refused by both verbs. BLANK turns every library view off and `--check` says so in one line.
-LIBRARY_VIEWS=""

@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.193 -->
+<!-- gov:kit memory-tree@2.194 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
@@ -20,7 +20,7 @@ memory/
 ├── README.md              root index (one-liners)
 ├── LIVE.md                GENERATED — builds with a non-terminal unit (tools/memory-tree/gen_build_index.py)
 ├── ledger/<YYYY-MM>.md    GENERATED — one row per build opened that month; freezes when the month passes
-├── views/<name>.md        GENERATED — the library views `LIBRARY_VIEWS` arms, `research.md` among them
+├── views/<name>.md        GENERATED — the library views `memory.library-views` arms, `research.md` among them
 ├── HYGIENE.md             this file
 ├── TEMPLATE-SPEC.md       the canonical spec/design-pass format (check 12; ships with the kit)
 ├── DECISIONS.md           append-only decision index, EVERY family, grouped for reading
@@ -1086,10 +1086,10 @@ and its membership in the policy kit's `platforms.supported` set is NOT checked 
 --allowed` exists, which every run grading a platform says once; `from:` is a comma list of
 `<review record stem>#<finding id>`, each stem a tracked review record whose text holds the finding
 id, or `none — <reason>`. `gotchas.py --check` grades every value a class writes and names the
-record, the key and the value it refuses. `GOTCHA_FIELDS` in `.memory-tree.conf` names the keys every
-class must carry: blank, as the kit ships it, requires none and says so on every run.
+record, the key and the value it refuses. The policy list key `gotchas.fields` names the keys every
+class must carry: empty, its catalogue default, requires none and says so on every run.
 
-A class may carry four gate keys (TOOL-dLinkedLibrary-24), outside `GOTCHA_FIELDS`, so no conf can
+A class may carry four gate keys (TOOL-dLinkedLibrary-24), outside `gotchas.fields`, so no policy can
 require one: `gate:` a leg name; `planted:` a unified diff under `gotchas/planted/`, the class's
 mistake staged against the tree; `shape:` `syntactic` or `judgement`, the default; and `observed:`
 `<verdict> <plant blob8> <argv hash8> <date>`, which only `gotchas.py --observe <class>|--all` writes.

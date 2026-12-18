@@ -11,21 +11,21 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 asks-at-landing: TOOL-dLinkedLibrary-26=CLOSED TOOL-dLinkedLibrary-27=OPEN TOOL-dLinkedLibrary-28=OPEN TOOL-dLinkedLibrary-29=OPEN TOOL-dLinkedLibrary-30=OPEN TOOL-dLinkedLibrary-31=OPEN TOOL-dLinkedLibrary-32=OPEN TOOL-dLinkedLibrary-33=OPEN TOOL-dLinkedLibrary-34=OPEN TOOL-dLinkedLibrary-35=WONTDO TOOL-dLinkedLibrary-36=OPEN TOOL-dLinkedLibrary-103=OPEN TOOL-dLinkedLibrary-104=DEFERRED TOOL-dLinkedLibrary-108=OPEN TOOL-dLinkedLibrary-109=OPEN TOOL-dLinkedLibrary-110=OPEN TOOL-dLinkedLibrary-111=OPEN TOOL-dLinkedLibrary-118=CLOSED TOOL-dLinkedLibrary-119=OPEN TOOL-dLinkedLibrary-120=OPEN TOOL-dLinkedLibrary-121=OPEN TOOL-dLinkedLibrary-122=OPEN TOOL-dLinkedLibrary-123=OPEN TOOL-dLinkedLibrary-124=OPEN TOOL-dLinkedLibrary-125=OPEN TOOL-dLinkedLibrary-126=OPEN TOOL-dLinkedLibrary-127=OPEN TOOL-dLinkedLibrary-128=OPEN TOOL-dLinkedLibrary-129=OPEN TOOL-dLinkedLibrary-130=OPEN TOOL-dLinkedLibrary-131=OPEN TOOL-dLinkedLibrary-132=OPEN
 units-at-landing: TOOL-dLinkedLibrary-112 TOOL-dLinkedLibrary-113 TOOL-dLinkedLibrary-115 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-114 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-116 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-117 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-107 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-102
-refreshed-at: 50ff2d12bbdd4729760eeef95ca3963a5e5ca598 · handoff · ? touching
+refreshed-at: 1cea4b4bf7b6cab2adb9b0d69835f310ffe415fb · handoff · ? touching
 parked-surfaced: yes
 keepalive-reaped: yes
 gates-run: unattended-179742620889785610592-125172 0d678483
 hold-run: 
-hold-streak: 1 · at 3fbd7e98
+hold-streak: 1 · at 1cea4b4b
 resume-owed: none · owner
-held-at: 2026-12-16T15:18:18Z
-hold-reason: the merge bar at 09527e17 is GREEN over 130 legs and every non-held red-fix record reads seen; the close blocks only on four held red-fix records (21 to 24) that the flagged bar pays, and the owner declined the slow-suites opt-in ("no slow suites"), so whether and how it lands is the owner's
+held-at: 2026-12-17T13:27:50Z
+hold-reason: the owner decided the landing: the bar at prepared merge 0c59a0f6 was red on one leg of 130, routed commits, over nine of this run's pushed red-fix commits that no RANGE waiver reaches, and the owner overrode it in words, "override the routed-commits red"; 1cea4b4bf is on origin/main
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 985075cfc616629e0adad72af022f8936f8b991a
-phase: VERIFYING
+witness: 1cea4b4bf7b6cab2adb9b0d69835f310ffe415fb
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
@@ -668,3 +668,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T15:18:22Z hold · item owner-decision · reason until owner · reaped 1a6db065 · resume none(owner)
 
 2026-12-17T09:01:34Z resume · item dLinkedLibrary · reason held · keepalive d64bfaf3 · manual
+
+2026-12-17T13:27:55Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dLinkedLibrary && bash tools/push-main.sh --land --slug dLinkedLibrary && bash tools/unattended/unattended.sh --settle dLinkedLibrary
+
+2026-12-17T13:27:55Z hold · item owner-decision · reason until owner · reaped d64bfaf3 · resume none(owner)
