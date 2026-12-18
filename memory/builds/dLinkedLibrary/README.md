@@ -205,7 +205,7 @@ ids TOOL-dLinkedLibrary-122 TOOL-dLinkedLibrary-123 TOOL-dLinkedLibrary-124 TOOL
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 956 bound to this build, across 4 record folder(s).
+Records: 957 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -316,7 +316,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-18-build-TOOL-dLinkedLibrary-52-override-3.md`, `2026-12-17-build-TOOL-dLinkedLibrary-1-override-2.md` and 1 more under build/ |
 | change | `2026-12-18-build-TOOL-dLinkedLibrary-52-change-2.md`, `2026-12-18-build-TOOL-dLinkedLibrary-52-change-1.md` |
-| red-fix | `2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-98.md`, `2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-97.md` and 96 more under build/ |
+| red-fix | `2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-99.md`, `2026-12-18-build-TOOL-dLinkedLibrary-1-red-fix-98.md` and 97 more under build/ |
 | widen | `2026-12-16-build-TOOL-dLinkedLibrary-11-widen-44.md`, `2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46.md` and 44 more under build/ |
 | leg-tail | `2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-9.md`, `2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-8.md` and 14 more under build/ |
 | flake | `2026-12-16-build-TOOL-dLinkedLibrary-1-flake-5.md`, `2026-12-16-build-TOOL-dLinkedLibrary-1-flake-4.md` and 3 more under build/ |
