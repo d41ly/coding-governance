@@ -263,7 +263,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-94 — the round-2 promotions audit's 37 medium and low findings, batched: verbs, stores, claim layout, coverage lists, renders and citations](spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md) | 67 | 2 | CLOSED | rev-6 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-96 — an arm line's suite path is its first path-shaped token, so an annotated arm still joins the build-order write set](spec/2026-10-27-spec-TOOL-dWellOiledMachine-96.md) | 67 | 2 | CLOSED | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-98 — one ordering probe, defined once in spec 98: an amendment is an ancestor of the amended unit's build commit, never the first subject a log prints](spec/2026-10-27-spec-TOOL-dWellOiledMachine-98.md) | 67 | 2 | CLOSED | rev-7 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md) | 67 | 2 | DEFERRED | rev-5 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-99 — spec 95's S3 says what "before unit 90's pass" means, and its §5 names the ancestry probe as the detector](spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md) | 67 | 2 | CLOSED | rev-5 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-102 — spec 96's S4 says what "before unit 93's pass" means, so its ordering claim names the two commits it compares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-102.md) | 68 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-103 — spec 96's AC5 checks its ordering by ancestry: the parse amendment is an ancestor of unit 93's build commit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-103.md) | 68 | 2 | DEFERRED | rev-6 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-104 — spec 96's ordering check is observed red: a fixture where unit 93's own pass touches spec 93 and no amendment precedes it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-104.md) | 68 | 2 | DEFERRED | rev-5 | 2026-10-27 |
@@ -300,7 +300,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 844 bound to this build, across 4 record folder(s).
+Records: 845 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -477,7 +477,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-18-build-TOOL-dWellOiledMachine-96-widen-65.md`, `2026-12-18-build-TOOL-dWellOiledMachine-96-widen-64.md` and 65 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 114 more under build/ |
+| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 115 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
