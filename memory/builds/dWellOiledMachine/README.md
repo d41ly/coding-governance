@@ -273,8 +273,8 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-106 — spec 97's AC15 checks its ordering by ancestry, once per amended unit from 91 to 94](spec/2026-10-27-spec-TOOL-dWellOiledMachine-106.md) | 69 | 2 | CLOSED | rev-6 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-107 — spec 97's ordering check is observed red: a fixture where spec 91 already holds the amendment's string and one of four amendments lands late](spec/2026-10-27-spec-TOOL-dWellOiledMachine-107.md) | 69 | 2 | CLOSED | rev-6 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-113 — spec 103's AC1 counts the predicate loader in spec 96's §6 preamble alone, so the fixture's copy no longer reads red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-113.md) | 69 | 2 | CLOSED | rev-4 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md) | 70 | 2 | DEFERRED | rev-7 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-114 — spec 106's AC1 counts the predicate loader in spec 97's §6 preamble alone, so the fixture's copy no longer reads red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-114.md) | 70 | 2 | DEFERRED | rev-4 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md) | 70 | 2 | CLOSED | rev-7 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-114 — spec 106's AC1 counts the predicate loader in spec 97's §6 preamble alone, so the fixture's copy no longer reads red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-114.md) | 70 | 2 | CLOSED | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-109 — spec 108's AC12 greps the full paths over 90's AC20 slice, so it reads red until the rewrite is made](spec/2026-10-27-spec-TOOL-dWellOiledMachine-109.md) | 71 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-110 — spec 108 gains AC22, which reads the S12 and S13 edits in spec 97 that no criterion observed](spec/2026-10-27-spec-TOOL-dWellOiledMachine-110.md) | 71 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-111 — spec 108's AC21 checks its amendment of spec 97 against every unit that amendment reaches, from 90 to 94](spec/2026-10-27-spec-TOOL-dWellOiledMachine-111.md) | 71 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -300,7 +300,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 859 bound to this build, across 4 record folder(s).
+Records: 860 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -477,7 +477,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md`, `2026-12-18-build-TOOL-dWellOiledMachine-99-widen-69.md` and 70 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 124 more under build/ |
+| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 125 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
