@@ -1152,3 +1152,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T02:26:40Z dispatch · item 10161fdb TOOL-dWellOiledMachine-99 · reason memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-99-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-99.md
 
 2026-12-18T02:26:49Z brief · item TOOL-dWellOiledMachine-99 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T03:56:27Z fix-pass · item TOOL-dWellOiledMachine-99 · reason reds 0 · CONVERGED
+
+2026-12-18T04:04:48Z dispatch · item ca2142a2 TOOL-dWellOiledMachine-993 · reason help/runtime.md tools/check-wiring.sh tools/check-wiring.test.sh tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-993-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-18-spec-TOOL-dWellOiledMachine-993.md
+
+2026-12-18T04:04:58Z brief · item TOOL-dWellOiledMachine-993 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

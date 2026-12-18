@@ -8,6 +8,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-993-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-993-acceptance-ledger.md) | journal | — |
+| [2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md](../build/2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md) | widen | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-993-1-prompt-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-993-1-prompt-writer.md) | log | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-993-2-spec-writer.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-993-2-spec-writer.md) | log | — |
 | [2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief.md](../prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief.md) | journal | — |
