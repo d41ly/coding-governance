@@ -1595,3 +1595,116 @@
 <!-- slot: downgrades -->
 <!-- slot: lens-writeups -->
 <!-- slot: judged -->
+
+## harness.drift-audit-state.find
+<!-- units: message.harness.drift-audit-state.find -->
+<!-- slot: measured -->
+<!-- slot: rest -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: mem -->
+<!-- slot: charter -->
+
+## harness.drift-audit-state.find-leads
+<!-- units: message.harness.drift-audit-state.find-leads -->
+<!-- slot: heuristics -->
+<!-- slot: rest -->
+
+## harness.drift-audit-state.find-known
+<!-- units: message.harness.drift-audit-state.find-known -->
+<!-- slot: by-design -->
+<!-- slot: rest -->
+
+## harness.drift-audit-state.find-rules
+<!-- units: message.harness.drift-audit-state.find-rules -->
+<!-- slot: brief -->
+<!-- slot: out -->
+
+## harness.drift-audit-state.measured-none
+<!-- units: message.harness.drift-audit-state.measured-none -->
+
+## harness.drift-audit-state.leads-none
+<!-- units: message.harness.drift-audit-state.leads-none -->
+
+## harness.drift-audit-state.known-none
+<!-- units: message.harness.drift-audit-state.known-none -->
+
+## harness.drift-audit-state.lens-map-truth
+<!-- units: message.harness.drift-audit-state.lens-map-truth -->
+
+## harness.drift-audit-state.lens-memory-rot
+<!-- units: message.harness.drift-audit-state.lens-memory-rot -->
+<!-- slot: base -->
+
+## harness.drift-audit-state.lens-charter-drift
+<!-- units: message.harness.drift-audit-state.lens-charter-drift -->
+<!-- slot: rest -->
+<!-- slot: charter -->
+<!-- slot: base -->
+
+## harness.drift-audit-state.lens-charter-drift-manifest
+<!-- units: message.harness.drift-audit-state.lens-charter-drift-manifest -->
+<!-- slot: rest -->
+<!-- slot: manifest -->
+
+## harness.drift-audit-state.lens-charter-drift-source
+<!-- units: message.harness.drift-audit-state.lens-charter-drift-source -->
+<!-- slot: rest -->
+
+## harness.drift-audit-state.lens-charter-drift-rest
+<!-- units: message.harness.drift-audit-state.lens-charter-drift-rest -->
+
+## harness.drift-audit-state.lens-work-state
+<!-- units: message.harness.drift-audit-state.lens-work-state -->
+<!-- slot: mem -->
+<!-- slot: base -->
+
+## harness.drift-audit-state.lens-record-gate-integrity
+<!-- units: message.harness.drift-audit-state.lens-record-gate-integrity -->
+
+## harness.drift-audit-state.verify
+<!-- units: message.harness.drift-audit-state.verify -->
+<!-- slot: heuristics -->
+<!-- slot: rest -->
+<!-- slot: repo -->
+<!-- slot: base -->
+
+## harness.drift-audit-state.verify-known
+<!-- units: message.harness.drift-audit-state.verify-known -->
+<!-- slot: by-design -->
+<!-- slot: rest -->
+
+## harness.drift-audit-state.verify-batch
+<!-- units: message.harness.drift-audit-state.verify-batch -->
+<!-- slot: findings -->
+<!-- slot: batch -->
+
+## harness.drift-audit-state.verify-leads-none
+<!-- units: message.harness.drift-audit-state.verify-leads-none -->
+
+## harness.drift-audit-state.verify-known-none
+<!-- units: message.harness.drift-audit-state.verify-known-none -->
+
+## harness.drift-audit-state.synthesis
+<!-- units: message.harness.drift-audit-state.synthesis -->
+<!-- slot: repo -->
+<!-- slot: base -->
+<!-- slot: out -->
+<!-- slot: raw -->
+<!-- slot: confirmed -->
+<!-- slot: partial -->
+<!-- slot: refuted -->
+<!-- slot: unverified -->
+<!-- slot: precision -->
+<!-- slot: lenses-run -->
+<!-- slot: lenses -->
+<!-- slot: lenses-dead -->
+<!-- slot: batches-run -->
+<!-- slot: batches -->
+<!-- slot: skeptics-dead -->
+<!-- slot: spurious -->
+<!-- slot: duplicates -->
+<!-- slot: conflicts -->
+<!-- slot: downgrades -->
+<!-- slot: lens-writeups -->
+<!-- slot: judged -->

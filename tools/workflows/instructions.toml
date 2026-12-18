@@ -3199,3 +3199,337 @@ scope = ["message.harness.drift-audit-code.synthesis"]
 budget = "block"
 text = "`lenses` {lenses-run}/{lenses} returned, {lenses-dead} DIED; skeptic batches {batches-run}/{batches} returned, {skeptics-dead} DIED; {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s), {conflicts} contradictory verdict(s) demoted to unverified, {downgrades} severity correction(s).\nIf lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\nlens writeups: {lens-writeups}\njudged findings: {judged}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+# ---- drift-audit-state's prompt texts (TOOL-dWellOiledMachine-971) -------------------------------------------------
+# Every fixed line drift-audit-state.js hands an agent, each unit scoped to the `message.harness.drift-audit-state.<name>`
+# section(s) of the playbook kit's harness-prompt template that render it into the script's gov:harness-prompts
+# region. A prompt keeps its words: a line over 598 bytes is cut at a sentence, then a `; `, then a `, ` boundary,
+# and a unit no value or definition types carries one code span around one of its words (spec 968, R4).
+# Edit a unit here, then re-render with `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find"]
+budget = "block"
+text = "\nYou are auditing the RECORDS of the repo at {repo}. Treat {base} as \"what ships\".\n\nTHE COMMISSIONING QUESTION: the owner reports that the build FEELS like it is drifting and its state\nis UNCERTAIN. This wave audits the repo's SELF-KNOWLEDGE: its memory tree at `{mem}/`, its charter\n`{charter}`, and the gates that police them. A repo whose own records are wrong cannot tell its\nowner what state it is in — that IS the reported symptom, so treat every record-vs-reality gap as a\nfirst-class finding.\n\nMEASURED BASELINES (already established; do not re-derive, DO interrogate/extend):"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-leads.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-leads"]
+budget = "line"
+text = "\n`HEURISTIC` LEADS handed over by the orchestrator, each with its known failure mode. These are LEADS to\nre-derive, NOT findings. Do not repeat their numbers as fact:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-known.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-known"]
+budget = "line"
+text = "\n`ALREADY` KNOWN — do not re-report as new:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-rules.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-rules"]
+budget = "block"
+text = "\nEVIDENCE RULES (these decide whether your finding survives the skeptic):\n- Every finding needs a real line you actually opened, cited as the blob-pinned line <path>@<sha8>:<line> at the audited sha. Forward slashes only, no backslashes.\n- A \"stale record\" claim must show BOTH sides: what the record says, and what is actually true, each\n  with its own pinned line or command output. A one-sided claim will be refuted.\n- Distinguish three very different things and never conflate them:\n  (a) a record that is WRONG — says X, reality is not-X. The serious class."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-rules.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-rules"]
+budget = "block"
+text = "  (`b`) a record that is merely OLD but still true.\n  (c) an APPEND-ONLY record deliberately superseded by a later id, or one under an archive/ path.\n      That is the designed behaviour of a decision log and is NOT staleness. Reporting (c) as drift\n      will be refuted.\n- Quantify. \"Some specs are stale\" is worthless; \"N of M, here is the list\" is a finding.\n- Severity: blocker = actively misleads a session into wrong work, or breaks a gate; high = a session\n  would make a materially wrong decision from it; medium = real cost; low = tidy-up.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-rules.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-rules"]
+budget = "block"
+text = "COST IS A VERDICT, AND THIS LENS HAS A BUDGET. Charter [cost]: every suite declares a wall-clock ceiling\nand one arriving without a ceiling reds by that fact. Yours is roughly 30 TOOL CALLS. If a question\ncannot be answered inside it, RECORD THE QUESTION AS UNANSWERED and move on — an unanswered question\non disk is worth more than a perfect one nobody ever receives.\n\nWRITE THE FILE FIRST, THEN APPEND. Create your writeup EARLY and incomplete, and add to it as you\nlearn. Do not hold the whole thing in your head and write at the end.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-rules.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-rules"]
+budget = "block"
+text = "WHY, and it is not hypothetical. A completeness lens on this exact harness ran 2 HOURS 10 MINUTES\nagainst siblings that finished in TWELVE, building end-to-end fixtures nobody asked it for. It was\nkilled with NOTHING on disk: 75 tool calls, zero durable output, and the whole workflow blocked\nbehind it because verify and synthesize cannot start until every lens returns. Had it written as it\nwent, two hours of real work would have survived instead of being discarded. Nothing here can\nenforce this — a script cannot time out its own agent — so it is a brief, and the brief is the only"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.find-rules.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.find-rules"]
+budget = "block"
+text = "control there is.\n\nOUTPUT: Write your full prose writeup (evidence, commands, per-finding detail, and any list too long\nfor the structured return) to {out}/wave2-<yourLensSlug>.md and return ONLY the structured object.\nKeep each structured field under ~300 chars.\nRequired keys on the returned object: lens, path, summary, findings.\nEach finding requires: file, line, severity, claim, impact, fix.\n\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.measured-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.measured-none"]
+budget = "line"
+text = "(`none` supplied — establish your own and show the command behind each number)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.leads-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.leads-none", "message.harness.drift-audit-state.known-none", "message.harness.drift-audit-state.verify-leads-none", "message.harness.drift-audit-state.verify-known-none"]
+budget = "line"
+text = "(none `supplied`)"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-map-truth.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.lens-map-truth"]
+budget = "block"
+text = "LENS — IS THE MACHINE-VERIFIED LAYER STILL TRUE?\nIf this repo has a codebase map, dossier layer, or any artifact advertised as CI-verified, sessions are\ntold to TRUST IT OVER PROSE. That makes a false claim there far more dangerous than a false journal\nnote. Audit it:\n - Read the generator and the gate. Learn exactly what the ratchet DOES prove (usually: every\n   inventory key is claimed somewhere, and no claim names a deleted key) and what it does NOT (that\n   the surrounding PROSE is true; that a claim is non-redundant — multi-claim is typically legal)."
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-map-truth.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-map-truth"]
+budget = "block"
+text = " - `Then` sample dossiers for BUSY areas and check their prose against source. Name specific false\n   sentences with both pinned lines.\n - Every grace/backfill/exemption list: how big, what is still parked there, has it shrunk? A large\n   permanent baseline means the coverage gate is mostly excused.\n - If a shrink mechanism is documented, find its CALLERS. A grace list whose un-gracing command is\n   invoked by nothing is permanent, and any docstring promising \"no human remembering\" is false.\n - Which shipped features have NO entry at all? Undossiered features are invisible to the premise."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-memory-rot.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-memory-rot"]
+budget = "block"
+text = "LENS — IS THE MEMORY TREE STILL TRUE, AND IS IT AFFORDABLE?\n - THE SPEC STATUS QUESTION (highest value). For each non-terminal spec (OPEN/SPECCED/BLOCKED/\n   INPROGRESS), determine whether its unit actually landed — cross-reference the generated build\n   index, the decision indexes, the backlog rows (the asks `gen_build_index.py --asks --json --all`\n   prints, or the backlog shards when its `mode` field says `shards`), and git\n   (`git log --grep=<id>`, and whether a named merge sha is an ancestor of {base}). Report the"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-memory-rot.p2"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.lens-memory-rot"]
+budget = "block"
+text = "   REAL count whose header contradicts reality, with the list. A spec frozen mid-build is a named\n   rot class; a spec that shipped and still says SPECCED is the same class.\n - Which memory documents make claims now FALSE about the code at {base}? Sample the\n   highest-traffic notes and verify their concrete claims — paths, flags, commands, ports.\n - Does any CURRENT (non-archive) doc still instruct a session to use a RETIRED mechanism? That\n   actively misleads. An archived or explicitly-superseded doc doing so is by design."
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-memory-rot.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-memory-rot"]
+budget = "block"
+text = " - `COST`: is the read path affordable? Measure what a session is actually told to read at DoR against\n   what it plausibly reads. A mandate nobody can follow is worse than a smaller one they would.\n - Indexes: is each within its declared byte/line budget? Are journals bounded or unbounded?"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-charter-drift.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-charter-drift"]
+budget = "block"
+text = "LENS — DOES THE CHARTER STILL DESCRIBE THE REPO?\n`{charter}` is auto-loaded into EVERY session and its directives are binding, so a false sentence\nthere propagates into every future session's behaviour. It is the highest-leverage document here.\nRead ALL of it and verify every checkable factual assertion against the tree at {base}.\n - Any hand-kept INVENTORY in charter prose (a gate-leg list, a package list, a count) against its"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-charter-drift-manifest.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-charter-drift-manifest"]
+budget = "line"
+text = "   generated or authoritative source — start with `{manifest}`. A"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-charter-drift-source.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-charter-drift-source"]
+budget = "line"
+text = "   `generated` or authoritative source. A"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-charter-drift-rest.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-charter-drift-rest"]
+budget = "block"
+text = "   `hand`-kept twin of a generated list is a recorded defect class; find every instance.\n - Every in-repo path the charter names: does it still exist?\n - Every command it prescribes: does it still work, and is it still the right one?\n - Do the charter and any SECONDARY governance doc (a kickoff manifest, a skill, a protocol file)\n   CONTRADICT each other? A session obeying the wrong one behaves wrongly, and the two documents\n   usually share no greppable token, so only reading both finds it.\n - User-facing docs: does each page name a control a reader can actually click? Is any page describing"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-charter-drift-rest.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-charter-drift-rest"]
+budget = "line"
+text = "   `a` capability that never shipped or has been removed? Which shipped features have no page?"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-work-state.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-work-state"]
+budget = "block"
+text = "LENS — WHAT STATE IS THE WORK ACTUALLY IN? (the owner's literal question)\nThe GENERATED build index (`{mem}/LIVE.md` and `{mem}/ledger/<month>.md`) is the record of who\ntouched what. It is DERIVED from build front matter, so test it against git rather than trusting it.\n - For each build the index calls non-terminal: does git agree? Separate a record's BASE sha (\"off\n   `X`\") from its WORK shas — the base is an ancestor by construction and proves nothing, and\n   conflating them makes every record a false positive. Report the real count that contradicts git."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-work-state.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-work-state"]
+budget = "block"
+text = " - `The` inverse and more dangerous direction: work claimed as LANDED that is NOT an ancestor of\n   {base}, and work sitting on branches nobody tracks.\n - Say explicitly what is STRUCTURALLY UNKNOWABLE from this clone. Other nodes are other machines;\n   their landed work is visible, their working trees are not. An audit that pretends to see them is\n   worse than one that names the blind spot. Name the unknowables.\n - Do the branches and worktrees any record names still resolve? A pointer at a deleted worktree is\n   work nobody can resume. Be careful to judge only THIS node's paths."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-work-state.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-work-state"]
+budget = "block"
+text = " - `Is` the index still a byte-identical render of its source, or has someone hand-edited it?\n - The bottom line the owner needs: is there work that is BUILT, GATED, REVIEWED and simply LOST —\n   nobody merged it and no record accurately says so? Name it, or state plainly that there is none."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-record-gate-integrity.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-record-gate-integrity"]
+budget = "block"
+text = "LENS — CAN THE RECORD-POLICING GATES ACTUALLY FAIL? (the keystone — be ruthless)\nIf they cannot, every \"green\" above is meaningless and the drift the owner feels is invisible BY\nCONSTRUCTION. Do not assume; TEST.\n 1. Enumerate every check in the hygiene/record gate suite. For a sample, CONSTRUCT the minimal\n    violating input and verify the check actually reds. Report any check that is unreachable,\n    permanently satisfied, grandfathered into irrelevance, or gated on a date/path condition that no"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-record-gate-integrity.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-record-gate-integrity"]
+budget = "block"
+text = "    longer selects anything. If a golden harness exists, check whether it covers every check or only\n    some — an uncovered check is one nobody has ever seen fail.\n 2. Distinguish SHAPE checks from TRUTH checks and count each. A check that a status token is spelled\n    legally is not a check that it is true. If nothing in the suite adjudicates truth, that gap is the\n    finding, and it is the mechanism behind every stale record above.\n 3. Date-gated or path-gated checks: what selects the population? If a session chooses the date or the"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-record-gate-integrity.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-record-gate-integrity"]
+budget = "block"
+text = "    path, it chooses whether the check applies. Test whether the gate can be evaded.\n 4. Any ratchet or pin: is it pinned to a floor that is trivially met? Quantify how much of the\n    population is LOAD-BEARING versus excused.\n 5. Does the local gate suite run the same legs as CI? Twin enforcement points that no test compares\n    are a recorded defect class — and unifying on the form that silences a symptom trades a false\n    positive for a false NEGATIVE, so enumerate every state the predicate can see."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.lens-record-gate-integrity.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.lens-record-gate-integrity"]
+budget = "block"
+text = " 6. Is any gate currently RED at the tip of the shared default branch? A leg that always runs being\n    red at the tip is itself proof the full bar did not run at that push boundary.\nDemonstrate, do not assert — run the tool and show the output for every claim."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.verify.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.verify"]
+budget = "block"
+text = "You are a DEFAULT-REFUTE skeptic auditing findings from a records/state drift audit of {repo}\n(ships at {base}). Your job is to REFUTE. Assume each finding is wrong until its evidence forces you\nto agree. Open the cited pinned line yourself and re-run the checks.\n\nRefute when ANY of these hold:\n- the cited pinned line does not say what the finding claims;\n- the record is APPEND-ONLY and was deliberately superseded by a later id — designed behaviour, not\n  staleness;\n- the document is under an archive/ path, or is explicitly marked SUPERSEDED/rotated;"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.verify.p2"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.verify"]
+budget = "block"
+text = "- the claim rests on an orchestrator HEURISTIC (with its stated failure mode) rather than on the\n  finder's own re-derivation;\n- a sha the finding calls a \"work sha\" is actually the row's BASE sha, an ancestor by construction;\n- the item is correctly grandfathered by an explicit date cutoff or exemption file;\n- the gate the finding calls vacuous CAN in fact fail — if you can construct a failing input, refute;\n- the claim is already recorded/backlogged and adds nothing new;\n- the impact does not follow even if the fact is true (cost asserted as correctness);"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.verify.p3"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.verify"]
+budget = "block"
+text = "- the finding is speculative, unquantified, or an aesthetic preference.\nMark \"partial\" when the fact is real but severity/impact is overstated; give the corrected severity in\nseverityCorrection.\n\nReturn ONE verdict per id below. Required keys: id (integer), verdict\n(confirmed|refuted|partial), reason. Optional: severityCorrection.\nEcho the id EXACTLY as an integer. Return every id in this batch, even if unsure — if you cannot reach\na judgement use \"partial\" and say why. Do not invent ids not in this batch.\n\nHEURISTICS the finders were given as leads, NOT findings:"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.verify-known.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.verify-known"]
+budget = "line"
+text = "\n`ALREADY` KNOWN:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.verify-batch.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.verify-batch"]
+budget = "line"
+text = "\nFINDINGS `BATCH` {batch}:"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.synthesis.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.synthesis"]
+budget = "block"
+text = "Synthesize a records/state drift audit of {repo} (ships at {base}) into ONE report at\n{out}/drift-audit-wave2-state.md.\n\nThe commissioning question was: are the records stale, and why does the project's state feel uncertain?\n\nWrite it so a tired reader has the answer in the first ten lines. Structure:\n1. Verdict up front: are the records trustworthy, and what is the single worst instance.\n2. THE STATE ANSWER — a plain-language statement of what state the work is actually in: how many\n   build records contradict git, what is built-but-unlanded, and what is structurally UNKNOWABLE from"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.synthesis.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.synthesis"]
+budget = "block"
+text = "   this clone. The owner asked this directly; answer it directly and do not bury it.\n3. Severity-ordered table of CONFIRMED findings (id, severity, <path>@<sha8>:<line>, one-line claim).\n4. PARTIAL findings with the corrected severity beside the original.\n5. UNVERIFIED findings, listed explicitly — NOT refuted, NOT cleared. If the count is zero, say so and\n   explain why that is positive evidence rather than an absence of checking.\n6. Refuted findings, one line each.\n7. Gate integrity: can the record-policing gates actually fail? Say which were TESTED versus assumed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.synthesis.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.synthesis"]
+budget = "block"
+text = "   Separate SHAPE checks from TRUTH checks and say whether anything adjudicates truth at all.\n8. Cross-cutting themes: the MECHANISM by which records go stale here, not the instances.\n9. A prioritized do-this-next list, cheapest-high-value first, each naming the file to touch.\n\nRules: every claim keeps its blob-pinned line, <path>@<sha8>:<line>. Do not soften or round. Do not invent findings not in the\ndata. Report precision and all five counts honestly. Where a number came from an orchestrator"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.synthesis.p4"
+level = 6
+type = "definition"
+scope = ["message.harness.drift-audit-state.synthesis"]
+budget = "block"
+text = "heuristic and was NOT re-derived, label it as such. Where findings contradict each other, surface the\ncontradiction rather than silently picking one — include a short contradictions appendix if there are\nseveral.\n\nReturn {path, summary} only — the prose goes in the file. Forward slashes in the path.\n\nDATA:\ncounts: raw {raw}, confirmed {confirmed}, partial {partial}, refuted {refuted}, unverified {unverified}, precision {precision}\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:"
+
+[[unit]]
+tag = "unit.harness.drift-audit-state.synthesis.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.drift-audit-state.synthesis"]
+budget = "block"
+text = "lenses {lenses-run}/{lenses} `returned`, {lenses-dead} DIED; skeptic batches {batches-run}/{batches} returned, {skeptics-dead} DIED; {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s), {conflicts} contradictory verdict(s) demoted to unverified, {downgrades} severity correction(s).\nIf lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\nlens writeups: {lens-writeups}\njudged findings: {judged}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"

@@ -72,6 +72,183 @@ function chunk(a, n) {
   return out
 }
 
+// --- TOOL-dWellOiledMachine-971 — every text this script hands an agent, as `PROMPTS` -----------------------
+// One `harness.drift-audit-state.<name>` section of the playbook kit's harness-prompt template per text and per
+// fragment a text composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6), by the
+// migration rule of TOOL-dWellOiledMachine-968. Edit a unit or a section, then re-render: never edit the region.
+// The code below chooses a section and fills its slots; it holds no prompt prose (spec 968 R6). A value carried
+// inside a line renders once more on its own line at its section's end (R3), and a fixed line no value or
+// definition types carries one code span around one of its words (R4, F3). A value carried as whole lines
+// between fixed text splits its text there, the later section passed in as the `rest` slot.
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.drift-audit-state.find": {
+    "text": "\nYou are auditing the RECORDS of the repo at {repo}. Treat {base} as \"what ships\".\n\nTHE COMMISSIONING QUESTION: the owner reports that the build FEELS like it is drifting and its state\nis UNCERTAIN. This wave audits the repo's SELF-KNOWLEDGE: its memory tree at `{mem}/`, its charter\n`{charter}`, and the gates that police them. A repo whose own records are wrong cannot tell its\nowner what state it is in — that IS the reported symptom, so treat every record-vs-reality gap as a\nfirst-class finding.\n\nMEASURED BASELINES (already established; do not re-derive, DO interrogate/extend):\n{measured}\n{rest}\n{repo}\n{base}\n{mem}\n{charter}",
+    "slots": [
+      "measured",
+      "rest",
+      "repo",
+      "base",
+      "mem",
+      "charter"
+    ]
+  },
+  "harness.drift-audit-state.find-known": {
+    "text": "\n`ALREADY` KNOWN — do not re-report as new:\n{by-design}\n{rest}",
+    "slots": [
+      "by-design",
+      "rest"
+    ]
+  },
+  "harness.drift-audit-state.find-leads": {
+    "text": "\n`HEURISTIC` LEADS handed over by the orchestrator, each with its known failure mode. These are LEADS to\nre-derive, NOT findings. Do not repeat their numbers as fact:\n{heuristics}\n{rest}",
+    "slots": [
+      "heuristics",
+      "rest"
+    ]
+  },
+  "harness.drift-audit-state.find-rules": {
+    "text": "\nEVIDENCE RULES (these decide whether your finding survives the skeptic):\n- Every finding needs a real line you actually opened, cited as the blob-pinned line <path>@<sha8>:<line> at the audited sha. Forward slashes only, no backslashes.\n- A \"stale record\" claim must show BOTH sides: what the record says, and what is actually true, each\n  with its own pinned line or command output. A one-sided claim will be refuted.\n- Distinguish three very different things and never conflate them:\n  (a) a record that is WRONG — says X, reality is not-X. The serious class.\n  (`b`) a record that is merely OLD but still true.\n  (c) an APPEND-ONLY record deliberately superseded by a later id, or one under an archive/ path.\n      That is the designed behaviour of a decision log and is NOT staleness. Reporting (c) as drift\n      will be refuted.\n- Quantify. \"Some specs are stale\" is worthless; \"N of M, here is the list\" is a finding.\n- Severity: blocker = actively misleads a session into wrong work, or breaks a gate; high = a session\n  would make a materially wrong decision from it; medium = real cost; low = tidy-up.\n\nCOST IS A VERDICT, AND THIS LENS HAS A BUDGET. Charter [cost]: every suite declares a wall-clock ceiling\nand one arriving without a ceiling reds by that fact. Yours is roughly 30 TOOL CALLS. If a question\ncannot be answered inside it, RECORD THE QUESTION AS UNANSWERED and move on — an unanswered question\non disk is worth more than a perfect one nobody ever receives.\n\nWRITE THE FILE FIRST, THEN APPEND. Create your writeup EARLY and incomplete, and add to it as you\nlearn. Do not hold the whole thing in your head and write at the end.\n\nWHY, and it is not hypothetical. A completeness lens on this exact harness ran 2 HOURS 10 MINUTES\nagainst siblings that finished in TWELVE, building end-to-end fixtures nobody asked it for. It was\nkilled with NOTHING on disk: 75 tool calls, zero durable output, and the whole workflow blocked\nbehind it because verify and synthesize cannot start until every lens returns. Had it written as it\nwent, two hours of real work would have survived instead of being discarded. Nothing here can\nenforce this — a script cannot time out its own agent — so it is a brief, and the brief is the only\ncontrol there is.\n\nOUTPUT: Write your full prose writeup (evidence, commands, per-finding detail, and any list too long\nfor the structured return) to {out}/wave2-<yourLensSlug>.md and return ONLY the structured object.\nKeep each structured field under ~300 chars.\nRequired keys on the returned object: lens, path, summary, findings.\nEach finding requires: file, line, severity, claim, impact, fix.\n\n\n{brief}\n{out}",
+    "slots": [
+      "brief",
+      "out"
+    ]
+  },
+  "harness.drift-audit-state.known-none": {
+    "text": "(none `supplied`)",
+    "slots": []
+  },
+  "harness.drift-audit-state.leads-none": {
+    "text": "(none `supplied`)",
+    "slots": []
+  },
+  "harness.drift-audit-state.lens-charter-drift": {
+    "text": "LENS — DOES THE CHARTER STILL DESCRIBE THE REPO?\n`{charter}` is auto-loaded into EVERY session and its directives are binding, so a false sentence\nthere propagates into every future session's behaviour. It is the highest-leverage document here.\nRead ALL of it and verify every checkable factual assertion against the tree at {base}.\n - Any hand-kept INVENTORY in charter prose (a gate-leg list, a package list, a count) against its\n{rest}\n{charter}\n{base}",
+    "slots": [
+      "rest",
+      "charter",
+      "base"
+    ]
+  },
+  "harness.drift-audit-state.lens-charter-drift-manifest": {
+    "text": "   generated or authoritative source — start with `{manifest}`. A\n{rest}\n{manifest}",
+    "slots": [
+      "rest",
+      "manifest"
+    ]
+  },
+  "harness.drift-audit-state.lens-charter-drift-rest": {
+    "text": "   `hand`-kept twin of a generated list is a recorded defect class; find every instance.\n - Every in-repo path the charter names: does it still exist?\n - Every command it prescribes: does it still work, and is it still the right one?\n - Do the charter and any SECONDARY governance doc (a kickoff manifest, a skill, a protocol file)\n   CONTRADICT each other? A session obeying the wrong one behaves wrongly, and the two documents\n   usually share no greppable token, so only reading both finds it.\n - User-facing docs: does each page name a control a reader can actually click? Is any page describing\n   `a` capability that never shipped or has been removed? Which shipped features have no page?",
+    "slots": []
+  },
+  "harness.drift-audit-state.lens-charter-drift-source": {
+    "text": "   `generated` or authoritative source. A\n{rest}",
+    "slots": [
+      "rest"
+    ]
+  },
+  "harness.drift-audit-state.lens-map-truth": {
+    "text": "LENS — IS THE MACHINE-VERIFIED LAYER STILL TRUE?\nIf this repo has a codebase map, dossier layer, or any artifact advertised as CI-verified, sessions are\ntold to TRUST IT OVER PROSE. That makes a false claim there far more dangerous than a false journal\nnote. Audit it:\n - Read the generator and the gate. Learn exactly what the ratchet DOES prove (usually: every\n   inventory key is claimed somewhere, and no claim names a deleted key) and what it does NOT (that\n   the surrounding PROSE is true; that a claim is non-redundant — multi-claim is typically legal).\n - `Then` sample dossiers for BUSY areas and check their prose against source. Name specific false\n   sentences with both pinned lines.\n - Every grace/backfill/exemption list: how big, what is still parked there, has it shrunk? A large\n   permanent baseline means the coverage gate is mostly excused.\n - If a shrink mechanism is documented, find its CALLERS. A grace list whose un-gracing command is\n   invoked by nothing is permanent, and any docstring promising \"no human remembering\" is false.\n - Which shipped features have NO entry at all? Undossiered features are invisible to the premise.",
+    "slots": []
+  },
+  "harness.drift-audit-state.lens-memory-rot": {
+    "text": "LENS — IS THE MEMORY TREE STILL TRUE, AND IS IT AFFORDABLE?\n - THE SPEC STATUS QUESTION (highest value). For each non-terminal spec (OPEN/SPECCED/BLOCKED/\n   INPROGRESS), determine whether its unit actually landed — cross-reference the generated build\n   index, the decision indexes, the backlog rows (the asks `gen_build_index.py --asks --json --all`\n   prints, or the backlog shards when its `mode` field says `shards`), and git\n   (`git log --grep=<id>`, and whether a named merge sha is an ancestor of {base}). Report the\n   REAL count whose header contradicts reality, with the list. A spec frozen mid-build is a named\n   rot class; a spec that shipped and still says SPECCED is the same class.\n - Which memory documents make claims now FALSE about the code at {base}? Sample the\n   highest-traffic notes and verify their concrete claims — paths, flags, commands, ports.\n - Does any CURRENT (non-archive) doc still instruct a session to use a RETIRED mechanism? That\n   actively misleads. An archived or explicitly-superseded doc doing so is by design.\n - `COST`: is the read path affordable? Measure what a session is actually told to read at DoR against\n   what it plausibly reads. A mandate nobody can follow is worse than a smaller one they would.\n - Indexes: is each within its declared byte/line budget? Are journals bounded or unbounded?\n{base}",
+    "slots": [
+      "base"
+    ]
+  },
+  "harness.drift-audit-state.lens-record-gate-integrity": {
+    "text": "LENS — CAN THE RECORD-POLICING GATES ACTUALLY FAIL? (the keystone — be ruthless)\nIf they cannot, every \"green\" above is meaningless and the drift the owner feels is invisible BY\nCONSTRUCTION. Do not assume; TEST.\n 1. Enumerate every check in the hygiene/record gate suite. For a sample, CONSTRUCT the minimal\n    violating input and verify the check actually reds. Report any check that is unreachable,\n    permanently satisfied, grandfathered into irrelevance, or gated on a date/path condition that no\n    longer selects anything. If a golden harness exists, check whether it covers every check or only\n    some — an uncovered check is one nobody has ever seen fail.\n 2. Distinguish SHAPE checks from TRUTH checks and count each. A check that a status token is spelled\n    legally is not a check that it is true. If nothing in the suite adjudicates truth, that gap is the\n    finding, and it is the mechanism behind every stale record above.\n 3. Date-gated or path-gated checks: what selects the population? If a session chooses the date or the\n    path, it chooses whether the check applies. Test whether the gate can be evaded.\n 4. Any ratchet or pin: is it pinned to a floor that is trivially met? Quantify how much of the\n    population is LOAD-BEARING versus excused.\n 5. Does the local gate suite run the same legs as CI? Twin enforcement points that no test compares\n    are a recorded defect class — and unifying on the form that silences a symptom trades a false\n    positive for a false NEGATIVE, so enumerate every state the predicate can see.\n 6. Is any gate currently RED at the tip of the shared default branch? A leg that always runs being\n    red at the tip is itself proof the full bar did not run at that push boundary.\nDemonstrate, do not assert — run the tool and show the output for every claim.",
+    "slots": []
+  },
+  "harness.drift-audit-state.lens-work-state": {
+    "text": "LENS — WHAT STATE IS THE WORK ACTUALLY IN? (the owner's literal question)\nThe GENERATED build index (`{mem}/LIVE.md` and `{mem}/ledger/<month>.md`) is the record of who\ntouched what. It is DERIVED from build front matter, so test it against git rather than trusting it.\n - For each build the index calls non-terminal: does git agree? Separate a record's BASE sha (\"off\n   `X`\") from its WORK shas — the base is an ancestor by construction and proves nothing, and\n   conflating them makes every record a false positive. Report the real count that contradicts git.\n - `The` inverse and more dangerous direction: work claimed as LANDED that is NOT an ancestor of\n   {base}, and work sitting on branches nobody tracks.\n - Say explicitly what is STRUCTURALLY UNKNOWABLE from this clone. Other nodes are other machines;\n   their landed work is visible, their working trees are not. An audit that pretends to see them is\n   worse than one that names the blind spot. Name the unknowables.\n - Do the branches and worktrees any record names still resolve? A pointer at a deleted worktree is\n   work nobody can resume. Be careful to judge only THIS node's paths.\n - `Is` the index still a byte-identical render of its source, or has someone hand-edited it?\n - The bottom line the owner needs: is there work that is BUILT, GATED, REVIEWED and simply LOST —\n   nobody merged it and no record accurately says so? Name it, or state plainly that there is none.\n{mem}\n{base}",
+    "slots": [
+      "mem",
+      "base"
+    ]
+  },
+  "harness.drift-audit-state.measured-none": {
+    "text": "(`none` supplied — establish your own and show the command behind each number)",
+    "slots": []
+  },
+  "harness.drift-audit-state.synthesis": {
+    "text": "Synthesize a records/state drift audit of {repo} (ships at {base}) into ONE report at\n{out}/drift-audit-wave2-state.md.\n\nThe commissioning question was: are the records stale, and why does the project's state feel uncertain?\n\nWrite it so a tired reader has the answer in the first ten lines. Structure:\n1. Verdict up front: are the records trustworthy, and what is the single worst instance.\n2. THE STATE ANSWER — a plain-language statement of what state the work is actually in: how many\n   build records contradict git, what is built-but-unlanded, and what is structurally UNKNOWABLE from\n   this clone. The owner asked this directly; answer it directly and do not bury it.\n3. Severity-ordered table of CONFIRMED findings (id, severity, <path>@<sha8>:<line>, one-line claim).\n4. PARTIAL findings with the corrected severity beside the original.\n5. UNVERIFIED findings, listed explicitly — NOT refuted, NOT cleared. If the count is zero, say so and\n   explain why that is positive evidence rather than an absence of checking.\n6. Refuted findings, one line each.\n7. Gate integrity: can the record-policing gates actually fail? Say which were TESTED versus assumed.\n   Separate SHAPE checks from TRUTH checks and say whether anything adjudicates truth at all.\n8. Cross-cutting themes: the MECHANISM by which records go stale here, not the instances.\n9. A prioritized do-this-next list, cheapest-high-value first, each naming the file to touch.\n\nRules: every claim keeps its blob-pinned line, <path>@<sha8>:<line>. Do not soften or round. Do not invent findings not in the\ndata. Report precision and all five counts honestly. Where a number came from an orchestrator\nheuristic and was NOT re-derived, label it as such. Where findings contradict each other, surface the\ncontradiction rather than silently picking one — include a short contradictions appendix if there are\nseveral.\n\nReturn {path, summary} only — the prose goes in the file. Forward slashes in the path.\n\nDATA:\ncounts: raw {raw}, confirmed {confirmed}, partial {partial}, refuted {refuted}, unverified {unverified}, precision {precision}\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:\nlenses {lenses-run}/{lenses} `returned`, {lenses-dead} DIED; skeptic batches {batches-run}/{batches} returned, {skeptics-dead} DIED; {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s), {conflicts} contradictory verdict(s) demoted to unverified, {downgrades} severity correction(s).\nIf lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\nlens writeups: {lens-writeups}\njudged findings: {judged}\n{repo}\n{base}\n{out}\n{raw}\n{confirmed}\n{partial}\n{refuted}\n{unverified}\n{precision}\n{lenses-run}\n{lenses}\n{lenses-dead}\n{batches-run}\n{batches}\n{skeptics-dead}\n{spurious}\n{duplicates}\n{conflicts}\n{downgrades}\n{lens-writeups}\n{judged}",
+    "slots": [
+      "repo",
+      "base",
+      "out",
+      "raw",
+      "confirmed",
+      "partial",
+      "refuted",
+      "unverified",
+      "precision",
+      "lenses-run",
+      "lenses",
+      "lenses-dead",
+      "batches-run",
+      "batches",
+      "skeptics-dead",
+      "spurious",
+      "duplicates",
+      "conflicts",
+      "downgrades",
+      "lens-writeups",
+      "judged"
+    ]
+  },
+  "harness.drift-audit-state.verify": {
+    "text": "You are a DEFAULT-REFUTE skeptic auditing findings from a records/state drift audit of {repo}\n(ships at {base}). Your job is to REFUTE. Assume each finding is wrong until its evidence forces you\nto agree. Open the cited pinned line yourself and re-run the checks.\n\nRefute when ANY of these hold:\n- the cited pinned line does not say what the finding claims;\n- the record is APPEND-ONLY and was deliberately superseded by a later id — designed behaviour, not\n  staleness;\n- the document is under an archive/ path, or is explicitly marked SUPERSEDED/rotated;\n- the claim rests on an orchestrator HEURISTIC (with its stated failure mode) rather than on the\n  finder's own re-derivation;\n- a sha the finding calls a \"work sha\" is actually the row's BASE sha, an ancestor by construction;\n- the item is correctly grandfathered by an explicit date cutoff or exemption file;\n- the gate the finding calls vacuous CAN in fact fail — if you can construct a failing input, refute;\n- the claim is already recorded/backlogged and adds nothing new;\n- the impact does not follow even if the fact is true (cost asserted as correctness);\n- the finding is speculative, unquantified, or an aesthetic preference.\nMark \"partial\" when the fact is real but severity/impact is overstated; give the corrected severity in\nseverityCorrection.\n\nReturn ONE verdict per id below. Required keys: id (integer), verdict\n(confirmed|refuted|partial), reason. Optional: severityCorrection.\nEcho the id EXACTLY as an integer. Return every id in this batch, even if unsure — if you cannot reach\na judgement use \"partial\" and say why. Do not invent ids not in this batch.\n\nHEURISTICS the finders were given as leads, NOT findings:\n{heuristics}\n{rest}\n{repo}\n{base}",
+    "slots": [
+      "heuristics",
+      "rest",
+      "repo",
+      "base"
+    ]
+  },
+  "harness.drift-audit-state.verify-batch": {
+    "text": "\nFINDINGS `BATCH` {batch}:\n{findings}\n{batch}",
+    "slots": [
+      "findings",
+      "batch"
+    ]
+  },
+  "harness.drift-audit-state.verify-known": {
+    "text": "\n`ALREADY` KNOWN:\n{by-design}\n{rest}",
+    "slots": [
+      "by-design",
+      "rest"
+    ]
+  },
+  "harness.drift-audit-state.verify-known-none": {
+    "text": "(none `supplied`)",
+    "slots": []
+  },
+  "harness.drift-audit-state.verify-leads-none": {
+    "text": "(none `supplied`)",
+    "slots": []
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
+
 // --- inputs (via Workflow `args`) ----------------------------------------
 // {
 //   repo, base, outDir,                      // as in drift-audit-code
@@ -99,62 +276,6 @@ const CHARTER = a.charter || 'AGENTS.md'
 // The verify total is the agent-cap hook's own MAX_VERIFIERS, the review protocol's, and never the
 // agent limit `CAP` renders, which bounds how many run at once (TOOL-dGroundRules-10 F3).
 const MAX_VERIFIERS = 5
-
-const COMMON = `
-You are auditing the RECORDS of the repo at ${REPO}. Treat ${BASE} as "what ships".
-
-THE COMMISSIONING QUESTION: the owner reports that the build FEELS like it is drifting and its state
-is UNCERTAIN. This wave audits the repo's SELF-KNOWLEDGE: its memory tree at \`${MEM}/\`, its charter
-\`${CHARTER}\`, and the gates that police them. A repo whose own records are wrong cannot tell its
-owner what state it is in — that IS the reported symptom, so treat every record-vs-reality gap as a
-first-class finding.
-
-MEASURED BASELINES (already established; do not re-derive, DO interrogate/extend):
-${a.measured || '(none supplied — establish your own and show the command behind each number)'}
-
-HEURISTIC LEADS handed over by the orchestrator, each with its known failure mode. These are LEADS to
-re-derive, NOT findings. Do not repeat their numbers as fact:
-${a.heuristics || '(none supplied)'}
-
-ALREADY KNOWN — do not re-report as new:
-${a.byDesign || '(none supplied)'}
-
-EVIDENCE RULES (these decide whether your finding survives the skeptic):
-- Every finding needs a real line you actually opened, cited as the blob-pinned line <path>@<sha8>:<line> at the audited sha. Forward slashes only, no backslashes.
-- A "stale record" claim must show BOTH sides: what the record says, and what is actually true, each
-  with its own pinned line or command output. A one-sided claim will be refuted.
-- Distinguish three very different things and never conflate them:
-  (a) a record that is WRONG — says X, reality is not-X. The serious class.
-  (b) a record that is merely OLD but still true.
-  (c) an APPEND-ONLY record deliberately superseded by a later id, or one under an archive/ path.
-      That is the designed behaviour of a decision log and is NOT staleness. Reporting (c) as drift
-      will be refuted.
-- Quantify. "Some specs are stale" is worthless; "N of M, here is the list" is a finding.
-- Severity: blocker = actively misleads a session into wrong work, or breaks a gate; high = a session
-  would make a materially wrong decision from it; medium = real cost; low = tidy-up.
-
-COST IS A VERDICT, AND THIS LENS HAS A BUDGET. Charter [cost]: every suite declares a wall-clock ceiling
-and one arriving without a ceiling reds by that fact. Yours is roughly 30 TOOL CALLS. If a question
-cannot be answered inside it, RECORD THE QUESTION AS UNANSWERED and move on — an unanswered question
-on disk is worth more than a perfect one nobody ever receives.
-
-WRITE THE FILE FIRST, THEN APPEND. Create your writeup EARLY and incomplete, and add to it as you
-learn. Do not hold the whole thing in your head and write at the end.
-
-WHY, and it is not hypothetical. A completeness lens on this exact harness ran 2 HOURS 10 MINUTES
-against siblings that finished in TWELVE, building end-to-end fixtures nobody asked it for. It was
-killed with NOTHING on disk: 75 tool calls, zero durable output, and the whole workflow blocked
-behind it because verify and synthesize cannot start until every lens returns. Had it written as it
-went, two hours of real work would have survived instead of being discarded. Nothing here can
-enforce this — a script cannot time out its own agent — so it is a brief, and the brief is the only
-control there is.
-
-OUTPUT: Write your full prose writeup (evidence, commands, per-finding detail, and any list too long
-for the structured return) to ${OUT}/wave2-<yourLensSlug>.md and return ONLY the structured object.
-Keep each structured field under ~300 chars.
-Required keys on the returned object: lens, path, summary, findings.
-Each finding requires: file, line, severity, claim, impact, fix.
-`
 
 const FINDING_SCHEMA = {
   type: 'object',
@@ -185,102 +306,38 @@ const ALL_LENSES = [
   {
     slug: 'map-truth',
     label: 'find:map-truth',
-    brief: `LENS — IS THE MACHINE-VERIFIED LAYER STILL TRUE?
-If this repo has a codebase map, dossier layer, or any artifact advertised as CI-verified, sessions are
-told to TRUST IT OVER PROSE. That makes a false claim there far more dangerous than a false journal
-note. Audit it:
- - Read the generator and the gate. Learn exactly what the ratchet DOES prove (usually: every
-   inventory key is claimed somewhere, and no claim names a deleted key) and what it does NOT (that
-   the surrounding PROSE is true; that a claim is non-redundant — multi-claim is typically legal).
- - Then sample dossiers for BUSY areas and check their prose against source. Name specific false
-   sentences with both pinned lines.
- - Every grace/backfill/exemption list: how big, what is still parked there, has it shrunk? A large
-   permanent baseline means the coverage gate is mostly excused.
- - If a shrink mechanism is documented, find its CALLERS. A grace list whose un-gracing command is
-   invoked by nothing is permanent, and any docstring promising "no human remembering" is false.
- - Which shipped features have NO entry at all? Undossiered features are invisible to the premise.`,
+    brief: renderHarnessPrompt('harness.drift-audit-state.lens-map-truth', {}),
   },
   {
     slug: 'memory-rot',
     label: 'find:memory-rot',
-    brief: `LENS — IS THE MEMORY TREE STILL TRUE, AND IS IT AFFORDABLE?
- - THE SPEC STATUS QUESTION (highest value). For each non-terminal spec (OPEN/SPECCED/BLOCKED/
-   INPROGRESS), determine whether its unit actually landed — cross-reference the generated build
-   index, the decision indexes, the backlog rows (the asks \`gen_build_index.py --asks --json --all\`
-   prints, or the backlog shards when its \`mode\` field says \`shards\`), and git
-   (\`git log --grep=<id>\`, and whether a named merge sha is an ancestor of ${BASE}). Report the
-   REAL count whose header contradicts reality, with the list. A spec frozen mid-build is a named
-   rot class; a spec that shipped and still says SPECCED is the same class.
- - Which memory documents make claims now FALSE about the code at ${BASE}? Sample the
-   highest-traffic notes and verify their concrete claims — paths, flags, commands, ports.
- - Does any CURRENT (non-archive) doc still instruct a session to use a RETIRED mechanism? That
-   actively misleads. An archived or explicitly-superseded doc doing so is by design.
- - COST: is the read path affordable? Measure what a session is actually told to read at DoR against
-   what it plausibly reads. A mandate nobody can follow is worse than a smaller one they would.
- - Indexes: is each within its declared byte/line budget? Are journals bounded or unbounded?`,
+    brief: renderHarnessPrompt('harness.drift-audit-state.lens-memory-rot', { base: BASE }),
   },
   {
     slug: 'charter-drift',
     label: 'find:charter-drift',
-    brief: `LENS — DOES THE CHARTER STILL DESCRIBE THE REPO?
-\`${CHARTER}\` is auto-loaded into EVERY session and its directives are binding, so a false sentence
-there propagates into every future session's behaviour. It is the highest-leverage document here.
-Read ALL of it and verify every checkable factual assertion against the tree at ${BASE}.
- - Any hand-kept INVENTORY in charter prose (a gate-leg list, a package list, a count) against its
-   generated or authoritative source${a.gateManifest ? ` — start with \`${a.gateManifest}\`` : ''}. A
-   hand-kept twin of a generated list is a recorded defect class; find every instance.
- - Every in-repo path the charter names: does it still exist?
- - Every command it prescribes: does it still work, and is it still the right one?
- - Do the charter and any SECONDARY governance doc (a kickoff manifest, a skill, a protocol file)
-   CONTRADICT each other? A session obeying the wrong one behaves wrongly, and the two documents
-   usually share no greppable token, so only reading both finds it.
- - User-facing docs: does each page name a control a reader can actually click? Is any page describing
-   a capability that never shipped or has been removed? Which shipped features have no page?`,
+    brief: renderHarnessPrompt('harness.drift-audit-state.lens-charter-drift', {
+      charter: CHARTER,
+      base: BASE,
+      rest: a.gateManifest
+        ? renderHarnessPrompt('harness.drift-audit-state.lens-charter-drift-manifest', {
+            manifest: a.gateManifest,
+            rest: renderHarnessPrompt('harness.drift-audit-state.lens-charter-drift-rest', {}),
+          })
+        : renderHarnessPrompt('harness.drift-audit-state.lens-charter-drift-source', {
+            rest: renderHarnessPrompt('harness.drift-audit-state.lens-charter-drift-rest', {}),
+          }),
+    }),
   },
   {
     slug: 'work-state',
     label: 'find:work-state',
-    brief: `LENS — WHAT STATE IS THE WORK ACTUALLY IN? (the owner's literal question)
-The GENERATED build index (\`${MEM}/LIVE.md\` and \`${MEM}/ledger/<month>.md\`) is the record of who
-touched what. It is DERIVED from build front matter, so test it against git rather than trusting it.
- - For each build the index calls non-terminal: does git agree? Separate a record's BASE sha ("off
-   \`X\`") from its WORK shas — the base is an ancestor by construction and proves nothing, and
-   conflating them makes every record a false positive. Report the real count that contradicts git.
- - The inverse and more dangerous direction: work claimed as LANDED that is NOT an ancestor of
-   ${BASE}, and work sitting on branches nobody tracks.
- - Say explicitly what is STRUCTURALLY UNKNOWABLE from this clone. Other nodes are other machines;
-   their landed work is visible, their working trees are not. An audit that pretends to see them is
-   worse than one that names the blind spot. Name the unknowables.
- - Do the branches and worktrees any record names still resolve? A pointer at a deleted worktree is
-   work nobody can resume. Be careful to judge only THIS node's paths.
- - Is the index still a byte-identical render of its source, or has someone hand-edited it?
- - The bottom line the owner needs: is there work that is BUILT, GATED, REVIEWED and simply LOST —
-   nobody merged it and no record accurately says so? Name it, or state plainly that there is none.`,
+    brief: renderHarnessPrompt('harness.drift-audit-state.lens-work-state', { mem: MEM, base: BASE }),
   },
   {
     slug: 'record-gate-integrity',
     label: 'find:record-gate-integrity',
-    brief: `LENS — CAN THE RECORD-POLICING GATES ACTUALLY FAIL? (the keystone — be ruthless)
-If they cannot, every "green" above is meaningless and the drift the owner feels is invisible BY
-CONSTRUCTION. Do not assume; TEST.
- 1. Enumerate every check in the hygiene/record gate suite. For a sample, CONSTRUCT the minimal
-    violating input and verify the check actually reds. Report any check that is unreachable,
-    permanently satisfied, grandfathered into irrelevance, or gated on a date/path condition that no
-    longer selects anything. If a golden harness exists, check whether it covers every check or only
-    some — an uncovered check is one nobody has ever seen fail.
- 2. Distinguish SHAPE checks from TRUTH checks and count each. A check that a status token is spelled
-    legally is not a check that it is true. If nothing in the suite adjudicates truth, that gap is the
-    finding, and it is the mechanism behind every stale record above.
- 3. Date-gated or path-gated checks: what selects the population? If a session chooses the date or the
-    path, it chooses whether the check applies. Test whether the gate can be evaded.
- 4. Any ratchet or pin: is it pinned to a floor that is trivially met? Quantify how much of the
-    population is LOAD-BEARING versus excused.
- 5. Does the local gate suite run the same legs as CI? Twin enforcement points that no test compares
-    are a recorded defect class — and unifying on the form that silences a symptom trades a false
-    positive for a false NEGATIVE, so enumerate every state the predicate can see.
- 6. Is any gate currently RED at the tip of the shared default branch? A leg that always runs being
-    red at the tip is itself proof the full bar did not run at that push boundary.
-Demonstrate, do not assert — run the tool and show the output for every claim.`,
+    brief: renderHarnessPrompt('harness.drift-audit-state.lens-record-gate-integrity', {}),
   },
 ]
 
@@ -291,7 +348,23 @@ const LENSES = a.lenses && a.lenses.length ? ALL_LENSES.filter((L) => a.lenses.i
 phase('Find')
 const finderResults = await boundedParallel(
   LENSES.map((L) => () =>
-    agent(`${COMMON}\n\n${L.brief}`, { label: L.label, phase: 'Find', schema: FINDING_SCHEMA })
+    agent(renderHarnessPrompt('harness.drift-audit-state.find', {
+      repo: REPO,
+      base: BASE,
+      mem: MEM,
+      charter: CHARTER,
+      measured: a.measured || renderHarnessPrompt('harness.drift-audit-state.measured-none', {}),
+      rest: renderHarnessPrompt('harness.drift-audit-state.find-leads', {
+        heuristics: a.heuristics || renderHarnessPrompt('harness.drift-audit-state.leads-none', {}),
+        rest: renderHarnessPrompt('harness.drift-audit-state.find-known', {
+          'by-design': a.byDesign || renderHarnessPrompt('harness.drift-audit-state.known-none', {}),
+          rest: renderHarnessPrompt('harness.drift-audit-state.find-rules', {
+            out: OUT,
+            brief: L.brief,
+          }),
+        }),
+      }),
+    }), { label: L.label, phase: 'Find', schema: FINDING_SCHEMA })
   ),
   CAP
 )
@@ -362,40 +435,15 @@ phase('Verify')
 const batches = indexed.length ? chunk(indexed, Math.ceil(indexed.length / MAX_VERIFIERS)) : [] // gov:fixed-verifiers
 const verdictBatches = await boundedParallel(
   batches.map((b, bi) => () =>
-    agent(
-      `You are a DEFAULT-REFUTE skeptic auditing findings from a records/state drift audit of ${REPO}
-(ships at ${BASE}). Your job is to REFUTE. Assume each finding is wrong until its evidence forces you
-to agree. Open the cited pinned line yourself and re-run the checks.
-
-Refute when ANY of these hold:
-- the cited pinned line does not say what the finding claims;
-- the record is APPEND-ONLY and was deliberately superseded by a later id — designed behaviour, not
-  staleness;
-- the document is under an archive/ path, or is explicitly marked SUPERSEDED/rotated;
-- the claim rests on an orchestrator HEURISTIC (with its stated failure mode) rather than on the
-  finder's own re-derivation;
-- a sha the finding calls a "work sha" is actually the row's BASE sha, an ancestor by construction;
-- the item is correctly grandfathered by an explicit date cutoff or exemption file;
-- the gate the finding calls vacuous CAN in fact fail — if you can construct a failing input, refute;
-- the claim is already recorded/backlogged and adds nothing new;
-- the impact does not follow even if the fact is true (cost asserted as correctness);
-- the finding is speculative, unquantified, or an aesthetic preference.
-Mark "partial" when the fact is real but severity/impact is overstated; give the corrected severity in
-severityCorrection.
-
-Return ONE verdict per id below. Required keys: id (integer), verdict
-(confirmed|refuted|partial), reason. Optional: severityCorrection.
-Echo the id EXACTLY as an integer. Return every id in this batch, even if unsure — if you cannot reach
-a judgement use "partial" and say why. Do not invent ids not in this batch.
-
-HEURISTICS the finders were given as leads, NOT findings:
-${a.heuristics || '(none supplied)'}
-
-ALREADY KNOWN:
-${a.byDesign || '(none supplied)'}
-
-FINDINGS BATCH ${bi + 1}:
-${JSON.stringify(b, null, 1)}`,
+    agent(renderHarnessPrompt('harness.drift-audit-state.verify', {
+      repo: REPO,
+      base: BASE,
+      heuristics: a.heuristics || renderHarnessPrompt('harness.drift-audit-state.verify-leads-none', {}),
+      rest: renderHarnessPrompt('harness.drift-audit-state.verify-known', {
+        'by-design': a.byDesign || renderHarnessPrompt('harness.drift-audit-state.verify-known-none', {}),
+        rest: renderHarnessPrompt('harness.drift-audit-state.verify-batch', { batch: bi + 1, findings: JSON.stringify(b, null, 1) }),
+      }),
+    }),
       Object.assign({ label: `verify:batch${bi + 1}`, phase: 'Verify', schema: VERDICT_SCHEMA }, skepticOpts)
     )
   ),
@@ -468,42 +516,29 @@ log(
 )
 
 phase('Synthesize')
-const synth = await agent(
-  `Synthesize a records/state drift audit of ${REPO} (ships at ${BASE}) into ONE report at
-${OUT}/drift-audit-wave2-state.md.
-
-The commissioning question was: are the records stale, and why does the project's state feel uncertain?
-
-Write it so a tired reader has the answer in the first ten lines. Structure:
-1. Verdict up front: are the records trustworthy, and what is the single worst instance.
-2. THE STATE ANSWER — a plain-language statement of what state the work is actually in: how many
-   build records contradict git, what is built-but-unlanded, and what is structurally UNKNOWABLE from
-   this clone. The owner asked this directly; answer it directly and do not bury it.
-3. Severity-ordered table of CONFIRMED findings (id, severity, <path>@<sha8>:<line>, one-line claim).
-4. PARTIAL findings with the corrected severity beside the original.
-5. UNVERIFIED findings, listed explicitly — NOT refuted, NOT cleared. If the count is zero, say so and
-   explain why that is positive evidence rather than an absence of checking.
-6. Refuted findings, one line each.
-7. Gate integrity: can the record-policing gates actually fail? Say which were TESTED versus assumed.
-   Separate SHAPE checks from TRUTH checks and say whether anything adjudicates truth at all.
-8. Cross-cutting themes: the MECHANISM by which records go stale here, not the instances.
-9. A prioritized do-this-next list, cheapest-high-value first, each naming the file to touch.
-
-Rules: every claim keeps its blob-pinned line, <path>@<sha8>:<line>. Do not soften or round. Do not invent findings not in the
-data. Report precision and all five counts honestly. Where a number came from an orchestrator
-heuristic and was NOT re-derived, label it as such. Where findings contradict each other, surface the
-contradiction rather than silently picking one — include a short contradictions appendix if there are
-several.
-
-Return {path, summary} only — the prose goes in the file. Forward slashes in the path.
-
-DATA:
-counts: raw ${indexed.length}, confirmed ${confirmed.length}, partial ${partial.length}, refuted ${refuted.length}, unverified ${unverified.length}, precision ${precision === null ? 'n/a' : precision.toFixed(2)}
-RUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:
-lenses ${lensOut.length}/${LENSES.length} returned, ${lensesDead} DIED; skeptic batches ${batches.length - skepticsDead}/${batches.length} returned, ${skepticsDead} DIED; ${spurious} spurious verdict(s) discarded, ${duplicates} duplicate(s), ${conflictIds.size} contradictory verdict(s) demoted to unverified, ${downgrades} severity correction(s).
-If lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.
-lens writeups: ${JSON.stringify(lensOut.map((r) => ({ lens: r.lens, path: r.path, summary: r.summary })), null, 1)}
-judged findings: ${JSON.stringify(judged, null, 1)}`,
+const synth = await agent(renderHarnessPrompt('harness.drift-audit-state.synthesis', {
+    repo: REPO,
+    base: BASE,
+    out: OUT,
+    raw: indexed.length,
+    confirmed: confirmed.length,
+    partial: partial.length,
+    refuted: refuted.length,
+    unverified: unverified.length,
+    precision: precision === null ? 'n/a' : precision.toFixed(2),
+    'lenses-run': lensOut.length,
+    lenses: LENSES.length,
+    'lenses-dead': lensesDead,
+    'batches-run': batches.length - skepticsDead,
+    batches: batches.length,
+    'skeptics-dead': skepticsDead,
+    spurious: spurious,
+    duplicates: duplicates,
+    conflicts: conflictIds.size,
+    downgrades: downgrades,
+    'lens-writeups': JSON.stringify(lensOut.map((r) => ({ lens: r.lens, path: r.path, summary: r.summary })), null, 1),
+    judged: JSON.stringify(judged, null, 1),
+  }),
   {
     label: 'synth:state-drift',
     phase: 'Synthesize',
