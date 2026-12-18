@@ -612,9 +612,9 @@ def read_spec_edges(text, verb):
     return [tuple(x) for x in out]
 
 
-# The spec-token checker's Gates walk, carried inline so its covers join and the build-order write set
-# read one arm-line parse (TOOL-dWellOiledMachine-93 S1); the `arm_walk` parity row holds it to the canonical.
-# >>> arm_walk -- canonical copy: check-spec-tokens.py in the gov tools dir (byte-identical; gated)
+# The Gates walk, canonical here: the spec-token checker binds `extract_gates` from this kit, so its
+# covers join and the build-order write set read one slice (TOOL-dWellOiledMachine-97 S15).
+# >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
 # The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
 # carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
 GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)

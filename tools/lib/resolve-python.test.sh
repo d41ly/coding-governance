@@ -494,7 +494,7 @@ read_open_py|$ROOT/$KIT_REL/read_open.py|$KIT_REL/read_open
 refuse_wrong_shell|$ROOT/$KIT_REL/refuse-wrong-shell.sh|$KIT_REL/refuse-wrong-shell
 legacy_ledger_py|$ROOT/$KIT_REL/legacy_ledger.py|$KIT_REL/legacy_ledger
 acceptance_reader|$ROOT/${KIT_REL%/*}/check-spec-tokens.py|${KIT_REL%/*}/check-spec-tokens
-arm_walk|$ROOT/${KIT_REL%/*}/check-spec-tokens.py|${KIT_REL%/*}/check-spec-tokens
+arm_walk|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
 hold_predicate|$ROOT/$RUNGATES_DIR/held_halves.py|$RUNGATES_DIR/held_halves
 selection_row|$ROOT/$RUNGATES_DIR/verdict_flow.py|$RUNGATES_DIR/verdict_flow
 gov_ref_sh|$ROOT/$KIT_REL/gov-ref.sh|$KIT_REL/gov-ref
@@ -602,10 +602,11 @@ gov_returns_js|$ROOT/$RUNTIME_DIR/returns-block.js|$RUNTIME_DIR/returns-block
 # through which `seed` finds the policy kit (TOOL-dWitnessedBar-15); part 2o below holds the canonical's CLI.
 # Each kit copy also carries a resolve_bash_py block, through which a seed argv's `bash` head resolves
 # (TOOL-dWitnessedBar-51 S32), and the row of that name reads it.
-# acceptance_reader and arm_walk (TOOL-dWitnessedBar-51 S19, S20) are the spec-token checker's own
-# readers, a canonical in a tool file as kickoff_region's is: the acceptance section by heading text and
-# its backticked tokens, which the unattended kit's fix_keeps.py carries, and the Gates section by
-# heading text and its `New arm:` walk, which the memory-tree kit's seen_red.py carries. hold_predicate
+# acceptance_reader (TOOL-dWitnessedBar-51 S19) is the spec-token checker's own reader, a canonical in
+# a tool file as kickoff_region's is: the acceptance section by heading text and its backticked tokens,
+# which the unattended kit's fix_keeps.py carries. arm_walk (S20) is the Gates section by heading text
+# and its `New arm:` walk, canonical in the memory-tree kit's design_lib.py, which the checker binds
+# (TOOL-dWellOiledMachine-97 S15) and the same kit's seen_red.py carries inline. hold_predicate
 # (S21) is the run-gates kit's hold predicate, `held_halves.py#test_held`, which drift-audit's
 # drift_report.py carries because that kit cannot import run-gates.
 # selection_row (TOOL-dWitnessedBar-62 S17) is the runner's selection-row reader, `verdict_flow.py#read_selection`

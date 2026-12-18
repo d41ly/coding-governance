@@ -625,7 +625,7 @@ LEG_LINE = re.compile(r"^[\s]*(`[^`\n]+`[\s]*[·,]?[\s]*)+\.?[\s]*$")
 # EVERY READ BELOW FOLDS CRLF TO LF (TOOL-aMeteredSweep-1). The heading patterns anchor at `$`, so a
 # spec checked out with CRLF, which core.autocrlf=true does on a Windows node, matched no section
 # heading and every join over it read as an empty spec rather than failing.
-# `GATES_HEAD` sits in the `arm_walk` block beside `extract_gates`, which reads it.
+# The Gates slice is `design_lib.extract_gates`, bound below `load_design_lib` (TOOL-dWellOiledMachine-97 S15).
 # The dated demand, the owner's ruling on this unit's fork. From this date a LIVE spec that CARRIES a
 # Gates heading must contribute at least one graded leg name from it. The heading precondition is the
 # whole of the Tier-1 accommodation: under the light profile a spec may legally omit the section, and
@@ -645,7 +645,7 @@ GUARDS_KEY = "SPEC_GUARD_LEGS_CUTOFF"
 # (9) and `<prefix>/run-gates/` (6). The figures live here as the reason for the floor, dated; the set
 # the floor excludes TODAY is derived and printed on every run, never typed.
 BROAD_LEG_FLOOR = 5
-# The acceptance section by HEADING TEXT, the shape GATES_HEAD already has and for the same reason:
+# The acceptance section by HEADING TEXT, the shape `design_lib.extract_gates` already has and for the same reason:
 # a light-profile spec drops `## 5.` and the ordinal read grades whatever sits sixth. `AC_HEAD` sits in the
 # `acceptance_reader` block beside `extract_acceptance`.
 # A criterion LABEL in any of the three forms the spec template admits (`- **AC1** — `, `- AC1. `,
@@ -943,49 +943,6 @@ def read_tracked(root):
 def extract_section(text, num):
     m = re.search(SEC % num, text, re.S | re.M)
     return m.group(1) if m else ""
-
-
-# >>> arm_walk -- canonical copy: check-spec-tokens.py in the gov tools dir (byte-identical; gated)
-# The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
-# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
-GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)
-
-
-def extract_gates(text):
-    """Section 7 by its HEADING TEXT, never by its ordinal.
-
-    TOOL-aJoinedCanon-7. A Tier-1 spec under the light profile may legally drop
-    `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
-    read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
-    VERDICT that becomes a red on a spec the format permits. The pattern is check 12's
-    acceptance-witness regex with one word changed: bracketed dot, tab class and end anchor intact.
-
-    Returns None when the spec carries NO Gates heading at all. That is a different fact from an
-    empty section and the report keeps the two apart, because they have different remedies.
-    """
-    m = GATES_HEAD.search(text)
-    if not m:
-        return None
-    rest = text[m.end():]
-    nxt = re.search(r"^## ", rest, re.M)
-    return rest[:nxt.start()] if nxt else rest
-
-
-def scan_arm_lines(gates):
-    """`gates`' `New arm:` lines, `gates` a Gates section `extract_gates` returned, each joined with its
-    indented continuation lines into one string: a line opening `New arm:` starts an arm, an indented
-    non-blank line continues the open one, and any other line closes it (TOOL-dWitnessedBar-51 S20)."""
-    arms, cur = [], None
-    for line in gates.splitlines():
-        if line.startswith("New arm:"):
-            cur = [line.strip()]
-            arms.append(cur)
-        elif cur is not None and line[:1] in (" ", "\t") and line.strip():
-            cur.append(line.strip())
-        else:
-            cur = None
-    return [" ".join(arm) for arm in arms]
-# <<< arm_walk
 
 
 # >>> acceptance_reader -- canonical copy: check-spec-tokens.py in the gov tools dir (byte-identical; gated)
@@ -1340,6 +1297,9 @@ SPEC_DATE = load_design_lib().SPEC_FILE_DATE if DESIGN_LIB else None
 # which its `derive_dir_segments` reads too (TOOL-dGroundRules-32 S9). Bound like SPEC_DATE, so a
 # checker copied without the kit binds none and `main` refuses before any join reads it.
 NOT_A_TOKEN = load_design_lib().NOT_A_TOKEN if DESIGN_LIB else None
+# The Gates section by its heading text: the kit's one slice, which `read_spec_arm_lines` reads too
+# (TOOL-dWellOiledMachine-97 S15). Bound like NOT_A_TOKEN, so `main` refuses before any join reads it.
+extract_gates = load_design_lib().extract_gates if DESIGN_LIB else None
 
 
 def read_carries_specs(root, design, cutoff, files=None, conf=None, pre=None):

@@ -21285,11 +21285,6 @@
     {
       "id": "extract_gates",
       "kind": "function",
-      "file": "tools/check-spec-tokens.py"
-    },
-    {
-      "id": "extract_gates",
-      "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
     },
     {
@@ -53349,11 +53344,6 @@
     },
     {
       "id": "scan_arm_labels",
-      "kind": "function",
-      "file": "tools/check-spec-tokens.py"
-    },
-    {
-      "id": "scan_arm_lines",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
     },
