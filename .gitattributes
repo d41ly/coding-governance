@@ -161,7 +161,7 @@ memory/project/untouched-long-blocks.txt merge=rows
 memory/LIVE.md merge=ours
 memory/ledger/*.md merge=ours
 memory/gotchas/INDEX.md merge=ours
-# The library views LIBRARY_VIEWS arms (TOOL-dLinkedLibrary-6 S6), re-rendered by check 9's --write.
+# The library views memory.library-views arms (TOOL-dLinkedLibrary-6 S6), re-rendered by check 9's --write.
 memory/views/*.md merge=ours
 # The as-built view DESIGN_VIEW names (TOOL-dTrueNorth-20 S15): every chain build's run that lands a
 # deviation record re-renders this one file, so two concurrent runs both rewrite its head count line.

@@ -5,8 +5,8 @@
     python <prefix>/memory-tree/library_views.py --fixture [--plant <case>]
 
 THE SEAM. `VIEWS` holds one entry per view name: its file under the memory root, its renderer and whether
-an empty render is red. `LIBRARY_VIEWS` in `.memory-tree.conf` names the views a tree renders, space-
-separated, read by `read_armed_views` alone: blank turns every view off with one line, and a name `VIEWS`
+an empty render is red. The policy list key `memory.library-views` names the views a tree renders, read at
+HEAD by `read_armed_views` alone (TOOL-dLinkedLibrary-52 S26): blank turns every view off with one line, and a name `VIEWS`
 does not hold is a ValueError the generator raises as its Problem before anything renders. The generator
 (`gen_build_index.py`) calls `render_library_views` once from `--check` and once from `--write`, beside the
 as-built view: an armed view's file missing or differing from its render is DRIFT `--write` cures, and each
@@ -55,8 +55,8 @@ import tree_lib  # noqa: E402  the kit's derived path
 from id_grammar import derive_supersession_map, extract_records, extract_supersessions, parse_id_parts, ConfError  # noqa: E402,E501  the one supersession map (shared interface I7)
 
 SAY = "library-views"
-KEY = "LIBRARY_VIEWS"
-OFF_LINE = f"build-index: library views off — {KEY} is blank"
+KEY = "memory.library-views"
+OFF_LINE = f"build-index: library views off — {KEY} is empty"
 VERDICT = "build-index VERDICT — library view"
 POSITIONAL_RE = re.compile(r"(BUILD-METHOD|HYGIENE)(?:\.md)?`? (M[0-9]+|check [0-9]+)")
 
@@ -210,10 +210,15 @@ VIEWS = {
 }
 
 
-def read_armed_views(conf) -> list:
-    """The names `LIBRARY_VIEWS` arms, in its order; [] when blank. ValueError naming each name `VIEWS`
-    does not hold."""
-    names = list(dict.fromkeys((conf.get(KEY) or "").split()))
+def read_armed_views(root, extra=()) -> list:
+    """The names the policy list key `memory.library-views` arms at `root`'s HEAD, in its order, then
+    `extra`, a fixture's plant; [] when empty, or, its catalogue default, where no policy kit resolves.
+    ValueError naming each name `VIEWS` does not hold, or the policy reader's refusal."""
+    try:
+        armed = tree_lib.read_policy_value("memory.library-views", root, many=True, rev="HEAD")
+    except LookupError:
+        armed = []
+    names = list(dict.fromkeys([*armed, *extra]))
     unknown = [n for n in names if n not in VIEWS]
     if unknown:
         raise ValueError(f"{KEY} names {' '.join(unknown)}, which no library view renders: "
@@ -249,12 +254,12 @@ def check_views_home(conf) -> None:
         raise ValueError(f"the library view {', '.join(out)} writes outside {m}/views/; nothing was rendered")
 
 
-def render_library_views(root, conf) -> dict:
+def render_library_views(root, conf, extra=()) -> dict:
     """`{"state": "off", "line"}`, or `{"state": "armed", "views": {rel: text}, "findings": [...]}`, its
     findings each armed view's and the orphan scan's. ValueError from the switch, a selector, or a `VIEWS` row
     whose file leaves `<MEMORY_ROOT>/views/` (S5), raised before any render."""
     check_views_home(conf)
-    names = read_armed_views(conf)
+    names = read_armed_views(root, extra)
     if not names:
         return {"state": "off", "line": OFF_LINE}
     views, findings = {}, []
@@ -340,7 +345,7 @@ def render_expected_view() -> str:
 
 def write_view_fixture(top, plant) -> pathlib.Path:
     """`research_returns.write_fixture`'s tree, its cutoff blank, plus the build `fLib` with a marked return
-    whose H1 holds a `|` and an unmarked research-named record bound `research`, `LIBRARY_VIEWS` armed as
+    whose H1 holds a `|` and an unmarked research-named record bound `research`, `memory.library-views` armed as
     the plant asks, the stale-header waiver the generator reads; committed."""
     import gen_build_index as gbi   # noqa: E402  the host's waiver path, at call time
     root = research_returns.write_fixture(top)
@@ -349,7 +354,9 @@ def write_view_fixture(top, plant) -> pathlib.Path:
         return research_returns.render_record(title, "research", kind).replace(research_returns.FIXTURE_UNIT,
                                                                                 SECOND_UNIT)
     files = {
-        ".memory-tree.conf": research_returns.render_conf("") + f'{KEY}="{FIXTURE_ARMS.get(plant, "research")}"\n',
+        ".memory-tree.conf": research_returns.render_conf(""),
+        ".governance/policy.toml": "[memory]\nlibrary-views = [%s]\n" % ", ".join(
+            f'"{n}"' for n in FIXTURE_ARMS.get(plant, "research").split()),
         f"memory/{gbi.STALE_HEADER_WAIVER}": "# empty\n",
         f"{SECOND}/README.md": ("---\nslug: fLib\nnode: a\nopened: 2026-05-01\nstreams: tooling\nroster: TOOL\n"
                                 f"ids: {SECOND_UNIT}\n---\n\n# fLib\n"),
@@ -530,7 +537,7 @@ def check_outside_views_plant(root) -> tuple:
     readme = (root / SECOND / "README.md").read_bytes()
     VIEWS["outside"] = ("builds/fLib/README.md", render_research, "red")
     try:
-        render_library_views(root, {**conf, KEY: f"{conf[KEY]} outside"})
+        render_library_views(root, conf, extra=("outside",))
         refusal = ""
     except ValueError as exc:
         refusal = str(exc)

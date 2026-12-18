@@ -345,9 +345,14 @@
       "value": 72
     },
     "gotchas.fields": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": []
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": [
+        "cause",
+        "language",
+        "platform",
+        "from"
+      ]
     },
     "help.atlas": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -654,9 +659,13 @@
       "value": "derived"
     },
     "memory.library-views": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": []
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": [
+        "research",
+        "holds-now",
+        "reuse"
+      ]
     },
     "memory.load-budget": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1379,5 +1388,5 @@
     ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
     "tools/policy/presets.toml": "0405b995ccd46917c0225260dcfcc7df4069dac2"
   },
-  "policy_blob": "870f631f049b3737c90d600a617c204a36971c61"
+  "policy_blob": "adc67a07dcaa509f84e8f63459e4625ca2f631e1"
 }

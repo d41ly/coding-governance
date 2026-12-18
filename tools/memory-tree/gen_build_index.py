@@ -3954,17 +3954,17 @@ def check_artifact_drift(root: str, artifacts: dict) -> list:
     return bad
 
 
-def read_library_switch(conf: dict) -> None:
-    """TOOL-dLinkedLibrary-6 S2 — `LIBRARY_VIEWS` read before either verb renders or writes anything: a name no
+def read_library_switch(root: str) -> None:
+    """TOOL-dLinkedLibrary-6 S2 — `memory.library-views` read before either verb renders or writes anything: a name no
     library view holds is a Problem naming it."""
     try:
-        library_views.read_armed_views(conf)
+        library_views.read_armed_views(root)
     except ValueError as exc:
         raise Problem(f"library views refused · {exc}; nothing was rendered") from None
 
 
 def cmd_check(root: str, conf: dict) -> int:
-    read_library_switch(conf)
+    read_library_switch(root)
     check_archives_tracked(root, conf)
     artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
     bad = check_artifact_drift(root, artifacts)
@@ -4335,7 +4335,7 @@ def cmd_survey(root: str, conf: dict) -> int:
 
 
 def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
-    read_library_switch(conf)
+    read_library_switch(root)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
     stamp = resolve_render_stamp(root)
