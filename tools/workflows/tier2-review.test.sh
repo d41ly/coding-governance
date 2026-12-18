@@ -2520,7 +2520,8 @@ async function runWalkArms() {
   const unseeded = r.trace.filter((t) => t.label.indexOf('find:') === 0)
   ck(unseeded.length === 5 && unseeded.every((t) => t.prompt.indexOf('SHA-256') === -1 && !/[0-9a-f]{64}/.test(t.prompt)),
     'walk: under seed none no walker prompt carries a SHA-256: ' + unseeded.length + ' walker(s)')
-  ck(src.split('\n').filter((l) => /\bconst WALK_RULES\b/.test(l)).length === 1, 'walk: the harness defines WALK_RULES once')
+  // TOOL-dWellOiledMachine-968 S5 - the walk rules are the units of one rendered section, keyed once in PROMPTS.
+  ck(src.split('\n').filter((l) => /^\s*"harness\.tier2-review\.walk-brief": \{/.test(l)).length === 1, 'walk: the harness holds the walk-brief section once')
   // ---- TOOL-dFairHearing-43 AC7: the spaced-repo quoting over every preset the harness ships, here beside WD and its
   // walker stubs: each run holds a `git -C` and every one is quoted. The diff kind is the `FH40 AC19` arm. The round-2
   // fold's subject is the THREE fixture's first, `prevBlob` unequal to its blob. RED on the quotes stripped from the
