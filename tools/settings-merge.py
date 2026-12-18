@@ -1005,6 +1005,28 @@ def check_table_root(root, capf) -> None:
             f"AC10: the {sub} render left no settings file, or a table beside it"
     rows = json.loads((t / ".claude" / PACK_TABLE).read_text(encoding="utf-8"))["events"]
     assert [r["name"] for rs in rows.values() for r in rs] == [capf["name"]], rows
+    # TOOL-dWellOiledMachine-993 S2: check-wiring's OWN `resolve_pack_table`, lifted as arm 17 lifts `matchers_of`
+    # and run with `ROOT` at this root and its settings resolver at `config`, must print the file the real
+    # resolver just wrote: a shell resolver keyed on the settings path prints `config/`'s and reds here.
+    bash = scan_bash()[0] or None  # the bash sharing THIS filesystem, never the bare name (WSL's launcher)
+    cwsh = Path(__file__).resolve().parent / "check-wiring.sh"
+    if cwsh.is_file() and bash:
+        m = re.search(r"^resolve_pack_table\(\) \{.*?^\}", cwsh.read_text(encoding="utf-8"), re.S | re.M)
+        assert m, "check-wiring.sh no longer defines resolve_pack_table() in the shape this arm lifts"
+        lifted = root / "resolve_pack_table.sh"   # a FILE, not `bash -c`: MSYS re-parses a multi-line argv
+        lifted.write_text('settings_json() { printf "%s\\n" "$SJ"; }\n' + m.group(0) + "\nresolve_pack_table\n",
+                          encoding="utf-8", newline="\n")
+        got = subprocess.run([bash, lifted.as_posix()], capture_output=True, text=True, encoding="utf-8",
+                             timeout=60, env=dict(os.environ, ROOT=t.as_posix(),
+                                                  SJ=(t / "config" / "settings.json").as_posix()))
+        want = t / ".claude" / PACK_TABLE
+        assert got.returncode == 0 and Path(got.stdout.strip()) == want, \
+            f"AC10: check-wiring.sh's resolve_pack_table printed {got.stdout.strip()!r} (exit {got.returncode}), " \
+            f"not the pack table settings-merge wrote, {want.as_posix()}"
+    else:
+        print("settings-merge selftest: SKIP check_table_root's lift of resolve_pack_table — "
+              + ("no check-wiring.sh beside this script" if not cwsh.is_file()
+                 else "no bash on PATH shares this filesystem"))
 
 
 def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings, read_table,
@@ -1274,7 +1296,10 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
         assert m, "check-wiring.sh no longer defines matchers_of() in the shape this arm lifts"
         # A FILE, not `bash -c`: on Windows the MSYS layer re-parses a multi-line argv into one line.
         lifted = root / "matchers_of.sh"
-        lifted.write_text('settings_json() { printf "%s\\n" "$SJ"; }\n' + m.group(0)
+        # TOOL-dWellOiledMachine-993 S2: the view reads the table through `resolve_pack_table`, stubbed to the
+        # answer of this selftest's swapped resolver, so the arm reads the table each fixture rendered.
+        lifted.write_text('settings_json() { printf "%s\\n" "$SJ"; }\n'
+                          + 'resolve_pack_table() { printf "%s\\n" "$PT"; }\n' + m.group(0)
                           + '\nmatchers_of "$1"\n', encoding="utf-8", newline="\n")
         loaded = [(load_fragment(Path(f)), f) for f in frags]
         sf = root / "p" / "settings.json"
@@ -1286,7 +1311,8 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
         for fr, f in loaded:
             # Forward-slashed: a backslashed Windows path handed to MSYS bash loses its separators.
             got = subprocess.run([bash, lifted.as_posix(), fr["marker"]], capture_output=True,
-                                 text=True, encoding="utf-8", env=dict(os.environ, SJ=sf.as_posix()))
+                                 text=True, encoding="utf-8",
+                                 env=dict(os.environ, SJ=sf.as_posix(), PT=resolve_pack_table(str(sf)).as_posix()))
             assert got.returncode == 0, f"{f}: matchers_of exited {got.returncode}: {got.stderr}"
             assert fr["matcher"] in got.stdout.split("\n"), \
                 f"{f}: matchers_of({fr['marker']!r}) returned {got.stdout!r}, not {fr['matcher']!r}"

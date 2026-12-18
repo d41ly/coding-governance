@@ -123,6 +123,11 @@ settings_json() {
   _SETTINGS_CACHE="$cand"
   printf '%s\n' "$cand"
 }
+# Spelled here only (TOOL-dWellOiledMachine-993 S1): settings-merge.py's selftest lifts this function and holds
+# it to its own resolve_pack_table, which writes the file this prints.
+resolve_pack_table() { # the pack table: the target root's, whatever the settings path (TOOL-dWellOiledMachine-94 S17)
+  printf '%s\n' "$ROOT/.claude/hook-packs.json"
+}
 
 # ---- S2: is the resolved file inside the repo? REPORT, never RED (ratified F1) --------------------
 # A per-machine layout that keeps settings outside the worktree is deliberate at at least one
@@ -401,13 +406,15 @@ matchers_of() { # marker [hook-basename] [event] -> the matcher of each group ca
   # not in a loader beside it, because settings-merge.py's selftest lifts this function alone.
   # No mode writes the settings file, so a view built once describes the file every arm reads.
   if [ -z "${_SJ_RC:-}" ]; then
-    local _sj
+    local _sj _pt
     if _sj=$(settings_json 2>/dev/null); then
       # THE PACK TABLE IS PART OF THE VIEW (TOOL-dWellOiledMachine-10 S3): settings-merge renders each
-      # fragment as a row of `hook-packs.json` beside the settings file, behind one dispatcher entry per
-      # event, so a pack's marker, matcher and command live in the table. A row opens with its `name`,
-      # dropped here so it reads as `{"matcher":…` exactly as a settings group does.
-      _SJ_VIEW=$( { tr -d ' \t\r\n' < "$_sj"; [ ! -f "$(dirname -- "$_sj")/hook-packs.json" ] || tr -d ' \t\r\n' < "$(dirname -- "$_sj")/hook-packs.json"; } \
+      # fragment as a row of the table at the target root (`resolve_pack_table`, whatever settings file
+      # resolved), behind one dispatcher entry per event, so a pack's marker, matcher and command live in
+      # the table. A row opens with its `name`, dropped here so it reads as `{"matcher":…` exactly as a
+      # settings group does.
+      _pt=$(resolve_pack_table)
+      _SJ_VIEW=$( { tr -d ' \t\r\n' < "$_sj"; [ ! -f "$_pt" ] || tr -d ' \t\r\n' < "$_pt"; } \
         | sed -e 's/{"name":"[^"]*",/{/g' -e 's/"\([A-Z][A-Za-z]*\)":\[/\n@\1@/g'); _SJ_RC=0
     else
       _SJ_VIEW=""; _SJ_RC=2
@@ -1099,9 +1106,9 @@ check_packs() {
     echo "skip     packs     — no settings file resolved, so no pack can be graded"
     return
   fi
-  table="$(dirname -- "$sj")/hook-packs.json"
+  table=$(resolve_pack_table)
   if [ ! -f "$table" ] && ! grep -q 'runtime/dispatch\.js' "$sj" 2>/dev/null; then
-    echo "skip     packs     — no pack table beside $(render_settings_path) and no dispatcher entry in it: nothing is wired as a pack here"
+    echo "skip     packs     — no pack table at the target root's ${table#"$ROOT"/} and no dispatcher entry in $(render_settings_path): nothing is wired as a pack here"
     return
   fi
   if [ -z "${PY_OK:-}" ] || [ ! -f "$SMERGE" ]; then
@@ -1405,7 +1412,7 @@ check_spawn_guard() {
   # TOOL-dTieredTribunal-14 S7, carried with the rules: a WIRED command may never carry --only, which the
   # pack refuses on every call, so a wired flag blocks every Workflow and Agent call. Read by line, which
   # no quoting defeats, since matchers_of() discards the command text.
-  if cat "$(settings_json)" "$(dirname -- "$(settings_json)")/hook-packs.json" 2>/dev/null | grep 'spawn-guard\.js' | grep -q -- '--only'; then
+  if cat "$(settings_json)" "$(resolve_pack_table)" 2>/dev/null | grep 'spawn-guard\.js' | grep -q -- '--only'; then
     echo "UNWIRED  spawn     — the wired command carries --only, which the spawn guard refuses on every call, so every Workflow and Agent call is blocked. Remove the flag from $(render_settings_path)."
     unwired=$((unwired+1))
     return

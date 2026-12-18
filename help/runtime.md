@@ -686,8 +686,9 @@ names its `owner`, its `class` (`refuse`: its refusal blocks the call; `warn` an
 block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy `key` it reads, or
 `none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it.
 
-`settings-merge.py` renders them: the packs go into `.claude/hook-packs.json`, beside the settings
-file, and `.claude/settings.json` holds ONE hook entry per event, which runs
+`settings-merge.py` renders them: the packs go into the target root's `.claude/hook-packs.json`,
+whatever settings file `GOV_SETTINGS_JSON` names, which is where `check-wiring.sh --check` reads it,
+and `.claude/settings.json` holds ONE hook entry per event, which runs
 `node <prefix>/runtime/dispatch.js <Event>`. Never edit either file by hand: re-run the kit adopters,
 or `python <prefix>/settings-merge.py --fragment <file> ...` for one kit or several, and run <!-- usage: script:tools/settings-merge.py c7e588b1 -->
 `bash <prefix>/check-wiring.sh --check`, whose `packs` lines grade the result. The render refuses <!-- usage: script:tools/check-wiring.sh 49b42492 -->

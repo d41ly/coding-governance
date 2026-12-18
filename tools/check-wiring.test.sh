@@ -1912,19 +1912,20 @@ rm -rf "$_kfd"
 
 # ---- TOOL-dFairHearing-16 AC9: the review kit's spec-audit opt-in pack, graded by the shared loop ----
 # Rule 0 left the agent limit hook for the review kit's spec-audit-optin.js, wired through its fragment, and the
-# scratch arm's per-fragment grading is the one function both arms call. Over THIS tree, through the
-# GOV_SETTINGS_JSON override: a copy of its settings with the pack's group removed must read UNWIRED
-# naming the pack, and the tree's own settings must read the pack ok, so the arm cannot pass on a
-# checker that reds every pack or none.
+# scratch arm's per-fragment grading is the one function both arms call. The pack is a row of the table at
+# the target root (TOOL-dWellOiledMachine-993 S3), so the break is that row: a shared clone of THIS tree
+# whose table lacks the spec-audit-optin row must read UNWIRED naming the pack, and the tree itself must
+# read the pack ok, so the arm cannot pass on a checker that reds every pack or none.
 _sao=$(mktemp -d)
+git clone -q --shared "$ROOT_ABS" "$_sao/c" 2>/dev/null
 "$py" -c 'import json,sys
-d = json.load(open(sys.argv[1], encoding="utf-8"))
-d["hooks"]["PreToolUse"] = [g for g in d["hooks"]["PreToolUse"] if not any("spec-audit-optin.js" in h.get("command", "") for h in g["hooks"])]
-json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), indent=2)' "$ROOT_ABS/.claude/settings.json" "$_sao/settings.json" 2>/dev/null
-out=$(cd "$ROOT_ABS" && GOV_SETTINGS_JSON="$_sao/settings.json" bash "$SCRIPT" --check 2>/dev/null)
+p = sys.argv[1]; d = json.load(open(p, encoding="utf-8"))
+d["events"] = {ev: [r for r in rs if r.get("name") != "spec-audit-optin"] for ev, rs in d["events"].items()}
+json.dump(d, open(p, "w", encoding="utf-8"), indent=2)' "$_sao/c/.claude/hook-packs.json" 2>/dev/null
+out=$(cd "$_sao/c" && bash "$SCRIPT" --check 2>/dev/null)
 _re=$'(^|\n)UNWIRED  spec-audit — [^\n]*spec-audit-optin\\.js'
 _hit=0; [[ $out =~ $_re ]] && _hit=1
-ck "FH16 AC9 the pack's group removed from a settings copy -> UNWIRED naming spec-audit-optin.js" "$_hit"
+ck "FH16 AC9 the pack's row removed from a shared clone's root table -> UNWIRED naming spec-audit-optin.js" "$_hit"
 out=$(cd "$ROOT_ABS" && bash "$SCRIPT" --check 2>/dev/null)
 _re=$'(^|\n)ok       spec-audit — PreToolUse entry'
 _hit=0; [[ $out =~ $_re ]] && _hit=1
@@ -2515,6 +2516,15 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
      "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s) · 0 foreign' \
         && printf '%s\n' "$out" | grep -q '^ok       packs     — hook-failure — closed' \
         && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+  # TOOL-dWellOiledMachine-993 AC2: the same render read through GOV_SETTINGS_JSON from a relocated copy grades
+  # the table at the target root, where settings-merge wrote it. RED while the checker reads a table beside
+  # the settings file: config/ holds none, so the dispatcher entry has no pack and the line reads UNWIRED.
+  mkdir -p config; cp .claude/settings.json config/settings.json
+  out=$(GOV_SETTINGS_JSON=config/settings.json bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  ')
+  ck "DW993 AC2 the clean render read through GOV_SETTINGS_JSON from config/settings.json grades the root table" \
+     "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s)' \
+        && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+  rm -rf config
   # TOOL-dWellOiledMachine-31 AC1 AC3: the refusal fields. RED against the base reader, which reads no
   # `refusal`: it counts no rule, and neither one-sided miss reds.
   _nr=$("$py" -c 'import json,sys; print(len(json.load(open(sys.argv[1],encoding="utf-8"))["refusal"]))' "./${KP}$HOOKS/scratch-guard.fragment.json")

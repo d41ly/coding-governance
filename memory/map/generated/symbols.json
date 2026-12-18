@@ -44530,6 +44530,11 @@
     {
       "id": "resolve_pack_table",
       "kind": "function",
+      "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "resolve_pack_table",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
