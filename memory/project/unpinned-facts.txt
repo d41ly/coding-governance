@@ -15295,3 +15295,8 @@ memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/instructions.toml	120 seconds	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	464 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	528 units	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	587 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	91 rows	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md	0 lines	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
