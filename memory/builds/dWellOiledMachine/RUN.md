@@ -1341,3 +1341,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T20:29:58Z draw · re-dispatch · TOOL-dWellOiledMachine-969 · 157/258 · 20261218T202958Z-bd29af
 
 2026-12-18T20:29:59Z dispatch · item 71227ff3 TOOL-dWellOiledMachine-969 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/playbook/templates/harness-prompt.template.md tools/workflows/instructions.toml tools/workflows/unattended-build.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1268.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1269.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md tools/workflows/check-workflow-syntax.js
+2026-12-18T21:18:59Z draw · fix-pass · TOOL-dWellOiledMachine-969 · 158/258 · 20261218T211859Z-c22fe8
+
+2026-12-18T21:18:59Z dispatch · item 07cef307 TOOL-dWellOiledMachine-969 · reason tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/instructions.toml tools/playbook/templates/harness-prompt.template.md tools/workflows/unattended-build.test.sh memory/map/generated/symbols.json memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md
+
+2026-12-18T21:18:59Z fix-of · item 07cef307 TOOL-dWellOiledMachine-969 · reason leg:writing practice (records and units)
+
+2026-12-18T21:37:38Z fix-pass · item TOOL-dWellOiledMachine-969 · reason reds 0 · CONVERGED

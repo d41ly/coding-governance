@@ -16,6 +16,7 @@
 | [2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md](../build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md) | deviation | — |
 | [2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md](../build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md) | deviation | — |
 | [2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80.md](../build/2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80.md) | widen | — |
+| [2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81.md](../build/2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81.md) | widen | — |
 
 <!-- /gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-970 — drift-audit-code's agent() prompts move into its rendered PROMPTS region
 
-**Status:** DEFERRED · rev-4 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 83 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-4 · 2026-12-18 · node a · Tier-2 · base 2513c881 · streams tooling · order 83 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 

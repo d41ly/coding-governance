@@ -15300,3 +15300,5 @@ memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-96
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	587 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	91 rows	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md	0 lines	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	574 units	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	6 files	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
