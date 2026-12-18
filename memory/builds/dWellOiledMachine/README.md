@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 151 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 151 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -292,7 +292,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-125 — 97 AC1 runs 90 AC20's walk over the two files at their repository paths, as spec 121 has 108 S10 spell it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-125.md) | 75 | 2 | CLOSED | rev-2 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-126 — the round-7 promotions audit's 11 medium and low findings, batched: 97 S1's unquoted pathspec, criteria that observe 108 S8 and S10 and the edges, the token checker's own predicate, a positive count that can fail, a pinned held_halves read and observers that read 115](spec/2026-10-27-spec-TOOL-dWellOiledMachine-126.md) | 76 | 2 | CLOSED | rev-3 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule](spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md) | 81 | 2 | CLOSED | rev-4 | 2026-12-18 |
-| [TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md) | 82 | 2 | DEFERRED | rev-4 | 2026-12-18 |
+| [TOOL-dWellOiledMachine-969 — unattended-build's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-969.md) | 82 | 2 | INPROGRESS | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-970 — drift-audit-code's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-970.md) | 83 | 2 | DEFERRED | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-971.md) | 84 | 2 | DEFERRED | rev-4 | 2026-12-18 |
 | [TOOL-dWellOiledMachine-972 — unattended-unit's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-972.md) | 85 | 2 | DEFERRED | rev-4 | 2026-12-18 |
@@ -300,7 +300,7 @@ ids TOOL-dWellOiledMachine-993
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 896 bound to this build, across 4 record folder(s).
+Records: 898 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -475,7 +475,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | deviation | `2026-12-18-build-TOOL-dWellOiledMachine-968-deviation-1267.md`, `2026-12-18-build-TOOL-dWellOiledMachine-968-deviation-1266.md` and 206 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
-| widen | `2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md`, `2026-12-18-build-TOOL-dWellOiledMachine-99-widen-69.md` and 75 more under build/ |
+| widen | `2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70.md`, `2026-12-18-build-TOOL-dWellOiledMachine-99-widen-69.md` and 77 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
 | logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md` and 143 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
