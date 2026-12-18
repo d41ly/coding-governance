@@ -96,8 +96,8 @@ folders now derive from it), and reaches each section as the one slot `build-fol
 (PINNED 2026-12-18), the ground, the four `roster-*a*` sections and the twelve disposal sections. In the eight
 sections where the record path was the slug's only use, `build-folder` replaces the `slug` slot in place; the
 ground and the six `--rescope` disposal sections keep `slug` and add it. The harness region was re-rendered by
-`render_playbook.py --render-scope messages` and the script by `check-protocol-parity.test.sh --render
---tracked-only`, never by hand. No test needle read these texts, so none moved, and no arm was added.
+`render_playbook.py --render-scope messages` and the script by the workflows kit's render,
+`check-protocol-parity.test.sh --render --tracked-only`, never by hand. No test needle read these texts, so none moved, and no arm was added.
 
 **Evidences:** TOOL-dWellOiledMachine-969
 - Rationale apart — `check_rationale_apart`, imported from `tools/playbook/writing_practice.py` over
@@ -108,8 +108,8 @@ ground and the six `--rescope` disposal sections keep `slug` and add it. The har
   `tools/playbook/instruction_units.py`, graded the tree's 528 units with 0 reds each; the probe took 190.81 s
   wall (PINNED 2026-12-18).
 - Render — `render_playbook.py --check-render --scope messages` exited 0, 6 files checked, 0 drifted, in 3.39 s
-  (PINNED 2026-12-18). `check-workflow-syntax.js` over the rendered script printed `1 workflow script(s)
-  parsed clean`; plain `node --check` refuses the top-level `return` of a workflow body, at efe870414 as here.
+  (PINNED 2026-12-18). `check-workflow-syntax.js` over the rendered script printed
+  `1 workflow script(s) parsed clean`; plain `node --check` refuses the top-level `return` of a workflow body, at efe870414 as here.
 - Lexicon — `lexicon.py --check` printed OK in 17.59 s (PINNED 2026-12-18); `--tags` graded no new tag, since
   the fix mints none, and a slot name is no tag.
 - Trace — the AC5 probe over the same 11 argument sets traced 67 texts in 0.088 s, each changed against
