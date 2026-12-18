@@ -1184,3 +1184,19 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T06:06:38Z brief · item TOOL-dWellOiledMachine-103 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-18T06:14:44Z fix-pass · item TOOL-dWellOiledMachine-103 · reason reds 0 · CONVERGED
+
+2026-12-18T06:31:37Z dispatch · item 98485b51 TOOL-dWellOiledMachine-107 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-97.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-107-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-107.md
+
+2026-12-18T06:39:33Z dispatch · item 98485b51 TOOL-dWellOiledMachine-113 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-103.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-113-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-113.md
+
+2026-12-18T06:39:42Z brief · item TOOL-dWellOiledMachine-107 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T06:39:48Z brief · item TOOL-dWellOiledMachine-113 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-18T06:55:54Z fix-pass · item TOOL-dWellOiledMachine-107 · reason reds 0 · CONVERGED
+
+2026-12-18T06:56:01Z fix-pass · item TOOL-dWellOiledMachine-113 · reason reds 0 · CONVERGED
+
+2026-12-18T06:59:39Z dispatch · item a29f0e03 TOOL-dWellOiledMachine-105 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-97.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-105-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-105.md
+
+2026-12-18T06:59:48Z brief · item TOOL-dWellOiledMachine-105 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
