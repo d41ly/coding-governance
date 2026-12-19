@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 155 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 155 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -297,8 +297,8 @@ ids TOOL-dWellOiledMachine-993 TOOL-dWellOiledMachine-994 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-971.md) | 84 | 2 | CLOSED | rev-4 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-972 — unattended-unit's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-972.md) | 85 | 2 | CLOSED | rev-4 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-973 — orient-counterfactual's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-973.md) | 86 | 2 | CLOSED | rev-4 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-994 — a prefix allowance reads the shell its call runs in, and `:*` stops at a word boundary](spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md) | 87 | 2 | SPECCED | rev-1 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names](spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md) | 88 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-994 — a prefix allowance reads the shell its call runs in, and `:*` stops at a word boundary](spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md) | 87 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names](spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md) | 88 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-996 — four runtime suite legs guard their whole import closure](spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md) | 89 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment](spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md) | 90 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |

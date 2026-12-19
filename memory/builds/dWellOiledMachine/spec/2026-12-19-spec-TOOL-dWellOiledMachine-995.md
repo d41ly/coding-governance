@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

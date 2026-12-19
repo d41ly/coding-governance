@@ -29,10 +29,10 @@ mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-13T18:02:58Z
+lease-utc: 2026-12-19T08:18:17Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 3068
+pid: 50148
 session: e60f74ec-91c8-4520-be9d-4395b8b3fc51
 keepalive: 18f94fe6
 anchor-url: https://github.com/d41ly/coding-governance.git
