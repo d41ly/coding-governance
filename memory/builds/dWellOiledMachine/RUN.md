@@ -1422,3 +1422,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T13:23:38Z fix-pass · item TOOL-dWellOiledMachine-998 · reason reds 0 · CONVERGED
 
 2026-12-19T13:40:32Z rescope · item add TOOL-dWellOiledMachine-999 · reason closing review round 2 confirmed two MEDIUM and four LOW findings, batched into one unit by the build method's severity rule
+
+2026-12-19T14:36:35Z dispatch · item 74a211cd TOOL-dWellOiledMachine-999 · reason memory/gotchas/INDEX.md memory/gotchas/one-raising-case-ends-the-whole-run.md memory/guides/SESSION-KICKOFF.md memory/map/features/memory-tree-hygiene.md memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json tools/gate-legs.json tools/memory-tree/door_fixture.py tools/run-gates/selftest-budgets.txt tools/runtime/act_binding.py tools/runtime/dispatch.test.sh tools/runtime/kit.toml tools/runtime/workspace.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-999-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md
+
+2026-12-19T14:36:40Z brief · item TOOL-dWellOiledMachine-999 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T15:03:17Z fix-pass · item TOOL-dWellOiledMachine-999 · reason reds 0 · CONVERGED
