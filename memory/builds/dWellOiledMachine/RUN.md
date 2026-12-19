@@ -1372,3 +1372,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T00:52:20Z brief · item TOOL-dWellOiledMachine-973 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T01:24:40Z fix-pass · item TOOL-dWellOiledMachine-973 · reason reds 0 · CONVERGED
+
+2026-12-19T01:40:03Z review · item dWellOiledMachine · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 3 · minors 4 · to units · disposition promote
+
+2026-12-19T01:42:57Z rescope · item add TOOL-dWellOiledMachine-994 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes item H1 (id 1), the HIGH on dispatch.js's one-shell prefix-allowance guard, to a unit of its own
+
+2026-12-19T01:43:02Z rescope · item add TOOL-dWellOiledMachine-995 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes item H2 (id 4), the HIGH on six runtime fixture suites no gate leg runs, to a unit of its own
+
+2026-12-19T01:43:06Z rescope · item add TOOL-dWellOiledMachine-996 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes item H3 (id 5), the HIGH on four suite legs guarding a fraction of their import closure, to a unit of its own
+
+2026-12-19T01:43:11Z rescope · item add TOOL-dWellOiledMachine-997 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes the four minors M1 (id 2), M2 (id 6), L1 (id 3) and L2 (id 7) batched into one unit, the last in build order, closing ask TOOL-dWellOiledMachine-62
