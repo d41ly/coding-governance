@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "511607418a1ca42f9a275c1ff02c4384adf32b2c",
+  "catalogue_blob": "d104e02aa9534984ace955ea684bf45519bf74c0",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -344,6 +344,16 @@
       "source": "default",
       "value": 72
     },
+    "gotchas.fields": {
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": [
+        "cause",
+        "language",
+        "platform",
+        "from"
+      ]
+    },
     "help.atlas": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -648,6 +658,15 @@
       "source": "default",
       "value": "derived"
     },
+    "memory.library-views": {
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": [
+        "research",
+        "holds-now",
+        "reuse"
+      ]
+    },
     "memory.load-budget": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -920,6 +939,16 @@
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
       "value": "rendered"
+    },
+    "reuse.house-index-dirs": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
+    },
+    "reuse.house-index-kinds": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
     },
     "reuse.propose": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1357,7 +1386,7 @@
   "legacy_blobs": {
     ".agent-cap.conf": null,
     ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
-    "tools/policy/presets.toml": "8d905a613ecd490d7c2c79fbd0a2e1b3da1ec1e2"
+    "tools/policy/presets.toml": "0405b995ccd46917c0225260dcfcc7df4069dac2"
   },
-  "policy_blob": "870f631f049b3737c90d600a617c204a36971c61"
+  "policy_blob": "adc67a07dcaa509f84e8f63459e4625ca2f631e1"
 }

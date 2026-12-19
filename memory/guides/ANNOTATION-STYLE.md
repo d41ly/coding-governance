@@ -1,30 +1,47 @@
-<!-- gov:kit memory-tree@2.192 -->
+<!-- gov:kit memory-tree@2.196 -->
 [memory/guides/ANNOTATION-STYLE.md · Level 3 · Read before a code comment cites a record; yields to levels 0 to 2]
 # Annotation style — what a code comment that cites a record must carry
 
 ## A1 — What this is, and what it is not
 
 The convention for a comment in product source that points at a governance record — a unit id, a
-decision, a measured incident. It is a WRITING convention. Nothing grades it, no grammar defines it,
-no marker declares it, and no gate reads it. Every one of those was designed and refused on
-measurement in the build that produced this file; that build's record owns the numbers and this file
-does not repeat them.
+decision, a measured incident. It is a WRITING convention, and most of it no check can grade. A
+comment that wants to be found by tag opens with a note head line,
+`gov:note <tag> — <definition> → <target> refs=<ref>,...`, the grammar the memory-tree kit's
+`annotations.py` parses, a marker its marker-word registry declares, and the `annotations` leg runs
+its checks: a malformed head, a `MUST` or `NEVER` block with no `refs=`, a dated block, and a `refs=`
+that resolves to no record or tracked path. `help/annotations.md` is the page for writing one. The
+rest of this file, the counterfactual, the dispositions of a number and the one-line test, stays
+prose that no check reads.
+
+Whether a citation resolves is the `annotations` leg's `resolve` arm's question, answered once: under
+`every-comment-ref` it reads every id and memory path any comment line cites, and the citations that
+dangled when it was seeded are held as the shrink-only ledger population `annotation-resolve-legacy`,
+so an old one prints `legacy` and a new one blocks a merge. One drift signal reads a citation too,
+report-only and present only where the drift-audit kit is installed: `open_asks_cited_by_product_source`
+reports the live asks product source cites, and never blocks a merge.
 
 It restates nothing another file owns. The id grammar belongs to the recall extractor, where your
 memory tree ships one. The ban on writing a derived count into prose belongs to the governance
-charter. The measurements behind every claim here belong to that build record. Each is named; none
+charter. The measurements behind every claim here belong to the build record that produced this
+file. Each is named; none
 is copied. A second spelling of a rule is how the first one rots.
 
 ## A2 — Annotation is VOLUNTARY, and that is load-bearing
 
-No rule requires a comment to cite anything, and this file does not add one.
+Under the default, `annotations.grammar = "voluntary"`, no rule requires a comment to cite anything
+or to carry a head line, and this file does not add one; only a block that carries a `gov:note`
+head line is graded. A repo that sets `"required"` asks every comment block a change touches to
+open with one, which grades the block's form and still asks it to cite no record.
 
 The reason is not modesty. A repo whose records are cited from source can ask whether a unit
 shipped, by looking for its id in product code — and that question only discriminates while citation
 is SPARSE and LATE. Make citation mandatory and every unit is cited the moment it is written, so the
-signal answers "was this specced" instead of "did this ship" and stops being worth reading. A
-mandate would also need a marker to filter on, a grammar to define the marker, and a gate to enforce
-the grammar, none of which exists.
+signal answers "was this specced" instead of "did this ship" and stops being worth reading. What
+keeps the question discriminating where notes are written, or required, is the drift report's note
+filter: its shipped-evidence signal, `non_terminal_specs_cited_by_product_source`, drops a file
+whose every line citing the id is a `gov:note` head, since a note's `refs=` is a pointer to the
+record and never evidence that the unit shipped.
 
 So the rule is: cite when the pointer earns its place. Then write the comment so it survives losing
 the pointer, which is what the rest of this file is about.

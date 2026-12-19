@@ -3,6 +3,10 @@ name: rate-quoted-without-its-denominator
 description: a rate put to the owner in a fork divides by the wrong population, so the option's own cost reads several times off
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-library#M11
 ---
 
 # Per what?

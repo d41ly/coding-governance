@@ -3,6 +3,10 @@ name: filter-term-no-fixture-reaches
 description: a selector term added to a row filter has no arm feeding the filter a row that the term alone excludes, so the term can be dropped with every arm green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2#3
 ---
 
 # A filter term no fixture reaches

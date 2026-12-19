@@ -3,6 +3,10 @@ name: topology-sweep
 description: a change to a file where a worktree, merge or concurrent-run trap already bit is swept for the whole domain, a linked worktree's git dir to a commit under a running suite, not only for the one instance recorded at that file
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Topology — the domain's sweep, at the files where its traps bit

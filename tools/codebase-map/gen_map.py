@@ -8,6 +8,8 @@ Run from the ADOPTING repo's root (`<kit>` is this kit's install prefix; --help 
     python <kit>/gen_map.py --seed-baseline   # rewrite baseline.txt from unclaimed
     python <kit>/gen_map.py --seed-affordance-baseline [--out <path>]  # grace today's dossiers (adopt)
     python <kit>/gen_map.py --seed-affordances --top 10 # worklist: undeclared hot seams
+    python <kit>/gen_map.py --feature-nodes [-]  # each dossier header as its feature.<name> node, JSON
+    python <kit>/gen_map.py --dossiers        # each dossier, its claims and attributed paths, JSON
 
 Requires a filled <kit>/map_extractors.py (the template refuses an empty EXTRACTORS).
 """
@@ -15,6 +17,8 @@ Requires a filled <kit>/map_extractors.py (the template refuses an empty EXTRACT
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import os
 import sys
 from pathlib import Path
@@ -34,7 +38,6 @@ except (AttributeError, ValueError):
 import map_extractors as ext  # noqa: E402
 import map_lib as m  # noqa: E402
 import coverage_join as cj  # noqa: E402 - memory-tree's, on the path map_lib's import appends
-import reuse_lookup as rl  # noqa: E402
 
 IDS = ext.inventory_ids()
 ID_RE = getattr(ext, "DECISION_ID_RE", m.DEFAULT_DECISION_ID_RE)
@@ -101,8 +104,9 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 - `baseline.txt` — shrink-only ratchet baseline, a ledger population (backfill inventory; never add new keys).
 - `affordance-exempt.txt` — shrink-only grace list, a ledger population, for dossiers predating `## Reuse affordance`
   (seeded at adoption; a new dossier is never graced, a touch drops entries).
-- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims,
-  then `## Constraints & why` · `## Shared seams` · `## Gaps` · `## Reuse affordance` prose.
+- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims, the
+  `feature.<name>` node; then a `Prose:` line naming the record its prose moved to and the
+  `## Reuse affordance` block, and no other prose (gate-enforced; `{kit}/dossier_move.py apply`).
 - `generated/` — `inventories.json` (keys-only) + `MAP.md` (claimant-annotated) + `CARDS.md`
   (one byte-capped card per feature, from its toml fence alone) + `symbols.json`
   (reuse-recall index — only when the SYMBOL tier is declared in map_extractors.py); regenerate
@@ -119,13 +123,14 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 ## Rules
 - Claims are exact keys, gate-enforced BOTH directions (a claim naming a dead key fails too).
 - Path globs are digest-only, never gated; overlap is legal (multi-claim >= 1 owner).
-- Shared mega-modules are documented in dossiers' "Shared seams" prose, never glob-claimed.
+- Shared mega-modules are described in the record a dossier's `Prose:` line names and in its reuse
+  entries (`features/<feature>.reuse.toml`), never glob-claimed.
 - Substantial work touching an undossiered feature creates its dossier at design time.
 - New dossiers must record a reuse decision in `## Reuse affordance`: one
   `seam: <id> — reuse for <need>; extend via <point>` line per seam this feature is reused through,
-  or `none — <why feature-specific>` (presence gated, content not). BEFORE building, run
-  `python {kit}/reuse_lookup.py "<behaviour>"` to find an existing seam to wire through
-  instead of reinventing it (see `{kit}/reuse-lookup.agent.md`).
+  or `none — <why feature-specific>` (presence gated, content not). BEFORE building, the reuse
+  scout reads the house index, `python {kit}/house_index.py`, and records the existing seam to
+  wire through instead of reinventing it, as `<date>-build-<id>-reuse-scout-<x>.md`.
 - Dossier prose carries no present-tense typed count of an inventory population (gate-enforced,
   digits only). Remedy, one of: freeze it as a past-tense reading that cites the record which
   measured it; point at the file that owns it; or rewrite the sentence without it.
@@ -135,12 +140,72 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 """
 
 
+def derive_readme_values() -> dict:
+    conf = m.load_conf()
+    return {"map_root": conf["MAP_ROOT"], "kit": m.kit_rel(), "regen": m.regen_cmd(), "diff_cmd": _diff_cmd(conf)}
+
+
+def _render_readme() -> str:
+    """The map README from `_README`, the one render `--scaffold` writes and `--write`/`--check` own
+    as an artifact, so a literal change reaches the copy instead of rotting it (TOOL-dLinkedLibrary-25 S1)."""
+    return _README.format(**derive_readme_values())
+
+
+class _Kept(dict):
+    """A format map leaving a field today's `_README` does not fill as written."""
+
+    def __missing__(self, key):
+        return "{" + key + "}"
+
+
+def _read_past_readmes() -> set:
+    """Every render of `_README` as this file held it at a commit of its own history, under today's values
+    (TOOL-dLinkedLibrary-52 S38): the bytes a README the kit wrote can hold. Empty where this file is not
+    tracked under the repository root. One `git log` and one `git cat-file --batch`, run only where the
+    README differs from today's render."""
+    import ast
+    import subprocess
+    root = m.repo_root()
+    try:
+        rel = Path(os.path.abspath(__file__)).relative_to(root).as_posix()
+    except ValueError:
+        return set()
+    log = subprocess.run(["git", "-C", str(root), "log", "--format=%H", "--", rel], capture_output=True,
+                         encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    shas = log.stdout.split() if log.returncode == 0 else []
+    if not shas:
+        return set()
+    out = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], capture_output=True,
+                         input="".join(f"{s}:{rel}\n" for s in shas).encode("utf-8")).stdout
+    values, renders, at = _Kept(derive_readme_values()), set(), 0
+    while at < len(out):
+        end = out.index(b"\n", at)
+        head = out[at:end].split()
+        at = end + 1
+        if len(head) != 3 or head[1] != b"blob":
+            continue
+        blob, at = out[at:at + int(head[2])], at + int(head[2]) + 1
+        try:
+            tree = ast.parse(blob.decode("utf-8"))
+        except (SyntaxError, UnicodeDecodeError, ValueError):
+            continue
+        for node in tree.body:
+            if (isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_README" for t in node.targets)
+                    and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+                try:
+                    renders.add(m.lf(node.value.value.format_map(values)))
+                except (ValueError, IndexError, AttributeError):
+                    pass
+    return renders
+
+
 def _artifacts() -> dict[Path, str]:
     inventories = ext.all_inventories()
     tree = m.load_map_tree(IDS, decision_id_re=ID_RE)
     owners = m.owners_of(tree)
     gen_dir = m.map_root() / "generated"
     arts = {
+        m.map_root() / "README.md": _render_readme(),
         gen_dir / "inventories.json": m.render_inventories_json(inventories, IDS),
         gen_dir / "MAP.md": m.render_map_md(inventories, IDS, owners, tree.baseline),
         gen_dir / "CARDS.md": m.render_cards_md(tree, IDS),
@@ -150,6 +215,7 @@ def _artifacts() -> dict[Path, str]:
     symbols = getattr(ext, "all_symbols", list)()
     if symbols:
         arts[gen_dir / "symbols.json"] = m.render_symbols_json(symbols)
+    arts[gen_dir / "annotations.json"] = m.render_annotation_index()
     return arts
 
 
@@ -203,14 +269,15 @@ def _seed_affordance_baseline(out: str | None = None) -> None:
 
 def _seed_affordances(top: int) -> None:
     """S4b: list the ``top`` highest-fan-in seams no dossier yet declares — the convergence
-    worklist. Reads the committed recall corpus (symbols.json + dossiers) via reuse_lookup, so it
-    needs no live re-extraction; fan-in is computed on demand over the covered-layer source."""
-    corpus = rl.load_corpus()
+    worklist. Reads the committed recall corpus (symbols.json + dossiers) via map_lib's corpus reader
+    (TOOL-dLinkedLibrary-2 S1), so it needs no live re-extraction; fan-in is computed on demand over the
+    covered-layer source."""
+    corpus = m.load_corpus()
     if not corpus.has_symbols:
         print("no generated/symbols.json — the SYMBOL recall tier is not adopted; nothing to seed.")
         return
     ref_index = m.build_reference_index(corpus.symbol_files) if corpus.symbol_files else {}
-    worklist = rl.seed_affordances(corpus, ref_index, top)
+    worklist = m.seed_affordances(corpus, ref_index, top)
     print(f"# seed-affordances: top {top} undeclared seams (fan-in + installs >= {corpus.threshold})")
     if not worklist:
         print("(none — every seam at/above the threshold already declares a ## Reuse affordance)")
@@ -222,18 +289,72 @@ def _seed_affordances(top: int) -> None:
         )
 
 
+def _print_feature_nodes(stdin: bool) -> int:
+    """TOOL-dLinkedLibrary-19 S1: one JSON object per `FeatureNode`, every dossier `load_map_tree` parses,
+    or with `stdin` the one dossier read there through `parse_dossier` under the same ids, its `path` `-`.
+    A dossier that does not parse exits 1 naming why, printing no node."""
+    try:
+        if stdin:
+            text = sys.stdin.buffer.read().decode("utf-8")
+            nodes = [m.derive_feature_node(m.parse_dossier(text, IDS, decision_id_re=ID_RE, source="<stdin>"), "-")]
+        else:
+            nodes = m.read_feature_nodes(IDS, decision_id_re=ID_RE)
+    except (m.MapError, UnicodeDecodeError) as exc:
+        print(f"gen_map: --feature-nodes: {exc}", file=sys.stderr)
+        return 1
+    for node in nodes:
+        print(json.dumps(dataclasses.asdict(node), ensure_ascii=False))
+    return 0
+
+
+def _print_dossiers() -> int:
+    """TOOL-dLinkedLibrary-17 S3: one JSON object per dossier `load_map_tree` parses, its repository `path`,
+    `feature`, `decisions`, `claims`, `globs` and `paths`, the tracked paths `attribute_paths` attributes to
+    it, the project's keyed attributors first. A tree that does not parse, or a listing git refuses, exits 1
+    naming why, printing none, as `--feature-nodes` does."""
+    import subprocess
+    root = m.repo_root()
+    try:
+        tree = m.load_map_tree(IDS, decision_id_re=ID_RE)
+        listing = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+        if listing.returncode != 0:
+            raise m.MapError(f"git ls-files exited {listing.returncode} at {root}")
+        tracked = [p for p in listing.stdout.decode("utf-8").split("\0") if p]
+    except (m.MapError, UnicodeDecodeError, OSError) as exc:
+        print(f"gen_map: --dossiers: {exc}", file=sys.stderr)
+        return 1
+    owned = m.attribute_paths(tracked, tree, keyed_attributors=getattr(ext, "KEYED_ATTRIBUTORS", ()))
+    features = (m.map_root() / "features").relative_to(root).as_posix()
+    for d in tree.dossiers:
+        print(json.dumps({"path": f"{features}/{d.feature}.md", "feature": d.feature, "decisions": list(d.decisions),
+                          "claims": {k: list(v) for k, v in d.claims.items()}, "globs": list(d.globs),
+                          "paths": owned.get(d.feature, [])}, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=_usage())
     mode = parser.add_mutually_exclusive_group(required=True)
     for flag in ("--scaffold", "--write", "--check", "--seed-baseline",
                  "--seed-affordance-baseline", "--seed-affordances"):
         mode.add_argument(flag, action="store_true")
+    mode.add_argument("--feature-nodes", nargs="?", const="", metavar="-",
+                      help="one JSON object per dossier header node; `-` reads one dossier from stdin")
+    mode.add_argument("--dossiers", action="store_true",
+                      help="one JSON object per dossier: its path, feature, decisions, claims, globs and attributed paths")
     parser.add_argument("--top", type=int, default=10, help="--seed-affordances: worklist size (default 10)")
     parser.add_argument("--out", help="--seed-affordance-baseline: write the list here, the path "
                         "legacy_ledger.py seed --home hands it")
     args = parser.parse_args()
     if args.out is not None and not args.seed_affordance_baseline:
         parser.error("--out goes with --seed-affordance-baseline only")
+    if args.feature_nodes not in (None, "", "-"):
+        parser.error("--feature-nodes takes `-` (one dossier on stdin) or nothing")
+
+    if args.feature_nodes is not None:
+        return _print_feature_nodes(args.feature_nodes == "-")
+    if args.dossiers:
+        return _print_dossiers()
 
     if args.scaffold:
         map_dir = m.map_root()
@@ -250,17 +371,8 @@ def main() -> int:
         # tree wedges the re-run on the refusal above).
         ext.all_inventories()
         claims = "\n".join(f"{inv_id} = []" for inv_id in IDS)
-        conf = m.load_conf()
         _write(map_dir / "FOUNDATION.md", _FOUNDATION_SKELETON.format(claims=claims))
-        _write(
-            map_dir / "README.md",
-            _README.format(
-                map_root=conf["MAP_ROOT"],
-                kit=m.kit_rel(),
-                regen=m.regen_cmd(),
-                diff_cmd=_diff_cmd(conf),
-            ),
-        )
+        _write(map_dir / "README.md", _render_readme())
         (map_dir / "features").mkdir(parents=True, exist_ok=True)
         _seed_baseline()
         for path, content in _artifacts().items():
@@ -281,7 +393,14 @@ def main() -> int:
         return 0
 
     stale = False
+    readme = m.map_root() / "README.md"
     for path, fresh in _artifacts().items():
+        # TOOL-dLinkedLibrary-52 S38: the README is an artifact only while it holds a render the kit wrote
+        if path == readme and path.is_file():
+            held = m.lf(path.read_text(encoding="utf-8"))
+            if held != fresh and held not in _read_past_readmes():
+                print(f"README.md is authored — not rendered: {path} equals no render of the kit's map README")
+                continue
         if args.write:
             _write(path, fresh)
         else:

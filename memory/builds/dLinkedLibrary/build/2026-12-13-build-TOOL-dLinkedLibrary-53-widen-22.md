@@ -1,0 +1,8 @@
+# TOOL-dLinkedLibrary-53 widen 22 — dead-path-waivers widened
+
+**Serves:** widen TOOL-dLinkedLibrary-53
+
+- **Population:** dead-path-waivers
+- **Keys:** `{prefix}/codebase-map/kit.toml	up = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "up", "{target}"]`, `{prefix}/codebase-map/kit.toml	down = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "down", "{target}"]`, `{prefix}/codebase-map/kit.toml	witness = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "witness", "{target}"]`, `{prefix}/codebase-map/kit.toml	surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md", "conf-key:.unattended.conf#MAP_CLI"]`, `{prefix}/govkit/registry.toml	surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md"]`, `{prefix}/govkit/steps/retire_reuse_lookup.py	sys.stderr.write("usage: python retire_reuse_lookup.py up|down|witness <target>\n")`, `{prefix}/govkit/steps/retire_reuse_lookup.py	FILES = ("reuse_lookup.py", "reuse-lookup.agent.md")`, `{prefix}/govkit/steps/retire_reuse_lookup.py	LOOKUP, HOUSE_INDEX = "reuse_lookup.py", "house_index.py"`, `{prefix}/govkit/steps/retire_reuse_lookup.py	python <prefix>/govkit/steps/retire_reuse_lookup.py up|down|witness <target>`
+- **Reason:** the retirement's own record keeps the names: the step codebase-map/retire-reuse-lookup, its upgrade row and the retired row name the two files they take out of an adopter, and the help page's history line names what was retired (TOOL-dLinkedLibrary-3 S6, S7, What keeps the name)
+- **Caused-by:** TOOL-dLinkedLibrary-53

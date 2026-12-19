@@ -39,3 +39,19 @@ spawn-guard self-test <- tools/workflows/unattended-build.template.js	1	8f621a16
 spawn-guard self-test <- tools/workflows/reuse-scout.js	2	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-57
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/.unattended.conf.example	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
+adopt instructions selftest <- tools/unattended/	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt instructions selftest <- tools/unattended/.unattended.conf.example	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt instructions selftest <- tools/unattended/VERBS.template.md	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt instructions selftest <- tools/unattended/check-driver-populations.sh	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt program selftest <- tools/unattended/	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt program selftest <- tools/unattended/.unattended.conf.example	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt program selftest <- tools/unattended/VERBS.template.md	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+adopt program selftest <- tools/unattended/check-driver-populations.sh	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+memory/DECISIONS.md:230	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+memory/map/features/codebase-map.md:43	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+memory/map/features/memory-tree-merge-driver.md:142	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+memory/map/features/memory-tree-merge-driver.md:38	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+memory/map/features/memory-tree-merge-driver.md:49	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+govkit selftest <- tools/unattended/	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
+govkit selftest <- WIRE-INTO-PROJECT.md	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
+govkit selftest <- tools/memory-tree/.memory-tree.conf.example	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3

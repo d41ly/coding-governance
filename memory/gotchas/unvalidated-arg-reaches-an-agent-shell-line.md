@@ -3,6 +3,11 @@ name: unvalidated-arg-reaches-an-agent-shell-line
 description: a caller's argument is pasted raw into a command line an agent is told to run, so a value with a shell metacharacter reaches a shell-holding agent as an instruction, and only the sibling field beside it was refused
 kind: class
 universal: false
+cause: quoting
+language: javascript
+platform: any
+from: 2026-11-04-review-TOOL-dFairHearing-1-40-diff-review#1
+gate: tier2-review self-test
 ---
 
 # A caller's argument pasted into an agent's shell line

@@ -203,7 +203,7 @@ HOMONYM_LINES=$(cat "$S/${PFX}qdemo/spellings.py")
 
 # The homonym shapes above are CENSUS shapes: each must still exist in THIS tree, or the rule guards a
 # spelling nobody writes.
-CENSUS_SITES=('common / "codebase-map" / "lookups.jsonl"' "root / '.github' / 'workflows'" 'sdir / "workflows"')
+CENSUS_SITES=('common / "runlog" / "gates.log"' "root / '.github' / 'workflows'" 'sdir / "workflows"')
 for _site in "${CENSUS_SITES[@]}"; do
   if git -C "$ROOT" grep -qF -- "$_site"; then good "census homonym still present: $_site"
   else bad "census homonym GONE, so its arm matches nothing: $_site"; fi

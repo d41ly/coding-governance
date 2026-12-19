@@ -3,6 +3,10 @@ name: parser-drops-rows-it-cannot-place
 description: a record-parsing instrument skips rows under a heading it does not know, or rows its pattern cannot read, and still prints a clean run, so its population shrinks without a word
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-fold#M16, 2026-10-16-review-PLAY-dClosedLoop-1-fold-followup#M10
 ---
 
 # What the parser skips, it never grades

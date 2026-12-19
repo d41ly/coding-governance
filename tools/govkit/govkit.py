@@ -44,6 +44,166 @@ import sys
 import tempfile
 import time
 
+# The marker-region factory (TOOL-dLinkedLibrary-45 S1), INLINED byte-identically from the canonical
+# copy named on its marker line and gated by the resolve-python self-test's parity table:
+# `find_block` reads its pair through `scan_pair`. `shims.py` carries a copy too, and imports this
+# module, so importing that copy here would be a cycle.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
+
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed`, `mismatched` or `body`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    for i, line in enumerate(body.split("\n")):
+        for m in (open_mark, close_mark):
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
+
 KIT_GOVKIT_VERSION = "1.14"  # gov:kit govkit@1.14 — kit identity; set HERE, never from a conf
 
 RECEIPT_SCHEMA = 4  # readers accept 1 to 4; 4 is reached by the step govkit/receipt-schema-4, or by a first install's apply or adopt
@@ -1832,6 +1992,92 @@ def check_generated_attributes(root: pathlib.Path, descs: dict, r: "Report") -> 
            f"linguist-generated path(s) under the tool root")
 
 
+def check_descriptor_keys(root: pathlib.Path, descs: dict,
+                          ungraded: list[str] | None = None) -> tuple[list[str], int]:
+    """DEPL-dBlankedReceipt-2 S2 to S4, selfcheck arm 3e: every descriptor key graded against
+    `DESCRIPTOR_KEYS`, and every reader that table cites graded against the key it claims to read.
+
+    `descs` is `read_descriptors`' answer. Each descriptor is walked from its top: every key of a
+    table instance is one graded occurrence; a declared key whose value is a table is walked as
+    `<table>.<key>`, and one whose value is a non-empty list of tables walks each row, numbered from
+    0. An undeclared key is a finding and its value is not walked, so one typo reports once. A
+    `[[files]]` row with no `include` KEY is a finding too: `rule_sources` reads `include` and
+    `root_relative` only, so such a row names no source and the kit's other rules decide its file's
+    role. An `include = []` row is a declared rule with no gov bytes, and passes.
+
+    The reader half runs once over the declaration: each reader other than DOC_ONLY must exist under
+    `root` and spell its key in quotes. That is a FLOOR, not proof the reader reads the key from that
+    table. A missing reader is skipped, not graded, only when all three hold (DEPL-dBlankedReceipt-4
+    S2): its top path below the tool root, a kit directory or a tool-root file, does not exist; no
+    `[[entry]]` descriptor and no `[[exempt]]` path of this tree's registry sits at that top path; and
+    no walked descriptor carries the key at the table it is cited for. That is the reader of a kit a
+    scratch gov holding govkit and one demo kit neither holds nor needs, which it must not hold
+    untracked-and-unclaimed either. Any other missing reader, a misspelled kit segment or a missing
+    tool-root file among them, is the finding `does not exist`. The skip is decided per citation, and
+    each skipped reader path is appended once to `ungraded` when the caller passes a list, so
+    selfcheck prints the count instead of a silent pass.
+    Returns the findings, descriptors first, and the number of key occurrences graded.
+    """
+    found: list[str] = []
+    graded = 0
+    carried: set[tuple[str, str]] = set()
+    for eid, (d, _dpath) in descs.items():
+        todo: list[tuple[str, int | None, dict]] = [("", None, d)]
+        while todo:
+            table, row, node = todo.pop(0)
+            declared = DESCRIPTOR_KEYS.get(table, {})
+            where = f"entry '{eid}' table {table or '<top>'}" + ("" if row is None else f" row {row}")
+            nested: list[tuple[str, int | None, dict]] = []
+            for key, val in node.items():
+                graded += 1
+                carried.add((table, key))
+                if "*" not in declared and key not in declared:
+                    found.append(f"{where}: undeclared key '{key}' — DESCRIPTOR_KEYS names no reader "
+                                 f"for it, so nothing reads its value. Declare it with its reader, "
+                                 f"or remove it")
+                    continue
+                sub = f"{table}.{key}" if table else key
+                if isinstance(val, dict):
+                    nested.append((sub, None, val))
+                elif isinstance(val, list) and val and all(isinstance(x, dict) for x in val):
+                    nested += [(sub, n, x) for n, x in enumerate(val)]
+            if table == "files" and "include" not in node:
+                found.append(f"{where}: names no source — it carries no `include`, so it claims "
+                             f"nothing and the kit's other rules decide its file's role. Spell "
+                             f"`include`; an empty list declares a rule with no gov bytes")
+            todo[0:0] = nested
+    troot = derive_tool_root(root)
+    head = f"{troot}/" if troot else ""
+    reg = load_registry(root)
+    named = {p[len(head):].split("/", 1)[0]
+             for p in ([e.get("descriptor") for e in reg.get("entry", []) or []]
+                       + [x.get("path") for x in reg.get("exempt", []) or []])
+             if isinstance(p, str) and p.startswith(head)}
+    texts: dict[str, str | None] = {}
+    for table, keys in DESCRIPTOR_KEYS.items():
+        for key, reader in keys.items():
+            if key == "*" or reader == DOC_ONLY:
+                continue
+            path = resolve_prefix_token(reader, troot)
+            rel = path[len(troot) + 1:] if troot and path.startswith(f"{troot}/") else path
+            top = rel.split("/", 1)[0]
+            if (not (root / (f"{troot}/{top}" if troot else top)).exists() and top not in named
+                    and (table, key) not in carried):
+                if ungraded is not None and path not in ungraded:
+                    ungraded.append(path)
+                continue
+            if path not in texts:
+                p = root / path
+                texts[path] = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else None
+            text = texts[path]
+            at = f"DESCRIPTOR_KEYS table {table or '<top>'} key '{key}'"
+            if text is None:
+                found.append(f"{at}: its reader {path} does not exist")
+            elif f'"{key}"' not in text and f"'{key}'" not in text:
+                found.append(f"{at}: its reader {path} never spells '{key}' in quotes")
+    return found, graded
+
+
 def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
     reg = load_registry(root)
     if fix:
@@ -2052,6 +2298,20 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                            f"it with role '{rule.get('role')}' — a forked source landed as an "
                            f"engine row is overwritten by gov's copy on the next update, and the "
                            f"target's own divergence is destroyed. Declare the rule `forked`")
+
+    # ---- 3e: every descriptor key is one its table declares, every [[files]] rule names a source,
+    #          and every reader DESCRIPTOR_KEYS cites spells the key it is cited for.
+    #          DEPL-dBlankedReceipt-2 S5. Arm 3b grades a rule's `role` VALUE; no arm graded a key
+    #          NAME, so memory-tree's two seed rules spelled `path`, which nothing reads, and both
+    #          files shipped as `engine`. The note is the arm's liveness: an empty walk prints 0.
+    _dk_absent: list[str] = []
+    _dk_found, _dk_graded = check_descriptor_keys(root, descs, _dk_absent)
+    for _dk in _dk_found:
+        r.fail(_dk)
+    r.note(f"descriptor keys: {_dk_graded} occurrence(s) graded in {len(descs)} descriptor(s) "
+           f"against {len(DESCRIPTOR_KEYS)} declared table(s); {len(_dk_absent)} reader(s) that no "
+           f"descriptor here carries a key for and no registry row names, not graded"
+           f"{': ' + ', '.join(_dk_absent) if _dk_absent else ''}")
 
     # ---- 4: no two file rules across the whole registry write the SAME destination.
     #         One source reaching two destinations is legal; two sources contending for one is not.
@@ -3769,6 +4029,116 @@ FORK_DIRECTIONS = ("gov-from-target", "target-from-gov", "both")
 #: changed its keys), and a printer that raised on a missing key would convert a report into a crash
 #: on the single path that exists to avoid acting.
 FORK_RULE_KEYS = ("direction", "record")
+
+#: Every key an `[[outcome]] probe` may carry, mapped to whether the thing it names must be found.
+#: DECLARED ONCE (TOOL-dRedressedBar-11): `classify_outcome` loops over it, and the matrix reads it
+#: both for the agreement rule's union by `want` and for the rule that every shipped key is one here.
+#: `DESCRIPTOR_KEYS["outcome.probe"]` is built from it, never retyped (DEPL-dBlankedReceipt-2).
+OUTCOME_PROBE_KEYS = {"must_exist": True, "must_not_exist": False, "must_not_resolve": False}
+
+#: The reader of a key only a person reads: a reason, a note, a fallback described in prose.
+DOC_ONLY = "doc"
+
+#: The LEG_KEYS members the leg factory renders from a [[gate_leg]] declaration onto gov's manifest
+#: row, from the row or from its [gate_leg.gov] table: every member but `pass_leg`, which pass_legs.py
+#: derives and the factory refuses on a declaration, and `precommit`, which govkit.py reads.
+#: govkit selftest's catalog join reds when the factory's KEY_ORDER or LEG_KEYS holds a member that
+#: either table does not declare (DEPL-dBlankedReceipt-3, DEPL-dBlankedReceipt-4).
+LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces guard impure level name pack purpose "
+                     "reads scope_of signature stage subject tag tests")
+#: Every member a leg's `reads` table admits, on the row or under [gate_leg.gov]: the leg factory's
+#: READ_CLASSES, and `paths`, the one member that is no class (TOOL-aLoweredFloor-7).
+LEG_READ_MEMBERS = "base clock history paths remote"
+
+#: Every key each descriptor table admits, mapped to the repo file that reads it, spelled through
+#: the `{prefix}` token, or to DOC_ONLY. A table is named by its dotted path from the descriptor's
+#: top: "" for the top level, "files" for every [[files]] row, "gate_leg.gov.reads" for the table
+#: under each [[gate_leg]] row's `gov` table. A table whose keys are the kit's own names declares the
+#: single key "*". A key that holds a table or an array of tables is declared in its parent too.
+#: DEPL-dBlankedReceipt-2: a key no reader reads shipped silently (memory-tree's two seed rules
+#: spelled `path`, which govkit never read), and `check_descriptor_keys`, selfcheck arm 3e, now
+#: refuses any key this table does not declare. Each row below is (reader, keys). A key SPELLED
+#: BARE here, space-separated, is quoted nowhere in this declaration, so that arm's reader check
+#: finds it only where its reader quotes it. A table built from a declared tuple takes its keys from
+#: that tuple, so a key set has one spelling: `upgrade` from upgrade_steps.STEP_KEYS, `outcome.probe`
+#: from OUTCOME_PROBE_KEYS, and the fork-rule keys from FORK_RULE_KEYS. That tuple's own quoted
+#: spelling satisfies the reader check, and for `must_exist`, `must_not_exist` and every STEP_KEYS
+#: key it is the only one, so for those keys the check proves only that the cited file declares the
+#: key, not that it reads it, and only the descriptor walk grades them (DEPL-dBlankedReceipt-4). The
+#: four `gate_leg` sets are the leg factory's, spelled once above as LEG_RENDERED_KEYS and
+#: LEG_READ_MEMBERS, bare strings like the rest. `govkit selftest`'s CATALOG_JOINS joins
+#: each reader catalog it lists to this table, and a reader catalog that no row lists is not
+#: joined (DEPL-dBlankedReceipt-3).
+DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
+    table: {key: reader for reader, keys in rows
+            for key in (keys.split() if isinstance(keys, str) else keys)}
+    for table, rows in {
+        "": (("{prefix}/govkit/govkit.py",
+              "adopt check config contract files gate_leg gate_runner_seed generated hole home "
+              "home_root_relative id kind lf_pin marker_carriers outcome regenerate requires "
+              "requires_if scope selectable sentinel version_from why_conditional"),
+             ("{prefix}/playbook/check_layers.py", "layer optional"),
+             ("{prefix}/playbook/render_playbook.py", "block drive placeholder"),
+             ("{prefix}/lib/legacy_ledger.py", "ledger"),
+             ("{prefix}/run-gates/product_tests.py", "test_runner"),
+             ("{prefix}/run-gates/verdict_backends.py", "verdict_backend"),
+             ("{prefix}/loop/factories.py", "command"),
+             ("{prefix}/govkit/upgrade_steps.py", "upgrade"),
+             (DOC_ONLY, "why_two_ids")),
+        "adopt": (("{prefix}/govkit/govkit.py", "argv mutates_index via why_no_regenerate"),
+                  ("{prefix}/check-kit-placeholders.py", "why_no_adopter")),
+        "block": (("{prefix}/playbook/render_playbook.py", "legacy name why"),),
+        "check": (("{prefix}/govkit/govkit.py", "argv none"),),
+        "command": (("{prefix}/loop/factories.py", "run verb"),),
+        "config": (("{prefix}/govkit/govkit.py",
+                    "conditional_keys defaults file optional_keys required_keys_gate "
+                    "required_keys_render"),
+                   (DOC_ONLY, "owner")),
+        "config.defaults": (("{prefix}/govkit/govkit.py", "*"),),
+        "contract": (("{prefix}/govkit/govkit.py", "clause id source"),),
+        "contract.clause": (("{prefix}/govkit/govkit.py", "consumer expect imports probe"),),
+        "drive": (("{prefix}/playbook/render_playbook.py", "command role stage when"),),
+        "files": (("{prefix}/govkit/govkit.py",
+                   "block_id claims include insert link marker_style opt_in role root_relative "
+                   "scope side_effects to"),
+                  ("{prefix}/govkit/govkit.py", FORK_RULE_KEYS),
+                  ("{prefix}/check-kit-placeholders.py", "placeholders"),
+                  (DOC_ONLY, "note why")),
+        "gate_leg": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
+                     ("{prefix}/run-gates/leg_factory.py", "gov unguarded_why"),
+                     ("{prefix}/govkit/govkit.py", "history_depth precommit red_after_land")),
+        "gate_leg.gov": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
+                         ("{prefix}/govkit/govkit.py", "precommit")),
+        "gate_leg.gov.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
+        "gate_leg.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
+        "gate_runner_seed": (("{prefix}/govkit/govkit.py",
+                              "command dedupe_key file grammar kind observed_failed observed_held "
+                              "observed_ran observed_reused observed_skipped run_all_env"),),
+        "generated": (("{prefix}/govkit/govkit.py", "check generator path stage when why write"),),
+        "hole": (("{prefix}/govkit/govkit.py",
+                  "blocks_adopt blocks_gate discharge id kind stands_down why"),),
+        "hole.discharge": (("{prefix}/govkit/govkit.py", "command"),),
+        "hole.stands_down": (("{prefix}/govkit/govkit.py", "when_owned why"),),
+        "ledger": (("{prefix}/lib/legacy_ledger.py",
+                    "direction drain fields home key leg population seed verbatim"),),
+        "lf_pin": (("{prefix}/govkit/govkit.py", "pattern why"),),
+        "optional": (("{prefix}/playbook/check_layers.py", "part point"),
+                     (DOC_ONLY, "fallback")),
+        "outcome": (("{prefix}/govkit/govkit.py", "code means ok probe"),),
+        "outcome.probe": (("{prefix}/govkit/govkit.py", tuple(OUTCOME_PROBE_KEYS)),),
+        "placeholder": (("{prefix}/playbook/render_playbook.py", "class default key kit legacy probe"),
+                        (DOC_ONLY, "why")),
+        "regenerate": (("{prefix}/govkit/govkit.py", "argv check stage writes"),),
+        "requires_if": (("{prefix}/govkit/govkit.py", "kit when_any_key_set"),
+                        (DOC_ONLY, "why")),
+        "test_runner": (("{prefix}/run-gates/product_tests.py", "argv detect levels runner"),),
+        "upgrade": (("{prefix}/govkit/upgrade_steps.py", upgrade_steps.STEP_KEYS),),
+        "verdict_backend": (("{prefix}/run-gates/verdict_backends.py",
+                             "name off_node owner reader workflow"),
+                            ("{prefix}/run-gates/remote_verdict.py", "job step")),
+        "version_from": (("{prefix}/govkit/govkit.py", "file none pattern"),),
+    }.items()
+}
 
 #: DERIVED, never declared beside the table. A role added with any kind other than `write` is
 #: automatically not landable and a role added as `write` is automatically landed, in BOTH verbs,
@@ -5940,33 +6310,23 @@ def marker_pair(style: str, block_id: str) -> tuple[str, str]:
 
 
 def find_block(text: str, open_m: str, close_m: str) -> tuple[int, int] | None:
-    """Locate a marked region. REPRODUCES the shipped splice's refusal table, deliberately.
+    """Locate a marked region: the open and close line indexes `scan_pair` returns, the factory's
+    contract read once (TOOL-dLinkedLibrary-45 S1).
 
-    Column 0, exact equality after stripping exactly ONE trailing CR; exactly one open and one
-    close; close after open. It is REPRODUCED and not imported: the marker contract's own harness
-    names a cross-kit edge as the forbidden shape and says the deliverable is agreement, proven.
-
-    The ONE divergence: zero opens AND zero closes returns None rather than raising, because that is
-    the first-apply case the shipped splice has no reason to support and this writer must.
+    The ONE divergence: no line that BEGINS with the open or the close marker returns None rather
+    than raising, because that is the first-apply case the shipped splice has no reason to support
+    and this writer must. The test is the factory's MALFORMED prefix (TOOL-dLinkedLibrary-64 S12),
+    so a text whose only marker lines are malformed reaches `scan_pair` and is refused, and
+    `write_block` appends no second pair. Every other refusal is the factory's, its RegionError
+    chained as the cause.
     """
     lines = text.split("\n")
-
-    def _is(line: str, mark: str) -> bool:
-        # ONE trailing CR, not all of them — `rstrip("\r")` would accept a line ending in two CRs
-        # that the other readers refuse. Asserted at SOURCE by the contract harness, because on an
-        # MSYS node the runtime strips CR before a fixture can observe it.
-        return (line[:-1] if line.endswith(CR) else line) == mark
-
-    opens = [i for i, l in enumerate(lines) if _is(l, open_m)]
-    closes = [i for i, l in enumerate(lines) if _is(l, close_m)]
-    if not opens and not closes:
+    if not any(l.startswith(open_m) or l.startswith(close_m) for l in lines):
         return None
-    if len(opens) != 1 or len(closes) != 1:
-        raise Refusal(f"expected exactly one marker pair, found {len(opens)} open and "
-                      f"{len(closes)} close")
-    if closes[0] < opens[0]:
-        raise Refusal("the closing marker precedes the opening one")
-    return opens[0], closes[0]
+    try:
+        return scan_pair(lines, open_m, close_m)
+    except RegionError as exc:
+        raise Refusal(str(exc)) from exc
 
 
 def write_block(text: str | None, open_m: str, close_m: str, block: str,
@@ -6785,12 +7145,6 @@ def declares_outcome_for(desc: dict, rc: int) -> bool:
     """Does this descriptor declare ANY `[[outcome]]` block for exactly this exit code?"""
     return any(isinstance(b, dict) and b.get("code") == rc
                for b in (desc.get("outcome") or []))
-
-
-#: Every key an `[[outcome]] probe` may carry, mapped to whether the thing it names must be found.
-#: DECLARED ONCE (TOOL-dRedressedBar-11): `classify_outcome` loops over it, and the matrix reads it
-#: both for the agreement rule's union by `want` and for the rule that every shipped key is one here.
-OUTCOME_PROBE_KEYS = {"must_exist": True, "must_not_exist": False, "must_not_resolve": False}
 
 
 def classify_outcome(target: pathlib.Path, desc: dict, ctx: dict[str, str], rc: int) -> dict | None:

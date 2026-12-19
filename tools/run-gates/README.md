@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.72` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.74` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -1034,8 +1034,10 @@ it ended, `0` when every sample saw none, `unknown` when the census could not se
 the record's `census` file, one line each: epoch second, count or `unknown`, and each tree's root as
 `<pid>:<token>`, never its command line, which can carry a credential. The first sample is taken
 before the first leg dispatches, then one every 60 s, which `GATE_CENSUS_EVERY` overrides with a
-positive integer; the header records the period as `census_every`. A first sample reading `unknown`
-prints one `run-gates: NOTE` line on stderr.
+positive integer; the header records the period as `census_every`. Each sample's `ps -ef` is written
+to `census.ps` in the run's private work directory, bounded at 10 s where `timeout -k` runs, read by
+awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding the bar.
+A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate
 work when its whole line names a script some manifest leg runs, this runner or `run-selftests.sh`,

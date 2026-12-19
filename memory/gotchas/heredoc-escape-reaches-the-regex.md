@@ -3,6 +3,10 @@ name: heredoc-escape-reaches-the-regex
 description: source written through a shell heredoc into a non-raw string turns an escape into a control byte, and the symptom never looks like a quoting problem
 kind: class
 universal: true
+cause: quoting
+language: bash
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # A backspace where a word boundary was meant

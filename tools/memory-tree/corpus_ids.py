@@ -511,6 +511,11 @@ def walk(root: str, conf: dict) -> dict:
     live_readmes, live_links = read_live_readmes(root, m, tracked_set)
 
     waiver = m + "/" + WAIVER
+    import legacy_ledger as LL  # noqa: E402  (deliberately late, as armed() imports it)
+    try:   # every registered ledger home, its population's input as the waiver is (TOOL-dLinkedLibrary-11 S9)
+        homes = {r.home for r in LL.read_registrations(root)}
+    except ValueError as exc:
+        raise Problem(f"corpus_ids: the ledger registrations do not read: {str(exc).splitlines()[0]}") from None
     # TOOL-dTotalRecall-23 S4: each file's path-independent harvest is its `id-harvest` leg row where the
     # index holds its unchanged blob, else `extract_ids` over its text; the classification by path stays here.
     harvests, legs = read_rows_at(root, corpus, "id-harvest")
@@ -575,8 +580,9 @@ def walk(root: str, conf: dict) -> dict:
             if not now and not admitted:
                 continue
             # The waiver is check 14's INPUT, not a citation: counted as one, every row kept its own
-            # id alive and the stale guard could never fire for an id nothing else cites.
-            if now and p != waiver:
+            # id alive and the stale guard could never fire for an id nothing else cites. So is every
+            # registered ledger home: its rows hold the ids its population keys, dangling by design.
+            if now and p != waiver and p not in homes:
                 for i in ids:
                     cites.setdefault(i, set()).add(p)
             for tok in toks:
@@ -1618,6 +1624,17 @@ def cmd_selftest() -> int:
         arm("--measure's orphan rows equal check 14's orphan count", "1 == 1",
             lambda: "%d == %d" % (_measure_lines(tM, cM).index("# memory/project/corpus-path-unresolved.txt") - 1,
                                   sum("never defined" in l for l in checks(walk(tM, cM)))))
+        # TOOL-dLinkedLibrary-11 S9: a home a `[[ledger]]` table registers is no citation, the waiver home
+        # present beside it; the control is the same file before any table registers it, an orphan.
+        tL = os.path.join(base, "ledger-home"); os.makedirs(tL)
+        cL = _scratch(tL, extra={"memory/project/held.txt": "src/a.py\tARCH-tGhost-9\t1\tabcdef12\tseeded\n"})
+        arm("an unregistered home's id is a check 14 orphan", "ARCH-tGhost-9 is cited but never defined",
+            lambda: "\n".join(checks(walk(tL, cL))))
+        _w(tL, "kit.toml", '[[ledger]]\npopulation = "held"\nleg = "x"\nseed = ["x"]\nkey = "site"\n'
+                           'fields = ["path", "ref"]\ndrain = "key"\ndirection = "shrink-only"\n'
+                           'home = "memory/project/held.txt"\n')
+        run("git", "add", "-A", cwd=tL); run("git", "commit", "-q", "-m", "k", "--no-verify", cwd=tL)
+        arm("a registered ledger home's ids are no check 14 citation", None, lambda: checks(walk(tL, cL)))
 
         # TOOL-aMendedFleet-26 — the `missing:` form. The same undefined id as the orphan arm above,
         # written in the form, is no orphan and is counted on its own; the form naming an id the

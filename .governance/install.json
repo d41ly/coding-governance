@@ -227,6 +227,18 @@
       "source": "tools/lexicon/lexicon-suffix-waivers.txt"
     },
     {
+      "path": "tools/memory-tree/build-readme-slot-limits.txt",
+      "kit": "memory-tree",
+      "role": "seed",
+      "source": "tools/memory-tree/build-readme-slot-limits.txt"
+    },
+    {
+      "path": "tools/memory-tree/build-readme-slot-highwater.txt",
+      "kit": "memory-tree",
+      "role": "seed",
+      "source": "tools/memory-tree/build-readme-slot-highwater.txt"
+    },
+    {
       "path": "tools/memory-tree/.memory-tree.conf.example",
       "kit": "memory-tree",
       "role": "engine",
@@ -269,6 +281,24 @@
       "source": "tools/memory-tree/adopt-memory-tree.sh"
     },
     {
+      "path": "tools/memory-tree/adopt_program.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "path": "tools/memory-tree/annotations.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/annotations.py"
+    },
+    {
+      "path": "tools/memory-tree/annotations.sh",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/annotations.sh"
+    },
+    {
       "path": "tools/memory-tree/asbuilt_view.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -279,18 +309,6 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/backlog.py"
-    },
-    {
-      "path": "tools/memory-tree/build-readme-slot-highwater.txt",
-      "kit": "memory-tree",
-      "role": "engine",
-      "source": "tools/memory-tree/build-readme-slot-highwater.txt"
-    },
-    {
-      "path": "tools/memory-tree/build-readme-slot-limits.txt",
-      "kit": "memory-tree",
-      "role": "engine",
-      "source": "tools/memory-tree/build-readme-slot-limits.txt"
     },
     {
       "path": "tools/memory-tree/build_records.py",
@@ -359,6 +377,12 @@
       "source": "tools/memory-tree/coverage_join.py"
     },
     {
+      "path": "tools/memory-tree/decision_rubric.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/decision_rubric.py"
+    },
+    {
       "path": "tools/memory-tree/design_lib.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -369,6 +393,12 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "path": "tools/memory-tree/extract_code.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/extract_code.py"
     },
     {
       "path": "tools/memory-tree/gen_build_index.py",
@@ -431,10 +461,22 @@
       "source": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "path": "tools/memory-tree/library_views.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/library_views.py"
+    },
+    {
       "path": "tools/memory-tree/marker-contract.test.sh",
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/marker-contract.test.sh"
+    },
+    {
+      "path": "tools/memory-tree/marker-words.toml",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/marker-words.toml"
     },
     {
       "path": "tools/memory-tree/merge-rows.py",
@@ -483,6 +525,30 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "path": "tools/memory-tree/record_origin.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/record_origin.py"
+    },
+    {
+      "path": "tools/memory-tree/research_returns.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "path": "tools/memory-tree/retrofit_progress.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
+      "path": "tools/memory-tree/reuse_entries.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/reuse_entries.py"
     },
     {
       "path": "tools/memory-tree/routed_commits.py",
@@ -707,6 +773,12 @@
       "source": "tools/runlog/extract.py"
     },
     {
+      "path": "tools/runlog/follow_through.py",
+      "kit": "runlog",
+      "role": "engine",
+      "source": "tools/runlog/follow_through.py"
+    },
+    {
       "path": "tools/runlog/kit.toml",
       "kit": "runlog",
       "role": "engine",
@@ -815,6 +887,18 @@
       "source": "tools/hooks/format-guard.fragment.json"
     },
     {
+      "path": "tools/hooks/annotations-read.js",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/annotations-read.js"
+    },
+    {
+      "path": "tools/hooks/annotations-read.fragment.json",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/annotations-read.fragment.json"
+    },
+    {
       "path": "tools/codebase-map/INVENTORY-DERIVATION.md",
       "kit": "codebase-map",
       "role": "engine",
@@ -839,6 +923,12 @@
       "source": "tools/codebase-map/check_gate_coverage.py"
     },
     {
+      "path": "tools/codebase-map/dossier_move.py",
+      "kit": "codebase-map",
+      "role": "engine",
+      "source": "tools/codebase-map/dossier_move.py"
+    },
+    {
       "path": "tools/codebase-map/extract_code.py",
       "kit": "codebase-map",
       "role": "engine",
@@ -849,6 +939,12 @@
       "kit": "codebase-map",
       "role": "engine",
       "source": "tools/codebase-map/gen_map.py"
+    },
+    {
+      "path": "tools/codebase-map/house_index.py",
+      "kit": "codebase-map",
+      "role": "engine",
+      "source": "tools/codebase-map/house_index.py"
     },
     {
       "path": "tools/codebase-map/kit.toml",
@@ -873,18 +969,6 @@
       "kit": "codebase-map",
       "role": "engine",
       "source": "tools/codebase-map/map_lib.py"
-    },
-    {
-      "path": "tools/codebase-map/reuse-lookup.agent.md",
-      "kit": "codebase-map",
-      "role": "engine",
-      "source": "tools/codebase-map/reuse-lookup.agent.md"
-    },
-    {
-      "path": "tools/codebase-map/reuse_lookup.py",
-      "kit": "codebase-map",
-      "role": "engine",
-      "source": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "path": "tools/codebase-map/test_codebase_map.template.py",
@@ -959,6 +1043,12 @@
       "source": "tools/playbook/adopt-playbook.sh"
     },
     {
+      "path": "tools/playbook/adopt_instructions.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "path": "tools/playbook/aliases.toml",
       "kit": "playbook-render",
       "role": "engine",
@@ -969,6 +1059,12 @@
       "kit": "playbook-render",
       "role": "engine",
       "source": "tools/playbook/check_layers.py"
+    },
+    {
+      "path": "tools/playbook/code_enrich.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/code_enrich.py"
     },
     {
       "path": "tools/playbook/code_record.py",
@@ -1035,6 +1131,12 @@
       "kit": "playbook-render",
       "role": "engine",
       "source": "tools/playbook/fleet.toml"
+    },
+    {
+      "path": "tools/playbook/gov_code.py",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/gov_code.py"
     },
     {
       "path": "tools/playbook/gov_tag.py",
@@ -2182,6 +2284,12 @@
     },
     {
       "id": "roles/reviewers-to-gov-reviewer",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/retire-reuse-lookup",
       "introduced": null,
       "state": "applied",
       "via": "witness"

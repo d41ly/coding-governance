@@ -150,6 +150,9 @@ memory/project/encoding-js-sites.txt merge=rows
 memory/project/path-literal-sites.txt merge=rows
 memory/project/quoting-sites.txt merge=rows
 memory/project/shell-role.txt merge=rows
+# TOOL-dLinkedLibrary-11 S5: the annotations legacy and the untouched long comment blocks.
+memory/project/annotation-resolve-legacy.txt merge=rows
+memory/project/untouched-long-blocks.txt merge=rows
 
 # Wholly GENERATED views: a merge takes this side, and check 9 (gen_build_index.py --check) or
 # check 17 (gotchas.py --check) then reds the stale result until `--write` re-renders it.
@@ -158,6 +161,8 @@ memory/project/shell-role.txt merge=rows
 memory/LIVE.md merge=ours
 memory/ledger/*.md merge=ours
 memory/gotchas/INDEX.md merge=ours
+# The library views memory.library-views arms (TOOL-dLinkedLibrary-6 S6), re-rendered by check 9's --write.
+memory/views/*.md merge=ours
 # The as-built view DESIGN_VIEW names (TOOL-dTrueNorth-20 S15): every chain build's run that lands a
 # deviation record re-renders this one file, so two concurrent runs both rewrite its head count line.
 # A merge takes this side, and push-main's `regen.py --write` re-renders it through the generator's
@@ -170,6 +175,13 @@ memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md 
 # lander's `regen.py --write` re-renders it through the playbook kit's `[[regenerate]]` row, which names it
 # in `writes`, so the merged lock is the render's and never a line merge of two.
 .governance/instructions.lock merge=ours
+# The pending purposes (TOOL-dLinkedLibrary-15 S6, TOOL-dLinkedLibrary-53 S8): a wholly generated view, so a
+# merge takes this side and the playbook kit's `[[generated]]` row re-renders it at landing.
+memory/project/code-purpose-pending.txt merge=ours
+# Its slot file is headerless sorted rows, so the row driver, which reads a ledger header, cannot key it,
+# and `union` would keep a stale and a fresh slot for one key: git's own text merge conflicts instead.
+# Resolve it by taking one side, then re-running the playbook kit's `code_enrich.py write <file>` with the losing side's rows.
+memory/project/code-purposes.tsv merge=text
 # The loop kit's transition records (TOOL-dDeclaredLoop-49 S3): a record only gains rows, so two
 # worktrees drawing on one build's budget each append a row at its end, where a text merge
 # conflicts. `union` is git's built-in driver and needs no per-node config: it keeps both sides'

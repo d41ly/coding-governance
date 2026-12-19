@@ -2,6 +2,10 @@
 name: fixture-inherits-ambient-machine-state
 description: a hermetic-looking fixture silently reads machine-global config, so it passes everywhere it was written and fails where it was not
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A fixture that reads ambient machine state it never declared

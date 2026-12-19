@@ -1,6 +1,6 @@
 # memory-recall — ask your decision corpus a question, get the records that answer it
 
-<!-- gov:kit memory-recall@1.40 -->
+<!-- gov:kit memory-recall@1.41 -->
 
 A project-agnostic kit that turns a memory-tree corpus into two derived FTS5 tables — one row
 per anchored record, one per heading-bounded chunk — fuses them with reciprocal rank fusion, and
@@ -15,6 +15,12 @@ this port exists to remove, which is why there is no `--memory-root` and no `--f
 conf is required, and its absence is a refusal that prints a two-key stub rather than scaffolding one.
 
 Ported from adopter ic's `scripts/recall/` implementation at `5318064`.
+
+**It is the why-search, and no reuse probe.** It answers a plain-English question over the
+decisions and records, ranked through `record find` with `query.py` as its adapter. It holds no
+code, so it leaves the reuse obligation: a build's reuse evidence is the reuse scout's record,
+`<date>-build-<id>-reuse-scout-<x>.md`, written from the codebase-map kit's house index
+(`help/reuse.md`). Its bench and union stay as they are.
 
 ## What's here
 
