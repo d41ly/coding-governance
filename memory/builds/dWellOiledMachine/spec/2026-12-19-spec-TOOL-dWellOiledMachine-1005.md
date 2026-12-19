@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1005 — the causes check resolves an act id in `Made-by` through the runtime kit's bindings
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 99 · closes TOOL-dTotalRecall-106 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 99 · closes TOOL-dTotalRecall-106 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
