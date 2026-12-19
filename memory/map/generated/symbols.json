@@ -5205,6 +5205,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
     },
     {
@@ -36881,6 +36886,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "remove_tree",

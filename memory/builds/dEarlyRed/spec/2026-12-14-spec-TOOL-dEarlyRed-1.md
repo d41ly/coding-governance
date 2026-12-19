@@ -13,6 +13,13 @@
 | [2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md) | flake | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-2.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-3.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-4.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-5.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-5.md) | leg-tail | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
