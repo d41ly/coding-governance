@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs
 
-**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,9 @@
 | [2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md) | override | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-6-3-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-6-4-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-4-spec-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-6-fold.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-fold.md) | research | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md) | research | — |
 | [2026-12-19-review-DEPL-dBlankedReceipt-6-closing-diff-round2.md](../reviews/2026-12-19-review-DEPL-dBlankedReceipt-6-closing-diff-round2.md) | diff-review | DEPL-dBlankedReceipt-5 |
 
@@ -38,9 +41,10 @@ and T9 (`2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief`); §6 maps each 
   its first argument, `run_dated_commit 2026-08-20T00:00:00 base` and the five like it. Observed by
   AC1, AC2 and AC4.
 - **S2** — A fixture setup step that fails ends the case red, never silently. The case's subshell
-  sets `set -e` before the fixture block, and the block holds one step per line, with no `&&` chain,
-  so every step is one `set -e` sees. A failed step ends the case before the setup line and the
-  engine run. Observed by AC5.
+  sets `set -e` before the fixture block, and the block is the §4 case text as spelled: no `&&`
+  chain, every commit call on its own line, and short steps joined by semicolons. `set -e` sees every
+  member of a semicolon list, so a failed step ends the case before the setup line and the engine
+  run. Observed by AC5.
 - **S3** — Each case asserts its own setup after the fixture block and before the engine runs. HEAD
   is born in every case. MERGE_HEAD stands in merge. A commit deleting the lookup is in history in
   merge, read from MERGE_HEAD, and in indel, read from HEAD. In deleting, the lookup is in HEAD's tree
@@ -254,13 +258,15 @@ The commands run from the worktree root at the unit's commit. `lk <engine> <case
 arm's own `run_lookup_case`, cut from the suite, in a fresh shell, so `set -e` holds as at the
 suite's top level. It prints every line naming the setup, a `tFixture-6` spec or the lookup cutoff.
 `K` is the unit's engine and `B` is the base engine, exported from `f651fbfca` (blob `69c02636`, the
-same as `16191ff7`'s, compared by `git rev-parse` on 2026-12-19).
+same as `16191ff7`'s, compared by `git rev-parse` on 2026-12-19). `R` is the run's scratchpad,
+spelled as a POSIX path: `tar` refuses a drive-letter root, and then no base engine is exported.
 
 ```bash
+R=/path/to/the/run/scratchpad   # set to the run's own, in its POSIX spelling
 W=$PWD; export T=$W/tools/memory-tree/check-memory-hygiene.test.sh
-K=$W/tools/memory-tree/check-memory-hygiene.sh; B=$TEMP/dbr6base/tools/memory-tree/check-memory-hygiene.sh
-rm -rf "$TEMP/dbr6base"; mkdir -p "$TEMP/dbr6base" && git archive f651fbfca tools | tar -x -C "$TEMP/dbr6base"
-LK=$TEMP/dbr6-lk.sh
+K=$W/tools/memory-tree/check-memory-hygiene.sh; B=$R/dbr6base/tools/memory-tree/check-memory-hygiene.sh
+rm -rf "$R/dbr6base"; mkdir -p "$R/dbr6base" && git archive f651fbfca tools | tar -x -C "$R/dbr6base"
+LK=$R/dbr6-lk.sh
 cat > "$LK" <<'EOS'
 SCRIPT=$1; D=memory/builds/tFixture
 eval "$(sed -n '/^good() { cat <<.EOF.$/,/^good10() /p' "$T")"
@@ -358,6 +364,10 @@ none
   `df09346b6`. Its three items are S1 to S3; S4 is the call-site half of item 3, without which a case
   whose setup fails would be graded on its verdict lines alone. The harness and every plant of §6 were
   run on 2026-12-19 over a scratch copy of the §4 case text, at both engines.
+- rev-2 · 2026-12-19 · §2 S2 · §6 · folds `2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-12`
+  (editorial): S2 states the §4 case text as spelled, short steps joined by semicolons; and
+  `2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-13` (editorial): the §6 harness roots its files
+  at the run's scratchpad in a POSIX spelling, in place of `$TEMP`. No criterion's observation moves.
 
 ## 10. Reuse audit
 
