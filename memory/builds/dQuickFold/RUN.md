@@ -20,7 +20,7 @@ hold-code: owner-decision
 held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · handoff · 0 touching
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
 gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 4fd494637e17bcd84b4e505edd3fb3207fac1876
@@ -90,3 +90,5 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T21:16:21Z hold · item owner-decision · reason until owner · reaped 35a5711e · resume none(owner)
 
 2026-12-19T11:02:38Z resume · item dQuickFold · reason held · keepalive 13d7b244 · manual
+
+2026-12-19T12:27:20Z decision · item push dQuickFold to main once with the pre-push hook skipped? · reason the landing is prepared on main 16191ff7 and the build's own reds are fixed; the hook still refuses over two reds main already has, routed commits at 9d651247 and record-kinds on the retired lookup log in the shared git directory. Options: skip the hook for one push, or waive the commit and move the log aside and run another full bar. Refused unasked: skipping a hook and moving shared machine state are the owner's. Leak shapes is green run alone at main and here, so the earlier records calling it inherited are wrong
