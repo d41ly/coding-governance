@@ -11,6 +11,7 @@
 - DEPL-dBlankedReceipt-10 · filed 2026-12-19 · held red: suite annotations-read self-test red at 16191ff7 on the daily held job, run 50474624748 · seen `{prefix}/hooks/annotations-read.test.sh`@16191ff7 run `bash {prefix}/hooks/annotations-read.test.sh` · accept the suite is green on the daily held job at the default branch's tip
 - DEPL-dBlankedReceipt-11 · filed 2026-12-19 · held red: suite annotations selftest red at 16191ff7 on the daily held job, run 50474624748 · seen `{prefix}/memory-tree/annotations.py`@16191ff7 run `python3 {prefix}/memory-tree/annotations.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
 - DEPL-dBlankedReceipt-12 · filed 2026-12-19 · DESCRIPTOR_KEYS RETYPES OBSERVED_KEYS IN THE SAME FILE. tools/govkit/govkit.py spells gate_runner_seed's observed_ keys by hand although OBSERVED_KEYS, derived from OBSERVED_STATES, holds them lower in the module, and no import barrier stands between them; the CATALOG_JOINS selftest catches a key missing from the table and not a stale extra one · accept DESCRIPTOR_KEYS takes the observed_ keys from OBSERVED_KEYS, and a planted extra key in the table reds the join
+- DEPL-dBlankedReceipt-13 · filed 2026-12-19 · loosening deviation: record 2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5 of unit DEPL-dBlankedReceipt-2; revert with `git revert --no-edit 09ecc844ee1405e61501a41592a7f6c71c382b3b`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming DEPL-dBlankedReceipt-2, or the pass is reverted
 
 ## Dispositions
 - SEV · TOOL-dBlankedReceipt-1 · LOW · it only refuses too much, and no tree here has re-added the lookup
@@ -33,3 +34,5 @@
 - KEEP · DEPL-dBlankedReceipt-11 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · DEPL-dBlankedReceipt-12 · LOW · the join already reds a missing key, so the copy cannot drop one silently
 - KEEP · DEPL-dBlankedReceipt-12 · a low found by the reuse scout at the close, after the build; a later govkit unit takes it
+- SEV · DEPL-dBlankedReceipt-13 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
+- KEEP · DEPL-dBlankedReceipt-13 · filed by the close for the owner's review of a deviation; outside this build's goal

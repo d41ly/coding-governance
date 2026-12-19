@@ -9,10 +9,11 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17976875518941578925-2017 db1e6f56
+asks-at-landing: TOOL-dBlankedReceipt-1=OPEN TOOL-dBlankedReceipt-2=OPEN TOOL-dBlankedReceipt-3=OPEN TOOL-dBlankedReceipt-4=CLOSED DEPL-dBlankedReceipt-7=OPEN DEPL-dBlankedReceipt-8=OPEN DEPL-dBlankedReceipt-9=OPEN DEPL-dBlankedReceipt-10=OPEN DEPL-dBlankedReceipt-11=OPEN DEPL-dBlankedReceipt-12=OPEN
+gates-run: unattended-179769839061491711250-1870 35c653d8
 parked-surfaced: yes
 keepalive-reaped: yes
-units-at-landing: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4
+units-at-landing: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
 hold-run: 
 hold-streak: 1 · at dbca7bc8
 resume-owed: none · owner
@@ -24,7 +25,7 @@ held-from: BUILDING
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 3c6d12db17584eee2aeb300bc011ab1907fe4d7b
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
