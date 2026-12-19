@@ -1414,3 +1414,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T11:45:15Z brief · item TOOL-dWellOiledMachine-997 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T12:03:09Z fix-pass · item TOOL-dWellOiledMachine-997 · reason reds 0 · CONVERGED
+
+2026-12-19T12:44:13Z dispatch · item f5ea118b TOOL-dWellOiledMachine-998 · reason memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/project/unread-params.txt tools/gate-legs.json tools/govkit/registry.toml tools/govkit/steps/gov_session.py tools/govkit/steps/node_salt.py tools/govkit/steps/unattended_dissolve.py tools/playbook/tag_index.py tools/run-gates/py_reads.py tools/runtime/admission.py tools/runtime/beat.py tools/runtime/commit_keys.py tools/runtime/discover.py tools/runtime/intake.py tools/runtime/ledgers.py tools/runtime/lifecycle.py tools/runtime/pick.py tools/runtime/progress_fixture.py tools/runtime/ratify.py tools/runtime/session_binding.py tools/runtime/shape.py tools/runtime/trace.py tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-998-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-998.md
+
+2026-12-19T12:44:18Z brief · item TOOL-dWellOiledMachine-998 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T13:23:38Z fix-pass · item TOOL-dWellOiledMachine-998 · reason reds 0 · CONVERGED

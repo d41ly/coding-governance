@@ -13,7 +13,7 @@ observed on 2026-12-19 over base `f5ea118b4` with this pass's change applied.
   `pick.py`; `shape.py --fixture --plant reconcile-shape`; `trace.py --fixture`, after the first deviation below;
   `session_binding.py --fixture --plant precompact`; `progress_fixture.py --case replay`; and the five
   `admission.py fixture --case` runs. `ratify.py` named 4 checks of its own as owed (PINNED 2026-12-19).
-  Owed: `lifecycle_fixture.py --case withdraw` did not return within a 280 s bound, beside seven other fixtures
+  Owed: `lifecycle_fixture.py --case withdraw` did not return within a 280 s bound (PINNED 2026-12-19), beside seven other fixtures
   (PINNED 2026-12-19), and was not run again. It had printed `life — item.life.snapshot · fxLife · withdrawn`, with no
   `TypeError`; the steps after that line were not seen. Owed too: `settings-merge.py --selftest` and the five
   `commit_keys.py --selftest --plant` runs, which carry the flag. In their place, a parse of the changed files bound 25
@@ -21,7 +21,7 @@ observed on 2026-12-19 over base `f5ea118b4` with this pass's change applied.
   among them; `FixtureStore` wrote and read a value with `home` passed by position; and every function of the
   commit-keys plant table takes two arguments.
 - AC4 — partly owed. `node_salt.py --fixture` printed `node-salt: PASS`, and the six step verbs over an empty
-  repository each exited 0. Owed: `gov_tag.py show hook.spawn-guard` did not return within 100 s beside eight running
+  repository each exited 0. Owed: `gov_tag.py show hook.spawn-guard` did not return within 100 s (PINNED 2026-12-19) beside eight running
   fixtures (PINNED 2026-12-19), and was not run again. In its place `extract_hook`, called by position over
   `tools/roles/spawn-guard.fragment.json`, returned `hook.spawn-guard` at line 2 (PINNED 2026-12-19).
 - AC5 — `py_reads.py --guards` exited 0 with no `RED guard` line for 'runtime selftest', over a closure of 119
