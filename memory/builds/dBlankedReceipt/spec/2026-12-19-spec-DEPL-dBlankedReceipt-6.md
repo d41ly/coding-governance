@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
