@@ -9,7 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-asks-at-landing: TOOL-dReboundCard-1=OPEN TOOL-dReboundCard-2=OPEN TOOL-dReboundCard-3=OPEN TOOL-dReboundCard-4=OPEN TOOL-dReboundCard-5=OPEN TOOL-dReboundCard-6=OPEN TOOL-dReboundCard-7=OPEN TOOL-dReboundCard-8=OPEN TOOL-dReboundCard-9=OPEN
+asks-at-landing: TOOL-dReboundCard-1=OPEN TOOL-dReboundCard-2=OPEN TOOL-dReboundCard-3=OPEN TOOL-dReboundCard-4=OPEN TOOL-dReboundCard-5=OPEN KICK-dReboundCard-6=OPEN TOOL-dReboundCard-6=OPEN KICK-dReboundCard-7=OPEN TOOL-dReboundCard-7=OPEN KICK-dReboundCard-8=OPEN TOOL-dReboundCard-8=OPEN TOOL-dReboundCard-9=OPEN TOOL-dReboundCard-10=OPEN
 units-at-landing: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5
 hold-run: 
 hold-streak: 1 · at 33b28fec
@@ -22,10 +22,10 @@ held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 81 touching
-gates-run: unattended-179727959553655325272-1128514 68f9380f
+gates-run: unattended-17977152440237122520-88029 b4bebdf2
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 25394f5ebf7b2b445cb90bd5ff62f12b92ea0694
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-goodall-eb8cca

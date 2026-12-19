@@ -65,7 +65,7 @@ ids TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9 TOOL-dReboundCar
 | [KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line](spec/2026-12-14-spec-KICK-dReboundCard-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 71 bound to this build, across 4 record folder(s).
+Records: 72 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -105,7 +105,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
 | widen | `2026-12-15-build-KICK-dReboundCard-5-widen-4.md`, `2026-12-15-build-KICK-dReboundCard-5-widen-3.md` and 2 more under build/ |
 | leg-tail | `2026-12-15-build-KICK-dReboundCard-1-leg-tail-8.md`, `2026-12-15-build-KICK-dReboundCard-1-leg-tail-7.md` and 6 more under build/ |
-| flake | `2026-12-19-build-KICK-dReboundCard-1-flake-2.md`, `2026-12-15-build-KICK-dReboundCard-1-flake-1.md` |
+| flake | `2026-12-20-build-KICK-dReboundCard-1-flake-3.md`, `2026-12-19-build-KICK-dReboundCard-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md`, `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md` |
 | logs | `2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md`, `2026-12-14-build-KICK-dReboundCard-4-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 13 open |
