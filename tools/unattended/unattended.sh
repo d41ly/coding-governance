@@ -98,7 +98,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.149 # gov:kit unattended@1.149 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.150 # gov:kit unattended@1.150 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -1991,10 +1991,10 @@ read_recorded_phase() { # run-state file -> the phase fact, exactly as written; 
 # landing land" and never "who drives this slug", and it is matched by the LANDING COMMIT, so an
 # earlier run's line never marks a new landing finished.
 read_utc_now() { date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null; }
-# THE ONE COMMON-DIR DERIVATION, with two consumers: the landed log and unit 28's process ledger,
-# whose `resolve_procs_path` takes its directory from here. The COMMON dir and never the
-# per-worktree `resolve_sidecar_dir`: one log and one ledger per slug on the node. A main worktree
-# cannot tell the two apart, because there both directories are one.
+# THE ONE COMMON-DIR DERIVATION, with three consumers: the landed log, unit 28's process ledger,
+# whose `resolve_procs_path` takes its directory from here, and the gate-guard's grant authority
+# below. The COMMON dir and never the per-worktree `resolve_sidecar_dir`: one log and one ledger per
+# slug on the node. A main worktree cannot tell the two apart, because there both directories are one.
 resolve_landed_log() { # slug -> the landed log's path on this node, shared by every worktree
   local _ll_cd
   _ll_cd=$(cd "$(GIT rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd) || return 1
@@ -2024,6 +2024,38 @@ read_landed_observation() { # slug · landing commit -> 0 with LO_SHA and LO_UTC
   [ -n "$_lr_l" ] || return 1
   LO_UTC=${_lr_l%% *}; LO_SHA="$2"
   return 0
+}
+# TOOL-dEarlyRed-12 - THE GRANT AUTHORITY, what the gate-guard hook grants a touched kit's suite on:
+# `<common dir>/suite-grants/runs/<slug>`, three lines in the record's own grammar, `run-branch:`,
+# `phase:` and `base:`, replaced whole through a staging name beside it. Under `suite-grants/` because
+# scratch-guard already refuses an agent's write there, so a session's own edit of its `RUN.md` cannot
+# forge it; under `runs/` so no name in it can be a session's `<id>.tsv`. VALIDATED SHAPES ONLY: a slug
+# `check_slug_shape` passes and three values each non-empty and free of whitespace, so no line can
+# carry a forged fact. Its callers are the writers of the phases the hook grants at, `verb_phase`,
+# `verb_close` and `run_takeover`'s released hold, each after its last write of the record and before
+# its stage. A failure prints one `unattended: grant authority` line and the verb goes on: the only
+# cost is the owner's `slow suites:` line at the close.
+write_grant_authority() { # slug · run-branch · phase · base -> 0 when the run's authority file was replaced
+  local _ga_f _ga_t _ga_v _ga_why=""
+  check_slug_shape "${1:-}" || _ga_why="the slug is not a build-folder name"
+  for _ga_v in "${2:-}" "${3:-}" "${4:-}"; do
+    case "$_ga_v" in ""|*[[:space:]]*) _ga_why="a fact is empty or carries whitespace" ;; esac
+  done
+  if [ -z "$_ga_why" ]; then
+    if _ga_f=$(resolve_landed_log "$1"); then
+      _ga_f="${_ga_f%/unattended/*}/suite-grants/runs/$1"
+      if ! { mkdir -p "${_ga_f%/*}" && derive_temp_path _ga_t "$_ga_f" \
+             && printf 'run-branch: %s\nphase: %s\nbase: %s\n' "$2" "$3" "$4" >"$_ga_t" && mv -f "$_ga_t" "$_ga_f"; } 2>/dev/null; then
+        [ -z "${_ga_t:-}" ] || rm -f "$_ga_t" 2>/dev/null
+        _ga_why="the file under the git common dir could not be written"
+      fi
+    else
+      _ga_why="the git common dir does not resolve"
+    fi
+  fi
+  [ -n "$_ga_why" ] || return 0
+  echo "unattended: grant authority not written for ${1:-} - $_ga_why, so a suite this run owes needs the owner's slow suites: line at the close" >&2
+  return 1
 }
 
 # ------------------------------------------------------------------------------ the process ledger
@@ -10073,7 +10105,7 @@ ASKROWS
 }
 
 verb_phase() { # slug · phase · witness
-  local slug="$1" want="$2" wit="$3" rel cur
+  local slug="$1" want="$2" wit="$3" rel cur gab
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to move" || return 1
@@ -10133,6 +10165,10 @@ verb_phase() { # slug · phase · witness
   check_phase_gates "$slug" "$DP_PHASE" "$want" || return 1
   set_fact "$rel" phase "$want" || return 1
   set_fact "$rel" witness "$wit" || return 1
+  # TOOL-dEarlyRed-12 S2 - the gate-guard's grant authority, the phase just written beside the record's
+  # branch and base, after the last record write and before the stage; a failure is one line, never a refusal.
+  fact "$rel" run-branch >/dev/null; gab=$_fact; fact "$rel" branch-ref >/dev/null; [ -n "$gab" ] || gab=$_fact
+  fact "$rel" base >/dev/null; write_grant_authority "$slug" "$gab" "$want" "$_fact" || :
   # TOOL-aBoundedVerdict-15 S1 - the SECOND omission, and the reason rev-1's "the only phase writer
   # that does not stage" was wrong. Three of five staged; this and --close were the two that did not.
   # STAGED AFTER THE LAST WRITE, never between two (TOOL-dAlignedCarrier-6, closing review M1): staged
@@ -13135,7 +13171,7 @@ print_resume_orientation() { # run-state file · phase
 # is taken, so a refused take-over writes nothing at all — not the lease, not the phase, not the id.
 # A take-over that half-wrote would leave the slug holding a lease for a session that then stopped.
 run_takeover() { # slug · run-state file · keepalive id · held|working · phase · [restart]
-  local slug="$1" rel="$2" kid="$3" mode="$4" ph="$5" rs="${6:-}" unp hf head how prun ok os op lu
+  local slug="$1" rel="$2" kid="$3" mode="$4" ph="$5" rs="${6:-}" unp hf head how prun ok os op lu gab
   if [ -z "$kid" ]; then
     verb_status "$slug" || true
     fail 59 "a take-over is a change of driver and the new driver has to name itself, because the lease is keyed on the keepalive id and a blank one wedges the slug until the bound expires — the holder's own later resume would then meet the different-id refusal and --replaces cannot name a blank; nothing was written: pass --keepalive-id"
@@ -13207,6 +13243,9 @@ run_takeover() { # slug · run-state file · keepalive id · held|working · pha
     set_fact "$rel" phase "$hf" || return 1
     if [ -n "$head" ]; then set_fact "$rel" witness "$head" || return 1; fi
     if [ -n "$unp" ]; then set_fact "$rel" hold-unpushed "" || return 1; fi
+    # TOOL-dEarlyRed-12 S2 - the gate-guard's grant authority at the phase the hold released, before the stage.
+    fact "$rel" run-branch >/dev/null; gab=$_fact; fact "$rel" branch-ref >/dev/null; [ -n "$gab" ] || gab=$_fact
+    fact "$rel" base >/dev/null; write_grant_authority "$slug" "$gab" "$hf" "$_fact" || :
     stage_or_fail "$rel" || return 1
     echo "unattended: taken over — phase $hf · keepalive $kid · the hold is released and this session holds the lease"
     # TOOL-dDerivedDocket-29 S7 - THE RELAUNCH. A hold taken on a second deferred review names the
@@ -15188,7 +15227,7 @@ print_authorization() { # slug -> 0 met · 1 refused · 2 not evaluated
 }
 
 verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
-  local slug="$1" rel item ck unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant
+  local slug="$1" rel item ck unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
   n=${#OV_ITEMS[@]}
   GG_RUN_FACT=""; GG_INH_FACT=""
   check_slug "$slug" || return 1
@@ -15461,6 +15500,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # file still reading RUNNING, which is the two-answers class in the verb whose whole job is to
   # make the record agree with reality.
   set_fact "$rel" phase LANDING || return 1
+  # TOOL-dEarlyRed-12 S2 - the gate-guard's grant authority at LANDING, before the stage, never a refusal.
+  fact "$rel" run-branch >/dev/null; gab=$_fact; fact "$rel" branch-ref >/dev/null; [ -n "$gab" ] || gab=$_fact
+  fact "$rel" base >/dev/null; write_grant_authority "$slug" "$gab" LANDING "$_fact" || :
   # TOOL-aBoundedVerdict-15 S1 - STAGED, like the four other phase writers. The gate leg's entire
   # per-run population is `git ls-files`, which reads the INDEX, so an unstaged LANDING phase is
   # invisible to every leg check; worse, --landed's `check_clean` then refuses because the tree is

@@ -381,7 +381,19 @@ fail=0
 # per `check_hv_line` and `check_hv_value` call. Not gated. Counted off the arm; this pass runs no suite.
 # 524 -> 526, TOOL-aLoweredFloor-10 AC3: arm 15a's and 15f's reads of the verdict record's `scoped`, one
 # `check_hv_value` call each. Counted off the arm; this pass runs no suite.
-FLOOR_ASSERTIONS=526
+# 526 -> 534, TOOL-dEarlyRed-1: arm 14h2's eight, the pass's shell scan through the adapter, counted
+# where no scanner sits beside the kit too. Counted off its `check_pl_value` calls; this pass runs no suite.
+# 534 -> 538, TOOL-dEarlyRed-5 AC5: arm 7c's four, the attributed bar reading a verdict the bar at R
+# kept. Counted off its two `check_attr_line` calls and two `n=$((n+1))` lines; this pass runs no suite.
+# 538 -> 541, TOOL-dEarlyRed-8 AC1: arm 7c's silent-red sub-case, two `check_attr_line` calls and one
+# `n=$((n+1))` line. Counted off the sub-case; this pass runs no suite.
+# 541 -> 545, TOOL-dEarlyRed-9 AC7: arm 7c's no-run-record case, one `check_attr_line` call and three
+# `n=$((n+1))` lines. Counted off the case; this pass runs no suite.
+# 545 -> 600, TOOL-dEarlyRed-13: arm 7c's twelve, six `check_attr_line`, five `check_cache_wt` and one
+# `n=$((n+1))`; arm 7d's twenty-nine, twenty-eight `check_ad_read` runs, its two two-pass loops unrolled,
+# and the prune's `n=$((n+1))`; arm 14h2's fourteen, six `check_pl_value` and four `check_pl_refused` of
+# two each, its skip counting 8 + 14 = 22. None gated. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=600
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -3066,6 +3078,221 @@ build_replay_fixture "$AT/rc" '382 1000 384' '429 1000 384'
 check_attr_line "$(run_attr_bar "$AT/rc" GATE_ATTRIBUTE=HEAD)" "lexicon naming predicates" "OWN · green at R" \
   "AC9 the dCarriedReceipt red measured against pristine R"
 
+# 7c. THE ATTRIBUTION CACHE. TOOL-dEarlyRed-5 AC5. The leg reds on a branch checkout and passes on a
+#     detached HEAD, the shape of the false ratchet red a re-run at R met in its detached worktree. A
+#     plain bar at A keeps the leg's verdict under the common dir; the bar at B, attributed against A,
+#     reads it there and labels the red INHERITED with no R worktree. With the reader's call removed
+#     from `derive_attribution` the leg re-runs detached at A, reads green, and is OWN.
+# build_cache_fixture — 7c's shape, the factory of its three cases: the kit with its cache module, one
+#     leg named $2 running the script $3 (printf %b escapes), committed as A, and the plain bar at A
+#     that keeps the leg's verdict; CF_A is A's sha. add_cache_b commits B, an unrelated file.
+#     TOOL-dEarlyRed-13: a fourth argument is `data/v.txt` at A, tracked, which a leg reads so it can
+#     answer otherwise at B with its script, and so its key, unchanged; a fifth, `dirty`, edits that
+#     file uncommitted for the bar at A and restores it after.
+build_cache_fixture() { # dir · leg name · leg script · [data/v.txt at A] · [dirty]
+  local d=$1
+  mkdir -p "$d/$KIT_REL" "$d/fx" "$d/doc" "$d/data"
+  cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
+    "$KITDIR/attr_cache.py" "$d/$KIT_REL/" 2>/dev/null
+  ( cd "$d" && git init -q --template= -b main . ) >/dev/null 2>&1
+  printf '%b' "$3" > "$d/fx/leg.sh"
+  [ -z "${4:-}" ] || printf '%b' "$4" > "$d/data/v.txt"
+  printf '[\n  {"name": "%s", "argv": ["bash", "fx/leg.sh"]}\n]\n' "$2" > "$d/$ATL"
+  ( cd "$d" && git add -A && git commit -qm A ) >/dev/null 2>&1
+  CF_A=$(git -C "$d" rev-parse HEAD)
+  [ -z "${5:-}" ] || printf 'dirt\n' >> "$d/data/v.txt"
+  run_attr_bar "$d" >/dev/null
+  [ -z "${5:-}" ] || git -C "$d" checkout -q -- data/v.txt
+}
+add_cache_b() { # dir
+  printf 'an unrelated file\n' > "$1/doc/b.txt"
+  ( cd "$1" && git add -A && git commit -qm B ) >/dev/null 2>&1
+}
+CF_BRANCH='#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\necho bad\nexit 1\n'
+AC="$AT/ac"; build_cache_fixture "$AC" "branch only" "$CF_BRANCH"; _aca=$CF_A
+add_cache_b "$AC"
+acout=$(run_attr_bar "$AC" GATE_ATTRIBUTE="$_aca")
+check_attr_line "$acout" "branch only" "INHERITED" "TOOL-dEarlyRed-5 AC5 a red the bar at R kept reads INHERITED"
+check_attr_line "$acout" "branch only" "from R's cached run" "TOOL-dEarlyRed-5 AC5 the line names the cached run"
+n=$((n+1))
+printf '%s\n' "$acout" | grep -qE "^attributed 1 of 1 red legs against ${_aca:0:8} · .* · 1 from the cache$" \
+  || { echo "canary: attribution — TOOL-dEarlyRed-5 AC5 the summary does not end \` · 1 from the cache\`"; printf '%s\n' "$acout" | grep -E '^(GATE attr|attributed)' | sed 's/^/    /'; fail=1; }
+n=$((n+1))
+case "$acout" in
+  *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-5 AC5 a cached verdict still made an R worktree"; fail=1 ;;
+esac
+# 7c, A SILENT RED. TOOL-dEarlyRed-8 AC1. The same shape, with a leg that reds printing nothing. Both
+#     run-record copies open with their header line, so a cached comparison that kept it matched two
+#     header-only copies and read INHERITED · offenders 0, where the R run reads DEAD PROBE (KF14). The
+#     cache now drops the header and refuses an empty body, R's first, with no R worktree.
+AS="$AT/as"
+build_cache_fixture "$AS" "silent" '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\nexit 1\n'
+add_cache_b "$AS"
+asout=$(run_attr_bar "$AS" GATE_ATTRIBUTE="$CF_A")
+check_attr_line "$asout" "silent" "DEAD PROBE · R's output normalises to nothing" "TOOL-dEarlyRed-8 AC1 a silent red the bar at R kept is a DEAD PROBE"
+check_attr_line "$asout" "silent" "cached from run" "TOOL-dEarlyRed-8 AC1 the line names the cached run"
+n=$((n+1))
+case "$asout" in
+  *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-8 AC1 a cached silent red still made an R worktree"; fail=1 ;;
+esac
+# 7c, AN ENTRY NO RUN RECORD VOUCHES FOR. TOOL-dEarlyRed-9 AC7. The first case's shape, with the
+#     fixture's run records removed after the bar at A: its entry stays in the store, the shape a
+#     planted entry has, and `attr_cache.py read` now admits an entry only while the run record that
+#     earned it agrees with it. So the cache misses and the leg re-runs at R in an R worktree, green on
+#     the detached HEAD, and is OWN. Before the binding the entry alone answered, INHERITED from the cache.
+#     The first case above, records retained, is this one's control: there a bound entry still hits.
+AP="$AT/ap"; build_cache_fixture "$AP" "branch only" "$CF_BRANCH"
+n=$((n+1))
+[ -n "$(ls -A "$AP/.git/gate-attr-cache/${CF_A:0:2}/$CF_A" 2>/dev/null)" ] \
+  || { echo "canary: attribution — TOOL-dEarlyRed-9 AC7 the bar at A kept no entry, so the arm grades nothing"; fail=1; }
+rm -rf "$AP"/.git/gate-run/*/
+add_cache_b "$AP"
+apout=$(run_attr_bar "$AP" GATE_ATTRIBUTE="$CF_A")
+check_attr_line "$apout" "branch only" "OWN · green at R" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R"
+n=$((n+1))
+case "$apout" in
+  *"R worktree"*) : ;;
+  *) echo "canary: attribution — TOOL-dEarlyRed-9 AC7 an entry with no run record still answered: no R worktree was made"; fail=1 ;;
+esac
+n=$((n+1))
+case "$apout" in
+  *" from the cache"*) echo "canary: attribution — TOOL-dEarlyRed-9 AC7 the summary still counts a leg from the cache"; fail=1 ;;
+esac
+# 7c, EACH CACHED BRANCH. TOOL-dEarlyRed-13 AC8. One leg reading `data/v.txt`, its first line the exit
+#     and the rest its output, so it answers otherwise at A and at B through a tracked file B's commit
+#     changes, never through its script, and the key stays the same. Each case asserts the leg's attr
+#     line and whether an R worktree was made: a hit answers from A's run record and makes none.
+#     Two exits with one output is INHERITED, since the header naming the exit is dropped from both
+#     copies; a cached `ok` is OWN; a cached MIXED counts the header-free bodies; a silent L against
+#     a loud cached R is the L-side KF14 guard; and a bar at A on a dirty tree keeps nothing, so the
+#     leg re-runs at R. The cached age probe is the age fixture's, below build_age_fixture.
+CF_DATA='#!/usr/bin/env bash\n{ read -r rc; cat; } < data/v.txt\nexit "$rc"\n'
+run_cache_case() { # dir · leg name · data/v.txt at A · at B -> CC_OUT, the bar at B attributed against A
+  build_cache_fixture "$1" "$2" "$CF_DATA" "$3"
+  printf '%b' "$4" > "$1/data/v.txt"
+  add_cache_b "$1"
+  CC_OUT=$(run_attr_bar "$1" GATE_ATTRIBUTE="$CF_A")
+}
+check_cache_wt() { # output · none or one, the R worktree lines wanted · label -> one counted assertion
+  n=$((n+1))
+  local got=none
+  case "$1" in
+    *"run-gates: R worktree "*"run-gates: R worktree "*) got=more ;;
+    *"run-gates: R worktree "*) got=one ;;
+  esac
+  [ "$got" = "$2" ] || { echo "canary: attribution — $3: wanted $2 R worktree line(s), got $got"; fail=1; }
+}
+run_cache_case "$AT/ce" "two exits" '2\nbad\n' '1\nbad\n'
+check_attr_line "$CC_OUT" "two exits" "INHERITED" "TOOL-dEarlyRed-13 AC8 one output under exit 2 at R and exit 1 at L reads INHERITED"
+check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...answered from the cache"
+run_cache_case "$AT/ck" "cached ok" '0\n' '1\nbad\n'
+check_attr_line "$CC_OUT" "cached ok" "OWN · green at R, cached from run" "TOOL-dEarlyRed-13 AC8 a leg the bar at R kept green reads OWN from the cache"
+check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...with no R worktree"
+run_cache_case "$AT/cm" "cached mixed" '1\nx\ny\n' '1\nx\nz\n'
+check_attr_line "$CC_OUT" "cached mixed" "MIXED · inherited 1 · own 1" "TOOL-dEarlyRed-13 AC8 a cached MIXED counts the header-free bodies"
+check_attr_line "$CC_OUT" "cached mixed" "from R's cached run" "TOOL-dEarlyRed-13 AC8 ...and names the cached run"
+run_cache_case "$AT/cl" "l silent" '1\nbad\n' '1\n'
+check_attr_line "$CC_OUT" "l silent" "DEAD PROBE · L's output normalises to nothing" "TOOL-dEarlyRed-13 AC8 a silent L against a cached R is KF14"
+check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...with no R worktree"
+build_cache_fixture "$AT/cd" "dirty at a" "$CF_BRANCH" 'd\n' dirty
+add_cache_b "$AT/cd"
+CC_OUT=$(run_attr_bar "$AT/cd" GATE_ATTRIBUTE="$CF_A")
+n=$((n+1))
+case "$CC_OUT" in
+  *" from the cache"*) echo "canary: attribution — TOOL-dEarlyRed-13 AC8 a bar at A on a dirty tree kept a verdict the cache answered"; fail=1 ;;
+esac
+check_cache_wt "$CC_OUT" one "TOOL-dEarlyRed-13 AC8 a bar at A on a dirty tree keeps nothing, so the leg re-runs at R"
+
+# 7d. THE CACHE MODULE ALONE. TOOL-dEarlyRed-13 AC6 AC7. `attr_cache.py` driven with no bar, over a
+#     scratch repository tracking `fx/x.sh` and a fake common dir laid out as the runner lays its own:
+#     a run record `gate-run/r1` with its header, leg row `0.leg` and output copy `0.out`. One `write`
+#     keeps one failed entry, and `read --row --argv` hits: the control. Each refusal of
+#     `check_entry_bound` and `parse_entry`, and each input of the key, is staged ALONE, must exit 1
+#     printing nothing, and is restored, after which the control must hit again: a probe staged for
+#     one refusal that still hit would make the arm built on it unable to fail. Then the record moved
+#     under a linked worktree's git dir still hits, and the 30-day prune removes an aged sha directory.
+AD="$AT/ad"; mkdir -p "$AD/repo/fx" "$AD/c/gate-run/r1"
+printf '#!/usr/bin/env bash\necho bad\nexit 1\n' > "$AD/repo/fx/x.sh"
+( cd "$AD/repo" && git init -q --template= -b main . && git add -A && git commit -qm x ) >/dev/null 2>&1
+AD_SHA=$(git -C "$AD/repo" rev-parse HEAD); AD_ROW=rowhash-a;
+# The root as git spells it, the runner's own spelling, so the header and the entry agree on Windows too.
+AD_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$AD/repo" rev-parse --show-toplevel); AD_ARGV=$'bash\037fx/x.sh'
+AD_REC="$AD/c/gate-run/r1"; AD_DIR="$AD/c/gate-attr-cache/${AD_SHA:0:2}/$AD_SHA"
+write_ad_header() { # head · tree_clean · [worktree, the root by default] -> the run record's header
+  printf 'head\t%s\ntree_clean\t%s\nworktree\t%s\n' "$1" "$2" "${3:-$AD_ROOT}" > "$AD_REC/header"
+}
+write_ad_row() { # status · rc -> the run record's leg row 0
+  printf 'x\t%s\t%s\t0\n' "$1" "$2" > "$AD_REC/0.leg"
+}
+check_ad_read() { # label · 0 or 1, the exit wanted · [row hash] -> one counted assertion
+  n=$((n+1))
+  local out rc
+  out=$( cd "$AD/repo" && "$PYBIN" -I "$KITDIR/attr_cache.py" read --common "$AD/c" --sha "$AD_SHA" \
+    --row "${3:-$AD_ROW}" --argv "$AD_ARGV" 2>&1 ); rc=$?
+  case "$2:$rc" in
+    0:0) [[ $out == *"status"$'\t'"fail"* ]] && return 0 ;;
+    1:1) [ -z "$out" ] && return 0 ;;
+  esac
+  echo "canary: attribution cache — $1: wanted exit $2, got exit $rc printing [$out]"; fail=1
+}
+set_ad_field() { # file · key · value -> that `key TAB value` line rewritten, the file kept as <file>.bak
+  cp "$1" "$1.bak" && awk -F'\t' -v OFS='\t' -v k="$2" -v v="$3" '$1 == k { $2 = v } 1' "$1.bak" > "$1"
+}
+write_ad_header "$AD_SHA" yes; write_ad_row fail 1
+printf '# run-gates | leg x | exit 1\nbad\n' > "$AD_REC/0.out"
+printf '0\t%s\t%s\n' "$AD_ROW" "$AD_ARGV" > "$AD/legs"
+( cd "$AD/repo" && "$PYBIN" -I "$KITDIR/attr_cache.py" write --common "$AD/c" --sha "$AD_SHA" --run "$AD_REC" \
+    --root "$AD_ROOT" --legs "$AD/legs" ) >/dev/null 2>&1
+AD_ENTRY=""
+for _ad in "$AD_DIR"/*; do case "$_ad" in *.out) ;; *) AD_ENTRY=$_ad ;; esac; done
+check_ad_read "AC6 control: one write keeps an entry the read hits" 0
+for _ad in "run ../gate-run/r1" "index x"; do
+  set_ad_field "$AD_ENTRY" "${_ad%% *}" "${_ad#* }"
+  check_ad_read "AC6 the entry's ${_ad%% *} set to ${_ad#* } misses" 1
+  mv -f "$AD_ENTRY.bak" "$AD_ENTRY"; check_ad_read "AC6 control: restored after the entry's ${_ad%% *}" 0
+done
+write_ad_header bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb yes
+check_ad_read "AC6 a header naming another head misses" 1
+write_ad_header "$AD_SHA" yes; check_ad_read "AC6 control: restored after the header's head" 0
+write_ad_header "$AD_SHA" no
+check_ad_read "AC6 a header naming a dirty tree misses" 1
+write_ad_header "$AD_SHA" yes; check_ad_read "AC6 control: restored after the header's tree_clean" 0
+write_ad_header "$AD_SHA" yes "$AD/elsewhere"
+check_ad_read "AC6 a header naming another root misses" 1
+write_ad_header "$AD_SHA" yes; check_ad_read "AC6 control: restored after the header's worktree" 0
+write_ad_row ok 1
+check_ad_read "AC6 a leg row of another status misses" 1
+write_ad_row fail 1; check_ad_read "AC6 control: restored after the leg row's status" 0
+write_ad_row fail 2
+check_ad_read "AC6 a leg row of another rc misses" 1
+write_ad_row fail 1; check_ad_read "AC6 control: restored after the leg row's rc" 0
+for _ad in "$AD_REC/0.out" "$AD_ENTRY.out"; do
+  cp "$_ad" "$_ad.bak"; printf 'x' >> "$_ad"
+  check_ad_read "AC6 a byte appended to ${_ad##*/} misses on its digest" 1
+  mv -f "$_ad.bak" "$_ad"; check_ad_read "AC6 control: restored after ${_ad##*/}" 0
+done
+cp "$AD_ENTRY" "$AD_ENTRY.bak"; awk -F'\t' '$1 != "index" && $1 != "digest"' "$AD_ENTRY.bak" > "$AD_ENTRY"
+check_ad_read "AC6 a version-1 entry, no index and no digest, misses" 1
+mv -f "$AD_ENTRY.bak" "$AD_ENTRY"; check_ad_read "AC6 control: restored after the version-1 shape" 0
+cp "$AD_ENTRY" "$AD_ENTRY.bak"; head -1 "$AD_ENTRY.bak" > "$AD_ENTRY"
+check_ad_read "AC6 an entry cut to its first line misses" 1
+mv -f "$AD_ENTRY.bak" "$AD_ENTRY"; check_ad_read "AC6 control: restored after the truncated entry" 0
+check_ad_read "AC7 another row hash misses" 1 rowhash-b
+check_ad_read "AC7 control: the entry's own row hash hits" 0
+printf ': one more line\n' >> "$AD/repo/fx/x.sh"
+check_ad_read "AC7 an entry script with one more line misses" 1
+git -C "$AD/repo" checkout -q -- fx/x.sh; check_ad_read "AC7 control: restored after the entry script" 0
+mkdir -p "$AD/c/worktrees/w/gate-run"; mv "$AD_REC" "$AD/c/worktrees/w/gate-run/r1"
+AD_REC="$AD/c/worktrees/w/gate-run/r1"
+check_ad_read "AC6 a run record under a linked worktree's git dir still hits" 0
+rm -f "$AD/c/gate-attr-cache/pruned"
+"$PYBIN" -c 'import os, sys, time; t = time.time() - 31 * 86400; os.utime(sys.argv[1], (t, t))' "$AD_DIR"
+( cd "$AD/repo" && "$PYBIN" -I "$KITDIR/attr_cache.py" write --common "$AD/c" --sha cccccccccccccccccccccccccccccccccccccccc \
+    --run "$AD_REC" --root "$AD_ROOT" --legs "$AD/legs" ) >/dev/null 2>&1
+n=$((n+1))
+{ [ ! -d "$AD_DIR" ] && [ -d "$AD/c/gate-attr-cache/cc/cccccccccccccccccccccccccccccccccccccccc" ]; } \
+  || { echo "canary: attribution cache — AC7 a sha directory aged 31 days outlived a write for another sha, or that write kept nothing"; fail=1; }
+
 # AC15 — THE WALL BOUNDS THE ATTRIBUTION TOO. The R copy sleeps 120 s under an 8 s wall; the pass
 # must read it DEAD PROBE `cut by the wall`, count it, and the runner must return near the wall
 # rather than after the sleep. Graded as a margin against the sleep, not as a literal, for the
@@ -3104,11 +3331,14 @@ n=$((n+1))
 # written. The same leg red already at R~10 reads `aged`, and since TOOL-dUnstuckLanding-16 it is
 # STAMPED too: the age escalates the ask and no longer decides the landing (ruling
 # TOOL-dUnstuckLanding-22). A third argument adds a second leg, green at R and red at L — OWN.
-build_age_fixture() { # dir · the landing (1..12) the red arrives in · [own] -> sets AGE_R
+# A fourth argument, `cache` (TOOL-dEarlyRed-13), copies the cache module in and runs the plain bar
+# at R before L's commit, so the bar at L reads R's verdict from the cache and makes no R worktree.
+build_age_fixture() { # dir · the landing (1..12) the red arrives in · [own] · [cache] -> sets AGE_R
   local d=$1 at=$2 own=${3:-} i
   mkdir -p "$d/$KIT_REL" "$d/fx" "$d/data"
   cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" "$d/$KIT_REL/" 2>/dev/null
   cp "$KITDIR/gate-fingerprint.sh" "$d/$KIT_REL/" 2>/dev/null || true
+  [ -z "${4:-}" ] || cp "$KITDIR/attr_cache.py" "$d/$KIT_REL/" 2>/dev/null
   ( cd "$d" && git init -q --template= -b main . ) >/dev/null 2>&1
   printf '#!/usr/bin/env bash\nif [ -s data/red.txt ]; then cat data/red.txt; exit 1; fi\nexit 0\n' > "$d/fx/r.sh"
   if [ -n "$own" ]; then
@@ -3125,6 +3355,7 @@ build_age_fixture() { # dir · the landing (1..12) the red arrives in · [own] -
     ( cd "$d" && git add -A && git commit -qm "merge: AGE-tFix-$i lands" ) >/dev/null 2>&1
   done
   AGE_R=$(git -C "$d" rev-parse HEAD)
+  [ -z "${4:-}" ] || run_attr_bar "$d" >/dev/null
   printf 'L\n' > "$d/data/l.txt"
   [ -n "$own" ] && printf 'FAIL mine\n' > "$d/data/own.txt"
   ( cd "$d" && git add -A && git commit -qm "L, past R" ) >/dev/null 2>&1
@@ -3218,6 +3449,14 @@ check_attr_line "$aoout" "own leg" "OWN" "TOOL-dUnstuckLanding-16 AC2 a leg gree
 n=$((n+1))
 [ ! -f "$AO/.git/gate-inherited-green" ] \
   || { echo "canary: attribution — TOOL-dUnstuckLanding-16 AC2 a bar with an OWN leg wrote gate-inherited-green, so a red of the run's own would land"; fail=1; }
+# 7c, A CACHE-ANSWERED AGE PROBE. TOOL-dEarlyRed-13 AC8. The plain bar at R kept the aged leg's red, so
+#     the bar at L reads it INHERITED from the cache and makes no R worktree for it; the age probe then
+#     makes the one it needs on demand, `derive_age`'s own `add_attr_worktree` call, and names the age.
+AK="$AT/ak"; build_age_fixture "$AK" 4 "" cache
+akout=$(run_attr_bar "$AK" GATE_ATTRIBUTE="$AGE_R" GATE_INHERITED_RED_MAX_AGE=10)
+check_attr_line "$akout" "aged leg" "INHERITED · offenders 1 · at ${AGE_R:0:8} · age 8 · owner" \
+  "TOOL-dEarlyRed-13 AC8 a cache-answered INHERITED leg is still aged"
+check_cache_wt "$akout" one "TOOL-dEarlyRed-13 AC8 ...through the one R worktree the age probe made on demand"
 # THE CLOSING DIFF REVIEW'S F1 — NO-SIGNATURE LEGS WHOSE TEXT MOVED INSIDE THE WINDOW. The age probe
 # used to answer rc 1, the green code, for any probe red with output not byte-identical to L's, so
 # the bisection walked toward R and named the landing that CHANGED the text as the owner: an old red
@@ -4658,10 +4897,12 @@ PL=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the pass-leg 
 PLR="$PL/r"; mkdir -p "$PLR/$KIT_REL" "$PLR/fx" "$PLR/watched" "$PL/marks" "$PL/ts"
 #    The adapter writes each row behind the held tier's leg shim (TOOL-aNimbleMend-13), so the shim,
 #    the module naming it and the module that one imports sit in the fixture kit too. Each marker
-#    HOLDS what `GATE_LEGS` read when its script started, `unset` where it was not set.
+#    HOLDS what `GATE_LEGS` read when its script started, `unset` where it was not set. The shell-scan
+#    module and the sibling it imports sit there too (TOOL-dEarlyRed-1): until arm 14h2 the manifest
+#    holds neither scan's row and no commit touches a shell file, so each run reads it as one NOTE.
 cp "$KITDIR/run-gates.sh" "$KITDIR/gate-profiles.txt" "$KITDIR/gate-fingerprint.sh" "$KITDIR/pass_legs.py" \
    "$KITDIR/pass-legs.sh" "$KITDIR/run-held-wsl.sh" "$KITDIR/held_halves.py" "$KITDIR/profile_bar.py" \
-   "$PLR/$KIT_REL/" 2>/dev/null
+   "$KITDIR/pass_shell.py" "$KITDIR/precommit.py" "$PLR/$KIT_REL/" 2>/dev/null
 printf '#!/usr/bin/env bash\necho "${GATE_LEGS:-unset}" > "%s/$1"\n[ "$1" = alpha ] && { sleep "${FX_SLEEP:-0}"; exit "${FX_RC:-0}"; }\nexit 0\n' "$PL/marks" > "$PLR/fx/mark.sh"
 write_pl_legs() { # alpha's own extra fields · rows appended after gamma
   printf '[{"name": "alpha", %s"argv": ["bash", "fx/mark.sh", "alpha"]},\n {"name": "beta", "pass_leg": true, "argv": ["bash", "fx/mark.sh", "beta"], "guard": ["watched/"]},\n {"name": "gamma", "argv": ["bash", "fx/mark.sh", "gamma"]}%s]\n' "$1" "$2" > "$PLR/${PFX}gate-legs.json"
@@ -4761,6 +5002,108 @@ write_pl_figures 1 600; write_pl_commit "a limit of 600"
 run_pl_legs FX_SLEEP=4 -- --base HEAD~1
 check_pl_value "AC6 inside the tolerance there is no overrun finding" "$(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: FINDING overrun')" 0
 check_pl_value "AC6 ...and one NOTE line naming the budget" "$(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: NOTE the run took [0-9]*s, inside the tolerance above the 1s budget$') $(read_pl_key over)" "1 tolerance"
+# 14h2. TOOL-dEarlyRed-1 — a pass growing a shell file past its shell-role row reds at the pass. The
+#      fixture gains the shell-role leg's row, NOT a pass leg, the scanner beside it, and a ledger
+#      holding `fx/grow.sh` at 2 and a row whose file is gone; one commit grows the file to 3. Only the
+#      scan the adapter runs after its green runner can see it, so the finding, the remedy, exit 1 and
+#      the record's `red` are the module's, and the gone file's untouched row is filtered out. The
+#      control takes the module out of the fixture kit: one NOTE, the record's `unarmed`, exit 0.
+#      Without the scanner beside this kit the arm is an announced skip, counted the same.
+if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/null); then
+  mkdir -p "$PLR/$GL_DIR"
+  cp "$ROOT/$GL_DIR/sh_hygiene.py" "$ROOT/$GL_DIR/legacy_ledger.py" "$ROOT/$GL_DIR/coverage_join.py" "$PLR/$GL_DIR/" 2>/dev/null
+  printf '# ledger · shell-role · key site path · direction shrink-only · drain hunk\nfx/grow.sh\t2\t00000000\tseeded\nfx/gone.sh\t4\t00000000\tseeded\n' > "$PLR/fx/shell-role.txt"
+  printf ': one\n: two\n' > "$PLR/fx/grow.sh"
+  write_pl_legs '"pass_leg": true, ' ',
+ {"name": "portability (shell lines only shrink)", "argv": ["python3", "{prefix}/gate-lint/sh_hygiene.py", "--shell-role", "fx/shell-role.txt", ".", ":!memory/"], "ceiling": 60}'
+  write_pl_commit "the shell-role row, its scanner and its ledger"
+  printf ': three\n' >> "$PLR/fx/grow.sh"; write_pl_commit "fx/grow.sh grows past its row"
+  run_pl_legs -- --base HEAD~1
+  check_pl_value "dEarlyRed-1 a pass growing a shell file past its row exits 1" "$PL_RC" 1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: portability (shell lines only shrink): fx/grow.sh: 3 code line(s), above its row's 2 "* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...on one FINDING shell line carrying the file, the measured figure and the row" "$_pl_hit" 1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: remedy: raise the row with "*"ratchet.py widen shell-role --key"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...followed by its remedy naming the ledger's widen door" "$_pl_hit" 1
+  _pl_hit=0; [[ $PL_OUT == *"fx/gone.sh"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...and no finding naming the untouched row whose file is gone" "$_pl_hit" 0
+  check_pl_value "dEarlyRed-1 the runner itself stayed green and the record's shell reads red" "$(read_pl_key exit) $(read_pl_key shell)" "0 red"
+  mv "$PLR/$KIT_REL/pass_shell.py" "$PL/pass_shell.py.hidden"
+  run_pl_legs -- --base HEAD~1
+  check_pl_value "dEarlyRed-1 control: no module beside the kit exits with the runner's green" "$PL_RC" 0
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit"* && $PL_OUT != *"FINDING shell"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 control: ...on one NOTE and no shell finding" "$_pl_hit" 1
+  check_pl_value "dEarlyRed-1 control: ...and the record's shell reads unarmed" "$(read_pl_key shell)" unarmed
+  mv "$PL/pass_shell.py.hidden" "$PLR/$KIT_REL/pass_shell.py"
+  # 14h2, EACH VERDICT OF THE SCAN. TOOL-dEarlyRed-13 AC9. A shrink is told to lower its row and never
+  #      to widen it; a pass touching no shell file is `none`; a suite holding a forking `printf`
+  #      substitution reds the spawn-idiom row, through its second run over the bar's population; and
+  #      four refusals each read `refused` on one line with no traceback, exit 1: a ledger the row names
+  #      that is no file, a manifest beside the kit that does not parse while the adapter reads a good
+  #      copy through `GATE_LEGS`, a scanner stub past its row's ceiling, and a kit copied without
+  #      `precommit.py`, whose import failure read `shell red` while the codes sat on 0 to 4.
+  write_pl_scan_row() { # the scanner · the shell-role row's ledger · its ceiling -> the manifest, alpha declared
+    local row
+    printf -v row ',\n {"name": "portability (shell lines only shrink)", "argv": ["python3", "%s", "--shell-role", "%s", ".", ":!memory/"], "ceiling": %s}' "$1" "$2" "$3"
+    write_pl_legs '"pass_leg": true, ' "$row"
+  }
+  check_pl_refused() { # label · a fragment the refusal names -> two counted assertions
+    _pl_hit=0
+    [[ $PL_OUT == *"pass-legs: FINDING shell refused: "*"$2"* && $PL_OUT != *Traceback* \
+       && $PL_OUT != *"pass-legs: FINDING shell refused: "*"pass-legs: FINDING shell refused: "* ]] && _pl_hit=1
+    check_pl_value "dEarlyRed-13 $1 is one FINDING shell refused line naming it, with no traceback" "$_pl_hit" 1
+    check_pl_value "dEarlyRed-13 ...the run exits 1 and the record's shell reads refused" "$PL_RC $(read_pl_key shell)" "1 refused"
+  }
+  printf ': one\n' > "$PLR/fx/grow.sh"; write_pl_commit "fx/grow.sh shrinks under its row"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: portability (shell lines only shrink): fx/grow.sh: count fell, 1 code line(s) under its row's 2 "* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-13 a shell file shrunk under its row is one count fell finding" "$_pl_hit" 1
+  _pl_tail=${PL_OUT#*count fell}
+  _pl_hit=0; [[ $_pl_tail == *"pass-legs: remedy: lower or delete the row"* && $_pl_tail != *widen* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-13 ...told to lower its row, with no widen text after it" "$_pl_hit" 1
+  printf 'o3\n' > "$PLR/fx/other.txt"; write_pl_commit "a non-shell file moves"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan — no shell file touched since "* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-13 a pass touching no shell file prints the none NOTE" "$_pl_hit" 1
+  check_pl_value "dEarlyRed-13 ...exits 0 and the record's shell reads none" "$PL_RC $(read_pl_key shell)" "0 none"
+  printf '# ledger · spawn-idiom-sites · key site path,class · direction shrink-only · drain hunk\n' > "$PLR/fx/spawn-sites.txt"
+  printf '#!/usr/bin/env bash\nv=\044(printf %%s "$1")\necho "$v"\n' > "$PLR/fx/s.test.sh"
+  write_pl_legs '"pass_leg": true, ' ',
+ {"name": "shell hygiene (a fork spent on builtin work)", "argv": ["python3", "{prefix}/gate-lint/sh_hygiene.py", "--spawn-idioms", "fx/spawn-sites.txt", ".", ":!*.test.sh", ":!memory/"], "ceiling": 60}'
+  write_pl_commit "a suite holding a forking printf substitution, and the spawn-idiom row"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.test.sh: 1 "*"printf-subst"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-13 a suite's forking printf substitution is one spawn-idiom finding" "$_pl_hit" 1
+  check_pl_value "dEarlyRed-13 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/no-ledger.txt 60
+  printf ': two\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row names no ledger"
+  run_pl_legs -- --base HEAD~1
+  check_pl_refused "a shell-role row whose ledger names no file" "no ledger at"
+  write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/shell-role.txt 60
+  printf ': three\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row's ledger restored"
+  cp "$PLR/${PFX}gate-legs.json" "$PLR/.git/legs.ok"; printf '[{' > "$PLR/${PFX}gate-legs.json"
+  run_pl_legs GATE_LEGS=.git/legs.ok -- --base HEAD~1
+  check_pl_refused "a manifest beside the kit that does not parse" "does not read as JSON"
+  cp "$PLR/.git/legs.ok" "$PLR/${PFX}gate-legs.json"
+  mkdir -p "$PLR/fx/stub"; printf 'import time\ntime.sleep(5)\n' > "$PLR/fx/stub/sh_hygiene.py"
+  write_pl_scan_row fx/stub/sh_hygiene.py fx/shell-role.txt 1
+  printf ': four\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row's scanner a stub past its ceiling"
+  run_pl_legs -- --base HEAD~1
+  check_pl_refused "a scan past its row's ceiling" "ran past its ceiling of 1s"
+  mv "$PLR/$KIT_REL/precommit.py" "$PL/precommit.py.hidden"
+  run_pl_legs -- --base HEAD~1
+  check_pl_refused "a kit copied without precommit.py" "No module named"
+  mv "$PL/precommit.py.hidden" "$PLR/$KIT_REL/precommit.py"
+  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub"
+  write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
+elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/null 2>&1; then
+  # TOOL-dEarlyRed-13 AC10: a skip is honest only where the layout lacks the kit. Here the source
+  # repository tracks the scanner and the resolution still missed it, so the skip would count arms
+  # that never ran toward the floor: that is a failure, and it adds no count.
+  echo "canary: 14h2 FAILED — the gate-lint kit is tracked here and resolve_kit_dir did not find it"; fail=1
+else
+  echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
+  n=$((n+22))
+fi
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs
