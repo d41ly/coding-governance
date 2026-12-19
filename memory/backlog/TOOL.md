@@ -481,7 +481,6 @@ Cite ids, never line numbers.
 | [TOOL-dBlankedReceipt-1](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP CUTOFF TAKES A STALE DELETION. In check-memory-hygiene.sh… |
 | [TOOL-dBlankedReceipt-2](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP-CUTOFF ARM DOES NOT PROVE ITS SILENT SPECS WERE GRADED, and… |
 | [TOOL-dBlankedReceipt-3](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | MED | — | 2026-12-19 | A STALE REMOTE-TRACKING TIP LEAVES A RUN WITH NO ITEM, AND NO ACT CAN… |
-| [TOOL-dBlankedReceipt-4](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | A FRAMER THAT HANDS BACK THROUGH A TOOL HAS NO RETURN TEXT FOR… |
 | [TOOL-dBoundRoles-28](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MARKER'S item= HAS NO WRITER IN THE SPEC WHO IS HANDED IT.… |
 | [TOOL-dBoundRoles-29](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-36's KIND SCHEMA HAS NO ROW-SCOPED fixed-by. A… |
 | [TOOL-dBoundRoles-30](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-11 S3 AND S4 READ A TABLE THIS BUILD DELETES. They… |

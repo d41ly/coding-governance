@@ -10,6 +10,7 @@
 - DEPL-dBlankedReceipt-9 · filed 2026-12-19 · held red: suite routed-commits selftest red at 16191ff7 on the daily held job, run 50474624748 · seen `{prefix}/memory-tree/routed_commits.py`@16191ff7 run `python3 {prefix}/memory-tree/routed_commits.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
 - DEPL-dBlankedReceipt-10 · filed 2026-12-19 · held red: suite annotations-read self-test red at 16191ff7 on the daily held job, run 50474624748 · seen `{prefix}/hooks/annotations-read.test.sh`@16191ff7 run `bash {prefix}/hooks/annotations-read.test.sh` · accept the suite is green on the daily held job at the default branch's tip
 - DEPL-dBlankedReceipt-11 · filed 2026-12-19 · held red: suite annotations selftest red at 16191ff7 on the daily held job, run 50474624748 · seen `{prefix}/memory-tree/annotations.py`@16191ff7 run `python3 {prefix}/memory-tree/annotations.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- DEPL-dBlankedReceipt-12 · filed 2026-12-19 · DESCRIPTOR_KEYS RETYPES OBSERVED_KEYS IN THE SAME FILE. tools/govkit/govkit.py spells gate_runner_seed's observed_ keys by hand although OBSERVED_KEYS, derived from OBSERVED_STATES, holds them lower in the module, and no import barrier stands between them; the CATALOG_JOINS selftest catches a key missing from the table and not a stale extra one · accept DESCRIPTOR_KEYS takes the observed_ keys from OBSERVED_KEYS, and a planted extra key in the table reds the join
 
 ## Dispositions
 - SEV · TOOL-dBlankedReceipt-1 · LOW · it only refuses too much, and no tree here has re-added the lookup
@@ -19,7 +20,7 @@
 - KEEP · TOOL-dBlankedReceipt-1 · a medium of the closing review carried to its exit, no blocker; it needs its own fixture and engine change
 - KEEP · TOOL-dBlankedReceipt-2 · a low of the closing review carried to its exit, no blocker; a later unit on the arm takes it
 - KEEP · TOOL-dBlankedReceipt-3 · a defect of the run tooling, outside this build's goal
-- KEEP · TOOL-dBlankedReceipt-4 · a defect of the roles kit, outside this build's goal
+- CLOSED · TOOL-dBlankedReceipt-4 · by d0c6a7de7cf99689e733bae7e45ffe7449f29ed9 · TOOL-dQuickFold-3 reads a SubagentHandback message as the return; two framings handed back through the tool rendered with --framed-by on 2026-12-19
 - SEV · DEPL-dBlankedReceipt-7 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · DEPL-dBlankedReceipt-7 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · DEPL-dBlankedReceipt-8 · HIGH · a held self-test is red on the default branch's daily job
@@ -30,3 +31,5 @@
 - KEEP · DEPL-dBlankedReceipt-10 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · DEPL-dBlankedReceipt-11 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · DEPL-dBlankedReceipt-11 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · DEPL-dBlankedReceipt-12 · LOW · the join already reds a missing key, so the copy cannot drop one silently
+- KEEP · DEPL-dBlankedReceipt-12 · a low found by the reuse scout at the close, after the build; a later govkit unit takes it

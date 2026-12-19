@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
+**Status:** CLOSED · rev-3 · 2026-12-19 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md) | override | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md) | red-fix | — |
 | [2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md](../build/2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md) | widen | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
 | [2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md) | disposition | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md) | log | — |
@@ -19,6 +20,8 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md) | research | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-4-5-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-4-5-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-4-6-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-4-6-spec-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-4-fold.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-4-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -53,8 +56,9 @@ misses. The comments and the runbook sentence that overstate the catalog join ar
   of AC1, AC2, AC3, AC4 and AC6. NOT OBSERVED by a criterion of this pass: it is a suite arm, declared
   under §7 and observed RED then GREEN by the main loop at the close.
 - **S5** — `add_leg_reader` in `tools/govkit/selftest.py` gives a scratch gov the reader of its
-  `[[gate_leg]]` keys. Each scratch-gov builder whose descriptor carries a `[[gate_leg]]` row and whose
-  tree selfcheck grades calls it. Observed by AC7.
+  `[[gate_leg]]` keys, with every other reader `DESCRIPTOR_KEYS` cites under the run-gates kit. Each
+  scratch-gov builder whose descriptor carries a `[[gate_leg]]` row and whose tree selfcheck grades
+  calls it. Observed by AC7.
 - **S6** — The comment above `DESCRIPTOR_KEYS` states that a key a table takes from a declared tuple
   is satisfied by that tuple's own quoted spelling, so for it the reader check proves less (review
   L2). Observed by AC8.
@@ -202,16 +206,19 @@ such a tree and assert it green:
 | `build_scratch_gov_conf` | `tools/govkit/selftest.py@f4c660b0:11160` | its `run_in` calls from `:11217` |
 | `a6_gov` | `tools/govkit/selftest.py@f4c660b0:19251` | `_g6ok` at `:19350` |
 
-Each one gets the reader. The new module-level helper is
-`add_leg_reader(g: pathlib.Path) -> str`. It copies `KIT_DIRS["run-gates"] / "leg_factory.py"` to
-`g / PFX / KIT_NAMES["run-gates"] / "leg_factory.py"`. It returns the registry text
+Each one gets the readers. The new module-level helper is
+`add_leg_reader(g: pathlib.Path) -> str`. It copies each reader `DESCRIPTOR_KEYS` cites under the
+run-gates kit from `KIT_DIRS["run-gates"]` to the same name under `g / PFX / KIT_NAMES["run-gates"]`:
+`leg_factory.py`, `product_tests.py`, `remote_verdict.py` and `verdict_backends.py`. It reads the
+list from `DESCRIPTOR_KEYS`. All are needed, because once `leg_factory.py` is copied the run-gates
+directory exists, so arm 3e grades every reader cited under it. The helper returns the registry text
 `[[exempt]]\npath = "{prefix}/<run-gates name>"\nwhy = "the reader of the fixture's gate_leg keys"\n`,
 which each builder appends to the registry it writes. The `[[exempt]]` row keeps selfcheck's surface
 arm from refusing an unclaimed tracked path, and it also puts `run-gates` in `named`.
 
 The builder finds any further builder by listing every `[[gate_leg]]` plant in `selftest.py` and
 keeping those whose tree a `selfcheck` run grades. `govkit.py` imports nothing from the run-gates
-kit, so the copied file is read only as text by arm 3e. That no other selfcheck arm changes verdict
+kit, so the copied files are read only as text by arm 3e. That no other selfcheck arm changes verdict
 over these trees is UNVERIFIED. The close's run of `govkit selftest` observes it.
 
 ### The staged breaks in `check_descriptor_key_arms`
@@ -453,6 +460,8 @@ lander mints it, as DEPL-dBlankedReceipt-3's rollout records.
 - `memory/guides/SESSION-KICKOFF.md`: its `watch:` line names `tools/gate-legs.json`, so its
   `last-audit` stamp moves in the same commit
 - `WIRE-INTO-PROJECT.md`: S12
+- `memory/map/generated/symbols.json`: re-rendered by `gen_map.py --write` in the same commit, naming
+  the five new selftest functions that S5, S8, S9 and S10 mint
 
 ## 5. Production-readiness checklist
 
@@ -468,7 +477,7 @@ lander mints it, as DEPL-dBlankedReceipt-3's rollout records.
 - observability — every newly graded reader is the existing `does not exist` finding, naming the
   table, the key and the path. The note names each skipped path.
 - risks — a scratch builder carrying `[[gate_leg]]` rows that §4 did not list reds the selftest at
-  the close, naming `leg_factory.py does not exist`. The copied reader may change another selfcheck
+  the close, naming `leg_factory.py does not exist`. The copied readers may change another selfcheck
   arm's verdict over a scratch gov: UNVERIFIED, observed by the close's suite run. An input of the
   run that §4's census did not probe reds the guard arm at the close, naming it. Loading
   `precommit.py` puts the run-gates directory on `sys.path` (`tools/run-gates/precommit.py@245c835e:45`);
@@ -687,6 +696,10 @@ none
   `govkit selftest` guard to the selftest's live inputs, the guard gains §4's 39-path census and the
   manifest is re-rendered. The catalog-join comments and the runbook sentence state what the join
   checks.
+- rev-3 · 2026-12-19 · §2 S5 · §4 · §5 · folds `2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8`
+  (additive): `add_leg_reader` copies every reader `DESCRIPTOR_KEYS` cites under the run-gates kit,
+  not `leg_factory.py` alone; and `2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9` (editorial):
+  Files touched lists the re-rendered `memory/map/generated/symbols.json`. No criterion moves.
 
 ## 10. Reuse audit
 

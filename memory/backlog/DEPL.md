@@ -34,6 +34,7 @@ Cite ids, never line numbers.
 | [DEPL-dBlankedReceipt-9](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite routed-commits selftest red at 16191ff7 on the daily… |
 | [DEPL-dBlankedReceipt-10](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite annotations-read self-test red at 16191ff7 on the daily… |
 | [DEPL-dBlankedReceipt-11](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite annotations selftest red at 16191ff7 on the daily held… |
+| [DEPL-dBlankedReceipt-12](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | DESCRIPTOR_KEYS RETYPES OBSERVED_KEYS IN THE SAME FILE.… |
 | [DEPL-dCarriedReceipt-16](../builds/dCarriedReceipt/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-24 | memory-tree renders a record's whole Serves id list into one… |
 | [DEPL-dPolishedVitrine-1](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | update keeps a schema-3 row's role, so an engine-to-rendered move stays… |
 | [DEPL-dPolishedVitrine-2](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | a [[regenerate]] runs only when a row verdict touched its kit, so one… |

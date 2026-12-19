@@ -16,6 +16,7 @@
 | [2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-2.md](../build/2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-3.md](../build/2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-3.md) | leg-tail | — |
 | [2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-4.md](../build/2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-disposition-3.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-disposition-3.md) | disposition | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-flake-2.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-flake-2.md) | flake | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-5.md) | leg-tail | — |

@@ -13,6 +13,8 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md) | widen | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
+| [2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |
@@ -22,6 +24,8 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md) | research | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-2-6-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-2-6-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-2-7-reuse-scout.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-2-7-reuse-scout.md) | log | — |
 | [2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md](../reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md) | diff-review | DEPL-dBlankedReceipt-1 |
 
 <!-- /gen:spec-records -->
