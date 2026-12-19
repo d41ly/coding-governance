@@ -3,7 +3,7 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-19T20:29:04+02:00 @ 4c573e1f84f63d559f91913f09213f69827f135e
+last-audit: 2026-12-20T01:46:38+02:00 @ 7d17b82584b06df24de742e383029ebecfea4fc4
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
 last-body-change: 4c573e1f84f63d559f91913f09213f69827f135e
@@ -194,6 +194,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   — and `TMPDIR` IS empty on this node, so `$TMPDIR/x` is `/x` — any `/tmp` target, and root litter.
   Rules: `tools/hooks/README.md`. Write to the session scratchpad; a git clone goes under
   `%TEMP%/<short>` (MAX_PATH).
+- A resumed or compacted desktop session's card names the primary tree again, so `scratch-guard` refuses the
+  worktree's next commit. In the worktree, run `bash skills/session-kickoff/manifest-check.sh --card --rebind
+  --session <sid>`, the id on the card's `orientation —` line. `KICK-dReboundCard-2`.
 - Node `a`: a `mktemp -d` fixture is `/tmp/x`, an MSYS mount git spells `C:/…/Temp/x`; compare through git, never as strings. A leaked `%TEMP%/.memory-tree.conf` reds every walk-up (`fixture-inherits-ambient-machine-state.md`).
 - A kit path a tool WRITES, RENDERS or PRINTS is DERIVED from that tool's own location, never spelled.
   A hardcoded prefix in a RENDERED artifact is the worst case: it lands a dead path in the adopter's

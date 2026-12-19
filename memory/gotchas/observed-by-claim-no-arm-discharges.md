@@ -59,6 +59,14 @@ the suite green (dFinishedRecord's closing review, round 1, L1). `TOOL-dFinished
 arm D, a HELD record under `owner-landing`. The check: a call to a shared admission predicate needs
 one arm per phase the predicate admits at that call, each red against the call narrowed to the others.
 
+It bit again in dReboundCard (the closing diff review, round 1, items M5 to M7, review ids 6, 7 and
+8, `2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1`). Four `--card --rebind`
+refusals and the in-lock door's two, the `drift —` cell keeping the hook tree's HEAD, and R5's bare
+refusal for a missing brief were each discharged in an acceptance ledger by a by-hand or
+scratch-harness observation, with no arm in `skills/session-kickoff/manifest-check.test.sh` or the
+card-store fixture to red when the behaviour broke. KICK-dReboundCard-5 added an arm for each, the
+door's two through the `rebind-door` plant.
+
 ## The fix
 
 Stage the break of the scope item's OWN surface and watch the cited arm go red. Never read the arm
@@ -90,4 +98,6 @@ No machine gate. A spec-ledger check that each "Observed by ACn" line in a spec 
 an arm whose assertions mention the line's output surface would need a join from an acceptance label
 to an arm's assertions, and nothing in the tree builds one; the shape grader behind
 `memory/TEMPLATE-SPEC.md` reads the scope join's SHAPE only. It is a documented check: a reviewer
-stages the break.
+stages the break. The ledger-side gate, memory hygiene's acceptance-ledger check refusing an answer
+to a refusal or a red case that names only a by-hand observation, is filed as the ask
+TOOL-dReboundCard-8.

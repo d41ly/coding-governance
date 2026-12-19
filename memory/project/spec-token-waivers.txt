@@ -45,3 +45,6 @@ memory/map/features/memory-tree-merge-driver.md:38	1	f02ad60f36c2018291c2f93279b
 memory/map/features/memory-tree-merge-driver.md:49	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 tools/unattended/gate-guard.js	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
 tools/unattended/gate-guard.fragment.json	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
+govkit selftest <- tools/unattended/	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
+govkit selftest <- WIRE-INTO-PROJECT.md	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
+govkit selftest <- tools/memory-tree/.memory-tree.conf.example	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3

@@ -15,12 +15,20 @@
 | [2026-12-14-build-TOOL-dFreeFlow-1-replay.py](../build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py) | journal | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md) | log | TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 |
 | [2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md) | widen | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-10-session.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-10-session.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-5-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-6-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-7-session.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-7-session.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-8-session.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-8-session.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-9-session.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-9-session.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-followup-bar-suites.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-followup-bar-suites.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-followup-card-kickoff.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-followup-card-kickoff.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-followup-commit-checks.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-followup-commit-checks.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-1-followup-spec-writer-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-followup-spec-writer-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 | [2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md) | diff-review | TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 

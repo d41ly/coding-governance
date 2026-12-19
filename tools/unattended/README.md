@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.148 -->
+<!-- gov:kit unattended@1.149 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with

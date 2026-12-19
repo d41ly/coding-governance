@@ -6941,6 +6941,8 @@ memory/builds/dBackdatedFixture/spec/2026-09-16-spec-DEPL-dBackdatedFixture-1.md
 memory/builds/dBackdatedFixture/spec/2026-09-16-spec-DEPL-dBackdatedFixture-2.md	12 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBackdatedFixture/spec/2026-09-16-spec-DEPL-dBackdatedFixture-3.md	12 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBackdatedFixture/spec/2026-09-16-spec-DEPL-dBackdatedFixture-3.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md	281 files	1	67592e4bef65eb01bd1056b8a5262d5baa118a7a	widened:2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1
+memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md	9 lines	1	731f34996c92fcae25df19bb5d28c738faaf769d	widened:2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2
 memory/builds/dBoundRoles/RUN.LANDED.98284ad5.md	60120 bytes	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-2
 memory/builds/dBoundRoles/build/2026-10-25-build-TOOL-dBoundRoles-1-reuse-scout-c.md	63 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-1-crosscheck-returns.md	14 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12888,6 +12890,23 @@ memory/builds/dRatifiedSeam/spec/2026-09-03-spec-DEPL-dRatifiedSeam-1.md	529s	1	
 memory/builds/dRatifiedSeam/spec/2026-09-03-spec-DEPL-dRatifiedSeam-1.md	8 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRatifiedSeam/spec/2026-09-03-spec-TOOL-dRatifiedSeam-1.md	364 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRatifiedSeam/spec/2026-09-03-spec-TOOL-dRatifiedSeam-1.md	529s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md	10 s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md	10s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md	25 s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md	10 s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md	10s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md	25 s	1	b97e04611bf0e46516d2e5a7982ea23c42d6e134	widened:2026-12-14-build-KICK-dReboundCard-2-widen-1
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md	10 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md	10s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md	25 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	10 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	100 bytes	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	10s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	120 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	1s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	3 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	60 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
+memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md	62 s	1	1e0df55b1d473f671b4d753b258303a3b33d6718	widened:2026-12-14-build-KICK-dReboundCard-3-widen-2
 memory/builds/dRedressedBar/README.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/README.md	16 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/build/2026-10-14-build-TOOL-dRedressedBar-1-research-bar-profile.md	10 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

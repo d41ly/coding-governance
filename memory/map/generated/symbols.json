@@ -1568,6 +1568,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "add_leg_reader",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "add_local_scope",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -7928,6 +7933,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "check_card_same",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "check_card_task",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -8551,6 +8561,21 @@
       "id": "check_derived_landed",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_descriptor_catalog_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_descriptor_key_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_descriptor_keys",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_design_blank",
@@ -12463,6 +12488,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "check_route_refusal_bare",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "check_routed",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -12751,6 +12781,11 @@
       "id": "check_self_containment",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "check_selftest_guard_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_serves_aliases",
@@ -16783,6 +16818,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_catalog_gaps",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_catalogue_rel",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -17973,6 +18013,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "derive_guard_misses",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_guardable_reads",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -18831,6 +18876,11 @@
       "id": "derive_load_set",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "derive_loaded_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "derive_location",
@@ -22953,6 +23003,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "extract_unrebound_lines",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "extract_upstream_item",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -24036,6 +24091,11 @@
       "id": "load_baseline",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "load_catalog_module",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "load_catalogue",
@@ -31421,6 +31481,11 @@
       "id": "read_cases_blob",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "read_catalog_keys",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "read_catalogue_default",
@@ -45048,6 +45113,11 @@
       "file": "tools/runtime/profile.py"
     },
     {
+      "id": "render_verb_set",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "render_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -50563,6 +50633,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "run_dated_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "run_deadline_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -52716,6 +52791,11 @@
       "id": "run_log",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_lookup_case",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "run_loop_move",
@@ -57261,6 +57341,11 @@
       "id": "scan_legacy_records",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "scan_literal_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "scan_live_packets",
@@ -62818,6 +62903,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "write_card_rebind",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "write_card_records",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
@@ -64631,6 +64721,11 @@
       "id": "write_lock_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "write_lookup_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "write_loop_order",

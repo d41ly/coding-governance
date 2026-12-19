@@ -49,12 +49,12 @@ follow-fixed snapshot-terminal snapshot-every lookup lookup-offline lookup-upstr
 context-always-fresh context-fixture-red context-transcript-absent partial-continue partial-restart
 partial-ask terminal-route close-follow-twice follow-offline-publish follow-offline-publish-online
 follow-foreign-after-cached follow-foreign-after-offline fixture-stale fixture-run fixture-run-cli worktree-named replay-order
-fixture-cli-path-differs fixture-cli-unknown fixture-cli-short pointers-render pointers-boundary pointers-at-transitions pointers-cap pointers-replay
+fixture-cli-path-differs fixture-cli-unknown fixture-cli-short pointers-render pointers-boundary pointers-bound pointers-at-transitions pointers-cap pointers-replay
 budget-open budget-spent budget-unfrozen budget-omitted budget-no-kit
 position-act position-awaiting position-disagrees position-skips lead-compact lead-resume
 fill-fresh-past fill-under fill-compact fill-replay fill-slow
 mail-open mail-none mail-off mail-boundary mail-notice-boundary
-tail-replay tail-lookup tail-pointers tail-race tail-lock incident"
+tail-replay tail-lookup tail-pointers tail-race tail-lock rebind-door incident"
 REF=refs/gov/builds/tFix/card
 SPEC=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
 BRIEF=memory/builds/tFix/prompts/2026-01-01-prompt-TOOL-tFix-1-brief.md
@@ -787,6 +787,19 @@ case "$PLANT" in
     print_card_held "AC2 with --out the stdout is empty and the file holds the lines" "$([ ! -s "$OUT" ] && grep -qxF "boundary — none crossed · item $K2" "$S/boundary.out"; echo $?)"
     run_card_engine "$R" --card --boundary --build tFix --session t1 --out "$S/nowhere/boundary.out"; rc=$?
     print_card_held "AC2 an --out whose directory does not exist is refused, exit 2" "$([ "$rc" = 2 ] && [ ! -e "$S/nowhere" ]; echo $?)" ;;
+  pointers-bound)
+    # KICK-dReboundCard-4 AC1, AC2: the item boundary reads its own bound. A stub sleeping 3 s, PINNED by
+    # this plant, answers under CARD_POSITION_BOUND=1 with CARD_BOUNDARY_BOUND=10; under CARD_BOUNDARY_BOUND=1
+    # the verb skips, naming the variable and the driver's --plan. Staged against run_item_boundary's
+    # timeout reading CARD_POSITION_BOUND, the first row reds.
+    run_card_append; set_card_position key "$K1"; set_card_position delay 3
+    CARD_POSITION_BOUND=1 CARD_BOUNDARY_BOUND=10 run_card_engine "$R" --card --boundary --build tFix --session t1
+    print_card_held "AC1 under CARD_POSITION_BOUND=1 and CARD_BOUNDARY_BOUND=10 a 3 s read crosses none → K1" \
+      "$(grep -qxF "boundary — none → $K1" "$OUT"; echo $?)"
+    CARD_BOUNDARY_BOUND=1 run_card_engine "$R" --card --boundary --build tFix --session t1
+    set_card_position delay 0
+    print_card_held "AC2 under CARD_BOUNDARY_BOUND=1 the skip names the bound's value and variable and the driver's --plan" \
+      "$(tr -d '\r' < "$OUT" | grep -qxF "boundary — skipped: the position read did not answer within 1s (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan"; echo $?)" ;;
   pointers-at-transitions)
     # KICK-dKeptSession-13 AC3: under at-transitions a crossing publishes nothing and the follow re-renders.
     set_card_policy card.pointers at-transitions
@@ -1200,6 +1213,38 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and the health producer holds card-lock-broken" \
       "$([ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 1 ] && [ -n "$jr" ] \
         && [ -n "$(cd "$R" && "$PY" "$jr" read --producer health --class card-lock-broken 2>/dev/null)" ] && [ ! -d "$lk" ]; echo $?)" ;;
+  rebind-door)
+    # KICK-dReboundCard-5 AC12: the rebind's door, which re-reads the card under the lock, refuses a card a
+    # writer changed since the pre-check. Two rounds over the appended card: a live lock planted as
+    # tail-lock's, so the door waits; the rebind started in the background under CARD_LOCK_WAIT=60, PINNED
+    # by this plant, with a git shim first on PATH logging each call; the rendezvous is the first logged
+    # call ending ` status --porcelain`, derive_head_state's, after the pre-check's last read of the card,
+    # polled for 20 s, PINNED by this plant, MISSED when it never comes. Then the card is rewritten, round
+    # one dropping the READY line's base field (the door's `shape ready`) and round two resetting it to
+    # READY — none yet (its `shape 1`), the lock removed, and the rebind waited for. Staged against the
+    # door's `shape ready` case deleted, round one reds on `cannot write`.
+    # WHAT THIS DOES NOT CHECK: a writer landing between the rendezvous and the door's own read other than
+    # this plant's, or a door that never waits, which tail-lock's rows cover.
+    run_card_append || { echo "card-store: the card for the rebind could not be appended"; sed 's/^/    /' "$OUT"; exit 2; }
+    cp "$(read_card_copy "$R" t1)" "$S/door.card"; lk="$R/.git/orientation/t1.lock"; gs="$S/gshim"; mkdir -p "$gs"
+    printf '#!/bin/sh\necho "$*" >> "%s"\nexec "%s" "$@"\n' "$gs/git.log" "$(command -v git)" > "$gs/git"; chmod +x "$gs/git"
+    for round in ready 1; do
+      write_card_view "$R" t1 < "$S/door.card"; : > "$gs/git.log"
+      mkdir "$lk" && printf 'another-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
+        || { echo "card-store: no lock could be planted at $lk"; exit 2; }
+      (cd "$R" && PATH="$gs:$PATH" CARD_LOCK_WAIT=60 bash "$CHECK" --card --rebind --session t1 </dev/null) > "$OUT" 2>&1 &
+      bp=$!; opened=1; t0=$EPOCHSECONDS
+      while [ $((EPOCHSECONDS - t0)) -lt 20 ]; do
+        if grep -q ' status --porcelain$' "$gs/git.log" 2>/dev/null; then opened=0; break; fi
+        sleep 0.2
+      done
+      if [ "$round" = ready ]; then sed '/^READY — /s/ · base [0-9a-f]*//' "$S/door.card" > "$S/door.planted"
+        want="carries no '<branch> · base <sha>' pair"
+      else sed 's/^READY — .*/READY — none yet/' "$S/door.card" > "$S/door.planted"; want="reads READY — none yet again"; fi
+      write_card_view "$R" t1 < "$S/door.planted"; rm -rf "$lk"; wait "$bp"; rc=$?
+      print_card_held "AC12 shape $round: a card rewritten after the pre-check is refused by the door, exit 2, the card byte-identical" \
+        "$([ "$opened" = 0 ] && [ "$rc" = 2 ] && grep -qF -- "$want" "$OUT" && cmp -s "$S/door.planted" "$(read_card_copy "$R" t1)"; echo $?)"
+    done ;;
   incident)
     # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
     # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and

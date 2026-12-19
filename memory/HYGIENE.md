@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.195 -->
+<!-- gov:kit memory-tree@2.196 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
