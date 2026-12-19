@@ -1032,6 +1032,38 @@ def measure_conventions(scanned: list, conf: dict, root: Path, declared: dict) -
     return out, problems
 
 
+def render_verb_detail(name: str, verb: str, verbs: dict, forms: dict, clusters) -> tuple[str, str]:
+    """`(detail, representative)` for one P1 offender: the refusal text, DEBT rename included.
+
+    ONE HOME for the text, read by the corpus walk and by `--staged`, so a commit refusal and the
+    bar's line name the same rename (TOOL-dEarlyVerdict-6). `representative` is `""` for an UNRULED
+    token, whose tail `render_unruled_tail` writes once its caller knows what it can count.
+    """
+    rep, gloss = read_debt_gloss(verb, forms, clusters)
+    detail = f"leading token {verb!r} is not in the declared VERBS table"
+    if rep:
+        # THE REPLACEMENT IDENTIFIER, not just the representative. A refusal naming `check` leaves
+        # the author to re-spell their own name against it; one naming `check_thing` is a rename
+        # they can apply. Same helper `--suggest` uses, so the two surfaces cannot answer one
+        # question differently.
+        detail += (f" — DEBT: rename to `{render_swapped_name(name, rep)}`; it is a "
+                   f"spelling of `{rep}`: "
+                   + ((verbs.get(rep) or gloss).strip() or "no gloss declared")
+                   + ("" if rep in verbs else
+                      f" (and `{rep}` needs a VERBS row of its own before the gate "
+                      f"accepts it)"))
+    return detail, rep
+
+
+def render_unruled_tail(verb: str, sites: int | None = None) -> str:
+    """The UNRULED half's tail. `sites` is the corpus-wide census the walk counts; `--staged` reads
+    no corpus, so it passes none and the tail says nothing it did not count."""
+    tail = f" — UNRULED: no canon cluster holds {verb!r}, so this is a scoping question and not a rename"
+    if sites is not None:
+        tail += f"; {sites} definition(s) corpus-wide lead with it"
+    return tail
+
+
 def measure_pass(root: Path, kit: Path, conf: dict, declared: dict, clusters=None) -> dict:
     """THE MEASUREMENT HALF: one corpus walk, every refusal, and NO verdict.
 
@@ -1186,19 +1218,7 @@ def measure_pass(root: Path, kit: Path, conf: dict, declared: dict, clusters=Non
                 # there, and a gate that says no and nothing else gets waived rather than obeyed:
                 # 79 of this tree's 968 offenders have a canon cluster naming the rename they owe,
                 # and the message named none of them.
-                rep, gloss = read_debt_gloss(verb, forms, clusters)
-                detail = f"leading token {verb!r} is not in the declared VERBS table"
-                if rep:
-                    # THE REPLACEMENT IDENTIFIER, not just the representative. A refusal naming
-                    # `check` leaves the author to re-spell their own name against it; one naming
-                    # `check_thing` is a rename they can apply. Same helper `--suggest` uses, so the
-                    # two surfaces cannot answer one question differently.
-                    detail += (f" — DEBT: rename to `{render_swapped_name(name, rep)}`; it is a "
-                               f"spelling of `{rep}`: "
-                               + ((verbs.get(rep) or gloss).strip() or "no gloss declared")
-                               + ("" if rep in verbs else
-                                  f" (and `{rep}` needs a VERBS row of its own before the gate "
-                                  f"accepts it)"))
+                detail, rep = render_verb_detail(name, verb, verbs, forms, clusters)
                 offenders["verb"].append(Offender(
                     "P1 verb", rel, lineno, name, detail,
                     verb=verb, cls="debt" if rep else "unruled"))
@@ -1233,9 +1253,7 @@ def measure_pass(root: Path, kit: Path, conf: dict, declared: dict, clusters=Non
             sites[o.verb] = sites.get(o.verb, 0) + 1
     for o in offenders["verb"]:
         if o.cls == "unruled":
-            o.detail += (f" — UNRULED: no canon cluster holds {o.verb!r}, so this is a scoping "
-                         f"question and not a rename; {sites[o.verb]} definition(s) corpus-wide "
-                         f"lead with it")
+            o.detail += render_unruled_tail(o.verb, sites[o.verb])
 
     # S6 — the live non-empty assertion. HYGIENE rule 5 applied to this gate: a check must not
     # select an empty population. A declared parser/probe language with NO definitions, against a
@@ -2657,6 +2675,112 @@ def check_merge_losses(root: Path, rng: str) -> int:
     return 2 if dead else 0
 
 
+def read_rename_sources(root: Path):
+    """`{destination: source}` for every rename the index stages against HEAD, from ONE `git diff
+    --cached -M --name-status -z`; `None` when git failed. A copy is no rename: its source stays.
+    TOOL-dEarlyVerdict-6 S2."""
+    out = subprocess.run(["git", "diff", "--cached", "-M", "--name-status", "-z"], cwd=root,
+                         capture_output=True)
+    if out.returncode != 0:
+        return None
+    toks = out.stdout.decode("utf-8", errors="replace").split("\0")
+    got, i = {}, 0
+    while i < len(toks) and toks[i]:
+        status = toks[i]
+        if status[:1] in ("R", "C"):
+            if status[:1] == "R" and i + 2 < len(toks):
+                got[toks[i + 2]] = toks[i + 1]
+            i += 3
+        else:
+            i += 2
+    return got
+
+
+def check_staged_names(root: Path, paths: list) -> int:
+    """`--staged -- <path>...`: grade the definitions each named path's INDEX blob holds and its HEAD
+    blob does not, by the bar's P1 verb and P2 suffix predicates against this tree's declaration and
+    the kit's waivers. TOOL-dEarlyVerdict-6 S1.
+
+    A rename is graded against its source (`read_rename_sources`), and names are compared as a set per
+    path, so an edit, a move within a file or a moved file adds nothing; an unborn HEAD holds nothing,
+    so every definition is added. The population is whatever paths the caller names: the pre-commit
+    hook passes the staged `.py` and `.sh` files under `memory/builds/*/build/`, and the glob lives
+    there alone.
+
+    WHAT IT DOES NOT CHECK: a path it was not given; the `conv` and `vocab` cells, the pin's equality
+    and `lexicon.at-commit`; a definition the commit removes; and a blob its extractor cannot parse,
+    which reads as holding no definition. The bar's `lexicon naming predicates` leg grades all of it.
+
+    Exit 0 clean or not adopted · 1 an offender, or a declaration that does not load · 2 a git read
+    that failed.
+    """
+    kit = Path(__file__).resolve().parent
+    conf_path = root / CONF_NAME
+    if not conf_path.exists():
+        print(f"lexicon: NOT ADOPTED — no {CONF_NAME} at the repo root; the kit is opt-in and inert without it")
+        return 0
+    try:
+        conf = load_conf(conf_path)
+        clusters = canon.build_clusters(conf.get("CANON") or {})
+    except (ConfError, ValueError) as e:
+        print(f"lexicon: {e}")
+        return 1
+    sets = resolve_pattern_sets(conf)
+    armed = {ext: (pset, mode) for ext, pset, mode in langs(conf)
+             if resolve_extractor(mode, pset, sets) is not None}
+    verbs = conf.get("VERBS") or {}
+    banned = tuple(t for t in (conf.get("BANNED_SUFFIXES") or "").split() if t)
+    forms = canon.build_form_index(clusters)
+    waivers = {kind: load_waivers(kit, kind) for kind in KINDS}
+
+    sources = read_rename_sources(root)
+    staged = read_defs_at(root, "index", set(paths), armed=armed, sets=sets)
+    if sources is None or staged is None:
+        print("lexicon: staged · REFUSED — git could not read the index or its renames, so nothing is graded")
+        return 2
+    born = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], cwd=root,
+                          capture_output=True).returncode == 0
+    at_head = {}
+    if born:
+        at_head = read_defs_at(root, "HEAD", set(paths) | {sources[p] for p in paths if p in sources},
+                               armed=armed, sets=sets)
+        if at_head is None:
+            print("lexicon: staged · REFUSED — git could not read HEAD's definitions, so nothing is graded")
+            return 2
+
+    added_n = found = 0
+    for rel in paths:
+        if ext_of(rel) not in armed:
+            print(f"lexicon: staged · {rel} · .{ext_of(rel)} is not armed in {CONF_NAME}")
+            continue
+        if rel not in staged:
+            print(f"lexicon: staged · {rel} · not in the index")
+            continue
+        funcs, types_, _imports = staged[rel][1]
+        _blob, (old_funcs, old_types, _old_imports) = at_head.get(sources.get(rel, rel), (None, ([], [], [])))
+        old_f, old_t = {n for n, _ln in old_funcs}, {n for n, _ln in old_types}
+        new_f = [(n, ln) for n, ln in funcs if n not in old_f]
+        new_t = [(n, ln) for n, ln in types_ if n not in old_t]
+        added_n += len(new_f) + len(new_t)
+        for name, lineno in new_f:
+            verb = leading_verb(name)
+            if not verb or verb in verbs or name in waivers["verb"]:
+                continue
+            detail, rep = render_verb_detail(name, verb, verbs, forms, clusters)
+            if not rep:
+                detail += render_unruled_tail(verb)
+            found += 1
+            print(f"lexicon: staged · {rel}:{lineno} · {name} · {detail}")
+        for name, lineno in new_t:
+            suf = next((s for s in banned if name.endswith(s)), "")
+            if not suf or name in waivers["suffix"]:
+                continue
+            found += 1
+            print(f"lexicon: staged · {rel}:{lineno} · {name} · type name ends with the banned suffix {suf!r}")
+    print(f"lexicon: staged · {len(paths)} path(s) · {added_n} definition(s) added · {found} offender(s)")
+    return 1 if found else 0
+
+
 def resolve_self_path() -> str:
     """This file's path AS THE OPERATOR WOULD TYPE IT, derived from `__file__` (S5).
 
@@ -2686,12 +2810,12 @@ def main(argv: list[str]) -> int:
     me = resolve_self_path()
     mode = argv[1] if len(argv) > 1 else "--check"
     if mode not in ("--check", "--list", "--measure", "--suggest", "--expand", "--offenders",
-                    "--merge-losses", "--tags"):
+                    "--merge-losses", "--tags", "--staged"):
         # THE USAGE BLOCK LIVES HERE AND NOWHERE ELSE. It moved out of the module docstring, whose
         # copy spelled the install prefix six times and reached every adopter unchanged.
         sys.stderr.write(
             f"usage: python {me} "
-            "[--check|--list|--offenders|--measure|--suggest <name>|--expand]\n"
+            "[--check|--list|--offenders|--measure|--suggest <name>|--expand|--staged -- <path>...]\n"
             "  --check            assert; non-zero on an unwaived offender\n"
             "  --list             print every offender, waived or not (authoring aid)\n"
             "  --offenders        one <path> TAB <rule> TAB <identifier> key per offender, no\n"
@@ -2706,7 +2830,15 @@ def main(argv: list[str]) -> int:
             "                     nothing. The stamp lives in adopt-lexicon.sh --expand --stamp\n"
             "  --merge-losses <a>..<b>\n"
             "                     exit 1 when a merge in the range loses a definition a parent\n"
-            "                     carried; 2 when it cannot answer\n")
+            "                     carried; 2 when it cannot answer\n"
+            "  --staged -- <path>...\n"
+            "                     grade the functions and types each path's index blob adds over\n"
+            "                     HEAD (a rename against its source) by the verb and suffix\n"
+            "                     predicates; 1 on an offender, 2 when git cannot be read\n")
+        return 2
+    if mode == "--staged" and (len(argv) < 4 or argv[2] != "--"):
+        sys.stderr.write(f"usage: python {me} --staged -- <path>...\n"
+                         "  the paths follow `--`, at least one, repo-relative as the index spells them\n")
         return 2
     if mode == "--merge-losses" and (len(argv) != 3 or ".." not in argv[2]):
         sys.stderr.write(f"usage: python {me} --merge-losses <a>..<b>\n")
@@ -2761,6 +2893,10 @@ def main(argv: list[str]) -> int:
     # returns before `run()`, so it cannot reach a pin or a waiver. TOOL-aMendedFleet-3.
     if mode == "--merge-losses":
         return check_merge_losses(root, argv[2])
+    # The STAGED verb reads the index and HEAD and decides only its own exit; it returns before `run()`
+    # and reaches no pin. TOOL-dEarlyVerdict-6.
+    if mode == "--staged":
+        return check_staged_names(root, argv[3:])
     return run(root, list_mode=(mode == "--list"), measure_mode=(mode == "--measure"),
                offenders_mode=(mode == "--offenders"))
 

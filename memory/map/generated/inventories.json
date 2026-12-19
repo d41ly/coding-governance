@@ -369,6 +369,7 @@
       "check-format-grades-two-populations.md",
       "check-grades-one-layer-of-a-layered-config.md",
       "comment-claims-a-check-the-case-does-not-run.md",
+      "commit-time-diff-blind-to-amend.md",
       "concurrency-is-not-a-budget.md",
       "concurrent-runs-are-announced-not-refused.md",
       "conf-value-interpolated-into-a-regex.md",
