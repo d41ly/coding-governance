@@ -28,6 +28,10 @@ carries no `Caused-by` or one that does not resolve: a target resolves when it i
 (`corpus_ids.py`'s defined-id set) or a record key, the stem of a tracked Markdown record. A record of a
 typed kind whose row's `schema.fields` hold no `Caused-by`, written by its parent's own command, is graded
 on its Serves units instead, each of which must resolve. A legacy record is never red.
+An act id in `Made-by` is checked too, a root kind's record included (TOOL-dWellOiledMachine-1005): it resolves
+only where the runtime kit's `bindings.py --read` answers `local` or `ref` (`check_act_binding`), so `not-local`,
+`malformed` and a read that fails are each a red. Any other `Made-by` value is not graded. `--check` counts the
+act ids it asked about and those that resolved, so an empty population reads as zero.
 
 THE ORPHAN CHECK (`check_orphans`). The roots are each build whose `README.md` is tracked, and each whose
 claim `refs/gov/claims/<slug>` of the remote this clone's cache holds, at `refs/gov/remote/claims/<slug>`
@@ -104,7 +108,7 @@ derives none and reads a legacy record as reached; `retag` reads the authored ta
 Exit: 0 green or unarmed (no registration, an absent or unarmed home), 1 a red, 2 a refused read,
 `memory.legacy-anchors` named. `--print-*` exit 3 where the class has no member here.
 WHAT IT DOES NOT CHECK: a non-Markdown record whose head is not a comment; whether a `Made-by`
-names who really wrote it; the edge grammar of a header's targets, which `edge_grammar.py --check` grades;
+names who really wrote it, a forged act id with a real binding passing; a legacy record's `Made-by`; the edge grammar of a header's targets, which `edge_grammar.py --check` grades;
 whether a census file that spells `Caused-by` writes the line at run time, since the census grades spelling;
 whether a census marker's lead opens a comment in its line's language, or still sits on an open literal;
 whether a pinned row's glob names the records its instrument really writes; its ask's liveness past HEAD;
@@ -165,7 +169,7 @@ PLANTS = ("legacy", "causeless", "typed-causeless", "orphan", "claim-root", "non
           "kept-row-traversal", "kept-row-nested", "kept-row-docs-root", "pinned-ask-is-spec",
           "build-slug-traversal", "build-slug-absent", "kept-row-multiword", "kept-row-arity",
           "kept-row-unknown-census", "kept-row-duplicate", "kept-home-rooted", "kept-home-trailing-root",
-          "kept-root-blank", "legacy-drained")
+          "kept-root-blank", "legacy-drained", "made-by-bound", "made-by-not-local")
 #: TOOL-dTotalRecall-47 S1: the causes check's absent-cause rule, the one finding `--backfill` selects;
 #: TOOL-dTotalRecall-53 S4: it names its remedy, and stays the one spelling the backfill selects by
 ABSENT_CAUSE = "names no Caused-by, and its kind is no root; run record_causes.py --backfill"
@@ -229,6 +233,15 @@ SCRIPT_PLANTS = {
     "script-causeless": {"probe.sh": "# **Serves:** log {unit}\necho probe\n",  # census: kept cause-writer fixture: a record head its fixture plants
                          "atlas.html": "**Serves:** research {unit}\n<p>an atlas</p>\n"},  # census: kept cause-writer fixture: a record head its fixture plants
 }
+#: TOOL-dWellOiledMachine-1005 S4: each `Made-by` plant's acts, one caused record each, and where the act's binding
+#: is: `local` in this clone, `remote` on the remote alone, `absent` in neither, `malformed` in this clone under a
+#: message the grammar refuses
+MADE_BY_PLANTS = {
+    "made-by-bound": {"act-3f9c0a1b2d4e": "local", "act-0a1b2c3d4e5f": "remote"},
+    "made-by-not-local": {"act-5e6f7a8b9c0d": "absent", "act-7c8d9e0f1a2b": "malformed"},
+}
+#: the act whose binding the `made-by-not-local` plant's remote holds, so its `not-local` is read off a live namespace
+MADE_BY_OTHER = "act-9a0b1c2d3e4f"
 #: TOOL-dTotalRecall-49 S2 S3: the kept reason of a literal whose one output is a pinned instrument's bytes,
 #: which the as-built view's renderer marks (its path, spelled in parts: the install-prefix ban reads a kit
 #: path, is where the fixture plants it); the census reds the reason where DESIGN_VIEW is no legacy record
@@ -428,6 +441,28 @@ def check_cause_target(root, target, keys=None, ids=None) -> str | None:
     if cls is not None:
         return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}"
     return f"{target} is neither a family id, a record key nor a {', '.join(CAUSE_NATIVES)} id"
+
+
+def check_act_binding(root, act) -> str | None:
+    """Why `act`'s binding does not resolve, or None where the runtime kit's `bindings.py --read` answers `local` or
+    `ref` (TOOL-dWellOiledMachine-1005 S1). `not-local` and `malformed` are that verb's own words; any other outcome
+    is `refused: <why>`: a kit that does not resolve, a timeout, or an exit its printed line does not agree with, so
+    a crash, which exits 1 as `not-local` does, is never read as an answer. `act` is one ACT_RE matches whole."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        script = resolve_kit_dir("runtime", "bindings.py", KIT) / "bindings.py"
+        p = subprocess.run([sys.executable, str(script), "--read", act, "--repo", str(root)], capture_output=True,
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=NATIVE_BOUND)
+    except (LookupError, OSError, subprocess.SubprocessError) as exc:
+        return f"refused: {exc}"
+    said = re.search(rf"^read — {re.escape(act)} · (\S+)", p.stdout, re.M)
+    word = said.group(1) if said else None
+    if p.returncode == 0 and word in ("local", "ref"):
+        return None
+    if p.returncode == 1 and word in ("not-local", "malformed"):
+        return word
+    return f"refused: bindings.py --read exited {p.returncode}: " + (" ".join((p.stdout + p.stderr).split())[-300:]
+                                                                     or "it printed nothing")
 
 
 def read_anchor_value(root) -> str:
@@ -657,11 +692,27 @@ def derive_record_cause(g, path) -> tuple:
 
 
 def check_causes(root, g=None) -> list:
-    """S8: one finding line per new record with no resolving cause."""
+    """S8: one finding line per new record with no resolving cause, and (TOOL-dWellOiledMachine-1005 S2) one per
+    new record, a root kind's included, whose `Made-by` names an act whose binding does not resolve. The answers
+    stay in `g["acts"]`, `{act: None or why}`, so a run asks of each act once."""
     g = g or read_grading(root)
-    out = []
+    out, acts = [], g.setdefault("acts", {})
     for path in g["texts"]:
         how, targets, finding = derive_record_cause(g, path)
+        if path not in g["legacy"] and ACT_RE.search(g["texts"][path]):
+            edges = []
+            try:
+                edges = tree_lib.read_header_edges(g["texts"][path], path)
+            except ValueError as exc:
+                if not finding:   # the cause arm, below, prints the refusal it met itself
+                    out.append(f"{SAY}: causes · {path} · its header is refused: {exc}")
+            for act in (t for e in edges if e["type"] == "made-by" for t in e["targets"] if ACT_RE.fullmatch(t)):
+                # ponytail: one process per distinct act, and one fetch per act the remote lacks; a `--read` of
+                # several acts in one call is the upgrade once a tree names enough of them to matter
+                if act not in acts:
+                    acts[act] = check_act_binding(root, act)
+                if acts[act]:
+                    out.append(f"{SAY}: causes · {path} · Made-by {act} does not resolve: {acts[act]}")
         if how == "root" or (how == "serves" and path in g["legacy"]):
             continue
         if finding:
@@ -1049,7 +1100,8 @@ def run_check(root) -> tuple:
     script = sum(1 for p in g["texts"] if not p.endswith(".md"))
     lines = [f"{SAY}: {POPULATION} · {g['note']} · memory.legacy-anchors {g['value']}",
              f"{SAY}: {len(g['texts']) - script} Markdown record(s) · {script} comment-headed · "
-             f"{len(g['legacy'] & set(g['texts']))} legacy"]
+             f"{len(g['legacy'] & set(g['texts']))} legacy",
+             f"{SAY}: {len(g['acts'])} act id(s) in Made-by · {sum(1 for why in g['acts'].values() if not why)} resolved"]
     lines += causes + orphans
     lines += [f"{SAY}: {ln}" for ln in writer_lines] + [f"{SAY}: RED {r}" for r in writer_reds]
     lines.append(f"{SAY}: {len(causes)} causeless · {len(orphans)} orphan(s)")
@@ -1177,6 +1229,35 @@ def render_pinned_instrument(drained) -> str:
     head += "# a line of the head\n" * (tree_lib.BIND_HEAD_LINES - 2)
     body = f'HEAD = "{SERVES_LITERAL}journal {{first}}"\n'
     return head + body + (f'CAUSE = "**{CAUSE_LITERAL}:** {{first}}"\n' if drained else "")
+
+
+def write_made_by_bindings(root, acts) -> None:
+    """TOOL-dWellOiledMachine-1005 S4: the bindings of a `MADE_BY_PLANTS` row's `acts` over `root` and its remote. Each
+    is written by the runtime kit's `write_binding`, the one writer of the namespace, which leaves it on the remote
+    alone; a `local` one is then fetched, as the reader's own fetch leaves it in a clone. ValueError where a write fails."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    from corpus_ids import resolve_bash   # noqa: E402  the kit's one bash rule
+    try:
+        script = resolve_kit_dir("runtime", "bindings.sh", KIT) / "bindings.sh"
+    except LookupError as exc:
+        raise ValueError(str(exc)) from None
+
+    def run_step(argv, env=None):
+        p = subprocess.run(argv, cwd=str(root), env=env, capture_output=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=NATIVE_BOUND)
+        if p.returncode:
+            raise ValueError(f"the fixture's {' '.join(argv[:3])} exited {p.returncode}: {(p.stdout + p.stderr).strip()[-300:]}")
+        return p.stdout.strip()
+
+    door = {**os.environ, "GOV_DOOR_SCRIPT": (KIT / "gov_record.py").as_posix(), "GOV_DOOR_NODE": "a"}
+    for act in [a for a, s in acts.items() if s in ("local", "remote")] or [MADE_BY_OTHER]:   # a local one first
+        run_step([resolve_bash(), script.as_posix(), "write_binding", act, "1", "a", "9b1c44e0a2f7"], door)
+        if acts.get(act) == "local":
+            run_step(["git", "fetch", "-q", "fixture", "+refs/gov/bindings/*:refs/gov/bindings/*"])
+    for act in (a for a, s in acts.items() if s == "malformed"):
+        # by plumbing, since `write_binding` validates every field and can make no malformed binding
+        sha = run_step(["git", "commit-tree", run_step(["git", "mktree"]), "-m", f"gov-binding {act}", "-m", f"act: {act}"])
+        run_step(["git", "update-ref", f"refs/gov/bindings/{act}", sha])
 
 
 def write_fixture(top, plant, memory="memory") -> pathlib.Path:
@@ -1312,6 +1393,10 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
     elif plant == "claim-root":
         write_file(f"memory/builds/fClaim/build/2026-01-02-build-{FIXTURE_CLAIM}-claimed.md",
                    f"# Claimed\n\n**Serves:** research {FIXTURE_CLAIM}\n**Made-by:** owner\n**Caused-by:** {FIXTURE_CLAIM}\n")
+    elif plant in MADE_BY_PLANTS:   # TOOL-dWellOiledMachine-1005 S4: a resolving cause, so only the act arm can red it
+        for act, state in MADE_BY_PLANTS[plant].items():
+            write_file(f"{build}/2026-01-02-build-{FIXTURE_UNIT}-{state}.md",
+                       f"# Made by an act\n\n**Serves:** research {FIXTURE_UNIT}\n**Made-by:** {act}\n**Caused-by:** {FIXTURE_UNIT}\n")
     else:   # legacy, none and the writer plant: a new record caused by a unit, beside the legacy tree
         write_file(f"{build}/2026-01-02-build-{FIXTURE_UNIT}-caused.md",
                    f"# Caused\n\n**Serves:** research {FIXTURE_UNIT}\n**Made-by:** owner\n**Caused-by:** {FIXTURE_UNIT}\n")
@@ -1368,8 +1453,7 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
     run_commit(f"record-causes fixture: {plant}")
     if plant == "kept-row-untracked":   # TOOL-dTotalRecall-66 AC1: the kept script, never added to git
         write_file(KEPT_SCRIPT, KEPT_HIT)
-    if plant == "claim-root":   # TOOL-dTotalRecall-119 S2: minted by the claim CLI, on a remote of the fixture's own
-        import gen_build_index   # noqa: E402  the claim CLI's one caller
+    if plant == "claim-root" or plant in MADE_BY_PLANTS:   # a bare remote of the fixture's own
         remote = pathlib.Path(top, "r.git")
         for at, args in ((top, ("init", "-q", "--bare", "--template=", str(remote))),
                          (root, ("remote", "add", "fixture", str(remote))),
@@ -1378,6 +1462,10 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
             p = run_git(at, *args)
             if p.returncode:
                 raise ValueError(f"the fixture's git {args[0]} refused: {p.stderr.strip()}")
+    if plant in MADE_BY_PLANTS:
+        write_made_by_bindings(root, MADE_BY_PLANTS[plant])
+    if plant == "claim-root":   # TOOL-dTotalRecall-119 S2: minted by the claim CLI
+        import gen_build_index   # noqa: E402  the claim CLI's one caller
         try:
             rc, said = gen_build_index.run_claim_cli(str(root), "slug", "fClaim", "--claimant", "a" * 12)
         except gen_build_index.Problem as exc:

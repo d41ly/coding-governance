@@ -1669,6 +1669,17 @@ memory-tree kit's folder lists them), an act or a session. `gov_record.py new bu
 `caused-by:` for you: the claim's content key where it carries one, else your session's id. Anything
 dated before the drain date stays a root, so nothing already landed turns red.
 
+**An act id in `Made-by` needs its binding.** When a record's `Made-by` names an act, `record_causes.py --check`
+asks for that act's binding and turns red, `Made-by <act> does not resolve: not-local`, where neither this clone
+nor the remote holds it. On `not-local`:
+
+1. If the machine was offline, the binding may be on the remote only. Run
+   `git fetch <remote> '+refs/gov/bindings/*:refs/gov/bindings/*'` and the check again.
+2. If it still reads `not-local`, no such act was published: correct the id in the record's `Made-by`.
+
+`malformed` means the binding exists and its message does not parse; `refused: <why>` means it could not be
+read, and says why. Neither passes. An owner or a lease in `Made-by` is not checked.
+
 ## Plan's ratification: the intake record, and the fallback drained per harness
 
 A build leaves Plan only once you have ratified it. The witness is read by `python ratify.py check --build

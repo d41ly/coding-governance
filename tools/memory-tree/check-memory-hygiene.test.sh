@@ -3914,6 +3914,17 @@ hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-f
 hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-cycle-b.md'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant claim-root 2>&1); hit 'record causes: 0 causeless · 0 orphan(s)'
 hit 'record causes: fixture claim-root · claim · refs/gov/remote/claims/fClaim'   # TOOL-dTotalRecall-119 AC2: the CLI's cache ref
+# --- TOOL-dWellOiledMachine-1005 (AC1 AC2) — an act id in `Made-by` resolves through the runtime kit's bindings: one
+# --- this clone holds and one only the remote holds are green, one neither holds and one that does not parse are
+# --- each red. Red on the `made-by` edge skipped by `check_causes`, and on `local` alone accepted.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant made-by-bound 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant made-by-bound exited $_brc, expected 0"; st=1; }
+hit 'record causes: 2 act id(s) in Made-by · 2 resolved'; miss 'record causes: causes ·'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant made-by-not-local 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant made-by-not-local exited $_brc, expected 1"; st=1; }
+hit 'TOOL-fRoot-1-absent.md · Made-by act-5e6f7a8b9c0d does not resolve: not-local'
+hit 'TOOL-fRoot-1-malformed.md · Made-by act-7c8d9e0f1a2b does not resolve: malformed'
+hit 'record causes: 2 act id(s) in Made-by · 0 resolved'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant none 2>&1)   # AC8's none
 hit 'record causes: record-kinds-legacy · 2 record row(s) (-), 0 section row(s) · memory.legacy-anchors none'; miss 'findings causes'
 # --- TOOL-dTotalRecall-36 AC6 — the writer census: a code file under the fixture's tool root spelling a Serves
@@ -6110,7 +6121,9 @@ done
 # at the close.
 # RAISED 914 -> 919 by TOOL-dWellOiledMachine-1004 on 2026-12-19: the cap-all plant's three and the refused pair's two,
 # each top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=919
+# RAISED 919 -> 926 by TOOL-dWellOiledMachine-1005 on 2026-12-19: the made-by-bound plant's three and the
+# made-by-not-local plant's four, each top-level and never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=926
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"
