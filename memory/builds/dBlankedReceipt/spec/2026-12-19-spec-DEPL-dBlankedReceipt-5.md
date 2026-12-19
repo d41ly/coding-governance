@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md) | widen | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md) | research | — |

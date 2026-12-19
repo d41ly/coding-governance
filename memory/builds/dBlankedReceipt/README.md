@@ -64,7 +64,7 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history](spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 58 bound to this build, across 4 record folder(s).
+Records: 59 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -103,7 +103,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | override | `2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md` |
 | red-fix | `2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md` |
 | disposition | `2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md`, `2026-12-19-build-DEPL-dBlankedReceipt-1-disposition-3.md` and 2 more under build/ |
-| widen | `2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md`, `2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md` and 1 more under build/ |
+| widen | `2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md`, `2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md` and 2 more under build/ |
 | leg-tail | `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-4.md`, `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-3.md` and 2 more under build/ |
 | flake | `2026-12-15-build-DEPL-dBlankedReceipt-1-flake-1.md` |
 | logs | `2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md`, `2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md` and 2 more under build/ |
