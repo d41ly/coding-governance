@@ -117,7 +117,7 @@ check_case "AC6 an unreadable pack table refuses under closed" "$([ "$RC" = 2 ] 
 # ---- AC8: the PermissionRequest decision with no approving pack ---------------------------------------
 write_table PermissionRequest
 read_decision() { printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).hookSpecificOutput.decision.behavior)}catch{process.stdout.write("none")}})'; }
-render_payload() { printf '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
+render_payload() { printf '{"session_id":"s1","tool_name":"%s","tool_input":{"command":"%s"}}' "${2:-Bash}" "$1"; }  # command, tool
 GOV_SESSION_KIND=act run_dispatch PermissionRequest "$(render_payload 'git status')"
 check_case "AC8 an act session's unapproved gated call is denied" "$([ "$(read_decision)" = deny ] && echo 1 || echo 0)"
 seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["Bash(git status*)"]')"
@@ -127,6 +127,14 @@ run_dispatch PermissionRequest "$(render_payload 'rm -rf build')"
 check_case "AC8 allowance: a planted call outside it gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 run_dispatch PermissionRequest "$(render_payload 'git status; rm -rf build')"
 check_case "AC8 allowance: a compound call behind an allowed prefix gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
+# TOOL-dWellOiledMachine-994 AC1: a PowerShell call is judged by PowerShell's operators, and `:*` ends at a word.
+seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["PowerShell(git log:*)", "Bash(git log:*)"]')"
+for probe in 'PowerShell git log (Remove-Item x)' 'PowerShell git log @(iex x)' 'Bash git log-tree'; do
+  run_dispatch PermissionRequest "$(render_payload "${probe#* }" "${probe%% *}")"
+  check_case "DW994 AC1 allowance: $probe gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
+done
+run_dispatch PermissionRequest "$(render_payload 'git log --oneline' PowerShell)"
+check_case "DW994 AC1 allowance: PowerShell git log --oneline is allowed" "$([ "$(read_decision)" = allow ] && echo 1 || echo 0)"
 seed_policy "$(printf '%s\n%s' '"attended-judge" = "person"' '"attended-allowance" = ["Bash(git status*)"]')"
 run_dispatch PermissionRequest "$(render_payload 'git status')"
 check_case "AC8 person: no call is allowed" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"

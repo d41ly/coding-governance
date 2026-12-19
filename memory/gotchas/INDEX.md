@@ -146,6 +146,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [portability-sweep](portability-sweep.md) | class | 9 |  | a change to a file where a Windows, Git for Windows or MSYS trap already bit is swept for the whole domain, CRLF to clock skew, not only for the one instance recorded at that file |
 | [predicate-bounded-by-its-own-count](predicate-bounded-by-its-own-count.md) | class | 2 |  | a predicate about other processes' holdings that walks only up to this process's own configured count misses a neighbour configured higher |
 | [predicate-designed-without-a-run-over-the-tree](predicate-designed-without-a-run-over-the-tree.md) | class | 5 |  | a design states a new check's predicate without running it over today's population, so the check reds on hundreds of existing sites the day it arms, or ships with an exemption written by hand |
+| [prefix-allowance-guard-speaks-one-shell](prefix-allowance-guard-speaks-one-shell.md) | class | 5 |  | a guard on an allow path refuses a command by one shell's operators and is applied to another shell's calls, or its prefix rule ends inside a word, so a command the rule never named is allowed with no person asked |
 | [process-creation-is-the-suite-cost](process-creation-is-the-suite-cost.md) | class | 2 |  | a shell suite that is 93% not-CPU is paying an on-access antivirus scanner per exec, so its cost is spawn count and nothing in the code reads that way |
 | [ratchet-migration-ignores-how-each-source-grows](ratchet-migration-ignores-how-each-source-grows.md) | class | 3 |  | a migration puts many registries under one shrink-only ratchet without asking how each one grows, so an append-only history or a declared set reds on correct work, or widen records turn routine and the ratchet stops meaning anything |
 | [rate-quoted-without-its-denominator](rate-quoted-without-its-denominator.md) | class | 5 |  | a rate put to the owner in a fork divides by the wrong population, so the option's own cost reads several times off |
@@ -205,6 +206,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-189 record(s): 186 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+190 record(s): 187 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

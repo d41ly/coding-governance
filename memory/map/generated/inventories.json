@@ -469,6 +469,7 @@
       "portability-sweep.md",
       "predicate-bounded-by-its-own-count.md",
       "predicate-designed-without-a-run-over-the-tree.md",
+      "prefix-allowance-guard-speaks-one-shell.md",
       "process-creation-is-the-suite-cost.md",
       "ratchet-migration-ignores-how-each-source-grows.md",
       "rate-quoted-without-its-denominator.md",

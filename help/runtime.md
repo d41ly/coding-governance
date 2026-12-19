@@ -791,6 +791,9 @@ hook-failure = "open"
 - `allowance`: a call matching one rule of `runtime.attended-allowance`, written `Tool(pattern)` with
   `*` matching anything, is allowed. A compound command, one with `;`, `&`, `|`, a backtick, `<`, `>`,
   `$(` or a line break, is never allowed this way; it falls through to the person.
+  A rule ending `:*` matches its prefix alone or followed by a space, so `Bash(git log:*)` admits
+  `git log -1` and not `git log-tree`. A PowerShell call carrying `(`, `)`, `{` or `}` is never
+  allowed this way either, because PowerShell runs a command inside a bracketed argument or a script block.
 - `person`: the dispatcher never allows; every gated call is asked.
 
 Under `allowance` or `person` the render also writes the baseline's `ask` rules into the tracked
@@ -799,7 +802,7 @@ settings, so a gated tool is asked even where another setting would admit it.
 ```toml
 [runtime]
 attended-judge = "allowance"
-attended-allowance = ["Bash(git status*)", "Bash(git log*)"]
+attended-allowance = ["Bash(git status:*)", "Bash(git log:*)"]
 ```
 
 `check-wiring.sh --check` reds an `allow` rule in the tracked settings, a second `PermissionRequest`

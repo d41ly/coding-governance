@@ -745,7 +745,8 @@ def run_plant_named_call():
 
 
 def run_plant_shell():
-    """AC5: the allow list, a main-loop Agent and a main-loop Edit in a Workflow act; an Edit in a headless act."""
+    """AC5: the allow list, a main-loop Agent and a main-loop Edit in a Workflow act; an Edit in a headless act;
+    and TOOL-dWellOiledMachine-994's prefix rules, judged by the calling shell's operators and ended at a word."""
     fx = Fixture()
     try:
         ok = fx.run_pack("PermissionRequest", fx.build_call("Bash", {"command": "git status"}))
@@ -760,13 +761,25 @@ def run_plant_shell():
         headless = fx.run_pack("PermissionRequest", fx.build_call("Edit", {"file_path": "x.txt"}))
     finally:
         fx.remove()
+    fx = Fixture(allow=("PowerShell(git log:*)", "Bash(git log:*)"))
+    try:
+        probes = [(tool, cmd, fx.run_pack("PermissionRequest", fx.build_call(tool, {"command": cmd})))
+                  for tool, cmd in (("PowerShell", "git log (Remove-Item x)"), ("PowerShell", "git log @(iex x)"),
+                                    ("Bash", "git log-tree"))]
+        spaced = fx.run_pack("PermissionRequest", fx.build_call("Bash", {"command": "git log -1"}))
+    finally:
+        fx.remove()
     return [("AC5 Bash git status against Bash(git status:*) is allowed", check_allowed(ok), (ok.stdout, ok.stderr)),
             ("AC5 Bash rm -rf x is denied ending rule shell-allow", check_denied(rm, "shell-allow"), rm.stderr),
             ("AC5 a listed prefix chained to another command is denied", check_denied(chained, "shell-allow"), chained.stderr),
             ("AC5 a main-loop Agent call is denied ending rule agent-call", check_denied(agent, "agent-call"), agent.stderr),
             ("AC5 a main-loop Edit in the Workflow act is denied ending rule write-tool", check_denied(edit, "write-tool"),
              edit.stderr),
-            ("AC5 a main-loop Edit in a headless act is allowed", check_allowed(headless), headless.stderr)]
+            ("AC5 a main-loop Edit in a headless act is allowed", check_allowed(headless), headless.stderr),
+            *((f"DW994 AC5 {tool} {cmd} is denied ending rule shell-allow", check_denied(p, "shell-allow"), p.stderr)
+              for tool, cmd, p in probes),
+            ("DW994 AC5 Bash git log -1 against Bash(git log:*) is allowed", check_allowed(spaced),
+             (spaced.stdout, spaced.stderr))]
 
 
 def run_plant_early_crash():

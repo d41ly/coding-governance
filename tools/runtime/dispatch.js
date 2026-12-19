@@ -54,8 +54,11 @@ const UNREFUSED_EVENTS = new Set(["PostToolUse", "StopFailure", "SessionEnd"]);
 const RECORD_EVENTS = new Set(["StopFailure", "SessionEnd"]);
 // The shape render_command writes, and the only one a pack's command may take: no shell runs it.
 const COMMAND_RE = /^(node|bash) "\$\{CLAUDE_PROJECT_DIR\}\/([^"]+)"((?: [A-Za-z0-9_.=\/:@+-]+)*)$/;
-// A shell operator in a command: such a call is never allowed by the allowance, whatever its prefix.
+// A shell operator in a command: such a call is never allowed by the allowance, whatever its prefix. A
+// PowerShell rule reads POWERSHELL_COMPOUND_RE, every other tool's rule COMPOUND_RE.
 const COMPOUND_RE = /[;&|`<>\n\r]|\$\(/;
+// PowerShell's set adds the brackets: it runs a command inside a `( )`, `@( )` or `$( )` argument and a `{ }` block.
+const POWERSHELL_COMPOUND_RE = /[;&|`<>\n\r(){}]/;
 
 function readStdin() {
   try { return fs.readFileSync(0, "utf8"); } catch { return ""; }
@@ -279,9 +282,12 @@ function checkAllowance(rule, payload) {
   const input = payload.tool_input || {};
   const subject = String(input.command || input.file_path || input.notebook_path || "");
   // ponytail: a compound or redirected command is never allowed by a prefix rule; the harness splits it, this refuses it.
-  if (COMPOUND_RE.test(subject)) return false;
-  const pat = m[2].endsWith(":*") ? m[2].slice(0, -2) + "*" : m[2];
-  const re = new RegExp("^" + pat.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+  if ((m[1] === "PowerShell" ? POWERSHELL_COMPOUND_RE : COMPOUND_RE).test(subject)) return false;
+  // A `:*` suffix matches the prefix alone or followed by whitespace, never a longer word; a bare `*` is a glob.
+  const anchored = m[2].endsWith(":*");
+  const body = anchored ? m[2].slice(0, -2) : m[2];
+  const re = new RegExp("^" + body.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")
+    + (anchored ? "(?:\\s.*)?" : "") + "$");
   return re.test(subject);
 }
 
