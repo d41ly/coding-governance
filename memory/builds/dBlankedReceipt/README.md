@@ -1,7 +1,7 @@
 ---
 slug: dBlankedReceipt
 opened: 2026-12-14
-ids: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5
+ids: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
 authorized-by: prompt
 ---
 
@@ -48,11 +48,12 @@ The owner's prompt and the measurements are recorded under `prompts/`.
 | 3 | `DEPL-dBlankedReceipt-3` | the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm |
 | 4 | `DEPL-dBlankedReceipt-4` | arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, and records the owed writers grep |
 | 5 | `DEPL-dBlankedReceipt-5` | hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history, so a merge bringing the lookup's deletion in is graded as the tree it creates |
+| 6 | `DEPL-dBlankedReceipt-6` | the S6 fixture arm of DEPL-dBlankedReceipt-5 builds the history each case names and asserts it before the engine runs, the repair of round 1's B1 |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-14 · streams deployer
-ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5
+ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -64,7 +65,7 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history](spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 67 bound to this build, across 4 record folder(s).
+Records: 69 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,7 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-19-prompt-DEPL-dBlankedReceipt-5-fold.md`, `2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md` and 30 more under prompts/ |
+| briefs | `2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md`, `2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md` and 32 more under prompts/ |
 | reviews | `2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md` (BLOCKED), `2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md` and 9 more under build/ |
 | override | `2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md` |

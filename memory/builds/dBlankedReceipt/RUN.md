@@ -108,3 +108,5 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-19T09:14:26Z brief · item DEPL-dBlankedReceipt-5 · reason 58dfc496888e memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md
 
 2026-12-19T09:18:05Z dispatch · item 4ee5c6d1 DEPL-dBlankedReceipt-5 · reason tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh memory/project/dead-path-waivers.txt help/reuse.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dBlankedReceipt/spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md memory/builds/dBlankedReceipt/build/2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md
+
+2026-12-19T10:06:44Z rescope · item add DEPL-dBlankedReceipt-6 · reason the repair of round 1's blocker B1 in 2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1: unit 5's fixture arm never builds its histories
