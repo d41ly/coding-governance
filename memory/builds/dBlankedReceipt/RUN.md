@@ -23,8 +23,8 @@ hold-code: owner-decision
 held-from: BUILDING
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 4ee5c6d1e5fbcfab2e8717c3c6be7ac242acb935
-phase: BUILDING
+witness: 3c6d12db17584eee2aeb300bc011ab1907fe4d7b
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
