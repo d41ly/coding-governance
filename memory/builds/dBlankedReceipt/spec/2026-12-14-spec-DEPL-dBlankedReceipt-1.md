@@ -25,6 +25,7 @@
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-7.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-8.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-9.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-9.md) | leg-tail | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md) | log | DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-3-prompt-writer.md) | log | — |

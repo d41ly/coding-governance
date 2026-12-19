@@ -14,6 +14,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md) | widen | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
 | [2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |

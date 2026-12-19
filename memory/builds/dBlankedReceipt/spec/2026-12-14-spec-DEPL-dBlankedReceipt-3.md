@@ -9,6 +9,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-3-prompt-writer.md) | log | — |

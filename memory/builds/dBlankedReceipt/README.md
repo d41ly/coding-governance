@@ -67,7 +67,7 @@ ids DEPL-dBlankedReceipt-13 TOOL-dBlankedReceipt-1 TOOL-dBlankedReceipt-2 TOOL-d
 | [DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs](spec/2026-12-19-spec-DEPL-dBlankedReceipt-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 96 bound to this build, across 4 record folder(s).
+Records: 97 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,7 +111,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-9.md`, `2026-12-19-build-DEPL-dBlankedReceipt-1-leg-tail-8.md` and 7 more under build/ |
 | flake | `2026-12-19-build-DEPL-dBlankedReceipt-1-flake-3.md`, `2026-12-19-build-DEPL-dBlankedReceipt-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md` |
-| logs | `2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md` and 5 more under build/ |
+| logs | `2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md` and 6 more under build/ |
 | open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/dBlankedReceipt/card` |
 <!-- /gen:build-routes -->

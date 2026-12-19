@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-agent-ledger.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-6 |
+| [2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-1-runlog-ecf0239f.md) | log | DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-6 |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md) | deviation | — |
