@@ -687,7 +687,7 @@ same "arm 10 no path token survives the stamp" "$(grep -cE '[{][{](TOOL_ROOT|MEM
 # ---- ARM 11 (TOOL-dDerivedDocket-5, re-keyed by TOOL-dWellOiledMachine-28's fix pass): the UPGRADE shape. A Skill
 # ---- installed under a full conf, then a conf that no longer declares a key the template names: --check reds on
 # ---- the placeholder in the render it just made, naming the key, never on "out of sync" alone. The retired
-# ---- RESUME_SCHEDULE_* keys carried this arm; KEEPALIVE_INTERVAL is a key the adopter leaves as its placeholder.
+# ---- resume-schedule keys carried this arm; KEEPALIVE_INTERVAL is a key the adopter leaves as its placeholder.
 H11="$TMP/upgrade"; seed "$H11"
 ( cd "$H11" && bash "$KIT_REL"/adopt-unattended.sh >/dev/null 2>&1 )
 same "arm 11 the full conf adopts" "$?" "0"

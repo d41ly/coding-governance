@@ -17,12 +17,16 @@ this kit's:
 `conformance.read_policy_value`: `shared` hands out `_build`, `per-unit` a worktree on a new unit branch started at
 the build branch's tip (never the default branch's), and `parallel-only` per-unit when `parallel` is true (the
 unit shares its `order` with another unit holding a live lease) and shared otherwise. The build branch, where this
-node has none, starts at the remote's copy of it, else at the default branch's tip. Every allocation refuses a
+node has none, starts at the remote's copy of it, else at the default branch's tip, and at HEAD only in a
+repository with no remote. Where the remote ladder refuses, `workspace — refused · remote · <its line>`; where a
+remote is chosen and no start names a commit,
+`workspace — refused · build branch start · no <remote>/<build branch>, and <why>`. Every allocation refuses a
 workspace whose `core.hooksPath` differs from the primary tree's, and a fresh one whose `git status --porcelain`
 is not empty is removed and refused. Each prints nothing and raises `WorkspaceRefused` with its
 `workspace — refused · <why>` line.
 
-`integrate_unit(repo, build, unit)` fetches the build's branches from the remote, then merges the unit branch
+`integrate_unit(repo, build, unit)` refuses where the remote ladder does (`integrate — refused · <unit> · remote ·
+<its line>`), fetches the build's branches from the remote, then merges the unit branch
 (the local one, else the remote's) into the build branch in `_build`, through the commit queue's turn. It refuses
 while a unit with a smaller `order` holds a finished (its spec CLOSED at its tip) unmerged branch, and refuses a
 unit branch whose changes touch a shared record: a `DECISIONS.md` or `BACKLOG.md`, a path under the build
@@ -37,10 +41,11 @@ a workspace asks it first, and a holder on another node asks it of the build bra
 `sweep_workspaces(repo)` reaps, under `<root>/gov/`, a directory no record names, or one whose records' leases
 all read `released`, `stale` or `terminal` through the unattended kit's `--lease status`; a worktree only when it
 is also clean and its branch is an ancestor of the build branch, through `git worktree remove`, its records and
-its scratch directories with it. One `sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per
-candidate.
+its scratch directories with it. `_build` is the build's, so it is first kept while the build lease reads anything
+but those three: `sweep — kept <path> · the build lease reads <verdict, or unread>`. One
+`sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per candidate.
 
-    python workspace.py --fixture [--plant values|workspace|queue|integrate|second-node|sweep]
+    python workspace.py --fixture [--plant values|workspace|queue|integrate|second-node|sweep|remote|build-sweep]
 
 WHAT IT DOES NOT CHECK: the generated outputs the kits declare as `[[generated]]` rows, which only the unattended
 kit's resolver reads; a lease the remote holds none of, or one `--lease status` cannot read, which keeps the
@@ -196,14 +201,28 @@ def build_worktree(repo, path, branch, start) -> tuple:
 
 
 def resolve_build_branch(repo, build) -> str:
-    """The build branch, made where this node has none: from the remote's copy, else the default tip."""
+    """The build branch, made where this node has none: from the remote's copy, else the default branch's tip, and
+    from HEAD only with no remote; WorkspaceRefused where the ladder refuses or no start names a commit."""
     bb = derive_build_branch(build)
     if not check_git(repo, "rev-parse", "--verify", "-q", f"refs/heads/{bb}"):
-        remote, branch = facts.resolve_remote(repo)[:2]
-        starts = [f"refs/remotes/{remote}/{bb}"] if remote else []
-        starts += ([f"refs/remotes/{remote}/{branch}"] if remote else []) + [f"refs/heads/{branch}"] if branch else []
-        start = next((s for s in starts if check_git(repo, "rev-parse", "--verify", "-q", s)), "HEAD")
-        run_git(repo, "branch", bb, start)
+        remote, branch, _observed, refusal = facts.resolve_remote(repo)
+        if refusal:
+            raise WorkspaceRefused(f"{SAY} — refused · remote · {refusal}")
+        starts = []
+        if remote:
+            starts.append(f"refs/remotes/{remote}/{bb}")
+            if branch:
+                starts += [f"refs/remotes/{remote}/{branch}", f"refs/heads/{branch}"]
+        elif branch:
+            starts.append(f"refs/heads/{branch}")
+        start = next((s for s in starts if check_git(repo, "rev-parse", "--verify", "-q", s)), "")
+        if remote and not start:
+            why = (f"GOV_DEFAULT_BRANCH is unset and refs/remotes/{remote}/HEAD names no branch: git remote set-head "
+                   f"{remote} -a, or export GOV_DEFAULT_BRANCH=<branch>")
+            if branch:
+                why = f"neither refs/remotes/{remote}/{branch} nor refs/heads/{branch} names a commit"
+            raise WorkspaceRefused(f"{SAY} — refused · build branch start · no {remote}/{bb}, and {why}")
+        run_git(repo, "branch", bb, start or "HEAD")
     return bb
 
 
@@ -301,7 +320,9 @@ def integrate_unit(repo, build, unit) -> str:
     """S7: the unit branch merged into the build branch in `_build`, in declared order; -> the build tip."""
     check_segment("build", build)
     check_segment("unit", unit)
-    remote = facts.resolve_remote(repo)[0]
+    remote, _branch, _observed, refusal = facts.resolve_remote(repo)
+    if refusal:
+        raise WorkspaceRefused(f"integrate — refused · {unit} · remote · {refusal}")
     ns = f"gov/{build}/"
     if remote:
         commit_queue.run_git(repo, "fetch", "-q", remote, f"+refs/heads/{ns}*:refs/remotes/{remote}/{ns}*")
@@ -412,6 +433,10 @@ def sweep_workspaces(repo, read_lease=read_lease_verdict) -> list:
 def check_sweep_entry(repo, entry, build, records, trees, read_lease) -> str:
     """One candidate's `sweep —` line, reaping it where S8 says so."""
     key, at = derive_key(entry), entry.as_posix()
+    if entry.name == BUILD_LEAF:   # its life is the build's, whatever unit records name it, or none
+        verdict = read_lease(repo, f"{LEASE_NS}{build}/build")
+        if verdict not in FREE_VERDICTS:
+            return f"sweep — kept {at} · the build lease reads {verdict or 'unread'}"
     recs = [r for r in records if derive_key(str(r.get("path", ""))) == key and r["file"].exists()]
     verdicts = [read_lease(repo, r.get("lease")) for r in recs]
     held = [v for v in verdicts if v not in FREE_VERDICTS]
@@ -662,8 +687,58 @@ def run_plant_sweep(top):
     return ok, f"reaped {' '.join(reaped)}; kept {' '.join(kept)}; the hand-made one named {named}"
 
 
+def run_plant_remote(top):
+    """TOOL-dWellOiledMachine-997: a clone with no `origin/HEAD` and a clone with two remotes, each on a branch of
+    its own, are refused and hold no build branch; a repository with no remote starts it at HEAD."""
+    build_workspace_fixture(top, "per-unit")   # the remote both clones read
+    bb = derive_build_branch(FX_BUILD)
+    headless, two, alone = add_fixture_clone(top, "b"), add_fixture_clone(top, "c"), top / "d"
+    for clone in (headless, two):
+        run_git(clone, "checkout", "-q", "-b", "side")   # no branch.side.remote, so the ladder cannot use it
+        run_git(clone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "side work")
+    run_git(headless, "remote", "set-head", "origin", "-d")
+    run_git(two, "remote", "add", "other", (top / "r.git").as_posix())
+    run_git(top, "init", "-q", "--template=", "d")
+    run_git(alone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "one commit")
+    start = read_fx_refusal(resolve_build_branch, headless, FX_BUILD)
+    several = read_fx_refusal(resolve_build_branch, two, FX_BUILD)
+    merge = read_fx_refusal(integrate_unit, two, FX_BUILD, "TOOL-fx-1")
+    none = read_fx_refusal(resolve_build_branch, alone, FX_BUILD)
+    made = [c.name for c in (headless, two) if check_git(c, "rev-parse", "--verify", "-q", f"refs/heads/{bb}")]
+    at_head = not none and run_git(alone, "rev-parse", f"refs/heads/{bb}") == run_git(alone, "rev-parse", "HEAD")
+    ok = start.startswith(f"{SAY} — refused · build branch start · no origin/{bb}, ") \
+        and "GOV_DEFAULT_BRANCH" in start and several.startswith(f"{SAY} — refused · remote · ") \
+        and "GOV_REMOTE" in several and merge.startswith("integrate — refused · TOOL-fx-1 · remote · ") \
+        and "GOV_REMOTE" in merge and not made and at_head
+    return ok, (f"no origin/HEAD «{start or 'NOT refused'}»; two remotes «{several or 'NOT refused'}»; integrate "
+                f"there «{merge or 'NOT refused'}»; a build branch left in {' '.join(made) or 'neither'}; no remote "
+                f"starts at HEAD {at_head}{f' «{none}»' if none else ''}")
+
+
+def run_plant_build_sweep(top):
+    """TOOL-dWellOiledMachine-997: the `_build` an integration made, which no record names, is kept while the build
+    lease reads live and reaped once it reads released."""
+    a = build_workspace_fixture(top, "per-unit")
+    w1 = allocate_workspace(a, FX_BUILD, "TOOL-fx-1", "", False)
+    write_fixture_commit(a, FX_BUILD, w1, "one.txt", "1\n", "fx-1 work")
+    write_fixture_closed(a, w1, "TOOL-fx-1")
+    integrate_unit(a, FX_BUILD, "TOOL-fx-1")
+    ws = w1.parent / BUILD_LEAF
+    named = any(derive_key(str(r.get("path", ""))) == derive_key(ws) for r in read_workspace_records(a))
+    seen = []
+    for verdict in ("live", "released"):
+        verdicts = {f"{LEASE_NS}{FX_BUILD}/build": verdict}
+        lines = sweep_workspaces(a, lambda _repo, ref, held=verdicts: held.get(ref))
+        line = next((ln for ln in lines if f"/{BUILD_LEAF} · " in ln), "no line")
+        seen.append((line.replace(ws.as_posix(), BUILD_LEAF), ws.exists()))
+    ok = not named and seen == [(f"sweep — kept {BUILD_LEAF} · the build lease reads live", True),
+                                (f"sweep — reaped {BUILD_LEAF} · no record names it", False)]
+    return ok, f"a record names _build {named}; " + "; ".join(f"«{line}», there after {left}" for line, left in seen)
+
+
 PLANTS = {"values": run_plant_values, "workspace": run_plant_workspace, "queue": run_plant_queue,
-          "integrate": run_plant_integrate, "second-node": run_plant_second_node, "sweep": run_plant_sweep}
+          "integrate": run_plant_integrate, "second-node": run_plant_second_node, "sweep": run_plant_sweep,
+          "remote": run_plant_remote, "build-sweep": run_plant_build_sweep}
 
 
 def run_workspace_fixture(plant=None) -> int:

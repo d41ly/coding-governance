@@ -44,3 +44,16 @@
 - KEEP · TOOL-dWellOiledMachine-987 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
 - KEEP · TOOL-dWellOiledMachine-988 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
 - KEEP · TOOL-dWellOiledMachine-989 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dBoundRoles-28 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-17 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-29 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-20 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-30 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-15 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-31 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-15 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-32 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-22 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-33 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-20 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-34 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-26 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-35 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-12 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-36 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-2 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dBoundRoles-75 · carried open past its build's close: its DEFERRED hold on TOOL-dWellOiledMachine-49 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dGroundRules-13 · carried open past its build's close: its DEFERRED hold on TOOL-dGroundRules-6 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · KICK-dKeptSession-29 · carried open past its build's close: its DEFERRED hold on KICK-dKeptSession-65 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- KEEP · TOOL-dPlacedRequest-22 · carried open past its build's close: its DEFERRED hold on TOOL-dPlacedRequest-64 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)

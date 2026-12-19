@@ -565,7 +565,8 @@ Forward-only means graded only for an ask filed on or after `ASK_CUTOFF`.
 - `V8` — a `CLOSED` row `by` a value that is neither a filed ask nor a spec H1; a sha is checked for
   shape only.
 - `V9` — forward-only: an ask whose id is also a spec H1 and which does not carry `unit`.
-- `V10` — a finished build still holding an ask that derives OPEN with no status row anywhere.
+- `V10` — a finished build still holding an ask that derives OPEN with no `KEEP` or `REOPEN` row anywhere:
+  no status row at all, or only a `BLOCKED` or `DEFERRED` hold that released when its target went terminal.
 - `V11` — a `REOPEN` naming no record that currently closes or declines its target.
 - `V12` — forward-only: an ask with no `SEV` row anywhere.
 - `V13` — the clause tail's grammar: an empty clause, one label twice on a row, a malformed `seen` or

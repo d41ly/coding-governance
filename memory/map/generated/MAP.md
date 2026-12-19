@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 250 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 190 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 250 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 191 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -512,6 +512,7 @@ Inventories: gate-legs: 250 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · 
 | `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
+| `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |
 | `row-driver-emits-a-plausible-file-with-rows-missing.md` | memory-tree-merge-driver |

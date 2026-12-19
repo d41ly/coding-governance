@@ -161,6 +161,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [refusal-message-prints-a-figure-its-check-does-not-compare](refusal-message-prints-a-figure-its-check-does-not-compare.md) | class | 3 |  | a refusal prints a figure beside one its check never compares, so once the check gains a term the two figures count different things and the line points its reader the wrong way |
 | [remote-write-without-an-unreachable-outcome](remote-write-without-an-unreachable-outcome.md) | class | 1 |  | a compare-and-swap push to a shared ref names its outcomes for won, lost and refused but none for a remote it cannot reach, so the builder either blocks every write or mints locally and collides on reconnection |
 | [reseed-at-a-later-sha-launders-the-base](reseed-at-a-later-sha-launders-the-base.md) | class | 3 |  | a seed command that rewrites a whole population at every run turns every offence added since the first seed into a seeded row, so the ratchet compares against a base it has just reset |
+| [retired-name-reintroduced-by-a-fix-pass](retired-name-reintroduced-by-a-fix-pass.md) | class | 2 |  | a unit takes a name out of the tree and shows its absence, then a later fix pass of the same unit writes the name back, in a comment or a message, and nothing runs the absence probe again |
 | [retirement-inventory-misses-readers-by-value](retirement-inventory-misses-readers-by-value.md) | class | 6 |  | an inventory of what reads a retired thing, built by searching for its name, misses every assertion on a count or a value that thing carries, because those name nothing |
 | [route-names-an-output-its-actor-never-emits](route-names-an-output-its-actor-never-emits.md) | class | 9 |  | a designed route or witness names an output, exit class or record that its actor never produces on that path, so the route is dead or waits forever |
 | [row-driver-emits-a-plausible-file-with-rows-missing](row-driver-emits-a-plausible-file-with-rows-missing.md) | class | 7 |  | the backlog row driver never errors on a wrong input order or a two-sided rotation — it emits a well-formed shard with the other side's rows silently gone |
@@ -206,6 +207,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-190 record(s): 187 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+191 record(s): 188 class, 0 note, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

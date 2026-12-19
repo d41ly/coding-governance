@@ -50408,6 +50408,11 @@
       "file": "tools/runtime/mirror.py"
     },
     {
+      "id": "run_plant_build_sweep",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "run_plant_builder_as_reviewer",
       "kind": "function",
       "file": "tools/runtime/shape.py"
@@ -50831,6 +50836,11 @@
       "id": "run_plant_relaunch_returns",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_remote",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "run_plant_rename",

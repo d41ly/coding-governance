@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment
 
-**Status:** INPROGRESS · rev-3 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-3 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-997-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-997-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md) | log | — |

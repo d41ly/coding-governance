@@ -2323,6 +2323,16 @@ An allocation is refused, with one `workspace — refused · <why>` line, when t
 workspace's `core.hooksPath` differs from the primary tree's, or when a fresh tree is not clean, line
 endings included: `workspace — refused · fresh tree dirty · <n> path(s)`, and that tree is removed.
 
+**The build branch's start.** Where this node has no build branch, it starts at the remote's copy of it,
+else at the default branch's tip. It never starts at whatever you have checked out, unless the repository has no
+remote and no default branch is named. Two refusals say so:
+
+- `workspace — refused · remote · <why>`: the remote cannot be chosen, for example two remotes and no
+  `GOV_REMOTE`. `integrate_unit` refuses the same way, with `integrate — refused · <unit> · remote · <why>`.
+- `workspace — refused · build branch start · no <remote>/gov/<build>/_build, and <why>`: no start names a
+  commit. Where the remote's default branch is unknown, run `git remote set-head <remote> -a`, or export
+  `GOV_DEFAULT_BRANCH`.
+
 **One commit at a time.** `enqueue_commit` in `commit_queue.py` commits only the paths it is given, as
 `git commit --only`, under the act's committer (`gov-act`, `<act>@gov-act.invalid`). Calls for one build take
 turns in arrival order, a ticket each under `<git-common-dir>/gov/commit-queue/<build>.tickets/`, so two
@@ -2339,7 +2349,9 @@ merge reaches the build branch it reads, the fetched one on another node.
 
 **The sweep.** `sweep_workspaces` reaps a directory under `gov/` that no record names, or whose records'
 leases read `released`, `stale` or `terminal`; a worktree only when it is also clean and merged into the
-build branch. It prints one `sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per
+build branch. `_build` belongs to the whole build, so it is kept while the build's lease holds it:
+`sweep — kept <path> · the build lease reads <verdict>`, or `unread` where the lease cannot be read.
+The sweep prints one `sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per
 candidate. branch-reconcile reports a worktree a workspace record names as `keep (a leased workspace)`.
 
 To see every case run, use `python workspace.py --fixture` from the runtime kit's folder.
