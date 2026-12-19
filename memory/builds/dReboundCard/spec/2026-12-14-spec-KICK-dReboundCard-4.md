@@ -10,6 +10,7 @@
 | [2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md](../build/2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md) | research | — |
 | [2026-12-14-build-KICK-dReboundCard-4-deviation-7.md](../build/2026-12-14-build-KICK-dReboundCard-4-deviation-7.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-4-deviation-8.md](../build/2026-12-14-build-KICK-dReboundCard-4-deviation-8.md) | deviation | — |
+| [2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md](../build/2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md) | log | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-5 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 | [2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md) | log | — |

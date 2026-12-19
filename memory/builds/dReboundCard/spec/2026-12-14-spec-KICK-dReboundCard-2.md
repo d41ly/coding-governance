@@ -13,6 +13,7 @@
 | [2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md](../build/2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md) | red-fix | — |
 | [2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md](../build/2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md) | red-fix | — |
 | [2026-12-14-build-KICK-dReboundCard-2-widen-1.md](../build/2026-12-14-build-KICK-dReboundCard-2-widen-1.md) | widen | — |
+| [2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md](../build/2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md) | log | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 |
 | [2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md](../build/2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |

@@ -13,6 +13,7 @@
 | [2026-12-15-build-KICK-dReboundCard-5-red-fix-3.md](../build/2026-12-15-build-KICK-dReboundCard-5-red-fix-3.md) | red-fix | — |
 | [2026-12-15-build-KICK-dReboundCard-5-widen-3.md](../build/2026-12-15-build-KICK-dReboundCard-5-widen-3.md) | widen | — |
 | [2026-12-15-build-KICK-dReboundCard-5-widen-4.md](../build/2026-12-15-build-KICK-dReboundCard-5-widen-4.md) | widen | — |
+| [2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md](../build/2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md) | log | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-5-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-5-2-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-5-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-3-prompt-writer.md) | log | — |
