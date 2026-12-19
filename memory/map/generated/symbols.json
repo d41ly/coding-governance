@@ -8643,11 +8643,6 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
-      "id": "check_disposition_verb",
-      "kind": "function",
-      "file": "tools/runtime/ratify.py"
-    },
-    {
       "id": "check_dl_archive",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -10921,11 +10916,6 @@
       "id": "check_override_fields",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
-    },
-    {
-      "id": "check_owed",
-      "kind": "function",
-      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "check_owed_at_lander",

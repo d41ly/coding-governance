@@ -1700,10 +1700,10 @@ fallback refused · claude-code drained at 3f2a9c01  refused: committed after th
 Only a disposition committed after its harness's drain is refused. A `runtime.owner-harness` that does not
 read at that commit refuses too: `fallback refused · runtime.owner-harness unreadable at <commit>`.
 
-**Not yet live.** The fallback reads your disposition record through the loop kit's `loop_lib.py
-disposition` verb, which has not landed yet (ask TOOL-dDeclaredLoop-122). Until it does, every fallback
-reads `none`, so only an intake witness releases a claimed build's plan gate. A build with no claim keeps
-today's `authorization` release.
+**Where the fallback reads your record.** It runs the loop kit's `budget.py disposition --build <slug>
+--item item.plan.exit`, which prints the path of your newest disposition record for the plan gate, and
+judges the commit that added it. A record not yet committed reads `none`, so commit it before you expect
+the gate to release. A build with no claim keeps its `authorization` release.
 
 **The disposition a request was placed with.** `python ratify.py disposition --build <slug> --request
 <key>` prints the `disposition`, `build`, `playbook` and `reason` lines. They come from the newest passed

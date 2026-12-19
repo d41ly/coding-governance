@@ -652,12 +652,16 @@ refusing the draw where another live run is a patch of the same origin. The plan
 `patch-concurrent` observe both. `count --build <slug> --item <item>` prints `count_returns`' answer for
 one item, `<n> converging|non-converging`, its draws against `flow.route-backs`: the adopt program's
 decisions verb draws one `re-dispatch` per below-floor round and reads it, so its round bound is the
-budget's and never a caller's flag (TOOL-dLinkedLibrary-8 S6).
+budget's and never a caller's flag (TOOL-dLinkedLibrary-8 S6). `disposition --build <slug> --item <tag>`
+prints `loop: budget · disposition · <tag> · <word> · <path>`, exit 0, for the newest disposition record of
+that item, its path last, or `… · <tag> · unrecorded`, exit 1; the runtime kit's `ratify.py` finds the
+commit of the owner's plan-gate record through it (TOOL-dWellOiledMachine-1003).
 
 ```bash
 python <prefix>/loop/budget.py draw --build <slug> --cause <cause> --item <item>
 python <prefix>/loop/budget.py origin --build <slug>
 python <prefix>/loop/budget.py count --build <slug> --item <item>
+python <prefix>/loop/budget.py disposition --build <slug> --item <tag>
 python <prefix>/loop/budget.py --fixture --plant attr-missing
 ```
 

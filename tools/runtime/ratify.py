@@ -16,12 +16,12 @@ never an acceptance.
 
 THE WITNESS, `check_ratification_witness`, in this order. `intake · <origin>` where the intake kind's
 `check_intake_ratifies` admits a receipt of the request's intake record. Else the owner's disposition record that
-releases the build's gate at `item.plan.exit`, named by the loop kit's `loop_lib.py disposition --hold
-item.plan.exit --build <slug>`, run as a bounded subprocess (TOOL-dDeclaredLoop-56 S47), and C the first-parent
+releases the build's gate at `item.plan.exit`, named by the loop kit's `budget.py disposition --build <slug>
+--item item.plan.exit`, run as a bounded subprocess (TOOL-dWellOiledMachine-1003), and C the first-parent
 commit that adds the path it prints: `fallback · <A> undrained` where adapter A has no drain, `fallback · before
 drain <D8>` where C does not descend from A's drain D, and `fallback refused · <A> drained at <D8>` where it does.
-A verb that exits non-zero or prints no path finds no C, so the line is `none`: no record is parsed here
-(TOOL-dDeclaredLoop-122 asks for the verb to print the record's path).
+A verb that exits non-zero or prints no path finds no C, and neither does a record not yet committed, so the line
+is `none`: no record is parsed here.
 
 THE ADAPTER, `derive_witness_adapter`: `runtime.owner-harness` at C, read by the policy kit's `policy.py get --rev`
 as a bounded subprocess, since a kit imports no sibling kit. A key that does not read refuses the fallback,
@@ -165,23 +165,24 @@ def check_is_ancestor(repo, older, newer) -> bool:
 
 
 def read_disposition_path(repo, build):
-    """The path the loop kit's `loop_lib.py disposition --hold item.plan.exit --build <build>` prints, or None
-    where it exits non-zero or prints none, its reason on stderr (F3; TOOL-dDeclaredLoop-122)."""
+    """The path the loop kit's `budget.py disposition --build <build> --item item.plan.exit` prints, the last field
+    of its one line, or None on any other output or exit, its reason on stderr (TOOL-dWellOiledMachine-1003 S2)."""
     try:
-        verb = launch.resolve_kit_dir("loop", "loop_lib.py", HERE) / "loop_lib.py"
-        p = subprocess.run([sys.executable, str(verb), "disposition", "--hold", PLAN_EXIT, "--build", build],
+        verb = launch.resolve_kit_dir("loop", "budget.py", HERE) / "budget.py"
+        p = subprocess.run([sys.executable, str(verb), "disposition", "--build", build, "--item", PLAN_EXIT],
                            cwd=str(repo), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
                            errors="replace", timeout=VERB_TIMEOUT_S)
     except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
         print(f"{SAY} — no disposition record read · {type(exc).__name__}: {exc}", file=sys.stderr)
         return None
     lines = [ln.strip() for ln in p.stdout.replace("\r", "").splitlines() if ln.strip()]
-    if p.returncode != 0 or not lines:
+    found = re.fullmatch(rf"loop: budget · disposition · {re.escape(PLAN_EXIT)} · .+ · (\S.*)", "\n".join(lines))
+    if p.returncode != 0 or not found:
         said = (p.stderr.strip().splitlines() or lines or ["no output"])[0][:200]
-        print(f"{SAY} — no disposition record read · loop_lib.py disposition exited {p.returncode}: {said}",
+        print(f"{SAY} — no disposition record read · budget.py disposition exited {p.returncode}: {said}",
               file=sys.stderr)
         return None
-    return lines[-1]
+    return found[1]
 
 
 def read_witness_commit(repo, path):
@@ -354,21 +355,6 @@ def read_plan_gate(fx, build):
     return gate, (p.returncode, lines, p.stderr[-300:])
 
 
-def check_disposition_verb():
-    """True where the loop kit's `disposition` verb answers a call, rather than its usage line: until it lands a
-    fallback's own command is owed to TOOL-dDeclaredLoop-122, never passed."""
-    verb = launch.resolve_kit_dir("loop", "loop_lib.py", HERE) / "loop_lib.py"
-    p = subprocess.run([sys.executable, str(verb), "disposition", "--hold", PLAN_EXIT, "--build", "tNone"],
-                       stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
-                       timeout=VERB_TIMEOUT_S)
-    return not (p.returncode == 2 and "usage: python loop_lib.py" in p.stderr + p.stdout)
-
-
-def check_owed(ok, verb_landed):
-    """A fallback command's result: itself once the verb lands, else None, owed."""
-    return ok if verb_landed or ok else None
-
-
 def build_fixture():
     import intake  # noqa: E402  the intake kind's scratch repository and its git
     return intake.Fixture(None)
@@ -390,7 +376,6 @@ def run_case_codex():
         commit = write_fixture_disposition(fx, "tCodex")
         write_fixture_claim(fx, "tCodex", FX_KEY)
         rule = check_fallback_witness(fx.top, commit)
-        landed = check_disposition_verb()
         rc, out = run_fixture_verb(fx, "check", "--build", "tCodex", "--request", FX_KEY)
         gate, seen = read_plan_gate(fx, "tCodex")
         return [("AC1 claude-code's drain is derived at its landing", derive_drain_commit(fx.top, "claude-code") == drain,
@@ -399,9 +384,8 @@ def run_case_codex():
                 ("AC1 the disposition after claude-code's drain reads `fallback · codex undrained`, exit 0",
                  rule == (0, "fallback · codex undrained"), rule),
                 ("AC1 ratify.py check prints `fallback · codex undrained`, exit 0",
-                 check_owed(rc == 0 and out == "fallback · codex undrained\n", landed), (rc, out, fx.err)),
-                ("AC1 the plan gate releases", check_owed(bool(gate) and not gate.endswith(" · held"), landed),
-                 (gate, seen))]
+                 rc == 0 and out == "fallback · codex undrained\n", (rc, out, fx.err)),
+                ("AC1 the plan gate releases", bool(gate) and not gate.endswith(" · held"), (gate, seen))]
     finally:
         fx.remove()
 
@@ -421,7 +405,6 @@ def run_case_crossing():
                                      "claude-code's drain")
         c_b = write_fixture_disposition(fx, "tLate")
         rules = check_fallback_witness(fx.top, c_a), check_fallback_witness(fx.top, c_b)
-        landed = check_disposition_verb()
         said = [run_fixture_verb(fx, "check", "--build", b, "--request", FX_KEY) for b in ("tEarly", "tLate")]
         return [("AC2 the drain is the commit where ratify.py lands and prompt-submit reads yes",
                  derive_drain_commit(fx.top, "claude-code") == drain, drain),
@@ -430,10 +413,9 @@ def run_case_crossing():
                 ("AC2 build tLate's disposition, after it, reads `fallback refused · claude-code drained at <D8>`, exit 1",
                  rules[1] == (1, f"fallback refused · claude-code drained at {drain[:8]}"), rules[1]),
                 ("AC2 ratify.py check --build tEarly prints `fallback · before drain`, exit 0",
-                 check_owed(said[0][0] == 0 and said[0][1].startswith("fallback · before drain"), landed), said[0]),
+                 said[0][0] == 0 and said[0][1].startswith("fallback · before drain"), said[0]),
                 ("AC2 ratify.py check --build tLate prints `fallback refused · claude-code drained at <D8>`, exit 1",
-                 check_owed(said[1] == (1, f"fallback refused · claude-code drained at {drain[:8]}\n"), landed),
-                 said[1])]
+                 said[1] == (1, f"fallback refused · claude-code drained at {drain[:8]}\n"), said[1])]
     finally:
         fx.remove()
 
@@ -540,9 +522,8 @@ def set_plant(plant):
 
 
 def run_fixture(name=None, plant=None) -> int:
-    """Each case over a fresh scratch repository: one `ratify: ok|FAIL|owed · <case> · <check>` line per check. An
-    `owed` check is a fallback's own command while the loop kit's disposition verb is unlanded: never a pass."""
-    bad = owed = 0
+    """Each case over a fresh scratch repository: one `ratify: ok|FAIL · <case> · <check>` line per check."""
+    bad = 0
     for case_name in [name] if name else list(CASE_RUNS):
         try:
             with set_plant(plant):
@@ -550,12 +531,9 @@ def run_fixture(name=None, plant=None) -> int:
         except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
             results = [(f"{case_name} ran", False, f"{type(exc).__name__}: {exc}")]
         for check, ok, got in results:
-            bad += ok is False
-            owed += ok is None
-            word = "owed" if ok is None else "ok" if ok else "FAIL"
-            tail = " · TOOL-dDeclaredLoop-122" if ok is None else "" if ok else f" · {got}"
-            print(f"{SAY}: {word} · {case_name} · {check}{tail}", flush=True)
-    print(f"{SAY}: {'FAIL' if bad else 'PASS'} — {bad} failed, {owed} owed")
+            bad += not ok
+            print(f"{SAY}: {'ok' if ok else 'FAIL'} · {case_name} · {check}{'' if ok else f' · {got}'}", flush=True)
+    print(f"{SAY}: {'FAIL' if bad else 'PASS'} — {bad} failed")
     return 1 if bad else 0
 
 

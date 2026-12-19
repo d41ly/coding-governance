@@ -11,6 +11,7 @@
     python budget.py state --key run/<cadence>/<period>
     python budget.py ending --key run/<cadence>/<period>
     python budget.py count --build <slug> --item <item>
+    python budget.py disposition --build <slug> --item <tag>
     python budget.py --fixture --plant <case>
     python budget.py --selftest
 
@@ -125,7 +126,12 @@ patch of the same origin (TOOL-dDeclaredLoop-67 S35). `state` prints `budget_sta
 kickoff engine's card prints it as its `budget —` line (TOOL-dDeclaredLoop-104, KICK-dKeptSession-26 S6).
 `count` prints `count_returns`' answer for one item, `<n> converging|non-converging`, bare, exit 0, and refuses
 as `state` does: the adopt program's decisions verb reads it after each below-floor round's `re-dispatch`
-draw, so its round bound is the budget's and never a caller's (TOOL-dLinkedLibrary-8 S6). After a draw appended to a transition log record,
+draw, so its round bound is the budget's and never a caller's (TOOL-dLinkedLibrary-8 S6). `disposition` prints
+`loop: budget · disposition · <tag> · <word> · <path>`, exit 0, for the newest well-formed disposition record of
+the build whose `Item` is the tag, read by `adapt.py`'s `read_newest_dispositions`, the path repository-relative,
+else `loop: budget · disposition · <tag> · unrecorded`, exit 1; a read it refuses exits 2 as `ending`'s does, and
+it draws and writes nothing. A record neither staged nor committed is `unrecorded`. The runtime kit's `ratify.py`
+reads the plan gate's record through it (TOOL-dWellOiledMachine-1003). After a draw appended to a transition log record,
 `draw` reads `git check-attr merge` on that record once, and where it answers anything but `union`
 prints, after the verdict, `loop: budget · notice · <record> merges as <answer>, not union: add
 <root>/builds/*/build/*-transition-*.md merge=union to .gitattributes`, the root the module reads (S34):
@@ -159,7 +165,7 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
-from adapt import read_disposition_release, read_run_file  # noqa: E402
+from adapt import read_disposition_release, read_newest_dispositions, read_run_file  # noqa: E402
 from loop_lib import (LoopError, check_conf_name, derive_conf_constants, derive_conf_reads,  # noqa: E402
                       derive_fixture_boundary, load_tree_lib, read_memory_tree, resolve_kit_dir, resolve_memory_root, resolve_memory_root_source, run_selftest_cases)
 from loop_parents import read_policy_kit  # noqa: E402
@@ -235,6 +241,8 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
                             "as an aborted run's",
           "ending": "a CLOSED and an INPROGRESS unit under flow.rework-budget = 0 and a continue disposition, "
                     "then the default value",
+          "disposition": "two disposition records of item.plan.exit in two commits and a third of another item, read by "
+                         "disposition, then an item no record names, then two confs naming two records roots",
           "driver-exhausted": "the driver's --exhausted unspent, then spent under close-incomplete with one unit "
                               "open: the rounds, the dispatches and the budget-exhausted abort",
           "driver-exhausted-by": "the driver's --exhausted --by over an open budget: the bare form and an unknown "
@@ -1761,6 +1769,36 @@ def run_budget_plant(case):
             run_fixture_git(top, "commit", "-q", "-m", "the default value")
             rc, out = run_verb(["ending", "--build", FX_BUILD])
             check(rc == 0 and "ending · none · unfrozen" in out, "the default value's ending read %r" % out.strip())
+        elif case == "disposition":   # TOOL-dWellOiledMachine-1003 AC1, AC2
+            read_memory_tree("build_records.py")
+            from build_records import write_disposition
+            tag, rels, shas = "item.plan.exit", [], []
+            for item, word in ((tag, "rejected"), (tag, "ratified"), (EXHAUSTED_ITEM, "continue")):
+                rels.append(write_disposition(top, FX_BUILD, FX_UNIT, item, word, "terminal"))
+                run_fixture_git(top, "add", "-A")
+                run_fixture_git(top, "commit", "-q", "-m", "the owner's disposition")
+                shas.append(run_fixture_git(top, "rev-parse", "HEAD"))
+            folder = top / "memory" / "builds" / FX_BUILD
+
+            def read_folder():
+                """`{path: bytes}` of the build's folder."""
+                return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+            before, ask = read_folder(), ["disposition", "--build", FX_BUILD, "--item"]
+            said = "%s: budget · disposition · " % SAY
+            rc, out = run_verb(ask + [tag])
+            check(rc == 0 and out == "%s%s · ratified · %s\n" % (said, tag, rels[1]),
+                  "the newest record read %r, exit %d" % (out, rc))
+            added = run_fixture_git(top, "log", "--first-parent", "--diff-filter=A", "-1", "--format=%H", "--",
+                                    out.strip().split(" · ")[-1])
+            check(added == shas[1], "the printed path was added by %s, owed %s" % (added, shas[1]))
+            rc, out = run_verb(ask + ["item.test.exit"])
+            check(rc == 1 and out == said + "item.test.exit · unrecorded\n", "no record read %r, exit %d" % (out, rc))
+            write_fixture_files(top, {".unattended.conf": "MEMORY_ROOT=records\n"})
+            rc, out = run_verb(ask + [tag])
+            check(rc == 2 and out.startswith("%s: budget · refused · records root:" % SAY),
+                  "two confs naming two roots read %r, exit %d" % (out, rc))
+            check(read_folder() == before, "a disposition call changed the build's folder")
         elif case == "draws-survive-rotation":
             run_verb(draw + [FX_UNIT])
             run_verb(draw + [FX_UNIT])
@@ -2059,6 +2097,16 @@ def main(argv):
             args = ap.parse_args(argv[1:])
             print("%d %s" % count_returns(args.build, args.item, root))
             return 0
+        if argv[:1] == ["disposition"]:   # TOOL-dWellOiledMachine-1003: the record that releases an item, by its path
+            ap = argparse.ArgumentParser(prog="budget.py disposition", description="the newest disposition record of "
+                                                                                   "one item, its word and its path")
+            for flag in ("--build", "--item"):
+                ap.add_argument(flag, required=True)
+            args = ap.parse_args(argv[1:])
+            held = read_newest_dispositions(root, args.build).get(args.item)
+            word = held.get("Disposition", "").strip("`") if held else "unrecorded"
+            print(" · ".join(["%s: budget · disposition" % SAY, args.item, word] + ([held["path"]] if held else [])))
+            return 0 if held else 1
         if argv[:1] == ["ending"]:
             ap = argparse.ArgumentParser(prog="budget.py ending", description="the ending a spent budget takes")
             who = ap.add_mutually_exclusive_group(required=True)
@@ -2091,7 +2139,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: budget · refused · %s" % (SAY, e))
         return 2
-    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | ending --key run/<cadence>/<period> | origin --build <slug> | state --build <slug> | state --key run/<cadence>/<period> | count --build <slug> --item <item> | --fixture --plant <%s> "
+    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | ending --key run/<cadence>/<period> | origin --build <slug> | state --build <slug> | state --key run/<cadence>/<period> | count --build <slug> --item <item> | disposition --build <slug> --item <tag> | --fixture --plant <%s> "
           "| --selftest" % ("|".join(CAUSES), "|".join(PLANTS)), file=sys.stderr)
     return 2
 
