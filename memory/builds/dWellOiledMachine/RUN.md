@@ -1496,3 +1496,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T21:19:27Z brief · item TOOL-dWellOiledMachine-1004 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T21:39:18Z fix-pass · item TOOL-dWellOiledMachine-1004 · reason reds 0 · CONVERGED
+
+2026-12-19T21:55:31Z dispatch · item d662dc8e TOOL-dWellOiledMachine-1005 · reason help/runtime.md memory/map/generated/symbols.json tools/memory-tree/README.md tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/kit.toml tools/memory-tree/record_causes.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1005-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-1005.md memory/map/generated/symbols.json
+
+2026-12-19T21:55:38Z brief · item TOOL-dWellOiledMachine-1005 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T22:15:45Z fix-pass · item TOOL-dWellOiledMachine-1005 · reason reds 0 · CONVERGED
