@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 170 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 170 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -313,7 +313,7 @@ ids TOOL-dWellOiledMachine-1003 TOOL-dWellOiledMachine-1004 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1004 — `record find --all`, the uncapped find, and the two act-record readers moved to it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1004.md) | 98 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1005 — the causes check resolves an act id in `Made-by` through the runtime kit's bindings](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1005.md) | 99 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1007 — `unattended.sh --lease fields <key>...`: the lease reader keeps the node beat's keys, and one read-only act prints them by name](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1007.md) | 100 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dWellOiledMachine-1012 — the two readers of `--lease fields`: `beat.py members` prints one line per live node, and discovery reads a released lease's `offer`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1012.md) | 101 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1012 — the two readers of `--lease fields`: `beat.py members` prints one line per live node, and discovery reads a released lease's `offer`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1012.md) | 101 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1009 — twelve source-posture legs green over this build's own files, each site fixed through its leg's remedy](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1009.md) | 102 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1010 — sixteen declaration legs green: registries, catalogues, ledgers and one charter render that did not say what the tree holds](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1010.md) | 103 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1011 — the gate sweep's suite reds: expectations left stale, one real defect in the spec-audit pack, two merged texts in the region, and one merge arm](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md) | 104 | 2 | SPECCED | rev-1 | 2026-12-19 |

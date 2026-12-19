@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1012 — the two readers of `--lease fields`: `beat.py members` prints one line per live node, and discovery reads a released lease's `offer`
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 101 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 101 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
