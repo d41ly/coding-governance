@@ -2320,9 +2320,21 @@ so a worktree you made by hand beside it is never touched:
                                                       lease, allocated-utc; node-local, never committed
 ```
 
-The worktree root is the answer `render_playbook.py --target <primary tree> --answers worktree_root`
-prints, the `worktree_root` value under `[answers]` in `.governance/deploy.toml`. Where it prints
-`null`, every allocation is refused with `workspace — refused · worktree root unread · <why>`.
+The worktree root is this node's own, the first of these that is set:
+
+1. `worktree_root` under `[nodes.<tag>]` in `.governance/deploy.toml`, for this node's tag in the fleet
+   registry, `fleet.toml`;
+2. `worktree_root` under `[answers]` in the same file, one root for every node;
+3. `<primary tree>/.claude/worktrees`.
+
+`GOV_NODE` names the node's tag outright; where it is unset, the tag is the registry row of the user in
+`USERNAME`, else `USER`. A user or tag the registry does not hold, or a node none of the three variables
+names, has every allocation refused with `workspace — refused · worktree root unread · <why>`. To see the
+answer for a user, run:
+
+```bash
+python <prefix>/playbook/render_playbook.py --target <primary tree> --answers worktree_root --user <user>
+```
 
 `build.worktree` picks the shape:
 

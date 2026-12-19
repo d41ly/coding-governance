@@ -1557,8 +1557,22 @@ def read_kits(dep: Path, cfg: dict, entries: set[str], retired: list) -> set[str
     return kits
 
 
-def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
-                    keys: list[str]) -> dict:
+def resolve_worktree_answer(engine_dir: Path, target: Path, stated: str | None, user: str, node: str,
+                            fleet: Path | None = None) -> str:
+    """This node's worktree root (TOOL-dWellOiledMachine-1008): its `[nodes.<tag>]` override, else the STATED
+    answer, else the probe. `user` or `node` names the node as `--fleet-tag` reads them, and one the registry does
+    not hold refuses; with neither given no override is read."""
+    if user.strip() or node.strip():
+        path = fleet or engine_dir / FLEET_NAME
+        tag = read_fleet_tag(path, user, node)
+        own = resolve_node_overrides(target, {r['tag'] for r in read_fleet(path)}).get(tag, {})
+        if own.get('worktree_root'):
+            return own['worktree_root']
+    return stated or derive_worktree_root(target, {})
+
+
+def resolve_answers(engine_dir: Path, gov_root: Path, target: Path, keys: list[str],
+                    user: str = '', node: str = '', fleet: Path | None = None) -> dict:
     """TOOL-aRepatriatedFork-42. The value this engine would use for each of KEYS, for a SIBLING
     renderer that must state the same answer rather than read deploy.toml a second time.
 
@@ -1567,6 +1581,8 @@ def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
     `kit.<entry>.<key>` is the value govkit's `target_context` interpolates for that entry's
     `{<key>}` token: the `[kit.<entry>]` value over the `[answers]` value, or None when neither
     table answers it, where govkit falls back to its own default (`memory` for `memory_root`).
+    `worktree_root` is this node's, `user` and `node` naming it: its `[nodes.<tag>]` override, else the
+    `[answers]` or top-level value, else the primary tree's `.claude/worktrees` (`resolve_worktree_answer`).
     Any other key is the `[answers]` value, then the file's top-level value, or None when it has
     neither — the caller owns what an absent answer means, because only it knows whether it needs one.
 
@@ -1600,6 +1616,8 @@ def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
         else:
             val = answers.get(low, top.get(low))
         out[key] = val if isinstance(val, str) and val else None
+        if low == 'worktree_root':
+            out[key] = resolve_worktree_answer(engine_dir, target, out[key], user, node, fleet)
     return out
 
 
@@ -3643,6 +3661,30 @@ def run_selftest() -> int:
         print(f'  arm FAIL --answers is case-insensitive and applies the per-entry overlay — '
               f'got {got!r}')
 
+    # TOOL-dWellOiledMachine-1008 AC1 — `worktree_root` answers this node's override, else the stated answer,
+    # else the probe; a user the registry does not hold refuses naming it, and with no node no override is read.
+    with tempfile.TemporaryDirectory() as td:
+        eng, tgt = _write_fixture(Path(td), ok_kits, ok_var)
+        reg, dep = Path(td) / 'registry.toml', tgt / '.governance' / 'deploy.toml'
+        reg.write_text(build_fleet_text(fleet_rows), encoding='utf-8')
+        own, probe = '\n[nodes.b]\nworktree_root = "D:/w"\n', derive_worktree_root(tgt, {})
+        got = []
+        for text, key, who in ((f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {'user': 'BOB'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'Worktree_Root', {'node': 'b'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {'user': 'ann'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {}),
+                               (own, 'worktree_root', {'user': 'ann'}),
+                               (own, 'worktree_root', {'user': 'nobody-here'})):
+            dep.write_text(text, encoding='utf-8')
+            try:
+                got.append(resolve_answers(eng, Path(td), tgt, [key], fleet=reg, **who)[key])
+            except Refusal as e:
+                got.append(f'refused {reg.name in str(e)}')
+    check_arm(got == ['D:/w', 'D:/w', 'E:/s', 'E:/s', probe, 'refused True']
+              and probe.endswith('/.claude/worktrees'),
+              '--answers worktree_root is this node\'s override, else the stated answer, else the probe',
+              f'got {got!r}')
+
     # TOOL-aRepatriatedFork-38 — a conf value keeps no trailing comment, quoted or not.
     with tempfile.TemporaryDirectory() as td:
         (Path(td) / '.memory-tree.conf').write_text(
@@ -4571,7 +4613,8 @@ def main(argv: list[str]) -> int:
 
     if a.answers:
         try:
-            print(json.dumps(resolve_answers(engine_dir, gov_root, target, a.answers)))
+            print(json.dumps(resolve_answers(engine_dir, gov_root, target, a.answers,
+                                             a.user, a.node, a.fleet)))
         except Refusal as e:
             print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
             return 1

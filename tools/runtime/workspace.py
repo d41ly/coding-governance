@@ -3,10 +3,12 @@
 where this kit allocated them (TOOL-dWellOiledMachine-11, layer-runtime `[isolate]`).
 
 THE SCRATCH ROOT is `<worktree root>/gov/`, the worktree root being the answer the playbook kit's
-`render_playbook.py --target <primary tree> --answers worktree_root` prints, run as a subprocess and found through
-`launch.resolve_kit_dir`, since a kit imports no sibling kit. A root that verb does not answer refuses the
-allocation, naming why. Nothing but this module writes under `gov/`, so a hand-made worktree beside it is never
-this kit's:
+`render_playbook.py --target <primary tree> --answers worktree_root --user <user> --node <tag>` prints, run as a
+subprocess and found through `launch.resolve_kit_dir`, since a kit imports no sibling kit. The user is `USERNAME`,
+else `USER`, and the tag `GOV_NODE`; the answer is this node's `[nodes.<tag>]` override, else the stated answer, else
+the primary tree's `.claude/worktrees`. A node none of the three names, or one the fleet registry does not hold,
+refuses the allocation, naming why. Nothing but this module writes under `gov/`, so a hand-made worktree beside it is
+never this kit's:
 
     <root>/gov/<build>/_build            the build's one worktree, on the build branch `gov/<build>/_build`
     <root>/gov/<build>/<unit>            a unit's worktree (per-unit), on the branch `gov/<build>/<unit>`
@@ -45,7 +47,8 @@ its scratch directories with it. `_build` is the build's, so it is first kept wh
 but those three: `sweep — kept <path> · the build lease reads <verdict, or unread>`. One
 `sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per candidate.
 
-    python workspace.py --fixture [--plant values|workspace|queue|integrate|second-node|sweep|remote|build-sweep]
+    python workspace.py --fixture [--plant values|workspace|queue|integrate|second-node|sweep|remote|build-sweep|
+                                          node-root]
 
 WHAT IT DOES NOT CHECK: the generated outputs the kits declare as `[[generated]]` rows, which only the unattended
 kit's resolver reads; a lease the remote holds none of, or one `--lease status` cannot read, which keeps the
@@ -119,13 +122,18 @@ def derive_build_branch(build) -> str:
 
 
 def read_worktree_root(repo) -> pathlib.Path:
-    """S2: the root the playbook kit's `--answers worktree_root` prints for the primary tree."""
+    """S2: the root the playbook kit's `--answers worktree_root` prints for the primary tree and this node, named
+    as the unattended kit's `resolve_fleet_tag` names it (TOOL-dWellOiledMachine-1008)."""
+    user, node = os.environ.get("USERNAME") or os.environ.get("USER") or "", os.environ.get("GOV_NODE", "")
+    if not (user.strip() or node.strip()):   # the verb would answer without reading an override
+        raise WorkspaceRefused(f"{SAY} — refused · worktree root unread · "
+                               "no USERNAME, USER or GOV_NODE names this node")
     primary = commit_queue.read_common_dir(repo).parent
     try:
         kit = launch.resolve_kit_dir("playbook", "render_playbook.py", HERE)
         p = subprocess.run([sys.executable, str(kit / "render_playbook.py"), "--target", str(primary), "--answers",
-                            "worktree_root"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=ROOT_BOUND)
+                            "worktree_root", f"--user={user}", f"--node={node}"], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=ROOT_BOUND)
         value = json.loads(p.stdout).get("worktree_root") if p.returncode == 0 else None
         why = "" if value else ((p.stderr.strip().splitlines() or ["it answered null"])[-1])
     except (LookupError, OSError, ValueError, AttributeError, subprocess.TimeoutExpired) as exc:
@@ -744,9 +752,42 @@ def run_plant_build_sweep(top):
     return ok, f"a record names _build {named}; " + "; ".join(f"«{line}», there after {left}" for line, left in seen)
 
 
+def run_plant_node_root(top):
+    """TOOL-dWellOiledMachine-1008: node `b` gets its override, node `a` the stated root and then the default, and
+    an unregistered or a nameless node is refused."""
+    repo, names = top / "a", ("GOV_NODE", "USERNAME", "USER")
+    run_git(top, "init", "-q", "--template=", "a")
+    stated, own = (top / "stated").as_posix(), (top / "own").as_posix()
+    both = f'[answers]\nworktree_root = "{stated}"\n\n[nodes.b]\nworktree_root = "{own}"\n'
+    saved, seen = {k: os.environ.get(k) for k in names}, []
+    try:
+        for node, text in (("b", both), ("a", both), ("a", ""), ("zz", ""), (None, "")):
+            write_fixture_file(repo / ".governance" / "deploy.toml", text)
+            if node is None:
+                for k in names:
+                    os.environ.pop(k, None)
+            else:
+                os.environ["GOV_NODE"] = node
+            try:
+                seen.append(read_worktree_root(repo).as_posix())
+            except WorkspaceRefused as exc:
+                seen.append(str(exc))
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+    want = [derive_key(p) for p in (own, stated, repo / ".claude" / "worktrees")]
+    unread = f"{SAY} — refused · worktree root unread · "
+    ok = [derive_key(p) for p in seen[:3]] == want and seen[3].startswith(unread) and "fleet.toml" in seen[3] \
+        and seen[4] == unread + "no USERNAME, USER or GOV_NODE names this node"
+    return ok, "; ".join(f"{who} «{got}»" for who, got in zip(
+        ("b, overridden", "a, stated", "a, neither", "zz", "nameless"), seen))
+
+
 PLANTS = {"values": run_plant_values, "workspace": run_plant_workspace, "queue": run_plant_queue,
           "integrate": run_plant_integrate, "second-node": run_plant_second_node, "sweep": run_plant_sweep,
-          "remote": run_plant_remote, "build-sweep": run_plant_build_sweep}
+          "remote": run_plant_remote, "build-sweep": run_plant_build_sweep, "node-root": run_plant_node_root}
 
 
 def run_workspace_fixture(plant=None) -> int:
@@ -755,7 +796,8 @@ def run_workspace_fixture(plant=None) -> int:
     for name in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH", *commit_queue.GIT_ENV_LEAKS):
         os.environ.pop(name, None)   # the ladder reads them in-process, and a fixture names its own remote
     os.environ.update(GIT_AUTHOR_NAME="fx", GIT_AUTHOR_EMAIL="fx@example.invalid", GIT_COMMITTER_NAME="fx",
-                      GIT_COMMITTER_EMAIL="fx@example.invalid", GIT_TERMINAL_PROMPT="0")
+                      GIT_COMMITTER_EMAIL="fx@example.invalid", GIT_TERMINAL_PROMPT="0",
+                      GOV_NODE="a")   # a registered tag, so the plants hold for a user the fleet does not know
     root, failed = pathlib.Path(tempfile.mkdtemp(prefix="gw")), 0
     try:
         for i, name in enumerate(names):

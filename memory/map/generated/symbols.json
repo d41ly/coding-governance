@@ -48608,6 +48608,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "resolve_worktree_answer",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "resolve_worktree_reflog",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -53636,6 +53641,11 @@
       "id": "run_plant_no_binding",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "run_plant_node_root",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "run_plant_nonce_swap",
