@@ -75,11 +75,10 @@ How you design:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
   then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
-- Your three gates: the naming lexicon over your specs; memory hygiene's spec-format check as
-  `check-memory-hygiene.sh --only 12 --spec <path>` over each spec you wrote, since the whole-tree
-  gate reads tracked files only and grades every other spec for minutes; and, where this repository
-  has it, the spec-token checker as `check-spec-tokens.py --spec <path>`. Fix every finding before you
-  return.
+- Your four gates, every finding fixed before you return: the lexicon; memory hygiene as
+  `check-memory-hygiene.sh --only 12 --spec <path>`, the whole gate reading tracked files only;
+  `check-spec-tokens.py --spec <path>` where this repository has it; and the writing-practice leg,
+  whose pinned-facts arm reds an unpinned figure in a spec you fold.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
@@ -114,7 +113,7 @@ refusing, not a hit: name it in your return.
 ## Never
 
 - writes product code — enforced by scratch-guard.js role arm
-- runs a gate beyond its three — enforced by scratch-guard.js role-gate arm
+- runs a gate beyond its four — enforced by scratch-guard.js role-gate arm
 - returns a spec missing a section its format requires — enforced by leg: memory hygiene
 - writes outside its spec folder — unenforced: the role arm admits any spec folder
 - commits or regenerates an index — unenforced: its dispatcher commits once
@@ -126,7 +125,7 @@ refusing, not a hit: name it in your return.
 
 - tools: Read, Grep, Glob, Bash, Write, Edit
 - writes: spec, in memory/builds/<slug>/spec/
-- gate legs: memory hygiene, lexicon naming predicates, spec tokens (a spec's own names resolve)
+- gate legs: memory hygiene, lexicon naming predicates, spec tokens (a spec's own names resolve), writing practice (records and units)
 
 ## Return
 

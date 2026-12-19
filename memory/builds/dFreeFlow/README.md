@@ -116,6 +116,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-14-build-TOOL-dFreeFlow-4-widen-5.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-7.md` and 6 more under build/ |
 | research | `2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md` and 3 more under build/ |
 | logs | `2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md` and 7 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dFreeFlow/card` |
 <!-- /gen:build-routes -->
