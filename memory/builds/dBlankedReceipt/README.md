@@ -51,7 +51,7 @@ The owner's prompt and the measurements are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 5 unit(s) · node d · opened 2026-12-14 · streams deployer
+**Build status:** INPROGRESS · 5 unit(s) · node d · opened 2026-12-14 · streams deployer
 ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5
 
 <!-- gen:build-units -->
@@ -61,7 +61,7 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source](spec/2026-12-14-spec-DEPL-dBlankedReceipt-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm](spec/2026-12-14-spec-DEPL-dBlankedReceipt-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs](spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history](spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history](spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
 <!-- /gen:build-units -->
 
 Records: 58 bound to this build, across 4 record folder(s).

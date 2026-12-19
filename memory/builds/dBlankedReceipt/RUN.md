@@ -23,8 +23,8 @@ hold-code: owner-decision
 held-from: BUILDING
 refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: d47f719e55f92fe706801e3d71901b5ad35df0bc
-phase: VERIFYING
+witness: 4ee5c6d1e5fbcfab2e8717c3c6be7ac242acb935
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
@@ -104,3 +104,7 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T20:09:32Z dispatch · item ec49f10e DEPL-dBlankedReceipt-4 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md
 
 2026-12-19T08:46:48Z rescope · item add DEPL-dBlankedReceipt-5 · reason discovery at the landing: hygiene check 12 reads HEAD for the lookup cutoff, so the reconciling merge of origin/main is refused over a spec that passes at main; adopted at once (M10), its first dispatch drawing nothing
+
+2026-12-19T09:14:26Z brief · item DEPL-dBlankedReceipt-5 · reason 58dfc496888e memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md
+
+2026-12-19T09:18:05Z dispatch · item 4ee5c6d1 DEPL-dBlankedReceipt-5 · reason tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh memory/project/dead-path-waivers.txt help/reuse.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dBlankedReceipt/spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md memory/builds/dBlankedReceipt/build/2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md

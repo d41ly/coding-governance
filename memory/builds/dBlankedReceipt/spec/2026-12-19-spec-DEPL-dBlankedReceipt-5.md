@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
