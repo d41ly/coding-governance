@@ -13,11 +13,14 @@
 | [2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md](../build/2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md) | red-fix | — |
 | [2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md](../build/2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md) | red-fix | — |
 | [2026-12-14-build-KICK-dReboundCard-2-widen-1.md](../build/2026-12-14-build-KICK-dReboundCard-2-widen-1.md) | widen | — |
+| [2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md](../build/2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-2-2-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-2-2-builder.md) | log | — |
 | [2026-12-19-prompt-KICK-dReboundCard-2-1-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-1-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-2-2-prompt-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-2-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-2-3-reuse-scout.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-3-reuse-scout.md) | log | — |
 | [2026-12-19-prompt-KICK-dReboundCard-2-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-fold.md) | research | — |
 | [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 
