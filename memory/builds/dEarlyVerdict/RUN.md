@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 234 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 527e0c25c343d626cf793e5531dd115abfce5469
 phase: RUNNING
@@ -111,3 +112,12 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T21:40:09Z review · item dEarlyVerdict · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 9 · CONVERGED · highs 0 · minors 9 · to units · disposition promote
 
 2026-12-14T21:44:49Z rescope · item add TOOL-dEarlyVerdict-10 · reason the closing diff review's round 1 converged with eight MEDIUM and one LOW confirmed; M8 promotes the minors batched into one unit, and their write sets do not split into two disjoint sets
+
+2026-12-14T22:33:42Z dispatch · item 7bbf0c02 TOOL-dEarlyVerdict-10 · reason tools/memory-tree/deviation_join.py tools/memory-tree/routed_commits.py tools/memory-tree/ratchet.py tools/drift-audit/selftest.py tools/drift-audit/README.md .githooks/pre-commit .githooks/pre-commit.test.sh tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/gotchas/commit-time-diff-blind-to-amend.md memory/gotchas/INDEX.md memory/map/features/memory-tree-hygiene.md memory/map/generated memory/project/shell-role.txt help/deviation-close.md help/red-fix-lane.md help/commit-checks.md tools/memory-tree/README.md
+
+2026-12-14T22:34:36Z brief · item TOOL-dEarlyVerdict-10 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+
+2026-12-19T08:36:20Z decision · item Re-arm the keepalive so the run can resume: the owner cancelled keepalive c7a7cdb2 on 2026-12-19, and --resume refuses (check 59) without a live keepalive id. Options: re-arm a new idle-wake and resume to landing, or leave the run stopped. · reason the owner's own cancel instruction is the latest word, and recreating the job was refused as reversing it; no resolver the mandate delegates may overrule an owner instruction, so only the owner can re-arm it
+2026-12-19T08:53:45Z draw · re-dispatch · TOOL-dEarlyVerdict-10 · 16/20 · 20261219T085345Z-0211d0
+
+2026-12-19T08:53:45Z dispatch · item 7bbf0c02 TOOL-dEarlyVerdict-10 · reason memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md

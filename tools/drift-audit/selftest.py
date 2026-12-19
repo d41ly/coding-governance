@@ -97,7 +97,10 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 498
+CHECK_FLOOR = 499
+# 498 -> 499, TOOL-dEarlyVerdict-10: the one check `test_cutoff_keys_armed` gains for the seed run over an
+# exported, an indented and a mixed-case key, COUNTED off the arm rather than measured, because the unit
+# pass runs no suite.
 # 494 -> 498, TOOL-dEarlyVerdict-5: the four checks `test_cutoff_keys_armed` gains for the pin derived
 # from the date-cutoffs ledger, COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
@@ -3270,6 +3273,24 @@ def test_cutoff_keys_armed(tmp: pathlib.Path) -> None:
     got = report(r).get(name, {})
     check("cutoffs: a date-cutoffs row reading the blank sentinel is no armed row of the pin",
           (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 2, True), f"row {got}")
+
+    # TOOL-dEarlyVerdict-10 S3: the ledger written from the rows the memory-tree kit's own seed prints over
+    # this fixture, so the derived pin and the count read one population. An exported, an indented and a
+    # mixed-case key are each armed for bash and counted by drift; BASE's seed matched `[A-Z0-9_]+_CUTOFF=` at
+    # a line's start, wrote no row for any of the three, and left the value over the pin.
+    (r / ".untracked.conf").unlink()
+    with (r / ".other.conf").open("a", encoding="utf-8", newline=NL) as fh:
+        fh.write('  H_CUTOFF="2026-05-05"' + NL + 'Low_CUTOFF="2026-06-06"' + NL)
+    seeded = run([sys.executable, str(ledger_kit / "ratchet.py"), "measure-cutoffs"], r)
+    write_cutoffs({(f[0], f[1]): int(f[2]) for f in (ln.split("\t") for ln in seeded.stdout.splitlines())
+                   if len(f) == 3 and f[2].isdigit()})
+    got = report(r).get(name, {})
+    out = run([sys.executable, REPORT_REL, "--check"], r)
+    check("cutoffs: the seed rows an exported, an indented and a mixed-case key, so the derived pin equals "
+          "the count and --check exits 0",
+          seeded.returncode == 0 and got.get("value") == got.get("tolerance") == 5 and out.returncode == 0,
+          f"seed rc {seeded.returncode}: {seeded.stdout.strip()} {seeded.stderr.strip()[-200:]}\nrow {got}\n"
+          f"--check rc {out.returncode}: {out.stderr.strip()[-300:]}")
 
 
 def _build_ci_rows(*conclusions) -> list:

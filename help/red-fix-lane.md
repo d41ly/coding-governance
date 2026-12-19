@@ -66,12 +66,23 @@ still graded against the limits.
 
 The trailer is graded at the commit that writes it, too. Where a message holds a `Red-fix:` line,
 the `commit-msg` hook runs `routed_commits.py --red-fix-message` over it, asking the push's question
-of the message and the index. It grades only a message that names no unit and a commit that stages
-a path under `ROUTED_PATHS`, as the push does, and reads the manifest the index holds. A value that
-names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is not made:
+of the message and the index. It grades only a message that names no unit and a commit where the
+index or HEAD's own change writes a path under `ROUTED_PATHS`, and reads the manifest the index holds.
+A value that names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is
+not made:
 
 ```text
 routed-commits FAILED — `Red-fix: docs (the stale anchor)` names no leg of tools/gate-legs.json at the index
+```
+
+Git does not tell the hook that a commit is a `git commit --amend`, so the check reads the paths
+HEAD's own commit changed against its first parent beside the staged ones, every time. A message-only
+`git commit --amend -m <text>` of a routed commit is graded, where the staged set alone holds nothing.
+A fresh commit made over a routed HEAD is graded the same way, though the push would not grade it;
+the remedy is a trailer naming a leg. A commit where neither writes a routed path prints:
+
+```text
+routed-commits: red-fix message · neither the index nor HEAD's own change writes a path under ROUTED_PATHS, so its trailer is not graded
 ```
 
 The hook lets the commit through, and says so, where the kit or a python launcher is missing or the

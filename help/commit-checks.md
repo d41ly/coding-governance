@@ -27,9 +27,18 @@ A value is refused when it is not exactly eight digits or does not name a real c
 graded as the row spells it, so `020261214` is refused even though its number reads as a day. A row
 the ledger parser cannot read is refused too, with its line number.
 
+**When it cannot run.** Exit 2 is nothing measured: a git read that failed, a registration the
+ledger refuses, or a usage refusal. The hook lets the commit through and prints one line, and the bar
+still grades the rows:
+
+```text
+pre-commit: cutoff-dates leg could not run (exit 2); the bar still grades it
+```
+
 **How to answer it.** Set the row's value to the cutoff's date in its conf, as eight digits, stage
 the file and commit again. The seed `ratchet.py measure-cutoffs` prints the measured row for every
-cutoff key.
+cutoff key, whether its conf line is indented, carries an `export ` prefix or spells its key in any
+case, as bash reads it.
 
 **What it does not check.**
 
@@ -64,6 +73,14 @@ lexicon: staged · 1 path(s) · 6 definition(s) added · 5 offender(s)
 A name already in the committed copy is not graded again, so an edit to an instrument that holds
 old offenders passes. A file moved with `git mv` is compared with its source, so a move adds nothing.
 The kit's verb and suffix waiver files waive here as they do at the bar.
+
+**When it cannot run.** Exit 2 is a git read that failed or a usage refusal, so nothing was measured.
+The hook lets the commit through and prints one line, and the bar's `lexicon naming predicates` leg
+still grades the names:
+
+```text
+pre-commit: lexicon staged leg could not run (exit 2); the bar still grades it
+```
 
 **How to answer it.** Rename the function so it leads with a verb the table declares (the line names
 the rename when the canon holds one), or the type so it ends with no banned suffix, stage it and

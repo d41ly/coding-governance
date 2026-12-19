@@ -21,6 +21,20 @@ ck() { # name  actual_exit  expected_pass(0)/fail(1)
   if [ "$ok" = 1 ]; then echo "ok   $1 (exit $2)"; pass=$((pass+1))
   else echo "FAIL $1 (exit $2)"; fail=$((fail+1)); fi
 }
+# TOOL-dEarlyVerdict-10 S7, S8: one judgement of a stand-in's exit through a hook block. 1 must refuse the
+# commit with HEAD unmoved, 0 must land it, 2 must land it and print the block's could-not-run line; every
+# case must show the stand-in ran, by its needle.
+check_exit_arm() { # <name> <stand-in exit> <commit exit> <HEAD before> <HEAD after> <output> <ran needle> <exit-2 line>
+  local r=1
+  case "$6" in *"$7"*)
+    case $2 in
+      1) [ "$3" != 0 ] && [ "$4" = "$5" ] && r=0 ;;
+      0) [ "$3" = 0 ] && [ "$4" != "$5" ] && r=0 ;;
+      2) case "$6" in *"$8"*) [ "$3" = 0 ] && [ "$4" != "$5" ] && r=0 ;; esac ;;
+    esac ;;
+  esac
+  ck "$1" "$r" 0
+}
 
 cd "$tmp" || exit 2
 git init -q --template= -b main
@@ -336,6 +350,9 @@ cd "$tmp" || exit 2
 # stand-in under tools/, reached through GOV_KITROOT in gate-env.sh beside the tracked resolver, says how
 # it was called and exits as written: 1 refuses the commit, 2 lets it land and prints the could-not-run
 # line. The REAL verb's verdicts are the memory-tree kit's staged arms. Red with the block taken out.
+# The README-only commit runs over a HEAD that changed no spec: the fixture's root commit, which
+# `diff-tree` lists nothing for. The stand-in exits with the code the file beside it holds, read at
+# each run, so no commit of its own moves HEAD between the arms.
 dj=deviation_join.py; sp=memory/builds/tB/spec/2026-12-14-spec-TOOL-tB-1.md
 d="$tmp/frozen-spec"; rm -rf "$d"; mkdir -p "$d"
 cd "$d" || exit 2
@@ -343,19 +360,21 @@ git init -q --template= -b main
 mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
 mkdir -p "${sp%/*}"; echo base > README.md; echo "# TOOL-tB-1" > "$sp"
 git add -A; git commit -q --no-verify -m fixture
-echo 1 >> "$sp"; git add "$sp"
-out=$(git commit -q -m spec 2>&1); rc=$?
-case "$out" in *"pre-commit: frozen-spec edit leg SKIPPED — no kit root: no install-receipt row for $mt/$dj"*) r=$rc ;; *) r=1 ;; esac
-ck "AC6 a staged spec path and no kit: the frozen-spec edit leg's announced skip names $dj, and the commit proceeds" "$r" 0
 echo 2 >> README.md; git add README.md
 out=$(git commit -q -m readme 2>&1); rc=$?
 case "$out" in *"frozen-spec"*) r=1 ;; *) r=$rc ;; esac
 ck "AC6 a commit staging only README.md prints no frozen-spec edit line" "$r" 0
+echo 1 >> "$sp"; git add "$sp"
+out=$(git commit -q -m spec 2>&1); rc=$?
+case "$out" in *"pre-commit: frozen-spec edit leg SKIPPED — no kit root: no install-receipt row for $mt/$dj"*) r=$rc ;; *) r=1 ;; esac
+ck "AC6 a staged spec path and no kit: the frozen-spec edit leg's announced skip names $dj, and the commit proceeds" "$r" 0
 lb=lib; mkdir -p "tools/$mt" "tools/$lb" .githooks; cp "$repo_src/$resolver" "tools/$lb/"
 printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
+printf 'import sys\nprint("FROZEN RAN", *sys.argv[1:])\nsys.exit(int(open(__file__ + ".rc").read()))\n' > "tools/$mt/$dj"
+echo 0 > "tools/$mt/$dj.rc"
+git add tools .githooks; git commit -q --no-verify -m "stand-in"
 for ex in 1 2; do
-  printf 'import sys\nprint("FROZEN RAN", *sys.argv[1:])\nsys.exit(%s)\n' "$ex" > "tools/$mt/$dj"
-  git add -A; git commit -q --no-verify -m "stand-in $ex"
+  echo "$ex" > "tools/$mt/$dj.rc"
   echo "$ex" >> "$sp"; git add "$sp"
   out=$(git commit -q -m "spec $ex" 2>&1); rc=$?
   if [ "$ex" = 1 ]; then
@@ -366,6 +385,20 @@ for ex in 1 2; do
     ck "AC7 a stand-in exiting 2 lets the commit land and prints could not run (exit 2)" "$r" 0
   fi
 done
+# TOOL-dEarlyVerdict-10 AC7 (S6): HEAD's own change names the spec and nothing is staged, so only the
+# selector's `diff-tree` read can start the stand-in; at exit 1 the message-only amend is refused with
+# HEAD unmoved. Red with the selector reading the staged names alone. Then, over a HEAD that changed no
+# spec, a README-only commit starts no stand-in.
+echo 1 > "tools/$mt/$dj.rc"
+before=$(git rev-parse HEAD)
+out=$(git commit -q --amend -m again 2>&1); rc=$?
+case "$out" in *"FROZEN RAN --staged"*) [ "$rc" != 0 ] && [ "$(git rev-parse HEAD)" = "$before" ] && r=0 || r=1 ;; *) r=1 ;; esac
+ck "10 AC7 a message-only amend of a commit that changed a spec runs the stand-in, and exit 1 leaves HEAD unmoved" "$r" 0
+echo 3 >> README.md; git add README.md; git commit -q --no-verify -m "readme, no spec"
+echo 4 >> README.md; git add README.md
+out=$(git commit -q -m readme 2>&1); rc=$?
+case "$out" in *"FROZEN RAN"*) r=1 ;; *) r=$rc ;; esac
+ck "10 AC7 a README-only commit over a HEAD that changed no spec starts no stand-in" "$r" 0
 cd "$tmp" || exit 2
 
 # ---- the date-cutoffs row grade, TOOL-dEarlyVerdict-4 AC4 -----------------------------------------
@@ -380,7 +413,8 @@ git init -q --template= -b main
 mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
 mkdir -p "tools/$mt" "tools/$lb" .githooks "${dc%/*}"; cp "$repo_src/$resolver" "tools/$lb/"
 printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
-printf 'import sys\nprint("RATCHET STUB", *sys.argv[1:])\n' > "tools/$mt/$rt"
+printf 'import sys\nprint("RATCHET STUB", *sys.argv[1:])\nsys.exit(int(open(__file__ + ".rc").read()))\n' > "tools/$mt/$rt"
+echo 0 > "tools/$mt/$rt.rc"
 echo base > README.md; echo "# the cutoff home" > "$dc"
 git add -A; git commit -q --no-verify -m fixture
 echo 1 >> "$dc"; git add "$dc"
@@ -391,6 +425,15 @@ echo 2 >> README.md; git add README.md
 out=$(git commit -q -m readme 2>&1); rc=$?
 case "$out" in *"RATCHET STUB"*) r=1 ;; *) r=$rc ;; esac
 ck "AC4 a commit staging only README.md starts no ratchet.py" "$r" 0
+# TOOL-dEarlyVerdict-10 AC9 (S7): the stand-in's exit, read from the file beside it, through the block's
+# switch. Red with the block's `rc=1` replaced by `:`, or with exit 2 refusing the commit, as at BASE.
+for ex in 1 0 2; do
+  echo "$ex" > "tools/$mt/$rt.rc"; echo "x$ex" >> "$dc"; git add "$dc"
+  before=$(git rev-parse HEAD); out=$(git commit -q -m "cutoffs $ex" 2>&1); rc=$?
+  check_exit_arm "10 AC9 a stand-in ratchet.py exiting $ex: 1 refuses with HEAD unmoved, 0 lands, 2 lands with its line" \
+    "$ex" "$rc" "$before" "$(git rev-parse HEAD)" "$out" "RATCHET STUB cutoff-dates --staged" \
+    "pre-commit: cutoff-dates leg could not run (exit 2); the bar still grades it"
+done
 cd "$tmp" || exit 2
 
 # ---- the staged build instruments' names, TOOL-dEarlyVerdict-6 AC4 --------------------------------
@@ -405,7 +448,8 @@ git init -q --template= -b main
 mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
 mkdir -p "tools/$lx" "tools/$lb" .githooks "$bi"; cp "$repo_src/$resolver" "tools/$lb/"
 printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
-printf 'import sys\nprint("LEXICON STUB", *sys.argv[1:])\n' > "tools/$lx/$lx.py"
+printf 'import sys\nprint("LEXICON STUB", *sys.argv[1:])\nsys.exit(int(open(__file__ + ".rc").read()))\n' > "tools/$lx/$lx.py"
+echo 0 > "tools/$lx/$lx.py.rc"
 echo base > README.md; echo "# the build log" > "$bi/log.md"
 git add -A; git commit -q --no-verify -m fixture
 printf 'def frobnicate_rows(): pass\n' > "$bi/zz-probe.py"; git add "$bi/zz-probe.py"
@@ -416,6 +460,16 @@ echo more >> "$bi/log.md"; git add "$bi/log.md"
 out=$(git commit -q -m log 2>&1); rc=$?
 case "$out" in *"LEXICON STUB"*) r=1 ;; *) r=$rc ;; esac
 ck "AC4 a commit staging only a .md under the same folder starts no lexicon.py" "$r" 0
+# TOOL-dEarlyVerdict-10 AC10 (S8): a staged `.sh` instrument, its path in the stand-in's argv, and the
+# stand-in's exit through the block's switch. Red with the `.sh` alternative dropped from the selector,
+# the block's `rc=1` replaced by `:`, or exit 2 refusing the commit, as at BASE.
+for ex in 1 0 2; do
+  echo "$ex" > "tools/$lx/$lx.py.rc"; printf 'frob_rows_%s() { :; }\n' "$ex" >> "$bi/zz-probe.sh"; git add "$bi/zz-probe.sh"
+  before=$(git rev-parse HEAD); out=$(git commit -q -m "instrument $ex" 2>&1); rc=$?
+  check_exit_arm "10 AC10 a staged .sh and a stand-in lexicon.py exiting $ex: 1 refuses with HEAD unmoved, 0 lands, 2 lands with its line" \
+    "$ex" "$rc" "$before" "$(git rev-parse HEAD)" "$out" "LEXICON STUB --staged -- $bi/zz-probe.sh" \
+    "pre-commit: lexicon staged leg could not run (exit 2); the bar still grades it"
+done
 cd "$tmp" || exit 2
 
 echo "---- $pass passed, $fail failed ----"

@@ -180,6 +180,12 @@ seed reads as blank because it is no real day. What it no longer prices is the b
 arming a key seeded blank lowers its `date-cutoffs` row from 99991231 to the date, a fall the
 `ceiling` population admits with no record, and that same edit clears the red. A `date-cutoffs` home
 whose `ratchet.py` does not resolve, or holds no `BLANK_CUTOFF` literal, is refused with exit 2.
+The seed, `ratchet.py measure-cutoffs`, and this signal select one population: every key ending
+`_CUTOFF` that a bash-compatible parser reads from a line, so an indented line, an `export ` prefix
+and a key of any case are seeded and counted alike, each through its own kit's parser of the one
+grammar. The seed also reads an untracked root conf, which raises the pin and not the count, so it
+cannot red. The suite's `test_cutoff_keys_armed` runs the real seed over those three spellings and
+grades the parity.
 With neither a `drift-pins` row nor a seeded `date-cutoffs` home the signal reports and never gates,
 because the shipped example confs arm a key. When no tracked root conf assigns any `_CUTOFF` key
 the signal reads DEAD PROBE, never 0.

@@ -1,7 +1,7 @@
 # ledger · shell-role · key site path · direction shrink-only · drain hunk
 .githooks/commit-msg	51	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/gate-env.sh	5	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-.githooks/pre-commit	213	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+.githooks/pre-commit	265	7bbf0c02ba72b53de927f3625ed7d0857c992830	widened:2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4
 .githooks/pre-commit.test.sh	246	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-6-widen-1
 .githooks/pre-push	1817	6a683c7ead765015bcbcf5dc294fef3fa95ab952	widened:2026-12-01-build-TOOL-aTetheredBrood-5-widen-17
 .githooks/pre-push.runlog.test.sh	1105	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-23-widen-2

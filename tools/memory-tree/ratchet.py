@@ -45,7 +45,8 @@ tracked, naming the population and the key, its Reason non-empty, and under `ref
 too. `keys-not-scalar --measure` is the `conf-scalar-pins` seed: one TAB row per `.<name>.conf` and
 `*_PIN` key of the root confs in the working tree, tracked or not, its count the `<KEY>=` assignments of
 that key, so a conf copied before the first commit is seeded; an ignored one is never read (TOOL-dWitnessedBar-52).
-`measure-cutoffs` is the `date-cutoffs` seed over the same conf walk: one TAB row per `*_CUTOFF` key, its
+`measure-cutoffs` is the `date-cutoffs` seed over the same conf walk: one TAB row per key ending `_CUTOFF`
+that `tree_lib.parse_conf_line` reads, indented, exported or of any case (TOOL-dEarlyVerdict-10), its
 count the date as eight digits, a blank date `99991231` (TOOL-dWitnessedBar-17 S6), and so a value that is
 no real day, `none` say, with one stderr line naming it (TOOL-dWitnessedBar-51 S37). `cutoff-dates
 --staged` is the commit-time grade of those rows, which the pre-commit hook runs when a staged path's
@@ -267,7 +268,6 @@ COUNT_KINDS = ("offences", "measured")
 COUNT_DEFAULT = "offences"
 SCALAR_POPULATION = "conf-scalar-pins"
 PIN_RE = re.compile(r"([A-Z_]+_PIN)=")
-CUTOFF_RE = re.compile(r"([A-Z0-9_]+_CUTOFF)=")
 BLANK_CUTOFF = 99991231  # a blank cutoff reads as the latest date, so disarming its rule is a raise
 CONF_DAY_FORM, ROW_DAY_FORM = "%Y-%m-%d", "%Y%m%d"  # a conf's cutoff spelling, and a date-cutoffs row's
 UNIT_RE = SlugPattern(lambda g: r"[A-Za-z]+-((?:" + g.slug_class + r"))-\d+")   # the slug grammar's (TOOL-dTotalRecall-5 S7)
@@ -813,17 +813,20 @@ def run_cutoff_dates(root):
 
 
 def measure_cutoffs(root):
-    """-> {(conf, key): date}: every `*_CUTOFF` key assigned at a line's start in the
-    root confs in the working tree that `read_root_confs` lists, its date the last assignment's `YYYY-MM-DD` as eight digits and a blank one
-    `BLANK_CUTOFF`, the `date-cutoffs` seed (TOOL-dWitnessedBar-17 S6). A value that is neither blank
+    """-> {(conf, key): date}: every key ending `_CUTOFF` that `tree_lib.parse_conf_line` reads from a line of
+    the root confs in the working tree that `read_root_confs` lists, its date the last assignment's `YYYY-MM-DD` as eight digits and a blank one
+    `BLANK_CUTOFF`, the `date-cutoffs` seed (TOOL-dWitnessedBar-17 S6). The line test is the parser's, so the
+    seed admits bash's spellings, an indented line, an `export ` prefix and a key of any case, the class drift's
+    `cutoff_keys_armed` counts (TOOL-dEarlyVerdict-10 S3). A value that is neither blank
     nor a real `%Y-%m-%d` day, `none` say, reads as `BLANK_CUTOFF` too, with one stderr line naming the
     conf and key, so a malformed cutoff reads as the latest one and its row's `count rose`, never as a
     seed that died (TOOL-dWitnessedBar-51 S37)."""
     dates = {}
     for conf, line in read_root_conf_lines(root):
-        if not CUTOFF_RE.match(line):
+        parsed = parse_conf_line(line)
+        if not parsed or not parsed[0].endswith("_CUTOFF"):
             continue
-        key, value = parse_conf_line(line)
+        key, value = parsed
         if not value:
             dates[(conf, key)] = BLANK_CUTOFF
             continue

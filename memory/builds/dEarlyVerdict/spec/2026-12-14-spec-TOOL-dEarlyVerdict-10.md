@@ -1,10 +1,15 @@
 # TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail
 
-**Status:** INPROGRESS · rev-1 · 2026-12-15 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
+**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md) | log | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md) | deviation | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md) | deviation | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md) | widen | — |
 
 <!-- /gen:spec-records -->
 

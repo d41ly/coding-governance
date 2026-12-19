@@ -7023,6 +7023,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "check_cited_pairs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_claim_args",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -7626,6 +7631,11 @@
       "id": "check_exit0_grandchild_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_exit_arm",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
     },
     {
       "id": "check_exit_fold",
@@ -28108,6 +28118,11 @@
       "file": "tools/loop/probe.py"
     },
     {
+      "id": "read_head_change",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_head_sha",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -30586,6 +30601,11 @@
       "id": "read_record",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "read_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "read_record_cells",

@@ -40,10 +40,13 @@ RANGE is `names no unit`, and WHOLE still admits it, so turning the key off reds
 landed. The key is read once, by `read_lane_state`, and only when a RANGE commit is a candidate; a
 history with no trailer costs no spawn it did not cost before. `--red-fix-message <file>`, which the
 `commit-msg` hook runs where a message holds a `Red-fix:` line, asks the same `check_red_fix_legs` of
-a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no unit and the index stages
-a path under `ROUTED_PATHS`, against the manifest the index holds. Exit 0 admitted or not graded, 1 a
-value naming no leg or a manifest that does not read, 2 a refusal. It reads neither the lane key nor
-the limits, which the push grades.
+a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no unit and the index or HEAD's
+own change, `read_head_change`, writes a path under `ROUTED_PATHS`, against the manifest the index
+holds. No hook is told an amend, so HEAD's change is read every time (TOOL-dEarlyVerdict-10 S4): a
+message-only amend of a routed commit is graded, and so is a fresh commit over a routed HEAD, which the
+push would not grade; the remedy is a trailer naming a leg. Exit 0 admitted or not graded, 1 a value
+naming no leg or a manifest that does not read, 2 a refusal. It reads neither the lane key nor the
+limits, which the push grades.
 
 THE LANDER'S MINT (TOOL-dEarlyVerdict-8). A graded commit that names no unit and is no lane candidate
 is admitted when `check_lander_mint` holds: its subject is `mint: kit versions onto <remote>/<branch>
@@ -325,6 +328,30 @@ def read_blob_batch(repo, names: list, index=None) -> dict:
             got[name] = raw[pos:pos + size]
         pos += size + 1
     return got
+
+
+def read_head_change(repo) -> tuple:
+    """`(parent, {path: status})`: the paths HEAD's own commit changed against its first parent, each with
+    its `--name-status` letter (TOOL-dEarlyVerdict-10 S4). One `rev-list --parents -n 1 HEAD` and one
+    `diff-tree -r --no-renames --name-status -z`: with one parent the diff is `<parent> HEAD` and `parent`
+    its sha; with none, `--root HEAD` and `parent` None. A merge and an unborn HEAD give `(None, {})`: the
+    RANGE half grades no merge, and a merge's first-parent diff carries a whole branch graded on it.
+    Neither hook is told an amend, so a caller at commit time reads this beside the index's names. A git
+    read that fails on a HEAD that resolves is a Refusal."""
+    got = run_git(repo, "rev-list", "--parents", "-n", "1", "HEAD", may_fail=True)
+    if got is None:
+        if run_git(repo, "rev-parse", "--verify", "--quiet", "HEAD", may_fail=True) is None:
+            return None, {}                     # an unborn HEAD changed nothing
+        got = run_git(repo, "rev-list", "--parents", "-n", "1", "HEAD")
+    shas = got.decode("utf-8").split()
+    parents = shas[1:]
+    if len(parents) > 1:
+        return None, {}
+    parent = parents[0] if parents else None
+    raw = run_git(repo, "diff-tree", "-r", "--no-renames", "--no-commit-id", "--name-status", "-z",
+                  *((parent, "HEAD") if parent else ("--root", "HEAD")))
+    parts = raw.decode("utf-8", "replace").split("\0")
+    return parent, {parts[i + 1]: parts[i] for i in range(0, len(parts) - 1, 2) if parts[i] and parts[i + 1]}
 
 
 def load_spec_paths(repo, tracked: list, memory_root: str, families: list) -> tuple:
@@ -1236,7 +1263,10 @@ def run_selftest() -> int:
                   "another sha8": f"{mint}\n\nPass: none\nGov-Mint: {'abcd1234' + '0' * 32}",
                   "not 40 hex": f"{mint}\n\nPass: none\nGov-Mint: 1234abcd",
                   "another subject": f"chore: versions\n\nPass: none\nGov-Mint: {sha40}",
-                  "an unspecced unit": f"{mint}\n\nPass: TOOL-tFix-9\nGov-Mint: {sha40}"}
+                  "an unspecced unit": f"{mint}\n\nPass: TOOL-tFix-9\nGov-Mint: {sha40}",
+                  # TOOL-dEarlyVerdict-10 S9: the `Pass:` conjunct alone decides these two.
+                  "no Pass line": f"{mint}\n\nGov-Mint: {sha40}",
+                  "a free-text Pass": f"{mint}\n\nPass: pending\nGov-Mint: {sha40}"}
         got = {}
         for n, (case, msg) in enumerate(lander.items()):
             repo, s = build_fixture(root, f"lander{n}", [
@@ -1263,7 +1293,8 @@ def run_selftest() -> int:
             (w_rc, whole), (r_rc, rng), sha8 = got[case]
             print_arm(w_rc == 1 and r_rc == 1 and f"  {sha8} " in whole and f"  {sha8} " in rng
                 and "lander mint" not in whole + rng
-                and (case not in ("no trailer", "under the floor keys") or "no unit id" in whole + rng),
+                and (case not in ("no trailer", "under the floor keys", "no Pass line", "a free-text Pass")
+                     or "no unit id" in whole + rng),
                 f"TOOL-dEarlyVerdict-8 AC3-AC5 a mint with {case} reds in WHOLE and in RANGE", whole + "\n" + rng)
         # TOOL-aRoutedQuill-12 AC2: an unspecced id and a merge's id are walked past to a specced unit.
         repo, s = build_fixture(root, "newest", [
@@ -1485,8 +1516,11 @@ def run_selftest() -> int:
                    "m3": "fix: a\n\nRed-fix: leg one\nRed-fix: leg nine\n",
                    "m4": "fix: a\n\nRed-fix: leg nine\n\nPass: none\n",
                    "m5": "TOOL-tFix-1: fix a\n\nRed-fix: leg one (the detail)\n"}
+        # TOOL-dEarlyVerdict-10 S4: a second commit writing only `notes.txt`, so HEAD's own change is unrouted
+        # and AC5's unrouted message is still not graded once the verb reads HEAD's change beside the index.
         repo, s = build_fixture(root, "rfmsg", [
-            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}}])
+            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}},
+            {"msg": "notes", "files": {"notes.txt": "0\n"}}])
         set_fixture_conf(repo, LEG_MANIFEST="legs.json")
         index = repo / ".git" / "index"
         (repo / "src").mkdir()
@@ -1509,7 +1543,8 @@ def run_selftest() -> int:
         run_git(repo, "add", "notes.txt", index=index)
         unrouted = run_message_verb(repo, rf_msgs["m1"], index)
         print_arm(got["m5"][0] == 0 and "names TOOL-tFix-1" in got["m5"][1]
-            and unrouted[0] == 0 and "stages no path under ROUTED_PATHS" in unrouted[1],
+            and unrouted[0] == 0 and "neither the index nor HEAD's own change writes a path under ROUTED_PATHS"
+            in unrouted[1],
             "TOOL-dEarlyVerdict-1 AC5 a unit-naming message and one staging no routed path are not graded, as the "
             "RANGE half reads neither", said + f"\nunrouted: rc {unrouted[0]} · {unrouted[1].strip()}")
         run_git(repo, "reset", "-q", "HEAD", "--", "notes.txt", index=index)
@@ -1525,6 +1560,19 @@ def run_selftest() -> int:
             and other[0] == 0 and "each a leg of legs.json in the index" in other[1],
             "TOOL-dEarlyVerdict-1 AC6 the manifest is the one the named index stages, never HEAD's or the working "
             "tree's", f"staged: rc {moved[0]} · {moved[1].strip()}\nalt: rc {other[0]} · {other[1].strip()}")
+        # TOOL-dEarlyVerdict-10 AC5: a message-only amend of a routed commit, the index equal to HEAD, is graded
+        # by HEAD's own change; against BASE's staged-only routed test it exits 0 reading no routed path.
+        repo, s = build_fixture(root, "rfamend", [
+            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}},
+            {"msg": "fix: a", "files": {"src/a.txt": "a\n"}}])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        index = repo / ".git" / "index"
+        run_git(repo, "read-tree", "HEAD", index=index)
+        amend = run_message_verb(repo, rf_msgs["m1"], index)
+        print_arm(amend[0] == 1 and f"`{RED_FIX_TRAILER}: leg one (the detail)` names no leg" in amend[1]
+            and read_head_change(repo) == (s[0], {"src/a.txt": "M"}),
+            "TOOL-dEarlyVerdict-10 AC5 a message-only amend of a routed commit is graded by HEAD's own change, "
+            "read against its first parent", f"amend: rc {amend[0]} · {amend[1].strip()}")
 
         # ---- TOOL-aNimbleMend-10 AC1-AC5 AC7: the inline lane's limits. One history, c1 before the cutoff
         # and trailer-free, c2 inside every limit, c3 to c7 one commit per limit; each fix names the unit,
@@ -2250,9 +2298,13 @@ def main(argv: list) -> int:
             if ids:
                 print(f"{SAY}: red-fix message · names {' '.join(ids)}, so its trailer is not read, as the RANGE half reads it")
                 return 0
+            # TOOL-dEarlyVerdict-10 S4: no hook is told an amend, so the routed test reads the index's names and
+            # every path HEAD's own change wrote, and a message-only amend of a routed commit is graded.
             staged = run_git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", index=index)
-            if not any(test_routed_path(p, entries) for p in staged.decode("utf-8", "replace").split("\0") if p):
-                print(f"{SAY}: red-fix message · stages no path under ROUTED_PATHS, so its trailer is not graded")
+            written = [p for p in staged.decode("utf-8", "replace").split("\0") if p] + list(read_head_change(repo)[1])
+            if not any(test_routed_path(p, entries) for p in written):
+                print(f"{SAY}: red-fix message · neither the index nor HEAD's own change writes a path under "
+                      f"ROUTED_PATHS, so its trailer is not graded")
                 return 0
             manifest = resolve_leg_manifest(repo, conf)
             body = read_blob_batch(repo, [":" + manifest], index=index)[":" + manifest] if manifest else None
