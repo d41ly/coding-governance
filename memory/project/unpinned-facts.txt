@@ -15253,3 +15253,7 @@ memory/guides/SESSION-KICKOFF.md	400 bytes	1	9e21ac760dc0a43d6ed007396922722ccee
 memory/guides/UNATTENDED-PROTOCOL.md	8 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/UNATTENDED-STOPS.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md	4 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
+memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md	4 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
+memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md	3 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
+memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md	4 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20

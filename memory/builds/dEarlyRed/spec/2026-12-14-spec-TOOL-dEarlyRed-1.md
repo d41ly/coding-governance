@@ -22,6 +22,7 @@
 | [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-5.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md) | red-fix | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
