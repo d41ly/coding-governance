@@ -36617,3 +36617,4 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md	HYGIENE check 12	1	49ef58cd37c0c35eff1a3c4572bd2e3e4d4f685d	widened:2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5

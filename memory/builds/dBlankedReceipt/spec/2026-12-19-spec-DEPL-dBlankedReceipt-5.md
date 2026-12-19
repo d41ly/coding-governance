@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history
 
-**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -10,9 +10,13 @@
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md) | widen | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md) | widen | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-5-3-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-5-4-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-4-spec-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md) | research | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-5-fold.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -179,6 +183,13 @@ read stale. The commit is one ordinary commit on the run branch, after `ed012c6d
 - `help/reuse.md`: S8
 - `memory/guides/SESSION-KICKOFF.md`: its `watch:` line names the engine, so its `last-audit` stamp
   moves in the same commit (S10)
+- `memory/builds/dBlankedReceipt/build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md`: written
+  by `ratchet.py widen` (`tools/memory-tree/ratchet.py#run_widen`), the ledger's widen door, which
+  alone gives S9's two new waiver rows their `widened:<record>` disposition. It is committed first,
+  in a records commit, because the dispatch did not declare it (S9)
+- `memory/map/generated/symbols.json`: re-rendered by `gen_map.py --write`, since the codebase map
+  indexes every shell function and S6's arm adds `write_lookup_spec`, `run_dated_commit` and
+  `run_lookup_case`
 
 ## 5. Production-readiness checklist
 
@@ -236,8 +247,12 @@ fx() { ( F=$TEMP/dbr5-$2-${1//[^a-z]/}; rm -rf "$F"; mkdir -p "$F"; cd "$F" || e
   bash "$1/check-memory-hygiene.sh" --staged 2>&1 | grep -F -e 'tFixture-6' -e 'lookup cutoff' ) ; }
 ```
 
-- **AC1** — When `fx "$K" merge` runs, it prints no line naming `tFixture-64.md`. When `fx "$B" merge`
-  runs, it prints one line naming `tFixture-64.md` that holds `(a reuse_lookup citation`. This is D8.
+- **AC1** — When `fx "$K" merge` runs, and when `fx "$B" merge` runs, each prints the build-index line
+  `render owed under --staged — ` naming `2026-09-02-spec-tFixture-64.md is staged as A`, a line no
+  change to check 12 can move, which proves the spec was staged
+  (`tools/memory-tree/gen_build_index.py@d165cb2e:11717`). At the unit's kit it prints no check 12
+  line, none holding `tFixture-64.md (§10 Reuse audit`. At the base kit it prints one check 12 line
+  holding `tFixture-64.md (§10 Reuse audit` and `(a reuse_lookup citation`. This is D8.
   Red when: the presence test still reads HEAD, the deletion is read from HEAD's history alone, or
   the side set's ancestry path still ends at HEAD, so the MERGE_HEAD-side spec is graded as if no
   cutoff stood.
@@ -252,13 +267,15 @@ fx() { ( F=$TEMP/dbr5-$2-${1//[^a-z]/}; rm -rf "$F"; mkdir -p "$F"; cd "$F" || e
   `tFixture-68.md`. This is D9's second case: the deletion in HEAD's history dates the cutoff.
   Red when: the single `git log` reads the wrong field into `c12_lcut`, or reads no tip.
 - **AC4** — When `fx "$K" shallow` runs, and when `fx "$B" shallow` runs, each prints the line
-  holding `the §10 lookup cutoff is SKIPPED — this is a shallow repository` and no line naming
-  `tFixture-69.md`. This is D9's third case.
+  holding `the §10 lookup cutoff is SKIPPED — this is a shallow repository`, the build-index line
+  `render owed under --staged — ` naming `tFixture-69.md`, and no check 12 line, none holding
+  `tFixture-69.md (§10 Reuse audit`. This is D9's third case.
   Red when: a history read moves ahead of the shallow test, so a shallow clone derives a cutoff of
   `0000-00-00` and names the spec.
-- **AC5** — When `fx "$K" deleting` runs, and when `fx "$B" deleting` runs, each prints no line naming
-  `tFixture-66.md`. This is S4: the commit that takes the lookup out keeps the base's verdict, no
-  cutoff.
+- **AC5** — When `fx "$K" deleting` runs, and when `fx "$B" deleting` runs, each prints the
+  build-index line `render owed under --staged — ` naming `2026-09-02-spec-tFixture-66.md is staged
+  as A`, and no check 12 line, none holding `tFixture-66.md (§10 Reuse audit`. This is S4: the commit
+  that takes the lookup out keeps the base's verdict, no cutoff.
   Red when: an index without the lookup and no deletion in history is read as `0000-00-00` though
   HEAD still holds the file, so the spec is named with the scout-record message.
   figure: that red PINNED on 2026-12-19 on a scratch copy without the S4 rule.
@@ -326,6 +343,12 @@ arm GREEN, all five cases, against the unit's kit. The four D9 cases are green a
   items are widened by S3, the side set's ancestry path, and S4, the commit that takes the lookup
   out, each shown necessary by a scratch reading in §4. Before the first commit, F1 was resolved
   (d) by the driver's main-first merge `ed012c6d7`, and AC6 records D10 as observed there.
+- rev-2 · 2026-12-19 · §4 · AC1 AC4 AC5 · folds `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10`
+  and `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11`, the deviation records of the pass
+  `df09346b6`. Files touched gains the widen record `ratchet.py widen` writes for S9's rows and the
+  `symbols.json` the codebase map re-renders over S6's three new functions. AC1, AC4 and AC5 read the
+  check 12 line `<spec> (§10 Reuse audit` as absent and the build-index render-owed line as present
+  at both kits, since the harness's filter matches that note for every staged spec.
 
 ## 10. Reuse audit
 
