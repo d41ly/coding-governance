@@ -1390,3 +1390,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T08:59:19Z brief · item TOOL-dWellOiledMachine-994 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T08:59:23Z brief · item TOOL-dWellOiledMachine-995 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-19T09:45:34Z draw · re-dispatch · TOOL-dWellOiledMachine-995 · 159/258 · 20261219T094534Z-7d2f7c
+
+2026-12-19T09:45:34Z dispatch · item 90e8be94 TOOL-dWellOiledMachine-995 · reason memory/guides/SESSION-KICKOFF.md memory/map/features/memory-tree-hygiene.md memory/map/features/runtime.md memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json tools/gate-legs.json tools/govkit/registry.toml tools/govkit/subject-pins.tsv tools/memory-tree/door_fixture.py tools/run-gates/README.md tools/run-gates/leg_factory.py tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-995-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md
+
+2026-12-19T10:01:59Z fix-pass · item TOOL-dWellOiledMachine-995 · reason reds 0 · CONVERGED

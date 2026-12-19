@@ -14842,9 +14842,16 @@ memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-99
 memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-993-acceptance-ledger.md	24 lines	1	708f08220ed59fe04e863dbc69b5e55728b1cb4f	widened:2026-12-18-build-TOOL-dWellOiledMachine-993-widen-70
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md	10 s	1	73c5498b3edbe157b3eedd9f4a4a766d11ec87aa	widened:2026-12-17-build-TOOL-dWellOiledMachine-992-widen-61
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-79-acceptance-ledger.md	60 s	1	73c5498b3edbe157b3eedd9f4a4a766d11ec87aa	widened:2026-12-17-build-TOOL-dWellOiledMachine-992-widen-61
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	464 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	528 units	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	574 units	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	587 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	6 files	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	91 rows	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
+memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md	0 lines	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	13 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	151 specs	1	f7845e55dd95e8800475587471256fbf38e0f056	widened:2026-12-18-build-TOOL-dWellOiledMachine-96-widen-65
+memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	155 specs	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14926,6 +14933,8 @@ memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md	708 bytes	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
 memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md	790 bytes	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
 memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md	894 bytes	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
+memory/builds/dWellOiledMachine/prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md	997 files	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md	997 files	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	10 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	10240 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	1110 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14950,6 +14959,7 @@ memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md	3 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md	31 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md	48KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md	1280 files	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md	600 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md	90 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md	2 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15053,6 +15063,13 @@ memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.
 memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md	708 bytes	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
 memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-968.md	977 bytes	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
 memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md	11 calls	1	8f26b37392b993350a5ccb0d73fd95e58b319563	widened:2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md	3 files	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md	600 s	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md	120 s	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md	2 legs	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md	300 s	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md	7 lines	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
+memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md	72 lines	1	218a3564dbd2afae6de987fd8434c93188e2ea8f	widened:2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	251 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	274 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	325 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15295,10 +15312,3 @@ memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/instructions.toml	120 seconds	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	464 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	528 units	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	587 bytes	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	91 rows	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md	0 lines	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	574 units	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
-memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	6 files	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
