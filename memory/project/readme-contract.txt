@@ -244,3 +244,4 @@ memory/builds/aHonedLegs/README.md	bound	1	958edb8a078349862f3499565dfee0c51ab8b
 memory/builds/dFreeFlow/README.md	bound	1	63edb29943ede84586ecdb70bdff7ed5e297f8d8	seeded
 memory/builds/aMutedBox/README.md	bound	1	94c03858bb7593cfb1be9df15d61cab4f6edd31f	widened:2026-12-16-build-TOOL-dLinkedLibrary-1-widen-46
 memory/builds/aNamedWedge/README.md	bound	1	cbfe5ed878d6ae8cebf9abdd681591252f7791f4	seeded
+memory/builds/dBlankedReceipt/README.md	bound	1	67592e4bef65eb01bd1056b8a5262d5baa118a7a	seeded
