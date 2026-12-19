@@ -106,7 +106,7 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 - gate-legs 11: `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `kit epoch (shipped bytes move, the version moves)`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`
 - kits 1: `govkit`
 - skill-engines 1: `deploy-governance`
-- gotcha-classes 4: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`
+- gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
 - globs 4: `tools/govkit/*`, `tools/govkit/entries/*`, `tools/*/kit.toml`, `skills/deploy-governance/*`
 
 ## install-prefix
@@ -299,8 +299,8 @@ The gate runner, its harnesses, and the adopter that keeps a target's verdict re
 - kits 1
 - gotcha-classes 19
 - guides 1
-- globs 31
-- cut 57 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 33
+- cut 59 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## run-gates-turnstile
 

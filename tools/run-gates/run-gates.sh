@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.74   # gov:kit run-gates@1.74
+KIT_RUN_GATES_VERSION=1.76   # gov:kit run-gates@1.76
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -5376,23 +5376,26 @@ derive_comparator() {
   return 0
 }
 
-# read_offender_set <raw> <set> <set|text> — the normalised offender set, or the normalised text.
+# read_offender_set <raw> <set> <set|text> [<normaliser>] — the normalised offender set, or the
+# normalised text, through this bar's normaliser or the one named, which strips another bar's root.
 read_offender_set() {
   if [ "$3" = set ]; then
-    sed -E -f "$ATTR_NORM" "$1" 2>/dev/null | grep -v '^[[:space:]]*$' | LC_ALL=C sort -u > "$2"
+    sed -E -f "${4:-$ATTR_NORM}" "$1" 2>/dev/null | grep -v '^[[:space:]]*$' | LC_ALL=C sort -u > "$2"
   else
-    sed -E -f "$ATTR_NORM" "$1" > "$2" 2>/dev/null
+    sed -E -f "${4:-$ATTR_NORM}" "$1" > "$2" 2>/dev/null
   fi
 }
 
 # derive_attribution <leg index> — sets A_V (verdict), A_WHY (reason) and A_I / A_O (the inherited and
 # own counts, or `-` where no comparison was made). Reads the globals `run_attribution` resolved.
 # An INHERITED verdict also leaves what the age probe re-uses (TOOL-dDerivedDocket-24): L's normalised
-# set or text in A_LSET, and R's argv, signature and ceiling in A_RARGV, A_RSIG and A_RBOUND.
+# set or text in A_LSET, and R's argv, signature and ceiling in A_RARGV, A_RSIG and A_RBOUND. A
+# verdict the attribution cache answered names the run that measured it in A_CRUN, empty otherwise.
 derive_attribution() {
   local i=$1 rc bound secs row rargv rce rsig f rbound rc_r t0 t1 rsecs lset rset raw src src_rc
+  local lout line cst crc crun croot cout
   local -a rav rsv
-  A_V="DEAD PROBE"; A_WHY=""; A_I=-; A_O=-
+  A_V="DEAD PROBE"; A_WHY=""; A_I=-; A_O=-; A_CRUN=""
   A_LSET=""; A_RARGV=""; A_RSIG=""; A_RBOUND=""
   if [ -n "$ATTR_WHY_ALL" ]; then A_WHY=$ATTR_WHY_ALL; return 0; fi
   if [ -f "$WORK/wall.breach" ]; then ATTR_CUT=1; A_WHY="cut by the wall"; return 0; fi
@@ -5420,14 +5423,70 @@ derive_attribution() {
   f=$(derive_comparator "${argvs[$i]}" "${rsig:-}")
   if [ -n "$f" ]; then A_V=OWN; A_WHY="the diff against R touches its comparator: $f"; return 0; fi
 
-  # ---- THE R RUN. One worktree serves every red leg of one bar, made on first need.
-  if [ -z "$ATTR_WT" ]; then
-    if [ "$ATTR_WT_FAILED" = 1 ] || ! add_scratch_worktree "$ATTR_WT_PATH" "$ATTR_RSHA"; then
-      ATTR_WT_FAILED=1; A_WHY="the R worktree could not be made at $ATTR_WT_PATH"; return 0
+  # ---- THE CACHE (TOOL-dEarlyRed-5). A bar that ran clean at R kept each leg's verdict and its
+  # redacted output under `<common dir>/gate-attr-cache/`, keyed by the leg's row hash and its entry
+  # script's blob, so a changed row or script misses. Read AFTER KF3 and the comparator rule, which a
+  # cached R output cannot answer for: L's side is still captured by the grader this run edited. Only
+  # for a row of R's with no signature, whose rule 5 compares outputs no bar at R ran. A hit replaces
+  # the R run alone, so the leg is never re-run in a detached worktree, where a leg that reads history
+  # can answer otherwise than the bar on R's branch did: `ok` is OWN, `fail` is rule 5, guards and byte
+  # comparison, over the two run-record bodies, each normalised over its own bar's root, and `timeout`,
+  # a miss or a store that cannot answer runs at R as below.
+  lout="$RUNDIR/$i.out"; [ -f "$RUNDIR/$i.retry.out" ] && lout="$RUNDIR/$i.retry.out"
+  if [ -z "${rsig:-}" ] && [ -n "$RUNDIR" ] && [ -f "$lout" ] && [ -n "$RG_COMMON" ] && [ -f "$KITDIR/attr_cache.py" ] \
+     && "$PYBIN" -I "$KITDIR"/attr_cache.py read --common "$RG_COMMON" --sha "$ATTR_RSHA" \
+          --row "${rowhashes[$i]}" --argv "${argvs[$i]}" > "$ATMP/$i.c.entry" 2>/dev/null; then
+    cst=""; crc=""; crun=""; croot=""; cout=""
+    while IFS= read -r line; do
+      case "${line%%$'\t'*}" in
+        status) cst=${line#*$'\t'} ;;
+        rc)     crc=${line#*$'\t'} ;;
+        run)    crun=${line#*$'\t'} ;;
+        root)   croot=${line#*$'\t'} ;;
+        out)    cout=${line#*$'\t'} ;;
+      esac
+    done < "$ATMP/$i.c.entry"
+    if [ "$cst" = ok ]; then
+      ATTR_CACHED=$((ATTR_CACHED + 1)); A_CRUN=$crun
+      A_V=OWN; A_WHY="green at R, cached from run $crun"; return 0
     fi
-    ATTR_WT=$ATTR_WT_PATH
-    echo "run-gates: R worktree $ATTR_WT — removed on exit; an orphan is removable by hand"
+    if [ "$cst" = fail ] && [ -f "$cout" ] && write_normaliser "$ATMP/$i.c.sed" "$croot"; then
+      ATTR_CACHED=$((ATTR_CACHED + 1)); A_CRUN=$crun
+      lset="$ATMP/$i.cl"; rset="$ATMP/$i.cr"
+      # BODIES ONLY, AND RULE 5'S GUARDS FIRST (TOOL-dEarlyRed-8). Both copies open with the run
+      # record's header line, which names the leg and its exit: kept, a silent red at both ends
+      # compared two header-only copies and read INHERITED where the R run reads DEAD PROBE (KF14),
+      # and two exits compared where the R run compares none. So the header goes from each copy
+      # before either is normalised, and an empty body on either side is refused, R's first, in
+      # the R run's own wording and test.
+      tail -n +2 "$lout" > "$ATMP/$i.cl.raw"
+      tail -n +2 "$cout" > "$ATMP/$i.cr.raw"
+      read_offender_set "$ATMP/$i.cl.raw" "$lset" text
+      read_offender_set "$ATMP/$i.cr.raw" "$rset" text "$ATMP/$i.c.sed"
+      if ! grep -q '[^[:space:]]' "$rset" 2>/dev/null; then
+        A_WHY="R's output normalises to nothing while it exits ${crc:-?}, cached from run $crun"; return 0
+      fi
+      if ! grep -q '[^[:space:]]' "$lset" 2>/dev/null; then
+        A_WHY="L's output normalises to nothing while it exits ${rc:-?} (KF14)"; return 0
+      fi
+      if cmp -s "$lset" "$rset"; then
+        # What the age probe re-uses is the R run's own: L's normalised output, R's row, R's bound.
+        A_V=INHERITED; A_LSET="$ATMP/$i.l.set"; read_offender_set "$WORK/$i.out" "$A_LSET" text
+        A_I=$(grep -c '[^[:space:]]' "$A_LSET" || true); A_O=0
+        A_RARGV=$rargv; A_RSIG=""; A_RBOUND=${rce:-$PROF_TIMEOUT}; [ "$CEILINGS_LIVE" = 1 ] || A_RBOUND=0
+        A_WHY="byte-identical output at L and at R's cached run $crun"; return 0
+      fi
+      # The set counts read the same header-free bodies.
+      grep -v '^[[:space:]]*$' "$lset" | LC_ALL=C sort -u > "$lset.u"
+      grep -v '^[[:space:]]*$' "$rset" | LC_ALL=C sort -u > "$rset.u"
+      A_I=$(LC_ALL=C comm -12 "$lset.u" "$rset.u" | grep -c . || true)
+      A_O=$(LC_ALL=C comm -23 "$lset.u" "$rset.u" | grep -c . || true)
+      A_V=MIXED; A_WHY="the output differs from R's cached run $crun"; return 0
+    fi
   fi
+
+  # ---- THE R RUN. One worktree serves every red leg of one bar, made on first need.
+  add_attr_worktree || { A_WHY="the R worktree could not be made at $ATTR_WT_PATH"; return 0; }
   IFS="$ATTR_US" read -ra rav <<<"$rargv"
   f=${rav[1]:-}
   if [ -n "$f" ] && [ -f "$f" ] && [ ! -f "$ATTR_WT/$f" ]; then
@@ -5493,6 +5552,18 @@ derive_attribution() {
   if [ -n "${rsig:-}" ]; then A_WHY="offenders at L that R does not carry, by R's signature"
   else A_WHY="the output differs from R's, and R's row declares no signature"; fi
   return 0
+}
+
+# add_attr_worktree — the bar's one R worktree, made on first need: by the R run, or by the age probe
+# of an INHERITED verdict the cache answered, which made none (TOOL-dEarlyRed-5). rc 1 when it cannot
+# be made; the caller words the reason.
+add_attr_worktree() {
+  [ -z "$ATTR_WT" ] || return 0
+  if [ "$ATTR_WT_FAILED" = 1 ] || ! add_scratch_worktree "$ATTR_WT_PATH" "$ATTR_RSHA"; then
+    ATTR_WT_FAILED=1; return 1
+  fi
+  ATTR_WT=$ATTR_WT_PATH
+  echo "run-gates: R worktree $ATTR_WT — removed on exit; an orphan is removable by hand"
 }
 
 # ---- AGE AND OWNER, for an INHERITED leg only. TOOL-dDerivedDocket-24 --------------------------
@@ -5586,7 +5657,8 @@ check_red_at() {
 derive_age() {
   local i=$1 lo=0 hi mid rc owner
   A_AGE=-; A_OWN8=-; A_OWNID=-; A_AGE_NOTE=""
-  [ -n "$ATTR_MAX_AGE" ] && [ -n "$ATTR_WT" ] && [ "${#ATTR_FPL[@]}" -gt 0 ] || return 0
+  [ -n "$ATTR_MAX_AGE" ] && [ "${#ATTR_FPL[@]}" -gt 0 ] || return 0
+  add_attr_worktree || { A_AGE_NOTE="age unproven: the R worktree could not be made at $ATTR_WT_PATH"; return 0; }
   hi=${#ATTR_FPL[@]}
   # THE FAR END. A line shorter than n+1 commits has none, and the window is the whole line.
   if [ "$hi" -gt "$ATTR_MAX_AGE" ]; then
@@ -5624,7 +5696,7 @@ run_attribution() {
   local i m=0 nattr=0 dead=0 sum=0 unbounded=0 row rce legs_rel gcd hp k tail rec="" rem summary land_n=0 blocking=0
   ATMP="$WORK/attr"; mkdir -p "$ATMP" 2>/dev/null
   ATTR_WHY_ALL=""; ATTR_KF3=""; ATTR_CHG=""; ATTR_ROWS="$ATMP/rows-at-R"; ATTR_ROWS_STATE=ok
-  ATTR_NORM="$ATMP/normalise.sed"; ATTR_WT_FAILED=0; ATTR_WT_PATH=""
+  ATTR_NORM="$ATMP/normalise.sed"; ATTR_WT_FAILED=0; ATTR_WT_PATH=""; ATTR_CACHED=0
   : > "$ATTR_ROWS"
   ATTR_RSHA=$(git rev-parse --verify -q "${ATTR_REV}^{commit}" 2>/dev/null) || ATTR_RSHA=""
   if [ -z "$ATTR_RSHA" ]; then
@@ -5760,6 +5832,8 @@ sys.stdout.buffer.write(("\n".join(out) + "\n").encode())
       MIXED)     tail="MIXED · inherited $A_I · own $A_O · at $ATTR_R8" ;;
       *)         tail="$A_V · $A_WHY" ;;
     esac
+    # A verdict the cache answered says so on its line (TOOL-dEarlyRed-5); an OWN one says it in its reason.
+    case "$A_V" in INHERITED|MIXED) [ -n "$A_CRUN" ] && tail="$tail · from R's cached run $A_CRUN" ;; esac
     if [ "$A_V" = "DEAD PROBE" ]; then dead=$((dead + 1)); else nattr=$((nattr + 1)); fi
     # BLOCK OR PASS, by the table under the handed value (TOOL-dWitnessedBar-3 S2). Every leg whose
     # row reads `pass` counts toward the inherited-green stamp, whatever its class or its age.
@@ -5790,6 +5864,7 @@ sys.stdout.buffer.write(("\n".join(out) + "\n").encode())
   if [ -n "$ATTR_BLOCKS_HANDED" ]; then summary="$summary · verdict.blocks $ATTR_BLOCKS"
   else summary="$summary · verdict.blocks every-red, none handed"; fi
   summary="$summary · $blocking blocking"
+  [ "$ATTR_CACHED" -gt 0 ] && summary="$summary · $ATTR_CACHED from the cache"
   printf '%s\n' "$summary"
   [ -n "$rec" ] && chmod 600 "$rec" 2>/dev/null
   if [ -n "$ATTR_WT" ]; then
@@ -6377,6 +6452,29 @@ for sub in (os.listdir(root) if os.path.isdir(root) else []):
 ' "$REUSE_CACHE" < "$_cw" 2>/dev/null || printf 'run-gates: reuse — the cache at %s was not written\n' "$REUSE_CACHE" >&2
   fi
   unset _cw _cw_remote _crc _ck _csec _cr _cwl _l
+fi
+# THE ATTRIBUTION CACHE (TOOL-dEarlyRed-5), `<common dir>/gate-attr-cache/<sha[0:2]>/<sha>/`, which an
+# attributed bar against this sha reads in `derive_attribution` instead of re-running a red leg here.
+# Per leg that EXECUTED, green or red, on a tree that was clean when the run started and did not move:
+# its index, row hash and argv go to one scratch file, and `attr_cache.py` writes every entry and the
+# 30-day prune in ONE spawn, reading each leg's status and redacted output from the run record. A dirty
+# or moved tree writes nothing, because its verdicts graded bytes no sha names. A failure is one stderr
+# line and costs the saving, never a verdict. A runner copied without the module writes nothing.
+if [ -n "$RG_HEAD" ] && [ -n "$RUNDIR" ] && [ -n "$RG_COMMON" ] && [ "$TREE_CLEAN" = yes ] \
+   && [ "$tree_moved" = no ] && [ -f "$KITDIR/attr_cache.py" ]; then
+  _aw="$WORK/attr-cache.legs"; : > "$_aw"
+  for ((i=0; i<total; i++)); do
+    [ -z "${names[$i]}" ] && continue
+    _arc=""; { IFS= read -r _arc < "$WORK/$i.rc"; } 2>/dev/null
+    case "$_arc" in ''|ondemand|skip|docskip|scoped|reuse|optin) continue ;; esac
+    printf '%s\t%s\t%s\n' "$i" "${rowhashes[$i]}" "${argvs[$i]}" >> "$_aw"
+  done
+  if [ -s "$_aw" ] && ! _awr=$("$PYBIN" -I "$KITDIR/attr_cache.py" write --common "$RG_COMMON" --sha "$RG_HEAD" \
+       --run "$RUNDIR" --root "$ROOT" --legs "$_aw" 2>&1); then
+    _awr=${_awr%%$'\n'*}
+    printf 'run-gates: attr-cache — %s\n' "${_awr:-attr_cache.py write failed and said nothing}" >&2
+  fi
+  unset _aw _awr _arc
 fi
 # THE BREACH IS READ HERE, from the marker and not from `fails`. A killed leg writes no `.rc`, so
 # whether `fails` moved at all is a RACE between the watcher's kill and the reader's report -- both
