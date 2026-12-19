@@ -2,7 +2,9 @@
 """cadence.py — a cadence period's key, and one run of it under its witness (TOOL-dWellOiledMachine-13 S5, S6).
 
 `derive_period(kind, at)` keys a period: `weekly` the ISO week of the UTC instant `at`, `2026-W44`, and
-`daily` its ISO date, `2026-10-26`. The key is the `<period>` segment of the run lease
+`daily` its ISO date, `2026-10-26`. `every-session` keys the session that runs it and does not read `at`: `s-`
+and the first 12 hex digits of the SHA-256 of `GOV_SESSION_ID`, refused where that is unset or empty
+(TOOL-dWellOiledMachine-1000). The key is the `<period>` segment of the run lease
 `refs/gov/leases/run/<cadence>/<period>`, and that lease's record reading `landed` is the period's witness.
 
 `run_cadence_period(cadence, period, argv)` runs `argv` at most once per period across every node sharing
@@ -18,7 +20,8 @@ the remote, through the unattended kit's lease verbs, in this order:
 5. on exit 0 release `--as landed`, the period's witness; on any other exit release with no `--as`, a
    hand-over, so the next wake runs the period again.
 
-    python cadence.py period weekly|daily [--at <UTC instant>]       the key on one line; exit 2 refused
+    python cadence.py period weekly|daily|every-session [--at <UTC instant>]
+                                                                     the key on one line; exit 2 refused
     python cadence.py run <cadence> --period <key> -- <argv>...      one `cadence —` line; exit 0 witnessed,
                                                                      held or ran clean, argv's own exit where it
                                                                      failed, 2 where the lease could not be read
@@ -29,16 +32,18 @@ Run inside the clone whose remote holds the leases, with RUN_CLAIMS on and a ses
 
 THE CADENCE ITEMS (TOOL-dWellOiledMachine-59). A program registers as an `[[adapter]]` row of `points.toml`
 at `point.cadence-items`: its `name` is its cadence segment, `host-key` the catalogue key naming the host it
-runs on, `period` `daily` or `weekly`, `run` its argv and `events` the record events it names.
-`check_cadence_row(row, catalogue)` answers why S2 refuses a row: a `host-key` the policy catalogue holds no
-row for, a `period` outside PERIOD_KINDS, a `run` that is no non-empty argv list, or a `name` the unattended
+runs on, `period` one of PERIOD_KINDS or `period-key` the catalogue key whose value names one, `run` its argv
+and `events` the record events it names. `check_cadence_row(row, catalogue)` answers why S2 refuses a row: a
+`host-key` or a `period-key` the policy catalogue holds no row for, both of `period` and `period-key` or
+neither, a `period` outside PERIOD_KINDS, a `run` that is no non-empty argv list, or a `name` the unattended
 driver's `check_cadence_segment` refuses, asked through bash. `run_cadence_tick(now)` runs each row in file
-order: the host key's value through the policy kit's `policy.py get`, `hosts.ready` of it, the period key,
-the lease read, which fetches the lease cache, then the period's budget through the loop kit's `budget.py
-state --key run/<cadence>/<period>`; while it is `open`, `run_cadence_period`. An `exhausted` period takes the
-ending `budget.py ending --key` derives from `flow.on-exhausted`: `close-incomplete` takes the lease and
-releases it `--as aborted`, a terminal record no later wake runs past; `park-for-owner` writes nothing and
-prints the park at every wake until the next period's key, or the owner's terminal release, ends it.
+order: the host key's value through the policy kit's `policy.py get`, `hosts.ready` of it, the period's kind
+from the row or its `period-key`'s value, the period key, the lease read, which fetches the lease cache, then
+the period's budget through the loop kit's `budget.py state --key run/<cadence>/<period>`; while it is `open`,
+`run_cadence_period`. An `exhausted` period takes the ending `budget.py ending --key` derives from
+`flow.on-exhausted`: `close-incomplete` takes the lease and releases it `--as aborted`, a terminal record no
+later wake runs past; `park-for-owner` writes nothing and prints the park at every wake until the next
+period's key, or the owner's terminal release, ends it.
 
     python cadence.py --check                          every row through check_cadence_row: `cadence — <n>
                                                        item(s) registered` exit 0; one `· refused ·` line per
@@ -51,13 +56,15 @@ prints the park at every wake until the next period's key, or the owner's termin
 
 WHAT IT DOES NOT CHECK: the node's clock against the remote's, so two nodes skewed across a period boundary
 may key one wake to two periods, each still run once (TOOL-dWellOiledMachine-15 narrows it); how long `argv`
-runs, which its caller bounds; a templated catalogue row, so a `host-key` names an exact key; the `events` a
-row names; and a program that failed for contention its exit code does not name, which spends one draw.
+runs, which its caller bounds; a templated catalogue row, so a `host-key` or a `period-key` names an exact
+key; whether every value a `period-key` admits is a period kind, since the tick refuses the value it reads; the
+`events` a row names; and a program that failed for contention its exit code does not name, which spends one draw.
 """
 from __future__ import annotations
 
 import contextlib
 import datetime
+import hashlib
 import io
 import json
 import os
@@ -75,7 +82,7 @@ import hosts  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
 
-PERIOD_KINDS = ("weekly", "daily")
+PERIOD_KINDS = ("weekly", "daily", "every-session")
 VERB_BOUND = 300  # seconds one unattended verb may take, a remote read and push included
 LEASE_CACHE_RE = re.compile(r'^LEASE_CACHE="([^"]+)"', re.M)
 POINT = "point.cadence-items"
@@ -86,7 +93,14 @@ PARK = "park-for-owner"
 
 
 def derive_period(kind, at) -> str:
-    """The period key of the instant `at`, read in UTC: ISO week for `weekly`, ISO date for `daily`."""
+    """The period key of the instant `at`, read in UTC: ISO week for `weekly`, ISO date for `daily`. For
+    `every-session`, which does not read `at`, a hash of GOV_SESSION_ID, so any id is one legal ref segment.
+    ValueError on another kind, and where `every-session` finds no session id."""
+    if kind == "every-session":
+        sid = os.environ.get("GOV_SESSION_ID", "")
+        if not sid:
+            raise ValueError("every-session is keyed by GOV_SESSION_ID, which is unset or empty")
+        return "s-" + hashlib.sha256(sid.encode("utf-8")).hexdigest()[:12]
     day = at.astimezone(datetime.timezone.utc).date() if at.tzinfo else at.date()
     if kind == "weekly":
         year, week, _ = day.isocalendar()
@@ -244,7 +258,13 @@ def check_cadence_row(row, catalogue) -> list[str]:
     key = row.get("host-key")
     if not (isinstance(key, str) and key in catalogue):
         why.append(f"host-key {key!r} names no row of the policy catalogue")
-    if row.get("period") not in PERIOD_KINDS:
+    pkey = row.get("period-key")
+    if ("period" in row) == ("period-key" in row):
+        why.append(f"{'both' if 'period' in row else 'neither'} of period and period-key: a row carries exactly one")
+    elif "period-key" in row:
+        if not (isinstance(pkey, str) and pkey in catalogue):
+            why.append(f"period-key {pkey!r} names no row of the policy catalogue")
+    elif row["period"] not in PERIOD_KINDS:
         why.append(f"period {row.get('period')!r} is not {' or '.join(PERIOD_KINDS)}")
     run = row.get("run")
     if not (isinstance(run, list) and run and all(isinstance(a, str) and a for a in run)):
@@ -284,6 +304,16 @@ def run_kit_verb(home, anchor, *args) -> tuple[int, str]:
     return p.returncode, lines[-1] if lines else ""
 
 
+def read_key_value(key) -> str:
+    """The policy key's value through `policy.py get`, or "" where it is refused or not read. Never the catalogue
+    default, which `conformance.read_key_value` falls back to: a row does not run on a value nobody read."""
+    try:
+        rc, value = run_kit_verb("policy", "policy.py", "get", key)
+    except (LookupError, OSError, subprocess.TimeoutExpired):
+        return ""
+    return value if rc == 0 else ""
+
+
 def run_cadence_row(row, catalogue, now, dry_run) -> None:
     """One row's decision at one tick, printed as one `cadence —` line (S3, S5), or the line
     `run_cadence_period` prints where the period runs."""
@@ -293,11 +323,8 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
         print(f"cadence — {name} · refused · {'; '.join(why)}{dry}")
         return
     key = row["host-key"]
-    try:
-        rc, host = run_kit_verb("policy", "policy.py", "get", key)
-    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
-        rc, host = 2, str(exc)
-    if rc != 0 or not host:
+    host = read_key_value(key)
+    if not host:
         print(f"cadence — {name} · {key} refused{dry}")
         return
     with contextlib.redirect_stdout(io.StringIO()):
@@ -305,7 +332,18 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
     if ready != 0:
         print(f"cadence — {name} · host {host} not ready{dry}")
         return
-    period = derive_period(row["period"], now)
+    kind = row["period"] if "period" in row else read_key_value(row["period-key"])
+    if not kind:
+        print(f"cadence — {name} · {row['period-key']} refused{dry}")
+        return
+    if kind not in PERIOD_KINDS:
+        print(f"cadence — {name} · period {kind} refused{dry}")
+        return
+    try:
+        period = derive_period(kind, now)
+    except ValueError as exc:  # no session id: this row alone stops, never the tick
+        print(f"cadence — {name} · period {kind} refused · {exc}{dry}")
+        return
     say = f"cadence — {name} {period}"
     try:  # the lease read: it fetches the cache the budget is read from
         status, tag = read_cadence_witness(name, period)
@@ -381,20 +419,29 @@ FX_TICK = ("import os, sys; sys.path.insert(0, sys.argv[1]); import cadence; "
            "cadence.hosts.check_host_ready = lambda name, path=None: int(os.environ['FX_READY']); "
            "sys.stdout.reconfigure(encoding='utf-8', newline='\\n'); "
            "sys.exit(cadence.run_cadence_tick(cadence.datetime.datetime.fromisoformat(sys.argv[2])))")
-PLANTS = {"check": "three malformed rows, the fx-loop row alone, and no row, each through --check",
+#: The `period-key` plant's rows in file order, `(name, key, runs over the four ticks)`, and its committed policy.
+#: `fx-session` is first, so a raise at the tick with no session id would lose every row after it.
+FX_KEYED = (("fx-session", "kits.watch-cadence", 2), ("fx-week", "maintain.cadence", 1),
+            ("fx-day", "kits.cadence", 2), ("fx-other", "build.worktree", 0))
+FX_KEYED_POLICY = ('[maintain]\ncadence = "weekly"\n\n[kits]\ncadence = "daily"\nwatch-cadence = "every-session"\n')
+PLANTS = {"check": "malformed rows, the fx-loop row alone, two period rows, and no row, each through --check",
           "never-converges": "a program exiting 1, six ticks under best-effort-ending",
           "park": "a program exiting 1, six ticks under flow.on-exhausted = park-for-owner",
           "converges": "a program exiting 0, three ticks",
           "next-period": "an exhausted period, then a tick a day later",
           "host-not-ready": "hosts.ready answering 1",
           "unreachable": "three ticks with the remote at a missing path, then one with it restored",
-          "dry-run": "resume-tick.sh --dry-run over the plant"}
+          "dry-run": "resume-tick.sh --dry-run over the plant",
+          "period-key": "four rows on a period-key, four ticks over two dates and two sessions, the last with none"}
 
 
-def render_cadence_row(name, run, host_key="run.host", period="daily") -> str:
-    """One `[[adapter]]` row at point.cadence-items; TOML's basic strings take JSON's escapes."""
+def render_cadence_row(name, run, host_key="run.host", period="daily", period_key=None) -> str:
+    """One `[[adapter]]` row at point.cadence-items; TOML's basic strings take JSON's escapes. A `period` or a
+    `period_key` of None writes no such line."""
+    keyed = "".join(f"{k} = {json.dumps(v)}\n" for k, v in (("period", period), ("period-key", period_key))
+                    if v is not None)
     return (f'\n[[adapter]]\npoint = "{POINT}"\nname = {json.dumps(name)}\nhost-key = {json.dumps(host_key)}\n'
-            f'period = {json.dumps(period)}\nrun = {json.dumps(run)}\nevents = []\ntenancy = "local"\n'
+            f'{keyed}run = {json.dumps(run)}\nevents = []\ntenancy = "local"\n'
             'retention = "none"\nregion = "local"\ngrant = { service = "local", scopes = [], secret = "anonymous" }\n')
 
 
@@ -435,8 +482,8 @@ def run_cadence_plant(case) -> int:
         return [ln[len("status: "):].strip() for m in body.split("\x01") for ln in m.splitlines()
                 if ln.startswith("status: ")]
 
-    def measure_runs():
-        return len(marker.read_text(encoding="utf-8").splitlines()) if marker.is_file() else 0
+    def measure_runs(path=marker):
+        return len(path.read_text(encoding="utf-8").splitlines()) if path.is_file() else 0
 
     def check_case(ok, why):
         if not ok:
@@ -449,10 +496,10 @@ def run_cadence_plant(case) -> int:
             run_git("config", *kv, cwd=clone)
         (clone / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8",
                                                 newline="\n")
-        if case == "park":
+        policy = {"park": '[flow]\non-exhausted = "park-for-owner"\n', "period-key": FX_KEYED_POLICY}.get(case)
+        if policy:
             (clone / ".governance").mkdir()
-            (clone / ".governance" / "policy.toml").write_text('[flow]\non-exhausted = "park-for-owner"\n',
-                                                               encoding="utf-8", newline="\n")
+            (clone / ".governance" / "policy.toml").write_text(policy, encoding="utf-8", newline="\n")
         run_git("add", "-A", cwd=clone)
         run_git("commit", "-q", "--no-verify", "-m", "base", cwd=clone)
         run_git("remote", "add", "origin", str(origin), cwd=clone)
@@ -471,11 +518,21 @@ def run_cadence_plant(case) -> int:
         if case == "check":
             reg.write_text(FX_POINT + render_cadence_row("bad-period", ["x"], period="hourly")
                            + render_cadence_row("bad-key", ["x"], host_key="no.such-key")
-                           + render_cadence_row("bad-run", []), encoding="utf-8", newline="\n")
+                           + render_cadence_row("bad-run", [])
+                           + render_cadence_row("two-periods", ["x"], period_key="maintain.cadence")
+                           + render_cadence_row("no-period", ["x"], period=None)
+                           + render_cadence_row("bad-period-key", ["x"], period=None, period_key="no.such-key"),
+                           encoding="utf-8", newline="\n")
             rc, out = run_check()
-            bad = ("bad-period", "bad-key", "bad-run")
+            bad = ("bad-period", "bad-key", "bad-run", "two-periods", "no-period", "bad-period-key")
             check_case(rc == 1 and all(f"cadence — {n} · refused" in out for n in bad),
-                       "AC1 three malformed rows not each refused with exit 1")
+                       "AC1, 1000 AC2 six malformed rows not each refused with exit 1")
+            reg.write_text(FX_POINT + render_cadence_row("fx-session", ["x"], period="every-session")
+                           + render_cadence_row("fx-keyed", ["x"], period=None, period_key="maintain.cadence"),
+                           encoding="utf-8", newline="\n")
+            rc, out = run_check()
+            check_case(rc == 0 and "cadence — 2 item(s) registered" in out,
+                       "1000 AC2 the every-session row and the period-key row did not both register")
             reg.write_text(FX_POINT + row, encoding="utf-8", newline="\n")
             rc, out = run_check()
             check_case(rc == 0 and "cadence — 1 item(s) registered" in out, "AC1 the fx-loop row did not register")
@@ -534,6 +591,25 @@ def run_cadence_plant(case) -> int:
             said = [ln for ln in out.splitlines() if ln.startswith(f"cadence — {FX_NAME}")]
             check_case(said and all(ln.endswith("(dry-run)") for ln in said) and measure_runs() == 0
                        and not read_chain(day), "AC5 the dry run named no fx-loop decision, or wrote")
+        elif case == "period-key":
+            reg.write_text(FX_POINT + "".join(
+                render_cadence_row(n, [sys.executable, str(top / "fx_loop.py"), str(top / n), "0"], period=None,
+                                   period_key=k) for n, k, _ in FX_KEYED), encoding="utf-8", newline="\n")
+            outs = []
+            for now, sid in ((FX_NOW, "fx-a"), (FX_NEXT, "fx-a"), (FX_NEXT, "fx-b"), (FX_NEXT, None)):
+                env.pop("GOV_SESSION_ID", None)
+                if sid:
+                    env["GOV_SESSION_ID"] = sid
+                outs.append(run_tick(now))
+            got = {n: measure_runs(top / n) for n, _, _ in FX_KEYED}
+            check_case(got == {n: runs for n, _, runs in FX_KEYED}, f"1000 AC3 the rows ran {got}")
+            check_case(all("cadence — fx-other · period shared refused" in o for o in outs),
+                       "1000 AC3 a tick did not refuse the value that is no period kind")
+            last = outs[3].splitlines()
+            check_case(any(ln.startswith("cadence — fx-session · period every-session refused · ")
+                           and "GOV_SESSION_ID" in ln for ln in last)
+                       and all(any(ln.startswith(f"cadence — {n} ") for ln in last) for n, _, _ in FX_KEYED[1:]),
+                       "1000 AC3 the tick with no session id did not refuse fx-session and go on to each later row")
     finally:
         shutil.rmtree(top, ignore_errors=True)
     for why in misses:
@@ -573,7 +649,7 @@ def main(argv) -> int:
         return 0
     if argv[:1] == ["run"] and len(argv) >= 6 and argv[2] == "--period" and argv[4] == "--":
         return run_cadence_period(argv[1], argv[3], argv[5:])
-    print("usage: python cadence.py period weekly|daily [--at <UTC instant>]"
+    print("usage: python cadence.py period weekly|daily|every-session [--at <UTC instant>]"
           " | run <cadence> --period <key> -- <argv>... | --check | tick [--now <UTC instant>] [--dry-run]"
           f" | --fixture --plant <{'|'.join(PLANTS)}>", file=sys.stderr)
     return 2

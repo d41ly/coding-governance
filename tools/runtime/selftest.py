@@ -34,7 +34,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   (TOOL-dWellOiledMachine-14 AC1-AC3, AC6).
 - the host rows in `points.toml`, `hosts.py --check` over them and over a scratch registry of three refused
   rows, and `hosts.py ready` under a PATH of stubs: the tick probe's command listing the tick, listing
-  nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3); `cadence.py period` at three instants (AC4); and
+  nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3); `cadence.py period` at three instants (AC4),
+  and `every-session` at two instants and with `GOV_SESSION_ID` unset and empty (TOOL-dWellOiledMachine-1000 AC1); and
   `cadence.py run` from two clones of one bare remote: a run then a witness, a first read answering the
   pre-release state from either clone, two clones started together, and a failed run handed over (AC5-AC7).
 - `facts.py` under a scratch `GOV_NODE_HOME`: `[clock]` then a `[[binary]]` row written and a `schema = "2.0"`
@@ -785,20 +786,28 @@ def test_hosts():
 
 
 def test_cadence():
-    """TOOL-dWellOiledMachine-13 AC4-AC7: `cadence.py period` at three instants; then `cadence.py run` from two
-    clones of one bare remote under the system temp dir, RUN_CLAIMS on, each its own session, over a stub argv
-    appending a line to a marker: A runs the period and B finds it witnessed (AC5); a first read patched to answer
+    """TOOL-dWellOiledMachine-1000 AC1: `cadence.py period every-session` keys the session at any instant and is
+    refused with none. TOOL-dWellOiledMachine-13 AC4-AC7: `cadence.py period` at three instants; then `cadence.py
+    run` from two clones of one bare remote under the system temp dir, RUN_CLAIMS on, each its own session, over a
+    stub argv appending a line to a marker: A runs the period and B finds it witnessed (AC5); a first read patched to answer
     the pre-release state, from B and then from A, after A landed it, and two clones started together (AC6); a
     period no record names runs, a run exiting 1 hands it over and the next wake runs it (AC7). Red against a
     `run_cadence_period` skipping its first read and its parent check: A's second wake runs the stub again."""
-    def run_period(*args):
-        p = subprocess.run([sys.executable, str(HERE / "cadence.py"), "period", *args], env=SCRATCH_ENV,
+    def run_period(*args, sid=None):
+        p = subprocess.run([sys.executable, str(HERE / "cadence.py"), "period", *args],
+                           env={**SCRATCH_ENV, **({} if sid is None else {"GOV_SESSION_ID": sid})},
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
-        return p.stdout.strip()
+        return p.stdout.strip() if p.returncode == 0 else f"exit {p.returncode} {p.stdout.strip()}"
     got = (run_period("weekly", "--at", "2026-10-26T00:00:00Z"), run_period("weekly", "--at", "2026-12-31T12:00:00Z"),
            run_period("daily", "--at", "2026-10-26T00:00:00Z"))
     check("13 AC4 the ISO week 2026-W44 and 2026-W53, and the ISO date 2026-10-26", got == ("2026-W44", "2026-W53",
                                                                                           "2026-10-26"), got)
+    got = [run_period("every-session", "--at", at, sid="6c1e0a2b-77d4")
+           for at in ("2026-10-26T00:00:00Z", "2026-12-31T12:00:00Z")]
+    check("1000 AC1 every-session keys the session, the same at two instants", got == ["s-a9b13c9a211b"] * 2, got)
+    got = [run_period("every-session", sid=sid) for sid in (None, "")]
+    check("1000 AC1 every-session with GOV_SESSION_ID unset or empty is refused by name",
+          all(g.startswith("exit 2 ") and "GOV_SESSION_ID" in g for g in got), got)
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         origin, marker = root / "origin.git", root / "marker"

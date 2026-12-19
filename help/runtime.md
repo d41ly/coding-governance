@@ -315,7 +315,11 @@ directory:
 
 A cadence item runs once per period across every node that shares the remote. Its period key is the
 ISO week, `2026-W44`, or the ISO date, `2026-10-26`, of a UTC instant:
-`python cadence.py period weekly --at 2026-10-26T00:00:00Z` prints `2026-W44`.
+`python cadence.py period weekly --at 2026-10-26T00:00:00Z` prints `2026-W44`. A third kind,
+`every-session`, names the session instead of a date. Its key is `s-` and 12 hex digits, such as
+`s-a9b13c9a211b`, hashed from the environment variable `GOV_SESSION_ID`, and it does not move with `--at`.
+The session or hook that runs the item sets that variable. Where it is unset or empty,
+`python cadence.py period every-session` names it and exits 2.
 
 `python cadence.py run <cadence> --period <key> -- <command>` runs the command under the period's
 lease, `refs/gov/leases/run/<cadence>/<period>`. A lease record reading `landed` is the period's
@@ -343,7 +347,7 @@ of `points.toml` at `point.cadence-items`. The owning build adds the row; none s
 point = "point.cadence-items"
 name = "loop-review"          # the cadence segment of the period lease
 host-key = "maintain.host"    # the policy key naming the host it runs on
-period = "weekly"             # daily or weekly
+period = "weekly"             # daily, weekly or every-session; or period-key, below
 run = ["python", "loop_review.py"]
 events = []
 tenancy = "local"
@@ -352,9 +356,14 @@ region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 ```
 
-`python cadence.py --check`, from the runtime kit's folder, checks every row. It refuses a `host-key` the
-policy catalogue has no row for, a `period` other than `daily` or `weekly`, a `run` that is not a
-non-empty argv list, and a `name` the lease grammar refuses. It prints one `· refused ·` line per refused
+To let a policy value set the period, write `period-key` in place of `period`, naming the policy key:
+`period-key = "maintain.cadence"`. The tick reads that key's value each time. A row carries exactly one of
+the two.
+
+`python cadence.py --check`, from the runtime kit's folder, checks every row. It refuses a `host-key` or a
+`period-key` the policy catalogue has no row for, a row with both `period` and `period-key` or with neither,
+a `period` other than `daily`, `weekly` or `every-session`, a `run` that is not a non-empty argv list, and a
+`name` the lease grammar refuses. It prints one `· refused ·` line per refused
 row and exits 1. Otherwise it prints `cadence — <n> item(s) registered` and exits 0. An empty point prints
 `cadence — 0 item(s) registered · unarmed` and exits 2, so it never reads as a pass.
 
@@ -362,11 +371,15 @@ row and exits 1. Otherwise it prints `cadence — <n> item(s) registered` and ex
 For each row, in file order, the tick:
 
 1. reads the row's host key through `policy.py get`, and asks `hosts.py ready` about that host;
-2. keys the period, then reads the period's lease;
+2. takes the period from the row, or from its `period-key`'s value, and keys it, then reads the period's lease;
 3. reads the period's budget, and while it is open, runs the program as `cadence.py run` does.
 
 A row that cannot go ahead prints one line and runs nothing: `cadence — <name> · <key> refused`,
 `cadence — <name> · host <host> not ready`, or `· not read · <why>` when the remote does not answer.
+A `period-key` the policy does not answer prints `cadence — <name> · <key> refused` too. A value that is no
+period kind prints `cadence — <name> · period <value> refused`. An `every-session` row with no session id
+prints `cadence — <name> · period every-session refused · <why>`, naming `GOV_SESSION_ID`: the scheduled
+node tick holds no session, so host such a row where a session runs it. The tick goes on to the next row.
 `resume-tick.sh --dry-run` passes `--dry-run` on: each row prints its decision with ` (dry-run)` and no
 lease is taken. `--now <UTC instant>` keys the periods at that instant instead of now.
 

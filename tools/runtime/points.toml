@@ -336,13 +336,14 @@ region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
 # The cadence items (TOOL-dWellOiledMachine-59 S1, S2): a program registered with its host key, its period, its argv
-# and its events, run once per period by `python cadence.py tick` at the node tick, under the period's own rework
-# budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item ships: each program's
-# owning build registers its row here.
+# and its events. The row names the period as `period`, or as `period-key`, the policy key that holds it, never both
+# (TOOL-dWellOiledMachine-1000). `python cadence.py tick` runs it once per period at the node tick, under the
+# period's own rework budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item
+# ships: each program's owning build registers its row here.
 [[point]]
 name = "point.cadence-items"
 purpose = "a program with its host key, its period, its lease and its events"
-contract = "an [[adapter]] row carries host-key, period, run and events (TOOL-dWellOiledMachine-59 S1)"
+contract = "an [[adapter]] row carries host-key, period or period-key, run and events (TOOL-dWellOiledMachine-59 S1)"
 
 # The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's
 # ACTOR_KINDS (TOOL-dDeclaredLoop-9 S1), each handled by the supervisor alone. `kinds` is that set;
