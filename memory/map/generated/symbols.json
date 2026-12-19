@@ -63038,6 +63038,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_cut35",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
       "id": "write_cutoff_fixture",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"

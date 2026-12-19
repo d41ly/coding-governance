@@ -88,17 +88,21 @@ reference; this page is the short version.
    With `--item`, the render reads that item's row from the loop definition and cuts the work order
    for it. The item must be declared there and its actor must be the role you render, else it is
    refused and nothing is written; so is a render with no loop kit installed. The task then ends
-   with five blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
+   with seven blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
    item reads, handed under its own heading, but one the blocks above already handed, which the
    block names on one `Handed above:` line instead), `### allowance` (the paths the role may
-   write), `### return` (what to hand back) and `### witness` (what proves the work was done). The
+   write), `### script` and `### allow` (the item's `script` and `allow`: the harness script its act calls
+   and the shell commands that act may run, each `none` where the item names none), `### return` (what to
+   hand back) and `### witness` (what proves the work was done). The two launch blocks only show the
+   values: editing them in a work order grants nothing. The
    allowance follows the role's write class: a role writing specs gets the build's `spec/` folder,
    one writing reviews its `reviews/` folder, one writing records the memory root, and an item
    narrowed to `none` writes nothing. A builder's item writes product files, and you grant each
    path with `--allowance <path>`, repeated: pass the files the unit's dispatch declared, never a
    whole product folder. With no `--allowance`, or a path outside the conf's `ROUTED_PATHS`, the
-   render is refused. `handoff.py check <file>` refuses an item's work order missing any of the five
-   blocks. The spawn guard admits that work order only in a session whose orientation card routes
+   render is refused. `handoff.py check <file>` refuses an item's work order missing any of the other
+   five blocks; an older one without `### script` and `### allow` still passes. The
+   spawn guard admits that work order only in a session whose orientation card routes
    its unit; from any other session the `Agent` call is refused, naming the unit and the card.
 
    A research return records the work order it answers as `**Answers:** <work order path>

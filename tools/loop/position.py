@@ -53,7 +53,9 @@ state; the unit table's forward items, on the least-advanced unit's step; and an
 names. Every other item's witness is unread, printed as an `evidence` claim, and a need on it is unmet.
 The frontier (TOOL-dDeclaredLoop-14) is every item of that step, in composition order, whose witness
 does not hold and whose needs are witnessed, so a refused instance stays on it; the next item is its
-first entry. The run's `refusal` rows, which the driver's `--refused` writes, are read through runlog's
+first entry. An entry carries its row's `script` and `allow` where the row declares them, the two values
+the runtime kit hands the act's named call (TOOL-dWellOiledMachine-1001). The run's `refusal` rows, which
+the driver's `--refused` writes, are read through runlog's
 `read_run_state`, found by `resolve_kit_dir`; where that kit does not resolve the line output says
 `refusal — unarmed` and still prints the frontier. Two fields serve the transition writer's path
 comparison (TOOL-dDeclaredLoop-28): `witnesses`, each item of the build's step mapped to `held`, `unheld`
@@ -254,6 +256,8 @@ PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 
           "bar-wait": "every unit built, no gates-run fact, no ask: act, and the terminal next: shape",
           "frontier-chain": "A witnessed, B needs A, C needs B, D the next step's root: the frontier is B",
           "frontier-parallel": "A and B with no needs, neither witnessed: the frontier is A and B",
+          "frontier-launch": "frontier-parallel with script and allow on A: A's entry and next carry both, B's "
+                             "neither key",
           "frontier-refused": "the driver's --refused on A at its key: one refusal row, A on the frontier",
           "frontier-bad-key": "--refused with a malformed key, then an undeclared tag: exit 1 each, the file unchanged",
           "refusal-typed": "frontier-refused with --rule, --remedy and --actor: the row reads back the three and the "
@@ -397,6 +401,8 @@ FX_MAIL = {"mail-amendments": (
     ("refs/gov/mail/fy/z/s-1", "fy", "e5f6a1b2c3d4", "build:tPos", "changed", "the fixture's interface", "none"),
     ("refs/gov/mail/fy/z/s-2", "fy", "f6a1b2c3d4e5", "build:tPos", "intake", "the fixture's amendment", "none")),
     "mail-forged": FX_OPEN_MAIL + FX_FORGED_MAIL}
+#: What `frontier-launch` declares on A, the act's script and shell commands (TOOL-dWellOiledMachine-1001).
+FX_LAUNCH = {"script": "fx-harness.js", "allow": ["Bash(git status:*)"]}
 #: The `mailbox.reads` value each mail plant's policy file sets, in its only revision.
 FX_MAIL_READS = {"mail-transitions-only": "transitions-only", "mail-amendments": "every-item-amendments-at-transitions",
                  "mail-refused": "sometimes"}
@@ -602,8 +608,10 @@ def derive_unit_step(word, passes, records, gates_tip, remote_sha, repo, armed=T
 def derive_frontier(items, witnessed, unheld, unit_id, head):
     """The rows of `items`, the build's step's in composition order, whose tag is not in `witnessed`
     and each of whose needs is met by a tag in `witnessed`, a list entry by any one of its tags; each
-    entry as `next` is. `witnessed` maps each held tag to its witness's inputs and `unheld` each tag
-    read and not held to its own, so an unread tag is in neither and meets no need."""
+    entry as `next` is, with the row's `script` and `allow` where it declares them, the harness script and
+    the shell commands of the item's act (TOOL-dWellOiledMachine-1001), and neither key where it does not.
+    `witnessed` maps each held tag to its witness's inputs and `unheld` each tag read and not held to its
+    own, so an unread tag is in neither and meets no need."""
     out = []
     for row in items:
         tag = row.get("tag")
@@ -611,7 +619,8 @@ def derive_frontier(items, witnessed, unheld, unit_id, head):
             continue
         if all(any(t in witnessed for t in (n if isinstance(n, list) else [n])) for n in row.get("needs") or []):
             out.append({"item": tag, "unit": unit_id, "actor": row.get("actor", "?"),
-                        "key": derive_instance_key(tag, unit_id, unheld.get(tag) or [head])})
+                        "key": derive_instance_key(tag, unit_id, unheld.get(tag) or [head]),
+                        **{k: row[k] for k in ("script", "allow") if row.get(k)}})
     return out
 
 
@@ -1354,8 +1363,10 @@ def write_position_plant(top, case, root, policy=None):
                                    "outcome": "pinned", "to": "building", "witness": "the fixture's move"})
     if case == "deadlock":
         next(r for r in data["item"] if r.get("tag") == FX_A)["needs"] = [FX_D]
-    if case == "frontier-parallel":
+    if case in ("frontier-parallel", "frontier-launch"):
         next(r for r in data["item"] if r.get("tag") == FX_B)["needs"] = []
+    if case == "frontier-launch":
+        next(r for r in data["item"] if r.get("tag") == FX_A).update(copy.deepcopy(FX_LAUNCH))
     if case == "frontier-none":
         # The step's unit-forward item stays, so the build's step is still step.build, its need unmet.
         data["item"] = [r for r in data["item"] if r.get("step") != "step.build" or r.get("tag") in (FX_A, FX_UNIT)]
@@ -1488,6 +1499,9 @@ def check_plant(case, pos, rc, repo):
             "built-armed": lambda: "unit — %s · designed" % FX_IDS[0] in lines,
 "frontier-chain": lambda: tags == [FX_B],
             "frontier-parallel": lambda: tags == [FX_A, FX_B],
+            "frontier-launch": lambda: tags == [FX_A, FX_B] and pos["next"] == pos["frontier"][0]
+            and {k: pos["next"].get(k) for k in FX_LAUNCH} == FX_LAUNCH
+            and not any(k in pos["frontier"][1] for k in FX_LAUNCH),
             "frontier-none": lambda: pos["build_step"] == "step.build" and tags == [],
             "frontier-refused": lambda: FX_A in tags and [(r.get("item"), r.get("reason")) for r in pos["refusals"]]
             == [(FX_A, "probe")] and pos["refusals"][0]["key"] == next(f["key"] for f in pos["frontier"] if f["item"] == FX_A),

@@ -1368,14 +1368,17 @@ tries again at a later beat.
 `.git/gov/acts/<act>.named.json`, once:
 
 - `tool`: `Workflow` when the work order names a harness script, else `none` (a headless act, where
-  the session is the role agent itself);
+  the session is the role agent itself). An act the supervisor launches is always headless; an act your
+  own session hosts names the `script` its loop item declares;
 - `target`: the script's path from the repository top, and `workflow`: the workflow entries whose
   harness is that script, as `handoff.py stage-rows` lists them. A script no entry names refuses the
   launch;
 - `args-sha`: a hash of the harness args, `act` among them and `returns` left out;
 - `task-sha`, and `allow`: the shell commands the act may run from its main loop, as permission rules
-  such as `Bash(git status:*)`. No work order carries `script` or `allow` yet, so today every act is
-  headless and runs no main-loop shell command;
+  such as `Bash(git status:*)`. They are the `allow` list of the act's loop item, hosted or supervised, and a
+  relaunched act keeps the list of the act it replaces. An item with no list gives an empty one, and the
+  act runs no main-loop shell command. No item gov ships declares `script` and `allow`, so an act runs one
+  only where your own item lists it; [the loop page](loop.md) shows the two keys;
 - for a Workflow act, `shape-workflow`: the one entry it runs, the work order's `workflow`, else the
   harness's only entry (a harness serving two, with none named, refuses the launch); and `shape` with
   `shape-parts`: that workflow's resolved shape, below. The act's args carry `roles` and `efforts`, the

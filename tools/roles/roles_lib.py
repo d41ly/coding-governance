@@ -172,6 +172,10 @@ WORK_ORDER_KIND = {"kind": "work-order", "tag": "record-kind.work-order", "folde
 #: The five blocks an item's work order carries at the end of `## Task`, in order: the kind's parts after the
 #: marker and the two sections, so `render_handoff` writes and `check_handoff` reads one list.
 WORK_ORDER_BLOCKS = WORK_ORDER_KIND["parts"][3:]
+#: The two launch blocks an item's work order carries beside them (TOOL-dWellOiledMachine-1001): the harness script
+#: the item's act calls and the shell commands it may run. Apart from the five, which `check_handoff` requires, so a
+#: work order rendered before them still passes `check`. They show the two values; the act's named call enforces them.
+WORK_ORDER_LAUNCH_BLOCKS = ("### script", "### allow")
 #: The work order's frame, shared interface I15 (TOOL-dBoundRoles-23 S1): aScoutedSeam's prompt skeleton, its
 #: nine slots in order. Every block of the work-order template's `reads` fill carries one, and `derive_frame`
 #: sorts that fill by it; the practices, the card's block and the opening line ahead of it carry none (§8 F5).

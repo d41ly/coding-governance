@@ -97,7 +97,8 @@ loop kit, its `loop_lib.py declaration --item <tag> --json --root <the repositor
 bound, the kit found by `resolve_kit_dir`, so the item is the repository's composed one (TOOL-dBoundRoles-91), and
 refuses with exit 1, writing nothing, an item no composed row declares, a composition that refuses, one whose actor
 names another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The task then closes, after the `reads` blocks, with
-five blocks, `roles_lib.WORK_ORDER_BLOCKS`: `### item`, the tag, its step and its outcome set; `### inputs`,
+seven blocks, `roles_lib.WORK_ORDER_BLOCKS` and `roles_lib.WORK_ORDER_LAUNCH_BLOCKS`, in the frame's order:
+`### item`, the tag, its step and its outcome set; `### inputs`,
 each of the item's inputs handed as content under its own `### <field tag>` heading, its fact line two below
 and its content fenced after it, an optional one the render cannot resolve named on the `Not supplied` line,
 and an input the role's `reads` blocks already handed left out and named, in the item's order, on the one
@@ -105,8 +106,11 @@ and an input the role's `reads` blocks already handed left out and named, in the
 prefixes `roles_lib.derive_allowance` gives the item's write class: none, the build's `spec/` or `reviews/`
 folder, the memory root, or for a `product` item each path `--allowance` grants, which must sit under a
 `ROUTED_PATHS` entry, a `product` item granted none refused, so pass the unit's `--dispatch --writes` set and
-never the whole of `ROUTED_PATHS`; `### return`, the item's resolved return; and `### witness`, its witness
-class and `by`. All five sit inside `## Task`, so `task-sha` covers them. `--allowance` without `--item`
+never the whole of `ROUTED_PATHS`; `### script` and `### allow`, the harness script the item's act calls and the
+shell commands it may run, one `- <entry>` line each, `none` where the item declares none, which show what the
+act's named call enforces and grant nothing (TOOL-dWellOiledMachine-1001); `### return`, the item's resolved
+return; and `### witness`, its witness class and `by`. All seven sit inside `## Task`, so `task-sha` covers
+them. `--allowance` without `--item`
 refuses. The hooks kit's spawn guard admits such a work order only in a session whose card routes its unit.
 A research return names the work order it answers on a `**Answers:** <path> task-sha=<12hex>` line,
 `roles_lib.derive_answers_value`'s value, which the catalogue checker's R16 grades.
@@ -132,7 +136,8 @@ refuse.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
-(`### allowance`), `population` (`### framing:population`), `upstream` (`### upstream:rows`), `contract`
+(`### allowance`, `### script`, `### allow`), `population` (`### framing:population`), `upstream`
+(`### upstream:rows`), `contract`
 (`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
@@ -144,7 +149,8 @@ the population.
 The marker carries two hashes, each the first 12 hex digits of the SHA-256 of one section's bytes
 with CRLF folded to LF: `## Role` up to the byte before the `## Task` line, and `## Task` to the end
 of the file. `check` re-derives both and compares the marker's `path` with the file's own, and for a
-marker whose `item=` is a tag refuses a task missing any of the five blocks, naming it; then every
+marker whose `item=` is a tag refuses a task missing any of the five blocks of `WORK_ORDER_BLOCKS`, naming it,
+and never one missing `### script` or `### allow`, which an older work order lacks; then every
 envelope opened must close, and the levels must never decrease down each part, `## Role` and `## Task`,
 each failure naming the envelope; it prints each part's levels in order, or `unranked` for a file holding
 no envelope, which passes (PLAY-dOrderedCharter-5 S4).
@@ -437,6 +443,7 @@ FRAMED_BY_LEAD = "Framed by:"
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
 ROW_CONTRACT_HEAD = "### row contract"
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
+                     **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"),
                      "### framing:job": "role", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
                      ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
@@ -982,19 +989,25 @@ def read_item_declaration(item, role, root):
 
 
 def render_work_order_blocks(item, declaration, prefixes, inputs, contract=()):
-    """The five blocks an item's work order closes its task with, `lib.WORK_ORDER_BLOCKS` in order
-    (TOOL-dBoundRoles-3 S2, §4 "The blocks"): the tag, its step and its outcome set; `inputs`, the rendered
+    """The seven blocks an item's work order closes its task with, `lib.WORK_ORDER_BLOCKS` in order, then
+    `lib.WORK_ORDER_LAUNCH_BLOCKS` (TOOL-dBoundRoles-3 S2, §4 "The blocks"): the tag, its step and its
+    outcome set; `inputs`, the rendered
     sub-blocks, or `none`; the allowance's `prefixes` as one `- <path>` line each, or `none`; the declaration's
-    `returns`, then each paragraph of `contract`, `render_return_contract`'s (TOOL-dBoundRoles-23 S3, S4); and
-    its witness's class and `by`. A field the declaration leaves empty reads `none`."""
+    `returns`, then each paragraph of `contract`, `render_return_contract`'s (TOOL-dBoundRoles-23 S3, S4);
+    its witness's class and `by`; and the declaration's `script`, then its `allow` as one `- <entry>` line each
+    (TOOL-dWellOiledMachine-1001). Each text opens with its own head, which a caller reads off it. A field the
+    declaration leaves empty reads `none`."""
     witness = declaration.get("witness") if isinstance(declaration.get("witness"), dict) else {}
     bodies = ("%s · %s · outcomes: %s" % (item, declaration.get("step") or "none",
                                           ", ".join(declaration.get("outcomes") or ()) or "none"),
               "\n\n".join(inputs) or "none",
               "\n".join("- " + p for p in prefixes) or "none",
               "\n\n".join([declaration.get("returns") or "none"] + list(contract)),
-              "%s · %s" % (witness.get("class") or "none", witness.get("by") or "none"))
-    return ["%s\n\n%s" % (head, body) for head, body in zip(lib.WORK_ORDER_BLOCKS, bodies)]
+              "%s · %s" % (witness.get("class") or "none", witness.get("by") or "none"),
+              declaration.get("script") or "none",
+              "\n".join("- " + rule for rule in declaration.get("allow") or ()) or "none")
+    return ["%s\n\n%s" % (head, body)
+            for head, body in zip(lib.WORK_ORDER_BLOCKS + lib.WORK_ORDER_LAUNCH_BLOCKS, bodies)]
 
 
 def render_return_contract(template, bound, upstream):
@@ -1071,7 +1084,7 @@ def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, car
     work order cut for no item then closes with `### allowance`, `lib.derive_allowance`'s prefixes over the
     role's write class and the paths `--allowance` grants, one `- <path>` line each, `none` for a role writing
     nothing, and a `product` role granted no path one line saying so; and `### return`, the role's `return`
-    template verbatim (TOOL-dBoundRoles-2). An item's work order carries its own five blocks. RolesError
+    template verbatim (TOOL-dBoundRoles-2). An item's work order carries its own seven blocks. RolesError
     naming the slot for a role outside the catalogue or the prompt writer itself, and any refusal the
     destination's own render makes."""
     roles = load_composition(root)[0]
@@ -1275,7 +1288,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     the derived name's `.md`; `upstream` is the rows file `--upstream` names, the `upstream:rows` source;
     `item` the item tag the marker's `item=` carries, `-` when None (TOOL-dBoundRoles-17 S3), a tag
     outside `ITEM_VALUE_RE` refused before anything is read. With `item`, its declaration is read from the loop
-    kit and the task closes with `lib.WORK_ORDER_BLOCKS` (TOOL-dBoundRoles-3 S2), its allowance
+    kit and the task closes with `render_work_order_blocks`' texts (TOOL-dBoundRoles-3 S2), its allowance
     `lib.derive_allowance`'s over `allowance`, the paths `--allowance` grants. With `for_role`, `--for`'s
     destination (TOOL-dBoundRoles-4 S1), `input:work-order` is `render_for_work_order`'s, the item and the
     allowance are the destination's, and this marker carries `item=-`. With `framed_by`, `--framed-by`'s agent
@@ -1596,9 +1609,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         # TOOL-dBoundRoles-23 S3 S4: the return states each list field's bound, and restates the upstream rule
         # where the rows are handed
         contract = render_return_contract(template, bound, any(b[0] == "upstream" for b in blocks))
+        # each head read off its text's first line, so no second list of heads can drop a block (1001 S2)
         blocks += [(FRAME_BLOCK_SLOTS.get(head), text, offsets if head == "### inputs" else None)
-                   for head, text in zip(lib.WORK_ORDER_BLOCKS,
-                                         render_work_order_blocks(item, declaration, prefixes, subs, contract))]
+                   for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
+                   for head in [text.split("\n", 1)[0]]]
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
     # checked by the fence walk below as every authored block is; with a population, the row contract
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]

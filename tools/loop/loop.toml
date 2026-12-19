@@ -132,6 +132,11 @@
 #              a `measured` entry with `measured-by`, a path HEAD holds, and `measured-line`, a line it
 #              holds whole; an item carrying one routes the outcome `finding` (TOOL-dDeclaredLoop-29).
 #              No gov row carries it: upstream.py beside this file grades and joins it.
+#   script     optional, the harness script the item's act calls, a path from the repository top
+#              (TOOL-dWellOiledMachine-1001)
+#   allow      optional, the shell commands that act may run from its main loop, a list of permission-rule
+#              entries such as "Bash(git status:*)"; absent or empty, it may run none. No gov row carries
+#              either key yet: loop_lib.py's `check_item_declarations` grades both
 #   seed       optional, "none" when absent: what the item's `code` slot is computed from, one of the
 #              `seed` row's order in item-schema.toml beside this file, "write-set", "question-paths"
 #              or "scope-paths", on a role item alone (TOOL-dPlacedRequest-8); loop_lib.py's

@@ -446,20 +446,22 @@ def run_plant_two_drivers(fx):
 
 def run_plant_hosted_act(fx):
     """AC5: a hosted act minted at the marker's epoch, its args carrying `act`; a Workflow payload with those args
-    allowed, denied once the lease's epoch moves, and one carrying no `act` undecided."""
+    allowed, denied once the lease's epoch moves, and one carrying no `act` undecided. 1001 AC8: the named call
+    holds the position's `allow` beside its Workflow."""
     import act_binding
     import bindings
     fx.set_spike(schema="no")
     fx.run_verb(FX)
-    fx.set_position(FX_ACT)
+    fx.set_position(dict(FX_ACT, next=dict(FX_ACT["next"], allow=supervise.FX_ALLOW)))
     fx.set_stage_cap(1, fan=1)
     roles = fx.runtime.parent / launch.resolve_kit_dir("roles", "handoff.py", HERE).name
     (roles / "handoff.py").write_text(FX_HANDOFF_PY, encoding="utf-8")
     # in process, as the supervisor's fixture launches: the launch's role read is this install's roles kit, every
-    # other sibling the scratch install's
+    # other sibling the scratch install's. The binding goes through this install's writer, whose record door the
+    # scratch install, holding no memory-tree kit, cannot resolve (TOOL-dWellOiledMachine-992 S3)
     said = io.StringIO()
     with contextlib.redirect_stdout(said), contextlib.redirect_stderr(io.StringIO()):
-        rc = run_host_act(FX, fx.runtime, fx.clone)
+        rc = run_host_act(FX, fx.runtime, fx.clone, lambda *a: supervise.write_binding_sh(HERE, fx.clone, *a))
     out = said.getvalue()
     try:
         args = json.loads(out.strip().splitlines()[-1])
@@ -481,6 +483,8 @@ def run_plant_hosted_act(fx):
     return [("AC5 the printed args carry act", rc == 0 and bool(act_id), (rc, out[-600:])),
             ("AC5 the binding and named call exist with the marker's epoch", bool(named) and got.get("source") in ("local", "ref")
              and str(epoch) == "1", (named, got)),
+            ("1001 AC8 the hosted act's named call holds the position's allow beside tool Workflow", bool(named)
+             and named.get("allow") == supervise.FX_ALLOW and named.get("tool") == act_binding.WORKFLOW, named),
             ("AC5 the hosted Workflow call is allowed", first.get("decision") == "allow", first),
             ("AC5 the same call after the lease's epoch moves is denied", moved.get("decision") == "deny"
              and moved.get("rule") == "stale-epoch", moved),

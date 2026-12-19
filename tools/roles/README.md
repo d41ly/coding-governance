@@ -310,12 +310,16 @@ subprocess under a bound, the kit found by `resolve_kit_dir("loop", "loop_lib.py
 the repository's composed one, its overlay's items, patches and roles included (TOOL-dBoundRoles-91). It refuses
 with exit 1, writing nothing, a tag no composed row declares, a composition that refuses, an item whose actor names
 another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The
-task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS`: `### item`
+task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS` and the two of
+`roles_lib.WORK_ORDER_LAUNCH_BLOCKS`: `### item`
 (the tag, its step and its outcome set), `### inputs` (each of the item's inputs handed as content, one
 sub-block each on a level-3 `### <field tag>` heading with its fact line two lines below, an optional one
 the render cannot resolve named on the `Not supplied` line, and an input the role's `reads` blocks already
 handed left out, each named in the item's order on the one ``Handed above: `<key>`.`` line the block then
-opens with, TOOL-dFreeFlow-4), `### allowance`, `### return` (the item's
+opens with, TOOL-dFreeFlow-4), `### allowance`, `### script` and `### allow` (the item's `script` and `allow`,
+the harness script its act calls and the shell commands that act may run, one `- <entry>` line each, `none`
+where the item declares none; they show the two values, and the runtime kit's named call, never this text, is
+what enforces them, TOOL-dWellOiledMachine-1001), `### return` (the item's
 resolved `returns`) and `### witness` (its witness class and `by`). They sit inside `## Task`, so the
 marker's `task-sha` covers them. THE ALLOWANCE RULE: `roles_lib.derive_allowance` turns the item's write
 class into repo-relative path prefixes, read from `WRITE_FOLDERS` with `{{MEMORY_ROOT}}` and `<slug>`
@@ -328,7 +332,8 @@ a path granted to any other class and `--allowance` without `--item` each refuse
 can tell. THE BINDING: this kit's spawn guard admits a work order whose marker's `item=` is a tag only
 in a session whose orientation card routes the marker's `unit=`, the stand-in binding record until
 dWellOiledMachine's. `python handoff.py check <file>` refuses a work order with `item=` set that lacks
-any of the five blocks, naming it. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
+any of the five blocks of `WORK_ORDER_BLOCKS`, naming it; one lacking `### script` or `### allow`, as every work
+order rendered before them does, passes. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
 grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
 THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): three calls, render the prompt writer with `--for`, spawn it,
 render the destination with `--framed-by`. `render --role gov-prompt-writer --for <role>` fills the `reads` key
@@ -364,8 +369,8 @@ THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one f
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
-`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance` in
-`boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
+`### allow` in `boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and

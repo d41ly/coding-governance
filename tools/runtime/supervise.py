@@ -128,7 +128,8 @@ so it re-pays only the sites with no return; a `headless` act's `structured_outp
 `headless`; and an `act-exit` with `witness=ok` clears the key's directory.
 
 WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
-that an item's `script` is the one its act runs, since the work order carries none and every act is headless; the
+that a supervisor's act runs its item's `script`, since it is headless and its named call names none, while its
+slots are sized from that script's largest stage, which over-reserves and never under-reserves; the
 slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; a lease write lost at the
 hand-over, which prints its line while the wait stays `raised`; that an adopted act's exit code is known: an adopted session's exit reads its
 result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
@@ -531,14 +532,17 @@ def write_act_binding(slug, answer, epoch, repo, here=HERE, kept=None, resume=No
     -> {"act", "argv", "env", "backend", "rkey", "args"}, `args` the harness args with `act` set. A refusal before
     the act is minted raises as its writer raised; a binding not written raises BindingRefused naming the act.
     `kept`, a fresh relaunch's `{label: return}` map, rides the work order as `returns` (TOOL-dWellOiledMachine-8
-    S7); `resume` a dead act's session. `hosted` adds the item's `script` and `workflow` to the work order, so the
-    named call names the Workflow the owner's session calls; a supervisor's act is headless and names none."""
+    S7); `resume` a dead act's session. The answer's `allow`, the shell commands the item declares, rides the work
+    order of either path (TOOL-dWellOiledMachine-1001 S4). `hosted` adds the item's `script` and `workflow` too, so
+    the named call names the Workflow the owner's session calls; a supervisor's act is headless and names none."""
     repo = pathlib.Path(repo)
     key, item = answer["key"], answer.get("item") or "none"
     unit, role = answer.get("unit") or "none", str(answer.get("actor") or "")[len("role:"):]
     text = f"Act on {item} of build {slug} for unit {unit}, as the role {role}."
     task = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
     order = {"role": role, "fan": 1, "text": text, "key": key, "task-sha": task, "epoch": str(epoch)}
+    if answer.get("allow"):
+        order["allow"] = answer["allow"]
     if hosted:
         order.update({k: answer[k] for k in ("script", "workflow") if answer.get(k)})
     if kept is not None:
@@ -1382,8 +1386,13 @@ class Supervisor:
         # TOOL-dWellOiledMachine-8 S7 - a fresh act is handed every return its sites persisted, so it re-pays
         # only the sites with none; a resumed session still holds its own.
         kept = returns.read_returns(a["rkey"], a["ws"]) if value == "fresh" and a.get("rkey") else None
+        # TOOL-dWellOiledMachine-1001 S4: read off the dead act's named call, which an adopted act's journal line
+        # does not carry; one that does not read gives none, and the relaunch runs no shell command
+        import act_binding
+        allow = (act_binding.read_named_call(a["act"], a["ws"]) or {}).get("allow")
         new = self.run_launch({"key": key, "item": a.get("item"), "unit": a.get("unit"), "actor": a.get("actor"),
-                               "script": a.get("script"), "workflow": a.get("workflow")}, resume=resume, kept=kept)
+                               "script": a.get("script"), "workflow": a.get("workflow"), "allow": allow},
+                              resume=resume, kept=kept)
         if new:
             self.write_line("relaunch", act=new, prior=a["act"], key=key, outcome=LAUNCHED, value=value)
             progress.record_progress(self.slug, key, new, "relaunch", {}, self.repo)
@@ -1435,6 +1444,9 @@ def write_resume_argv(slug, session, payload_file) -> int:
 FX_SLUG, FX_KEY = "fx", "item.build.unit@TOOL-fx-1#0a1b2c3d"
 FX_POSITION = {"answer": "act", "next": {"item": "item.build.unit", "unit": "TOOL-fx-1", "actor": "role:gov-builder",
                                          "key": FX_KEY}}
+#: The shell commands a plant's item declares (TOOL-dWellOiledMachine-1001), and the position carrying them.
+FX_ALLOW = ["Bash(git status:*)"]
+FX_ALLOW_POSITION = dict(FX_POSITION, next=dict(FX_POSITION["next"], allow=FX_ALLOW))
 FX_POLICY = {"runtime.admission-scope": "pool", "runtime.act-ceiling": "1.5", "run.host": "requesting-node", "runtime.relaunch": "fresh", "runtime.spawn-backend": "headless",
              "trace.identity": "session", "trace.cost": "tokens+wall", "runtime.journal": "60",
              "build.worktree": "shared"}
@@ -1745,7 +1757,10 @@ def run_plant_host_unregistered(fx):
 
 
 def run_plant_one_act(fx):
-    """AC3: two beats over one role act launch one session, unit 1's one grant, no skip flag; an unwitnessed commit."""
+    """AC3: two beats over one role act launch one session, unit 1's one grant, no skip flag; an unwitnessed commit.
+    1001 AC7: the position's `allow` reaches the act's named call, whose `tool` stays `none`."""
+    import act_binding
+    fx.set_position(FX_ALLOW_POSITION)
     fx.set_stub("hold")
     sup = fx.build_supervisor()
     sup.run_beat()
@@ -1753,8 +1768,11 @@ def run_plant_one_act(fx):
     log = fx.read_stub_log()
     argv = log[0]["argv"] if log else []
     launches = [f for f in fx.read_journal("act-launch") if f.get("key") == FX_KEY]
+    named = (act_binding.read_named_call(launches[0].get("act"), fx.clone) if launches else None) or {}
     out = [("AC3 two beats launch exactly one session, one act-launch line", len(log) == 1 and len(launches) == 1,
             (len(log), len(launches))),
+           ("1001 AC7 the act's named call holds the position's allow and tool none",
+            named.get("allow") == FX_ALLOW and named.get("tool") == act_binding.NONE, named),
            ("AC3 the argv carries one --settings and no skip flag or --permission-mode",
             argv.count("--settings") == 1 and not any(b in argv for b in ("--dangerously-skip-permissions",
                                                                          "--allow-dangerously-skip-permissions",
@@ -1776,7 +1794,10 @@ def run_plant_one_act(fx):
 
 
 def run_plant_relaunch(fx, value):
-    """AC4: a stub exiting 1 is relaunched as runtime.relaunch says, and the third death at RESUME_ATTEMPTS=2 is capped."""
+    """AC4: a stub exiting 1 is relaunched as runtime.relaunch says, and the third death at RESUME_ATTEMPTS=2 is capped.
+    1001 AC7: each relaunched act's named call holds the first act's `allow`."""
+    import act_binding
+    fx.set_position(FX_ALLOW_POSITION)
     fx.set_stub("exit1")
     fx.set_policy(**{"runtime.relaunch": value})
     sup = fx.build_supervisor()
@@ -1794,7 +1815,11 @@ def run_plant_relaunch(fx, value):
         shape = second[second.index("--resume") + 1:second.index("--resume") + 2] == [session] \
             and "--session-id" not in second if "--resume" in second else False
     caps = [f for f in fx.read_journal("relaunch") if f.get("outcome") == "cap reached"]
+    allows = [(act_binding.read_named_call(a, fx.clone) or {}).get("allow") for a in
+              [first_act] + [f.get("act") for f in fx.read_journal("relaunch") if f.get("outcome") == LAUNCHED] if a]
     return [(f"AC4 {value}: the second launch's argv", shape, second),
+            (f"1001 AC7 {value}: the relaunched act's named call holds the first act's allow",
+             len(allows) >= 2 and all(got == FX_ALLOW for got in allows), allows),
             (f"AC4 {value}: the third death journals cap reached and three launches stand", len(caps) >= 1 and len(log) == 3,
              (len(caps), len(log)))]
 

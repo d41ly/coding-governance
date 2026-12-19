@@ -109,6 +109,19 @@ as a copy. A role row may write `allowance = "none"` to narrow its role, and no 
 A role the roles kit does not hold yet prints `pending`, and if the roles kit is not installed every
 role item prints `unarmed`. Neither is refused, and neither counts as checked.
 
+An item may also carry `script` and `allow`, what its act runs with:
+
+```toml
+script = "workflows/your-review.js"          # the harness script the act calls, from the repository top
+allow = ["Bash(git status:*)"]               # the shell commands the act may run, as permission rules
+```
+
+Both are optional and no gov item carries either. Without `allow`, or with an empty list, the act may run
+no shell command from its main loop, so list only what it needs: a rule is admitted as you wrote it, and
+nothing here grades how much it reaches or whether the script exists. The item's work order shows both,
+and the act's named call is what enforces them. A `script` that is empty or no string, and an `allow` that
+is no list of non-empty strings, are refused naming the item, the key and the value.
+
 An item's instruction scope, the instruction units it loads, is never typed on its row. It is
 derived from the units whose `scope` names the item; `--scopes` below prints it.
 
@@ -1107,7 +1120,8 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
 
 - **Read a build's position:** `python tools/loop/position.py <slug>` prints a `position —` line with <!-- usage: script:tools/loop/position.py c1931acf -->
   the state, the step, the answer and its reason, one `unit —` line per unit, the `next —` item with
-  its actor and its instance key, a `frontier —` line, one `refusal —` line per refusal the run
+  its actor and its instance key (in `--json` also its `script` and `allow` where the item declares them),
+  a `frontier —` line, one `refusal —` line per refusal the run
   recorded with its item, key and reason and a typed one's rule, remedy and actor, each `interrupt —`, then every file and ref it read as
   `read —` lines and every claim it used with its key and verdict as `claim —` lines. Where the runlog
   kit is not installed it prints `refusal — unarmed` with the reason and still prints the frontier.
@@ -1165,6 +1179,7 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   `fresh-clone` (a clone read from clone), `quiet-remote` (a fetch from a linked worktree after the
   aged reflog, read from `FETCH_HEAD`), `offline-stale` (a clone's `FETCH_HEAD` dated past the bound), `failed-fetch` (the
   aged reflog, then a fetch from a path that does not exist, its empty `FETCH_HEAD` skipped), `bad-transition`, `deadlock`, `bar-wait`, `frontier-chain`, `frontier-parallel`,
+  `frontier-launch` (an item's `script` and `allow` on its entry, and neither key on the next item's),
   `frontier-refused`, `frontier-bad-key`, `refusal-typed` (a refusal recorded with its rule, remedy and
   actor, read back and printed), `frontier-none`, `plan-frontier`, `built-unarmed` (one unit
   tested and one built with no acceptance record under the stand-in writer, which `--json` reads
@@ -1311,6 +1326,8 @@ routes = { done = "item.test.exit" }
 - `upstream` is open, and removing an entry widens it, since the item then answers fewer rows. No gov
   item carries it, so an `amends` adding it to one is held: write it on your own item, or in a
   `supersedes`.
+- `allow` is open, and adding an entry widens it, since the item's act may then run more. `script` is
+  fixed: set it on your own item. No gov item carries either.
 - `inputs` and `routes` are open, and adding widens them. An `amends` writes `routes` whole, so every
   changed route reads as a widening, with gov's old table as a narrowing beside it.
 - `seed` and `map` are open along their order of values, a later value widening: `seed` runs `none`,
@@ -1421,7 +1438,8 @@ and `seed-scope` show a refusal and each source.
 
 **Read one item's declaration:** `python tools/loop/loop_lib.py declaration --item item.build.unit-pass --json` <!-- usage: script:tools/loop/loop_lib.py#declaration f5755a0f -->
 prints that item as one line of JSON: its `tag`, `actor`, `step`, `outcomes` (the disposition set
-where the row names it), `witness`, and its `inputs`, `allowance` and `returns`, a role item's
+where the row names it), `witness`, its `script` and `allow`, null where the row has none, and its
+`inputs`, `allowance` and `returns`, a role item's
 absent ones taken from its role, with `source` saying where each came from. The row and the role are
 the composed ones of your repository at its last commit: an item your overlay adds, a patch it makes to
 one of gov's, and a role it declares all count, and an actor `role:adopter.<name>` takes its fields from
@@ -2519,7 +2537,8 @@ outside the flow, one that lives in code with a deadline of its own.
   `route-unresolved`, `input-no-layer` and `exit-missing`. The actor cases are `actor-two` (two actors on one item), `actor-bad-kind`,
   `witness-missing` (an item with no witness), `allowance-missing` (a command item with no
   allowance), `role-copy` (a role item repeating its role's allowance), `role-widen` (a role item
-  given a wider allowance), `role-pending` (a role the roles kit does not hold, which prints `pending`
+  given a wider allowance), `allow-not-list` (an `allow` that is a string), `script-empty` (an empty
+  `script`), `role-pending` (a role the roles kit does not hold, which prints `pending`
   and exits 0) and `roles-no-kit` (the roles kit looked for in an empty scratch folder, so every role
   item prints `unarmed` and it exits 0). Two cases run `--scopes` after the read and exit 0 when it behaves:
   `scope-selected` scopes one unit to one item in a scratch file and shows it on that item's line

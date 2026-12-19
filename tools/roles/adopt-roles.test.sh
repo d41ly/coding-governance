@@ -55,7 +55,7 @@
 # unarmed (arm 31); and the work order's `item=` written by `--item`, a malformed tag refused, and R16 over
 # a return's `**Answers:**` line, a work order planted after the seed with no `item=` or no marker, and no
 # legacy home (arm 33); and the spec writer's handoff handing its spec as content under a `record:` fact line,
-# and `handoff.py facts` cutting it to the same key (arm 34); and the work order rendered per item, its five blocks,
+# and `handoff.py facts` cutting it to the same key (arm 34); and the work order rendered per item, its seven blocks,
 # its allowance by class, a wrong role, no allowance, an unrouted one, an undeclared item, no loop kit and a missing
 # block refused (arm 35); and a house text file moved by the house step into the overlay, rendered between the
 # marked pair, and R10 over a level-5 unit selecting no role file and over one carrying a heading (arm 47); and a
@@ -179,7 +179,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
 # +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
-FLOOR_ASSERTIONS=268
+# +3 for arm 35's two spec items without the launch keys and its work order without the launch blocks (1001).
+FLOOR_ASSERTIONS=271
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2107,18 +2108,20 @@ check_arm "arm 34 handoff.py facts cuts the same spec to the same key, beside it
 # ---- paths, and `item.design.tspec` and `item.design.tnone` for gov-spec-writer, the second narrowed to `none`;
 # ---- the fixture's gov-spec-writer reads `field.input.spec?` alone, since `task:` needs the kickoff checker and
 # ---- `brief:` a brief record, which a roles-kit fixture lacks. Its conf routes the kit's own folder. The builder's
-# ---- render through the CLI writes the five blocks inside `## Task`, its allowance the one granted path, its marker
+# ---- render through the CLI writes the seven blocks inside `## Task`, its allowance the one granted path, its marker
 # ---- `item=item.build.unit`, and `handoff.py check` passes it; the same render naming gov-spec-writer, granting no
 # ---- path, granting one beside the memory root's README, naming an undeclared item, or with the loop kit taken
 # ---- away each exits 1 naming the actor, the class and the flag, the path, the tag or the loop kit, and writes
 # ---- nothing; the spec item's allowance is the build's `spec/` folder and the narrowed one reads `none`; the
-# ---- work order without its `### witness` block, its marker re-hashed, fails `check` naming the block. The failing
+# ---- work order without its `### witness` block, its marker re-hashed, fails `check` naming the block. The builder's
+# ---- item declares `script` and `allow` (TOOL-dWellOiledMachine-1001 AC3 AC4 AC5): its `### script` and `### allow`
+# ---- blocks hold them, the spec items' read `none`, and the work order without the two still passes `check`. The failing
 # ---- cases, owed at the close and not observed by the pass that wrote this: `render_handoff` with its item
 # ---- step cut out, which renders the work order with no block and passes every refusal, and `derive_allowance`
 # ---- admitting every granted path. WHAT IT DOES NOT CHECK: a work order spawned, which the hooks kit's
 # ---- spawn-guard.test.sh binds to the session's card.
 build_fixture; _rc35=$?
-printf '\n[[item]]\ntag = "item.build.unit"\nstep = "step.build"\nactor = "role:gov-builder"\nneeds = []\noutcomes = ["committed", "diverged"]\nwitness = { class = "history", by = "the unit'"'"'s commit, its Pass: trailer naming the unit" }\nowner = "tFix"\nroutes = { committed = "transition", diverged = "transition" }\n' >> "$FX/$FXL/loop.toml"
+printf '\n[[item]]\ntag = "item.build.unit"\nstep = "step.build"\nactor = "role:gov-builder"\nneeds = []\noutcomes = ["committed", "diverged"]\nwitness = { class = "history", by = "the unit'"'"'s commit, its Pass: trailer naming the unit" }\nowner = "tFix"\nroutes = { committed = "transition", diverged = "transition" }\nscript = "fx-harness.js"\nallow = ["Bash(git status:*)", "Bash(git log:*)"]\n' >> "$FX/$FXL/loop.toml"
 for _t in tspec tnone; do
   _al=""; [ "$_t" = tnone ] && _al='allowance = "none"'$'\n'
   printf '\n[[item]]\ntag = "item.design.%s"\nstep = "step.design"\nactor = "role:gov-spec-writer"\nneeds = []\n%soutcomes = ["done"]\nwitness = { class = "history", by = "the spec" }\nowner = "tFix"\nroutes = { done = "transition" }\n' \
@@ -2135,17 +2138,20 @@ A35W=${A35W%$'\r'}
 A35=$("$PY" -B -c 'import pathlib, re, sys
 text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 task = text[text.index("\n## Task\n"):]
-heads = ["### item", "### inputs", "### allowance", "### return", "### witness"]
+heads = ["### item", "### inputs", "### allowance", "### script", "### allow", "### return", "### witness"]
 at = [task.find("\n%s\n" % h) for h in heads]
 print("blocks %d" % (all(a > 0 for a in at) and at == sorted(at)))
 print("allow %s" % task.split("\n### allowance\n\n", 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))
+for h in ("script", "allow"):
+    print("launch %s" % task.split("\n### %s\n\n" % h, 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))
 print("item %d" % bool(re.search(r"^<!-- gov:handoff .* item=item\.build\.unit path=", text, re.M)))
 ' "$FX/$A35W" 2>&1); A35=${A35//$'\r'/}
 (cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$A35W") >/dev/null 2>&1; _ck=$?
-check_arm "arm 35 AC1 the builder's item work order holds the five blocks in ## Task, its allowance the granted path, and check passes" \
-   "$([ "$_rc35" = 0 ] && [ "$_rc" = 0 ] && [ "$_ck" = 0 ] && [ "$A35" = "blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n'"item 1" ] && echo 1 || echo 0)"
+A35X="blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n''launch fx-harness.js'$'\n''launch - Bash(git status:*)|- Bash(git log:*)'$'\n'"item 1"
+check_arm "arm 35 AC1 the builder's item work order holds the seven blocks in ## Task, its allowance the granted path, its script and allow the item's, and check passes" \
+   "$([ "$_rc35" = 0 ] && [ "$_rc" = 0 ] && [ "$_ck" = 0 ] && [ "$A35" = "$A35X" ] && echo 1 || echo 0)"
 [ "$_rc" = 0 ] && [ "$_ck" = 0 ] || { printf '    exit %s check %s\n' "$_rc" "$_ck"; sed 's/^/    /' "$A35E"; }
-[ "$A35" = "blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n'"item 1" ] || printf '    %s\n' "${A35//$'\n'/$'\n'    }"
+[ "$A35" = "$A35X" ] || printf '    %s\n' "${A35//$'\n'/$'\n'    }"
 _ls=$(ls -A "$A35P")
 check_refused35() { # name needle render-args...: exit 1, the needle on stderr, nothing written
   local name=$1 needle=$2; shift 2
@@ -2168,16 +2174,27 @@ t = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 print(t.split("\n### allowance\n\n", 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))' "$FX/$_w"); _a=${_a%$'\r'}
   [ "$_t" = tspec ] && _want="- $MR/builds/tFix/spec/" || _want=none
   check_arm "arm 35 AC3 the $_t item's allowance block reads $_want" "$([ "$_a" = "$_want" ] && echo 1 || { printf '    %s\n' "$_a" >&2; echo 0; })"
+  _a=$([ -n "$_w" ] && "$PY" -B -c 'import pathlib, sys
+print("\n### script\n\nnone\n\n### allow\n\nnone\n\n### return\n" in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))' "$FX/$_w")
+  check_arm "arm 35 1001 AC4 the $_t item, declaring neither, reads none under ### script and ### allow" "$([ "${_a%$'\r'}" = True ] && echo 1 || echo 0)"
   rm -f "$FX/$_w"
 done
 A35K="$A35P/2026-11-22-prompt-TOOL-tFix-1-9-builder.md"
-"$PY" -B -c 'import pathlib, re, sys, hashlib
+write_cut35() { # from-head [to-head]: $A35K, the builder's work order without its task from one heading to the other or the end, re-hashed
+  "$PY" -B -c 'import pathlib, re, sys, hashlib
 src, dst, rel = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
-text = src.read_text(encoding="utf-8").split("\n### witness\n", 1)[0] + "\n"
+text, rest = src.read_text(encoding="utf-8").split("\n%s\n" % sys.argv[4], 1)
+text += "\n" + (sys.argv[5] + "\n" + rest.split("\n%s\n" % sys.argv[5], 1)[1] if len(sys.argv) > 5 else "")
 m = re.search(r"^<!-- gov:handoff .* path=(\S+) role-sha=\S+ task-sha=([0-9a-f]{12}) -->$", text, re.M)
 sha = hashlib.sha256(text[text.index("\n## Task\n") + 1:].encode("utf-8")).hexdigest()[:12]
 line = m.group(0).replace("path=" + m.group(1), "path=" + rel).replace("task-sha=" + m.group(2), "task-sha=" + sha)
-dst.write_text(text.replace(m.group(0), line), encoding="utf-8", newline="\n")' "$FX/$A35W" "$A35K" "$MR/builds/tFix/prompts/${A35K##*/}"
+dst.write_text(text.replace(m.group(0), line), encoding="utf-8", newline="\n")' "$FX/$A35W" "$A35K" "$MR/builds/tFix/prompts/${A35K##*/}" "$@"
+}
+write_cut35 '### script' '### return'
+(cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$MR/builds/tFix/prompts/${A35K##*/}") >/dev/null 2>&1; _rc=$?
+check_arm "arm 35 1001 AC5 the work order without its ### script and ### allow blocks, re-hashed, passes check" \
+   "$([ "$_rc" = 0 ] && ! grep -qxE '### (script|allow)' "$A35K" && echo 1 || echo 0)"
+write_cut35 '### witness'
 _ck=$(cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$MR/builds/tFix/prompts/${A35K##*/}" 2>&1); _rc=$?
 check_arm "arm 35 AC7 the work order without its ### witness block, re-hashed, fails check naming the block" \
    "$([ "$_rc" = 1 ] && [[ $_ck == *"lacks its '### witness' block"* ]] && echo 1 || echo 0)"
