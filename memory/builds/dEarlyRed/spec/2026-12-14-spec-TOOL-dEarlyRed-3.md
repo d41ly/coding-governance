@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -10,8 +10,10 @@
 | [2026-12-14-build-TOOL-dEarlyRed-3-deviation-15.md](../build/2026-12-14-build-TOOL-dEarlyRed-3-deviation-15.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-3-deviation-16.md](../build/2026-12-14-build-TOOL-dEarlyRed-3-deviation-16.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md](../build/2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md) | research | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-4 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md) | diff-review | TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 |
 
@@ -79,8 +81,10 @@ A line of a population file, outside a `#` comment line, matching
 ```
 
 and not carrying `FLOOR`. It is recall-biased: a quoted number beside a noun of the tree's kinds.
-Run at `0ce348c9` over the `*.test.sh` files alone it found 162 lines in 21 suites, PINNED; the
-largest share sits in `tools/run-gates/run-gates.test.sh`, counting legs of fixture manifests.
+Run at `0ce348c9` over the `*.test.sh` files alone it prints 160 lines in 21 suites, PINNED, by
+python `re` and by `git grep -E` alike; the largest share sits in `tools/run-gates/run-gates.test.sh`,
+counting legs of fixture manifests. The sweep record states its own run's figures at the pass's
+commit, over the whole population: 222 hits in 29 files, PINNED.
 
 ### The classification rule
 
@@ -100,7 +104,10 @@ line and not its arm, so no other hit was placed; the pass reads each arm whole.
 A suite is sibling-owned when it sits under a directory the build README's rules never edit
 (`skills/session-kickoff/`, `tools/drift-audit/`, `tools/lexicon/`), or when its file name stem
 names a never-edited file: `tools/hooks/scratch-guard.test.sh` for `scratch-guard.js`, and
-`.githooks/pre-commit.test.sh` for the pre-commit hook. Every other suite is this build's to edit.
+`.githooks/pre-commit.test.sh` for the pre-commit hook. Two more suites are sibling-owned because the
+build README cedes them to the spec-writer session (`memory/builds/dEarlyRed/README.md@cfd99f58:47`):
+`tools/workflows/unattended-build.test.sh` and `tools/memory-tree/check-memory-hygiene.test.sh`.
+Neither holds a member, so no edit and no ask follows. Every other suite is this build's to edit.
 
 ### The derivation
 
@@ -189,6 +196,10 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 3, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §4 · folds two deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-3-deviation-15` (§4 "Predicate P": the figure P prints at the
+  base, and the sweep's own) and `2026-12-14-build-TOOL-dEarlyRed-3-deviation-16` (§4 "Sibling
+  ownership": the two suites ceded to the spec-writer session). No criterion moves.
 
 ## 10. Reuse audit
 

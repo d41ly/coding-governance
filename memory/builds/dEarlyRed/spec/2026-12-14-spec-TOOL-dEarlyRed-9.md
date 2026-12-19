@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -9,7 +9,9 @@
 | [2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-9-deviation-17.md](../build/2026-12-14-build-TOOL-dEarlyRed-9-deviation-17.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-9-widen-9.md](../build/2026-12-14-build-TOOL-dEarlyRed-9-widen-9.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md) | research | TOOL-dEarlyRed-8 TOOL-dEarlyRed-10 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md) | research | TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md) | diff-review | TOOL-dEarlyRed-3 TOOL-dEarlyRed-8 TOOL-dEarlyRed-10 |
 
 <!-- /gen:spec-records -->
@@ -44,14 +46,17 @@ the closing review, finding 3, within this build's files, and files the class-le
 - **S6** — Docs: "The attribution cache" in `tools/run-gates/README.md` and "What the cache answers"
   in `help/bar-attribution.md` say an entry is admitted only while its run record is retained and
   agrees with it. Observed by AC8.
-- **S7** — The codebase map's `memory/map/generated/symbols.json` is re-rendered for the three new
-  functions. Observed by AC8.
+- **S7** — The codebase map's `memory/map/generated/symbols.json` is re-rendered for the new functions
+  of §4 "Inventory". Observed by AC8.
 - **S8** — The shell-role row of `tools/run-gates/run-gates.test.sh`, and any spawn-idiom row of it
   the arm moves, are set to their measured counts through `ratchet.py widen` in the unit's pass. The
   growth is named here, so it owes widen records and no deviation record. Observed by AC10.
-- **S9** — One arm in `tools/run-gates/run-gates.test.sh`, the `New arm:` line of §7, with
-  `FLOOR_ASSERTIONS` raised by its assertions. NOT OBSERVED by a criterion of §6: a suite arm,
-  observed red by a direct check and green at the close.
+- **S9** — A third case of arm 7c in `tools/run-gates/run-gates.test.sh`, the `New arm:` line of §7,
+  with `FLOOR_ASSERTIONS` raised by its assertions. 7c's fixture setup, which TOOL-dEarlyRed-8 copied
+  once for the second case, becomes the suite functions `build_cache_fixture`, which takes the leg's
+  name and script, and `add_cache_b`. All three cases call both, and the two earlier cases keep their
+  assertions unchanged. NOT OBSERVED by a criterion of §6: a suite arm, observed red by a direct check
+  and green at the close.
 
 ## 3. Non-goals (OUT)
 
@@ -149,6 +154,8 @@ reads: an agent's write-tool and shell writes into each of the three are denied 
 | `check_entry_bound` | function: the binding | `tools/run-gates/attr_cache.py` |
 | `resolve_run_record` | function: the run record's directory | `tools/run-gates/attr_cache.py` |
 | `derive_output_digest` | function: sha256 of one file | `tools/run-gates/attr_cache.py` |
+| `build_cache_fixture` | function: arm 7c's fixture, shared by its three cases | `tools/run-gates/run-gates.test.sh` |
+| `add_cache_b` | function: the fixture's commit B | `tools/run-gates/run-gates.test.sh` |
 | `index`, `digest` | entry fields | `gate-attr-cache` entries |
 
 ### Rollout
@@ -193,7 +200,7 @@ land miss until a clean bar at the same sha writes them again.
   then shows the R run.
 - risks — the cache hits less often, only while the earning run is retained; a verdict never moves
   the unsafe way.
-- testing — the module probes of §6, and one run-gates suite arm.
+- testing — the module probes of §6, and a third case of the run-gates suite's arm 7c.
 - migration — version-1 entries miss and age out under the 30-day prune.
 - user docs — `help/bar-attribution.md` and the run-gates README.
 
@@ -255,13 +262,13 @@ and sha and the key `derive_entry_key("h1", "-")`.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `govkit selftest` · `recall floor` · `recall floor arms`
 
-`lexicon naming predicates` grades the three new function names. `codebase-map coverage +
+`lexicon naming predicates` grades the new function names. `codebase-map coverage +
 freshness` grades the re-rendered symbols. `run-gates canary` is a slow suite, run only on the
 owner's typed opt-in, so its new arm is observed red by a direct check at the close.
 
-New arm: tools/run-gates/run-gates.test.sh · covers AC7 · a 7c-shaped fixture whose bar at A leaves an entry, then its run records removed before the attributed bar at B, which reads OWN · green at R through an R worktree; red against `4fb28718`, where it reads INHERITED from the cache · FLOOR_ASSERTIONS raised by the arm's assertions
+New arm: tools/run-gates/run-gates.test.sh · covers AC7 · arm 7c's third case, a `build_cache_fixture` fixture whose bar at A leaves an entry, then its run records removed before the attributed bar at B, which reads OWN · green at R through an R worktree; red against `4fb28718`, where it reads INHERITED from the cache · FLOOR_ASSERTIONS raised by the arm's assertions
 
 ## 8. Open questions
 
@@ -272,6 +279,9 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief`, unit 9, closing H2 of
   `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1`, grounded at `4fb28718`.
+- rev-2 · 2026-12-19 · §2 S7, S9 · §4 Inventory · §5 · §7 · folded
+  `2026-12-14-build-TOOL-dEarlyRed-9-deviation-17`: the arm is a third case of 7c, whose fixture is the
+  factory all three cases call. §7 also names `govkit selftest`, whose guard reads the suite.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -11,7 +11,9 @@
 | [2026-12-14-build-TOOL-dEarlyRed-13-deviation-20.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-deviation-20.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-13-deviation-21.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-deviation-21.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-13-widen-11.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-widen-11.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-12 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 |
 
 <!-- /gen:spec-records -->
 
@@ -79,7 +81,8 @@ and M2.
 ### Edges
 
 - **hands-off** external — the fold of S4's deviation record into TOOL-dEarlyRed-5's spec, which a
-  `FOLD:` task rewrites; this unit writes only the record and the ledger line.
+  `FOLD:` task rewrites; this unit authors only the record and the ledger line, and the commit hook
+  re-renders that spec's record table.
 
 ## 4. Design
 
@@ -121,8 +124,8 @@ escaping it. `pass-legs.sh` reads `10) clean`, `11) red`, `13) unarmed`, `14) no
 
 `derive_remedy(finding, population)` returns one `pass-legs: remedy:` line for one kept finding. It
 returns the lower remedy, "lower or delete the row in this commit, as the finding says; a shrink owes
-no widen and no deviation record", when the finding holds `count fell`, `the file is gone` or `no
-longer finds`, or reads `declares <W> site(s) at` and `the scan measures <H>` with H below W. Every
+no raise and no deviation record", which carries no `widen`, when the finding holds `count fell`,
+`the file is gone` or `no longer finds`, or reads `declares <W> site(s) at` and `the scan measures <H>` with H below W. Every
 other finding, growth and an undeclared site, keeps today's widen text naming the population's widen
 door. `run_scan` calls it in place of the one `REMEDY` line.
 
@@ -219,6 +222,11 @@ sets `fail=1`; only where it fails does the announced, counted skip stand.
 - `memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-13-1-acceptance-ledger.md` (new)
 - `memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-13.md`
 
+The pass commit also carries what the pre-commit hook re-renders and stages, each a generated region
+and no authored line: the `gen:build-units` and route regions of `memory/builds/dEarlyRed/README.md`,
+and the `gen:spec-records` blocks of this spec and of
+`memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-5.md`.
+
 ### Alternatives rejected
 
 - A `--selftest` in `attr_cache.py`. It adds a surface to a copy-installed module for what the canary
@@ -282,7 +290,8 @@ states, and `R` is `python tools/run-gates/attr_cache.py read` over it with `--r
 - **AC8** — When each 7c case of §4 "The 7c cases" runs in a fixture repository built as
   `build_cache_fixture` builds its own, under `%TEMP%/er13c`, its `GATE attr` line carries the
   expected fragment, and an `R worktree` line prints exactly where the table says.
-  Red when: a cached branch, the L-side guard or the dirty-tree writer skip regresses unseen.
+  Red when: a cached branch or the L-side guard regresses unseen, or a dirty tree at A yields an entry
+  that hits, which takes both the writer's clean-tree test and the binding's to be gone.
   permission: the steps run the runner in a fixture, which only the main loop runs; the arm of §7 is
   the same set of cases.
   cost: twelve bars over one-leg fixtures, seconds each.
@@ -313,13 +322,13 @@ states, and `R` is `python tools/run-gates/attr_cache.py read` over it with `--r
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `govkit selftest` · `recall floor` · `recall floor arms`
 
 `lexicon naming predicates` grades `derive_remedy`. `run-gates canary` is a slow suite, run only on
 the owner's typed opt-in, so each new arm below is observed red by a direct check at the close.
 
 New arm: tools/run-gates/run-gates.test.sh · covers AC6 AC7 · arm 7d, `attr_cache.py` driven over a fake common dir with each refusal staged alone; red with each clause of `check_entry_bound`, `parse_entry` or `remove_aged` removed in turn in a scratch copy · FLOOR_ASSERTIONS raised by its assertions
-New arm: tools/run-gates/run-gates.test.sh · covers AC8 · the six 7c cases of §4; red with the cached L guard removed, with `tail -n +2` restored to the set counts, with the header kept in the cached comparison, with the cached `ok` branch stubbed, with the writer's clean-tree test removed, and with `derive_age`'s `add_attr_worktree` call removed · FLOOR_ASSERTIONS raised by their assertions
+New arm: tools/run-gates/run-gates.test.sh · covers AC8 · the six 7c cases of §4; red with the cached L guard removed, with `tail -n +2` restored to the set counts, with the header kept in the cached comparison, with the cached `ok` branch stubbed, with, for the dirty-at-A case, both the writer's clean-tree test in `tools/run-gates/run-gates.sh` and `check_entry_bound`'s `tree_clean` comparison in `tools/run-gates/attr_cache.py` removed, since either one alone keeps the miss, and with `derive_age`'s `add_attr_worktree` call removed · FLOOR_ASSERTIONS raised by their assertions
 New arm: tools/run-gates/run-gates.test.sh · covers AC1 AC2 AC3 AC4 AC9 · the seven 14h2 cases of §4; red with pass_shell.py's second try removed, with exit 12 mapped to clean in pass-legs.sh, and with `derive_remedy` returning the widen line always · FLOOR_ASSERTIONS raised by their assertions
 New arm: tools/run-gates/run-gates.test.sh · covers AC10 · 14h2's else branch fails where the gate-lint scanner is tracked; red with the kit's directory renamed in a scratch copy of the source tree · FLOOR_ASSERTIONS unchanged, the branch adds a failure and no count
 
@@ -333,6 +342,11 @@ none
   `2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief`, unit 13, closing M1, M4 to M8, L1 and L2 of
   `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1` and M1 and M2 of
   `2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2`, grounded at `79b244c0`.
+- rev-2 · 2026-12-19 · §3 Edges · §4 The remedy, Files touched · §6 AC8 · §7 · folded
+  `2026-12-14-build-TOOL-dEarlyRed-13-deviation-19` (the lower remedy says no raise),
+  `2026-12-14-build-TOOL-dEarlyRed-13-deviation-20` (the dirty-at-A case's break removes both
+  clean-tree tests) and `2026-12-14-build-TOOL-dEarlyRed-13-deviation-21` (the regions the commit hook
+  re-renders). §7 also names `govkit selftest`, whose guard reads the suite.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -11,8 +11,10 @@
 | [2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md) | research | TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
 
 <!-- /gen:spec-records -->
@@ -149,7 +151,7 @@ hashes stay, reachable from the backup branch. The last line counts both.
 | `read_range` | function: the walk and the refusals over commits | the module |
 | `write_rewrite` | function: the rewrite | the module |
 | `set_hashes` | function: the prefix rule over one text | the module |
-| `move_branch` | function: the two ref updates | the module |
+| `set_branch` | function: the two ref updates | the module |
 | `write_remap` | function: the remap | the module |
 | `run_fixture` | function: `--fixture` | the module |
 
@@ -162,10 +164,19 @@ so each pair sequences.
 
 - `tools/unattended/replay.py` (new)
 - `tools/unattended/unattended.test.sh`
+- `memory/project/shell-role.txt`, the `tools/unattended/unattended.test.sh` row, which S6's arm grows
+  past its count, raised to the measured count through the widen door under a widen record
 - `tools/unattended/README.md`
-- `help/replay.md` (new)
+- `help/replay.md` (new), which shows the `--plan` form and the writing form in one bash block marked
+  `run: no`, and anchors the verb's usage row by its fingerprint
+- `tools/govkit/usage.toml`, a new `[[usage]]` row `script:{prefix}/unattended/replay.py`, shape
+  `verb`, flags `--plan --fixture --base= --commit= --trailer-from= --trailer-to= --body= --map=`: the
+  docs leg reads a page's command with no row as `UNROWED`
 - `help/README.md`
 - `memory/map/generated/symbols.json`
+
+The shell-role row, its widen record, the usage row and the page's anchor are the main loop's to write:
+they sit outside the builder pass's declared write set.
 
 ### Alternatives rejected
 
@@ -236,10 +247,13 @@ module run with `--fixture` alone, from this repository's root.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms` · `portability (shell lines only shrink)` · `adopt program selftest` · `adopt instructions selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
 `unattended kit gate` is the kit's own leg, and the driver-populations leg is the one whose guard
-names the unattended suite. `docs` grades the new page and the index. The close runs
+names the unattended suite. `docs` grades the new page, its usage row and the index, and
+`portability (shell lines only shrink)` the raised row. The two adopt selftests are the legs whose
+guards name the kit's directory, and the three `govkit` legs those whose guards name the usage table's.
+The close runs
 the unattended kit's suites directly, as the brief's gates say.
 
 New arm: tools/unattended/unattended.test.sh · covers AC3 AC4 · the module's `--fixture` run once, every staged case `ok`; red with the dirty-tree refusal removed, where the fixture's dirty case rewrites · the suite's own count, raised by one
@@ -252,6 +266,12 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 7, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §4 · §7 · folds three deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-7-deviation-5` (§4 Inventory: the two ref updates are `set_branch`),
+  `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6` (§4 Files touched: the suite's shell-role row) and
+  `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7` (§4 Files touched: the usage row, and the page that
+  anchors it). §7 names the leg that grades the raised row, and the adopt and `govkit` legs whose
+  guards the files touched trip. No criterion moves.
 
 ## 10. Reuse audit
 

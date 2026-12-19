@@ -563,6 +563,7 @@ Cite ids, never line numbers.
 | [TOOL-dDerivedDocket-75](../builds/dDerivedDocket/BACKLOG.md) | OPEN | LOW | — | 2026-09-30 | NODE d RUNS AN ABSOLUTE core.hooksPath FROM A WRITER NOBODY KNOWS. The… |
 | [TOOL-dDerivedDocket-76](../builds/dDerivedDocket/BACKLOG.md) | OPEN | MED | — | 2026-09-30 | THE UNATTENDED KIT'S COMPENSATING CHECK IS UNPAID FOR THIS LANDING.… |
 | [TOOL-dEarlyRed-11](../builds/dEarlyRed/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE VERDICT STORES UNDER THE GIT COMMON DIR ARE OPEN TO AN AGENT WRITE.… |
+| [TOOL-dEarlyRed-14](../builds/dEarlyRed/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE ATTRIBUTION CACHE REPEATS THREE PIECES THIS HOUSE ALREADY HAS.… |
 | [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | OPEN | BLOCKER | — | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -12,8 +12,10 @@
 | [2026-12-14-build-TOOL-dEarlyRed-4-deviation-3.md](../build/2026-12-14-build-TOOL-dEarlyRed-4-deviation-3.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-4-deviation-4.md](../build/2026-12-14-build-TOOL-dEarlyRed-4-deviation-4.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-4-widen-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-4-widen-1.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
@@ -32,10 +34,11 @@ Every other suite keeps needing the owner's line, and before VERIFYING gate-guar
 - **S1** — `resolveRunPhase` returns each matched record's `base:` fact beside its phase, and
   `resolveRepoRoot` returns the worktree's git dir beside its root. Both are additive fields.
   Observed by AC1.
-- **S2** — The grant arm in `checkCommand`, as §4 "The grant arm" states: on a D4 hit or a D6 leg
-  while every matched record's phase is in `PHASES_ALLOW` and outside `PHASES_TERMINAL`, each suite
-  file that carries the grant block and whose kit the record's `base..HEAD` diff touches gets one
-  grant line, and the command is allowed as before. Observed by AC1, AC2, AC3 and AC4.
+- **S2** — The grant arm in `checkCommand`, as §4 "The grant arm" states: on a suite hit, one inside
+  a `bash -c` body included, or a D6 leg, while every matched record's phase is in `PHASES_ALLOW` and
+  outside `PHASES_TERMINAL`, each suite file that carries the grant block, whose name holds no
+  whitespace and whose kit the record's `base..HEAD` diff touches gets one grant line, and the command
+  is allowed as before. Observed by AC1, AC2, AC3 and AC4.
 - **S3** — The grant line is the hooks kit's own grammar, written to the file `check_suite_grant`
   reads, as §4 "The grant" states. Observed by AC1 and AC5.
 - **S4** — The docs: the header comment of `tools/unattended/gate-guard.js` gains the arm and what
@@ -81,8 +84,11 @@ It runs inside `checkCommand` after the phase filter, only where `live` is empty
 matched record's phase is in `PHASES_ALLOW` and not in `PHASES_TERMINAL`, which is VERIFYING or
 LANDING, derived from the two lists and typed nowhere new. For each such record:
 
-1. **The suites.** Each D4 hit's token, and each D6 leg's script word, resolved against the
-   payload's `cwd` to an absolute path inside the repository root. A path outside it, or naming no
+1. **The suites.** The token of every suite hit the scan returns, and each D6 leg's script word,
+   resolved against the payload's `cwd` to an absolute path inside the repository root. The hits are
+   selected by their suite kind and never by their row label, since `scanDenyHits` relabels a D4 hit
+   inside a `bash -c` body as D5 (`tools/unattended/gate-guard.js#scanDenyHits`), and such a suite
+   passes the same five checks after this step as a bare one. A path outside the root, or naming no
    file, is skipped. The manifest is read for D6 only when a candidate exists, as today.
 2. **The block.** The file's text holds `check_suite_grant`. A suite without it needs no grant and
    gets none.
@@ -94,8 +100,11 @@ LANDING, derived from the two lists and typed nowhere new. For each such record:
    skip.
 5. **The session.** The payload's `session_id` matches `^[A-Za-z0-9][A-Za-z0-9._-]*$`, the block's
    own shape. Anything else is a skip.
+6. **The name.** The file's basename holds no whitespace. The block splits a grant line at tabs and
+   its names at spaces, so a tab or a newline in a file name would add a field or a whole line to the
+   grant file. Any whitespace is a skip.
 
-A suite that passes all five gets a grant. The arm never denies, never changes the exit code, and
+A suite that passes all six gets a grant. The arm never denies, never changes the exit code, and
 every throw inside it is caught: the hook fails open, as `main` already says.
 
 ### The grant
@@ -120,7 +129,7 @@ and changes nothing else.
 | `resolveSuiteKit` | function: step 3 | the hook |
 | `checkKitTouched` | function: step 4 | the hook |
 | `writeSuiteGrant` | function: the grant line | the hook |
-| `admitTouchedSuites` | function: steps 1 to 5 over one record | the hook |
+| `writeTouchedSuiteGrants` | function: steps 1 to 6 over one record | the hook |
 | `SUITE_GRANT_DIR` | constant `suite-grants` | the hook |
 | `GRANT_GIT_TIMEOUT_MS` | constant 10000 | the hook |
 
@@ -148,6 +157,9 @@ hooks kit's page; a sibling's edit of it is reconciled additively at the merge.
 - `tools/unattended/README.md`
 - `help/slow-suites.md`
 - `memory/map/generated/symbols.json`
+- `memory/project/shell-role.txt`, the `tools/unattended/gate-guard.test.sh` row: the two arms take the
+  suite to about 699 code lines against its row of 635, both PINNED at the pass. The raise is outside
+  the pass's write set, so the main loop owes it at the close
 
 ### Alternatives rejected
 
@@ -163,8 +175,8 @@ hooks kit's page; a sibling's edit of it is reconciled additively at the merge.
 
 - security — a new write path: one line appended to a file of the git common dir by a hook. It names
   one suite, the payload's session and the current second; the session id is shape-checked before it
-  reaches a path, and the suite name is a basename. It widens what an agent may run at VERIFYING by
-  exactly the suites of the touched kits, the scope the brief prices.
+  reaches a path, and the suite name is a basename holding no whitespace. It widens what an agent
+  may run at VERIFYING by exactly the suites of the touched kits, the scope the brief prices.
 - perf / scale — the arm spawns `git diff` once per kit per hit, only at VERIFYING or LANDING and
   only on a suite hit; every other call costs what it cost.
 - error / empty / loading states — every failure is a skip, and the suite's block then refuses with
@@ -205,18 +217,19 @@ is the fixture's `.git/suite-grants/s1.tsv`.
 - **AC5** — When `python -c` reads each line of `G` after AC1 and checks it against the block's
   three-field grammar, epoch digits, the session and a name with no `/`, every line holds.
   Red when: the arm writes a fourth field or a path, which the block reads as no grant.
-- **AC6** — When `git grep -n 'admitTouchedSuites' -- tools/unattended/gate-guard.js
+- **AC6** — When `git grep -n 'writeTouchedSuiteGrants' -- tools/unattended/gate-guard.js
   memory/map/generated/symbols.json` and `git grep -n 'touched' -- help/slow-suites.md
   tools/unattended/README.md` run, each file prints at least one line.
   Red when: a page omits the grant arm or the map lacks it.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `hook destinations (every declared hook path ships)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `hook destinations (every declared hook path ships)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms` · `adopt program selftest` · `adopt instructions selftest`
 
 `unattended kit gate` is the kit's own leg, `check-unattended.sh`; the hook's suite is withheld from
 the bar and run by the kit's gate runner. `hook destinations` grades
-the wired hook path. `docs` grades the help page. The close runs the unattended kit's suites
+the wired hook path. `docs` grades the help page. `adopt program selftest` and `adopt instructions
+selftest` are the legs whose guards name the hook. The close runs the unattended kit's suites
 directly, as the brief's gates say, at VERIFYING, where this unit's own arm is what lets a touched
 slow suite run.
 
@@ -231,6 +244,14 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 4, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §2 S2 · §4 · §5 · §6 AC6 · §7 · folds four deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-4-deviation-1` (§4 Inventory, with AC6: the function is
+  `writeTouchedSuiteGrants`), `2026-12-14-build-TOOL-dEarlyRed-4-deviation-2` (§4 Files touched: the
+  suite's shell-role row), `2026-12-14-build-TOOL-dEarlyRed-4-deviation-3` (§4 "The grant arm", with
+  S2 and §5: a name holding whitespace is skipped) and
+  `2026-12-14-build-TOOL-dEarlyRed-4-deviation-4` (§4 "The grant arm", with S2: a suite inside a `bash
+  -c` body is granted like a bare one). §7 names the two adopt selftests, whose guards the hook trips.
+  No criterion's label or number moves.
 
 ## 10. Reuse audit
 

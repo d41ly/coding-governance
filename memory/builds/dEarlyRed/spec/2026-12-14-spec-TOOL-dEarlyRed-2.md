@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20 · ratified 2026-12-14
+**Status:** CLOSED · rev-3 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20 · ratified 2026-12-14
 
 <!-- gen:spec-records -->
 
@@ -9,11 +9,13 @@
 | [2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-2-deviation-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-deviation-1.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-2-deviation-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-deviation-2.md) | deviation | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md) | research | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
@@ -50,8 +52,11 @@ loop's suite run at VERIFYING reads (F1).
   cause it names is fixed by the unit F1's resolution adds, and where both read `1` nothing more is
   owed. Observed by AC5.
 - **S6** — Each of arm 31's cases that fails prints its evidence after its `<case> 0` line: the
-  checker's or renderer's exit code and its first three R9 lines, or its first three output lines
-  where it printed none. A red then names its cause instead of only its label. Observed by AC5.
+  checker's or renderer's exit code, then a lead where the case has one, then its first three R9
+  lines, or its first three output lines where it printed none. The leads: `ac6b` the expected count,
+  `ac4b` each slot whose index shapes differ from its file's, up to three, and `ac6a` whether the
+  plant landed. `ac4b` needs its lead because it reds with the renderer at exit 0, whose first output
+  lines name no slot. A red then names its cause instead of only its label. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -117,6 +122,9 @@ S6 makes every later red of the arm name its evidence, the left-shift of the sam
 - `.claude/agents/gov-tester.md`
 - `.claude/agents/gov-prompt-writer.md`, where its render moves
 - `AGENTS.md`
+- `.governance/instructions.lock`, the blob of its `AGENTS.md` row, which `render_playbook.py
+  --render-scope charter` re-stamps on every `AGENTS.md` write
+  (`tools/playbook/instruction_units.py#write_lock_row`), committed beside it
 
 ### Alternatives rejected
 
@@ -173,11 +181,12 @@ S6 makes every later red of the arm name its evidence, the left-shift of the sam
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `playbook render wiring` · `playbook parity`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `playbook render wiring` · `playbook parity` · `govkit selftest`
 
-`roles catalogue` grades the two role files. `check-wiring self-test` and `policy fixtures` are the
-legs whose guards name `.claude/` and `AGENTS.md`. The two playbook legs grade the `AGENTS.md`
-render. `roles adopter self-test` is the roles suite, which the close runs directly at VERIFYING.
+`roles catalogue` grades the two role files. `check-wiring self-test`, `policy fixtures` and `govkit
+selftest` are the legs whose guards name `.claude/` or `AGENTS.md`. The two playbook legs grade the
+`AGENTS.md` render. `roles adopter self-test` is the roles suite, which the close runs directly at
+VERIFYING.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · arm 8, moved: its roster case seen red at BASE, where gov-tester's line refuses, and green at the unit's commit · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · arm 31, moved: `ac6b`, `ac4b` and `ac6a` seen red at BASE; `ac6b` green at the unit's commit, `ac4b` and `ac6a` green at the close, by this unit or the unit F1's resolution adds · none
@@ -222,6 +231,11 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · arm 31, moved: `ac
   VERIFYING, reading S6's evidence; this pass changes nothing for `ac4b` or `ac6a` beyond S6, and a
   cause that run names is fixed by a unit added with `--rescope`. No status and no criterion's label
   or number changes.
+- rev-3 · 2026-12-19 · §2 S6 · §4 Files touched · §7 · folds two deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-2-deviation-1` (§4 Files touched: the `AGENTS.md` render re-stamps
+  `.governance/instructions.lock`) and `2026-12-14-build-TOOL-dEarlyRed-2-deviation-2` (S6: `ac6b`,
+  `ac4b` and `ac6a` print a lead line). §7 names `govkit selftest`, whose guard `AGENTS.md` trips. No
+  criterion moves.
 
 ## 10. Reuse audit
 

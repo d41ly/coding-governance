@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-5 — the attributed bar reads a per-leg verdict cached at R's sha by a bar that ran there, and labels a red INHERITED without a re-run
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -17,10 +17,15 @@
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-19-build-TOOL-dEarlyRed-5-red-fix-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-5-red-fix-1.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyRed-5-red-fix-2.md](../build/2026-12-19-build-TOOL-dEarlyRed-5-red-fix-2.md) | red-fix | — |
+| [2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md](../build/2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-4-reuse-scout.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-4-reuse-scout.md) | log | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md) | research | TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
@@ -47,10 +52,14 @@ identical red INHERITED from it.
   before the R run, for a row of `R` with no `signature`, and classifies from a hit as §4 "The
   reader" states. A miss runs at `R` exactly as today. Observed by AC5 and AC6.
 - **S4** — The summary line gains ` · <k> from the cache` where `k` is above zero, and a cached
-  verdict's reason names the run that measured it. Observed by AC5.
+  verdict's reason names the run that measured it, as an INHERITED or MIXED `GATE attr` line the
+  cache answered does. Observed by AC5.
 - **S5** — The shell-role row of `tools/run-gates/run-gates.sh` is raised to its measured count
   through `ratchet.py widen`, in the unit's pass: the growth S2 and S3 cost is named here, so it owes
-  a widen record and no deviation record. Observed by AC7.
+  a widen record and no deviation record. The row of `tools/run-gates/run-gates.test.sh`, which S8's
+  arm grows, is raised to its measured count the same way, under a widen record of its own. Observed
+  by AC7 for the runner's row; the suite's row is read by no criterion of §6, only by the
+  `portability (shell lines only shrink)` leg of §7.
 - **S6** — The docs: "Whose red is it" in `tools/run-gates/README.md`; a new page
   `help/bar-attribution.md`, how to attribute a red bar and what the cache answers; and its line in
   `help/README.md`. Observed by AC8.
@@ -66,8 +75,9 @@ identical red INHERITED from it.
   cache sits after them.
 - No cached answer for a row of `R` that declares a `signature`: rule 5 compares the signature's
   stdout at both ends, which no bar at `R` ran. Such a leg is re-run as today.
-- No change to the exit code, the `blocks` derivation, the age probe's runs or the attribution
-  record's columns: only the reason text and the summary tail move.
+- No change to the exit code, the `blocks` derivation, the legs the age probe runs or the attribution
+  record's columns. What moves is the reason text, the summary tail, and the `GATE attr` line of an
+  INHERITED or MIXED verdict the cache answered, which names the cached run as §4 "The reader" states.
 - No cache shared between clones or pushed: it lives in the git common dir, as the reuse cache does.
 - No change to the bar's legs or ceilings, the brief's non-goal.
 - No kit version constant moves: the lander mints each kit's bump.
@@ -113,8 +123,15 @@ script therefore misses the cache at the key, independently of the comparator ru
 executed leg from `<file>`, `index TAB row hash TAB argv` with the argv US-joined as the runner holds
 it, reads that leg's status and rc from `<run dir>/<i>.leg` or `<i>.retry.leg`, and writes the entry,
 copying the matching `.out` for a failed leg. Every file is written through a sibling temp name and
-`os.replace`. It then removes `<sha>` directories older than 30 days by mtime, at most once a day by
-the mtime of a `pruned` stamp. `read --common <dir> --sha <40 hex> --key <key>` prints the entry's
+`os.replace`. Before it writes any entry, `remove_aged` removes `<sha>` directories older than 30 days
+by mtime, at most once a day by the mtime of a `pruned` stamp. It walks only a store that already
+exists, so the write that creates the store leaves no stamp, and the next write past the stamp's gate
+removes an aged directory.
+
+`read --common <dir> --sha <40 hex>` takes the key in one of two forms: `--key <key>`, or
+`--row <row hash> --argv <US-joined argv>`, which derives the key in the module through
+`derive_entry_key` over the entry script's working tree blob. The runner calls the second form, so the
+shell spells no second derivation. The verb prints the entry's
 lines and, for a failed leg, `out TAB <absolute path>`, exit 0; a miss, a malformed entry or a
 missing `.out` exits 1 printing nothing. Any I/O failure in either verb exits 2 and costs the saving,
 never a verdict.
@@ -130,7 +147,7 @@ A failure prints one `run-gates: attr-cache — <reason>` line on stderr and not
 
 In `derive_attribution`, after the comparator rule and before the R worktree is made, where `R`'s
 row has no `signature`, `RUNDIR` holds this run's copy of the leg's output, and `attr_cache.py read`
-answers for `ATTR_RSHA` and the leg's key:
+answers for `ATTR_RSHA` and the leg's row hash and argv, its `--row` and `--argv` form:
 
 | Cached status | Verdict | Reason |
 |---|---|---|
@@ -143,8 +160,17 @@ The comparison is rule 5's arm without a signature: L's run-record copy of its o
 `<i>.retry.out` for a leg retried alone, and the cached `.out`, each normalised by
 `write_normaliser` over its own root, compared byte for byte, with the set counts `A_I` and `A_O` the
 arm already computes. Both sides are the runner's redacted copies, so redaction cannot differ. An
-INHERITED verdict sets `A_LSET`, `A_RARGV`, `A_RSIG` and `A_RBOUND` as the arm does, so the age probe
-runs unchanged. A counter `ATTR_CACHED` counts verdicts taken from the cache for S4's tail.
+INHERITED verdict sets `A_LSET`, `A_RARGV`, `A_RSIG` and `A_RBOUND` as the arm does, for the age probe
+to re-use. A counter `ATTR_CACHED` counts verdicts taken from the cache for S4's tail.
+
+A cached verdict makes no `R` worktree, and the age probe needs one. So `derive_age` does not return
+when `ATTR_WT` is empty: it calls `add_attr_worktree`, the helper the R run shares, which makes the
+bar's one `R` worktree on first need. An age that cannot get its worktree reads `age unproven`.
+
+The `GATE attr` line of an INHERITED or MIXED verdict prints counts and the `R` sha, never the reason,
+which lands only in the attribution record. So where the cache answered, that line appends
+` · from R's cached run <run id>` before its `passes` or `blocks`, read from the global `A_CRUN`, which
+is empty for any other verdict.
 
 ### KF3 and the comparator
 
@@ -163,8 +189,9 @@ The re-run at `R` happens in a detached worktree. A leg that reads history or th
 or `history` class in the manifest's `reads`, sees a detached `HEAD` there and can red, or answer
 differently, where the bar at `R` on its branch did not. The handoff brief records dFreeFlow's
 attributed bar reporting a false "not an ancestor" ratchet red; the exact leg is UNVERIFIED, no
-record of the run names it. A cache hit answers from the bar that ran at `R`, so the detached
-worktree is never made for that leg. A miss still re-runs there and can still meet it.
+record of the run names it. A cache hit answers from the bar that ran at `R`, so that leg's verdict
+is never taken from a detached worktree. Where `GATE_INHERITED_RED_MAX_AGE` asks for an age, the age
+probe still makes one and reads only the age there. A miss still re-runs there and can still meet it.
 
 ### Inventory
 
@@ -177,6 +204,8 @@ worktree is never made for that leg. A miss still re-runs there and can still me
 | `remove_aged` | function: the 30-day prune | the module |
 | `gate-attr-cache` | directory under the git common dir | the module |
 | `ATTR_CACHED` | shell counter | `tools/run-gates/run-gates.sh` |
+| `A_CRUN` | shell global: the cached run a verdict came from | `tools/run-gates/run-gates.sh` |
+| `add_attr_worktree` | shell function: the one `R` worktree, on first need | `tools/run-gates/run-gates.sh` |
 
 ### What it does not check
 
@@ -197,11 +226,15 @@ has run at a given `R`, attribution against it runs at `R` as today.
 - `tools/run-gates/run-gates.sh`
 - `tools/run-gates/run-gates.test.sh`
 - `tools/run-gates/README.md`
-- `help/bar-attribution.md` (new)
+- `help/bar-attribution.md` (new), which anchors the runner's usage row by its fingerprint
 - `help/README.md`
-- `memory/project/shell-role.txt`, the `tools/run-gates/run-gates.sh` row, through the widen door
+- `tools/govkit/usage.toml`, a new `[[usage]]` row `script:{prefix}/run-gates/run-gates.sh`, shape
+  `verb`, with the runner's flags: the docs leg reads a page's command with no row as `UNROWED`
+- `memory/project/shell-role.txt`, the `tools/run-gates/run-gates.sh` and
+  `tools/run-gates/run-gates.test.sh` rows, through the widen door
 - `memory/map/features/run-gates.md`
 - `memory/map/generated/symbols.json`
+- `memory/map/generated/CARDS.md`, the run-gates card, which the same `gen_map.py --write` moves
 
 ### Alternatives rejected
 
@@ -224,7 +257,8 @@ has run at a given `R`, attribution against it runs at `R` as today.
   one small file per leg per clean sha and is pruned at 30 days.
 - error / empty / loading states — a miss, a malformed entry or a store failure runs at `R` as today;
   a writer failure is one stderr line.
-- observability — the reason names the cached run id, and the summary counts cached verdicts.
+- observability — the reason names the cached run id, as an INHERITED or MIXED line does, and the
+  summary counts cached verdicts.
 - risks — a bar at `R` that ran on a dirty tree would cache a verdict of other bytes; the writer's
   clean-and-unmoved condition is what stops it, the reuse cache's condition.
 - testing — the module's probes of §6; one arm in the run-gates suite for the attributed bar.
@@ -254,7 +288,7 @@ a fake common dir `common/`, and `legs` holding one line `0 TAB h1 TAB bash US t
 - **AC5** — In a fixture repository holding the run-gates kit and one leg whose script prints `bad`
   and exits 1 on a branch checkout and exits 0 on a detached `HEAD`: a plain bar at commit A, clean,
   then a commit B adding a text file, then the bar at B with `GATE_ATTRIBUTE` naming A prints a
-  `GATE attr` line for the leg reading `INHERITED` whose reason names `cached run`, a summary ending
+  `GATE attr` line for the leg reading `INHERITED` that itself names `cached run`, a summary ending
   ` · 1 from the cache`, and no `R worktree` line. At BASE the same steps print `OWN · green at R`,
   the behaviour this unit replaces, observed first.
   Red when: the reader is not consulted, or a cached `fail` is not compared.
@@ -262,8 +296,8 @@ a fake common dir `common/`, and `legs` holding one line `0 TAB h1 TAB bash US t
   run-gates suite's new arm is the same case.
   cost: two bars over a one-leg fixture, seconds.
 - **AC6** — When `git grep -n 'attr_cache.py read' -- tools/run-gates/run-gates.sh` runs, its one
-  hit sits inside `derive_attribution` after the line holding `the diff against R touches its
-  comparator` and before the line holding `add_scratch_worktree`.
+  hit sits after the line holding `the diff against R touches its comparator` and before the
+  `add_attr_worktree` call, all three inside `derive_attribution`, bounded by its closing brace.
   Red when: the cache is read before KF3 or the comparator rule, which would let a run vouch for
   its own grader.
 - **AC7** — When `python tools/gate-lint/sh_hygiene.py --shell-role --measure .
@@ -279,11 +313,12 @@ a fake common dir `common/`, and `legs` holding one line `0 TAB h1 TAB bash US t
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
-`portability (shell lines only shrink)` grades the raised row, and the spawn-idiom leg the runner's
-new lines. `docs` grades the new page and the index. The close runs the run-gates kit's suites
-directly; `run-gates canary` is a slow suite, run only on the owner's typed opt-in, so its new arm is
+`portability (shell lines only shrink)` grades the two raised rows, and the spawn-idiom leg the
+runner's new lines. `docs` grades the new page, its usage row and the index. The three `govkit`
+legs are those whose guards name the runner or the usage table. The close runs the run-gates kit's
+suites directly; `run-gates canary` is a slow suite, run only on the owner's typed opt-in, so its new arm is
 observed red by a direct check.
 
 New arm: tools/run-gates/run-gates.test.sh · covers AC5 · the AC5 fixture: a bar at A, then the attributed bar at B, its leg red on a branch checkout and green detached; red with the reader's call removed from `derive_attribution`, where the leg reads OWN · the suite's own count, raised by the arm's assertions
@@ -296,6 +331,16 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 5, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §2 S4 S5 · §3 · §4 · §5 · §6 AC5 AC6 · §7 · folds seven deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-5-deviation-9` (§4: `read` also takes `--row` and `--argv`),
+  `2026-12-14-build-TOOL-dEarlyRed-5-deviation-10` (§4: the prune runs before the write),
+  `2026-12-14-build-TOOL-dEarlyRed-5-deviation-11` (§4: the age probe makes the `R` worktree on first
+  need), `2026-12-14-build-TOOL-dEarlyRed-5-deviation-12` (§3, with S4, §4, §5 and AC5: an INHERITED or
+  MIXED line names the cached run), `2026-12-14-build-TOOL-dEarlyRed-5-deviation-13` (§4 Files touched:
+  the usage row and `CARDS.md`), `2026-12-14-build-TOOL-dEarlyRed-5-deviation-14` (S5, with §4 Files
+  touched: the suite's own shell-role row) and `2026-12-14-build-TOOL-dEarlyRed-5-deviation-18` (AC6:
+  its anchor is the `add_attr_worktree` call inside `derive_attribution`). §7 names the two raised rows
+  and the three `govkit` legs whose guards the files touched trip. No criterion's label or number moves.
 
 ## 10. Reuse audit
 

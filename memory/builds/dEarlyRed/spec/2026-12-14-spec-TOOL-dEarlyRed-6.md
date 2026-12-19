@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -9,8 +9,10 @@
 | [2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-6-deviation-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-deviation-1.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-6-deviation-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-deviation-2.md) | deviation | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md) | research | TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
@@ -39,15 +41,19 @@ bytes unchanged.
 - **S3** — The module docstring's claim that the render keeps the instrument's bytes "its head
   included" is rewritten: the rows and the head's names are the instrument's, the count is not, and
   the instrument's own check would read the head line as a difference, which no leg runs. The
-  `render_view` docstring is rewritten to list the head, the table head and the rows it renders.
-  Observed by AC4.
+  `render_view` docstring is rewritten to list the head, the table head and the rows it renders. The
+  module docstring's findings list, the `check_view_merge` docstring and its finding message, which
+  named the head's count line as what two runs both rewrite, name the amended rows instead. Observed
+  by AC4 for the byte-parity claim; the three merge passages are read by no criterion of §6.
 - **S4** — The count stays derived where it is read: `--check-asbuilt`'s clean line,
   `as-built clean · <n> deviation records`, from `render_asbuilt_view`'s `records`, which this unit
   does not change. Observed by AC3.
 - **S5** — The build-index selftest's arms that assert ` <n> deviation records.` inside the view's
-  text assert instead that the head carries no count, and that the clean line carries it, the
-  `New arm:` lines of §7. NOT OBSERVED by a criterion of §6: suite arms, observed red by a direct
-  check and green at the close.
+  text assert instead that the head carries no count, and that the clean line carries it. The
+  `write_without_live` arm is the exception: its gap record is a check 30 finding, so `--check-asbuilt`
+  prints no clean line there, and the arm asserts no count in the head and `render_asbuilt_view`'s
+  `records` equal to 1. These are the `New arm:` line of §7. NOT OBSERVED by a criterion of §6: suite
+  arms, observed red by a direct check and green at the close.
 
 ## 3. Non-goals (OUT)
 
@@ -79,9 +85,10 @@ BASE are dFreeFlow's "the as-built render counts deviation 15" and two siblings 
 
 `render_asbuilt_view` returns `records`, the count, beside the text
 (`tools/memory-tree/gen_build_index.py#render_asbuilt_view`), and `--check-asbuilt` prints it on its
-clean line (`tools/memory-tree/gen_build_index.py@a5a8adc4:4084`). Check 30 relays that line. So the
-count is already read at read time; the head's copy is the second spelling of one fact, and this unit
-deletes it.
+clean line (`tools/memory-tree/gen_build_index.py@a5a8adc4:4084`). Check 30 relays that line. With a
+finding standing, the verb prints its finding count and no clean line, and the count is read from
+`records` alone. So the count is already read at read time; the head's copy is the second spelling of
+one fact, and this unit deletes it.
 
 ### The instrument
 
@@ -142,15 +149,15 @@ amending no clause.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `build README slot contract` · `policy fixtures` · `tier2-review self-test` · `chain-packet self-test` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `build README slot contract` · `policy fixtures` · `tier2-review self-test` · `chain-packet self-test` · `recall floor` · `recall floor arms` · `govkit selftest`
 
 `memory hygiene` holds checks 9 and 30 over the re-rendered view. `policy fixtures`,
-`tier2-review self-test` and `chain-packet self-test` are the legs whose guards name the two modules
-or dClosedLoop's `build/` folder; the recall legs guard `memory/`. The close runs the memory-tree
-kit's suites directly; `build-index selftest` is a slow suite, run only on the owner's typed opt-in,
-so its moved arms are observed red by a direct check.
+`tier2-review self-test`, `chain-packet self-test` and `govkit selftest` are the legs whose guards name
+the two modules or dClosedLoop's `build/` folder; the recall legs guard `memory/`. The close runs the
+memory-tree kit's suites directly; `build-index selftest` is a slow suite, run only on the owner's
+typed opt-in, so its moved arms are observed red by a direct check.
 
-New arm: tools/memory-tree/gen_build_index.py · covers AC1 · the five build-index selftest arms that read a count in the view, moved to read none in the head and the count on the clean line; red with `{count}` restored to `VIEW_HEAD` · none
+New arm: tools/memory-tree/gen_build_index.py · covers AC1 · the five build-index selftest arms that read a count in the view, moved to read none in the head and the count on the clean line, or, in the `write_without_live` arm, in `render_asbuilt_view`'s `records`; red with `{count}` restored to `VIEW_HEAD` · none
 
 ## 8. Open questions
 
@@ -160,6 +167,11 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 6, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §2 S3 S5 · §4 · §7 · folds two deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-6-deviation-1` (S3: three more passages name the amended rows, not
+  the head's count line) and `2026-12-14-build-TOOL-dEarlyRed-6-deviation-2` (S5, with §4 "The derived
+  count" and the `New arm:` line: the `write_without_live` arm reads the render's count, as no clean
+  line prints there). §7 names `govkit selftest`, whose guard the generator trips. No criterion moves.
 
 ## 10. Reuse audit
 

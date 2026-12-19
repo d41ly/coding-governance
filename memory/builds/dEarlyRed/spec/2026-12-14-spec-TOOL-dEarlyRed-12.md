@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write
 
-**Status:** CLOSED · rev-1 · 2026-12-15 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -14,11 +14,13 @@
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-13 |
 | [2026-12-19-build-TOOL-dEarlyRed-12-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-disposition-2.md) | disposition | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-13 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-13 |
 
 <!-- /gen:spec-records -->
 
@@ -52,15 +54,17 @@ refuses to agent writes. It closes round 1's M2, M3 and L3 of the closing review
 - **S6** — Docs: `help/slow-suites.md`, `tools/unattended/README.md` and the grant arm's header comment
   in `tools/unattended/gate-guard.js` name the ownership check and the authority file, and say the
   grant's base is the one the authority file holds. Observed by AC9.
-- **S7** — `memory/map/generated/symbols.json` is re-rendered for the three new functions. Observed by
-  AC9.
-- **S8** — The shell-role rows of `tools/unattended/unattended.sh`,
-  `tools/unattended/gate-guard.test.sh` and `tools/unattended/unattended.test.sh`, and any spawn-idiom
-  row the edit moves, are set to their measured counts through `ratchet.py widen` in the unit's pass.
-  The growth is named here, so it owes widen records and no deviation record. Observed by AC10.
+- **S7** — `memory/map/generated/symbols.json` is re-rendered for the new functions by the main loop,
+  once the passes of units 12 and 13 land; the unit's pass does not write it. Observed by AC9.
+- **S8** — The unit's pass writes neither the shell-role rows nor their widen records. Its return
+  reports the measured counts, `tools/unattended/gate-guard.test.sh` 732,
+  `tools/unattended/unattended.sh` 12429 and `tools/unattended/unattended.test.sh` 17901 (all PINNED,
+  measured in the pass on 2026-12-15), and no spawn-idiom row moved. The main loop sets the three rows
+  to their measured counts through `ratchet.py widen` once both passes land. The growth is named here,
+  so it owes widen records. Observed by AC10.
 - **S9** — The suite arms of §7's `New arm:` lines, with `FLOOR_ASSERTIONS` of
-  `tools/unattended/gate-guard.test.sh` and `FLOOR_SHARD_1` of `tools/unattended/unattended.test.sh`
-  raised by their static counts. Observed by AC11.
+  `tools/unattended/gate-guard.test.sh`, and the effective `FLOOR_ASSERTIONS` and the `FLOOR_SHARD_1`
+  of `tools/unattended/unattended.test.sh`, raised by their static counts. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -110,10 +114,11 @@ the landed log and the process ledger, both under `<common>/unattended/` through
 ### The ownership check
 
 `checkSuiteOwned(root, rel, kitRel)` runs `git -C <root> ls-tree -r -z --name-only HEAD` under
-`GRANT_GIT_TIMEOUT_MS`, with every `GIT_` variable dropped as `checkKitTouched` drops them, and
-`maxBuffer` `GRANT_TREE_MAX_BYTES`, 64 MiB. It returns true when the output holds `rel`, spelled with
-`/`, and no other path whose last segment is `rel`'s last segment lies outside `kitRel` followed by
-`/`. A spawn failure, the bound, a non-zero exit or an overflow answers false. It reads HEAD and not
+`GRANT_GIT_TIMEOUT_MS`, in the environment `buildGrantGitEnv` builds, and `maxBuffer`
+`GRANT_TREE_MAX_BYTES`, 64 MiB. `buildGrantGitEnv` returns this process's environment with every `GIT_`
+variable dropped, and `checkKitTouched` calls it too, so the one build serves both git calls.
+`checkSuiteOwned` returns true when the output holds `rel`, spelled with `/`, and no other path whose
+last segment is `rel`'s last segment lies outside `kitRel` followed by `/`. A spawn failure, the bound, a non-zero exit or an overflow answers false. It reads HEAD and not
 the index, because an agent can stage or unstage a path without a commit. `writeTouchedSuiteGrants`
 calls it after `checkKitTouched` and before the grant is written. The tree at `79b244c0` lists 18236
 paths in 1.5 MB, measured with `git ls-tree -r --name-only HEAD | wc -lc` at writing time (PINNED),
@@ -161,6 +166,7 @@ twelve hours.
 |---|---|---|
 | `checkSuiteOwned` | function: the ownership check | `tools/unattended/gate-guard.js` |
 | `readGrantAuthority` | function: the authority file's reader | `tools/unattended/gate-guard.js` |
+| `buildGrantGitEnv` | function: the `GIT_`-free environment both grant-arm git calls share | `tools/unattended/gate-guard.js` |
 | `GRANT_TREE_MAX_BYTES` | constant: the tree listing's buffer | `tools/unattended/gate-guard.js` |
 | `GRANT_AUTHORITY_DIR` | constant: `runs`, under `SUITE_GRANT_DIR` | `tools/unattended/gate-guard.js` |
 | `write_grant_authority` | function: the authority file's writer | `tools/unattended/unattended.sh` |
@@ -169,8 +175,9 @@ twelve hours.
 
 A run preflighted before this unit lands has no authority file until its next `--phase` move, so
 its suites need the owner's line until then. Units 12 and 13 write disjoint code files; both move rows
-of `memory/project/shell-role.txt` through the widen door and re-render
-`memory/map/generated/symbols.json`, so whichever commits second re-renders the map over both.
+of `memory/project/shell-role.txt` and the symbols of `memory/map/generated/symbols.json`. Unit 13's
+pass holds both files while the two build side by side, so the main loop widens this unit's rows and
+re-renders the map over both once both passes land.
 
 ### Files touched (estimate)
 
@@ -180,10 +187,10 @@ of `memory/project/shell-role.txt` through the widen door and re-render
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/README.md`
 - `help/slow-suites.md`
-- `memory/map/generated/symbols.json`
-- `memory/project/shell-role.txt`, three rows, through the widen door
-- `memory/project/spawn-idiom-sites.txt`, only where the edit moves a row, through the widen door
-- `memory/builds/dEarlyRed/build/` widen records, numbered build-wide from widen-11 (new)
+- `memory/map/generated/symbols.json`, by the main loop
+- `memory/project/shell-role.txt`, three rows, through the widen door, by the main loop
+- `memory/project/spawn-idiom-sites.txt`, only where the edit moves a row, by the main loop
+- `memory/builds/dEarlyRed/build/` widen records, numbered build-wide, by the main loop (new)
 - `memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-12-1-acceptance-ledger.md` (new)
 - `memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-12.md`
 
@@ -243,11 +250,13 @@ before each `H`.
   another commit's sha, then, restored, its `run-branch` to `refs/heads/c`, and `H ka KA` runs after
   each, it exits 0 and `G` does not exist each time.
   Red when: an authority that disagrees with the record still grants.
-- **AC6** — When `write_grant_authority`, `check_slug_shape` and `resolve_landed_log` are lifted from
-  `tools/unattended/unattended.sh` by name into a scratch git repository under `%TEMP%/er12w` and
-  `write_grant_authority x refs/heads/b VERIFYING` with forty `a`s runs twice, the second with
-  `LANDING`, `.git/suite-grants/runs/x` holds exactly the three lines of the second call; a call
-  whose phase is `A B` or whose slug is `../x` returns non-zero and leaves the file as it was.
+- **AC6** — When `write_grant_authority`, `check_slug_shape`, `resolve_landed_log` and
+  `derive_temp_path` are lifted from `tools/unattended/unattended.sh` by name into a scratch git
+  repository under `%TEMP%/er12w`, with `GIT` and `load_slug_class` stubbed and the slug grammar asked
+  of `id_grammar.py`, and `write_grant_authority xRun refs/heads/b VERIFYING` with forty `a`s runs
+  twice, the second with `LANDING`, `.git/suite-grants/runs/xRun` holds exactly the three lines of the
+  second call; a call whose phase is `A B`, or whose slug is `x`, which the slug grammar refuses, or
+  `../xRun`, returns non-zero and leaves the file as it was.
   Red when: the writer appends, accepts a value that forges a fact, or writes outside `runs/`.
 - **AC7** — When `git grep -n 'write_grant_authority' -- tools/unattended/unattended.sh` runs, it
   prints the definition and one call inside each of `verb_phase`, `verb_close` and `run_takeover`,
@@ -266,22 +275,26 @@ before each `H`.
   Red when: the docs, the header or the map still describe the record's `base:` as the grant's source.
 - **AC10** — When `python tools/gate-lint/sh_hygiene.py --shell-role --measure .
   tools/unattended/unattended.sh tools/unattended/gate-guard.test.sh tools/unattended/unattended.test.sh`
-  runs at the unit's commit, each count it prints equals the second field of that file's row of
-  `memory/project/shell-role.txt`, and each moved row names this unit's widen record in its last field.
-  Red when: the growth lands with no raise, so the next bar reds on it.
-  figure: the counts DERIVED by the measure mode at the unit's commit.
+  runs once the main loop has widened the rows, after both passes land, each count it prints equals the
+  second field of that file's row of `memory/project/shell-role.txt`, and each moved row names this
+  unit's widen record in its last field.
+  Red when: the growth lands and the main loop never raises the rows, so the next bar reds on it.
+  figure: the counts DERIVED by the measure mode at the commit that widens the rows.
 - **AC11** — When `git grep -n -e 'FLOOR_ASSERTIONS=' -e 'FLOOR_SHARD_1=' --
-  tools/unattended/gate-guard.test.sh tools/unattended/unattended.test.sh` runs, each value is above
-  its value at `79b244c0` by the static count of the assertions this unit adds there, and a `RAISED`
-  comment naming `TOOL-dEarlyRed-12` sits beside each.
+  tools/unattended/gate-guard.test.sh tools/unattended/unattended.test.sh` runs, each effective
+  pin is above its value at `79b244c0` by the static count of the assertions this unit adds there:
+  the hook's `FLOOR_ASSERTIONS` from 239 to 252, and the driver's `FLOOR_ASSERTIONS` from 4394 to
+  4395 and `FLOOR_SHARD_1` from 738 to 739. A `RAISED` comment naming `TOOL-dEarlyRed-12` sits beside
+  each. The grep also prints the driver's shadowed `FLOOR_ASSERTIONS=675`, which stays as it was: the
+  effective pin overrides it, and its own comment says a bump there does nothing.
   Red when: an arm lands without its floor, so losing it reds nothing.
-  figure: both values DERIVED by the grep, at the unit's commit and at `79b244c0`.
+  figure: the values PINNED, read by the grep at the unit's commit and at `79b244c0`.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `adopt program selftest` · `adopt instructions selftest` · `recall floor` · `recall floor arms`
 
-`lexicon naming predicates` grades the three new function names; the two constants sit in no declared
+`lexicon naming predicates` grades the four new function names; the two constants sit in no declared
 cell. The hook's suite and the driver's suite are
 withheld from the bar, so the close runs the unattended kit's suites at VERIFYING, where
 TOOL-dEarlyRed-4's arm grants a touched kit's suite. `tools/unattended/unattended.test.sh` is slow,
@@ -290,7 +303,7 @@ run only on the owner's typed opt-in, so its arm is observed red by a direct che
 New arm: tools/unattended/gate-guard.test.sh · covers AC2 AC3 · GR6, an untracked decoy under kit ka named like kit kb's suite and carrying the block, and GR7, the same decoy committed, each sent at VERIFYING and asserting no grant line naming kb's suite; red against the hook at `79b244c0` · FLOOR_ASSERTIONS raised by their assertions
 New arm: tools/unattended/gate-guard.test.sh · covers AC4 AC5 · GR8, the authority file removed with the record at VERIFYING, then present with its phase, base and branch each disagreeing, each asserting no grant file; red against the hook at `79b244c0` · FLOOR_ASSERTIONS raised by their assertions
 New arm: tools/unattended/gate-guard.test.sh · covers AC8 · GR5 sends the ka payload twice and asserts two parsing lines; red with the second send removed · FLOOR_ASSERTIONS raised by one
-New arm: tools/unattended/unattended.test.sh · covers AC7 · the region-one close arm asserting `the landed run reached LANDING` also asserts the authority file under the fixture's common dir reads `phase: LANDING`; red with `verb_close`'s call removed as a staged break · FLOOR_SHARD_1 raised by one
+New arm: tools/unattended/unattended.test.sh · covers AC7 · the region-one close arm asserting `the landed run reached LANDING` also asserts the authority file under the fixture's common dir reads `phase: LANDING`; red with `verb_close`'s call removed as a staged break · FLOOR_ASSERTIONS and FLOOR_SHARD_1 each raised by one
 
 ## 8. Open questions
 
@@ -301,6 +314,12 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief`, unit 12, closing M2, M3 and L3 of
   `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1`, grounded at `79b244c0`.
+- rev-2 · 2026-12-19 · §2 S7, S8, S9 · §4 The ownership check, Inventory, Rollout, Files touched · §6
+  AC6, AC10, AC11 · §7 · §10 · folded `2026-12-14-build-TOOL-dEarlyRed-12-deviation-18` (AC6's probe),
+  `2026-12-15-build-TOOL-dEarlyRed-12-deviation-19` (the rows, widen records and map are the main
+  loop's), `2026-12-15-build-TOOL-dEarlyRed-12-deviation-20` (`buildGrantGitEnv`) and
+  `2026-12-15-build-TOOL-dEarlyRed-12-deviation-21` (the shadowed pin stays). §7 also names the two
+  adopt self-test legs, whose guards read the kit.
 
 ## 10. Reuse audit
 
@@ -315,8 +334,9 @@ ranked generic names (`run`, `write`, `records`, `phases` in `tools/unattended/u
 writer of run state under the common dir, and `"check a file is tracked at HEAD and its basename is
 unique"` ranked `tracked` in `tools/govkit/govkit.py` and generic `check` helpers, none in a JS hook
 a copy-installed kit could require, so `checkSuiteOwned`, `readGrantAuthority` and
-`write_grant_authority` are minted. The brief's estimate named the dEarlyRed backlog's ask for a
-scratch-guard deny; the source disagrees, since `checkGrantWrite` already refuses the path this design
+`write_grant_authority` are minted. `buildGrantGitEnv` is extracted from `checkKitTouched`, whose
+environment build `checkSuiteOwned` would otherwise copy. The brief's estimate named the dEarlyRed
+backlog's ask for a scratch-guard deny; the source disagrees, since `checkGrantWrite` already refuses the path this design
 uses, and no ask is filed. Every line cited in §4 was read at `79b244c0`, where both code files are
 the blobs the round-1 review pinned at `4fb28718`.
 The recall query over the terms below ran under a 90-second bound and printed nothing, so no decision

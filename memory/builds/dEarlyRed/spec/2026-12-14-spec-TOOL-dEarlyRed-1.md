@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md) | flake | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-2.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-2.md) | leg-tail | — |
@@ -25,6 +26,11 @@
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md) | log | — |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
@@ -34,24 +40,28 @@
 A unit pass that grows a shell file past its shell-role row, or adds a spawn idiom past its registry
 count, reds when the main loop runs the pass legs, naming the file, the row and the measured figure.
 Today neither scan is a pass leg, so dFreeFlow's growth surfaced only at the full bar, about 22
-minutes later, and its landing waited on owner widens. The scans run over the shell files the pass's
-own diff touches, never the whole tree, and their bar legs and ceilings do not move.
+minutes later, and its landing waited on owner widens. The scans grade the shell files the pass's own
+diff touches and no other, and their bar legs and ceilings do not move.
 
 ## 2. Scope (IN)
 
 - **S1** — `tools/run-gates/pass_shell.py`, a module of the run-gates kit with one verb,
   `--base <rev>`, as §4 "The module" states: it derives the touched shell files, runs the two scans
   over them through the bar legs' own manifest rows, and keeps only the findings that name a touched
-  file. Exit 0 clean or unarmed, 1 on a finding, 2 on a refusal. Observed by AC1, AC3, AC4 and AC6.
+  file. Exit 0 clean or unarmed, 1 on a finding, 2 on a refusal, save under the runner's
+  `--verdict-exit`. Observed by AC1, AC3, AC4 and AC6.
 - **S2** — `tools/run-gates/pass-legs.sh` calls the module once after the runner, whether or not a
   leg was declared, folds its verdict into the exit code and writes a `shell` line into
   `<git-dir>/gate-pass-legs.txt`, as §4 "The runner" states. Observed by AC2 and AC5.
 - **S3** — Each finding line carries one remedy line: raise the row through the ratchet pack's widen
   door to the measured figure, and record growth the unit's spec does not name as a deviation record
   of risk `additive`, as §4 "The remedy" states. Observed by AC2 and AC5.
-- **S4** — The shell-role row of `tools/run-gates/pass-legs.sh` in `memory/project/shell-role.txt` is
-  raised to its measured count through `ratchet.py widen`, in the unit's pass: the growth S2 costs is
-  named here, so it owes a widen record and no deviation record. Observed by AC7.
+- **S4** — Two rows of `memory/project/shell-role.txt` are raised to their measured counts through
+  `ratchet.py widen`, in one widen record of the unit's pass. The `tools/run-gates/pass-legs.sh` row
+  takes the growth S2 costs. The `tools/run-gates/run-gates.test.sh` row takes the growth of S5's arm
+  14h2, from 3370 to 3401, both PINNED at the pass. Both growths are named here. The runner's row is
+  observed by AC7; the suite's row is NOT OBSERVED by a criterion of §6, and the bar's shell-role leg
+  grades it.
 - **S5** — The pass-leg fixture of `tools/run-gates/run-gates.test.sh` copies the module beside the
   runner, and one new arm stages the growth case, the `New arm:` line of §7. NOT OBSERVED by a
   criterion of §6: the arm is a suite arm, observed red and then green by the main loop at the close.
@@ -68,9 +78,9 @@ own diff touches, never the whole tree, and their bar legs and ceilings do not m
   ceilings".
 - No edit under `tools/gate-lint/`: `sh_hygiene.py` is run as the bar runs it, and its output is
   read, never changed.
-- No new deviation door. `tools/memory-tree/build_records.py` is a sibling session's file; the
-  record is authored in the grammar `memory/HYGIENE.md` "Deviation records" states and read back
-  through that module's existing `read` verb.
+- No new deviation door. The existing one, `gov_record.py new deviation`, writes the record in the
+  grammar `memory/HYGIENE.md` "Deviation records" states, and the existing `read` verb of
+  `tools/memory-tree/build_records.py`, a sibling session's file, reads it back.
 - No gate on the deviation record's presence. A row raised in the pass's range with no record is not
   graded here; the deviation join and the close own records.
 - No other `sh_hygiene.py` mode at the pass: location probes, temp names, stage commits, path
@@ -100,11 +110,14 @@ compares the narrowed measurement against EVERY ledger row (`tools/gate-lint/sh_
 so each row outside the pathspecs reads `unmeasured row`, "the file is gone". `run_spawn_scan`
 does the same through `check_registry`, and its population always adds every tracked `*.test.sh`
 whatever the pathspecs say (`tools/gate-lint/sh_hygiene.py@fadd0860:1050`). A pathspec alone
-therefore reds every untouched row; the module filters the findings to the touched files.
+therefore reds every untouched row; the module filters the findings to the touched files. The suites
+ride only behind a product source, though: the spawn-idiom row excludes `*.test.sh`, and where the
+pathspecs leave no product source the scan refuses as `graded NOTHING`, exit 2, whatever suites it
+read (`tools/gate-lint/sh_hygiene.py@fadd0860:1114`).
 
 ### The module
 
-`pass_shell.py --base <rev>`, run from the repository root:
+`pass_shell.py --base <rev> [--verdict-exit]`, run from the repository root:
 
 1. **The touched set.** `git diff --name-only --diff-filter=d <base> HEAD`, each path kept when its
    name ends `.sh` or its basename holds no dot. A deleted file is not in the set. An empty set
@@ -119,16 +132,22 @@ therefore reds every untouched row; the module filters the findings to the touch
    manifest's `python3` may be the Microsoft Store stub), and the touched paths appended. The leg's
    own `:!` exclusions stay in the argv, so a positive pathspec narrows the population and an
    exclusion still removes `memory/` or the suites. It runs in the repository root under the row's
-   `ceiling` as a timeout, its stdout and stderr captured.
+   `ceiling` as a timeout, its stdout and stderr captured. Where the spawn-idiom row grades NOTHING
+   and a touched path ends `.test.sh`, the row runs once more with no appended path, over the bar's
+   own population, and step 4 keeps only its findings on touched files. So a pass that grows only a
+   suite's spawn counts reds here too.
 4. **The filter.** The scanner prints its findings under a `sh-hygiene: <n> ... finding(s).` header,
    one per line, indented two spaces, each opening `<path>: `
    (`tools/gate-lint/sh_hygiene.py#run_shell_role_scan`, `tools/gate-lint/sh_hygiene.py#run_spawn_scan`).
    A finding is kept when its path is in the touched set. Each kept one prints
    `pass-legs: FINDING shell: <leg name>: <finding>`, then its remedy line.
 5. **The exits.** Exit 1 when any finding is kept. A scanner exit 2 whose stderr carries `graded
-   NOTHING` reads as no shell source among the touched paths, a NOTE, and is skipped. Any other exit
-   2, a timeout or an exit outside 0 to 2 prints `pass-legs: FINDING shell refused: <leg name>:
-   <its last stderr line>` and the module exits 2. A scanner exit 1 with no kept finding is clean.
+   NOTHING`, after step 3's second run where one is due, reads as no shell source among the touched
+   paths, a NOTE, and is skipped. Any other exit 2, a timeout or an exit outside 0 to 2 prints
+   `pass-legs: FINDING shell refused: <leg name>: <its last stderr line>` and the module exits 2. A
+   scanner exit 1 with no kept finding is clean. The plain verb exits 0, 1 or 2, so a clean, an
+   unarmed and an empty run all read 0. `--verdict-exit` spells the five words apart: 0 clean, 1 red,
+   2 refused, 3 unarmed and 4 none.
 
 The figures in a kept finding are the scanner's own words: a shell-role growth reads `<path>: <have>
 code line(s), above its row's <want>`, a new file `<path>: a shell file of <have> code line(s) with
@@ -138,12 +157,13 @@ measures <have>`. The module adds no figure of its own.
 ### The runner
 
 `pass-legs.sh` runs the module after step 5's runner call and before step 8's record, whether or not
-a leg was declared, as `"$PYBIN" -B "$KITDIR/pass_shell.py" --base "$PL_BASE"`. Its output is not
-captured. A module file missing beside the kit prints `pass-legs: NOTE shell scan unarmed — no
+a leg was declared, as `"$PYBIN" -B "$KITDIR/pass_shell.py" --base "$PL_BASE" --verdict-exit`. Its
+output is not captured, so the exit code alone carries the verdict, and the runner maps that code to
+its word. A module file missing beside the kit prints `pass-legs: NOTE shell scan unarmed — no
 pass_shell.py beside the kit` and reads as unarmed. Step 8's program takes one more argument, the
-module's verdict, and writes `shell TAB <clean|red|refused|unarmed|none>` after `held`. The exit
-code is the runner's where it is not `-` and not 0; otherwise 1 where the module exited 1 or 2, else
-0. A red runner keeps its own code, and a green or absent runner with a red scan exits 1.
+word, and writes `shell TAB <clean|red|refused|unarmed|none>` after `held`. The exit code is the
+runner's where it is not `-` and not 0; otherwise 1 where the word is red or refused, else 0. A red
+runner keeps its own code, and a green or absent runner with a red scan exits 1.
 
 ### The remedy
 
@@ -154,16 +174,17 @@ pass-legs: remedy: raise the row with `ratchet.py widen <population> --key <key>
 ```
 
 `<population>` is `shell-role` or `spawn-idiom-sites`, the registration the ledger's header names
-(`memory/project/shell-role.txt@1e78076c:1`, `memory/project/spawn-idiom-sites.txt@10ff4023:1`).
-The widen door writes the widen record and the `widened:` row at one above the old count, and its
-count is then set by hand to the measured figure (`tools/memory-tree/ratchet.py#run_widen`), the
-route dFreeFlow took. The deviation record is authored by hand in the build's `build/` folder, since
-no `new deviation` door exists (`tools/memory-tree/build_records.py@588abac6:322`), with these
-fields: Departs from `<unit>@rev-<N> [Files touched]`, Hand-off `spec-to-code`, Cause `builder
-discovery`, Risk `additive`, Follow-through `usage spec-revised`, and the rest as the grammar states
-(`memory/HYGIENE.md@b0a149fe:761`). `python tools/memory-tree/build_records.py read <path>` reads it
-back and names any refused field. Under `bar.inline-red-fixes` the raise is an inline red fix, so its
-commit carries the `Red-fix:` trailer of the protocol's section 12.
+(`memory/project/shell-role.txt@1e78076c:1`, `memory/project/spawn-idiom-sites.txt@10ff4023:1`). The
+widen door writes the widen record and the `widened:` row at one above the old count, and its count
+is then set by hand to the measured figure (`tools/memory-tree/ratchet.py#run_widen`), the route
+dFreeFlow took. The deviation record is written in the build's `build/` folder by `gov_record.py new
+deviation`, the writer the record-kind registry declares for the kind
+(`tools/memory-tree/record-kinds.toml@f8913ab5:211`), and the README and the help page name that
+door. Its fields are Departs from `<unit>@rev-<N> [Files touched]`, Hand-off `spec-to-code`, Cause
+`builder discovery`, Risk `additive`, Follow-through `usage spec-revised`, and the rest as the
+grammar states (`memory/HYGIENE.md@b0a149fe:761`). `python tools/memory-tree/build_records.py read
+<path>` reads it back and names any refused field. Under `bar.inline-red-fixes` the raise is an
+inline red fix, so its commit carries the `Red-fix:` trailer of the protocol's section 12.
 
 ### Inventory
 
@@ -196,7 +217,8 @@ later pass of this build that grows a shell file meets the scan, unit 5's planne
 - `tools/run-gates/run-gates.test.sh`
 - `tools/run-gates/README.md`
 - `help/pass-legs.md`
-- `memory/project/shell-role.txt`, the `tools/run-gates/pass-legs.sh` row, through the widen door
+- `memory/project/shell-role.txt`, the `tools/run-gates/pass-legs.sh` and
+  `tools/run-gates/run-gates.test.sh` rows, through the widen door
 - `memory/map/features/run-gates.md`
 - `memory/map/generated/symbols.json`
 
@@ -216,8 +238,9 @@ later pass of this build that grows a shell file meets the scan, unit 5's planne
 
 - security — no new write path beyond the pass-leg record the runner already replaces. The module
   runs the manifest's own argv with appended paths that come from git's diff, never from input.
-- perf / scale — two scanner runs over the touched files only; the spawn scan still reads every
-  tracked suite, seconds at this tree's size. Each run is bounded by its row's ceiling.
+- perf / scale — two scanner runs over the touched files, and a third over the bar's population where
+  a suite is touched and no product shell source is. The spawn scan still reads every tracked suite,
+  seconds at this tree's size. Each run is bounded by its row's ceiling.
 - error / empty / loading states — no shell file touched: a NOTE, exit 0. No row: unarmed, a NOTE.
   No module beside the kit: unarmed, a NOTE. A scanner refusal: a FINDING and a red exit.
 - observability — one FINDING line per kept finding, its remedy line, and the `shell` record key.
@@ -283,10 +306,11 @@ is one commit appending three code lines, `: one`, `: two` and `: three`, to
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms` · `govkit selftest`
 
-`portability (shell lines only shrink)` grades the raised row. `docs` grades the help page. The
-codebase-map leg grades the re-rendered `symbols.json`, and the two recall legs guard it. The close
+`portability (shell lines only shrink)` grades the two raised rows. `docs` grades the help page. The
+codebase-map leg grades the re-rendered `symbols.json`, and the two recall legs guard it. `govkit
+selftest` is the leg whose guard names the run-gates suite. The close
 runs the run-gates kit's suites directly, as the brief's gates say; `run-gates canary` is a slow
 suite, run only on the owner's typed opt-in, so its new arm is observed red by a direct check.
 
@@ -300,6 +324,15 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 1, grounded at `0ce348c9`.
+- rev-2 · 2026-12-19 · §1 · §2 S1 S4 · §3 · §4 · §5 · §7 · folds four deviation records:
+  `2026-12-14-build-TOOL-dEarlyRed-1-deviation-5` (§4 "The module" and "The runner", with S1:
+  `--verdict-exit` spells the record's word as the exit),
+  `2026-12-14-build-TOOL-dEarlyRed-1-deviation-6` (§4 "The module", with §1 and §5: a pass touching
+  only a suite runs the spawn-idiom row once more over the bar's population),
+  `2026-12-14-build-TOOL-dEarlyRed-1-deviation-7` (§4 "The remedy", with §3: `gov_record.py new
+  deviation` is the record's door) and `2026-12-14-build-TOOL-dEarlyRed-1-deviation-8` (S4, with §4
+  Files touched: the suite's own shell-role row). §7 names `govkit selftest`, whose guard the suite
+  trips. No criterion moves.
 
 ## 10. Reuse audit
 

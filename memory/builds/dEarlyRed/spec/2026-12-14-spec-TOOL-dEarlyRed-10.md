@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-1 · base 4fb28718 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-1 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -9,7 +9,9 @@
 | [2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-10-deviation-17.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-deviation-17.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-10-widen-10.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-widen-10.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md) | log | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md) | research | TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md) | diff-review | TOOL-dEarlyRed-3 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 |
 
 <!-- /gen:spec-records -->
@@ -33,9 +35,11 @@ plants the runner as a real file under a touched kit, so the absence GR4 asserts
   `RAISED` comment line. Observed by AC3 and AC5.
 - **S3** — GR4's existing absence check of the grant directory after the runner's payload is kept
   as written; with S1 it can now fail. Observed by AC2.
-- **S4** — The shell-role row of `tools/unattended/gate-guard.test.sh`, and any spawn-idiom row of
-  it the edit moves, are set to their measured counts through `ratchet.py widen` in the unit's pass.
-  The growth is named here, so it owes widen records and no deviation record. Observed by AC4.
+- **S4** — The unit's pass leaves `memory/project/shell-role.txt` untouched, the row of
+  `tools/unattended/gate-guard.test.sh` at 699, and reports the suite's measured count, 707 (both
+  PINNED, read in the pass on 2026-12-14). The main loop sets the row to that count through
+  `ratchet.py widen` after the passes of units 8 and 10 land. No spawn-idiom row of the suite moved.
+  The growth is named here, so it owes a widen record. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -69,8 +73,8 @@ loses the plant reds there instead of passing GR4 by finding nothing.
 ### Files touched (estimate)
 
 - `tools/unattended/gate-guard.test.sh`
-- `memory/project/shell-role.txt`, the suite's row, through the widen door
-- `memory/project/spawn-idiom-sites.txt`, only where the edit moves a row, through the widen door
+- `memory/project/shell-role.txt`, the suite's row, through the widen door, by the main loop after the
+  pass
 - `memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md` (new)
 - `memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-10.md`
 
@@ -99,11 +103,11 @@ with the copy's `h.what === 'suite'` filter removed.
   Red when: the plant lands after the commit, so the runner's kit is untouched and the arm is
   vacuous again.
 - **AC4** — When `python tools/gate-lint/sh_hygiene.py --shell-role --measure .
-  tools/unattended/gate-guard.test.sh` runs at the unit's commit, the count it prints equals the
-  second field of that file's row of `memory/project/shell-role.txt`, and a moved row names this
-  unit's widen record in its last field.
-  Red when: the growth lands with no raise, so the next bar reds on it.
-  figure: the count DERIVED by the measure mode at the unit's commit.
+  tools/unattended/gate-guard.test.sh` runs at the main loop's widen commit, after the passes of
+  units 8 and 10 land, the count it prints equals the second field of that file's row of
+  `memory/project/shell-role.txt`, and the moved row names this unit's widen record in its last field.
+  Red when: the growth lands and the main loop never raises the row, so the next bar reds on it.
+  figure: the count DERIVED by the measure mode at the widen commit.
 - **AC5** — When `git grep -n 'FLOOR_ASSERTIONS=' -- tools/unattended/gate-guard.test.sh` runs, the
   value it prints is one above the value at `4fb28718`, and a `RAISED` comment line naming
   `TOOL-dEarlyRed-10` sits beneath it.
@@ -112,7 +116,7 @@ with the copy's `h.what === 'suite'` filter removed.
 
 ## 6. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `unattended kit gate` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `adopt program selftest` · `adopt instructions selftest` · `recall floor` · `recall floor arms`
 
 The hook's suite is withheld from the bar, so the close runs the unattended kit's suites directly at
 VERIFYING, where TOOL-dEarlyRed-4's arm grants a touched kit's suite.
@@ -128,6 +132,10 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief`, unit 10, closing H3 of
   `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1`, grounded at `4fb28718`.
+- rev-2 · 2026-12-19 · §2 S4 · §4 Files touched · §5 AC4 · §6 · folded
+  `2026-12-14-build-TOOL-dEarlyRed-10-deviation-17`: the main loop widens the suite's shell-role row
+  after the passes of units 8 and 10 land. §6 also names the two adopt self-test legs, whose guards
+  read the kit.
 
 ## 9. Reuse audit
 
