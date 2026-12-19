@@ -14,6 +14,7 @@
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-12-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-disposition-2.md) | disposition | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md) | widen | — |

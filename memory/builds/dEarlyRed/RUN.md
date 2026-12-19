@@ -21,19 +21,19 @@ hold-code: owner-decision
 held-from: VERIFYING
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 99 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 942aec3b67b4757d2c3f34dd1c345ca53f25154c
-phase: HELD
+witness: d17dfd585d59439ecf1c046a3fc9be87cab94efb
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/zealous-shannon-2de8ff
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-14T14:09:41Z
+lease-utc: 2026-12-19T18:17:06Z
 pid-image: claude.exe
 host: compeeto
-pid: 17312
+pid: 15016
 session: 6effcc10-37f8-4599-b4fa-eca392bc612a
-keepalive: 364e96a6
+keepalive: d0053c8e
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 anchor-ref: refs/heads/main
@@ -151,3 +151,5 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-19T09:03:39Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dEarlyRed && bash tools/push-main.sh --land --slug dEarlyRed && bash tools/unattended/unattended.sh --settle dEarlyRed
 
 2026-12-19T09:03:39Z hold · item owner-decision · reason until owner · reaped 364e96a6 · resume none(owner)
+
+2026-12-19T18:17:20Z resume · item dEarlyRed · reason held · keepalive d0053c8e · manual
