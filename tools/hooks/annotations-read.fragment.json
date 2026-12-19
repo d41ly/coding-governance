@@ -1,0 +1,13 @@
+{
+  "name": "annotations-read",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
+  "event": "PostToolUse",
+  "matcher": "Read|Grep|Bash|PowerShell",
+  "marker": "annotations-read.js",
+  "hook_path": "{kit}/hooks/annotations-read.js",
+  "owner": "agent-cap",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
+}

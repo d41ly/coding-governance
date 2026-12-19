@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""extract.py — the runlog kit's transcript extractor (TOOL-dLoggedFlight-6). gov:kit runlog@1.20
+"""extract.py — the runlog kit's transcript extractor (TOOL-dLoggedFlight-6). gov:kit runlog@1.23
 
 The driver's journal lines cover a small share of what a run does. The rest — every tool call, every
 owner turn, the compactions, the limits and the token cost — is recorded only in Claude Code's session
@@ -131,6 +131,7 @@ GIT_CLASSES = {"commit": "git-commit", "merge": "git-merge", "push": "git-push"}
 TEST_TAILS = (".test.sh", ".test.py", ".test.js")
 TEST_NAMES = frozenset({"selftest.py", "selftest.sh", "pytest"})
 SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
+WRAP_UP_TOOL = "mcp__ccd_turn__wrap_up"
 TOOL_CLASSES = {"Read": "read", "Grep": "read", "Glob": "read", "LS": "read", "NotebookRead": "read",
                 "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit",
                 "Workflow": "workflow", "Agent": "agent", "Task": "agent", "CronCreate": "cron",
@@ -642,12 +643,71 @@ def _derive_segment(words: list) -> tuple:
     return None, False, None, None
 
 
+#: The programs whose path words a shell read reads (TOOL-dLinkedLibrary-52 S51): the one list the read hook's
+#: notes and the code replay's read files both take, lower-cased and without `.exe`.
+READ_PROGRAMS = frozenset({"cat", "head", "tail", "sed", "awk", "less", "wc", "grep", "rg", "get-content",
+                           "select-string"})
+#: Those whose first plain word is a pattern or a script, never a path, unless an option below names it.
+PATTERN_PROGRAMS = frozenset({"grep", "rg", "sed", "awk", "select-string"})
+PATTERN_OPTIONS = frozenset({"-e", "--regexp", "-pattern"})
+
+
+def resolve_read_path(at: str, word: str) -> str:
+    """`word` under the directory `at` a `cd` or `git -C` set, forward-slashed; an absolute word as itself."""
+    word = word.replace("\\", "/")
+    if not at or word.startswith("/") or word[1:3] == ":/":
+        return word
+    return f"{at.rstrip('/')}/{word}"
+
+
+def derive_read_paths(command: str) -> list:
+    """The path words each shell read of `command` reads, in order, each once (TOOL-dLinkedLibrary-52 S51): the
+    plain words of a READ_PROGRAMS segment, past the pattern of a PATTERN_PROGRAMS one, `git grep`'s likewise
+    and `git show <rev>:<path>`'s path, each under the directory a `cd` before it or the segment's `git -C`
+    names. A word is not checked to exist; a read inside `bash -c` is not seen, as `extract_segments` says."""
+    out, at = [], ""
+    for words, _sep in extract_segments(command):
+        k = _derive_program(words)
+        if k is None:
+            continue
+        head = _derive_basename(words[k]).lower().removesuffix(".exe")
+        args, here = words[k + 1:], at
+        if head == "cd":
+            at = resolve_read_path(at, args[0]) if args else ""
+            continue
+        if head == "git":
+            while len(args) > 1 and args[0] == "-C":
+                here, args = resolve_read_path(here, args[1]), args[2:]
+            if args[:1] == ["show"]:
+                out += [w.split(":", 1)[1] for w in args[1:] if not w.startswith("-") and ":" in w[1:]]
+                continue
+            if args[:1] != ["grep"]:
+                continue
+            head, args = "grep", args[1:]
+        if head not in READ_PROGRAMS:
+            continue
+        pattern = head in PATTERN_PROGRAMS
+        named = next((i for i, w in enumerate(args) if w.lower() in PATTERN_OPTIONS), None)
+        if named is not None:
+            args, pattern = args[:named] + args[named + 2:], False
+        plain = [w for w in args if w and not w.startswith("-")]
+        out += [resolve_read_path(here, w) for w in (plain[1:] if pattern else plain)]
+    return list(dict.fromkeys(out))
+
+
 def derive_tool_class(name, tool_input) -> tuple:
     """`(cls, flags, verb, slug)` of one tool call, decided from its input IN MEMORY.
 
     Nothing of the input survives but these four. A shell command naming the driver is redacted
     before its tokens are read, so a verb or slug can never carry a value the table recognises.
     """
+    # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of the unattended kit's gate-guard.js; two
+    # kits, no shared runtime. A third reader of the rule moves it to one fixture both suites read.
+    if name == WRAP_UP_TOOL:
+        asks = isinstance(tool_input, dict) and (
+            (isinstance(tool_input.get("ask"), str) and tool_input["ask"].strip() != "")
+            or tool_input.get("blocked") is True)
+        return ("ask" if asks else "other"), (), None, None
     if name not in SHELL_TOOLS:
         return TOOL_CLASSES.get(name, "other"), (), None, None
     command = tool_input.get("command") if isinstance(tool_input, dict) else None

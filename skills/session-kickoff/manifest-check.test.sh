@@ -1175,7 +1175,7 @@ exec 9>&-; rm -f "$TMP/openstdin"
 
 # AC4 — the node cell: the real registry at HEAD, then the two fixtures, then no key at all.
 if [ "$CUSER" = daily-agent ]; then
-  check_eq "AC4 node — resolves this node from the real AGENTS.md" "node — a · daily-agent @ COMPEETO-AGENT" "$(read_cell node "$NONCE-t1")"
+  check_eq "AC4 node — resolves this node from the real AGENTS.md" "node — a · daily-agent @ DESKTOP-V6FBSJD" "$(read_cell node "$NONCE-t1")"
 else
   echo "skip AC4 the exact tag against the real AGENTS.md: this node's user is '$CUSER', and the row the spec names is node a's (the fixture arms below decide the predicate)"
 fi
@@ -1719,6 +1719,44 @@ printf 'import time\ntime.sleep(5)\n' > "$R/$mm_kit/memory_index.py"
 export CARD_MEMORY_BOUND=1
 run_card "memory cell: a measure past the bound is a skipped: line at exit 0" "$R" 0 "memory — skipped: the measure did not answer within 1s" --card --write --session "$NONCE-t80d"
 unset CARD_MEMORY_BOUND
+
+# TOOL-dLinkedLibrary-10 AC3 AC4 AC5 AC9 — the `retrofit —` cell over a stub `retrofit_progress.py` the
+# resolver finds as the repo's one tracked file of that name, rewritten between card writes: its head line
+# and rows after `health —` and before `recent —`, the regrammared segment and row, the row cap, and each
+# other state one line with the card still written. Staged red by moving the `derive_retrofit_line` call
+# after the `recent —` print. WHAT THIS DOES NOT CHECK: the real module's figures, which its own
+# `retrofit progress selftest` leg holds.
+mkrepo none-retro
+run_card "retrofit cell: no module is a skipped: line at exit 0" "$R" 0 "retrofit — skipped: no memory-tree retrofit_progress.py resolves in this tree" --card --write --session "$NONCE-t82a"
+mkrepo retrocell; rp_kit=memory-tree; rp_mod="$R/$rp_kit/retrofit_progress.py"; mkdir -p "$R/$rp_kit"
+printf 'print("pa\\tarmed\\t9\\t5\\t2")\nprint("pb\\tabsent\\t-\\t-\\t-")\n' > "$rp_mod"
+commit_all "$R" "the stub progress read"
+read_retro_cell() { awk '/^retrofit — /{f=1; print; next} f && /^  /{print; next} f{exit}' "$R/.git/orientation/$1.md" | tr '\n' '|' | sed 's/|$//'; }
+run_card "retrofit cell: --card --write over a stub progress read" "$R" 0 - --card --write --session "$NONCE-t82b"
+check_eq "retrofit cell: the head line sums the armed population, its row below, the absent one uncounted" \
+  "retrofit — 1 populations · 9→5 · drained 2 this period · reads not installed|  pa 9→5 · drained 2" "$(read_retro_cell "$NONCE-t82b")"
+check_eq "retrofit cell: sits after health — and before recent —" "health retrofit recent" \
+  "$(grep -oE '^(health|retrofit|recent) —' "$R/.git/orientation/$NONCE-t82b.md" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
+printf 'print("pa\\tarmed\\t9\\t5\\t2")\nprint("pr\\tregrammared\\t-\\t4\\t2")\n' > "$rp_mod"
+run_card "retrofit cell: a regrammared population" "$R" 0 - --card --write --session "$NONCE-t82c"
+check_eq "retrofit cell: a regrammared population is a head segment and its own row, never summed" \
+  "retrofit — 1 populations · 9→5 · drained 2 this period · 1 regrammared · reads not installed|  pa 9→5 · drained 2|  pr regrammared · 4 now · drained 2" \
+  "$(read_retro_cell "$NONCE-t82c")"
+: > "$rp_mod"; for rp_i in 1 2 3 4 5 6 7; do printf 'print("p%s\\tarmed\\t%s\\t%s\\t0")\n' "$rp_i" "$((rp_i * 10))" "$rp_i" >> "$rp_mod"; done
+run_card "retrofit cell: seven armed populations" "$R" 0 - --card --write --session "$NONCE-t82d"
+check_eq "retrofit cell: five rows by count now, then the rest counted" \
+  "retrofit — 7 populations · 280→28 · drained 0 this period · reads not installed|  p7 70→7 · drained 0|  p6 60→6 · drained 0|  p5 50→5 · drained 0|  p4 40→4 · drained 0|  p3 30→3 · drained 0|  … 2 more" \
+  "$(read_retro_cell "$NONCE-t82d")"
+printf 'print("pa\\tabsent\\t-\\t-\\t-")\nprint("pb\\tunarmed\\t-\\t-\\t-")\n' > "$rp_mod"
+run_card "retrofit cell: no population armed is not seeded at exit 0" "$R" 0 "retrofit — not seeded: 2 populations registered, none armed" --card --write --session "$NONCE-t82e"
+: > "$rp_mod"
+run_card "retrofit cell: no population registered is a skipped: line at exit 0" "$R" 0 "retrofit — skipped: no ledger population is registered" --card --write --session "$NONCE-t82f"
+printf 'import sys\nprint("retrofit_progress: a stub refusal", file=sys.stderr)\nsys.exit(2)\n' > "$rp_mod"
+run_card "retrofit cell: a refusal is its stderr line at exit 0" "$R" 0 "retrofit — skipped: retrofit_progress: a stub refusal" --card --write --session "$NONCE-t82g"
+printf 'import time\ntime.sleep(5)\n' > "$rp_mod"
+export CARD_RETROFIT_BOUND=1
+run_card "retrofit cell: a read past the bound is a skipped: line at exit 0" "$R" 0 "retrofit — skipped: the progress read did not answer within 1s" --card --write --session "$NONCE-t82h"
+unset CARD_RETROFIT_BOUND
 
 # TOOL-aSparedSpawn-11 S6, AC9 — a card write OUTSIDE the `cli —` block starts no `claude`. A stub that
 # appends to a log stands first on PATH for one write; the log must not exist after it. Staged red by
@@ -2630,7 +2668,8 @@ rm -f "$CWT/.unattended.conf"; unset CARD_OVERLAP_BOUND CARD_CLAIMS_BOUND
 # (TOOL-dWellOiledMachine-34 S8), seeded here in grammar v1 and removed after; nothing else in this
 # suite writes one. Epochs count back from one clock read: two events an hour old, one thirty hours old
 # (outside the 24-hour window), and one line the grammar refuses. The cell is read as
-# the line DIRECTLY ABOVE the `## pockets` section, or above `recent —` where the card carries none
+# the line DIRECTLY ABOVE the `retrofit —` cell (TOOL-dLinkedLibrary-10 S3 puts it next), else above the
+# `## pockets` section, or above `recent —` where the card carries none
 # (TOOL-dPlacedRequest-9 S4 puts the section between them), the position the startup split needs. WHAT THIS DOES NOT CHECK:
 # any writer, whose own suite owns its call site, or the journal's grammar, which the read verb owns.
 HLOG="$CCLONE/.git/runlog/health.log"; HLNOW=$(date -u +%s); mkdir -p "${HLOG%/*}"
@@ -2640,12 +2679,12 @@ printf 'v=1\tt=%s\tp=health\tev=once\tclass=hookspath-set\tsource=check-wiring\t
 run_card "AGH8 AC7 --card --write over a seeded health log" "$CWT" 0 - --card --write --session "$NONCE-h7"
 check_eq "AGH8 AC7 the health — line counts the window, names its kinds and the unreadable line, directly above the pockets section" \
   "health — 2 in the last 24h of 3 logged · check-wiring hookspath-set ×1 · run-gates retry-passed ×1 · 1 unreadable" \
-  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h7")")"
+  "$(awk '/^(retrofit — |## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h7")")"
 rm -f "$HLOG"
 run_card "AGH8 AC8 --card --write with no health log" "$CWT" 0 - --card --write --session "$NONCE-h8"
 check_eq "AGH8 AC8 an absent log reads none recorded on the same line position, never a zero it did not read" \
   "health — none recorded: no runlog/health.log in the git common dir" \
-  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h8")")"
+  "$(awk '/^(retrofit — |## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h8")")"
 
 # C12 — the manifest carries no CR byte. Round 3's M1: the §B bullet ABOUT raw CR bytes had its own
 # CR eaten twice by text-mode rewrites, leaving a sentence that said a newline becomes a newline.
@@ -2823,7 +2862,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # above for its three held lines; no suite ran in the pass, the plant was run alone by direct CLI.
 # +4: RAISED by TOOL-dWellOiledMachine-35 AC6 — the K35 block's three check_eq calls and one run_card, counted
 # off the block; no suite ran in the pass, the block was probed alone over a scratch clone.
-FLOOR_ASSERTIONS=454
+# +12: RAISED by TOOL-dLinkedLibrary-10's `retrofit —` block, eight run_card and four check_eq calls,
+# counted off the block; no suite ran in the pass, each stub state was probed alone over a scratch fixture.
+FLOOR_ASSERTIONS=466
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

@@ -85,6 +85,9 @@ SCRATCH_EXPECT = {
     # The arm COUNT is deliberately not stated: it moves every time the engine gains a predicate,
     # and a number here would make each new arm red this table for no reason it can name.
     "playbook render selftest": "render_playbook.selftest OK",
+    # TOOL-dLinkedLibrary-23 S6: the legacy-capture selftest the playbook-render entry ships, its plant
+    # count unstated for the reason the arm count above is.
+    "adopt instructions selftest": "plant(s) · PASS",
     "micro-format definitions": "microformats OK —",
     "micro-format gate selftest": "PASS (",
     "line length": "NOT ADOPTED — no declaration at",

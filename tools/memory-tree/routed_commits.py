@@ -95,7 +95,9 @@ THE DEVIATION JOIN (TOOL-dTrueNorth-4) is hosted here, its core `deviation_join.
 populations this leg already reads: the RANGE half asks whether each design or spec departure in
 the pushed range had its deviation record in its departing commit's tree, the WHOLE half joins every
 departure at HEAD and grades every approver. Its lines follow this leg's under `routed-commits:
-deviation`, and it runs the chain's `report` value, so it never moves the exit. Off unless the conf
+deviation`, and it runs the chain's `report` value, so a chain member never moves the exit. A member of a
+build opened on or after `DEVIATION_BUILDS_CUTOFF` that no record joins does, one finding each
+(TOOL-dFreeFlow-2 S6). Off unless the conf
 declares all four DESIGN_* keys, in one line and with no git call, so the
 constant spawn count holds there; armed, its spawns grow with the chain-build specs' revisions. A
 declared design it cannot measure is REFUSED, exit 2.
@@ -768,18 +770,21 @@ def check_routed_commits(repo, env) -> tuple:
         for w in stale:
             lines.append(f"{SAY} FAILED — ROUTED_COMMIT_WAIVED lists {w}, which is not a violation in the graded "
                          f"population: a stale waiver widens nothing, remove it")
-    # TOOL-dTrueNorth-4 S7: the deviation join over the populations just read. It lists and never moves
-    # the exit, which stays this leg's own verdict.
-    return (1 if failed else 0), lines + limit_lines + check_deviation_join(repo, conf, read)
+    # TOOL-dTrueNorth-4 S7: the deviation join over the populations just read. A chain member lists and
+    # never moves the exit; a cutoff build's unrecorded member does (TOOL-dFreeFlow-2 S6).
+    join_lines, join_found = check_deviation_join(repo, conf, read)
+    return (1 if failed or join_found else 0), lines + limit_lines + join_lines
 
 
-def check_deviation_join(repo, conf, read) -> list:
-    """The deviation join's lines (TOOL-dTrueNorth-4 S7), hosted over the populations this leg read:
-    `read` is `[(mode, label, commits)]`, its WHOLE list among them, so the join reads history once.
+def check_deviation_join(repo, conf, read) -> tuple:
+    """`(lines, findings)` of the deviation join (TOOL-dTrueNorth-4 S7), hosted over the populations this
+    leg read: `read` is `[(mode, label, commits)]`, its WHOLE list among them, so the join reads history once.
 
     Its RANGE half asks whether each member departing in the pushed range has its record in that
     commit's tree; its WHOLE half joins every member at HEAD and grades every approver. It runs the
-    chain's values, `report` and `author-recorded`, so it lists and never moves the exit. Its states are
+    chain's values, `report` and `author-recorded`, so a chain member lists and never moves the exit.
+    `findings` counts the WHOLE half's members of a build opened on or after `DEVIATION_BUILDS_CUTOFF`
+    that no record joins, which the caller folds into its exit (TOOL-dFreeFlow-2 S6). Its states are
     the key rule's, `design_lib.read_design_keys` (TOOL-dTrueNorth-16 S5): OFF when all four DESIGN_*
     keys are blank, one line and no git call, so a tree declaring no design keeps this leg's constant
     spawn count. ARMED, its spawns grow with the chain-build specs' revisions. A partial key set, and a
@@ -790,8 +795,9 @@ def check_deviation_join(repo, conf, read) -> list:
     try:
         armed, why = deviation_join.read_join_state(repo, conf)
         if not armed:
-            return [f"{SAY}: deviation join off — {why}"]
-        return [f"{SAY}: {ln}" for ln in deviation_join.read_host_lines(repo, conf, read)]
+            return [f"{SAY}: deviation join off — {why}"], 0
+        lines, found = deviation_join.read_host_lines(repo, conf, read)
+        return [f"{SAY}: {ln}" for ln in lines], found
     except deviation_join.Unmeasured as exc:
         raise Refusal(f"the deviation join is armed and measures nothing: {exc}") from None
 

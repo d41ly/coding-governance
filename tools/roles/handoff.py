@@ -54,6 +54,13 @@ and only an `inline` task carries the blocks. Every route of today's one adapter
 `when-not-static`, the default, puts no charter in any task, and `always` refuses with exit 1, naming the
 key, the role and the file that carries its charter, since the charter would reach it twice. With no
 policy kit the render prints one `instructions.task-charter unread` note and takes `when-not-static`.
+THE HANDED POLICY KEYS (TOOL-dFreeFlow-13): each key of `roles_lib.HANDED_POLICY_KEYS` whose backticked
+spelling the role's rendered text holds is handed in the task as an authored `material` block, `### <key>`, a
+blank line and the value `roles_lib.read_policy_setting` answers with its catalogue default, so a builder
+rendered here finds the `build.divergence` value its text names. The block carries no fact line, so a policy
+edit after the render refuses nothing at the spawn; with no policy kit no block is written; a refused read
+refuses the render as the reader raises it. `render_policy_blocks` writes them, and the catalogue checker's
+R17 grades the tuple against the roles' citations.
 Where the playbook kit's document registry reads, each block sits in the envelope of its level
 (PLAY-dOrderedCharter-5 S2), opened under its section's heading: the `## Role` body in the agent file's row,
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
@@ -92,7 +99,9 @@ refuses with exit 1, writing nothing, an item no composed row declares, a compos
 names another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The task then closes, after the `reads` blocks, with
 five blocks, `roles_lib.WORK_ORDER_BLOCKS`: `### item`, the tag, its step and its outcome set; `### inputs`,
 each of the item's inputs handed as content under its own `### <field tag>` heading, its fact line two below
-and its content fenced after it, an optional one the render cannot resolve named on the `Not supplied` line; `### allowance`, the path
+and its content fenced after it, an optional one the render cannot resolve named on the `Not supplied` line,
+and an input the role's `reads` blocks already handed left out and named, in the item's order, on the one
+``Handed above: `<key>`, `<key>`.`` line the block then opens with (TOOL-dFreeFlow-4 S5); `### allowance`, the path
 prefixes `roles_lib.derive_allowance` gives the item's write class: none, the build's `spec/` or `reviews/`
 folder, the memory root, or for a `product` item each path `--allowance` grants, which must sit under a
 `ROUTED_PATHS` entry, a `product` item granted none refused, so pass the unit's `--dispatch --writes` set and
@@ -112,7 +121,8 @@ writer's own, `--allowance` too, and the prompt writer's marker carries `item=-`
 error. `--framed-by` reads the prompt writer's return off its own transcript, `read_framing`, and refuses with
 exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, no session, no
 `agent-<id>.jsonl` in its `subagents` folder, a `.meta.json` type other than `gov-prompt-writer`, a first record
-opening with no marker of a `gov-prompt-writer` work order of this build, no return text, a return
+opening with no marker of a `gov-prompt-writer` work order of this build, no return text (a `SubagentHandback`
+message counting as the agent's last assistant text, TOOL-dQuickFold-3), a return
 `roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
 task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:population`,
 `### framing:added` and `### framing:no-stop`, one per field the return carries, each verbatim, the first
@@ -169,7 +179,8 @@ is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`,
 charter (TOOL-aOrientedCast-17).
 
 `agent-return --agent <id>` prints one JSON object, `{"agent", "type", "text"}`: the agent's id, its
-`.meta.json` `agentType` and its last assistant text, its transcript `subagents/agent-<id>.jsonl` beside the
+`.meta.json` `agentType` and its last assistant text, a `SubagentHandback` message counting as that text
+(TOOL-dQuickFold-3), its transcript `subagents/agent-<id>.jsonl` beside the
 session `agents` finds, the id reaching a path only in `PATH_ID_RE`'s shape; exit 1 naming the id, the
 session or the transcript it does not find (TOOL-dBoundRoles-43 S56). The loop kit's `placement.py place
 --agent` runs it, so a placement is bound to the orientation scout's own words.
@@ -220,7 +231,8 @@ parses. Any other stop, a harness stage's whose return its stage schema grades, 
 path or an unreadable first record included, exits 0 printing nothing and writing no record, so it never
 reaches the retry count. Its role is the payload's `agent_type`, an `agent`-true slot of
 `roles_lib.load_roles`; a payload naming none prints nothing. Its return is the payload's
-`last_assistant_message`, else the last assistant text of that transcript, and its work order the
+`last_assistant_message`, else the last assistant text of that transcript, a `SubagentHandback` message
+counting as it, and its work order the
 marker the route test read.
 `roles_lib.check_return` grades the return; on defects, while the attempts recorded for the agent are
 fewer than the policy key `roles.retries`, read by `roles_lib.read_policy_setting` with its catalogue
@@ -293,7 +305,8 @@ that checker's rule. A required key resolving to nothing, an empty value or a pl
 and writes nothing; an optional one is named on the `Not supplied` line. A relative path
 given to `--card`, `--out`, an `--input`, `--upstream` or `check` is read from the repository root.
 
-Every value is handed as content (TOOL-dBoundRoles-13): its block opens with a fact line,
+Every value is handed as content (TOOL-dBoundRoles-13), but what `roles.handoff-inputs = "reference"` hands by
+reference, below: its block opens with a fact line,
 `<!-- gov:fact key=<key> class=<class> -->`, `roles_lib.FACT_RE`'s grammar, then the content inside a fence of
 backticks one longer than its longest backtick run and at least three, `roles_lib.render_handed_fence`'s, so a
 fact or marker line the content quotes is content to every reader, each of which walks
@@ -311,6 +324,20 @@ so no agent types one. The hooks kit's spawn guard re-derives each `blob:` and `
 refuses a moved one. `facts` prints, as one line of JSON, the list `[{name, key, class, text}]` of each
 `--input` as `render` hands it, refusing as it refuses; a caller that cannot spawn through the guard, the
 unit harness's caller, passes it on.
+THE HANDOFF BY REFERENCE (TOOL-dFreeFlow-4): the policy key `roles.handoff-inputs`, read once per `render` and
+once per `facts` by `read_handoff_mode` through `roles_lib.read_policy_setting` with its catalogue default, None
+reading `reference` and any value but `reference` or `content` refused naming the key. Under `reference`, the
+default, `input:spec` and `input:prompt` keep their `record:` fact line and hand, inside the fence, the one
+`render_reference_line`, `Handed by reference, not copied: read <path> whole before you act on it; the fact key
+above names the blob it was cut at.`, no line of the file; `derive_input_facts` makes that cut for both verbs.
+The card is neither copied nor pinned: no key is cut from it, the task carries no `## Card` block, `card:route` is
+`render_route_line`'s `build <slug> · unit <unit|-> · spec <path|->`, card or no card, and any other `card:` or
+`task:` value the card holds is one line naming the section or field and the card's path; each is authored text
+with no fact line, and the card is resolved only where such a key needs its path. `brief:` keys, `input:code`,
+`upstream:rows` and `input:work-order` are handed as content under both values. Under `content` every value is
+handed as content, as before the key. What `reference` does not check: that the role reads the file its
+reference line names, that the file is unchanged between the spawn and that read, which on the harness route no
+spawn guard re-cuts, and that a pointer line's card still holds the section when the role reads it.
 
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
 environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
@@ -464,6 +491,8 @@ CARD_FILE_REL = ".claude/orientation-card.md"
 LEDGER_TAIL = "-agent-ledger.md"
 UNKNOWN = "unknown"
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+#: TOOL-dQuickFold-3 S1: the harness's hand-back tool, whose `input.message` is a background agent's return.
+HANDBACK_TOOL = "SubagentHandback"
 SESSION_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 #: A run id or an agent id reaches a path only in this shape.
 PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -488,6 +517,10 @@ RETRIES_KEY = lib.RETRIES_KEY
 #: TOOL-dBoundRoles-10 S4: the policy key saying what an item a role must perform becomes when no agent
 #: can be spawned, read before `--stand-in`'s waiver check.
 NO_SPAWN_KEY = "roles.no-spawn"
+#: TOOL-dFreeFlow-4 S1 S2: the policy key choosing how a render hands its path inputs and the card, and the path
+#: inputs `reference` hands as their pinned blob and one reference line instead of a copy (S3).
+HANDOFF_INPUTS_KEY = "roles.handoff-inputs"
+REFERENCE_INPUTS = ("spec", "prompt")
 #: TOOL-dTotalRecall-4 S6: `builds.agent-root`'s catalogue default, applied where no reader answers, and
 #: the `## Task` opening's root line per value; `%s` is the build README's path.
 AGENT_ROOT_DEFAULT = "work-order"
@@ -834,17 +867,63 @@ def read_repo_file(root, name, value):
         raise lib.RolesError("%s — %s cannot be read as UTF-8: %s" % (name, value, e))
 
 
-def derive_input_facts(root, inputs):
+def read_handoff_mode(root):
+    """`reference` or `content`, the value of `HANDOFF_INPUTS_KEY` in the repository at `root` (TOOL-dFreeFlow-4 S2),
+    read through `lib.read_policy_setting` with its catalogue default; None, which no policy kit answers, reads as
+    `reference`. Any other value raises RolesError naming the key, and a refused read raises as the reader does."""
+    value = lib.read_policy_setting(HANDOFF_INPUTS_KEY, root, with_default=True)
+    if value is None:
+        return "reference"
+    if value not in ("reference", "content"):
+        raise lib.RolesError("%s reads %r, neither reference nor content, so no input can be handed; set it to "
+                             "one of the two in .governance/policy.toml" % (HANDOFF_INPUTS_KEY, value))
+    return value
+
+
+def render_policy_blocks(root, role_text):
+    """The `### <key>` blocks the task hands for the policy keys the role cites (TOOL-dFreeFlow-13 S2): for each
+    member of `lib.HANDED_POLICY_KEYS`, in order, whose backticked spelling `role_text` holds, its heading, a blank
+    line and the value `lib.read_policy_setting` answers with its catalogue default. A value of None, which no
+    policy kit answers, adds no block; a refused read raises RolesError as the reader raises it."""
+    blocks = []
+    for key in lib.HANDED_POLICY_KEYS:
+        if "`%s`" % key not in role_text:
+            continue
+        value = lib.read_policy_setting(key, root, with_default=True)
+        if value is not None:
+            blocks.append("### %s\n\n%s" % (key, value))
+    return blocks
+
+
+def render_reference_line(rel):
+    """The one line a `reference` block hands in place of the file `rel` names, no trailing newline (TOOL-dFreeFlow-4
+    §4 "The reference line"): the role reads the file itself, and the block's fact line names the blob it was cut at."""
+    return ("Handed by reference, not copied: read %s whole before you act on it; the fact key above names the blob "
+            "it was cut at." % rel)
+
+
+def render_route_line(slug, unit, spec):
+    """`build <slug> · unit <unit> · spec <path>`, the `card:route` value a `reference` render derives instead of
+    copying the card (TOOL-dFreeFlow-4 §4 "The card under reference"): the unit `-` with no `--unit` and the spec
+    `-` with no `input:spec`."""
+    return "build %s · unit %s · spec %s" % (slug, unit or "-", spec or "-")
+
+
+def derive_input_facts(root, inputs, mode):
     """`{"input:<name>": (key, text)}` of each `--input`, in the order given (TOOL-dBoundRoles-13 S3): `spec`
     and `prompt` hand the file's text keyed `record:<path>@<sha12>`, `code` the file's text keyed
     `blob:<path>@<blob12>:1-<n>` (§8 F4), and a typed argument its value keyed `cmd:` over the fixed argv
-    `--input`, NUL, `<name>`. `render_handoff` and the `facts` verb both cut here, so one input keys one way
-    by either route; a path input naming no file inside the repository raises RolesError naming it."""
+    `--input`, NUL, `<name>`. Under `mode` `reference` a `REFERENCE_INPUTS` file keys the same way and its text
+    is `render_reference_line`'s, no line of the file (TOOL-dFreeFlow-4 S3). `render_handoff` and the `facts`
+    verb both cut here, so one input keys and hands one way by either route; a path input naming no file inside
+    the repository raises RolesError naming it."""
     out = {}
     for name, v in inputs.items():
         if name in PATH_INPUTS and v:
             rel, raw, text = read_repo_file(root, "input:" + name, v)
             key = lib.derive_fact_key("blob" if name == CODE_INPUT else "record", rel, raw)
+            if mode == "reference" and name in REFERENCE_INPUTS:
+                text = render_reference_line(rel)
         else:
             text, key = v, lib.derive_fact_key("cmd", ["--input", name], v)
         out["input:" + name] = (key, text.replace("\r\n", "\n"))
@@ -855,12 +934,14 @@ def print_input_facts(root, memory_root, slug, inputs):
     """S5 of TOOL-dBoundRoles-13: one line of JSON, the list `[{name, key, class, text}]` of each `--input` as
     `render_handoff` hands it, the text with its blank edges trimmed and fenced by `lib.render_handed_fence` as a
     block's is, so no line of it is read as a heading or a marker (TOOL-dBoundRoles-92); the build folder that does
-    not exist, an input naming no file and an empty or placeholder value refuse as the render refuses."""
+    not exist, an input naming no file and an empty or placeholder value refuse as the render refuses. The text is
+    cut under `read_handoff_mode`'s value, so a `reference` spec or prompt is its fenced reference line
+    (TOOL-dFreeFlow-4 S3)."""
     build_dir = root / memory_root / "builds" / slug
     if not build_dir.is_dir():
         raise lib.RolesError("the build folder %s does not exist" % build_dir.as_posix())
     facts = []
-    for name, (key, text) in derive_input_facts(root, inputs).items():
+    for name, (key, text) in derive_input_facts(root, inputs, read_handoff_mode(root)).items():
         text = BLANK_EDGES_RE.sub("", text)
         if check_placeholder(text):
             raise lib.RolesError("%s — not supplied; pass --input %s=<value>" % (name, name[6:]))
@@ -1133,6 +1214,31 @@ def read_agent_root(root, notes):
         return AGENT_ROOT_DEFAULT
 
 
+def read_reuse_slot(root, slug, unit, role):
+    """The text of the `task:reuse` block for `unit` (TOOL-dLinkedLibrary-2 S8), or None where it hands
+    none: the codebase-map kit's `house_index.py --slot` run as a subprocess under CHECKER_BOUND_S, the kit
+    found by `resolve_kit_dir`, its non-empty stdout the block. No resolver, a run past the bound or a refusal
+    hands `not searched — <why>` under `reuse.delivery` `rendered`, the default, and nothing under `on-demand`."""
+    argv = ["--slot", slug, unit, "--role", role]
+    try:
+        kit = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        r = subprocess.run([sys.executable, str(kit / "house_index.py"), *argv], cwd=str(root), env=env,
+                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                           timeout=CHECKER_BOUND_S)
+        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
+        text = r.stdout.strip()
+    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
+        why, text = str(exc).split("\n")[0], ""
+    if why is not None:
+        try:
+            delivery = lib.read_policy_setting("reuse.delivery", root, with_default=True) or "rendered"
+        except lib.RolesError:
+            delivery = "rendered"
+        text = "not searched — %s" % why if delivery == "rendered" else ""
+    return text or None
+
+
 class ReadRefused(lib.RolesError):
     """TOOL-dTotalRecall-9 S8: the memory read set refused, so the render is refused, exit 2."""
 
@@ -1226,7 +1332,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         if rows.strip():   # an empty rows file hands nothing, so the key reads as not supplied
             values[UPSTREAM_KEY] = rows + "\n\n" + UPSTREAM_CONTRACT
             fact_keys[UPSTREAM_KEY] = lib.derive_fact_key("record", rel, raw)
-    for name, (key, text) in derive_input_facts(root, inputs).items():
+    # TOOL-dFreeFlow-4 S2 S3: the key read once per render, a `reference` spec or prompt handed as its reference line
+    mode = read_handoff_mode(root)
+    for name, (key, text) in derive_input_facts(root, inputs, mode).items():
         values[name], fact_keys[name] = text, key
     # TOOL-dBoundRoles-4 S1: the destination's resolved work order, handed as content keyed by the fixed argv
     # `--for`, NUL, `<role>` over the text, which the renderer composed and no agent typed
@@ -1307,6 +1415,15 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     item_keys = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in (declaration or {}).get("inputs") or ()
                                          if isinstance(x, str) and x.strip())]
     wanted = reads + item_keys
+    # TOOL-dLinkedLibrary-2 S8: a named unit's reuse slot is the `task:reuse` block of every role it is handed to,
+    # the card's authored `**Reuse:**` value after it; a role reading no `task:` key reads the card for that value
+    # only where a kickoff checker resolves to name its labels
+    reuse = read_reuse_slot(root, slug, unit, role) if unit else None
+    if reuse is not None:
+        if any(k.startswith("task:") for k in wanted) or (resolve_kickoff_checker(root) and resolve_bash()):
+            wanted.append("task:reuse?")
+        if "task:reuse" not in [k.rstrip("?") for k in reads]:
+            reads.append("task:reuse?")
     card = brief = None
     why, labels = {}, {}
     if any(k.startswith("task:") for k in wanted):
@@ -1328,21 +1445,48 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                                  "labels, and the task fields are %d" % (checker.as_posix(), r.returncode,
                                                                           len(derived), len(TASK_FIELDS)))
         labels = dict(zip(derived, TASK_FIELDS))
-    if any(k.startswith(("task:", "card:")) for k in wanted):
+    # TOOL-dFreeFlow-4 S4: under `reference` no key is cut from the card. `card:route` is the derived route line,
+    # card or no card, and any other card or task value the card holds is a pointer line naming the card; each is
+    # authored text with no fact line, kept in `pointers`. The card is resolved only where such a key needs its path.
+    pointers = set()
+    if mode == "reference" and any(k.rstrip("?") == "card:route" for k in wanted):
+        spec = inputs.get("spec")
+        values["card:route"] = render_route_line(
+            slug, unit, spec and pathlib.Path(os.path.normpath(root / spec)).relative_to(root).as_posix())
+        pointers.add("card:route")
+    if any(k.startswith(("task:", "card:")) and k.rstrip("?") not in pointers for k in wanted):
         card, why["card"] = resolve_card_path(root, card_arg)
         card_text = lib.load_text(card) if card else ""
-        if card:
+        if card and mode == "content":
             # the session's card is `card/<session id>`; a `--card` inside the repository its own path, else
             # `card/<stem>` (TOOL-dBoundRoles-13 S1)
             ref = (card.relative_to(root).as_posix() if card_arg is not None and root in card.parents else
                    "card/%s" % (card.stem if card_arg is not None else os.environ.get("CLAUDE_CODE_SESSION_ID", "")))
             fact_keys["task"] = fact_keys["card"] = lib.derive_fact_key("record", ref, card.read_bytes())
-        values.update(("task:" + f, v) for f, v in extract_task_fields(card_text, labels).items())
+        held = {"task:" + f: v for f, v in extract_task_fields(card_text, labels).items()}
         for k in wanted:
-            if k.startswith("card:") and card:
+            if k.startswith("card:") and card and k.rstrip("?") not in pointers:
                 section = extract_card_section(card_text, k.rstrip("?")[5:])
                 if section is not None:
-                    values[k.rstrip("?")] = section
+                    held[k.rstrip("?")] = section
+        if mode == "reference" and card:
+            shown = card.relative_to(root).as_posix() if root in card.parents else card.as_posix()
+            label = {f: l for l, f in labels.items()}
+            for key, v in list(held.items()):
+                if check_placeholder(BLANK_EDGES_RE.sub("", v)):
+                    continue   # a value the card does not fill is named on the `Not supplied` line as before
+                held[key] = ("Read the %s field of the card's ## task section at %s; it is neither copied nor pinned "
+                             "here." % (label.get(key[5:], key[5:]), shown) if key.startswith("task:") else
+                             "Read the ## %s section of the card at %s; it is neither copied nor pinned here."
+                             % (key[5:], shown))
+                pointers.add(key)
+        values.update(held)
+    if reuse is not None:
+        authored = BLANK_EDGES_RE.sub("", values.get("task:reuse", ""))
+        values["task:reuse"] = reuse + ("\n\nauthored: %s" % authored if not check_placeholder(authored) else "")
+        fact_keys["task:reuse"] = lib.derive_fact_key("cmd", ["--slot", slug, unit, "--role", role],
+                                                      values["task:reuse"])
+        pointers.discard("task:reuse")   # derived from the slot command, so a fact line, not a pointer
     if any(k.startswith("brief:") for k in wanted):
         prompts = build_dir / "prompts"
         brief = resolve_brief_record(prompts, inputs.get("prompt") and pathlib.Path(
@@ -1368,6 +1512,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # slot is the frame's (TOOL-dBoundRoles-23 S1), and the role's parsed return template feeds slots 6 and 9.
     # TOOL-dBoundRoles-24 S3: the keys of the facts this work order hands, each added where its block is placed
     blocks, absent, reasons, handed_keys = [], [], [], set()
+    # TOOL-dFreeFlow-14 S1: the `reads` keys whose block this loop appended, the set the item loop's skip tests
+    handed_reads = set()
     try:
         template = lib.parse_return_template(keys.get("return"))
     except lib.RolesError:   # the catalogue checker's R2 names it; the frame then states no bound and no set
@@ -1375,6 +1521,11 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     for k in reads:
         key = k.rstrip("?")
         v = BLANK_EDGES_RE.sub("", values.get(key, ""))
+        if key in pointers and not check_placeholder(v):
+            # TOOL-dFreeFlow-4 S4: a route or pointer line is authored text under its heading, no fact line above it
+            blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), "### %s\n\n%s" % (key, v), None))
+            handed_reads.add(key)
+            continue
         if not check_placeholder(v):
             # TOOL-dBoundRoles-13 S3: the fact line, then the content, under the `reads` key's heading; the content
             # inside a fence no line of it can close, the fact line outside it (TOOL-dBoundRoles-38 S2); a typed
@@ -1389,6 +1540,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root), v if typed else fence)
             # TOOL-dBoundRoles-23 S1: each block carries its frame slot and its handed fences
             blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), part, None if typed else [(0, fence)]))
+            handed_reads.add(key)
             continue
         src, path = sources[key.split(":")[0]]
         what = ("no %s: %s" % (src, why[src])) if why.get(src) else (
@@ -1401,16 +1553,28 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         else:
             absent.append(key)
             reasons += [what] if why.get(src) and what not in reasons else []
+    # TOOL-dFreeFlow-13 S2: each policy key the role's text cites, its value an authored material block with no fact line
+    blocks += [("material", block, None) for block in render_policy_blocks(root, role_text)]
     if declaration is not None:
         # TOOL-dBoundRoles-3 S2: each input of the item handed as content under its own level-3 heading, a `reads`
-        # key spelled as its `field.` tag, its fact line two below; one it cannot resolve refuses or is not supplied
-        subs, fences = [], []
+        # key spelled as its `field.` tag, its fact line two below; one it cannot resolve refuses or is not supplied.
+        # TOOL-dFreeFlow-4 S5: an input the role's `reads` blocks already handed is left out, each one named, in the
+        # item's order, on the one `Handed above:` line the block opens with; a pointer key is authored, unfenced.
+        # TOOL-dFreeFlow-14 S1: the skip tests the keys whose block was handed, never the declared `reads`, so an
+        # unresolved key falls through to the refusal or the `Not supplied, optional:` line below
+        above, subs, fences = [], [], []
         for k in item_keys:
             key = k.rstrip("?")
+            if key in handed_reads:
+                above.append(key)
+                continue
             head = lib.derive_field_tag(key) if key in lib.READ_KEYS else key
             v = BLANK_EDGES_RE.sub("", values.get(key, ""))
             fact = fact_keys.get(key) or fact_keys.get(key.split(":")[0])
-            if fact and not check_placeholder(v):
+            if key in pointers and not check_placeholder(v):
+                fences.append(None)
+                subs.append("### %s\n\n%s" % (head, v))
+            elif fact and not check_placeholder(v):
                 handed_keys.add(fact)
                 fences.append(lib.render_handed_fence(v))
                 subs.append("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root), fences[-1]))
@@ -1419,10 +1583,15 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                     refusals.append("%s — the item %s's input carries no value this render resolves" % (head, item))
             elif key not in absent:
                 absent.append(key)
-        # the `### inputs` block's sub-blocks sit two lines below its heading, a blank line between each
+        if above:
+            subs.insert(0, "Handed above: %s." % ", ".join("`%s`" % k for k in above))
+            fences.insert(0, None)
+        # the `### inputs` block's sub-blocks sit two lines below its heading, a blank line between each; the
+        # `Handed above:` line takes the first two
         at, offsets = 2, []
         for sub, fence in zip(subs, fences):
-            offsets.append((at, fence))
+            if fence is not None:
+                offsets.append((at, fence))
             at += sub.count("\n") + 2
         # TOOL-dBoundRoles-23 S3 S4: the return states each list field's bound, and restates the upstream rule
         # where the rows are handed
@@ -1469,8 +1638,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         row = lib.read_envelope_row(shown_rows, doc, memory_root)
         if practices and row is not None:
             practices = lib.render_envelope(PRACTICES_DOC % (doc, step), row[0], row[1], practices)
-    # PLAY-dOrderedCharter-8 S7: the card's level-1 block leads the task part after the level-0 practices
-    card_block = render_card_block(root)
+    # PLAY-dOrderedCharter-8 S7: the card's level-1 block leads the task part after the level-0 practices; under
+    # `reference` the task carries none, so a card change re-renders nothing (TOOL-dFreeFlow-4 S4)
+    card_block = render_card_block(root) if mode == "content" else ""
     lead = [practices, card_block]
     if card_block:
         practices = practices.rstrip("\n") + "\n\n" + card_block if practices else card_block
@@ -2030,6 +2200,25 @@ def print_agent_return(root, session_arg, agent_id):
     print(json.dumps({"agent": agent_id, "type": got["type"], "text": got["last"]}, ensure_ascii=False))
 
 
+def derive_record_return(msg):
+    """The return one `assistant` record's `message` carries, or None (TOOL-dQuickFold-3 S1): the
+    `input.message` of its last `tool_use` block named HANDBACK_TOOL holding a string with a non-blank
+    character, else its text, the string content or its `text` blocks joined by newlines. A hand-back whose
+    `message` is no string, or is blank, adds nothing (S2): it is never coerced to text."""
+    content = msg.get("content")
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return None
+    for b in reversed(content):
+        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == HANDBACK_TOOL:
+            said = b.get("input").get("message") if isinstance(b.get("input"), dict) else None
+            if isinstance(said, str) and said.strip():
+                return said
+    return "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
+                     and isinstance(b.get("text"), str))
+
+
 def load_agent_transcript(path):
     """What one agent's transcript and the `.meta.json` beside it record, each None when nothing does:
     `type` and `description` from the meta; `effort` and `model`, the last `assistant` record's
@@ -2037,9 +2226,11 @@ def load_agent_transcript(path):
     the sum over distinct `message.id` values of the largest `output_tokens`, because one response
     is split into records each carrying its usage as it streamed, which is the run-log kit's
     per-request rule; `files`, the set of distinct paths its WRITE_TOOLS uses name; and `first` and `last`
-    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and of
-    its last `assistant` record carrying any, a record's text its `message.content` string or the `text` of
-    its content blocks of type `text` joined by newlines. The one walk of an agent transcript: every reader,
+    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and the
+    return of its last `assistant` record carrying one, `derive_record_return`'s: a `SubagentHandback`
+    message, else the record's text, its `message.content` string or the `text` of its content blocks of type
+    `text` joined by newlines, so a later hand-back wins over an earlier text and a later text over an earlier
+    hand-back (TOOL-dQuickFold-3 S1). The one walk of an agent transcript: every reader,
     `check-return`, `--framed-by` and `agent-return` among them, takes its fields from here."""
     out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last"))
     out["files"] = set()
@@ -2070,16 +2261,14 @@ def load_agent_transcript(path):
         except (KeyError, AttributeError, TypeError, ValueError):
             pass
         msg = rec.get("message")
-        content = msg.get("content") if isinstance(msg, dict) else None
-        if isinstance(content, list):
-            content = "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
-                                and isinstance(b.get("text"), str))
-        if isinstance(content, str) and rec.get("type") == "user" and out["first"] is None:
-            out["first"] = content
-        elif isinstance(content, str) and rec.get("type") == "assistant" and content.strip():
-            out["last"] = content
+        if rec.get("type") == "user" and out["first"] is None and isinstance(msg, dict):
+            # a `user` record carries no hand-back, so its return is its text, read as before
+            out["first"] = derive_record_return(msg)
         if rec.get("type") != "assistant" or not isinstance(msg, dict):
             continue
+        text = derive_record_return(msg)   # TOOL-dQuickFold-3 S1, S2
+        if isinstance(text, str) and text.strip():
+            out["last"] = text
         if isinstance(rec.get("effort"), str) and rec["effort"]:
             out["effort"] = rec["effort"]
         # ponytail: `<synthetic>` marks a record Claude Code wrote itself, which no model ran

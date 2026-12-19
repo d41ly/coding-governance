@@ -3,6 +3,10 @@ name: destructive-step-before-its-precondition
 description: a destructive step ordered before the probe for the precondition that makes it useful runs on exactly the case where nothing can follow it, so the harm lands and the benefit never does
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Kill first, then ask whether you could have resumed

@@ -2556,12 +2556,20 @@ def test_foreign_parity(tmp):
         fh.write(FOREIGN_SNAPSHOT)
     with open(toks, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("lib9/runner.sh\n")
+    # The function writes its snapshot to `$WORK/census.ps`: WORK is this test's own directory, never
+    # the caller's or an unset one, which would put the file at the bash root (TOOL-aNamedWedge-2 S1).
+    work = os.path.join(tmp, "work")
+    os.mkdir(work)
     fn = extract_runner_function(read_runner_text(), "measure_foreign")
-    script = ('SNAPFILE=$1; CENSUS_TOKENS=$2\n'
+    script = ('SNAPFILE=$1; CENSUS_TOKENS=$2; WORK=$3\n'
               'ps() { while IFS= read -r l; do printf "%s\\n" "${l//@ME@/$$}"; done < "$SNAPFILE"; }\n'
               + fn + '\nprintf "%s\\n" "$$"\nmeasure_foreign\n')
     bash, _tried = profile_bar.resolve_bash(RUNNER)
-    rc, out, err = run_bash(bash, script, [snap.replace("\\", "/"), toks.replace("\\", "/")])
+    rc, out, err = run_bash(bash, script, [snap.replace("\\", "/"), toks.replace("\\", "/"),
+                                           work.replace("\\", "/")])
+    written = os.path.join(work, "census.ps")
+    check_arm("test_foreign_parity writes census.ps under its own WORK, truncated",
+              os.path.isfile(written) and os.path.getsize(written) == 0, repr(os.listdir(work)))
     lines = out.split("\n")
     if rc != 0 or len(lines) < 2 or not lines[0].strip().isdigit():
         check_arm("test_foreign_parity", False, "the runner's measure_foreign did not run: %s" % err[-300:])

@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-4 — dormancy disposal: a dormant build moved by the owner's disposition, shown in the plan view
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-7 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0372@5c733981 whole
 
@@ -90,7 +90,7 @@ showing the disposed state where they showed `dormant`. The one threshold stays 
 
 - **consumes-from** `TOOL-dRankedPlan-1` — `PLAN.md`, whose `Dormant` column S1 fills with the disposed state, and `derive_activity`, the one dormancy derivation that unit extracts from `render_live`
 - **hands-off** `TOOL-dRankedPlan-5` — `LIVE_DORMANT_DAYS`, the one threshold, read through `gen_build_index.py --dormant`, by which the mapping names the dormant builds whose track it confirms
-- **consumes-from** external — dDeclaredLoop, built before this build run: `write_transition` and `loop_transition.py record` (TOOL-dDeclaredLoop-3 S5), the `transition` record kind (-3 S2), `derive_move` and rows B19, T4 and T5 (-13 S5, -15), `derive_position` (-7 S1), and the disposition record (-16 S4)
+- **consumes-from** external — dDeclaredLoop, landed and serving at HEAD, so nothing waits: `tools/loop/loop_transition.py#write_transition` and its `record` verb (TOOL-dDeclaredLoop-3 S5), the `transition` record kind (-3 S2), `tools/loop/loop_table.py#derive_move` and rows B19, T4 and T5 (-13 S5, -15), `tools/loop/position.py#derive_position` (-7 S1), and the disposition record (-16 S4)
 - **hands-off** external — dTendedCadence: `maintain.fixes`' `defer dormant`, S2 and S3 its two halves, by the ask of §8 F3
 - **consumes-from** `TOOL-dRankedPlan-24` — `read_item_disposition`, the one bounded reader S3's `read_build_disposition` is built on, so its "added after its newest transition" rule is spelled once (round-1 spec audit, id 21)
 - **hands-off** `TOOL-dRankedPlan-29` — the `paused`, `withdrawn` and `superseded` Activity words, which that unit's S4, S20 and S21 read (round-1 spec audit, ids 8, 24, 33)
@@ -280,6 +280,7 @@ New arm: tools/loop/loop_transition.py · covers AC3 AC4 AC5 · the four `dispos
   grades the two life items' records itself, by `DISPOSAL_MOVES` and `derive_move`'s refusal, since
   `check_disposition_record` admits nothing for an item with no `[[item]]` row; no other section moves.
 - rev-6 · 2026-12-03 · S3 S4 · AC5 · §3 · §4 · §8 · the terminal rows are T4 and T5 as landed, where T11 and T12 stood, cited by TOOL-dDeclaredLoop-15 §4 "The terminal rows"; B19 and B20 are cited by TOOL-dDeclaredLoop-13 §4 "The build table"; S3 states that a move-less build's position is `none`, which no `@open` row leaves, and the `--from` opens as F4, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 17, 18, 19.
+- rev-7 · 2026-12-04 · §3 · the consumes-from edge on dDeclaredLoop is re-cited to the landed `tools/loop/loop_transition.py#write_transition`, `tools/loop/loop_table.py#derive_move` and `tools/loop/position.py#derive_position`, and its wait on that build's run is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 2.
 
 ## 10. Reuse audit
 

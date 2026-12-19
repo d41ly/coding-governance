@@ -1,0 +1,12 @@
+diff --git a/tools/push-main.sh b/tools/push-main.sh
+--- a/tools/push-main.sh
++++ b/tools/push-main.sh
+@@ -1748,7 +1748,7 @@
+   local dirt
+   dirt=$(git status --porcelain --ignore-submodules=untracked 2>/dev/null) || return 2
+   [ -n "$dirt" ] || return 1
+-  git add -A || return 2
++  git add -A
+   git diff --cached --quiet && return 1
+   return 0
+ }

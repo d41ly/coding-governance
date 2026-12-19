@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-46 — the fourth spec audit's 18 roles, run-gates, process-monitor, unattended and kickoff minors: one re-stamp last, one bounded runner that carries its imports and kills on any exception, criteria that read the real gate, and the guards and pins the new arms move
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 47d3a464 · streams tooling · order 26 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 47d3a464 · streams tooling · order 26 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -79,11 +79,11 @@ disjoint write sets by M6 (`TOOL-dFurnishedOrders-45` §4 "Why two units"):
   gate ledger). Unit 42's ledger answers S17's "stays inside its 60-second row" by that row, AMENDED,
   naming this item. Observed by AC4.
 - **S5** — id 15. The roles kit's imports judged by the lexicon kit's predicate. Unit 42 S7's gate is
-  `check_self_containment` (`tools/lexicon/lexicon.py:2359`) over `tools/roles`, whose problems are
+  `check_self_containment` (`tools/lexicon/lexicon.py#check_self_containment`) over `tools/roles`, whose problems are
   empty and whose judged count is above zero. A kit imports no sibling kit (TOOL-dGroundRules-1 §4,
   PLAY-dOrderedCharter-7 §4), and the roles kit's `project-owned` rule (`tools/roles/kit.toml:46-48`)
   withholds the suite from adopters without declaring an edge, so the unit 42 arm in the roles
-  adopter suite runs the predicate through the lexicon verb §8 F7 asks for, by subprocess, and no file
+  adopter suite runs the predicate through the lexicon verb S19 builds, by subprocess, and no file
   of the roles kit loads `lexicon.py` in process. Unit 42's ledger answers AC4 in the AMENDED form, and
   unit 42 §10's "none an import gate" is corrected by this item. Observed by AC5.
 - **S6** — id 16. The ratchet observed by its own checker. Unit 42 AC2 is answered by
@@ -155,6 +155,14 @@ disjoint write sets by M6 (`TOOL-dFurnishedOrders-45` §4 "Why two units"):
   a name bound by `from subprocess import`, or an alias of `import subprocess as`, and every
   `os.system` and `os.popen` call; unit 42's ledger answers AC13 in the AMENDED form, naming this item.
   Observed by AC18.
+- **S19** — The lexicon kit's self-containment mode. `python lexicon.py --self-containment <kit-dir>`, a
+  mode of `tools/lexicon/lexicon.py#main` dispatched before the repository is read, as `--tags` is, runs
+  `check_self_containment(Path(kit_dir))`, prints each problem it returns on its own line and then one
+  line naming the modules walked and the imports judged, and exits 1 on any problem, `DEAD PROBE`
+  among them, else 0. No directory argument, or a path that is no directory, exits 2 printing the
+  usage, whose block names the mode. What it does not check: `OPTIONAL_SIBLINGS` is admitted beside
+  any kit it walks, as it is beside the lexicon kit's own. S5's arm runs it. This is §8 F7's mode,
+  built here. Observed by AC5 and AC19.
 
 ## 3. Non-goals (OUT)
 
@@ -177,7 +185,7 @@ disjoint write sets by M6 (`TOOL-dFurnishedOrders-45` §4 "Why two units"):
 - **consumes-from** `TOOL-dFurnishedOrders-42` — S2, S3, S7, S14, S17, S19, AC2, AC4 and AC13 and its staged breaks, which S1, S2, S4 to S6, S10, S12 and S18 settle (ids 2, 3, 10, 15, 16, 4, 12, 33)
 - **consumes-from** `TOOL-dFurnishedOrders-43` — the govkit selftest arm whose sibling reads S8 guards (id 22)
 - **consumes-from** `TOOL-dFurnishedOrders-44` — the `apply --all` arm whose registry descriptors S8 guards (id 22)
-- **consumes-from** external — TOOL-dWitnessedBar-11's `leg_factory.py` and the `[[exempt_leg]]` declaration S8's rows go on, and the lexicon kit's `--self-containment` mode, an ask (§8 F7), each unbuilt at `1a61f21a2`
+- **consumes-from** external — TOOL-dWitnessedBar-11's `leg_factory.py` and the `[[exempt_leg]]` declaration S8's rows go on, each unbuilt at `1a61f21a2`
 - **hands-off** `TOOL-dFurnishedOrders-48` — S1's re-stamp, AC1, S8's guard rows and AC8, which unit 48 S1 to S3 and S14 to S18 settle (ids 1, 12, 23, 9, 35, 21, 11, 28 of the fifth audit)
 - **hands-off** `TOOL-dFurnishedOrders-49` — Files touched, the dispatch row, S4's reading, AC4's bound and AC17's interrupt probe, which unit 49 S1 to S6 settle (ids 6, 27, 7, 16, 20, 26 of the fifth audit)
 - **hands-off** `TOOL-dFurnishedOrders-51` — AC17's interrupt arm, whose stub, pid and liveness read unit 51 S1 to S3 pin (id 24 of the sixth audit)
@@ -234,7 +242,8 @@ run_backend(argv, timeout)  := run_bounded(argv, None, timeout)
 ### Inventory
 
 Minted: the census wrapper name `run_backend`, whose leading token `run` is a VERBS member; the
-`tracked` keyword is unit 45's, not this unit's. No flag, key or file. `VERB_OFFENDER_PIN` moves by
+`tracked` keyword is unit 45's, not this unit's; the lexicon flag `--self-containment` (S19), which
+mints no function. No key or file. `VERB_OFFENDER_PIN` moves by
 S7 for the names units 38 to 46 minted.
 
 ### Migration
@@ -244,7 +253,7 @@ None: no stored data changes shape, and every caller of the block keeps its retu
 ### Rollout
 
 Live at landing, at order 26, after every unit it lands on and beside unit 45. `KIT_RUN_GATES_VERSION`,
-`KIT_ROLES_VERSION`, `KIT_PROCESS_MONITOR_VERSION` and the unattended kit's version move for the kit
+`KIT_ROLES_VERSION`, `KIT_PROCESS_MONITOR_VERSION`, the lexicon kit's and the unattended kit's version move for the kit
 epoch leg where their shipped bytes move; S1's re-stamp lands after the last of them.
 
 ### Files touched (estimate)
@@ -264,6 +273,7 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, or hand-edited where it is not built)
 - `.lexicon.conf`
 - `memory/guides/SESSION-KICKOFF.md`
+- `tools/lexicon/lexicon.py`
 
 ### Alternatives rejected
 
@@ -276,7 +286,7 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
 - **Record census's runner as a non-goal and keep its name (S13).** Two Python functions named
   `run_bounded` with different signatures stay, and census keeps the pipe the block avoids.
 - **Inline `check_self_containment` into the roles kit (S5).** It copies the lexicon kit's predicate
-  and its extractor, the second copy id 15 found; the suite runs the one predicate by §8 F7's verb.
+  and its extractor, the second copy id 15 found; the suite runs the one predicate by S19's verb.
 
 ## 5. Production-readiness checklist
 
@@ -288,7 +298,7 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
 - observability — S7's dated comment names each arrived key; S8's guard rows name each file read.
 - risks — S8 makes an edit to any kit descriptor select the `govkit selftest` leg on a scoped bar,
   which is the cost of a guard that sees what its arms read.
-- testing — AC1 to AC18 by probes and fixtures; the arms of §7 at the close.
+- testing — AC1 to AC19 by probes and fixtures; the arms of §7 at the close.
 - migration — none.
 - user docs — none: no user-facing step changes.
 
@@ -313,7 +323,7 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
   names the gate ledger and holds no `not measured`.
   Red when: the row stays a declaration nobody timed.
   figure: 51.124 is PINNED, read 2026-10-27; the added sleep is DERIVED from the arms at the pass.
-- **AC5** — When `python tools/lexicon/lexicon.py --self-containment tools/roles` (§8 F7's verb)
+- **AC5** — When `python tools/lexicon/lexicon.py --self-containment tools/roles` (S19's verb)
   runs, it exits 0 and prints a judged count above zero; on a scratch copy of `tools/roles/` whose
   `handoff.py` gains `import gov_map`, it exits 1 naming `handoff.py` and `gov_map`; and no line
   `git grep -n -E "tools/lexicon|lexicon\.py" -- tools/roles/adopt-roles.test.sh` prints is a
@@ -321,7 +331,6 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
   Red when: a sibling import passes, the walk judges nothing and reads green, or the suite loads the
   lexicon kit in process.
   fixture: a scratch copy of `tools/roles/` under `%TEMP%`.
-  cost: observed once §8 F7's verb lands; until then the pass records the ask open and AC5 owed.
 - **AC6** — When `bash skills/session-kickoff/manifest-check.sh` runs on the tree at this unit's pass,
   it prints no line holding `watched files changed since last-audit`.
   Red when: a re-implemented predicate reads green while the ratchet is red.
@@ -382,10 +391,17 @@ epoch leg where their shipped bytes move; S1's re-stamp lands after the last of 
   call; and with `os.popen("x")` instead, it prints that call.
   Red when: an unbounded child started through an import alias or `os.popen` passes the gate.
   fixture: a scratch copy of `tools/roles/` under `%TEMP%`.
+- **AC19** — When `python tools/lexicon/lexicon.py --self-containment tools/lexicon` runs, it exits 0
+  and its last line names the modules walked and a judged count above zero; over an empty scratch
+  directory it exits 1 printing `DEAD PROBE`; and with no directory argument it exits 2 printing the
+  usage.
+  Red when: the mode walks only the lexicon kit's own directory whatever it is given, or a walk that
+  judged nothing exits 0.
+  fixture: an empty directory under `%TEMP%`.
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `roles catalogue` · `roles adopter self-test` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `run-gates run-log line` · `measure-legs selftest` · `process-monitor census selftest` · `process-monitor adopter selftest` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `kickoff-manifest ratchet` · `every held leg is budgeted, every budget row resolves` · `leg ceilings clear their evidenced maximum` · `unattended kit gate` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test`
+`python resolver (behaviour + inline parity + idiom ban)` · `roles catalogue` · `roles adopter self-test` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `run-gates run-log line` · `measure-legs selftest` · `process-monitor census selftest` · `process-monitor adopter selftest` · `straggler-guard arms` · `recall floor` · `recall floor arms` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `kickoff-manifest ratchet` · `every held leg is budgeted, every budget row resolves` · `leg ceilings clear their evidenced maximum` · `unattended kit gate` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `lexicon selftest` · `playbook render selftest` · `codebase-map kit selftest` · `drift-audit selftest`
 
 New arm: tools/lib/resolve-python.test.sh · covers AC9 · the `run_bounded_py` row over four copies, each carrying the imports and the `BaseException` branch, and an unbound-name `ast` pass over the canonical block, staged by taking `import signal` out of one copy after deleting `tools/lib/__pycache__` and running Python with `-B` · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 AC10 AC17 AC18 · a CRLF posture stub, the lexicon kit's self-containment verb run over the roles kit, an env-carrying slot read, a patched wait raising `KeyboardInterrupt` and an aliased `subprocess` import, staged by restoring the raw decode after deleting `tools/roles/__pycache__` and running Python with `-B` · none
@@ -435,10 +451,10 @@ the `kickoff-manifest ratchet` leg as S1's.
   review-harness precedent, an edge held wherever `/build` is used, does not admit; (a) is one mode
   over a function that already takes its walk root as a parameter, and its cost is a wait, since AC5
   passes only against the landed mode. Recommendation (a). RESOLVED (owner, 2026-11-05): (a) a `--self-containment
-  <kit-dir>` mode, asked of the lexicon kit. The ask the build run files in the `BACKLOG.md` of the
-  build that owns `tools/lexicon/` at the pass is "`lexicon.py --self-containment
-  <kit-dir>` prints `check_self_containment(kit_dir)`'s problems and its judged count, exiting 1 on
-  any problem".
+  <kit-dir>` mode. The ask of the lexicon kit is withdrawn by the owner's ask fold of 2026-12-04, never
+  filed, and this unit builds the mode itself as S19: "`lexicon.py --self-containment <kit-dir>`
+  prints `check_self_containment(kit_dir)`'s problems and its judged count, exiting 1 on any
+  problem", so AC5 passes against this unit's own mode.
 
 ## 9. Revision log
 
@@ -459,13 +475,15 @@ the `kickoff-manifest ratchet` leg as S1's.
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in the owning build's `BACKLOG.md`; nothing else moved.
 - rev-6 · 2026-12-03 · §7 · §8 F7 · F7's two line citations of `tools/lexicon/lexicon.py`, past the file's end at 7c685cecc, re-cited by symbol as `main` and `measure_pass`, and the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, `tier2-review self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
+- rev-7 · 2026-12-04 · §2 S5 S19, §3 Edges, §4 Inventory, Rollout, Files touched and Alternatives rejected, §5 testing, §6 AC5 AC19, §7, §8 F7, §10 · the ask of the lexicon kit for `--self-containment <kit-dir>` withdrawn and built here as S19 over `tools/lexicon/lexicon.py#check_self_containment`, with AC19 and the legs `tools/lexicon/lexicon.py` trips; AC5 cites S19 and loses the `cost:` line that waited on the ask, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 16, 17.
 
 ## 10. Reuse audit
 
 The seams extended: unit 39's `run_bounded_py` canonical and its parity row
 (`tools/lib/resolve-python.test.sh:168-187`), into which S9, S13 and S17 fold; the `health_log_py`
 block's in-marker imports (`tools/lib/health_log.py`) for S9; `check_self_containment`
-(`tools/lexicon/lexicon.py:2359`) for S5; the ratchet checker (`skills/session-kickoff/manifest-check.sh`)
+(`tools/lexicon/lexicon.py#check_self_containment`) for S5, and `tools/lexicon/lexicon.py#main` for
+S19's mode over it; the ratchet checker (`skills/session-kickoff/manifest-check.sh`)
 for S6; the kit's existing `miss` (`tools/unattended/unattended.test.sh:145`) for S14; unit 37 S17's
 re-stamp rule for S1. `python tools/codebase-map/reuse_lookup.py "run a child under a bound and kill its
 tree on any exception"` ranked `tree`, `run`, `run_git` and `run_arms`, name-token neighbours none of

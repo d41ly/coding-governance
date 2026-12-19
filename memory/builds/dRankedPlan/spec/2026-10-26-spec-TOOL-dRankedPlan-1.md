@@ -25,6 +25,7 @@
 | [2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md) | research | TOOL-dRankedPlan-3 |
 | [2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md](../build/2026-11-05-build-TOOL-dRankedPlan-1-reground-returns.md) | research | TOOL-dRankedPlan-3 |
 | [2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck.md) | research | — |
+| [2026-12-04-build-TOOL-dRankedPlan-1-askfold.md](../build/2026-12-04-build-TOOL-dRankedPlan-1-askfold.md) | research | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dRankedPlan-1-3-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-3-spec-writer.md) | journal | — |

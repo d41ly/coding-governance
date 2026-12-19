@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-14 — the scout's bug classes by intent: at most five from the catalogue's index, armed only by a replay that beats the anchor ranking's top five
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0396@bf718415 whole
 
@@ -15,6 +15,7 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-14-deviation-141.md](../build/2026-11-05-build-TOOL-dIndexedDesign-14-deviation-141.md) | deviation | — |
+| [2026-12-04-build-TOOL-dIndexedDesign-14-deviation-532.md](../build/2026-12-04-build-TOOL-dIndexedDesign-14-deviation-532.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
@@ -44,9 +45,10 @@ Build-run preconditions this unit calls and does not build: the scout's return g
 `cmd_for_paths` with its gated cut and `record` tier, and `derive_gate_status` (TOOL-dLinkedLibrary-24
 S2, S5, S6);
 the experiment factory `experiment.js`, `experiment-args`, `--blind` and the `case_input` hook
-(TOOL-dIndexedDesign-5, I12); `replay_scorer.py`'s `INSTANCES`, `case_evidence`,
-`derive_paired_cases` and `--experiment` (TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1 to S5);
-and the `experiment` entry with its overlay row (TOOL-dBoundRoles-16 S4, TOOL-dBoundRoles-20 S3).
+(TOOL-dIndexedDesign-5, I12).
+Landed at HEAD 418a4dfed, and called here, not built: `tools/workflows/replay_scorer.py`'s `INSTANCES`,
+`tools/workflows/replay_scorer.py#check_case_evidence`, `tools/workflows/replay_scorer.py#derive_paired_cases`
+and `--experiment`; and the `experiment` entry of `tools/roles/workflows.toml` with its overlay row.
 
 The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
 
@@ -140,6 +142,20 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   instance, the corpus and the entry stay, so the replay re-derives its verdict. Observed by AC9.
 - **S10** — The docs. `help/experiments.md` gains a section on this replay: its population, its
   verdict rule and where the verdict is recorded. Observed by AC10.
+- **S11** — The scout's classes reach the spec writer. TOOL-dFurnishedOrders-4 S4 fills an order's
+  `bug-classes` slot from the `### Bug classes` sub-head of the spec its `input:spec` hands, through
+  `read_bug_class_names` and `gotchas.py --for-names`, and reads `searched-empty` when the order hands
+  no spec, which is every spec writer's order. S11 extends that fill. Where the order hands no
+  `input:spec`, `read_scout_bug_class_names(root, slug, unit)` in `tools/roles/roles_lib.py` runs the
+  memory-tree kit's `gen_build_index.py --reuse-scouts <slug> --bug-classes <unit>` as a subprocess, the
+  kit found by `resolve_kit_dir` as S4 finds `gotchas.py`. That mode prints one name per line from the
+  `bug_classes` key `read_reuse_scouts` gives for the newest `seams` record naming the unit, and
+  nothing for a record whose section reads `none`. The names go to `gotchas.py --for-names` exactly as
+  S4's do. The slot then reads `filled` with that output, `searched-empty` when no record names the
+  unit or its section reads `none`, and `not-installed` when the kit is absent, so under S9's dark cap
+  every spec writer's order reads `searched-empty`. The mode adds no grammar: it reads the one reader's
+  key. It lands in the instrument pass. The build run closes ask TOOL-dIndexedDesign-28 in
+  `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -162,10 +178,10 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
 
 - **consumes-from** `TOOL-dIndexedDesign-5` — `experiment.js`, with `experiment-args` and `--blind`, which S5 and S6 run the replay on; without it the replay has no harness
 - **consumes-from** `TOOL-dIndexedDesign-13` — `read_reuse_scouts`, the widened reader whose `bug_classes` key the slot reads, and the `## Bug classes` slot S2 places, which S7 grades through `check_reuse_scout` and S8 arms; without them the classes have no section and no grade
-- **consumes-from** external — dFairHearing: `INSTANCES`, `case_evidence`, `derive_paired_cases` and `--experiment` (TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1 to S5)
-- **consumes-from** external — dBoundRoles: the `experiment` entry and the overlay row (TOOL-dBoundRoles-16 S4, TOOL-dBoundRoles-20 S3)
+- **consumes-from** external — dFairHearing, landed: `INSTANCES`, `tools/workflows/replay_scorer.py#check_case_evidence`, `tools/workflows/replay_scorer.py#derive_paired_cases` and `--experiment`
+- **consumes-from** external — dBoundRoles, landed: the `experiment` entry of `tools/roles/workflows.toml` and the overlay row
 - **consumes-from** external — dLinkedLibrary: `cmd_for_paths` with its gated cut and its `record` tier, and `derive_gate_status` (TOOL-dLinkedLibrary-24 S2, S5, S6), which S1 extracts and S2 calls
-- **hands-off** external — dFurnishedOrders: the spec's `### Bug classes` field reading the scout record's `## Bug classes`, the ask of §8 F4
+- **consumes-from** external — TOOL-dFurnishedOrders-4 S2's `### Bug classes` spec field, and S4's fill of the work order's `bug-classes` slot through `read_bug_class_names` and `gotchas.py --for-names`, which S11 extends, DEFERRED at HEAD and an ancestor's since edge E3 (deviation 532), the field S8's scout lines are written into (§8 F4)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 41, each a scope item of that batch unit
 
 ## 4. Design
@@ -217,6 +233,8 @@ sibling kit (TOOL-dGroundRules-1 §4), so neither reads the other's.
 | `bug-class-intent` | `INSTANCES` key, repository workflow row | none |
 | `BUG_CLASS_CAP` | constants, `tree_lib.py` (0 dark, 5 armed) and `replay_scorer.py` (5) | none: the lexicon declares no constant cell |
 | `…-14-replay-corpus.py`, `…-14-replay-cases.json`, `…-14-replay-cases.variants.md` | build records | none |
+| `read_scout_bug_class_names` | function, `roles_lib.py`, S11 | `py.function`, answered OK by `lexicon.py --suggest` |
+| `--bug-classes` | flag of `gen_build_index.py --reuse-scouts`, S11 | none |
 
 ### Rollout
 
@@ -234,6 +252,8 @@ history reads the decision before the code it decides.
 - `tools/codebase-map/house_index.py`: S8, the armed outcome only
 - `tools/roles/agents/gov-reuse-scout.agent.md`, its render `.claude/agents/gov-reuse-scout.md`, and the render `tools/roles/README.md`: S8, the armed outcome only
 - `help/experiments.md`: S10
+- `tools/roles/roles_lib.py`, `tools/roles/adopt-roles.test.sh`: S11's fill and its arm
+- `tools/memory-tree/gen_build_index.py`: S11's `--bug-classes` mode
 
 ### Alternatives rejected
 
@@ -323,14 +343,24 @@ with that verdict line.
 - **AC10** — When `grep -n "bug-class-intent" experiments.md` runs in `help/`, it finds the replay's
   section with its verdict rule.
   Red when: the page omits the replay.
+- **AC11** — When `python tools/roles/handoff.py render --role gov-spec-writer --build tFix --unit
+  TOOL-tFix-1` runs in a fixture repository with the cap set to 5, whose order hands no `input:spec`
+  and whose newest `seams` record for the unit holds two `## Bug classes` lines, the spec writer's work
+  order carries both lines' classes under its `bug-classes` slot, `slot bug-classes · filled`. With an
+  older record naming a third class, only the newest record's two are carried. With the newest
+  section `none`, the slot reads `slot bug-classes · searched-empty`.
+  Red when: a spec writer's order renders the scout's classes from an older record, or none from a
+  record holding two.
+  fixture: the arm builds the repository; none exists in the tree.
 
 ## 7. Gates
 
-`gotchas selftest` · `memory-hygiene self-test` · `policy fixtures` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `roles catalogue` · `roles render wiring` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test`
+`gotchas selftest` · `memory-hygiene self-test` · `policy fixtures` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `roles catalogue` · `roles render wiring` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `roles adopter self-test` · `build-index selftest`
 
 New arm: tools/memory-tree/gotchas.py · covers AC1 · `cmd_selftest` comparing the checklist with `derive_class_ranking`'s order over a fixture catalogue, staged by sorting reach before tier · none
 New arm: tools/workflows/replay_scorer.py · covers AC3 AC4 · `run_selftest`'s `bug-class-intent` arms over planted results at 19% and at equal hits, staged by dropping the precision floor · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · check 31 over a scratch build whose `seams` record holds one `## Bug classes` line under the dark cap, staged by dropping the section's arm from `check_reuse_scout` · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC11 · a spec writer's order with no `input:spec` over a fixture whose newest `seams` record names two classes and an older one a third, staged by the fill reading `searched-empty` whenever no spec is handed · none
 
 ## 8. Open questions
 
@@ -357,14 +387,16 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · check 3
   2026-10-28, delegated): (b), rung 2, the probe decides it; the catalogue is read at the same
   `before`. widens: none · relaxes: none
 - **F4 — The spec's `### Bug classes` field is TOOL-dFurnishedOrders-4 S2's, and dFurnishedOrders is
-  not an ancestor of this build.** Options: (a) a build-run precondition; (b) a stand-in field of
+  not an ancestor of this build.** Options: (a) hold this unit for dFurnishedOrders' field; (b) a stand-in field of
   this build's own; (c) the replay and the armed step need no spec field, and the carry is asked of
   dFurnishedOrders. (a) assumes a non-ancestor lands first. (b) mints a second spelling of one field.
-  RESOLVED (agent, 2026-10-28, delegated): (c), rung 3. Ask for dFurnishedOrders, target build
-  dFurnishedOrders: "TOOL-dFurnishedOrders-4 S2's `### Bug classes` field reads the newest reuse
-  scout record's `## Bug classes` lines, where TOOL-dIndexedDesign-14 armed them" · accept the spec
-  writer's work order carries those lines under its `bug-classes` slot, seen on a fixture unit whose
-  scout record holds two. widens: none · relaxes: none
+  RESOLVED (agent, 2026-10-28, delegated): (c), rung 3. Since the owner's edge E3 (decision
+  PLAY-dClosedLoop-1005, deviation 532) dFurnishedOrders is a parent of this build, so the field is
+  consumed as TOOL-dFurnishedOrders-4 S2 specs it, its S4 rendering the `bug-classes` slot from a
+  spec's `### Bug classes`, and no stand-in field is minted. As TOOL-dFurnishedOrders-4 stands, neither
+  S2 nor S4 reads the newest scout record's `## Bug classes` lines. The ask filed for dFurnishedOrders,
+  TOOL-dIndexedDesign-28, is withdrawn: this unit builds the carry itself as S11, extending S4's fill,
+  and the build run closes that row when this unit lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -378,6 +410,8 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · check 3
   leaves the index, which that unit keeps, and gains the dLinkedLibrary edge, by the brief
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `drift-audit selftest`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions, dFairHearing's and dBoundRoles', re-cite `tools/workflows/replay_scorer.py#derive_paired_cases` and `tools/roles/workflows.toml` and drop the wait; dLinkedLibrary's and this build's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 24.
+- rev-6 · 2026-12-04 · §2 S11 · §3 Edges · §4 Inventory, Files touched · §6 AC11 · §7 · §8 F4 · the slot re-cites TOOL-dFurnishedOrders-4 S2 through a consumes-from external edge, dFurnishedOrders an ancestor since edge E3, and the hand-off ask line is dropped, and ask TOOL-dIndexedDesign-28's carry folded, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 532, row 25.
 
 ## 10. Reuse audit
 

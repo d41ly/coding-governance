@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-31 — the blinded scout's input as a true allow-list: `derive_scouted_seam_input` names the keys a scout may see, and a planted unknown key is withheld
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -37,9 +37,9 @@ withholds every other, and proves it with a planted key nobody listed. It repair
 
 ## 2. Scope (IN)
 
-Build-run precondition this unit calls and does not build: `replay_scorer.py`'s `INSTANCES` and the
-`case_input` hook with `--blind`, as `TOOL-dIndexedDesign-5` S6 lands them one order earlier, on the
-scorer factory of TOOL-dFairHearing-12 S1 and TOOL-dFairHearing-14 S2.
+Called here and not built: the `case_input` hook with `--blind`, as `TOOL-dIndexedDesign-5` S6 lands
+them one order earlier, on the scorer factory `tools/workflows/replay_scorer.py` and its `INSTANCES`,
+landed at HEAD 418a4dfed.
 
 - **S1** — The allow-list. `tools/workflows/replay_scorer.py` gains the constant
   `SCOUTED_SEAM_INPUT_KEYS = ("prompt", "repo", "sha_before", "slug")`, and the `scouted-seam`
@@ -187,6 +187,7 @@ none
   edge of TOOL-dIndexedDesign-46, promoted by the round-1 spec audit of units 31 to 38; nothing else
   moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 preamble · the scorer factory re-cites `tools/workflows/replay_scorer.py`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 32.
 
 ## 10. Reuse audit
 

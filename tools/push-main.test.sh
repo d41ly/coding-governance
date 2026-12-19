@@ -792,7 +792,7 @@ outf7d=$(run_wt --carry --slug tFix 2>&1); rcf7d=$?
   && ok "F7d control — this build's head claim citing another build's id is this build's and does not refuse" \
   || bad "F7d rc=$rcf7d $outf7d"
 # F7e — a `<verb>(<unit id>):` head claims the build the id names (TOOL-aAnsweredPark-7). Before it the
-#       scope read whole, as a build named `TOOL-tFix-1`, and this build's own unit commit refused.
+#       scope read whole, as a build named by the whole unit id, and this build's own unit commit refused.
 f7e=$(build_carry "feat(TOOL-tFix-1): unit-scoped work of this build" tFix)
 outf7e=$(run_wt --carry --slug tFix 2>&1); rcf7e=$?
 [ "$rcf7e" = 0 ] && case "$outf7e" in *"${f7e:0:8} · tFix ·"*) true ;; *) false ;; esac \

@@ -303,6 +303,19 @@ status = "declared"
 declared-at = "a spec's ### Edges block"
 cardinality = { per-source = "many", per-target = "many" }
 
+# TOOL-dLinkedLibrary-17 S2 (its section 8 F6): a bug class's `from:`, one edge per class to the distinct review
+# records its items name, the finding id left to the record the stem resolves to.
+
+[[edge]]
+type = "found-by"
+inverse = "found"
+from = ["record"]
+to = ["any"]
+pin = "none"
+status = "declared"
+declared-at = "a bug class's from:"
+cardinality = { per-source = "many", per-target = "many" }
+
 # The commit trailer keys, each with the type it declares (the memory plan's [sites], a commit).
 
 [[trailer]]

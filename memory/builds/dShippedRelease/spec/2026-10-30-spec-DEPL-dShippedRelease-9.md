@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0419@c78ef1a4 whole
 
@@ -93,6 +93,13 @@ dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only
   `runbook-not-installable`, `runbook-refusals` and `runbook-tokens`, each a throwaway tree of three
   descriptors, a `kit-schema.toml`, a `renderers.toml` and a runbook. Observed by AC1, AC2, AC3, AC4, AC5
   and AC8.
+- **S10** — The region writes no lock row (§8 F5). A `[[target]]` row carrying `region` writes no row
+  through `tools/playbook/instruction_units.py#write_lock_row`: `write_runbook_order`, the `runbook`
+  scope's write, calls none, where `tools/playbook/render_playbook.py#write_charter_lock` and
+  `#run_entry_files` record their scopes' rows. So `.governance/instructions.lock` holds no row for
+  `WIRE-INTO-PROJECT.md`, `lock --check` (`#check_lock`) never hashes the narrative around the region,
+  and the region's parity is S4's alone. A seventh plant, `runbook-lock`, joins S9's. The build run
+  closes ask row DEPL-dShippedRelease-39 when this unit lands. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -176,6 +183,7 @@ inside the pair.
 | `region` | a key of a `[[target]]` row | none |
 | `gov:runbook-order` | a marker pair, the `gov:` family of `gov:playbook` | none |
 | the six plants of S9 | fixture cases | none |
+| `runbook-lock` | the plant of S10, a fixture case | none |
 
 ### Migration
 
@@ -276,6 +284,11 @@ that changes a descriptor column after this lands owes one re-render, which the 
   order" -- WIRE-INTO-PROJECT.md` run, each prints at least one line, and `python
   tools/playbook/render_playbook.py --check-render --scope runbook --target .` exits 0 on the tree.
   Red when: the row or a sentence is missing, or the landed region is stale.
+- **AC10** — When `python instruction_units.py fixture --plant runbook-lock` runs `--render-scope runbook`
+  over a tree whose lock holds the charter's row, then changes one byte of `WIRE-INTO-PROJECT.md`
+  outside the pair, `.governance/instructions.lock` holds no row naming `WIRE-INTO-PROJECT.md`, the
+  charter's row is unchanged, and `python instruction_units.py lock --check` exits 0.
+  Red when: the region's render writes a lock row, or a narrative edit reds the lock.
 
 ## 7. Gates
 
@@ -284,7 +297,7 @@ that changes a descriptor column after this lands owes one re-render, which the 
 The close also reads the `instruction render (one renderer of record)` leg, which PLAY-dOrderedCharter-20
 S10 adds and no manifest holds at this base, so it sits in this sentence and not on the line above.
 
-New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · the `runbook-*` fixture cases of S9, each failing case staged by its plant · none
+New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC5 AC8 AC10 · the `runbook-*` fixture cases of S9 and S10, each failing case staged by its plant · none
 New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding a copy of `check_runbook_parity.py`, its failing case a rendered row deleted · none
 
 ## 8. Open questions
@@ -317,12 +330,13 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
   (PLAY-dOrderedCharter-12 AC4) reds any byte of the file changing, so a narrative edit here would red
   it.** Options: (a) a row carrying `region` writes no lock row; (b) a lock row hashing the region's
   bytes alone, which moves `lock --check`'s meaning. This region's parity is already
-  `check_runbook_order`, and it renders no unit, so the lock would carry nothing else. Ask for
-  dOrderedCharter: PLAY-dOrderedCharter-20 S5 exempts a `[[target]]` row carrying `region` from the
-  lock · accept `render_playbook.py --render-scope runbook` writes no row to
-  `.governance/instructions.lock`, and `lock --check` stays green after a narrative edit of
-  `WIRE-INTO-PROJECT.md`, seen on a fixture.
-  RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, the smaller change to a parent's contract. widens: none · relaxes: none
+  `check_runbook_order`, and it renders no unit, so the lock would carry nothing else.
+  RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, the smaller change to a parent's contract. The
+  ask for dOrderedCharter, ask row DEPL-dShippedRelease-39, is withdrawn: that build is closed, each
+  scope's write records its own lock row (`tools/playbook/render_playbook.py#write_charter_lock`,
+  `#run_entry_files`) and `#RENDER_SCOPES` holds no region scope at HEAD `418a4dfed`, so this unit's
+  scope writes none itself, S10, its criterion the ask's accept line, AC10. The build run closes ask
+  row DEPL-dShippedRelease-39 when this unit lands. widens: none · relaxes: none
 - **F6 — Do rendered rows answer the population check, or does its pin stay at 18?** Options: (a) credit
   a rendered row as a section, the pin at 0; (b) leave the check alone, 18 entries still reported
   section-less. The gap names the check as existence-only, and each rendered row states the kit's order,
@@ -354,6 +368,7 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
   and shared interfaces, scout E's row and its disagreements 8 and 9.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §1 · the header's verb on DEPL-dShippedRelease-32 becomes `advances` and §1 stops calling this the last unit in build order, because the audit rounds put units after it (owner's stop ruling, `memory/builds/dShippedRelease/prompts/2026-11-01-prompt-DEPL-dShippedRelease-1-owner-stop-chain.md`); no scope, design or criterion moved.
+- rev-4 · 2026-12-04 · §2 S10 · §4 Inventory · §6 AC10 · §7 · §8 F5 · the ask for a lock exemption is withdrawn and S10 has the region scope write no lock row, observed by AC10; §8 F8's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 8.
 
 ## 10. Reuse audit
 

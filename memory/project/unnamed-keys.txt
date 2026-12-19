@@ -51,3 +51,9 @@ verdict.tree	1	e7ab8c818222236d6c83040a5a0e326122c3edf0	seeded
 install.baseline	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-build-KICK-dKeptSession-80-widen-5
 tests.fixture-templates	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-build-KICK-dKeptSession-80-widen-5
 tests.history-verdicts	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-build-KICK-dKeptSession-80-widen-5
+memory.library-views	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29
+gotchas.fields	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29
+reuse.house-index-dirs	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29
+reuse.house-index-kinds	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29
+build.divergence	1	6887c45c77aff061d94794cc1f442f1f288104a5	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-2
+roles.handoff-inputs	1	7a23b7a1b88b60fd3eb717b5e44504d8f88b28e4	widened:2026-12-14-build-TOOL-dFreeFlow-4-widen-5

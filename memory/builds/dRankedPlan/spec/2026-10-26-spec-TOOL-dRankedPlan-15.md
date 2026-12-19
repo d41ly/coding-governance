@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-15 — the plan revision record: a fork the goal cannot survive moves the build back to planning, and Design re-enters on the ratified revision
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0497@2b8de50e whole
 
@@ -110,9 +110,8 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
   tools/run-gates/leg_factory.py new` and rendered into `tools/gate-legs.json` by `leg_factory.py
   --write` (TOOL-dWitnessedBar-11 S1 to S3). Its `enforces` is `["principle.p20"]` (§8 F8), since
   PLAY-dOrderedCharter-7 S3 reds a leg carrying none; the other rows a new leg owes follow, as TOOL-dDeclaredLoop-3 S8 adds its
-  own. `tools/run-gates/leg_factory.py` is not in the tree at `d1721ef20`, so until
-  TOOL-dWitnessedBar-11 lands the pass writes the declaration and its manifest row by hand as the
-  factory's stand-in, and its return says so. Observed by AC1 to AC5, AC7 and AC8, through the `New
+  own. The factory is landed, `tools/run-gates/leg_factory.py#run_write`, so the pass renders the
+  manifest row from the declaration and writes none by hand. Observed by AC1 to AC5, AC7 and AC8, through the `New
   arm:` line, and by AC10.
 - **S7** — The page `help/loop.md` (TOOL-dDeclaredLoop-1's) gains a section on the plan revision:
   when a build moves back to planning, the `revise` and `show` verbs, the entry grammar, and that the
@@ -142,8 +141,8 @@ plan is, and Design re-enters on the ratified revision, which a reader prints fo
 - **consumes-from** `TOOL-dRankedPlan-2` — `gov-planner`, the role whose `item.plan.record` row carries the `revised` outcome and who runs `revise`
 - **consumes-from** `TOOL-dRankedPlan-14` — `Scenario reason`, the field a planner rewrites with `Scenario` in the `planning` a revision reopens, the one route to a re-pick after Plan
 - **hands-off** `TOOL-dRankedPlan-6` — `## Revisions`, the region whose newest entry a Plan Review of a revision reads at its pinned blob
-- **consumes-from** external — dDeclaredLoop, built before this build run: `write_transition`, `read_transitions` and `TRANSITION_FIELDS` (TOOL-dDeclaredLoop-3 S5, S7, §4), rows B4 and B6 (TOOL-dDeclaredLoop-13), and the backward move recorded like any other (TOOL-dDeclaredLoop-10 S3, S6)
-- **consumes-from** external — dWitnessedBar and dOrderedCharter: the leg's one declaration, `leg_factory.py new` and `--write` (TOOL-dWitnessedBar-11 S1 to S3), and the meta-check that reds a leg with no `enforces` (PLAY-dOrderedCharter-7 S3)
+- **consumes-from** external — dDeclaredLoop, landed and serving at HEAD: `tools/loop/loop_transition.py#write_transition`, `#read_transitions` and `#TRANSITION_FIELDS` (TOOL-dDeclaredLoop-3 S5, S7, §4), rows B4 and B6 (TOOL-dDeclaredLoop-13), and the backward move recorded like any other (TOOL-dDeclaredLoop-10 S3, S6)
+- **consumes-from** external — dWitnessedBar and dOrderedCharter: the leg's one declaration, `leg_factory.py new` and `--write` (TOOL-dWitnessedBar-11 S1 to S3), landed as `tools/run-gates/leg_factory.py#run_write`, and the meta-check that reds a leg with no `enforces` (PLAY-dOrderedCharter-7 S3)
 - **hands-off** external — dIndexedDesign: its `design.decompose` runs `revise` on a fork the goal cannot survive, and its `design.input` reads the ratified revision `show` prints
 - **hands-off** `TOOL-dRankedPlan-23` — `derive_revision_state` and `show`, whose ratification read that unit re-points to the recorded re-entry (round-1 spec audit, id 4)
 - **hands-off** `TOOL-dRankedPlan-29` — `revise`, `show` and the `loop plan revision` leg, which that unit's S26 and S36 correct (round-1 spec audit, ids 31, 46)
@@ -292,7 +291,8 @@ Live at landing. Nothing runs `revise` but a planner meeting a fork the goal can
   `outcomes`, it reds naming `item.plan.record` and `revised`.
   Red when: `revised` is routed and not declared, or routed `transition` with no build row and no
   owed row.
-  fixture: the loop kit is dDeclaredLoop's, untracked at base until it lands.
+  fixture: the loop kit is dDeclaredLoop's, landed and tracked at `418a4dfed`, its `write_transition`,
+  `read_transitions` and `TRANSITION_FIELDS` in `tools/loop/loop_transition.py`.
 - **AC7** — When the plant `unratified-reentry` records a `planning -> designing` move after the
   B6 with the stub answering no witness, `show` exits 1 printing `design re-entered without
   ratification`.
@@ -307,8 +307,8 @@ Live at landing. Nothing runs `revise` but a planner meeting a fork the goal can
   a `tomllib` read of `tools/loop/kit.toml` finds a `[[gate_leg]]` named `loop plan revision` whose
   `enforces` holds `principle.p20`.
   Red when: the manifest row differs from the declaration, or the leg carries no `enforces` or another tag.
-  fixture: `leg_factory.py` is TOOL-dWitnessedBar-11's and absent at `d1721ef20`; until it lands the
-  `tomllib` read alone observes the declaration.
+  fixture: `tools/run-gates/leg_factory.py` is TOOL-dWitnessedBar-11's, landed at `418a4dfed`, so
+  both halves are read.
 
 ## 7. Gates
 
@@ -394,6 +394,7 @@ New arm: tools/loop/plan_revision.py · covers AC1 AC2 AC3 AC4 AC5 AC7 AC8 · th
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S2 and §10 name the verb, S6 and
   AC10 the tag.
 - rev-6 · 2026-12-03 · S1 · §3 · §4 · AC6 · §8 F1 · §8 F9 · §10 · every P1 link is dropped, since P1 fires on `item.deploy.parents`' `withdrawn` and `item.plan.record` declares no `revised`; S1 states the route join `revised` then owes and F9 opens its route for the owner; AC6 reads the declaration; the backward move is cited to TOOL-dDeclaredLoop-10 S3 and S6, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 38, 39.
+- rev-7 · 2026-12-04 · S6 · AC6 · AC10 · §3 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S6's hand-written stand-in and AC10's fixture wait go; the loop kit is re-cited to the landed `tools/loop/loop_transition.py#write_transition`, `#read_transitions` and `#TRANSITION_FIELDS`, so AC6's fixture wait and the edge's wait on dDeclaredLoop's run go, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 12.
 
 ## 10. Reuse audit
 

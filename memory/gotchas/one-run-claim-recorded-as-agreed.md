@@ -3,6 +3,10 @@ name: one-run-claim-recorded-as-agreed
 description: a comparison of two independent runs records a claim only one run made as what both found, so a single measurement carries the weight of agreement
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — cites its review record but no finding id
 ---
 
 # One run's claim, recorded as both runs'

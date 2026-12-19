@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -41,17 +41,16 @@ exit reads clause text through the as-built view.
 
 ## 2. Scope (IN)
 
-Build-run preconditions: the memory-tree policy adapter `tools/memory-tree/policy_value.py`,
-`read_policy_value(key, root, rev=None)` (TOOL-dTotalRecall-8 S10, to PLAY-dOrderedCharter-7 §4 "The
-policy reads"), built by the parent dTotalRecall; `read_spec_edge_lines` (`TOOL-dIndexedDesign-12` S1,
-order 2). `SPEC_CARRIES_CUTOFF` stays the arming key: blank, everything below is off and says so, as
+The memory-tree kit's one policy read is landed at HEAD 418a4dfed as
+`tools/memory-tree/tree_lib.py#read_policy_value(key, root)`, at the landed revision; S13 widens it to a
+list. From this build: `read_spec_edge_lines` (`TOOL-dIndexedDesign-12` S1, order 2). `SPEC_CARRIES_CUTOFF` stays the arming key: blank, everything below is off and says so, as
 today; set, `design.coverage` decides.
 
 - **S1** — The policy reader, shared interface I3: `read_design_policy(key, root)` in
   `tools/memory-tree/design_lib.py` returns the value of one of the seven `design.*` keys of
   `tools/policy/catalogue.toml` (:919-948, and `design.forks`, `design.reentry` at :41, :47), a list for
-  `design.reentry` and a string otherwise, through `read_policy_value(key, root)`: no second
-  subprocess reader. A key outside the seven, a `PolicyRefused` and an absent policy kit each raise
+  `design.reentry` and a string otherwise, through `tools/memory-tree/tree_lib.py#read_policy_value`,
+  S13's list form for `design.reentry`: no second subprocess reader. A key outside the seven, a `PolicyRefused` and an absent policy kit each raise
   `DesignRefusal` naming the key. Every caller passes the key as a string literal first, the shape
   `check_policy.py`'s reader arm counts (:425-433). Shell callers spell
   `"$PY" "<policy kit>/policy.py" get design.<key>` literally. Observed by AC1.
@@ -129,6 +128,12 @@ today; set, `design.coverage` decides.
   `memory/guides/UNATTENDED-VERBS.md`, names the coverage refusal at `--phase BUILDING` and
   `--dispatch`; `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`, names the
   `coverage-lens` kind (:627-630). Observed by AC14.
+- **S13** — The kit's policy read answers a list. `tools/memory-tree/tree_lib.py#read_policy_value`
+  refuses any answer of more than one token, and `policy.py get design.reentry` prints its three
+  members one per line (run at HEAD 418a4dfed). It gains `as_list=False`: true, it returns the lines
+  `get` printed as a list, a refusal raised as today; false, it answers as today, so its ten callers
+  stay unchanged. No `rev` is added, since no caller of `read_design_policy` names a revision. Observed
+  by AC15.
 
 ## 3. Non-goals (OUT)
 
@@ -154,7 +159,7 @@ today; set, `design.coverage` decides.
 - **hands-off** `TOOL-dIndexedDesign-20` — `read_design_policy`, I3, for `design.reentry`, the one key of the seven it returns as a list
 - **hands-off** `TOOL-dIndexedDesign-15` — `read_design_policy`, I3, for `design.streams-when`
 - **hands-off** `TOOL-dIndexedDesign-3` — `read_design_policy`, I3, and S9's `with-spec-audit` test, which reads the audit declaration it re-points
-- **consumes-from** external — dTotalRecall's `policy_value.read_policy_value` (TOOL-dTotalRecall-8 S10), DEFERRED at base, built before this build run; dGroundRules' `policy.py get` and `lists --write`, landed
+- **consumes-from** external — `tools/memory-tree/tree_lib.py#read_policy_value`, which S13 widens, and dGroundRules' `policy.py get` and `lists --write`, each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-35` — S8's coverage lens, which that unit runs as its own one-agent stage so `SPEC_LENSES` stays at five (report id 28, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-36` — the dispatch refusals this unit adds, which that unit names in BUILD-METHOD M6 (report id 33, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 1, 2, 3, 9, 12, 13, 18, 24, 29 and 40, each a scope item of that batch unit
@@ -218,6 +223,7 @@ review-shape kind=spec-audit round=1 intensity=full coverage=only at=synth raw=2
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `read_design_policy` | Python function, `design_lib.py` | `py.function` |
+| `as_list` | keyword of `tree_lib.read_policy_value`, S13 | none |
 | `by_spec`, `policy` | keys of the coverage value | none |
 | `--design-exit`, `--unit` | flags of `gen_build_index.py` | none |
 | `derive_ready_state`, `check_design_exit` | shell functions, `unattended.sh` | `sh.function` |
@@ -245,7 +251,7 @@ nothing until S7 lands.
 - `tools/check-spec-tokens.py`: S2, S3, S4
 - `tools/check-spec-tokens.test.sh`: arms of §7
 - `tools/memory-tree/gen_build_index.py`: S3, S5, S9, S10
-- `tools/memory-tree/tree_lib.py`: S9
+- `tools/memory-tree/tree_lib.py`: S9, S13
 - `tools/memory-tree/check-memory-hygiene.sh`: check 29's comment block and `KIT_MEMORY_TREE_VERSION`
 - `tools/unattended/unattended.sh`: S6, S7, S8's preflight line, `KIT_UNATTENDED_VERSION`
 - `tools/unattended/unattended.test.sh`: S6, S7 arms
@@ -266,8 +272,8 @@ nothing until S7 lands.
 - **The exit reading `carries.py`.** Lost to ask -18 itself: the instrument hashes v2 alone, so a spec
   following its own amendment reads stale (dFairHearing's two pins).
 - **A second subprocess policy reader in `design_lib`, as the brief's I3 first proposed.** Lost to
-  [reuse]: TOOL-dTotalRecall-8 S10's adapter is the memory-tree kit's one caller of `policy.py get`, and
-  five other specs already read through it.
+  [reuse]: `tools/memory-tree/tree_lib.py#read_policy_value` is the memory-tree kit's one caller of
+  `policy.py get`, and ten callers already read through it.
 - **The lens as an always-on sixth spec-audit lens.** Lost to `off`: every audit would run it, and
   `every-exit` with no audit declared would run nothing.
 
@@ -354,6 +360,11 @@ nothing until S7 lands.
   `grep -n "coverage-lens" memory/HYGIENE.md` run, each names its key, refusal or kind, and each render
   matches its template.
   Red when: a surface is undocumented.
+- **AC15** — When `python -c` calls `tree_lib.read_policy_value("design.reentry", r, as_list=True)` from
+  `tools/memory-tree/` over a scratch repository with no policy file, it returns the catalogue
+  default's three members as a list; without `as_list` it still raises naming the key; and
+  `read_design_policy("design.reentry", r)` returns the same list.
+  Red when: a list-valued key is answered as one token or refused through `read_design_policy`.
 
 ## 7. Gates
 
@@ -399,7 +410,10 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   Observation that decides: a parent spec creating the adapter. Liveness: the probe prints nothing where
   no spec names the path. Run at writing: TOOL-dTotalRecall-8 S10 creates it, and five dLinkedLibrary and
   dTotalRecall specs read through it. RESOLVED (agent, 2026-10-28, delegated): `read_design_policy`
-  delegates to it (S1), the I3 spelling kept so the six consuming specs agree. widens: none · relaxes:
+  delegates to the kit's one reader (S1), the I3 spelling kept so the six consuming specs agree. At HEAD
+  418a4dfed that adapter was never built, and `tools/memory-tree/tree_lib.py#read_policy_value` is the
+  kit's one reader, which S13 widens; the wait on TOOL-dTotalRecall-8 is withdrawn, and the build run
+  closes ask TOOL-dIndexedDesign-54 in `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. widens: none · relaxes:
   none
 
 ## 9. Revision log
@@ -416,6 +430,7 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   edges of TOOL-dIndexedDesign-48, TOOL-dIndexedDesign-49 and TOOL-dIndexedDesign-50, promoted by the
   round-1 spec audit of units 39 to 46; nothing else moved.
 - rev-5 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2 preamble, S1, S13 · §3 Edges · §4 Inventory, Files touched, Alternatives rejected · §6 AC15 · §8 F4 · §10 · the precondition on TOOL-dTotalRecall-8's adapter is dropped: S1 reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`, which S13 widens to a list, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 28.
 
 ## 10. Reuse audit
 
@@ -424,8 +439,8 @@ The seams extended are the carries join, `scan_carries` and `derive_carries_cove
 (`tools/memory-tree/gen_build_index.py:1967`) by every reader here; check 29's `cmd_check_coverage`
 (:2911); `render_coverage` (:1796); the driver's `--dispatch` floor (`unattended.sh:13645-13656`) and
 `verb_phase` (:6135); `SPEC_LENSES` and the `intensity` check (`tier2-review.template.js:810`, :210-217);
-`renderAuditBinding` (:318); `RECORD_KIND_TOKENS` (`tree_lib.py:406`); and TOOL-dTotalRecall-8 S10's
-`policy_value.read_policy_value`, so no second policy reader is written. `python
+`renderAuditBinding` (:318); `RECORD_KIND_TOKENS` (`tree_lib.py:406`); and
+`tools/memory-tree/tree_lib.py#read_policy_value`, so no second policy reader is written. `python
 tools/codebase-map/reuse_lookup.py "refuse a build phase move while a clause is carried by no spec"`
 ranked `phases` (`unattended.sh`, fan-in 15, the phase vocabulary `verb_phase` checks),
 `derive_clause_hash`, `read_chain_clauses` and `read_spec_revisions`; none reads coverage at a phase

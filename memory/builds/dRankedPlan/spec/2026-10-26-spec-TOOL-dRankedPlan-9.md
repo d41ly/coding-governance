@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-9 — the ratification predicate: the session's owner-origin intake read as the plan's ratification by `plan.ratification`
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 3 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0377@a78b3ac9 whole
 **Carries:** node:policy-key.plan.ratification
@@ -35,8 +35,9 @@ with hook-recorded keywords, a terminal command or a signed commit as owner-adju
 flow-roles.md:173-199). This unit lands the one predicate every Plan reader asks,
 `read_plan_ratification`, which reads `plan.ratification` and answers from the session's intake log:
 only an intake the owner typed in this session counts, never one relayed to it. dWellOiledMachine's
-`entry.intake` prompt-submit hook writes that log (PM-9); until it lands, dPlacedRequest's typed
-request record stands in, and every witness says so.
+`entry.intake` prompt-submit hook writes that log (PM-9); while no build has landed that hook,
+dPlacedRequest's typed request record stands in, read through the landed consent predicate
+`tools/unattended/unattended.sh#check_request_consent`, and every witness says so.
 
 ## 2. Scope (IN)
 
@@ -260,7 +261,10 @@ New arm: tools/loop/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `ratify.py 
   kit's transcript classifier, `_derive_owner_class` (`tools/runlog/extract.py:587`), which marks a
   turn typed, queued or an interrupt. (b) reads after the fact, from a format the harness does not
   promise. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most feature-rich survivor and the
-  reuse of the consent predicate every request reader already asks. widens: none · relaxes: none
+  reuse of the consent predicate every request reader already asks. The landed code serves it:
+  `tools/unattended/unattended.sh#check_request_consent`, dispatched by the driver's
+  `--request-consent <key>` verb, so this unit lands on the stand-in and needs no other build; the
+  hook's later hand-over re-points that one verb (S6). widens: none · relaxes: none
 - **F2 — Does a relayed request ratify?** RESOLVED (agent, 2026-10-26, delegated): no, rung 1: FR-1
   says the ratification is "witnessed, never relayed by an agent", and the clause counts "its
   owner-origin intake alone". widens: none · relaxes: none
@@ -314,6 +318,7 @@ New arm: tools/loop/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `ratify.py 
   <slug>` as a verb TOOL-dRankedPlan-16 S4 adds, by the owner-forks brief
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; S5 and §10 name the verb.
 - rev-6 · 2026-12-03 · S4 · AC4 · §4 · `recorded` is named as the one word `check_disposition_record` admits for `item.plan.exit`, with its `kit_dir` argument and its `LoopError` read as not admitted, in S4, the value table, the plant and AC4, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 21.
+- rev-7 · 2026-12-04 · §1 · §8 · F1's stand-in is re-cited to the landed `tools/unattended/unattended.sh#check_request_consent`, dispatched by `--request-consent`, and the goal's wait on the intake hook is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 8.
 
 ## 10. Reuse audit
 

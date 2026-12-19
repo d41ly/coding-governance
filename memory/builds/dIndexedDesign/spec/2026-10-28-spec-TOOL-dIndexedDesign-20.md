@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-20 — two-level re-entry: `design.input`'s pin, `design.reentry`'s additive-versus-breaking diff record, and the re-design inventory
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0390@a096f77c part 2/2
 **Carries:** node:item.design.input
@@ -50,12 +50,12 @@ unit's feature design records and adds no second grammar for them.
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: the record-kind factory `record_kinds.py
-new` and `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1 S1, S9), with the `--purpose` it
-requires (TOOL-dTotalRecall-16 S2), the columns TOOL-dTotalRecall-18 S1 requires and that unit's landed
-verb that sets them, and the `unarmed` key (TOOL-dTotalRecall-42 S2); the `[[item]]` and
-`[[stand-in]]` rows of `tools/loop/loop.toml` (TOOL-dDeclaredLoop-12 S2, -13 S8) and the item factory
-(TOOL-dDeclaredLoop-24); `read_feature_designs`, the `feature-design` kind and `--decompose-fixture`
+Landed at HEAD 418a4dfed, and called here, not built: the record-kind factory
+`tools/memory-tree/record_kinds.py#add_record_kind`, the `new` verb writing
+`tools/memory-tree/record-kinds.toml`, with its `--purpose`, its column flags and the `unarmed` key; the
+`[[item]]` and `[[stand-in]]` rows of `tools/loop/loop.toml` and the item factory
+`tools/loop/loop_items.py#write_item_row`. Sibling units this unit calls and does not build:
+`read_feature_designs`, the `feature-design` kind and `--decompose-fixture`
 (TOOL-dIndexedDesign-8 S1, S2, S10); `read_spec_section` (TOOL-dIndexedDesign-9, I1);
 `read_design_policy` (TOOL-dIndexedDesign-16, I3).
 
@@ -156,11 +156,11 @@ sentence to one paragraph.
   `design_lib.py --input`, `design_lib.py --reentry` and `gen_build_index.py --inventory`, and the
   `returns` of the second and third read `record-kind.diff@1` and `record-kind.inventory@1`, the
   versioned form TOOL-dDeclaredLoop-24 §4 "Records at a version" gives `returns`. Their
-  `[[record-version]]` rows in `tools/loop/item-schema.toml` hash the per-kind table rows
+  `[[record-version]]` rows in `tools/loop/loop.toml` hash the per-kind table rows
   `TOOL-dIndexedDesign-34` S1 adds, so they land in that unit's pass (its S3), not here;
   TOOL-dDeclaredLoop-24 S4 grades a pinned version's hash and an input's producer, and names no check
-  that reds a `returns` before its version row lands. Their needs, outcomes and routes stay as
-  TOOL-dDeclaredLoop-12 transcribed them. Observed by AC9.
+  that reds a `returns` before its version row lands. Their needs stay as transcribed, and so do the
+  outcomes and routes of every row but `item.design.reentry`'s, which are S13's. Observed by AC9.
 - **S11** — The plants. TOOL-dIndexedDesign-8's `--decompose-fixture <dir> --plant <case>` gains the
   cases of §6: `reentry-additive`, `reentry-consumer`, `reentry-breaking`, `input`, `inventory`,
   `inventory-missing`, `inventory-unbuilt`, `inventory-amender` and `inventory-of`, each a scratch
@@ -171,6 +171,16 @@ sentence to one paragraph.
   `gen_build_index.py --inventory`, and an amendment's interface change is classified by a `diff`
   record, additive staying at the unit and a breaking change or a held `design.reentry` trigger
   re-designing the feature. `memory/guides/BUILD-METHOD.md` re-renders. Observed by AC11.
+- **S13** — Row F6 reads the feature level. At HEAD 418a4dfed `item.design.reentry`'s row in
+  `tools/loop/loop.toml` declares the outcomes `additive` and `breaking`, routed to
+  `item.design.unit-spec` and `item.design.decompose`, and the feature transition F6 fires on `breaking`
+  alone, so S3's `feature` level from a held trigger with no breaking change moves no feature. The
+  row's outcomes become S3's two levels, `unit` and `feature`, routed to those two items as today, and
+  F6's `outcome` becomes `feature`, its witness the diff record naming the level;
+  `tools/loop/loop_table.py#check_transition_tables` holds F6's outcome inside the item's set. S5's
+  level line names the outcome the mover records. S11 gains the plant `reentry-held`.
+  `KIT_LOOP_VERSION` moves. The build run closes ask TOOL-dIndexedDesign-29 in
+  `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -190,8 +200,7 @@ sentence to one paragraph.
 - **consumes-from** `TOOL-dIndexedDesign-8` — `read_feature_designs`, the `Interface` fields S2 diffs and the `--decompose-fixture` writer S11 extends; without them there is no declaration to diff
 - **consumes-from** `TOOL-dIndexedDesign-9` — `read_spec_section`, the reader S8's amender test reads `section.goal` and `section.scope` through
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, I3, the one reader S3 calls for `design.reentry`; without it the level has no trigger set
-- **consumes-from** external — TOOL-dTotalRecall-1's `record_kinds.py new` (S4, S7), with TOOL-dTotalRecall-16 S2's `--purpose`, TOOL-dTotalRecall-18 S1's columns and TOOL-dTotalRecall-42 S2's `unarmed` key; TOOL-dDeclaredLoop-12, -13 and -24's item and stand-in rows and TOOL-dDeclaredLoop-24 §4 "Records at a version"'s versioned `returns` (S10); each DEFERRED at base
-- **hands-off** external — §8 F3's ask to dOrderedCharter and F1's ask to dDeclaredLoop
+- **consumes-from** external — `tools/memory-tree/record_kinds.py#add_record_kind` (S4, S7), with its `--purpose`, its column flags and the `unarmed` key; `tools/loop/loop.toml`'s item, stand-in and transition rows, and the versioned `returns` `tools/loop/loop_items.py#check_record_versions` reads (S10, S13); each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-34` — the `diff` and `inventory` kinds of S4 and S7, which that unit makes typed, and the diff record's name, which it takes from the factory (report id 21, HIGH); and S10's `@1` versions, whose `[[record-version]]` rows that unit's S3 adds over its S1 table rows
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 10 and 48, each a scope item of that batch unit
 - **hands-off** `TOOL-dIndexedDesign-43` — S7's inventory grammar, one `Of` line per build and one `Verdict` line per built unit, which that unit's repeatable set admits (id 13)
@@ -209,8 +218,7 @@ sentence to one paragraph.
 - The house reads a pinned tree as bytes through one batch, `tree_lib.read_blobs_at`, and parses a
   record's text apart from its file (`gen_build_index.py:494-499`, :3481-3504).
 - The feature transition F6 re-enters on `item.design.reentry` with outcome `breaking`, and the unit
-  transition U5 with `spec wrong`
-  (`memory/builds/dDeclaredLoop/spec/2026-10-24-spec-TOOL-dDeclaredLoop-13.md:174`, :181).
+  transition U5 with `spec wrong` (`tools/loop/loop.toml`, read at HEAD 418a4dfed).
 - The only re-design prose is M2's AMEND act (`memory/guides/BUILD-METHOD.md:56-58`).
 
 ### The direction table
@@ -284,6 +292,8 @@ the right ones; an `Of` line the architect left out; and a hand-edited diff reco
 | `check_inventory` | function in `gen_build_index.py` | `py.function`, asked at the pass |
 | `--reentry`, `--base`, `--head`, `--flag`, `--write`, `--input`, `--kind`, `--at` | flags of `design_lib.py` | `cli.flag`, asked at the pass |
 | `--inventory` | flag of `gen_build_index.py` | `cli.flag`, asked at the pass |
+| `unit`, `feature` | outcomes of `item.design.reentry`, S13 | none |
+| `reentry-held` | `--decompose-fixture` plant, S13 | none |
 | `diff`, `inventory` | record kinds, rows of `record-kinds.toml` | none |
 | `Feature`, `Base`, `Head`, `Change`, `Affected`, `Triggers`, `Level`, `Route`, `Input`, `Of`, `Verdict` | record fields | none |
 
@@ -302,7 +312,8 @@ Live at landing; each item's stand-in leaves in the commit its witness lands in.
 - `tools/memory-tree/record-kinds.toml`: S4, S7, written by the factory and TOOL-dTotalRecall-18's
   verb
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.json`: S9
-- `tools/loop/loop.toml`: S10
+- `tools/loop/loop.toml`: S10, and S13's outcomes and row F6
+- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
 - `tools/memory-tree/BUILD-METHOD.template.md`, render `memory/guides/BUILD-METHOD.md`: S12
 
 ### Alternatives rejected
@@ -389,7 +400,7 @@ Live at landing; each item's stand-in leaves in the commit its witness lands in.
   `[[record-version]]` rows those versions name are `TOOL-dIndexedDesign-34` AC5's.
   Red when: a row lacks a column TOOL-dTotalRecall-16 or -18 requires, a stand-in survives its
   witness, or a `returns` names its kind with no version.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, landed at HEAD 418a4dfed.
 - **AC10** — When `python policy.py get design.reentry` runs with no policy file it prints
   `interface-change`, `review-cross-unit-flaw` and `planner-or-owner-flag`; after `python policy.py lists
   --write` the unsummarised list no longer names `design.reentry`; and `grep -n
@@ -399,18 +410,27 @@ Live at landing; each item's stand-in leaves in the commit its witness lands in.
   render and its template, both print M2's sentence naming `design.reentry`, and the render matches its
   template.
   Red when: the render or the template omits it.
+- **AC12** — When `python tools/loop/loop_table.py move --level feature --from designed --item
+  item.design.reentry --outcome feature` runs at the pass tip, it prints a `move —` line entering
+  `decomposed`, and with `--outcome unit` it prints `refused —`; `python tools/loop/loop_table.py check`
+  exits 0; and `--reentry tFix --base HEAD~1` over `--plant reentry-held`, an additive change touching
+  two units under a committed `design.reentry = ["two-plus-units"]`, prints `level feature` and `route
+  item.design.decompose`.
+  Red when: a feature-level re-entry with no breaking change moves no feature, or F6 fires on `unit`.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `loop transition tables` · `loop definition` · `kit version markers`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each re-entry, input and inventory plant red and its clean twin green, the four `design.reentry` values and `[]` planted, staged by classifying a removal `additive` · none
 
+New arm: tools/memory-tree/gen_build_index.py · covers AC12 · the `reentry-held` plant and the F6 move on `feature`, staged by F6 keeping `outcome = "breaking"` · none
+
 ## 8. Open questions
 
-- **F1 — What does `interface-change` add once FL-B4 keeps an additive change at the unit?** Options: (a) it is the breaking-change trigger: present, a breaking change re-designs the feature, and a set without it keeps one at the unit; (b) breaking always re-designs the feature and `interface-change` also raises an additive change, which under the default set contradicts FL-B4; (c) breaking always re-designs the feature and the value is inert. (b) fails FL-B4's settled default; (c) leaves a catalogue value no reader can see. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, the option that keeps every value live and the owner's set adjustable (FL-D5, "user-adjustable, per the flexibility principle"), equal to flow-steps:236 under the default. It makes a feature re-entry possible on a held trigger with no breaking change, which TOOL-dDeclaredLoop-13's row F6 reads only as `breaking`: an ask for dDeclaredLoop, target TOOL-dDeclaredLoop-13, accept row F6's outcome reads `item.design.reentry`'s feature-level outcome, a breaking change or a held `design.reentry` trigger, seen on a planted additive change under `two-plus-units` moving its feature to `decomposed`. widens: none · relaxes: none
+- **F1 — What does `interface-change` add once FL-B4 keeps an additive change at the unit?** Options: (a) it is the breaking-change trigger: present, a breaking change re-designs the feature, and a set without it keeps one at the unit; (b) breaking always re-designs the feature and `interface-change` also raises an additive change, which under the default set contradicts FL-B4; (c) breaking always re-designs the feature and the value is inert. (b) fails FL-B4's settled default; (c) leaves a catalogue value no reader can see. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, the option that keeps every value live and the owner's set adjustable (FL-D5, "user-adjustable, per the flexibility principle"), equal to flow-steps:236 under the default. It makes a feature re-entry possible on a held trigger with no breaking change, which row F6 of `tools/loop/loop.toml` reads only as `breaking` at HEAD 418a4dfed. The ask once filed for dDeclaredLoop, TOOL-dIndexedDesign-29, is withdrawn: this unit makes F6 read the feature-level outcome itself as S13, and the build run closes that row when it lands. widens: none · relaxes: none
 - **F2 — Where does `design.input` get the input's kind?** Options: (a) the caller names it with `--kind`, checked against the item row's outcomes; (b) derived from the input record's own kind; (c) derived where a kind exists, declared otherwise. (b) and (c) need a map from record kinds to input kinds whose plan, plan revision, patch and finding kinds belong to builds that are not this build's ancestors and name no kind at base. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, the most capable option that names no unlanded kind; the row stays the one list. widens: none · relaxes: none
-- **F3 — Is PLAY-dOrderedCharter-36 S5's widening classifier the seam?** Options: (a) call its `classify_patch`; (b) state the same rule, a direction declared per field and the class derived from it, as §4's table in `design_lib.py`. (a) is unbuilt, in a build that is not this build's ancestor, and classifies a patch against gov's row rather than one revision against another. RESOLVED (agent, 2026-10-28, delegated): (b), rung 3, and since whichever lands second is the rule's second instance, an ask for dOrderedCharter, target PLAY-dOrderedCharter-36, accept S5's classifier and this unit's direction table read one declared-direction function, extracted by whichever lands second, seen on both callers classifying a planted removal through it. widens: none · relaxes: none
+- **F3 — Is PLAY-dOrderedCharter-36 S5's widening classifier the seam?** Options: (a) call its `classify_patch`; (b) state the same rule, a direction declared per field and the class derived from it, as §4's table in `design_lib.py`. (a) classifies a patch against gov's row rather than one revision against another. RESOLVED (agent, 2026-10-28, delegated): (b), rung 3. At HEAD 418a4dfed dOrderedCharter is landed and an ancestor, its classifier `tools/playbook/row_checks.py#derive_patch_class`, in the playbook kit, which this kit imports nothing of; §4's table states the same rule for an interface's fields, and the ask once named for dOrderedCharter is withdrawn. widens: none · relaxes: none
 - **F4 — How does each non-structural trigger hold?** Options: (a) `two-plus-units` counts the distinct units the diff's changes touch by §4's table, and the two judgment values hold only on the caller's `--flag`; (b) `two-plus-units` counts the units the input names, and the judgment values are read from a review record. (b) reads an input shape and a review field no landed or ancestor spec defines. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3, derivable from the diff alone. widens: none · relaxes: none
 - **FACT-QUESTION · F5 — Can the inventory join live in `design_lib.py`?** Probe: `grep -n "design_lib\." tools/memory-tree/gen_build_index.py`. Observation that decides: `gen_build_index.py` calling into `design_lib`, which makes the reverse import a cycle. Liveness: the probe prints nothing where no call exists. Run at writing: it prints the calls at :548-549, `design_lib.read_spec_writes` and `design_lib.read_spec_edges`. RESOLVED (agent, 2026-10-28, delegated): the join lives in `gen_build_index.py`, beside `read_tree_paths`, `read_blobs_at_rev` and `parse_spec_text`. widens: none · relaxes: none
 
@@ -430,6 +450,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
   through its landed verb and TOOL-dTotalRecall-42 S2's `unarmed`; S10's `returns` read `@1`
   (TOOL-dDeclaredLoop-24 §4), their version rows land in TOOL-dIndexedDesign-34's pass; AC9 reds a
   missing column, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
+- rev-5 · 2026-12-04 · §2 preamble, S10, S13 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC9, AC12 · §7 · §8 F1, F3 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop_items.py`, S10's version rows read in `tools/loop/loop.toml`, and drop the wait, F3 re-cites `tools/playbook/row_checks.py#derive_patch_class` and withdraws its ask, and F1's ask is withdrawn as S13 makes row F6 of `tools/loop/loop.toml` fire on the feature level, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 29, 30, 31.
 
 ## 10. Reuse audit
 

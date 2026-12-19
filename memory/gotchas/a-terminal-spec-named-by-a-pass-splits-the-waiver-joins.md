@@ -2,6 +2,10 @@
 name: a-terminal-spec-named-by-a-pass-splits-the-waiver-joins
 description: closing a spec makes its spec-token waiver stale to the bar join, while the pass join still grades that spec when a commit names it, so no waiver row satisfies both
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A terminal spec named by a pass splits the two waiver joins

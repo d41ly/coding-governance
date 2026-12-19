@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -162,16 +162,16 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   field `coverage=<with|only|skip>`; `SHAPE_RE` at `tools/workflows/tier2-review.test.sh:1540` admits
   the field. Observed by AC11.
 - **S15** — id 30. `SPEC_AGREEMENT_CUTOFF` ships blank in `.memory-tree.conf`, so armed `_CUTOFF` keys
-  stay at the `cutoff_keys_armed` pin of 36 (`tools/drift-audit/drift_signals.py:351`); arming it is an
+  stay at the `cutoff_keys_armed` pin of 36 (`tools/drift-audit/drift_report.py#build_cutoff_keys_armed`); arming it is an
   owner-attended landing's (§8 F3). Ledger note under unit 6's S9 criterion. Observed by AC12.
 - **S16** — id 31. `SPEC_FORK_RECORD_CUTOFF` ships blank, as S15. Ledger note under unit 8's S12
   criterion. Observed by AC12.
 - **S17** — id 32. `SPEC10_PROBE_CUTOFF` ships blank, as S15. Ledger note under unit 4's S5 criterion.
   Observed by AC12.
-- **S18** — id 34. The `plan` entry of `tools/roles/workflows.toml` becomes `driver = "workflow"`,
-  `harness = "{prefix}/workflows/plan-streams.js"` and `stages = { planner = "gov-planner" }`;
-  `render_agents.py --write` re-renders `.claude/roles.json`. `plan-streams.js` throws, naming `roles`,
-  on a call without it (§8 F4). Observed by AC13.
+- **S18** — id 34. The `plan` entry of `tools/roles/workflows.toml` runs `plan-streams.js` as a
+  `workflow` driver with a `planner` stage, and the harness throws naming `roles` on a call without it:
+  TOOL-dIndexedDesign-15 S10 builds that at order 15, beside the harness, and this unit's pass writes
+  none of it (§8 F4). Observed by AC13.
 - **S19** — id 35. review_replay's tag-keyed sections, every reader: under spec-audit `measure_recall`
   compares sections by equality, never by window arithmetic; `render_replay` prints a tag after `:`,
   not `:§`; the section-ref and window-0 selftest expectations, the module docstring and
@@ -264,12 +264,12 @@ Every item builds at this unit's pass on the code its unit built, unless it says
 - **consumes-from** `TOOL-dIndexedDesign-12` — S25, S37: the bundle wrapper and AC6
 - **consumes-from** `TOOL-dIndexedDesign-13` — S27, S36: the MUST test and step 9
 - **consumes-from** `TOOL-dIndexedDesign-14` — S23: the `bug-class-intent` verdict
-- **consumes-from** `TOOL-dIndexedDesign-15` — S4, S18, S42: `plan-streams.js`, `plan_streams.py write` and `item.design.streams`
+- **consumes-from** `TOOL-dIndexedDesign-15` — S4, S18, S42: `plan-streams.js`, S10's `plan` entry, `plan_streams.py write` and `item.design.streams`
 - **consumes-from** `TOOL-dIndexedDesign-16` — S1, S2, S3, S5, S9, S12, S14, S22, S38: `check_design_exit`, `derive_ready_state`, `--design-exit` and `coverage-lens`
 - **consumes-from** `TOOL-dIndexedDesign-20` — S30, S36: the revision binding and step 9
 - **consumes-from** `TOOL-dIndexedDesign-35` — S14, S38: the coverage stage and `COVERAGE_BRIEF`
 - **consumes-from** `TOOL-dIndexedDesign-37` — S11, S21: `check_meet_path`, which `--overlaps` and its payload rule call
-- **consumes-from** external — TOOL-dTotalRecall-1's `record_kinds.py new` and generated kind region, with TOOL-dTotalRecall-16 S2's `--purpose` and TOOL-dTotalRecall-18 S1's columns (S9); TOOL-dDeclaredLoop-19 S8's opt-in table, whose order S3 reads; PLAY-dOrderedCharter-42's `TYPED_RECORD_KINDS` and `build_records.py`; TOOL-dBoundRoles-1's `gov-planner` role; each DEFERRED at base and an ancestor's
+- **consumes-from** external — `tools/memory-tree/record_kinds.py#add_record_kind` and its generated kind region, with `--purpose` and the column flags (S9); the opt-in table of `tools/loop/breakpoints.py#read_stage_review`, whose order S3 reads; `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py`; the `gov-planner` role; each landed at HEAD 418a4dfed
 - **consumes-from** `TOOL-dIndexedDesign-39` — §8 F1's premise: from unit 16's pass tip the harness is admitted, so the window is only the lack of a reading (id 1)
 - **consumes-from** `TOOL-dIndexedDesign-44` — S2's `coverage: 'only'` reading, which runs after that unit's pass, since before it an `only` run writes no record (id 26)
 - **hands-off** `TOOL-dIndexedDesign-40` — S15 to S17, which that unit lands in the passes of units 6, 8 and 4, so this unit's pass writes none of them and AC12 finds them true (id 2)
@@ -287,7 +287,7 @@ Every item builds at this unit's pass on the code its unit built, unless it says
 - `.memory-tree.conf:653` sets `REFUSAL_CEILINGS` for `tools/unattended/unattended.sh` at 323, and the
   report's re-run of `check-arms.py --emit-floors` printed 323 sites; `check-arms.py:989-993` reds growth
   and `:985` wants a DECISIONS.md id for a raise.
-- `tools/drift-audit/drift_signals.py:337-351` pins `cutoff_keys_armed` at 36; every past raise was an
+- `tools/drift-audit/drift_report.py#build_cutoff_keys_armed` holds `cutoff_keys_armed` to its pin of 36; every past raise was an
   owner ruling or a decision.
 - `tools/hooks/agent-cap.js:1735` `checkHarnessCall` admits a Workflow call only by a `harnesses` entry
   of `.claude/roles.json`, which lists three scripts on 2026-10-28.
@@ -339,8 +339,6 @@ the stall it ends falls there; the window before it passes under the owner's `wa
 - `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`, renders `tools/workflows/tier2-review.js` and `tools/workflows/unattended-build.js`: S20, S38
 - `tools/workflows/tier2-review.test.sh`: S14
 - `tools/workflows/replay_scorer.py`: S23
-- `tools/workflows/plan-streams.template.js`, render `tools/workflows/plan-streams.js`: S18
-- `tools/roles/workflows.toml`, render `.claude/roles.json`: S18
 - `tools/loop/loop.toml`: S4; `tools/loop/placement.py`, `tools/lib/resolve-python.test.sh`: S8
 - `.memory-tree.conf`: S15 to S17
 - `memory/builds/dIndexedDesign/build/`: the ledger notes and unit 7's instrument (S31, S41)
@@ -356,7 +354,7 @@ the stall it ends falls there; the window before it passes under the owner's `wa
 ## 5. Production-readiness checklist
 
 - security — S42 validates a slug at two write boundaries; S8 refuses a blind shell; S25 bounds a
-  subprocess; S18 widens the harness admission list by one named script.
+  subprocess; S18 reads the harness admission TOOL-dIndexedDesign-15 S10 widens by one named script.
 - perf / scale — S35 runs `--design-exit` once per call instead of once per unit.
 - error / empty / loading states — S22, S25 and S42 turn silent passes into named refusals.
 - observability — every refusal names its cause; S23 prints the parsed count it ruled on.
@@ -411,7 +409,7 @@ the stall it ends falls there; the window before it passes under the owner's `wa
   and the suite's `SHAPE_RE` line holds `coverage=`. Red when: either lags the line unit 16 writes.
 - **AC12** — When `grep -E '^(SPEC_AGREEMENT|SPEC_FORK_RECORD|SPEC10_PROBE)_CUTOFF=""$' .memory-tree.conf`
   runs, it prints three lines, and a `python -c` count of non-blank `_CUTOFF` keys over the tracked root
-  confs prints 36. Red when: a key is armed past the pin. figure: 36 is PINNED by `drift_signals.py:351`.
+  confs prints 36. Red when: a key is armed past the pin. figure: 36 is PINNED by the `drift-pins` row `build_cutoff_keys_armed` reads.
 - **AC13** — When a Workflow payload naming `plan-streams.js` with `roles` is piped to `node agent-cap.js`, it
   is admitted, and a stub run of `plan-streams.js` without `roles` throws naming it. Red when: the hook
   denies the harness or a roleless call spawns.
@@ -496,7 +494,8 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
 - **F4 — Change the `plan` entry here, or wait on ask TOOL-dIndexedDesign-27 to dBoundRoles (id 34)?**
   Options: (a) S18 here, as unit 5 changes the `research` entry; (b) make the ask a build-run
   precondition. (b) leaves the harness denied if the parent does not move. RESOLVED (agent, 2026-10-28,
-  delegated): (a), rung 3, the most feature-rich survivor; it meets that ask's accept line.
+  delegated): (a), rung 3, the most feature-rich survivor; it meets that ask's accept line. The change
+  now lands in TOOL-dIndexedDesign-15 S10, the unit that lands the harness, and the ask is withdrawn.
   grants: PLAY-dClosedLoop-3 the `plan` entry's `driver`, `harness` and `stages`. widens: none · relaxes: none
 
 ## 9. Revision log
@@ -521,6 +520,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
   reds a missing column, by the brief
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-6 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · §2 S15, S18 · §3 Edges · §4 Evidence, Files touched · §5 security · §6 AC12 · §8 F4 · the external edge re-cites `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/breakpoints.py#read_stage_review` and drops the wait, S18's `plan` entry change moves to TOOL-dIndexedDesign-15 S10, read through the existing consumes-from edge, and the `cutoff_keys_armed` pin is re-cited to `tools/drift-audit/drift_report.py#build_cutoff_keys_armed` in place of line numbers the checker refuses, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 27, 36.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-22 — the census of gov's own flow and role settings, each row ruled by the owner and the gov-only ones moved
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 1 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-4 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 1 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0496@a94b54b6 whole
 
@@ -106,6 +106,17 @@ move nothing (§4 "Absent parents").
   whose kit takes the conf with it, and take no ruling. Observed by AC7.
 - **S6** — `help/policy.md` gains a section "Gov's own settings census": the four populations, the
   states, how the owner rules a row, and that an unruled row stays as it is. Observed by AC8.
+- **S7** — The `ruling` kind armed in gov's tree. TOOL-dLinkedLibrary-8 §4 "The kinds" writes the
+  `ruling` row of `tools/memory-tree/record-kinds.toml` with `unarmed = "no adoption in this tree; core.py
+  adopt arms it"`, and `tools/memory-tree/record_kinds.py#check_record_kinds` reds an `unarmed` key beside
+  a graded record ("the kind is armed, so delete the key"), so the owner's first census ruling under
+  `memory/builds/dConvergedCharter/build/` would red the registry. This unit takes the key off that row in
+  its pass: while no ruling is committed the row prints `ruling: unarmed — no record yet`
+  (`tools/memory-tree/record_kinds.py#render_unarmed_line`) and passes, and once one is, the row grades
+  it. Observed by AC12.
+  **Readers:** by name: `tools/memory-tree/record_kinds.py`, whose `render_unarmed_line` prints the key's
+  reason and whose `check_record_kinds` reds the key beside a graded record · by value:
+  NO VALUE READERS, since the key's text is only printed and nothing compares or counts it.
 
 ## 3. Non-goals (OUT)
 
@@ -127,7 +138,6 @@ move nothing (§4 "Absent parents").
 - **hands-off** `PLAY-dConvergedCharter-21` — `settings_census.py`, whose effort and grant rows read the house file through `load_policy`; the seed's retirement takes that population out of the census with the file
 - **hands-off** `PLAY-dConvergedCharter-12` — `settings_census.py`, whose `leaves-with` rows name the run conf's extension keys that leave with `.unattended.conf` when the kit goes
 - **consumes-from** external — the `ruling` kind and its door (TOOL-dLinkedLibrary-8, TOOL-dTotalRecall-2), the overlay and its door (PLAY-dOrderedCharter-15, -31, -35), the adopter leg row (TOOL-dWitnessedBar-28) and `policy_edit.py set` (TOOL-dDeclaredLoop-2), each specced and unbuilt at base `0d1c1dda`
-- **hands-off** external — the ask on dLinkedLibrary in §8 F5, that the `ruling` kind reads armed in gov's tree once a census ruling lands
 
 ## 4. Design
 
@@ -214,6 +224,7 @@ moves until a ruling and its door exist.
 - `tools/govkit/registry.toml`: an `[[exempt_leg]]` row leaves only through S4's `--apply`, and only once
   `derive_leg_claims` returns its overlay claim
 - `help/policy.md`: S6
+- `tools/memory-tree/record-kinds.toml`: S7, the `ruling` row's `unarmed` key taken off
 
 ### Alternatives rejected
 
@@ -313,9 +324,17 @@ each other case plants one change.
   row reads `none — .githooks/gate-env.sh assigns no <KEY>`, and the assigned key's row reads its value
   without quotes or a trailing comment.
   Red when: a documentation line or a blank is shown to the owner as gov's value.
+- **AC12** — When `python record_kinds.py --check` runs in `tools/memory-tree/` over a scratch copy of the
+  unit's tip with one `ruling` record planted under `memory/builds/dConvergedCharter/build/`, it grades the
+  record under the `ruling` row and prints no `unarmed` red for it, and over the tip itself it prints
+  `ruling: unarmed — no record yet` and exits 0; with the row's `unarmed` key restored in the scratch copy,
+  the same run reds the row naming `beside 1 graded record`.
+  Red when: the owner's first census ruling reds the registry, or the kind reads armed with no record.
+  fixture: the scratch copy under `%TEMP%` with a short name, the ruling planted in the factory's `fields`
+  form, as AC4 plants one.
 ## 7. Gates
 
-`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `record-kinds`
 
 New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC10 AC11 · each fixture case run with `derive_leg_claims` returning the exempt set, check 7h's inline reading restored, the ruling join returning none, `--apply` skipping its state check, removing the exempt row with no re-read or no claim check, or skipping its restore, and the value parser reading a documentation line · none
 
@@ -347,6 +366,8 @@ New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC10 AC1
   accept: `record_kinds.py --check` over gov's tree reads the `ruling` row bound with no `unarmed` key
   once one census ruling is committed. Rung 1, the brief routes a parent's change as an ask.
   RESOLVED (agent, 2026-11-03, delegated): filed as an ask by the main loop. widens: none · relaxes: none
+  Since rev-4 the ask is withdrawn, never having been filed: this unit takes the `unarmed` key off the
+  row TOOL-dLinkedLibrary-8 writes, in its own pass (S7), its accept this unit's AC12.
 
 ## 9. Revision log
 
@@ -364,6 +385,7 @@ New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 AC10 AC1
   behaviour) and 43 (gov's value read by `parse_conf_assignment`, a documentation line never an
   assignment, an unassigned key reading `none`, AC11); the hands-off edge to PLAY-dConvergedCharter-11
   names that unit's S9, which builds the re-point (finding 9 there).
+- rev-4 · 2026-12-04 · S7 §3 §4 AC12 §7 §8 · F5's ask on dLinkedLibrary withdrawn and S7 takes the `unarmed` key off the `ruling` row of `tools/memory-tree/record-kinds.toml` itself, the hands-off edge naming the ask dropped, AC12 and the `record-kinds` leg added, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 8.
 
 ## 10. Reuse audit
 

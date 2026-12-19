@@ -3,6 +3,10 @@ name: path-list-input-read-as-options
 description: a program reads file names one per line from a list input that also takes options or splits on a line break, so a tracked name opening a dash or holding a line break arrives as an option or as two names
 kind: class
 universal: false
+cause: quoting
+language: python
+platform: any
+from: 2026-11-26-review-TOOL-dTotalRecall-122-closing-diff-review-round3#H1
 ---
 
 # A tracked name on a list input arrives as an option or as two names

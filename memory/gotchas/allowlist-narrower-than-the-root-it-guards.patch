@@ -1,0 +1,11 @@
+diff --git a/tools/hooks/scratch-guard.js b/tools/hooks/scratch-guard.js
+--- a/tools/hooks/scratch-guard.js
++++ b/tools/hooks/scratch-guard.js
+@@ -377,7 +377,6 @@
+     const c = buildComparablePath(v)
+     if (c && c !== '/tmp') for (const variant of buildRootVariants(c, homes)) roots.add(variant)
+   }
+-  for (const v of [env.TMPDIR, env.TEMP, env.TMP]) addRoot(v)
+   for (const h of homes) addRoot(h + '/.claude')
+   addRoot(require('os').tmpdir() + '/claude')
+   return [...roots]

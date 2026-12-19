@@ -1614,123 +1614,82 @@ ALIEN=$(git commit-tree "$(git rev-parse HEAD^{tree})" -m alien </dev/null)
 sed -i "s/^base: .*/base: $ALIEN/" memory/builds/tRun/RUN.md
 hit "$(run --close tRun)" "the BASE recorded in the run-state file is not an ancestor of the base this history derives"
 
-# ---- reuse-probed, all five outcomes (TOOL-aProvenReuse-2). The fixture conf declares no
-# ---- RECALL_CLI, so EVERY other close arm in this suite meets this item through the not-adopted
-# ---- skip and none of them changes. These five arms are what make the other four outcomes
-# ---- reachable at all.
+# ---- reuse-probed (TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4 and graded by
+# ---- TOOL-dLinkedLibrary-116 S3). It reads the build's reuse scout records as the map kit's
+# ---- `--graded-scouts <slug>` grades them, never a query log. The fixture conf declares no MAP_CLI,
+# ---- so EVERY other close arm in this suite meets this item through the not-adopted skip and none
+# ---- of them changes.
 # ----
-# ---- THE CLI IS A DECLARATION, and that is what makes this testable. The first cut probed two
-# ---- hardcoded kit paths under $ROOT; this suite runs the driver from OUTSIDE the scratch tree, so
-# ---- KIT_DIR was always the real repo and the probe always found the real repo's recall kit --
-# ---- the not-adopted branch could not be reached from here at all. A conf key can be set to a
-# ---- scratch path, so all five outcomes are exercised and none of them needs a kit literal.
+# ---- THE CLI IS A DECLARATION, and that is what makes this testable: a conf key can be set to a
+# ---- scratch path, so every outcome is reachable and none of them needs a kit literal.
 # ----
-# ---- THE `met` FIXTURE REPRODUCES A REAL ROW'S ESCAPING rather than copying a real row: the
-# ---- worktree here is a mktemp path, so a copied row names a tree this is not and could only ever
-# ---- produce the `zero` outcome. What must be copied is the DOUBLED BACKSLASH, because that is
-# ---- where the bug was -- a fixture authored from the same wrong rule as the code agrees with it.
+# ---- THE HOUSE INDEX IS A STUB AT MAP_CLI. It lists each `*-reuse-scout*.md` under the build's
+# ---- `build/` folder with the ids its first line names and the grade its `state:` line names, in the
+# ---- verb's own `<record> TAB <ids> TAB <state> TAB <why>` row; the real grade is the map kit's
+# ---- `slot` fixture's. What this grades is the item's count over those rows.
 _rp_close() { run --close tRun --override closing-review-recorded --reason r --override build-complete --reason r; }
-_rp_log()   { printf '%s/recall/queries.jsonl' "$(cd "$(git rev-parse --git-common-dir)" && pwd)"; }
-# Windows-escape a forward-slashed path the way json.dumps writes it: / -> \\ , doubled.
-_rp_esc()   { printf '%s' "$1" | sed 's|/|\\\\|g'; }
+_rp_rec=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-1-reuse-scout-a.md
+_rp_old=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-1-reuse-scout-b.md
+_rp_none=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-2-reuse-scout-a.md
 
 reset_tree; git push -q -f origin unit:main
 run --preflight tRun --keepalive-id k1 >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
 fixture; git push -q -f origin HEAD:main
 
-# 1. NOT ADOPTED — the fixture conf declares no RECALL_CLI. MET, and it names the key.
-hit "$(_rp_close)" "declares no readable RECALL_CLI"
+# 1. NOT ADOPTED — the fixture conf declares no MAP_CLI. MET, and it names the key.
+hit "$(_rp_close)" "declares no readable MAP_CLI"
 
 # 1b. DECLARED BUT UNREADABLE is the SAME outcome, and it must be, or a typo'd path would fall
-#     through to the log arms and report a missing PROBE when the real fault is a missing FILE.
-printf 'RECALL_CLI="no/such/cli.py"\n' >> .unattended.conf
+#     through to the record arm and report a missing PROBE when the real fault is a missing FILE.
+printf 'MAP_CLI="no/such/cli.py"\n' >> .unattended.conf
 out=$(_rp_close)
-hit "$out" "declares no readable RECALL_CLI"
+hit "$out" "declares no readable MAP_CLI"
 hit "$out" "no/such/cli.py"
 
-# From here the declared CLI exists, so the log outcomes become reachable. The path is the scratch
-# tree's own -- no kit literal, because a kit literal in shipped bytes is what the carried-prefix
-# ratchet exists to refuse.
-sed -i 's|^RECALL_CLI=.*|RECALL_CLI="fake-recall-cli.py"|' .unattended.conf
-: > fake-recall-cli.py
+# From here the map is adopted: MAP_CLI names the house index stub in the scratch tree, and the
+# build has TWO units.
+sed -i 's|^MAP_CLI=.*|MAP_CLI="mapkit/house_index.py"|' .unattended.conf
+mkdir -p mapkit
+printf '%s\n' 'import glob, re, sys' \
+  'if sys.argv[1:2] != ["--graded-scouts"]: sys.exit(0)' \
+  'for p in sorted(glob.glob("memory/builds/%s/build/*-reuse-scout*.md" % sys.argv[2]), reverse=True):' \
+  '    text = open(p, encoding="utf-8").read()' \
+  '    ids = " ".join(re.findall(r"[A-Z]+-[A-Za-z0-9]+-[0-9]+", text.split("\n", 1)[0]))' \
+  '    print(p.replace("\\", "/") + "\t" + ids + "\t" + re.search(r"^state: (\S+)", text, re.M).group(1) + "\t")' \
+  > mapkit/house_index.py
+sed -i 's#^| \[ARCH-tRun-1 — the unit\](spec/one.md) | OPEN | rev-1 | 2026-08-01 |$#&\n| [ARCH-tRun-2 — two](spec/two.md) | OPEN | rev-1 | 2026-08-01 |#' memory/builds/tRun/README.md
+mkdir -p "$(dirname "$_rp_rec")"
+printf '**Serves:** research ARCH-tRun-1\n\nstate: matched\n' > "$_rp_rec"
+printf '**Serves:** research ARCH-tRun-1\n\nstate: stale\n' > "$_rp_old"
+printf '**Serves:** research ARCH-tRun-2\n\nstate: not-searched\n' > "$_rp_none"
+fixture
 
-# 2. LOG ABSENT — the kit is installed and nothing has ever written a log. UNMET, and the word is
-#    ABSENT, not zero: an operator who confuses "cannot answer" with "answered no" repairs the wrong
-#    thing.
-rm -f "$(_rp_log)"
+# 2. MET — a `matched` and a `stale` record naming unit 1 count, and unit 2's `not-searched` record
+#    does not (the failing case this arm stages: every row naming a unit counted, `3 ... 2 of 2`).
 out=$(_rp_close)
-hit "$out" "every declared probe log is ABSENT"
-miss "$out" "holds a row for this tree"
+hit "$out" "2 reuse scout record(s) name 1 of 2 unit(s)"
+miss "$out" "no reuse scout record names"
 
-# 3. ZERO — a log that exists and names only ANOTHER tree. UNMET, and it names the remedy.
-mkdir -p "$(dirname "$(_rp_log)")"
-printf '{"qid": 1, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc /c/somewhere/else)" > "$(_rp_log)"
+# 3. THE GRADED RECORDS REMOVED — UNMET, naming the build and the one record that read no index. A
+#    query log is no evidence: one naming THIS tree is planted where the retired reader looked, and
+#    the item still reads no probe (a log's row counted as a probe).
+git rm -q "$_rp_rec" "$_rp_old"; fixture
+_rp_cd=$(cd "$(git rev-parse --git-common-dir)" && pwd)
+mkdir -p "$_rp_cd/codebase-map" "$_rp_cd/recall"
+printf '{"type": "lookup", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/codebase-map/lookups.jsonl"
+printf '{"type": "query", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/recall/queries.jsonl"
 out=$(_rp_close)
-hit "$out" "no declared probe log holds a row for this tree"
-miss "$out" "is ABSENT"
+hit "$out" "no reuse scout record names a unit of build tRun (2 unit(s)); 1 record(s) name one and read no house index"
+miss "$out" "reuse scout record(s) name"
+rm -f "$_rp_cd/codebase-map/lookups.jsonl" "$_rp_cd/recall/queries.jsonl"
 
-# 4. MET — one row naming THIS tree, escaped as json.dumps writes it. The count rides the message.
-printf '{"qid": 2, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)")" >> "$(_rp_log)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 1 recall, 0 map"
-# ...and the PREFIX arm, which is the whole reason the compare is `grep -xF` and not a substring.
-# THE EXTRA ROW IS A CHILD OF THIS TREE, NOT ITS PARENT, and the direction is the entire arm. A
-# parent row is SHORTER than this tree's path, so a substring test does not match it either and the
-# count reads 1 with or without `-x` — the first cut staged it that way and pinned nothing, caught
-# by this build's own closing diff review. A CHILD row CONTAINS this tree's path, so dropping `-x`
-# makes the count read 2 and the arm reds. Measured both ways before this was rewritten.
-printf '{"qid": 3, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)/nested-worktree")" >> "$(_rp_log)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 1 recall, 0 map"
-miss "$out" "2 probe row(s)"
-
-# ---- MAP_CLI: the three outcomes the closed unit specced and never shipped a reader for.
-# ---- Its acceptance ledger asserted a merge-bar run had accepted this declaration, and the key
-# ---- appeared nowhere in the product -- so these arms are the evidence that claim needed.
-_rp_maplog() { printf '%s/codebase-map/lookups.jsonl' "$(cd "$(git rev-parse --git-common-dir)" && pwd)"; }
-
-# 4c. NOT DECLARED — MAP_CLI blank while RECALL_CLI is adopted. The map half contributes nothing
-#     and says so with a zero, rather than being silently absent from the count.
-rm -f "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "0 map"
-
-# 4d. ADOPTED AND EMPTY — the state that silently passed before. MAP_CLI declared and readable, its
-#     log absent, and the recall log absent too: UNMET, and the message NAMES BOTH logs it looked
-#     for, so an unmet item is diagnosable rather than merely red.
-sed -i 's|^MAP_CLI=.*||' .unattended.conf
-printf 'MAP_CLI="fake-map-cli.py"\n' >> .unattended.conf
-: > fake-map-cli.py
-rm -f "$(_rp_log)" "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "every declared probe log is ABSENT"
-hit "$out" "recall/queries.jsonl"
-hit "$out" "${ROOTPFX}codebase-map/lookups.jsonl"   # expected-output substring from a fixture probe log
-
-# 4e. ADOPTED AND PRESENT — a map log naming THIS tree, and NO recall log. MET on the map half
-#     alone, which is the arm the closed unit claimed and never had: before this reader existed the
-#     map log was a write-only surface and this state was UNMET.
-mkdir -p "$(dirname "$(_rp_maplog)")"
-printf '{"type": "lookup", "query": "q", "n_shown": 3, "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)")" > "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 0 recall, 1 map"
-miss "$out" "ABSENT"
-
-# ...and a map row naming ANOTHER tree does not count, on the same exact-compare rule the recall
-# half uses. Without this the map arm would be the one place a foreign row leaked into the count.
-printf '{"type": "lookup", "query": "q", "n_shown": 3, "worktree": "%s"}\n' "$(_rp_esc /c/somewhere/else)" > "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "no declared probe log holds a row for this tree"
-
-# Restore the single-CLI shape the waived arm below was written against.
+# Restore the not-adopted shape the waived arm below was written against.
 sed -i 's|^MAP_CLI=.*|MAP_CLI=""|' .unattended.conf
-rm -f "$(_rp_maplog)"
 
 
-# 5. WAIVED — short-circuits every arm above, INCLUDING a log that would have said zero. This is the
-#    arm that ends the silent waiver, so it asserts the reason reaches the message.
-rm -f "$(_rp_log)"
+# 4. WAIVED — short-circuits every arm above, INCLUDING a build no record names. This is the arm
+#    that ends the silent waiver, so it asserts the reason reaches the message.
 printf '\n2026-08-31T00:00:00Z waiver · item reuse-first · reason the owner said so\n' >> memory/builds/tRun/RUN.md
 out=$(_rp_close)
 hit "$out" "the reuse-first directive was waived at preflight"
@@ -10110,6 +10069,26 @@ same "--check-commit refuses an amend that widens a committed pass, exit code" "
 hit  "$out" ". An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
 miss "$out" "--dispatch tRun"
 git reset -q --hard; rm -f ${PFX}stray.sh
+# TOOL-dFreeFlow-2 AC7: the open pass's OWN deviation record, staged undeclared, is admitted by the predicate
+# check 23 and `pass_commit` ask too; another unit's record and a stray file in the same `build/` folder are
+# still refused, naming the path. Against `check_deviation_path` cut from `check_commit_message`, the first
+# row reds. WHAT IT DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
+build_check_commit_fixture
+FF2_OWN=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
+mkdir -p memory/builds/tRun/build
+printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_OWN"; git add -A >/dev/null
+printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
+out=$(run --check-commit "$CCM"); rc=$?
+same "FF2 AC7 --check-commit admits the pass's own deviation record undeclared, exit code" "$rc" "0"
+git reset -q --hard
+for FF2_P in memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md memory/builds/tRun/build/notes.md; do
+  mkdir -p memory/builds/tRun/build
+  printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_P"; git add -A >/dev/null
+  out=$(run --check-commit "$CCM"); rc=$?
+  same "FF2 AC7 --check-commit refuses $FF2_P, exit code" "$rc" "1"
+  hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: $FF2_P"
+  git reset -q --hard
+done
 # M5: THE HOOK, run as git runs it - before its merge-only exit, blocking on 1 alone
 build_check_commit_fixture
 REAL_ROOT=${HERE%/"$KIT_REL"}
@@ -14783,7 +14762,7 @@ ipreset
 iprun --preflight tRun --keepalive-id k1 >/dev/null
 ipgit add -A >/dev/null && ipgit commit -q -m fixture --no-verify
 mkdir -p "$ip_dir/mapkit"
-: > "$ip_dir/mapkit/reuse_lookup.py"
+: > "$ip_dir/mapkit/house_index.py"
 cat > "$ip_dir/mapkit/map_diff.py" <<'IPM'
 import json, subprocess, sys
 rng = sys.argv[1]
@@ -14794,7 +14773,7 @@ print(json.dumps({"scope": rng, "of": 1, "stale": int(stale), "live": True, "not
                   "dossiers": [{"feature": "thing", "dossier": "dossiers/thing.md", "refreshed": "0" * 40,
                                 "stale": stale, "behind": 1, "newest": "ab" * 20}]}))
 IPM
-printf 'MAP_CLI="mapkit/reuse_lookup.py"\n' >> "$ip_dir/.unattended.conf"
+printf 'MAP_CLI="mapkit/house_index.py"\n' >> "$ip_dir/.unattended.conf"
 date +%s%N > "$ip_dir/kitsurface/thing.txt"
 ipgit add -A >/dev/null && ipgit commit -q -m touch --no-verify
 out=$(iprun --phase tRun VERIFYING --witness "$(ipgit rev-parse HEAD)")
@@ -17098,6 +17077,23 @@ out=$(IH_ASK_EMPTY=1 run_ih --close tRun $IHOVR)
 hit  "$out" "gates-green: the rows for leg x leg were REMOVED — the declared ask generator did not read ARCH-tRun-2 back as one OPEN HIGH ask homed at tRun"
 n=$((n+1)); [ ! -f "$ih_dir/memory/builds/tRun/BACKLOG.md" ] || { echo "FAIL AC9 the rows the witness did not read back were kept"; st=1; }
 
+# TOOL-dFreeFlow-3 AC4 - THE CLOSE FILES THE DEVIATION ASK on the MET path. A committed loosening record
+# of the build's unit is filed HIGH beside the inherited leg's ask and staged with it, through the real
+# memory-tree kit the driver's own kit resolves, and the phase still reads LANDING: the asks never refuse.
+# RED with the call deleted from `verb_close`: no `deviations:` line and no deviation row staged.
+build_ih_policy "$IH_LAND"; write_ih_asks
+mkdir -p "$ih_dir/memory/builds/tRun/build"
+printf '# ARCH-tRun-1 deviation 1 — a fixture record\n\n**Serves:** deviation ARCH-tRun-1\n\n- **Departs from:** `ARCH-tRun-1@rev-1`\n- **Hand-off:** spec-to-code\n- **Before:** the spec says one thing.\n- **After:** the build does another.\n- **Cause:** builder discovery\n- **Reason:** a fixture.\n- **Evidence:** `fx/x.sh#x`\n- **Risk:** loosening\n- **Approver:** author, a fixture\n- **Follow-through:** usage spec-revised\n- **Caused-by:** ARCH-tRun-1\n' \
+  > "$ih_dir/memory/builds/tRun/build/2026-08-02-build-ARCH-tRun-1-deviation-1.md"
+run_ih_repo add -A >/dev/null; run_ih_repo commit -q -m "a pass with a loosening record" --no-verify
+ff3_rsha=$(run_ih_repo rev-parse HEAD)
+out=$(run_ih --close tRun $IHOVR)
+hit  "$out" "deviations: 1 record(s) of tRun, 1 loosening or breaking, 1 filed or reused"
+hit  "$out" "phase LANDING"
+hit  "$(read_ih_facts)" "phase: LANDING"
+hit  "$(run_ih_repo diff --cached -- memory/builds/tRun/BACKLOG.md)" "loosening deviation: record 2026-08-02-build-ARCH-tRun-1-deviation-1 of unit ARCH-tRun-1; revert with \`git revert --no-edit $ff3_rsha\`"
+hit  "$(run_ih_repo diff --cached -- memory/builds/tRun/BACKLOG.md)" " · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert"
+
 # CLOSING REVIEW F4: the rollback's precondition is its BACKUP, and a BACKLOG.md that existed before
 # the write is never deleted by it. SLICED out of the shipped driver, because the failure needs the
 # temp store to fail AFTER the bar has run and written its record, which no whole-verb fixture can
@@ -17185,6 +17181,98 @@ unset -f write_inherited_asks write_backlog_rows write_ask_rows read_leg_argv de
 rm -rf "$f4_dir" "$TMP/f4-authored.md" "$TMP/f4-not-a-dir" "$TMP/f4-shim"
 # TOOL-aSparedSpawn-6: the block above left doubles of driver functions in this shell, or unset
 # them. Re-sourcing the driver restores every definition before an in-process call can meet one.
+. "$SCRIPT"
+
+# TOOL-dFreeFlow-3 AC1 AC2 AC3 AC5 - THE CLOSE'S DEVIATION ASKS, SLICED with the leg-ask factory and the
+# two row writers beside it, over a fixture whose build holds an editorial, a loosening and a breaking
+# record of one unit, each added by its own commit. The four neighbours are doubled as F4 doubles them;
+# the memory-tree kit that reads each record is the real one. AC1's arms RED with the `write_leg_ask` call
+# removed, which files no ask, or with the revert sha wrong, which names another commit. A selector widened
+# to every `Risk` stays green here, since the reader's `case` declines the editorial record; the
+# TOOL-dFreeFlow-14 block below reds with that `case` removed. The ask names the commit that ADDED its record.
+ff3_dir=$(mktemp -d)
+ff3_bl="$ff3_dir/memory/builds/tFix/BACKLOG.md"
+write_ff3_record() { # risk · n -> record n of TOOL-tFix-1 in the fixture's build folder, at that risk
+  printf '# TOOL-tFix-1 deviation %s — a fixture record\n\n**Serves:** deviation TOOL-tFix-1\n\n- **Departs from:** `TOOL-tFix-1@rev-1`\n- **Hand-off:** spec-to-code\n- **Before:** the spec says one thing.\n- **After:** the build does another.\n- **Cause:** builder discovery\n- **Reason:** a fixture.\n- **Evidence:** `x.sh#f`\n- **Risk:** %s\n- **Approver:** author, a fixture\n- **Follow-through:** usage spec-revised\n- **Caused-by:** TOOL-tFix-1\n' \
+    "$2" "$1" > "memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-$2.md"
+}
+( cd "$ff3_dir" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && git config core.autocrlf false && mkdir -p memory/builds/tFix/build \
+    && git commit -q --allow-empty -m base --no-verify \
+    && write_ff3_record editorial 1 && git add -A && git commit -q -m r1 --no-verify \
+    && write_ff3_record loosening 2 && git add -A && git commit -q -m r2 --no-verify \
+    && write_ff3_record breaking 3 && git add -A && git commit -q -m r3 --no-verify ) >/dev/null 2>&1
+ff3_sha2=$(git -C "$ff3_dir" log --format=%H -1 -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-2.md)
+ff3_sha3=$(git -C "$ff3_dir" log --format=%H -1 -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-3.md)
+slice_fn write_deviation_asks; slice_fn write_leg_ask; slice_fn write_ask_rows; slice_fn write_backlog_rows
+read_roster_family() { printf 'TOOL'; }
+derive_ask_seq() { local c; c=$(grep -c "^- $1-$2-" "$M/builds/$2/BACKLOG.md" 2>/dev/null); printf '%s' "$(( ${c:-0} + 1 ))"; }
+read_ask_back() { AB_WHY="the double reads nothing back"; [ "${FF3_READBACK:-yes}" = yes ]; }
+write_ask_views() { echo "ff3-views-double: $1 filed"; }
+run_ff3_filer() { # [ASKS_CMD, default armed] -> the sliced filer's output over the fixture, then its status
+  local M=memory ASKS_CMD="${1-bash asks.sh}" RB_OUT="" WI_STAGED="" AV_STAGED=""
+  ( cd "$ff3_dir" || exit 2; write_deviation_asks tFix; echo "ff3-rc=$?" ) 2>&1
+}
+out=$(run_ff3_filer)
+hit  "$out" "deviations: 3 record(s) of tFix, 2 loosening or breaking, 2 filed or reused"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC1 exactly two asks are filed" "$(grep -c '^- TOOL-tFix-[0-9]* · filed ' "$ff3_bl")" "2"
+same "FF3 AC1 ...each HIGH" "$(grep -c '^- SEV · TOOL-tFix-[0-9]* · HIGH · ' "$ff3_bl")" "2"
+hit  "$(cat "$ff3_bl")" "loosening deviation: record 2026-12-14-build-TOOL-tFix-1-deviation-2 of unit TOOL-tFix-1; revert with \`git revert --no-edit $ff3_sha2\`"
+hit  "$(cat "$ff3_bl")" "breaking deviation: record 2026-12-14-build-TOOL-tFix-1-deviation-3 of unit TOOL-tFix-1; revert with \`git revert --no-edit $ff3_sha3\`"
+miss "$(cat "$ff3_bl")" "deviation-1 of unit"
+# AC2: a second close over the tree the first left reuses each OPEN ask and writes nothing.
+cp "$ff3_bl" "$TMP/ff3-first.md"
+out=$(run_ff3_filer)
+same "FF3 AC2 a second close reuses each ask" "$(printf '%s\n' "$out" | grep -c '^deviations: ask TOOL-tFix-[0-9]* already OPEN HIGH for record .* · reused$')" "2"
+n=$((n+1)); cmp -s "$ff3_bl" "$TMP/ff3-first.md" || { echo "FAIL FF3 AC2 a second close changed the backlog file"; st=1; }
+# AC3: a blank ASKS_CMD prints the rows under `deviations:` and writes nothing; an unresolved kit
+# prints one not-read line. The slug class is loaded first, so the kit double reaches the filer's
+# own resolution and not the slug grammar's.
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+out=$(run_ff3_filer "")
+hit  "$out" "deviations: ASKS_CMD is blank, so the held auto-file is DARK and writes nothing"
+hit  "$out" "deviations: 3 record(s) of tFix, 2 loosening or breaking, 0 filed or reused"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC3 a blank ASKS_CMD writes nothing" "$(git -C "$ff3_dir" status --porcelain)" ""
+load_slug_class >/dev/null 2>&1 || :
+resolve_kit_dir() { return 1; }
+out=$(run_ff3_filer)
+same "FF3 AC3 an unresolved kit prints one not-read line" "$(printf '%s\n' "$out" | grep -c '^deviations: not read — ')" "1"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC3 ...and writes nothing" "$(git -C "$ff3_dir" status --porcelain)" ""
+# AC5: the prefix is `ASK_SAY`'s where a caller sets it, `gates-green` where none does (F4's filed
+# line above is the unset case through `write_inherited_asks`).
+run_ff3_rows() { # [ASK_SAY] -> the row writer's line over the fixture
+  local M=memory WI_STAGED="" ASK_SAY=${1-}
+  [ -n "$ASK_SAY" ] || unset ASK_SAY
+  ( cd "$ff3_dir" || exit 2
+    write_ask_rows memory/builds/tFix/BACKLOG.md tFix TOOL-tFix-9 "leg x" "" "- TOOL-tFix-9 · filed 2026-12-14 · x" \
+      "- SEV · TOOL-tFix-9 · HIGH · y" "- KEEP · TOOL-tFix-9 · z" ) 2>&1
+}
+hit  "$(run_ff3_rows)" "gates-green: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+hit  "$(run_ff3_rows deviations)" "deviations: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
+# TOOL-dFreeFlow-14 AC10 AC11 - THE FILER'S TWO DECLINES, over the same sliced filer and the fixture at its three
+# committed records, with `resolve_kit_dir` restored from the library, which AC3 above doubled: deviation-4, whose
+# `Risk` lines read `editorial` then `loosening`, committed, which the selector picks by its second line and the
+# record reader declines by its first; and deviation-5, `loosening`, staged and never committed. RED with the
+# reader's `case` removed, which files deviation-4 as a third ask, and with the `[ -z "$sha" ]` branch removed,
+# which files deviation-5 with an empty revert sha. WHAT IT DOES NOT CHECK: a record the selector misses.
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+unset -f resolve_kit_dir; . "$HERE/lib-unattended.sh"
+( cd "$ff3_dir" && write_ff3_record 'editorial
+- **Risk:** loosening' 4 && git add -A && git commit -q -m r4 --no-verify \
+    && write_ff3_record loosening 5 && git add -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-5.md ) >/dev/null 2>&1
+out=$(run_ff3_filer)
+hit  "$out" "deviations: 2026-12-14-build-TOOL-tFix-1-deviation-4 · Risk reads 'editorial', not filed"
+hit  "$out" "deviations: 2026-12-14-build-TOOL-tFix-1-deviation-5 · in no commit, so no revert names its pass; not filed"
+hit  "$out" "deviations: 5 record(s) of tFix, 2 loosening or breaking, 2 filed or reused"
+miss "$(cat "$ff3_bl" 2>/dev/null)" "deviation-4 of unit"
+miss "$(cat "$ff3_bl" 2>/dev/null)" "deviation-5 of unit"
+unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows read_roster_family derive_ask_seq \
+  read_ask_back write_ask_views resolve_kit_dir run_ff3_filer run_ff3_rows write_ff3_record
+rm -rf "$ff3_dir" "$TMP/ff3-first.md"
 . "$SCRIPT"
 
 # TOOL-aMendedFleet-9: THE DAILY HELD JOB'S REDS. SLICED, with the reader shadowed and ASKS_CMD blank,
@@ -26003,7 +26091,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # in the exit-status loop, 7 in the exemption-member loop and S5's 8 `hit`. Counted off the diff's
 # lines; no suite ran, and its RED-first observation is the close's.
 # LOWERED 4358 -> 4343 by TOOL-dWellOiledMachine-28: the hold arms' 15 retired assertions out (AC4b's 4, the hole probe's 11, region 7), DERIVED off the deleted lines
-FLOOR_ASSERTIONS=4343
+# RAISED 4358 -> 4381 by TOOL-dFreeFlow-3: its 23 region-eight `FF3` assertions, the sliced filer's 18
+# (AC1's seven, AC2's two, AC3's seven, AC5's two) and the close's 5 (AC4). Counted by reading; no suite ran.
+# RAISED 4381 -> 4386 by TOOL-dFreeFlow-14: its 5 region-eight assertions over the sliced filer's two declines,
+# three `hit` and two `miss`. Counted by reading; no suite ran, and their RED-first observation is the close's.
+FLOOR_ASSERTIONS=4371
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26321,7 +26413,9 @@ FLOOR_SHARD_7=296
 # RAISED 1429 -> 1434 by KICK-dKeptSession-65: the same 5 region-eight sent-ack skip and strict-fetch assertions, see FLOOR_ASSERTIONS.
 # RAISED 1434 -> 1440 by KICK-dKeptSession-79: the same 6 region-eight hook-and-marker assertions, see FLOOR_ASSERTIONS.
 # RAISED 1440 -> 1445 by TOOL-dTotalRecall-115: the same 5 region-eight merge-landing assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1445
+# RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
+# RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1473
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

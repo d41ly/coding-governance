@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-23 — the release asks' join: one key hash and one ask text for Maintain's and `release.route`'s `release-verify-failed` filings
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 9 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-4 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 9 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0502@fbfa8f4f whole
 
@@ -34,7 +34,8 @@ fixture `tools/integrations/release_fixture.py`), TOOL-dTendedCadence-15 S2 (`wr
 `tools/drift-audit/maintain_file.py`), TOOL-dTendedCadence-8 (the `[[reading]]` row and the I5 offender key),
 TOOL-dTendedCadence-2 S3-S4 (`EVENT_PRODUCERS`), TOOL-dCalibratedLens-5 S8 (`derive_key_hash` in
 `tools/loop/loop_review.py`), TOOL-dWellOiledMachine-27 S1 (`intake.py file --origin cadence`) and S4 (Entry places
-a cadence intake as an `ask`), and the four asks §8 F4 states. None of these files exists at base.
+a cadence intake as an `ask`). None of these files exists at base. S1 to S3 and S7 change those
+ancestors' landed code in this unit's pass, so no ask on another build stands (§8 F4).
 
 - **S1** — The key hash factory. `tools/lib/key_hash.py` holds the canonical block
   `# >>> derive_key_hash — canonical copy: key_hash.py in gov's lib dir (byte-identical; gated)`, defining
@@ -71,13 +72,22 @@ a cadence intake as an `ask`), and the four asks §8 F4 states. None of these fi
 - **S6** — The docs. `help/release.md` (DEPL-dShippedRelease-15 S17) says a `release-verify-failed` ask carries
   the marker `maintain key <16 hex>` and that Maintain's later filing for the same SHA and environment adds a
   `seen` row to it; `help/maintain.md` names `release.route` as the reading's second filer. Observed by AC6.
+- **S7** — The `release-verify-failed` producer and its reading, over DEPL-dShippedRelease-15's landed code.
+  `EVENT_PRODUCERS` in `tools/drift-audit/cadence_events.py` (TOOL-dTendedCadence-13 S7, extended by
+  TOOL-dTendedCadence-2 S3-S4) gains `release-verify-failed`, read by `read_release_verify_failed(repo)`:
+  each exit record `refs/gov/release-exit/<sha>` (DEPL-dShippedRelease-15 S11, `write_release_exit`) whose
+  `outcome` is not `verified` answers its `sha` and `environment`, so TOOL-dTendedCadence-2 S4's `· no
+  producer registered` line no longer prints with integrations installed. `tools/drift-audit/kit.toml`
+  gains one `[[reading]]` row (TOOL-dTendedCadence-8 S1, every reading in Maintain's home),
+  `name = "release-verify-failed"`, `events = ["release-verify-failed"]`, its offender key I10's
+  `<40-hex sha> <E>`, and band edges `edges = [0, 0]` (TOOL-dTendedCadence-14 S1), so one red verify, a
+  deviation of 1, reads `act` under `bands` and over its pin under `pins`, the condition S3's equal text
+  rests on. The row passes `check_reading_rows` (TOOL-dTendedCadence-8 S2). Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
-- Registering `release-verify-failed`'s producer in `EVENT_PRODUCERS` and its `[[reading]]` row: no spec carries
-  it (scout D disagreement 5); §8 F4 asks it of dShippedRelease.
-- Changing either parent's spec. Each change S1 to S3 makes to landed parent code is mirrored by an ask (§8 F4),
-  never by an edit of another build's spec.
+- Changing either parent's spec. S1 to S3 and S7 make their changes to the parents' landed code in this
+  unit's pass, and no other build's spec is edited or asked to mirror them (§8 F4).
 - The drift history's `key_hash` column (`tools/drift-audit/drift_report.py:3762-3777`). It hashes the sorted,
   LF-joined offender keys of a record with no kind, a different payload, so it is not a copy of
   `derive_key_hash` and keeps its bytes (§4 "Evidence").
@@ -138,6 +148,8 @@ Minted, each asked of `lexicon.py --suggest <name> --as py.function` at base and
 `render_breach_text`. `derive_key_hash` is TOOL-dCalibratedLens-5's spelling, also answered OK. The module
 `tools/lib/key_hash.py` (the `py.file` cell is undeclared at base), the two `PARITY_ROWS` stems
 `derive_key_hash` and `render_breach_text`, and the fixture case `verify-join` with its plant `two-keys`.
+S7's `read_release_verify_failed`, `py.function`, OK by `--suggest` at `418a4dfed`, its `EVENT_PRODUCERS`
+entry and its `[[reading]]` row `release-verify-failed`.
 
 ### Files touched (estimate)
 
@@ -149,6 +161,7 @@ Minted, each asked of `lexicon.py --suggest <name> --as py.function` at base and
 - `tools/integrations/release.py`: S1, S2, S3
 - `tools/integrations/release_fixture.py`: S4
 - `help/release.md`, `help/maintain.md`: S6
+- `tools/drift-audit/cadence_events.py`, `tools/drift-audit/kit.toml`: S7
 
 ### Alternatives rejected
 
@@ -171,8 +184,8 @@ Minted, each asked of `lexicon.py --suggest <name> --as py.function` at base and
 - error / empty / loading states — an empty `kind` or `key` raises `ValueError` in `derive_key_hash`; a filer
   whose intake call fails keeps its parent's handling.
 - observability — the ask's marker names the key hash, and `run_breach_route` prints `seen` for the join.
-- risks — the text is equal only while the reading's band for a red verify is `act`; §8 F1's ask makes the
-  reading's edges say so and S4 re-derives it under both `maintain.tiers` values.
+- risks — the text is equal only while the reading's band for a red verify is `act`; S7's edges make it so
+  and S4 re-derives it under both `maintain.tiers` values.
 - testing — AC1 to AC5, and the arms of §7.
 - migration — none: neither parent ships before this build, so no filed ask carries the pre-join text.
 - user docs — S6.
@@ -214,10 +227,27 @@ Minted, each asked of `lexicon.py --suggest <name> --as py.function` at base and
 - **AC6** — When `grep -n "maintain key" release.md maintain.md` runs under `help/`, each page names the marker,
   and `release.md` says Maintain's later filing adds a `seen` row.
   Red when: either page still describes two asks for one failure.
+- **AC7** — When `python -c` imports `maintain_file.py` from `tools/drift-audit/` and renders the breach of
+  TOOL-dTendedCadence-15's `file-ask` case through `render_breach_text`, the text is byte-equal to the text
+  that case filed before S2's extraction, and the module's inline `derive_key_hash` returns what
+  `key_hash.py`'s does for the same pair.
+  Red when: the re-point of Maintain's filer onto the blocks moves a byte of its filed text.
+- **AC8** — When `python loop_review.py --fixture --plant keep` runs in `tools/loop/` at the pass's base
+  and again at its tip, the keep records' file names it prints are byte-identical.
+  Red when: the re-point of TOOL-dCalibratedLens-5's `derive_key_hash` onto the inline block moves a keep
+  record's name.
+- **AC9** — When `python -c` imports `cadence_events.py` from `tools/drift-audit/` over a scratch repository
+  holding one planted exit record `refs/gov/release-exit/<sha>` with outcome `rolled-forward` and one with
+  outcome `verified`, `EVENT_PRODUCERS["release-verify-failed"]` answers the first SHA and its environment
+  and not the second; and `python drift_report.py --readings --event release-verify-failed` there prints
+  the reading with band `act` under `maintain.tiers = "pins"` and again under `"bands"`.
+  Red when: the `· no producer registered` line prints with integrations installed, or one red verify
+  reads a band other than `act`.
+  fixture: a scratch repository under `%TEMP%/<short>`, the drift-audit and integrations kits copied in.
 
 ## 7. Gates
 
-`drift-audit selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`drift-audit selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `policy fixtures`
 
 The `verify-join` arm's file, `tools/integrations/release_fixture.py`, and `release.py` are run by the
 parent legs `integrations release` and `integrations adapters` (DEPL-dShippedRelease-15), and
@@ -229,6 +259,8 @@ New arm: tools/lib/resolve-python.test.sh · covers AC5 · two `PARITY_ROWS` row
 New arm: tools/integrations/release_fixture.py · covers AC2 AC3 AC4 · the case `verify-join` in both orders and both `maintain.tiers` values, its failing case the plant `two-keys` · none
 
 New arm: tools/drift-audit/selftest.py · covers AC2 · `write_breach_ask` rendering through `render_breach_text`, staged red by a tail joined with another separator · none
+
+New arm: tools/drift-audit/selftest.py · covers AC7 AC9 · the `file-ask` text kept through the blocks and the `release-verify-failed` producer and reading over a planted exit record, staged red by a producer that answers a `verified` outcome · none
 
 ## 8. Open questions
 
@@ -251,6 +283,13 @@ New arm: tools/drift-audit/selftest.py · covers AC2 · `write_breach_ask` rende
   would be deleted in the same pass. (a) keeps the clause's own assignment. Rung 3. RESOLVED (agent, 2026-11-03, delegated): (a), through asks A1 and A3. widens: none · relaxes: none
 - **F4 — The asks this unit needs filed.** Each states a change to a parent spec this unit never edits.
   RESOLVED (agent, 2026-11-03, delegated): file A1 to A4. widens: none · relaxes: none
+  Since rev-4 the four are withdrawn, none having been filed, and this unit builds each deliverable over
+  its ancestor's landed code: A1's filing through the blocks is S3 over DEPL-dShippedRelease-15 S10, its
+  accept AC2; A2's producer and reading are S7, its accept AC9; A3's hash and text through the blocks are
+  S1 and S2 over TOOL-dTendedCadence-15 S2, its accept AC7; A4's inline `derive_key_hash` is S1 over
+  TOOL-dCalibratedLens-5 S8, its accept AC8. The stand-in clauses of A1 and A3 are F3's and are not
+  withdrawn here: a stand-in serves only while the two parents build apart, before this unit's pass, so it
+  is no wait of this unit. The withdrawn texts:
   Ask A1 for dShippedRelease, target build dShippedRelease: "DEPL-dShippedRelease-15 S10 files
   `render_breach_text("release-verify-failed", "<sha> <E>", "act", None)`, carrying `derive_key_hash` and
   `render_breach_text` inline, and its fixture files against a `[[stand-in]]` row for `item.maintain.file` until
@@ -281,6 +320,7 @@ New arm: tools/drift-audit/selftest.py · covers AC2 · `write_breach_ask` rende
   AC5's grep admits it through a declared, printed allowlist row) and 10 (§7 names `memory hygiene` and
   `spec tokens`, and the parent legs `integrations release`, `integrations adapters` and `loop-review
   selftest` that run the `verify-join` arm, `release.py` and `loop_review.py`).
+- rev-4 · 2026-12-04 · §2 S7 §3 §4 §5 AC7 AC8 AC9 §7 §8 · F4's asks A1 to A4 withdrawn: S1 to S3 re-cited as this unit's own re-point of the ancestors' landed code, S7 registering the `release-verify-failed` producer in `EVENT_PRODUCERS` with its `[[reading]]` row, AC7 to AC9 taken from the asks' accepts, and the stand-in clauses of A1 and A3 left with F3, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 9, 10, 11, 12.
 
 ## 10. Reuse audit
 

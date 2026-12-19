@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-10 — the maintainer's definition, registered through the observability layer's contract
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 1 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 1 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0451@8cb0a7a7 whole
 
@@ -30,12 +30,15 @@ because no arm of `check_layer_roles` reads whether the slot exists.
 
 ## 2. Scope (IN)
 
-Build-run preconditions, each specced and unbuilt at base `f4597719`: TOOL-dBoundRoles-1 (S1 the
-`layer` and `acts-as` fields, S5 the `roles` list on `layer.observability` and `check_layer_roles` in
-`tools/playbook/check_layers.py`, S6 the index carrying both fields), TOOL-dBoundRoles-2 (the `never`
-and `return` fields), TOOL-dBoundRoles-15 (the ceiling as the `budget` field) and TOOL-dBoundRoles-20
-(`WORKFLOW_NAMES` read from the workflow registry). dBoundRoles is an ancestor of this build, so each
-lands first; the build run re-grounds on each called section and stops the unit when one is absent.
+What this unit reads of dBoundRoles has landed, and this unit builds against it as landed:
+TOOL-dBoundRoles-1's `layer` and `acts-as` fields, carried by the index `.claude/roles.json`, the
+`roles` list on `layer.observability` in `tools/playbook/layers.toml`, and the registration check
+`tools/playbook/check_layers.py#check_layer_roles`; TOOL-dBoundRoles-2's `never` and `return` fields,
+read by `tools/roles/roles_lib.py#parse_never_entries` and `#parse_return_template`;
+TOOL-dBoundRoles-15's `budget` field, read by `tools/roles/roles_lib.py#read_role_budget`; and
+TOOL-dBoundRoles-20's workflow registry, `workflows.toml` composed by
+`tools/roles/check_roles.py#check_roles`. The build run re-grounds on each called section and stops the
+unit when one is absent.
 
 - **S1** — The role file `tools/roles/agents/gov-maintainer.agent.md`, per §4 "The role": slot
   `gov-maintainer` (TOOL-dBoundRoles-1 F3's name), `layer: layer.observability`, `acts-as: item`,
@@ -85,9 +88,9 @@ lands first; the build run re-grounds on each called section and stops the unit 
 
 - **hands-off** `TOOL-dTendedCadence-13` — `gov-maintainer`, the item role the recurring security review's filing is (I15)
 - **consumes-from** external — TOOL-dBoundRoles-1 S1, S5 and S6 (the two fields, the registration
-  row, `check_layer_roles` and the index), TOOL-dBoundRoles-2 (`never`, `return`),
-  TOOL-dBoundRoles-15 (`budget`) and TOOL-dBoundRoles-20 (the workflow registry), all DEFERRED at base
-  and all of an ancestor build
+  row, `tools/playbook/check_layers.py#check_layer_roles` and the index), TOOL-dBoundRoles-2 (`never`,
+  `return`), TOOL-dBoundRoles-15 (`budget`) and TOOL-dBoundRoles-20 (the workflow registry), all of an
+  ancestor build and landed at `418a4dfed`
 - **hands-off** `TOOL-dTendedCadence-48` — the roles kit's spelled counts and the rendered agent's method-carriers row, which the minors batch repairs (review ids 22, 34)
 - **hands-off** `TOOL-dTendedCadence-73` — the eleventh role and its house overlay, whose counts govkit's selftest and the runbook derive (review id 29)
 
@@ -226,7 +229,7 @@ next start. An adopter receives the role file as engine and the overlay as a see
   Red when: the arm reads no index, so the deleted file passes, or reds every registered slot, so
   `gov-deployer` reds the restored tree.
   fixture: a `git worktree add` at a short path under `%TEMP%`; `check_layers.py` is
-  PLAY-dOrderedCharter-16's and TOOL-dBoundRoles-1's, absent at `f4597719`.
+  PLAY-dOrderedCharter-16's and TOOL-dBoundRoles-1's, absent at `f4597719` and landed at `418a4dfed`.
 - **AC3** — When `python render_agents.py --write` and then `python render_agents.py --check` run in
   `tools/roles/`, the second exits 0, an agent file `gov-maintainer.md` exists under `.claude/agents/`, and
   `.claude/roles.json` holds `gov-maintainer` with `layer` `layer.observability`, `acts-as` `item` and `writes` `none`.
@@ -242,11 +245,11 @@ next start. An adopter receives the role file as engine and the overlay as a see
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `playbook render wiring` · `playbook render selftest` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit acceptance matrix` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `playbook render wiring` · `playbook render selftest` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit acceptance matrix` · `layer dependencies (the core never depends on an expansion)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test`
 
 The layer contract's leg, `layer dependencies (the core never depends on an expansion)`
-(PLAY-dOrderedCharter-16 S8), runs S5's arm once that build lands; it is not in the manifest at base,
-so it is named here in prose.
+(PLAY-dOrderedCharter-16 S8, landed in `tools/gate-legs.json`), runs `check_layers.py` and so S5's arm;
+it is on the leg line above.
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC2 · the playbook-render selftest runs `check_layers.py` over a fixture register whose installed expansion row registers a slot the fixture index lacks, and over one whose row no descriptor joins · none
 
@@ -295,6 +298,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC2 · the playbook-render s
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 49 to 59 declare toward this unit (units 73); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard `.claude/roles.json` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2, §3, §6, §7 · the dBoundRoles preconditions re-cited to the landed `tools/playbook/check_layers.py#check_layer_roles` and the fields' readers and the wait dropped, and the `layer dependencies (the core never depends on an expansion)` leg re-cited to `tools/gate-legs.json` and put on the leg line, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 12, 13.
 
 ## 10. Reuse audit
 

@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 123's return, verbatim, except that a title line would be demoted to keep one H1 per record, and that an id of another build that led a list item carries the word "id" before it, so hygiene check 13 does not read it as defined here. Its question is in `prompts/2026-10-19-prompt-PLAY-dClosedLoop-1-5-researcher.md`, and its use is in `build/2026-10-19-build-PLAY-dClosedLoop-1-flow-roles-adoption.md`.
 
 ---

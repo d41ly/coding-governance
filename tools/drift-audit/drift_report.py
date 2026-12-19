@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.38
+gov:kit drift-audit@1.39
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -150,7 +150,167 @@ def resolve_kit_dir(home, anchor, here):
 # <<< resolve_kit_dir
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.38"
+# The marker-region factory (TOOL-dLinkedLibrary-18 S6), INLINED byte-identically from the canonical
+# copy named on its marker line and gated by the resolve-python self-test's parity table: a build
+# README's generated regions are its `scan_family`'s gen family.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
+
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed`, `mismatched` or `body`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    for i, line in enumerate(body.split("\n")):
+        for m in (open_mark, close_mark):
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
+
+
+KIT_DRIFT_AUDIT_VERSION = "1.39"
 
 CONF_NAME = ".memory-tree.conf"
 
@@ -763,51 +923,6 @@ def _resolve_ident(root, families) -> str:
 
 
 
-def _build_local_anchors(ident: str):
-    """The LOCAL COPY of the four anchor shapes, for a tree with no id grammar module.
-
-    UNGUARDED, and said so rather than claimed otherwise. The sibling `_build_local_ident` IS
-    byte-compared against the extractor by this kit's self-test; these anchor patterns are NOT.
-    MEASURED, because this docstring has now been wrong twice: the flags are EQUAL on all four
-    (`_resolve_anchors` re-compiles the extractor's with the same multiline flag), and two of the
-    four `.pattern` strings are byte-identical. What differs on the other two is escape SPELLING of
-    the same character classes. So a byte-compare would red today on a difference that is
-    cosmetic, and an equivalence compare is a second grammar deciding what "equivalent" means. The
-    first revision asserted a comparison nobody wrote; the second blamed a flag that matches. Both
-    are the "assertion with no observation behind it" this build's own annotation guide bans, which
-    is why this one carries the measurement instead of a reason. An anchor is a line that DEFINES a record, as
-    opposed to one that merely cites it, and the distinction is the whole of the signal below — a
-    head-anchored id is DEFINED, so a record complaining about a missing unit would silently create
-    it. That class is `memory/gotchas/record-citing-a-foreign-id-defines-or-orphans-it.md`.
-    """
-    return (
-        re.compile(r"^#{2,6}\s+[`*]*(" + ident + r")\b", re.M),
-        re.compile(r"^\s*[-*]\s+[`*]*(" + ident + r")\b[`*]*\s*[-\u2014:\u00b7]", re.M),
-        re.compile(r"^\|\s*[`*]*(" + ident + r")\b[^|]*\|", re.M),
-        re.compile(r"^\s*[-*]\s+[`*]*(" + ident + r")\b[`*]*\s*[\u00b7|]", re.M),
-    )
-
-
-def _resolve_anchors(root, families):
-    """The anchor patterns for THIS tree, from the memory-tree kit's id grammar where it imports."""
-    try:
-        kit = resolve_kit_dir("memory-tree", "id_grammar.py", pathlib.Path(__file__).resolve().parent)
-    except LookupError:
-        return _build_local_anchors(_build_local_ident(families))
-    added = str(kit)
-    sys.path.insert(0, added)
-    try:
-        import id_grammar  # type: ignore
-        return tuple(re.compile(a.pattern, a.flags | re.M) for a in id_grammar.grammar_for(root).anchors)
-    except Exception:
-        return _build_local_anchors(_build_local_ident(families))
-    finally:
-        try:
-            sys.path.remove(added)
-        except ValueError:
-            pass
-
-
 def _build_own_id_re(root, families):
     return re.compile(r"^#\s+(" + _resolve_ident(root, families) + r")\b", re.M)
 
@@ -858,6 +973,9 @@ def _parse_slug(uid: str, root=None):
     middle = uid.partition("-")[2].rpartition("-")[0]
     return middle or None
 NON_TERMINAL = frozenset({"OPEN", "SPECCED", "BLOCKED", "INPROGRESS"})
+#: a `gov` note head line: at a line's start behind an optional comment marker, or behind a trailing
+#: `#` or `//` comment marker. A prose mention of the word mid-sentence is no head line.
+_NOTE_HEAD = re.compile(r"^[ \t]*(?:(?:#+|//+|/?\*+|--|;|<!--)[ \t]*)?gov:note[ \t]|[ \t](?:#+|//+)[ \t]*gov:note[ \t]")
 
 
 def signal_spec_status(ctx) -> dict:
@@ -888,14 +1006,22 @@ def signal_spec_status(ctx) -> dict:
         # THE LAYER IS NOT EVIDENCE (TOOL-aMendedFleet-56 S10), nor are drift's two population homes
         # (TOOL-dWitnessedBar-16 S8): a baselines row spelling this id would otherwise cite it, and a
         # listed id could then never drain.
-        hit = ctx.git.run("grep", "-l", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
+        # A NOTE IS A POINTER, NEVER EVIDENCE (TOOL-dLinkedLibrary-4 S1): `-n`, so each hit is a line,
+        # and a file counts only where some hit line carries no `gov` note head line, so a note's
+        # `refs=` naming this id never reads as "this unit shipped".
+        hit = ctx.git.run("grep", "-n", "-z", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
                           *[f":(exclude){p}" for p in ctx.not_evidence])
-        if hit.returncode == 0 and hit.stdout.strip():
+        cited_in = []
+        for row in hit.stdout.splitlines() if hit.returncode == 0 else []:
+            path, _n, text = row.split("\0", 2) if row.count("\0") >= 2 else (row, "", row)
+            if not _NOTE_HEAD.search(text) and path not in cited_in:
+                cited_in.append(path)
+        if cited_in:
             suspect.append({
                 "file": str(p.relative_to(ctx.root)).replace("\\", "/"),
                 "id": own.group(1),
                 "status": m.group(1).upper(),
-                "cited_in": hit.stdout.strip().splitlines()[:3],
+                "cited_in": cited_in[:3],
             })
     # THE SECOND LIVENESS HALF, and the first one cannot substitute for it. `checked` counts
     # non-terminal keyed specs and is computed above before any glob is read, so an EVIDENCE_GLOBS
@@ -1956,7 +2082,7 @@ _MECH_RE = re.compile(r"^(--[a-z][a-z0-9-]{2,}"
                       r"|[a-z][a-z0-9]*_[a-z0-9_]+)$")
 _TICK_RE = re.compile(r"`([^`]{2,60})`")
 _REVLOG_RE = re.compile(r"^- rev-(\d+)\s*[\u00b7|-]\s*(\d{4}-\d{2}-\d{2})")
-_GEN_MARK = "<!-- gen:"
+_GEN_FAMILY = [("<!-- gen:", "<!-- /gen:", " -->")]
 
 
 def _build_blame_dates(ctx, rel: str, upto: int) -> dict:
@@ -2051,8 +2177,14 @@ def build_readme_mechanism_drift(ctx) -> dict:
                    for _, t in texts):
             continue
         graded += 1
-        lines = _read(ctx, rel).split("\n")
-        cut = next((i for i, ln in enumerate(lines) if ln.startswith(_GEN_MARK)), len(lines))
+        text = _read(ctx, rel)
+        lines = text.split("\n")
+        # The authored part ends at the first generated region's open line, `scan_family`'s gen spans
+        # (TOOL-dLinkedLibrary-18 S6); a README whose gen markers it refuses is read whole, as authored.
+        try:
+            cut = next((s.open for s in scan_family(text, _GEN_FAMILY)), len(lines))
+        except RegionError:
+            cut = len(lines)
         # THE REVISION ENTRIES, read as data. A continuation line is folded into the entry above it,
         # because a revision's reason routinely wraps and the token often sits in the wrap.
         revs = []
@@ -2236,6 +2368,27 @@ def build_backlog_asks_unlabelled(ctx) -> dict:
             "live": len(judged) > 0, "detail": [{"id": i} for i in hits[:20]]}
 
 
+# >>> scan_words_py -- canonical copy: scan_words.py in the gov lib dir (byte-identical; gated)
+def scan_words(root, words, pathspecs):
+    """`(hits, None)`, `hits` each matched word's `{path: count}` over the tracked files `pathspecs` names, every
+    one when it is empty; `({}, None)` on no match, git's exit 1; `(None, <git's last stderr line>)` on any exit
+    above 1, which judges nothing. `-z` splits a path from its match by NUL, never by a ':' a path may hold."""
+    if not words:
+        return {}, None
+    got = subprocess.run(["git", "-C", str(root), "grep", "-o", "-z", "-w", "-F", "-f", "-", "--", *pathspecs],
+                         input="".join(w + "\n" for w in words), capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    if got.returncode > 1:
+        return None, ((got.stderr or "").strip().splitlines() or [f"exit {got.returncode}"])[-1]
+    hits: dict = {}
+    for line in got.stdout.splitlines():
+        path, _, match = line.partition("\0")
+        held = hits.setdefault(match.strip(), {})
+        held[path] = held.get(path, 0) + 1
+    return hits, None
+# <<< scan_words_py
+
+
 # Signal 2's sibling for asks (TOOL-aMendedFleet-55): a LIVE ask whose id tracked product source
 # cites may describe work that already shipped. REPORT-ONLY and pinless, because source legitimately
 # cites an ask it has not fixed yet — a forward reference reads exactly like a fix here — and no
@@ -2252,19 +2405,10 @@ def build_open_asks_cited_by_source(ctx) -> dict:
     ids = sorted({r["id"].strip() for r in judged})
     cited: dict = {}
     if ids:
-        # `-z` so a path is split from its match by NUL, not by a ':' a path may hold. Exit 1 is
-        # "no match", a clean zero; anything above it is git failing, which judges nothing.
-        hit = subprocess.run(["git", "-C", str(ctx.root), "grep", "-o", "-z", "-w", "-F", "-f", "-",
-                              "--", *ctx.evidence_globs],
-                             input="".join(i + "\n" for i in ids), capture_output=True, text=True,
-                             encoding="utf-8", errors="replace")
-        if hit.returncode > 1:
-            said = ((hit.stderr or "").strip().splitlines() or [f"exit {hit.returncode}"])[-1]
+        cited, said = scan_words(ctx.root, ids, ctx.evidence_globs)
+        if cited is None:
             return {"signal": name, "value": 0, "of": 0, "tolerance": None, "gateable": False,
                     "live": False, "detail": [{"note": f"git grep failed: {said[:240]}"}]}
-        for line in hit.stdout.splitlines():
-            path, _, match = line.partition("\0")
-            cited.setdefault(match.strip(), set()).add(path)
     seen = ctx.git.run("ls-files", "--", *ctx.evidence_globs)
     evidence_files = len(seen.stdout.split()) if seen.returncode == 0 else 0
     detail = sorted(({"id": r["id"].strip(), "status": r.get("status"),
@@ -2318,120 +2462,11 @@ def build_cutoff_keys_armed(ctx) -> dict:
 
 
 # --------------------------------------------------------------------------------------------
-# Signal — a unit id cited by tracked SOURCE that no record defines
-#
-# THE HALF NOTHING HAD. The memory-tree orphan check counts ids cited-but-not-defined WITHIN the
-# memory tree; its population is the memory tree by construction, so its honest zero says nothing
-# about code. Product source cites unit ids densely and one of those pointers had resolved to no
-# record for its entire life without anything noticing.
-#
-# THE DISCRIMINATOR IS SLUG-RESOLVABILITY, NOT A PATH PREDICATE, and that is measured rather than
-# preferred. This repo puts self-test arms inside product modules and fixture ids inside test
-# helpers, so a path split is wrong in whichever direction it is set. An id whose SLUG anchors at
-# least one record is a real citation of a real build; an id whose slug anchors none is a fixture.
-# The fixture ids in this tree are `tOne`, `tRun`, `tRos`, `zFix` and friends — slugs no record
-# anchors — so they drop out with no waiver list at all, which is what makes this population small
-# and every member actionable.
-#
-# REPORT-ONLY, and shrink-only through the ratchet row its pin carries. `gateable: False` means it
-# can never enter the over-tolerance set, so the ONLY thing holding the pin is that raising it lands
-# in RATCHETS and needs a reason written in place.
-# --------------------------------------------------------------------------------------------
-
-
-def build_source_cited_ids_with_no_record(ctx) -> dict:
-    name = "source_cited_ids_resolving_to_no_record"
-    grammar_re, anchors = ctx.id_re, ctx.anchors
-    mem = ctx.memory_root + "/"
-
-    tracked = ctx.git.run("ls-files")
-    if tracked.returncode != 0:
-        return _build_not_asked(name, "git could not list tracked files")
-    paths = [p for p in tracked.stdout.splitlines() if p.strip()]
-
-    # DEFINITIONS: an id on an anchor line anywhere under the memory root, PLUS a spec's own H1.
-    # Anchors, not citations - the whole discriminator rests on the difference. The H1 half is
-    # not optional and is easy to miss: the recall grammar's heading anchor deliberately starts
-    # at two hashes, so a spec titling itself with its own id is NOT anchored by it. Without the
-    # H1 pattern the memory-tree corpus checker also carries, every spec id in the tree reads as
-    # undefined and this signal reports a hundred-odd phantom findings. Measured that way first.
-    defined, slugs = set(), set()
-    for rel in paths:
-        if not rel.startswith(mem):
-            continue
-        try:
-            text = (ctx.root / rel).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for anchor in anchors + (ctx.own_id_re,):
-            for m in anchor.finditer(text):
-                uid = m.group(1)
-                defined.add(uid)
-                s = _parse_slug(uid, ctx.root)
-                if s:
-                    slugs.add(s)
-
-    # CITATIONS: any id anywhere in tracked source OUTSIDE the memory root. Deliberately the whole
-    # tracked non-memory population rather than the product globs: the question here is citation
-    # integrity, and a dangling id in a test file is as wrong as one in a module.
-    cited: dict[str, set] = {}
-    scanned = 0
-    for rel in paths:
-        if rel.startswith(mem):
-            continue
-        try:
-            text = (ctx.root / rel).read_text(encoding="utf-8", errors="replace")
-        except (OSError, UnicodeDecodeError):
-            continue
-        scanned += 1
-        for m in grammar_re.finditer(text):
-            cited.setdefault(m.group(0), set()).add(rel)
-
-    findings = []
-    for uid in sorted(cited):
-        if uid in defined:
-            continue
-        s = _parse_slug(uid, ctx.root)
-        if not s or s not in slugs:
-            continue  # a slug no record anchors: a fixture, not a finding
-        findings.append({"id": uid, "cited_in": sorted(cited[uid])[:3]})
-
-    # LIVENESS, and the second half is NOT the one it looks like it should be. The obvious pair is
-    # the slug set and the scanned-file count, and the file count is VACUOUS: this report is
-    # itself a tracked non-memory file, so a tree with the kit installed always has source to
-    # scan and that half can never read zero. Found by trying to observe it RED and failing,
-    # which is the only way that class ever surfaces.
-    #
-    # What CAN collapse is the CITED set. A grammar bound to the wrong families matches nothing,
-    # every file is still scanned, and the signal reports a confident zero over a corpus full of
-    # ids it cannot see. So `live` keys on the slug set and the cited set; the file count stays
-    # REPORTED, because it is the denominator a reader needs, but it decides nothing.
-    return {
-        "signal": name,
-        "value": len(findings),
-        "of": len(cited),
-        "known_slugs": len(slugs),
-        "scanned_source_files": scanned,
-        "tolerance": 0,
-        "gateable": False,
-        "live": bool(slugs) and bool(cited),
-        "unjudgeable": 0,
-        "detail": findings[:20],
-    }
-
-
-# --------------------------------------------------------------------------------------------
 # Signal - refs that still owe a backlog relocation (TOOL-dDerivedDocket-13)
 #
-# THE FLEET-WIDE HALF. The hooks beside `.githooks/` instruct a straggler at the moment its own node
-# can see it, and `check-wiring.sh` names the LOCAL ones from a session tree. Neither reaches a
-# branch pushed from another node, or a branch whose worktree runs its own pre-flip hook files. This
-# walks the remote-tracking refs as well as the local ones, so a straggler is reported from ANY
-# node's drift run until its changes are accounted on the default branch.
-#
-# REPORT-ONLY. `gateable: False`, so `--check` never reds on it: a straggler is a normal state of a
-# transition and its remedy is a relocation somebody has to perform, not a merge to block. Before
-# the flip it reports the whole migration inventory; after it, the stragglers left, until zero.
+# THE FLEET-WIDE HALF: it walks the remote-tracking refs as well as the local ones, so a straggler
+# another node pushed, which the hooks and `check-wiring.sh` never see, reports until it is accounted.
+# REPORT-ONLY, `gateable: False`: a straggler is a normal state of a transition, not a merge to block.
 #
 # IT DECIDES NOTHING. The judgement of what is accounted belongs to the relocation engine and the
 # transition audit; this signal runs the engine's own `--stragglers` inventory and counts its rows.
@@ -3951,7 +3986,6 @@ SIGNALS = [build_lexicon_marginal_offense_rate,
            build_backlog_asks_unlabelled,
            build_open_asks_cited_by_source,
            build_cutoff_keys_armed,
-           build_source_cited_ids_with_no_record,
            build_backlog_stragglers,
            build_nonterminal_merged_runs,
            build_aborted_work_landed, build_discarded_work_landed,
@@ -4005,7 +4039,6 @@ class Ctx:
         # ONE accessor for both projections, so the citation scan and the definition scan
         # cannot drift apart into two spellings of the same grammar.
         self.id_re = re.compile(_resolve_ident(root, fams))
-        self.anchors = _resolve_anchors(root, fams)
         # TOOL-dWitnessedBar-16 S8: the shrink-only lists, the pins and the baselines are populations.
         self.ledger, self.registrations, self.pins, self.baselines = read_drift_populations(root)
         self.shrink_only = {r.home: r.population for r in self.registrations if r.direction == "shrink-only"}
@@ -4454,10 +4487,13 @@ def render_drift_offenders(over: list, dead: list, ratchets: list) -> list[str]:
 # NOT a signal: it costs a blame per fix and file, so it is never on the bar, never on the card,
 # and it prints no comparison between months — one repository's before and after is not evidence.
 
+# >>> kit_stamp_re -- canonical copy: kit_stamp_re.py in the gov lib dir (byte-identical; gated)
+KIT_STAMP_RES = (re.compile(r"gov:kit [A-Za-z0-9_.-]+@"), re.compile(r"\bKIT_[A-Z0-9_]+_VERSION\s*="))
+# <<< kit_stamp_re
+
 # A parent-side line matching one of these is a version or audit stamp, not code a fix repaired.
 ESCAPE_STAMP_PATTERNS = (
-    re.compile(r"gov:kit [A-Za-z0-9_.-]+@"),
-    re.compile(r"\bKIT_[A-Z0-9_]+_VERSION\s*="),
+    *KIT_STAMP_RES,
     re.compile(r'^\s*version\s*=\s*"'),
     re.compile(r"\blast-(?:audit|body-change):"),
 )

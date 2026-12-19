@@ -10,9 +10,14 @@
 # the move appearing in a diff. Whether any given value is RIGHT is a review judgement
 # — the criterion is stated once, at the `subject` field declaration in
 # <prefix>/run-gates/run-gates.sh: ask what a FAILURE of the leg MEANS.
+adopt instructions selftest	kit	selftests
+adopt program selftest	kit	selftests
 agent-cap restatement	repo	product
 agent-cap restatement self-test	kit	selftests
 agent-instructions wiring	repo	wiring
+annotations	repo	declarations
+annotations selftest	kit	selftests
+annotations-read self-test	kit	selftests
 backlog migration selftest	kit	selftests
 branch-guard self-test	repo	selftests
 branch-reconcile selftest	kit	selftests
@@ -177,9 +182,12 @@ recall floor arms	repo	selftests
 receipt sync (installed files match the receipt)	repo	declarations
 record causes (causes and orphans over the legacy population)	repo	records
 record door fixtures	kit	selftests
+record origin (stored origin against history)	repo	records
+record origin selftest	kit	selftests
 record-kinds	repo	records
 remote literals (kit code names no remote)	repo	declarations
 remote literals self-test	kit	selftests
+retrofit progress selftest	kit	selftests
 review-join ban (no ref-keyed join)	repo	declarations
 review-join self-test	kit	selftests
 review-protocol parity (kit vs dogfood)	repo	declarations

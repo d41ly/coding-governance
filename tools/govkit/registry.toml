@@ -234,7 +234,8 @@ surfaces = ["file:coding-governance-agents.template.md", "installable:{playbook_
 
 # TOOL-dWitnessedBar-18: the playbook kit's `project-owned` seed of `instructions-legacy.txt`, which the
 # kit's directory held. The list moved to its ledger home under the memory root, registered in this
-# registry, gov-only; the kit seeds it no more, and an adopter's copy is released.
+# registry, gov-only; the kit seeds it no more, and an adopter's copy is released. TOOL-dLinkedLibrary-23 moved
+# the registration into the playbook kit's descriptor, since `adopt instructions` writes a target's rows.
 [[retired]]
 id = "playbook/instructions-legacy-seed"
 successor = "none"
@@ -256,6 +257,15 @@ surfaces = []
 id = "memory-tree/record-kind-journal"
 successor = "none"
 surfaces = ["record-kind-schema:journal.Serves"]
+
+# TOOL-dLinkedLibrary-3 S7: the codebase map's behaviour-to-seam lookup and its agent file, a retired part
+# of the live `codebase-map` entry. A reuse scout reading the house index stands where it stood, and the
+# kit's `codebase-map/retire-reuse-lookup` step takes the two files out of an adopter.
+[[retired]]
+id = "codebase-map/reuse-lookup"
+successor = "none"
+surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md",
+            "installable:{prefix}/codebase-map/reuse_lookup.py", "installable:{prefix}/codebase-map/reuse-lookup.agent.md"]
 
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
@@ -1149,6 +1159,13 @@ guard = [
   "{prefix}/memory-tree/id_grammar.py",
   "{prefix}/memory-tree/legacy_ledger.py",
   "{prefix}/memory-tree/tree_lib.py",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1689,7 +1706,7 @@ enforces = ["practice.gate"]
 
 [[exempt_leg]]
 name = "leg ceilings clear their evidenced maximum"
-why = "it grades GOV's ceilings against GOV's own recorded seconds, from `<prefix>/run-gates/ceiling-evidence.txt` and `<prefix>/run-gates/ceiling-margin.txt` -- both withheld with `role = \"project-owned\"` for the reason `<prefix>/codebase-map/kit.toml` withholds `scen-adversarial.json`: a pin measured against one corpus and shipped into a tree that never measured it is either vacuous or permanently red. The TOOL ships and an adopter who wants the check runs `--write` on their own bar and declares their own headroom; what does not ship is this repo's numbers wearing their name. TOOL-aQuenchedHarness-2."
+why = "it grades GOV's ceilings against GOV's own recorded seconds, from `<prefix>/run-gates/ceiling-evidence.txt` and `<prefix>/run-gates/ceiling-margin.txt` -- both withheld with `role = \"project-owned\"`, because a pin measured against one corpus and shipped into a tree that never measured it is either vacuous or permanently red. The TOOL ships and an adopter who wants the check runs `--write` on their own bar and declares their own headroom; what does not ship is this repo's numbers wearing their name. TOOL-aQuenchedHarness-2."
 tag = "leg.gov.leg-ceilings-clear-their-evidenced-maximum"
 tests = ["feature.run-gates"]
 purpose = "checks each leg's ceiling against its recorded evidence"
@@ -1899,6 +1916,7 @@ guard = [
   "{prefix}/loop/",
   "{prefix}/memory-tree/",
   "{prefix}/playbook/record_extract.py",
+  "{prefix}/playbook/",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -2842,16 +2860,6 @@ direction = "shrink-only"
 home = "memory/project/unread-params.txt"
 
 [[ledger]]
-population = "instructions-legacy"
-leg = "instruction render (one renderer of record)"
-seed = ["python", "{prefix}/playbook/instruction_units.py", "legacy", "--list"]
-key = "site"
-fields = ["path"]
-drain = "key"
-direction = "shrink-only"
-home = "memory/project/instructions-legacy.txt"
-
-[[ledger]]
 population = "landed-steps"
 leg = "ratchet (both ways)"
 seed = ["python", "{prefix}/govkit/upgrade_steps.py", "list", "--ids"]
@@ -3197,4 +3205,25 @@ chunk = "selftests"
 ceiling = 60
 subject = "kit"
 enforces = ["principle.p27"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "annotations-read self-test"
+tag = "leg.gov.annotations-read-self-test"
+why = "it runs annotations-read.test.sh, which <prefix>/hooks/kit.toml withholds with role = project-owned: the suite's subject is the hook beside it, so it has a job only where that source changes, as format-guard self-test's row says. NOT a [[gate_leg]] in the descriptor: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dLinkedLibrary-7."
+tests = ["feature.annotation-style"]
+purpose = "tests the hook pushing notes at a code read"
+argv = ["bash", "{prefix}/hooks/annotations-read.test.sh"]
+guard = [
+  "{prefix}/hooks/annotations-read.js",
+  "{prefix}/hooks/annotations-read.test.sh",
+  "{prefix}/hooks/scratch-guard.js",
+  "{prefix}/memory-tree/annotations.py",
+  "{prefix}/memory-tree/annotations.sh",
+  "{prefix}/lib/",
+]
+chunk = "selftests"
+ceiling = 300
+subject = "kit"
+enforces = ["practice.gate"]
 stage = ["step.test"]

@@ -325,7 +325,7 @@ registry, reaching memory-tree's modules through `tag_index.load_memory_tree`: `
 row of memory-tree's `record-kinds.toml` at its row, and one `record` row per record under the memory root, keyed
 by its id or its file stem, a kind no definition counts), `section` (each heading of a build record or a spec,
 its tag authored, mapped by its kind's `sections` table, or derived as `memory.legacy-anchors` admits),
-`feature` (each feature-tag anchor of tracked code, `unarmed` until one is written), `class` (each gotcha
+`feature` (each feature-tag anchor of tracked code and each map dossier's header, armed as an instruction selector by TOOL-dLinkedLibrary-20), `class` (each gotcha
 record of kind `class`) and `marker` (each `gov` marker word of tracked text, once per file).
 
 The later namespaces are not registered, so their tags red until the build that arms each adds its row:
@@ -386,7 +386,17 @@ record is printed `positional — grandfathered: <path>:<line>` and never red wh
 it was written, as `git blame -M` over the working tree reads it, by a commit that does not descend
 from the commit that added `positional.py`, since it was written on a branch that never held the check
 (PLAY-dOrderedCharter-47, -53). The key is the line's commit, never the file's: a citation appended
-to an old record later, or not yet committed, is graded, and a rename keeps each line's first writer. The sources that tell a writer what to cite are a query, not a list:
+to an old record later, or not yet committed, is graded, and a rename keeps each line's first writer. A
+rendered handoff, a Markdown file directly under a build's `prompts/` folder whose own `gov:handoff` marker the
+roles kit's `extract_unfenced_marker` reads, is frozen at its spawn, so a citation on a line inside the fence of a
+block a `record:` fact line heads, nested in a `cmd:` block or not, is a copy of that record: it is no row for any
+verb, and `check` prints `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red, and counts
+`handed copies` in its summary (TOOL-dFreeFlow-15). The source record stays graded, so the citation reds once,
+where an edit clears it. The skip does not check that the copy equals its source; a copy of a record the tree does
+not hold, the card's (`record:card/<session id>`) or a record renamed since, is graded nowhere; a `blob:` or
+`cmd:` block's own lines and a copy outside every handed block are graded. The roles kit is reached through
+`tag_index.load_roles_lib`, only when a candidate file carries the marker text; a handoff with no roles kit
+installed is a refusal naming `roles_lib.py`. The sources that tell a writer what to cite are a query, not a list:
 `positional.py producers` prints every line of the directive sources (`PRODUCER_PATHSPECS`: the role and
 workflow sources, `skills/`, the charter template and the kits' `.template.` sources) spelling
 `file:line`, `path and line` or `<path>:<line>`, a render's lines carried by its `.template.` source.
@@ -503,3 +513,23 @@ the key. `linguist-vendored` and `linguist-generated` paths are left out by the 
 binary, LFS, oversized and unparsed files leave an `s` line. A derivation past its time ceiling prints `degraded`,
 exits 2 and is never cached; its reader uses `git grep`. A cached text that differs from its derivation is red, and
 deleting the index costs one rebuild.
+
+The header's `languages` cell names each definition-carrying extension no extractor reads as `none:<ext>`, so a Go
+file under `builtin` reads `python,shell,javascript,none:go`, and a reader falls back to `git grep` for it. A ctags
+value needs Universal Ctags: a ctags whose `--version` fails or names another build stops the run naming the key, and
+ctags runs with `--options=NONE` in a scratch directory with `CTAGS` and `ETAGS` dropped, so no option file or
+variable of the adopter's adds to it. A ctags overload is a row of its own, keyed `#2`, `#3` in line order. The user
+page is `help/code-languages.md` in gov.
+
+`gov_code.py` is the record's reader for an agent (TOOL-dLinkedLibrary-14): `show`, `callers` and `tests` of one
+definition, `where` for a whole word over the tracked files, and `map [<kit>]` for the code by kit, each reading
+`derive_code_record` in process. On a degraded record, or a file whose `none:<ext>` the `languages` cell holds,
+`show`, `callers` and `tests` name why and fall to `where`, one `git grep` that carries the `scan_words_py` block
+inline. The user page is `help/code.md` in gov.
+
+`code_enrich.py` gives each definition a purpose (TOOL-dLinkedLibrary-15), and `show` ends its line with it: the
+first sentence of its docstring or header comment, cached per blob in the index, else the second source
+`memory.code-enrich` names, a slot of `code-purposes.tsv` keyed to the body hash by default, stale once the hash
+moves. `pending --brief` prints an agent's task over the definitions with none, `write <file>` is the slots' one
+writer, and the `code-purpose-pending` population, rendered by `--write` and joined both ways by `--check`, holds
+the definitions still without one. The user page is `help/code.md` in gov.

@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.72   # gov:kit run-gates@1.72
+KIT_RUN_GATES_VERSION=1.74   # gov:kit run-gates@1.74
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -4946,12 +4946,17 @@ remove_wall_watcher() {
 # snapshot holds no row for this runner: a snapshot that cannot see its observer is not a census of
 # the observer's host. The columns are found by the header's own names, so procps and MSYS `ps -ef`
 # both parse, and the WHOLE row is matched, because a start time printed with a space shifts every
-# later column. `$$` is the RUNNER's pid in the detached sampler too, which is the point. Two spawns.
+# later column. `$$` is the RUNNER's pid in the detached sampler too, which is the point. Two spawns,
+# three where ceilings are live: `ps -ef` is written to `$WORK/census.ps` through `timeout -k 1s 10`
+# there, never a pipe, because a killed `ps` whose child holds the pipe holds the bar with it
+# (TOOL-aNamedWedge-2). Any non-zero exit reads `unknown`. The file is truncated by a builtin after
+# each read, since a command line can carry a credential, and `cleanup` removes it with `$WORK`.
 measure_foreign() {
-  local snap ts=$EPOCHSECONDS
-  if [ -z "${CENSUS_TOKENS:-}" ] || ! snap=$(ps -ef 2>/dev/null); then
-    printf '%s\tunknown\t\n' "$ts"; return 0
-  fi
+  local snap="$WORK/census.ps" ts=$EPOCHSECONDS
+  [ -n "${CENSUS_TOKENS:-}" ] || { printf '%s\tunknown\t\n' "$ts"; return 0; }
+  if [ "${CEILINGS_LIVE:-0}" = 1 ]; then timeout -k 1s 10 ps -ef > "$snap" 2>/dev/null
+  else ps -ef > "$snap" 2>/dev/null; fi \
+    || { printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0; }
   awk -v me="$$" -v ts="$ts" '
     FILENAME == ARGV[1] { if ($0 != "") tok[++nt] = $0; next }
     !hdr { hdr = 1; for (k = 1; k <= NF; k++) { if ($k == "PID") pc = k; if ($k == "PPID") qc = k }; next }
@@ -4971,7 +4976,8 @@ measure_foreign() {
       }
       for (p in cand) if (!(par[p] in cand)) { n++; r = r (r == "" ? "" : " ") p ":" hit[p] }
       printf "%s\t%d\t%s\n", ts, n, r
-    }' "$CENSUS_TOKENS" - <<<"$snap"
+    }' "$CENSUS_TOKENS" "$snap"
+  : > "$snap" 2>/dev/null
 }
 
 # arm_census — the first sample is the RUNNER's, taken in this shell before the first leg dispatches,

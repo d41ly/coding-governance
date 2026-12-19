@@ -3,6 +3,17 @@
   "events": {
     "PostToolUse": [
       {
+        "name": "annotations-read",
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/annotations-read.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/hooks/annotations-read.fragment.json"
+      },
+      {
         "name": "recall-opened",
         "matcher": "Read",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\"",
@@ -216,7 +227,7 @@
       },
       {
         "name": "gate-guard",
-        "matcher": "Bash|PowerShell|AskUserQuestion",
+        "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/gate-guard.js\"",
         "owner": "runtime",
         "class": "refuse",

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-9 — the role-by-step matrix derived from the item declarations, joined both ways, and rendered to each role as its own row
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0200@89a5045e whole
 
@@ -221,10 +221,10 @@ no block and sees the note.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `loop item kind`
 
-The loop kit's leg `loop item kind` (TOOL-dDeclaredLoop-24 S8) runs S2's arm once that build lands;
-it is not in the manifest at base, so it is named here in prose.
+The loop kit's leg `loop item kind` (TOOL-dDeclaredLoop-24 S8, CLOSED) is in `tools/gate-legs.json`,
+running `tools/loop/loop_items.py check --selftest`, and runs S2's arm; the leg line names it.
 
 New arm: tools/loop/loop_items.py · covers AC2 AC3 · the `core-role-idle` and `ghost-actor` plants of its `--fixture` mode, run by the `loop item kind` leg's `check --selftest`, staged by removing `check_role_coverage` from `check_item_composition` · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rendered beside a fixture loop kit and without one, staged by rendering every role's row into every block · none
@@ -290,6 +290,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rend
   cl-0200, `layer-roles.md` `[matrix]`, and the source at `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-29, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §2 S1 S2, §4 Alternatives rejected, §7, §8 F7 F8, §10 · S2 states that TOOL-dBoundRoles-20 built arm 2 as `check_role_acts`, with a workflow entry counting as acting, and the open fork F7, naming F1 and F2, asks whether this unit still builds it; S1 and the Alternatives line state that the loop kit reads the role catalogue and no index, and the open fork F8 asks which `derive_role_matrix` takes; `render_roles_index` is cited by symbol; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 25, 26, 27.
+- rev-4 · 2026-12-04 · §7 · the `loop item kind` leg, landed by TOOL-dDeclaredLoop-24 in `tools/gate-legs.json`, joins the leg line, and the prose that named it as waiting on that build's landing states it as landed, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 3.
 
 ## 10. Reuse audit
 

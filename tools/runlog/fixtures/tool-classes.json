@@ -34,6 +34,10 @@
   {"tool": "Agent", "input": {"subagent_type": "general-purpose", "description": "a lens", "prompt": "look"}, "cls": "agent", "flags": [], "why": "an agent spawn"},
   {"tool": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake", "recurring": true}, "cls": "cron", "flags": [], "why": "a cron job"},
   {"tool": "AskUserQuestion", "input": {"questions": []}, "cls": "ask", "flags": [], "why": "a question to the owner"},
+  {"tool": "mcp__ccd_turn__wrap_up", "input": {"ask": "Ship it?", "recap": "r"}, "cls": "ask", "flags": [], "why": "a wrap_up that asks the owner (the gate-guard's Q13, its ask alone)"},
+  {"tool": "mcp__ccd_turn__wrap_up", "input": {"blocked": true, "recap": "r"}, "cls": "ask", "flags": [], "why": "a wrap_up blocked with no ask (the gate-guard's Q14)"},
+  {"tool": "mcp__ccd_turn__wrap_up", "input": {"recap": "r"}, "cls": "other", "flags": [], "why": "near miss: a wrap_up carrying only its recap (the gate-guard's Q15)"},
+  {"tool": "mcp__ccd_turn__wrap_up", "input": {"ask": "  ", "blocked": "true", "recap": "r"}, "cls": "other", "flags": [], "why": "near miss: a blank ask and a string blocked do not ask"},
   {"tool": "WebFetch", "input": {"url": "https://example.com/a"}, "cls": "other", "flags": [], "why": "a tool no class names"}
  ]
 }

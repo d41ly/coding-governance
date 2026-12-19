@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-12 — the definition context the lexicon reads through the `tools/lib` extraction primitive
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 4 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 4 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0273@e1bd67f4 whole
 
@@ -32,12 +32,12 @@ class, and `extract_decorators` (`:2527`) records a decorator by its written las
 
 ## 2. Scope (IN)
 
-Build-run precondition: TOOL-dTotalRecall-13 (the `extract_code` block, `read_defs_at`, the kit copies
-and the parity row) and TOOL-dTotalRecall-8 (`extract_ranges(src, ext)`) are built first. dTotalRecall
-is an ancestor of this build (through dLinkedLibrary and dWellOiledMachine), so they land before this
-build run. Until they land the lexicon reads what it reads at base: `extract_decorators` by last
-written segment, no bases, no enclosing class; and units 2, 4, 5 and 8, which read this unit's
-context, cannot build.
+The primitive this unit extends has landed: TOOL-dTotalRecall-13's `extract_code` block with
+`read_defs_at` (`tools/lib/extract_code.py#read_defs_at`), its kit copies `tools/lexicon/extract_code.py`,
+`tools/codebase-map/extract_code.py` and `tools/playbook/extract_code.py`, and the `extract_code` row of
+`PARITY_ROWS` in `tools/lib/resolve-python.test.sh`; and TOOL-dTotalRecall-8's `extract_ranges(src, ext)`
+(`tools/lib/extract_code.py#extract_ranges`). dTotalRecall is an ancestor of this build (through
+dLinkedLibrary and dWellOiledMachine).
 
 - **S1** — The context option on the primitive. `extract_ranges(src, ext, *, context=False)` in the
   canonical block of `tools/lib/extract_code.py` gains a keyword-only `context` flag. Off, every row
@@ -49,12 +49,12 @@ context, cannot build.
   module, `imports`, the map from each module-level bound name to its dotted target. For every other
   extension the context fields are empty and nothing is refused. Observed by AC1, AC2, AC3, AC9.
 - **S2** — The state reader carries the option. `read_defs_at(root, state, paths=None, cache=None, *,
-  armed=None, sets=None, context=False)` passes `context` through to `extract_ranges` for each blob of
+  armed=None, sets=None, missing=None, context=False)`, the landed signature with `context` added, passes `context` through to `extract_ranges` for each blob of
   a `python-ast` extension, so the working tree, the index and a revision each answer with context in
   one listing and one batched blob read, the cost TOOL-dTotalRecall-13 §4 "The states" prices. Off,
   its return is TOOL-dTotalRecall-13's shape unchanged. The cache key gains `context`. Observed by AC4.
 - **S3** — The copies. The canonical edit is copied byte for byte into `tools/lexicon/extract_code.py`,
-  `tools/codebase-map/extract_code.py` and `tools/memory-tree/extract_code.py`, held by the existing
+  `tools/codebase-map/extract_code.py` and `tools/playbook/extract_code.py`, held by the existing
   `extract_code` row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh`; no row is added.
   Observed by AC8.
 - **S4** — The lexicon's accessor (I5). `read_definition_context(root, state, conf, paths=None)` in
@@ -107,8 +107,8 @@ context, cannot build.
   `imports` feed the import census
 - **hands-off** `TOOL-dMindYourWords-5` — `extract_ranges` with `context=True`, read through S4, whose
   `qualname` spells a method's site key `<path>::<Class>.<name>` (I3)
-- **consumes-from** external — TOOL-dTotalRecall-13 S1 to S4 and TOOL-dTotalRecall-8 S2, DEFERRED at
-  base, built by the ancestor build dTotalRecall before this build run
+- **consumes-from** external — TOOL-dTotalRecall-13 S1 to S4 and TOOL-dTotalRecall-8 S2, landed at
+  `tools/lib/extract_code.py#read_defs_at` and `tools/lib/extract_code.py#extract_ranges` with the kit copies
 - **hands-off** `TOOL-dMindYourWords-29` — the binding model of `extract_ranges` with `context=True`, which the minors batch defines for conditional imports, rebinding and nested defs (review id 50)
 
 ## 4. Design
@@ -177,7 +177,7 @@ only on a decorator bound through an import alias, of which the tree holds none 
 - `tools/lib/extract_code.py`
 - `tools/lexicon/extract_code.py`, its copy
 - `tools/codebase-map/extract_code.py`, its copy
-- `tools/memory-tree/extract_code.py`, its copy
+- `tools/playbook/extract_code.py`, its copy
 - `tools/lexicon/lexicon.py`
 - `tools/lexicon/selftest.py`
 
@@ -295,11 +295,12 @@ which TOOL-dTotalRecall-13 adds; this unit moves no floor there.
   S3, scout C's row and its shared interface 2, and the spec brief's I5 and I17.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the §7 leg line gains `playbook render selftest` and `drift-audit selftest`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 preamble, S2, S3, §3 Edges, §4 Files touched, §10 · the primitive re-cited to the landed `tools/lib/extract_code.py#read_defs_at` and `tools/lib/extract_code.py#extract_ranges`, the wait dropped, S2's signature given the landed `missing` keyword, and the third kit copy named as landed, `tools/playbook/extract_code.py` in place of a memory-tree copy no tree holds, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 6.
 
 ## 10. Reuse audit
 
 The seams extended are TOOL-dTotalRecall-8's `extract_ranges(src, ext)` and TOOL-dTotalRecall-13's
-`read_defs_at` (each DEFERRED at base, their specs read whole), and `extract_decorators`
+`read_defs_at` (each landed at `418a4dfed` in `tools/lib/extract_code.py`, their specs read whole), and `extract_decorators`
 (`tools/lexicon/lexicon.py:2527`), which becomes the adapter. `python tools/codebase-map/reuse_lookup.py
 "read a definition's enclosing class, bases and decorators resolved through imports"` ranked only
 name-stem helpers (`read`, `resolve`, `resolve_kit_dir`); none reads a syntax tree's bindings, so no

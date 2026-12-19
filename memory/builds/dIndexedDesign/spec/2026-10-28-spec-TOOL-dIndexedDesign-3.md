@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0385@7bdb7329 whole
 
@@ -78,19 +78,28 @@ split of its refusal, the guard's remedy text, and the effort.
   read at. Observed by AC8.
 - **S7** — The suite arms the `New arm:` lines in §7 declare. Observed by AC1, AC2, AC3, AC4, AC5 and AC6
   through those lines, RED first at the close.
+- **S8** — The breakpoints' design row at the pinned revision. `read_breakpoints` in
+  `tools/loop/breakpoints.py` gains `rev=None` and hands it to its `read_policy_values(root)` call, the
+  one site that reads `review.design` for the list at the landed revision today; `breakpoints.py list`
+  gains `--rev <rev>`, as `stage` already takes it. The driver's two list sites, `print_breakpoint_lines`
+  and `read_held_gates` in `tools/unattended/unattended.sh`, pass `--rev "$AUTH_CONF_AT"`, the
+  default-branch side of the pinned BASE that `check_authorization` sets and
+  `tools/unattended/unattended.sh#read_design_review` already reads at; a blank value passes no flag and
+  the list reads the landed revision as today. `KIT_LOOP_VERSION` moves. The build run closes ask
+  TOOL-dIndexedDesign-21 in `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by
+  AC9.
 
-**Build-run precondition.** TOOL-dDeclaredLoop-19 (its S8 read) and TOOL-dBoundRoles-21 (its S1
-`read_policy_setting` and S2 order) are DEFERRED at `57bc3b91`. The build run re-grounds on both at its
-base and builds this unit only once both are CLOSED; until then the README key and `SPEC_AUDIT_DEFAULT`
-decide the audit as today, and the audit's lenses run at the house levels (§8 F8).
+**Parents.** TOOL-dDeclaredLoop-19 (its S8 read) and TOOL-dBoundRoles-21 (its S1 `read_policy_setting`
+and S2 order) are CLOSED, landed at HEAD 418a4dfed as `tools/unattended/unattended.sh#read_design_review`
+and `tools/roles/roles_lib.py#read_policy_setting` (§8 F8).
 
 ## 3. Non-goals (OUT)
 
 - The opt-in derivation: TOOL-dDeclaredLoop-19 S8's table of `off`, `opt-in`, `owed` and
   `owed-above-tier`, its `policy` source, `print_spec_audit_line`'s line, the pinned BASE date for
   `owed` and M4's "When". This unit moves the revision of that read and splits its refusal.
-- `derive_breakpoints`' read of `review.<stage>` for `--plan` (TOOL-dDeclaredLoop-19 S1): it lists
-  breakpoints and opts nothing in; §8 F2's ask names its revision.
+- `derive_breakpoints`' rule over `review.<stage>` (TOOL-dDeclaredLoop-19 S1): it lists breakpoints and
+  opts nothing in; S8 moves only the revision `read_breakpoints` reads its values at (§8 F2).
 - The stage-exit recommendation: TOOL-dDeclaredLoop-22's `--recommend <slug> --stage design`, its record
   and the harness's `reason` stage, consumed as built (§8 F6).
 - Effort for the Plan, Build, Test, Deploy and Maintain reviews: dCalibratedLens's `cl-dClosedLoop-0458`.
@@ -109,10 +118,11 @@ decide the audit as today, and the audit's lenses run at the house levels (§8 F
   shell form, the literal `policy.py get <key>` call key first, is the spelling S1's driver read takes;
   without it the read is a variable key the reader-coverage arm cannot count; and its S9
   `with-spec-audit` test, which reads the audit declaration S1 re-points
-- **consumes-from** external — TOOL-dDeclaredLoop-19 S8, the `review.design` read in `check_authorization`
-  and its `opt-in` arm, which S1 and S2 move and split; without it nothing reads the key
-- **consumes-from** external — TOOL-dBoundRoles-21 S1 and S2, `read_policy_setting` and the effort
-  order step 1a sits in; without them the roles kit has no policy read
+- **consumes-from** external — the `review.design` read in `check_authorization` and its `opt-in` arm,
+  which S1 and S2 move and split, landed at HEAD 418a4dfed as `tools/unattended/unattended.sh#read_design_review`
+  over `tools/loop/breakpoints.py#read_stage_review`
+- **consumes-from** external — `tools/roles/roles_lib.py#read_policy_setting` and the effort order of
+  `resolve_stage_efforts` that step 1a sits in, landed at HEAD 418a4dfed
 - **consumes-from** external — TOOL-dDeclaredLoop-22, `item.design.recommend`, the recommendation the
   owner reads before opting in, never called here
 - **consumes-from** external — dGroundRules' landed `policy.py get` and `check`, and the policy guard
@@ -184,8 +194,10 @@ stage key. `closing-review` shares `skeptic` and `synthesis` and is the Build re
 |---|---|---|
 | `DESIGN_REVIEW_WORKFLOWS` | Python constant, `tools/roles/roles_lib.py` | `py.constant`, asked of `python tools/lexicon/lexicon.py --suggest` at the pass |
 | the new fail code | driver refusal, the next free number at the build run's base | none |
+| `--rev` of `breakpoints.py list` | flag, S8, spelled as `stage`'s | none |
+| `list-pinned-rev` | `breakpoints.py --fixture --plant` case, S8 | none |
 
-No verb, flag, policy key, record kind or harness argument is minted.
+No verb, policy key, record kind or harness argument is minted.
 
 ### Migration
 
@@ -206,6 +218,8 @@ One landing, after both parents. A repository whose policy file sets neither key
 - `tools/roles/README.md`
 - `tools/roles/adopt-roles.test.sh`
 - `help/policy.md`
+- `tools/loop/breakpoints.py`: S8's `rev`, the `--rev` flag of `list` and its plant case
+- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
 
 `memory/guides/UNATTENDED-VERBS.md` is the render of `tools/unattended/VERBS.template.md`; the template
 is the edit.
@@ -240,8 +254,7 @@ is the edit.
 - observability — the preflight line names the opt-in's source (TOOL-dDeclaredLoop-19 S8); the refusal
   names the key and the policy kit's line; `stage-efforts` prints every resolved level.
 - risks — a parent landing with another spelling of its read: the build run re-grounds (§8 F8); the effort
-  read inherits TOOL-dBoundRoles-21's handling of a derived default, which its S1 states as a refusal
-  (§8 F5's ask).
+  read inherits `read_policy_setting`'s handling of a derived default, which it reads as unset (§8 F5).
 - testing — fixture probes per criterion; the two `New arm:` lines in §7, observed RED then GREEN at the
   close by the main loop.
 - migration — none.
@@ -256,7 +269,6 @@ is the edit.
   Red when: the read takes the run branch's HEAD or the working copy, so a run's own commit opts it in.
   fixture: a committed repository under `%TEMP%` whose build README carries no `spec-audit:` key, built
   by the probe; none in the tree today.
-  permission: TOOL-dDeclaredLoop-19 S8's read lands before this unit's build run.
 - **AC2** — When `unattended.sh --close <slug>` re-derives the opt-in on the AC1 fixture after its
   default branch landed `review.design = "owed"` past the BASE `--preflight` pinned with the key unset,
   the `specs-audited` term reads not owed and no fail 53 is printed.
@@ -281,7 +293,6 @@ is the edit.
   with `roles.effort.spec-review.skeptic = "low"` also set, `skeptic` prints `low`.
   Red when: the key reaches the closing review or a non-review stage, or outranks the stage key.
   fixture: a git repository with a committed `main` under `%TEMP%`, the kit's house file as shipped.
-  permission: TOOL-dBoundRoles-21's `read_policy_setting` and order land before this unit's build run.
 - **AC6** — When the AC5 fixture's policy file sets no `review.design` table,
   `python handoff.py stage-efforts spec-write` prints JSON byte-identical to the same command at the build
   run's base; with `effort = "turbo"` under `[review.design]` it exits 1 naming `review.design.effort` and
@@ -299,25 +310,35 @@ is the edit.
   prints at least 1, and `grep -c 'default-branch side'` over `help/policy.md` prints at least 1.
   Red when: the template is edited and its render is not, or the help page still says every `review.*`
   value changes no behaviour.
+- **AC9** — When `python tools/loop/breakpoints.py --fixture --plant list-pinned-rev` runs, over a
+  fixture whose default branch commits `review.design = "owed"` after the commit `<sha>`, `list --build
+  <slug> --rev <sha>` prints no `spec audit` breakpoint and `list --build <slug>` with no `--rev` prints
+  one; and when `unattended.sh --plan <slug>` runs on the AC2 fixture after that landing past BASE, its
+  breakpoint lines equal the lines it printed before the landing.
+  Red when: the list reads the landed revision while `AUTH_CONF_AT` is set, so a default-branch move
+  mid-run changes the run's breakpoints.
+  fixture: the plant builds its scratch repository; none exists in the tree.
 
 ## 7. Gates
 
-`unattended kit gate` · `roles catalogue` · `roles adopter self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test`
+`unattended kit gate` · `roles catalogue` · `roles adopter self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `loop breakpoint fixtures` · `kit version markers`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · a run-branch policy commit, a landing past BASE, an unreadable policy file and a prompt-mode README key, staged against the driver as TOOL-dDeclaredLoop-19 lands it, which reads the landed revision and splits no refusal · none
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 · a fixture policy file setting `review.design.effort`, a stage key beside it, no key, and an unknown level, staged against the resolver as TOOL-dBoundRoles-21 lands it, which reads no review key · none
 
+New arm: tools/loop/breakpoints.py · covers AC9 · the `list-pinned-rev` plant case `--selftest` runs, its failing case a list that reads a default-branch move past the pinned revision · none
+
 ## 8. Open questions
 
 - **F1 — Does this unit re-point the opt-in, or consume TOOL-dDeclaredLoop-19 S8's?** Options: (a) consume S8's derivation and build the revision, the refusal split, the guard's remedy and the effort; (b) spec the derivation again here. (b) is a second spec of one code path, which M2's interface axis refuses and the brief's parent rule forbids ("never re-spec it"); the scout record's row for this unit predates that reading. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, v2:1334 placing `review.<stage>` with dDeclaredLoop and the clause's own split, "the stage-exit recommendation being dDeclaredLoop's". widens: none · relaxes: none
-- **F2 — Which revision does the `review.design` read take?** Options: (a) the landed revision, as TOOL-dDeclaredLoop-19 §4 states; (b) `AUTH_CONF_AT`, the default-branch side of the pinned BASE; (c) the run's HEAD. (c) lets a run opt itself in, fail 89's own shape. (a) moves under a running build, so AC2 fails, and on a clone with no remote it reads local `main`. (b) passes AC1 and AC2 and is the revision `SPEC_AUDIT_DEFAULT` is read at. RESOLVED (agent, 2026-10-28, delegated): (b), rung 3. The parent spec is not edited; an ask for dDeclaredLoop, filed by the main loop: "TOOL-dDeclaredLoop-19 §4 READS `review.design` AT THE LANDED REVISION, while the run's opt-in is derived at the pinned BASE and re-derived at `--close` · accept TOOL-dDeclaredLoop-19 §4's opt-in and `derive_breakpoints`' design row read `review.design` at the default-branch side of the pinned BASE, seen as `--close`'s specs-audited term agreeing with the pinned fact on a fixture whose default branch lands `review.design = "owed"` after BASE". widens: none · relaxes: none
+- **F2 — Which revision does the `review.design` read take?** Options: (a) the landed revision, as TOOL-dDeclaredLoop-19 §4 states; (b) `AUTH_CONF_AT`, the default-branch side of the pinned BASE; (c) the run's HEAD. (c) lets a run opt itself in, fail 89's own shape. (a) moves under a running build, so AC2 fails, and on a clone with no remote it reads local `main`. (b) passes AC1 and AC2 and is the revision `SPEC_AUDIT_DEFAULT` is read at. RESOLVED (agent, 2026-10-28, delegated): (b), rung 3. At HEAD 418a4dfed the opt-in already reads (b): `tools/unattended/unattended.sh#read_design_review` passes `--rev` to `tools/loop/breakpoints.py#read_stage_review`; `tools/loop/breakpoints.py#read_breakpoints` still reads the landed revision. The ask once filed for dDeclaredLoop, TOOL-dIndexedDesign-21, is withdrawn: this unit builds the design row's pinned read itself as S8, and the build run closes that row when this unit lands. widens: none · relaxes: none
 - **FACT-QUESTION · F3 — Can an unset `review.design` be told from an unreadable policy file without a new policy-kit surface?** Probe: a fixture repository under `%TEMP%`, `python tools/policy/policy.py get review.design --rev HEAD` and `python tools/policy/policy.py check --rev HEAD` over four commits. Observation, 2026-10-28: invalid with no valid revision, `get` 2 and `check` 2; valid and unset, `get` 2 naming the derived default and `check` 0; set to `owed`, `get` 0 printing `owed`; invalid after the valid `owed`, `get` 0 printing `owed` and `check` 0. Liveness: the first commit makes `check` exit 2, so the probe can return the negative. RESOLVED (agent, 2026-10-28, delegated): yes, `check --rev` splits them, so S2 needs no new exit code. widens: none · relaxes: none
 - **F4 — Where does `review.design.effort` join the effort order?** Options: (a) step 1a, after `roles.effort.<w>.<s>` and before `roles.effort.<r>`; (b) ahead of every key; (c) composed by the caller beside `stage-efforts`. (b) makes an owner's stage key unreachable whenever the review key is set; (c) loses the level check, since the harness grades shape only. (a) keeps both keys meaningful, the narrower one winning. RESOLVED (agent, 2026-10-28, delegated): (a), rung 3. widens: none · relaxes: none
-- **F5 — Which reader reads `review.design.effort`?** Options: (a) TOOL-dBoundRoles-21's `read_policy_setting`, the roles kit's one reader; (b) I3's `read_design_policy`, a memory-tree import; (c) the caps reach `read_cap_answer` (`tools/roles/roles_lib.py:136`). (b) imports a sibling kit, which TOOL-dBoundRoles-21 §8 F2 rules out; (c) answers every refusal with the handed-in value and reads caps only. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, TOOL-dBoundRoles-21 §8 F2. Its S1 makes a `get` exit 2 a `RolesError`, and `get` exits 2 for every unset key whose default is derived (`tools/policy/policy.py:687-698`), which `review.<stage>.effort` and each of its own four keys are; an ask for dBoundRoles, filed by the main loop: "TOOL-dBoundRoles-21 S1 READS AN UNSET DERIVED-DEFAULT KEY AS A REFUSAL · accept `read_policy_setting` returns None for an unset key whose catalogue default is derived and keeps `RolesError` for every other refusal, seen on a fixture setting no `roles.effort` key where `handoff.py stage-efforts` prints the house levels". widens: none · relaxes: none
+- **F5 — Which reader reads `review.design.effort`?** Options: (a) TOOL-dBoundRoles-21's `read_policy_setting`, the roles kit's one reader; (b) I3's `read_design_policy`, a memory-tree import; (c) the caps reach `read_cap_answer` (`tools/roles/roles_lib.py:136`). (b) imports a sibling kit, which TOOL-dBoundRoles-21 §8 F2 rules out; (c) answers every refusal with the handed-in value and reads caps only. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, TOOL-dBoundRoles-21 §8 F2. `get` exits 2 for every unset key whose default is derived, which `review.<stage>.effort` is, and the landed `tools/roles/roles_lib.py#read_policy_setting` reads a refusal carrying `POLICY_DERIVED_LINE` as unset, None, and keeps `RolesError` for every other refusal, so the ask this fork once named for dBoundRoles is withdrawn. widens: none · relaxes: none
 - **F6 — Does this unit call the stage-exit recommendation?** Options: (a) no call, consuming TOOL-dDeclaredLoop-22 as built; (b) call `--recommend <slug> --stage design` from `--preflight`. (b) scores before SPEC has written the specs whose forks are a signal, and makes this unit a second caller of a verb whose caller TOOL-dDeclaredLoop-22 §2 S5 and S7 document; a recommendation also writes no opt-in (its §3). RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, the clause "the stage-exit recommendation being dDeclaredLoop's (AF-1)". widens: none · relaxes: none
 - **F7 — `review.<stage>.effort` is dCalibratedLens's key (v2:1335), a build after this one. Does this unit read it?** Options: (a) read it for the design review alone; (b) leave every review's effort to dCalibratedLens. (b) carries the clause without its "effort", which fails veto 1. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, the clause and the walkthrough's candidate 3 (walkthrough:419-420, "`review.design` opt-in by default with its effort"). dCalibratedLens's own clause names Plan, Test, Deploy and Maintain, so step 1a is the seam it extends. widens: none · relaxes: none
-- **F8 — Both parents are specced and not built at `57bc3b91`.** Options: (a) a build-run precondition, the unit built only once TOOL-dDeclaredLoop-19 and TOOL-dBoundRoles-21 are CLOSED; (b) a stand-in read here until they land. (b) is a second reader of `review.design` and a second policy read in the roles kit, each deleted the day its parent lands. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, the brief's rule for unbuilt parents; the build run re-grounds on both at its base and stops this unit if either is absent. widens: none · relaxes: none
+- **F8 — Both parents are specced and not built at `57bc3b91`.** Options: (a) consume both parents as built; (b) a stand-in read here. (b) is a second reader of `review.design` and a second policy read in the roles kit. RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, the brief's rule for unbuilt parents. Both are CLOSED at HEAD 418a4dfed, landed as `tools/unattended/unattended.sh#read_design_review` and `tools/roles/roles_lib.py#read_policy_setting`, so nothing is left to wait on. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -333,6 +354,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 · a fixture policy f
   edge of TOOL-dIndexedDesign-53, promoted by the round-1 spec audit of units 39 to 46; nothing else
   moved.
 - rev-5 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, `tier2-review self-test`, `unattended-build self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2 S8, Parents · §3 non-goal, Edges · §4 Inventory, Files touched · §5 risks · §6 AC1, AC5, AC9 · §7 · §8 F2, F5, F8 · §10 · the precondition and F8 re-cite `tools/unattended/unattended.sh#read_design_review` and `tools/roles/roles_lib.py#read_policy_setting` and drop the wait with AC1's and AC5's permission lines, F5's ask is withdrawn against `read_policy_setting`, and F2's ask is withdrawn as S8 threads the pinned revision into `tools/loop/breakpoints.py#read_breakpoints`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 4, 5, 6.
 
 ## 10. Reuse audit
 
@@ -360,7 +382,7 @@ names the re-point as this unit's work, while TOOL-dDeclaredLoop-19 S8 already s
 places the effort at `tier2-review.js`'s `efforts` argument (`tools/workflows/tier2-review.template.js:254`),
 which is where it arrives, while the level is composed by `handoff.py stage-efforts`, which
 TOOL-dBoundRoles-21 re-points; and TOOL-dDeclaredLoop-19 §4 reads at the landed revision, which §8 F2
-answers with an ask. The scout's line citations (`:3975`, `:4024-4034`, `:4113`, `:4125`,
+answers with S8. The scout's line citations (`:3975`, `:4024-4034`, `:4113`, `:4125`,
 `catalogue.toml:1206-1212`, `policy.py:687-698`) match source at `57bc3b91`.
 
 Recall terms used: review.design spec-audit opt-in SPEC_AUDIT_DEFAULT fail 89 guarded policy.toml effort stage-efforts AUTH_CONF_AT

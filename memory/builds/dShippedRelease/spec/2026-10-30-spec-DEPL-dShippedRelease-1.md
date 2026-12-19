@@ -17,6 +17,7 @@
 | [2026-11-03-build-DEPL-dShippedRelease-1-crosscheck-returns.md](../build/2026-11-03-build-DEPL-dShippedRelease-1-crosscheck-returns.md) | research | DEPL-dShippedRelease-4 DEPL-dShippedRelease-95 |
 | [2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md](../build/2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-4 |
 | [2026-11-03-build-DEPL-dShippedRelease-1-reground-returns.md](../build/2026-11-03-build-DEPL-dShippedRelease-1-reground-returns.md) | research | DEPL-dShippedRelease-4 |
+| [2026-12-04-build-DEPL-dShippedRelease-1-askfold.md](../build/2026-12-04-build-DEPL-dShippedRelease-1-askfold.md) | research | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-1-reuse-scout.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-1-reuse-scout.md) | journal | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-2-reuse-scout.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-2-reuse-scout.md) | journal | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-3-reuse-scout.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-3-reuse-scout.md) | journal | — |

@@ -3,6 +3,10 @@ name: structured-record-split-on-whitespace
 description: a multi-field record iterated with an unquoted shell expansion degenerates into its first field, and every assertion built on the later fields becomes unfalsifiable
 kind: class
 universal: false
+cause: quoting
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A record with spaces in it, read by a loop that splits on spaces

@@ -3,6 +3,10 @@ name: helper-whose-only-caller-is-its-selftest
 description: a function lands with its selftest arms and the flag or leg that would call it never lands, so its docstring describes a live path that nothing runs and the next change assumes it is wired
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-04-review-TOOL-dFairHearing-1-40-diff-review#5
 ---
 
 # A helper whose only caller is its selftest

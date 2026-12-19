@@ -3,6 +3,10 @@ name: reflowed-prompt-string-reads-as-a-deleted-stop
 description: check 12 of the unattended gate greps the kickoff engine's READY prompt string as one fixed string on one physical line, so a reflow that wraps it at the house width reads as the READY stop having been deleted
 kind: class
 universal: false
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A wrapped literal is an absent literal to a fixed-string grep

@@ -60,10 +60,13 @@ The registry counts sites per (path, `fixed-temp`) and shrinks only. What the mo
 `TEMP_BOUNDARY`, named on `run_temp_scan` beside the mode it bounds.
 
 THE THIRD CLASS, `--spawn-idioms` (TOOL-aSparedSpawn-8). A command substitution forks a subshell, 89 to
-315 ms under MSYS, and the idioms below fork for work bash does in-process. Three have no false positive
-and are BANNED on the product population with no registry escape: `$(date [-u] +%s)` and its `%N`
-form, `$(cat <<…`, and `$(<f …)` carrying a second redirection, which reads EMPTY and still forks.
-Six are counted per (path, class) in a shrink-only registry, the tracked `*.test.sh` included:
+315 ms under MSYS, and the idioms below fork for work bash does in-process. Four are BANNED on the
+product population with no registry escape. The first three cannot red falsely: `$(date [-u] +%s)`
+and its `%N` form, `$(cat <<…`, and `$(<f …)` carrying a second redirection, which reads EMPTY and
+still forks. The fourth, `awk-listing`, is an awk `-v` value bound from a whole-repo listing, which at
+megabytes hangs the MSYS spawn (TOOL-aNamedWedge-1). It is the one that can red falsely, and its
+remedy, the list handed to awk as a file operand, costs the script nothing. Six are counted per
+(path, class) in a shrink-only registry, the tracked `*.test.sh` included:
 `$(f …)` of a function whose body runs only builtins, `$(printf …)`, `$(cat <one word>)`,
 `$(basename`/`$(dirname`, `$(date +FMT)` that `printf %(…)T` spells, and a `printf`/`echo` of one
 expansion piped into a one-shot filter. A QUOTED heredoc's body is data and never graded. What it
@@ -278,7 +281,19 @@ PROBE_CLASSES = [
 #: unconditional, counted off the arms.
 #: RAISED 163 -> 177 by TOOL-dSettledStage-4: the 13 new stage fixture rows and the one new boundary
 #: row, 14 executed, every one unconditional, counted off the arms.
-FLOOR_ASSERTIONS = 179
+#: RAISED 179 -> 184 by TOOL-aNamedWedge-1: the five awk-listing rows of `spawn_cases`, 5 executed,
+#: every one unconditional.
+#: RAISED 184 -> 189 by the TOOL-aNamedWedge-1 fix pass: two scalar-tie rows, the `echo x=$(…)` lead
+#: row and the `-F SEP` and attached `-vNAME=` rows of `spawn_cases`, 5 executed, every one unconditional.
+#: RAISED 189 -> 190 by the TOOL-aNamedWedge-1 second fix pass: the `head -n -1` site row of
+#: `spawn_cases`, 1 executed, unconditional.
+#: RAISED 190 -> 194 by the TOOL-aNamedWedge-1 third fix pass: the `head -c -1`, `head --lines -1`
+#: and `git rev-list --max-count -1` site rows and the `git log -c -1` near-miss row of `spawn_cases`,
+#: 4 executed, every one unconditional.
+#: RAISED 194 -> 197 by the TOOL-aNamedWedge-1 fourth fix pass: the `head --bytes -1` and
+#: `git log -n -1` site rows and the `head --lines 1` near-miss row of `spawn_cases`, 3 executed,
+#: every one unconditional.
+FLOOR_ASSERTIONS = 197
 
 
 def check_substitution(text: str) -> bool:
@@ -745,6 +760,8 @@ SPAWN_CLASSES = [
     ("cat-heredoc", True, "`$(cat <<…` — read the heredoc with `IFS= read -r -d '' v <<'TAG' || :` instead"),
     ("redirected-read", True, "`$(<f …)` with another redirection inside — bash's no-fork read is defeated, "
                               "so it reads EMPTY and still forks"),
+    ("awk-listing", True, "awk `-v NAME=` bound from a whole-repo listing — at megabytes the MSYS spawn "
+                          "never returns; hand awk the list as a file operand"),
     ("pure-fn-subst", False, "`$(f …)`, `f` defined in the file or a library it sources, its body spawning nothing"),
     ("printf-subst", False, "`$(printf FMT ARGS)` with no pipe or redirect, FMT not ending `\\n` — `printf -v`"),
     ("cat-file", False, "`$(cat <one word> [2>/dev/null])` — `$(<file)`"),
@@ -760,6 +777,8 @@ SPAWN_REMEDY = {
     "epoch-date": "use $EPOCHSECONDS, or ${EPOCHREALTIME/[.,]/} scaled for %s%N",
     "cat-heredoc": "read the heredoc first: IFS= read -r -d '' v <<'TAG' || :",
     "redirected-read": "redirect the enclosing command, or test the file first and keep $(<f) bare",
+    "awk-listing": "hand awk the list as a file: awk 'FNR == NR { l[++n] = $0; next } …' "
+                   "<(printf '%s\\n' \"$VAR\") -",
 }
 # A registry key is one of the registry classes; a BANNED class name is refused as a row by name.
 SPAWN_KEY = re.compile(r"\A(?:" + "|".join(re.escape(key) for key, _b, _l in SPAWN_CLASSES) + r")\Z")
@@ -995,6 +1014,81 @@ def check_spawn_substitution(inner: str, pure: set[str], impure: set[str]) -> tu
     return "", False
 
 
+# A whole-repo listing: `git` with any `-C`/`-c` operands then a listing subcommand, or `find`.
+AWK_LISTING = re.compile(r"(?<![\w$.-])(?:git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+"
+                         r"(?:ls-files|log|ls-tree|grep|rev-list|diff)|find)(?![\w-])")
+# A reduction of that listing to a scalar, each form tied to its command: a count, or the first line
+# alone through `head` or through `git log`/`rev-list`'s own limit of exactly one. Each command's
+# word walk never steps over a bare flag of its own that takes an operand, so that operand is never
+# read as the `-1`: `head` refuses `-n`, `-c`, `--lines` and `--bytes`, and `git` refuses `-n` and
+# `--max-count` alone, since its `-c` is the combined-diff flag and takes no operand.
+AWK_WALK = r"(?:[ \t]+(?!(?:{})(?![^\s|;&]))[^\s|;&]+)*?"
+AWK_SCALAR = re.compile(r"(?<![\w-])(?:grep[ \t]+-[A-Za-z]*c|wc[ \t]+-[lc](?![\w-])"
+                        r"|head" + AWK_WALK.format(r"-[nc]|--lines|--bytes") +
+                        r"[ \t]+(?:-1|-n[ \t]*1|--lines[= \t]1)(?!\d)"
+                        r"|git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+(?:log|rev-list)" +
+                        AWK_WALK.format(r"-n|--max-count") +
+                        r"[ \t]+(?:-1|-n[ \t]+1|--max-count[= \t]1)(?!\d))")
+
+
+def read_listing(inner: str) -> bool | None:
+    """One substitution's text: None when no listing runs, False when it is reduced to a scalar."""
+    flat = build_blanked(inner)
+    if not AWK_LISTING.search(flat):
+        return None
+    return not AWK_SCALAR.search(flat)
+
+
+def read_listing_bindings(code_lines: list[tuple[int, str, str]]) -> dict[str, bool]:
+    """Every name a code half binds to a listing: True when any binding is unreduced, else False.
+
+    A binding is `NAME=$(` or `NAME="$(` led by the line start, a `; & | ( {` separator, or
+    `local`/`declare`/`readonly`/`export`/`typeset` with optional `-flags`, so `echo x=$(…)` binds nothing.
+    """
+    bindings: dict[str, bool] = {}
+    for _number, code, _comment in code_lines:
+        for match in re.finditer(r"(?:^|[;&|({])[ \t]*(?:(?:local|declare|readonly|export|typeset)"
+                                 r"(?:[ \t]+-[A-Za-z]+)*[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)=\"?(\$\()(?!\()",
+                                 build_blanked(code, True)):
+            verdict = read_listing(read_substitution(code, match.start(2)))
+            if verdict is not None:
+                bindings[match.group(1)] = bindings.get(match.group(1), False) or verdict
+    return bindings
+
+
+def read_awk_values(half: str, bindings: dict[str, bool]) -> list[bool]:
+    """One verdict per `-v` value of each `awk` on the half that is a listing, inline or bound."""
+    verdicts: list[bool] = []
+    next_word = re.compile(r"[ \t]+(" + PROBE_WORD + r")")
+    for match in re.finditer(r"(?<![^\s;&|({])awk(?![\w.-])", build_blanked(half, True)):
+        at, assignments = match.end(), []
+        while word := next_word.match(half, at):
+            at, text = word.end(), word.group(1)
+            if text in ("-v", "-F", "-f"):
+                operand = next_word.match(half, at)
+                if not operand:
+                    break
+                at = operand.end()
+                if text == "-v":
+                    assignments.append(operand.group(1))
+            elif text.startswith("-v"):
+                assignments.append(text[2:])
+            elif not text.startswith("-") or text == "--":
+                break
+        for assignment in assignments:
+            value = assignment.partition("=")[2] if "=" in assignment else ""
+            if value.startswith(("$(", '"$(')):
+                verdict = read_listing(read_substitution(value, value.index("$(")))
+            else:
+                # Exactly one expansion: `$N`, `${N}`, `"$N"` or `"${N}"`.
+                single = re.fullmatch(r"(\"?)\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))\1",
+                                      value)
+                verdict = bindings.get(single.group(2) or single.group(3)) if single else None
+            if verdict is not None:
+                verdicts.append(verdict)
+    return verdicts
+
+
 def scan_spawn_file(text: str, library: dict[str, str] | None = None) -> dict[str, list[tuple[int, bool, str]]]:
     """Classify every spawn idiom in one shell source: `{class: [(line, is-site, code), ...]}`.
 
@@ -1006,9 +1100,12 @@ def scan_spawn_file(text: str, library: dict[str, str] | None = None) -> dict[st
     bodies.update(read_function_bodies(code_lines))
     pure = {name for name, body in bodies.items() if check_pure_body(body)}
     impure = set(bodies) - pure
+    bindings = read_listing_bindings(code_lines)
     found: dict[str, list[tuple[int, bool, str]]] = {key: [] for key, _b, _l in SPAWN_CLASSES}
     for number, code, comment in code_lines:
         for half, live in ((code, True), (comment, False)):
+            for verdict in read_awk_values(half, bindings):
+                found["awk-listing"].append((number, verdict and live, code.strip()))
             for match in re.finditer(r"\$\((?!\()", half):
                 key, site = check_spawn_substitution(read_substitution(half, match.start()), pure, impure)
                 if key:
@@ -1099,6 +1196,24 @@ def run_spawn_scan(args: list[str]) -> int:
     callee calling another function grades impure; repeated identical `git` queries; cross-process
     probes; and the cost of fork-free work, such as a bash `read` loop over a 13k-line file. Those last
     three are why a fork COUNT per entrypoint exists beside this lint.
+
+    WHAT `awk-listing` DOES NOT CHECK. Three FALSE REDS, each drained by the file operand at no cost:
+    the listing's size, so a pathspec-narrowed `git ls-files -- 'p*.txt'` is a site; a scalar
+    reduction outside the set, which is `grep -…c`, `wc -l`, `wc -c`, `head` with `-1`, `-n 1` or
+    `--lines 1`, and `git log`/`rev-list` with `-1`, `-n 1` or `--max-count=1`, such as `tail -1`,
+    `sed -n 1p`, `grep --count` or `awk 'END { print NR }'`, or a scalar flag after a bare `head -n`,
+    `-c`, `--lines` or `--bytes` or a bare `git -n` or `--max-count`, which the word walk never steps
+    over; and scope, since a name bound to a listing anywhere in the file is a site wherever `-v`
+    takes it. Nine MISSES: an operand-taking flag the walk does step over, whose operand then reads as
+    the `-1`, such as `git log --author -1`; a binding led by anything but the line
+    start, a `; & | ( {` separator or `local`/`declare`/`readonly`/`export`/`typeset`, such as
+    `then x=$(…)` or `a=1 x=$(…)`; a second hop, `y=$x`, `mapfile`, `read`, `printf -v` or `+=`;
+    a binding in a sourced library or in the caller's environment; a value that is not exactly one
+    expansion, such as `"${x:-}"` or `"$x/y"`; a quoted word nesting a substitution two levels deep,
+    which `PROBE_WORD` does not read as one word; awk by another name, `gawk` or `"$AWK"`, or `-v` on
+    a continuation line after `awk \\`; a listing spelled outside the set, such as `git show`,
+    `git for-each-ref` or `ls -R`; and a large value handed to any command other than awk, or through
+    `ENVIRON`.
     """
     root = pathlib.Path(args[1] if len(args) > 1 else ".").resolve()
     if not root.is_dir():
@@ -2100,6 +2215,24 @@ def run_selftest() -> int:
         ("x=$(date -u +%Y-%m-%dT%H:%M:%SZ)", "date-fmt", True),
         ("x=$(date +%s.%N)", "date-fmt", False),
         ("printf '%s' \"$x\" | grep -q y", "var-pipe", True),
+        ('x=$(git ls-files); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | grep -c .); awk -v t="$x" 1', "awk-listing", False),
+        ('x=$(git ls-files)  # awk -v t="$x" 1', "awk-listing", False),
+        ('awk -v t="$(find . -type f)" 1', "awk-listing", True),
+        ('x=$(git log -1 --format=%H); awk -v t="${x}" 1', "awk-listing", False),
+        ('x=$(find . -mtime -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git rev-list --max-count=5000 HEAD); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | wc -l); echo x=$(git ls-files); awk -v t="$x" 1', "awk-listing", False),
+        ('x=$(git ls-files | head -n -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head -c -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --lines -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --bytes -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --lines 1); awk -v t="$x" 1', "awk-listing", False),
+        ('x=$(git rev-list --max-count -1 HEAD); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git log -n -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git log -c -1); awk -v t="$x" 1', "awk-listing", False),
+        ("x=$(git ls-files); awk -F ' ' -v t=\"$x\" 1", "awk-listing", True),
+        ('x=$(git ls-files); awk -vt="$x" 1', "awk-listing", True),
     ]
     head = "pure() { local v=$1; printf '%s' \"${v#x}\"; }\nforks() { git rev-parse \"$1\"; }\n"
     for case, key, site in spawn_cases:

@@ -4,6 +4,7 @@
     python <prefix>/memory-tree/gov_record.py new <kind> --build <slug> --unit <id> --title <text>
                                               [--caused-by <target>] [--name <stem>] [--field <Name>=<value>]...
                                               [--edge "<anchor> <type>=<target>[,<target>]"]...
+                                              [--reconstructed-from <sha> --source <path>... | --imported-from <path>]
     python <prefix>/memory-tree/gov_record.py new build-readme <slug> --asks <IDLIST>
     python <prefix>/memory-tree/gov_record.py new spec <id> --tier 1|2 [--order <n>] [--base <sha>]
     python <prefix>/memory-tree/gov_record.py new ask --build <slug> --family <FAMILY> --text <text> --sev <LEVEL> <why>
@@ -35,7 +36,12 @@ refused where it is neither a family id the corpus defines nor a tracked record'
 `lease-<slug>` under the build lease this session holds, else `owner`. Each `--edge` is a column-0
 `**Edges:** <type>=<targets>` line under the heading of that anchor, refused for a type `edges.toml` lacks,
 an anchor the record does not carry, a second line of one type under one heading or a target the edge
-grammar cannot classify, nothing written. A kind whose
+grammar cannot classify, nothing written. Every record it writes carries one origin, derived and never typed
+(TOOL-dLinkedLibrary-8 S2): `written`; `reconstructed@<sha8> <sources>` under `--reconstructed-from <sha>
+--source <path>...`, the sha a commit and each source a file at it; or `imported:<path>` under
+`--imported-from <path>`, a tracked file outside the memory root; a typed kind's `- **Origin:**` field after
+its `- **Made-by:**`, an untyped kind's `**Origin:**` line after its header lines, and `--field Origin=` refused
+as `--field Made-by=` is. A kind whose
 input is not a field list takes its handler in `KIND_HANDLERS`: `build-readme` and `spec` run the
 `--new-build` and `--new-spec` scaffolds of `gen_build_index.py`, imported, every flag passed through, a new
 README's front matter carrying `caused-by:`, its claim's `content-key` or else the writing session's id
@@ -444,7 +450,7 @@ def run_read_verb(root, verb, argv):
                                              paths=a.paths), 0
         elif verb == "show":
             sec = record_find.read_section(root, a.address)
-            lines, rc = [sec["text"]], 0
+            lines, rc = [f"origin {sec['origin']}", sec["text"]], 0   # TOOL-dLinkedLibrary-9 S5: every slice opens with it
         else:
             rc, lines = record_find.check_read_set(root, a.role, a.keys)
     except record_find.FindError as exc:
@@ -901,14 +907,16 @@ def main(argv):
             except gbi.Problem as exc:
                 raise ValueError(str(exc)) from None
         ap = argparse.ArgumentParser(prog=f"gov_record.py new {kind}", allow_abbrev=False)
-        for flag in ("--build", "--unit", "--title", "--name", "--caused-by"):
+        for flag in ("--build", "--unit", "--title", "--name", "--caused-by", "--reconstructed-from", "--imported-from"):
             ap.add_argument(flag)
         ap.add_argument("--field", action="append", default=[])
         ap.add_argument("--edge", action="append", default=[])
+        ap.add_argument("--source", action="extend", nargs="+", default=[])
         a = ap.parse_args(rest)
         fields = read_field_flags(a.field)
+        rebuilt = (a.reconstructed_from, a.source) if a.reconstructed_from is not None or a.source else None
         written = build_records.write_new_record(root, kind, a.build, a.unit, a.title, fields, a.name, a.caused_by,
-                                                 a.edge)
+                                                 a.edge, reconstructed_from=rebuilt, imported_from=a.imported_from)
     except ValueError as exc:
         print(f"refused {kind}: {exc}")
         return 2

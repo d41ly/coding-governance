@@ -1,0 +1,12 @@
+diff --git a/tools/hooks/scratch-guard.js b/tools/hooks/scratch-guard.js
+--- a/tools/hooks/scratch-guard.js
++++ b/tools/hooks/scratch-guard.js
+@@ -2046,7 +2046,7 @@
+       }
+     } catch { unlanded.clear() }
+   }
+-  return rows.filter((r) => r.head === head || unlanded.has(r.head)).map((r) => r.name)
++  return rows.map((r) => r.name)
+ }
+ 
+ /**

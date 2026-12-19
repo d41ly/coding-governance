@@ -68,7 +68,12 @@ the records naming the tag, and `read_change_records` is every tree read's one s
 
 THE POPULATION. `INSTRUCTION_PATHSPECS` is the instruction files, closed. `check_renderers` holds them against
 `renderers.toml` both ways and `check_legacy` against `instructions-legacy.txt`, a ledger population under the
-memory root's `project/` folder (TOOL-dWitnessedBar-18); the render gate calls both.
+memory root's `project/` folder (TOOL-dWitnessedBar-18); the render gate calls both. A key `<charter>#legacy:<src>`
+is a legacy pair's row (TOOL-dLinkedLibrary-23): `adopt instructions` keeps an adopter's own harness file as a
+`gov:legacy` pair in the charter's tail, `<!-- gov:legacy src=<src> -->` to `<!-- /gov:legacy src=<src> -->`, and
+its row counts the pair's paragraphs, `derive_paragraphs`. `check_legacy_pairs`, which the charter scope's check
+runs, reds a pair with no row, a row with no pair, a count the pair does not hold, an unparseable pair naming
+its line, and under `refuse` every pair; `check_legacy` grades such a row under `refuse` alone.
 
 THE PRACTICES. `read_practice_catalogue` reads `practices.toml`: its `foundation` tags and its `[[practice]]`
 rows, each a tag, a line and a reach table, a row it refuses naming the row. `resolve_active_practices` turns
@@ -120,6 +125,7 @@ from __future__ import annotations
 
 import datetime
 import functools
+import hashlib
 import os
 import json
 import pathlib
@@ -139,6 +145,7 @@ if str(KIT_DIR) not in sys.path:
     sys.path.insert(0, str(KIT_DIR))
 
 from render_playbook import read_envelopes, render_envelope  # noqa: E402  this kit's copy of the envelope helper
+from render_playbook import RegionError, scan_pair  # noqa: E402  this kit's copy of the region factory
 
 SAY = "instruction-units"
 
@@ -238,6 +245,9 @@ INSTRUCTION_PATHSPECS = (
 """Every instruction file, closed; `{charter}` the conf's CHARTER and `{memory_root}` its MEMORY_ROOT."""
 RENDERERS_TABLE = "renderers.toml"
 LEGACY_LIST = "instructions-legacy.txt"
+#: a legacy pair's marker leads, each followed by ` src=<path> -->` (TOOL-dLinkedLibrary-23), and its row's key infix
+LEGACY_OPEN, LEGACY_CLOSE, LEGACY_KEY = "<!-- gov:legacy", "<!-- /gov:legacy", "#legacy:"
+LEGACY_MARK_RE = re.compile(r"<!-- /?gov:legacy src=(\S+) -->")
 #: the closed set of commands a `cmd:` source may run (PLAY-dOrderedCharter-70 S1); a target's manifest cannot widen it
 REGISTERED_COMMANDS = ("git rev-parse --abbrev-ref HEAD",)
 #: seconds a registered command may run before its render is refused
@@ -662,10 +672,12 @@ def check_charter_practices(catalogue, text) -> list:
     not one `- [<name>] <line>` a catalogue row spells, its tokens taken as any value, or that repeats a
     practice; a region that is absent or unclosed is one fault. A row the region lacks is no fault."""
     lines = text.replace("\r\n", "\n").split("\n")
-    if PRACTICES_OPEN not in lines or PRACTICES_CLOSE not in lines[lines.index(PRACTICES_OPEN):]:
-        return [f"the charter carries no {PRACTICES_OPEN} region closed by {PRACTICES_CLOSE}"]
-    start = lines.index(PRACTICES_OPEN) + 1
-    region = lines[start:lines.index(PRACTICES_CLOSE, start)]
+    try:   # the factory's pair, whose open line numbers the faults below (TOOL-dLinkedLibrary-43 S3)
+        start, close = scan_pair(lines, PRACTICES_OPEN, PRACTICES_CLOSE)
+    except RegionError as e:
+        return [f"the charter carries no {PRACTICES_OPEN} region closed by {PRACTICES_CLOSE}: rule {e.rule}, {e}"]
+    start += 1
+    region = lines[start:close]
     spelt = {}
     for row in catalogue["practice"]:
         name = row["tag"].split(".", 1)[1]
@@ -1074,8 +1086,12 @@ def read_renderers(root) -> list[dict]:
 
 
 def check_path_match(path, pattern) -> bool:
-    """A table glob against a tracked path, `*` holding within one segment as the pathspec's does."""
-    return pathlib.PurePosixPath(path).full_match(pattern)
+    """A table glob against a tracked path, `*` holding within one segment as the pathspec's does, `**/` any
+    number of whole segments, as `PurePosixPath.full_match` reads them. Translated here because `full_match`
+    is 3.13's and the interpreter floor is older."""
+    rx = (re.escape(pattern).replace(r"\*\*/", "(?:[^/]*/)*").replace(r"\*\*", ".*")
+          .replace(r"\*", "[^/]*").replace(r"\?", "[^/]"))
+    return re.fullmatch(rx, pathlib.PurePosixPath(path).as_posix()) is not None
 
 
 def check_renderers(root) -> list[str]:
@@ -1142,19 +1158,151 @@ def run_legacy_list(root) -> tuple[list, int]:
 def check_legacy(root, value) -> list[str]:
     """S8 under `instructions.legacy`: an instruction file neither rendered from units nor listed is red under
     either value and a listed path no instruction file holds is stale; `shrink-only` reds a listed file now
-    rendered from units as stale, and `refuse` reds every listed file."""
+    rendered from units as stale, and `refuse` reds every listed file. A legacy pair's row, its key holding
+    `LEGACY_KEY`, is no instruction file: `refuse` reds it, and `check_legacy_pairs` grades it otherwise."""
     say = "render-playbook: red · legacy"
     listed, files = read_legacy(root), set(derive_instruction_files(root))
     rendered = {r.get("path") for r in read_lock(root) if r.get("units")}
     reds = [f"{say} · {f} is neither rendered from units nor on {LEGACY_LIST} · remedy: render it from units"
             for f in sorted(files - rendered - set(listed))]
     for path in listed:
-        if path not in files:
+        if LEGACY_KEY in path:
+            if value == "refuse":
+                reds.append(f"{say} · {path} is listed and instructions.legacy is refuse · remedy: rule each "
+                            f"paragraph with `core.py adopt instructions --rule`")
+        elif path not in files:
             reds.append(f"{say} · {path} is stale: it is no instruction file · remedy: drop it from {LEGACY_LIST}")
         elif value == "refuse":
             reds.append(f"{say} · {path} is listed and instructions.legacy is refuse · remedy: render it from units")
         elif path in rendered:
             reds.append(f"{say} · {path} is stale: its lock row lists units · remedy: drop it from {LEGACY_LIST}")
+    return reds
+
+
+def read_legacy_counts(root) -> dict:
+    """`{key: count}` of the legacy list's rows, read after `read_legacy` has graded the list; absent, none."""
+    if not read_legacy(root):
+        return {}
+    import positional
+    LL, reg, _population = positional.read_list_registration(root, derive_legacy_path(root))
+    rows, _bad = LL.read_ledger(root, reg)
+    return {"\t".join(key): held[0] for key, held in rows.items()}
+
+
+def derive_paragraphs(body) -> list[tuple[int, int, str]]:
+    """`[(first line, end line, text)]` of `body`'s paragraphs: each a run of lines between blank lines, a
+    fenced block kept whole, the indexes into `body.split("\\n")` and `text` its lines, CR stripped."""
+    lines, out, start, fence = body.split("\n"), [], None, None
+    for i, line in enumerate(lines + [""]):
+        bare = line.rstrip("\r")
+        if fence is None and not bare.strip():
+            if start is not None:
+                out.append((start, i, "\n".join(ln.rstrip("\r") for ln in lines[start:i])))
+            start = None
+            continue
+        start = i if start is None else start
+        lead = bare.lstrip()[:3]
+        if lead in ("```", "~~~"):
+            fence = None if fence == lead else (fence or lead)
+    if start is not None:   # a fence never closed runs to the end
+        out.append((start, len(lines), "\n".join(ln.rstrip("\r") for ln in lines[start:])))
+    return out
+
+
+# the memory-tree kit's pin normaliser, carried inline under the `pin_hash_py` parity row of
+# `<prefix>/lib/resolve-python.test.sh`, since no kit imports a sibling (TOOL-dLinkedLibrary-52 S17)
+# >>> pin_hash_py
+def derive_pin_hash(text):
+    """THE ONE PIN NORMALISER (PLAY-dOrderedCharter-24 S7): the first eight hex digits of the SHA-256 of
+    the UTF-8 text with each whitespace run folded to one space and the ends stripped. Every pin calls it."""
+    body = re.sub(r"\s+", " ", text).strip()
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:8]
+# <<< pin_hash_py
+
+
+def derive_paragraph_key(src, text) -> str:
+    """`<src>#p<sha8>`, `derive_pin_hash` of `text`, so the key survives a re-wrap and two identical paragraphs
+    share it; `derive_paragraph_keys` tells the two apart."""
+    return f"{src}#p{derive_pin_hash(text)}"
+
+
+def derive_paragraph_keys(src, texts, ruled) -> list[str]:
+    """One key per paragraph of `texts`, in document order (TOOL-dLinkedLibrary-52 S16): the unruled
+    occurrences of one `<src>#p<sha8>` take the ordinals no key of `ruled` holds, ascending, ordinal 1 spelled
+    bare and any other `.<n>`, so a ruled key is never dealt again in either ruling order."""
+    held, out = {}, []
+    for key in ruled:
+        m = re.fullmatch(r"(.+#p[0-9a-f]{8})(?:\.([0-9]+))?", key)
+        if m:
+            held.setdefault(m.group(1), set()).add(int(m.group(2) or 1))
+    dealt = {}
+    for text in texts:
+        stem = derive_paragraph_key(src, text)
+        n = dealt.get(stem, 0) + 1
+        while n in held.get(stem, ()):
+            n += 1
+        dealt[stem] = n
+        out.append(stem if n == 1 else f"{stem}.{n}")
+    return out
+
+
+def read_legacy_pairs(text) -> tuple[dict, list[str]]:
+    """`({src: (open line, close line, body)}, reds)` of the charter `text`'s legacy pairs, the lines 0-based;
+    a pair `scan_regions` refuses, a marker line `LEGACY_MARK_RE` does not read, a close naming another `src`
+    or a `src` held twice is a red naming its line, and no pair is read."""
+    from render_playbook import RegionError, scan_regions
+    say = "render-playbook: red · legacy pair"
+    try:
+        spans = scan_regions(text, LEGACY_OPEN, LEGACY_CLOSE, labelled=True)
+    except RegionError as e:
+        return {}, [f"{say} · unparseable: {e} · remedy: repair the charter's gov:legacy markers"]
+    lines, pairs, reds = text.split("\n"), {}, []
+    for o, c in spans:
+        opened, closed = (LEGACY_MARK_RE.fullmatch(lines[n].rstrip("\r")) for n in (o, c))
+        if not opened or not closed or opened.group(1) != closed.group(1) or opened.group(1) in pairs:
+            bad = o if not opened or opened.group(1) in pairs else c
+            reds.append(f"{say} · unparseable: line {bad + 1}: {lines[bad].rstrip()!r} is no "
+                        f"`{LEGACY_OPEN} src=<path> -->` pair of its own · remedy: repair the marker")
+            continue
+        pairs[opened.group(1)] = (o, c, "\n".join(lines[o + 1:c]))
+    return ({} if reds else pairs), reds
+
+
+def check_legacy_pairs(root) -> list[str]:
+    """S5's join (TOOL-dLinkedLibrary-23): each legacy pair of the charter beside its row of the legacy list, a
+    pair with no row, a row with no pair and a paragraph count unequal to the row's red, each naming the key;
+    an unparseable pair red naming its line; and under `instructions.legacy = refuse` every pair red, so none
+    lands unruled. A charter with no pair beside a list with no pair row reads nothing more, the policy
+    included. A list the ledger factory refuses raises the tag index's TagError."""
+    from policy_value import PolicyRefused, read_policy_value
+    say = "render-playbook: red · legacy pair"
+    charter = derive_instruction_tokens(root)["charter"]
+    path = pathlib.Path(root) / charter
+    text = path.read_bytes().decode("utf-8") if path.is_file() else ""
+    rows = {k: n for k, n in read_legacy_counts(root).items() if LEGACY_KEY in k}
+    if not rows and LEGACY_OPEN not in text:
+        return []
+    pairs, reds = read_legacy_pairs(text)
+    if reds:   # an unparseable pair: which rows it holds is a guess, so the join stops at the line
+        return reds
+    try:
+        value = read_policy_value("instructions.legacy", root)[0][0]
+    except PolicyRefused as e:
+        return [f"{say} · instructions.legacy · {e.line} · remedy: repair the committed policy file"]
+    for src, (_o, _c, body) in pairs.items():
+        key, n = f"{charter}{LEGACY_KEY}{src}", len(derive_paragraphs(body))
+        if key not in rows:
+            reds.append(f"{say} · {key} has no row on {LEGACY_LIST} · remedy: re-run `core.py adopt instructions`, "
+                        f"which writes it")
+        elif rows[key] != n:
+            reds.append(f"{say} · {key} holds {n} paragraph(s) and its row counts {rows[key]} · remedy: rule a "
+                        f"paragraph through `core.py adopt instructions --rule`, never edit the block")
+        if value == "refuse":
+            reds.append(f"{say} · {key} holds {n} unruled paragraph(s) and instructions.legacy is refuse · "
+                        f"remedy: rule each with `core.py adopt instructions --rule`")
+    held = {f"{charter}{LEGACY_KEY}{src}" for src in pairs}
+    reds += [f"{say} · {key} is a row with no pair in {charter} · remedy: drop the row" for key in sorted(rows)
+             if key not in held]
     return reds
 
 

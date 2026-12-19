@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-9 — enforcement: the work order's vocabulary slice, staged names at commit, offenders by name at the bar
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 14 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-5 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 14 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0270@01096b8c whole
 **Carries:** node:policy-key.lexicon.at-commit
@@ -31,9 +31,10 @@ with move-aware keys proven by replaying the merges since 2026-08-16 (lexicon re
 
 ## 2. Scope (IN)
 
-Build-run preconditions: TOOL-dFurnishedOrders-4 (`render_slot`, `ORDER_SLOTS`) for S2; until
-TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row of
-`tools/gate-legs.json`; until TOOL-dTotalRecall-13's `read_defs_at` lands, S3 reads a revision itself.
+Chain-built first: TOOL-dFurnishedOrders-4's `render_slot` and its slot tuple, by the ancestor build
+dFurnishedOrders, for S2 and S12. S8's leg row is rendered by TOOL-dWitnessedBar-11's landed leg
+factory (`tools/run-gates/leg_factory.py#run_write`). S3's revision read is the landed `read_defs_at`
+(`tools/lexicon/extract_code.py#read_defs_at`, TOOL-dTotalRecall-13).
 
 - **S1** — The slice. `lexicon.py --vocabulary <spec> [--paths <path>...]`, through
   `render_vocabulary_slice(root, spec, paths)`, prints four blocks: `#### verbs`, each `VERBS` row
@@ -55,15 +56,15 @@ TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row o
   stdout;
   `not-installed: no lexicon declaration; name by this repository's conventions` when the kit or
   `.lexicon.conf` is absent. Exit 1 refuses the render, naming the spec and the lexicon's line.
-  `ORDER_SLOTS` (`tools/roles/roles_lib.py`) gains `vocabulary` (§8 F1). Observed by AC2.
+  The `vocabulary` point is S12's (§8 F1). Observed by AC2.
 - **S3** — Reading a revision. `measure_pass` and `scan_corpus` (`tools/lexicon/lexicon.py#measure_pass`,
   `tools/lexicon/lexicon.py#scan_corpus`) gain two keywords, `rev=None` and `paths=None`, keeping `scan_corpus`' 4-tuple. With `rev`
   set, the walk lists the tree with one `git ls-tree -r -z <rev>` and reads every armed blob with one
   `git cat-file --batch`, as `read_defs_at_sha` does (`:4113-4164`), and the readers that re-read a
   file's text (`:2510`, `:2561`, `:2596`) read that blob text instead of the working tree. With
   `paths` set, only those paths are graded. Both pass `rev` to `derive_established_verbs`
-  (TOOL-dMindYourWords-10 S5). Once TOOL-dTotalRecall-13 lands, the revision read is
-  `read_defs_at(root, rev, paths)`. Observed by AC3.
+  (TOOL-dMindYourWords-10 S5). The revision read is the landed `read_defs_at(root, rev, paths)`
+  (`tools/lexicon/extract_code.py#read_defs_at`). Observed by AC3.
 - **S4** — Move-aware comparison. `read_rename_map(root, base, tip=None, cached=False)` returns
   `{old path: new path}` from `git diff -M --name-status -z`, against the working tree when `tip` is
   `None` and against the index under `cached`. `check_added_keys(base_keys, tip_keys, renames)` maps
@@ -81,17 +82,15 @@ TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row o
   files `git grep -l -i` finds over `HEAD` and over `--cached` spelling any form of its object, so a
   drift group is graded whole. `check_added_keys` with the staged renames names each addition;
   `refuse` prints each and exits 1, `warn` prints each and exits 0. Observed by AC5, AC6 and AC7.
-- **S6** — The hook block. `.githooks/pre-commit` gains one block, after the policy guard and before
-  the memory-tree leg, run when `.lexicon.conf` exists and any path is staged: it resolves the gate
-  through `resolve_kit_gate lexicon lexicon.py`, announces a miss through `print_kit_miss`, skips a
-  merge commit (`git rev-parse -q --verify MERGE_HEAD`) with one line saying the bar grades it, and
-  otherwise runs `with_hook_index "$py" "$g" --staged` through the python the tracked
-  `resolve-python.sh` resolves, as the policy guard does (`:204-214`), setting `rc=1` on exit 1 and on
-  a missing launcher. Its header comment
-  declares the pack fields of TOOL-dWellOiledMachine-10 S1, `owner=dMindYourWords`,
-  `class` from `lexicon.at-commit`, `failure=closed`, `budget-ms=2000`, `key=lexicon.at-commit`, and
-  its gate name is `lexicon`, so TOOL-dWellOiledMachine-49 S3 journals a refusal as
-  `git:pre-commit/lexicon`. Observed by AC5 and AC8.
+- **S6** — The commit arm in the hook, through TOOL-dMindYourWords-11 S12's git-hook pack. S8's leg
+  row carries `precommit = ["python", "{kit}/lexicon.py", "--staged"]` and a `precommit_pack` with the
+  pack fields of TOOL-dWellOiledMachine-10 S1, `owner` `dMindYourWords`, `class` `refuse`, `failure`
+  `closed`, `budget-ms` 2000 and `key` `lexicon.at-commit`, so `.githooks/pre-commit`'s derived
+  commit-time list runs it on the index git handed the hook whenever a staged path trips the leg's
+  guard, and an exit 1 sets the hook's `rc`. `check_staged_names` prints one line and grades nothing
+  when `.lexicon.conf` is absent, and skips a merge commit (`git rev-parse -q --verify MERGE_HEAD`) with
+  one line saying the bar grades it. A lexicon kit absent from the tree is the derived list's announced
+  skip. No block is written into the hook by hand. Observed by AC5 and AC8.
 - **S7** — The bar arm. `lexicon.py --compare`, through `check_offenders_by_name(root)`, reads its base
   through `resolve_compare_base`, carried inline with the remote ladder as `compare_base_py` and
   `remote_ladder_py` (`tools/lib/compare_base.py:15-50`, held byte-identical by
@@ -108,8 +107,9 @@ TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row o
   `lexicon naming predicates` (`tools/lexicon/kit.toml:163-167`), under which every graded definition
   of this tree sits, and `reads` naming the base and the history; it runs on every bar whose diff
   touches a graded path, never only under `GATE_ATTRIBUTE` (`tools/run-gates/run-gates.sh:256`,
-  `:4921`). Registered through `leg_factory.py` (TOOL-dWitnessedBar-11 S1, S8), and until then a row
-  of `tools/gate-legs.json` with `chunk = "declarations"` and `ceiling = 300`. The lexicon dossier
+  `:4921`). Its `[gate_leg.gov]` table carries `chunk = "declarations"` and `ceiling = 300`, and its
+  row of `tools/gate-legs.json` is rendered by the landed leg factory's `--write`
+  (`tools/run-gates/leg_factory.py#run_write`, TOOL-dWitnessedBar-11 S1, S8). The lexicon dossier
   claims the leg. Observed by AC11.
 - **S9** — The replay. A record script under `memory/builds/dMindYourWords/build/` walks every merge
   `git rev-list --merges --since=2026-08-16 <tip>` names (DERIVED at the build tip; 577, 269 of them
@@ -128,13 +128,18 @@ TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row o
 - **S11** — `help/lexicon.md` gains a section on the slice, the commit arm, its bypass and the bar's
   by-name comparison, and `tools/lexicon/README.md` and `tools/lexicon/LEXICON.md` state the three
   modes. Observed by AC15.
+- **S12** — The `vocabulary` point, the deliverable ask TOOL-dMindYourWords-19 asked of dFurnishedOrders,
+  built here: `ORDER_SLOTS` in `tools/roles/roles_lib.py`, TOOL-dFurnishedOrders-4 S1's tuple, gains
+  `vocabulary`, so `render_slot("vocabulary", state, body)` returns its block rather than raising
+  `RolesError`, and S2's slot renders. The build run closes ask TOOL-dMindYourWords-19 in
+  `memory/builds/dMindYourWords/BACKLOG.md` when this unit lands. Observed by AC16.
 
 ## 3. Non-goals (OUT)
 
 - The debt pin and its keyed ledger: TOOL-dMindYourWords-1. This arm measures both trees and reads no
   ledger; the pin stays the backstop.
-- Rendering git-hook packs into `.githooks/pre-commit`: no parent specs it (§8 F4). The block is
-  written by hand and the rendering is asked of dWellOiledMachine.
+- The git-hook pack, its fields' reading and the derived list's run on the hook's index:
+  TOOL-dMindYourWords-11 S12 (§8 F4). This unit declares its arm through them.
 - Journaling a refusal or a bypass: TOOL-dWellOiledMachine-49. A `--no-verify` bypass runs no hook,
   and S7's comparison grades what it skipped.
 - The drift and noun predicates: TOOL-dMindYourWords-10. This unit only compares their keys.
@@ -150,8 +155,7 @@ TOOL-dWitnessedBar-11's leg factory lands, S8's leg is also a hand-written row o
 - **consumes-from** `TOOL-dMindYourWords-10` — `canon.NOUNS` for S1's nouns block, the `drift` and `noun` keys S5 and S7 compare, and `derive_established_verbs`, to which S3 passes `rev`
 - **consumes-from** `TOOL-dMindYourWords-8` — `resolve_packs`, the packs `lexicon.packs` selects for the write set, which S1 lists
 - **hands-off** `TOOL-dMindYourWords-16` — the leg `lexicon offenders by name`, which that unit puts in the lexicon's leg pack
-- **hands-off** external — dWellOiledMachine: rendering a git hook's staged arm from its pack fields (§8 F4)
-- **hands-off** external — dFurnishedOrders: `vocabulary` in `ORDER_SLOTS` (§8 F1)
+- **consumes-from** `TOOL-dMindYourWords-11` — `precommit_pack` and the derived commit-time list's run on the hook's index (its S12), through which S6's arm reaches `.githooks/pre-commit` (§8 F4)
 - **hands-off** `TOOL-dMindYourWords-29` — `check_added_keys`, the commit arm's candidates, the replay boundary and `--compare`'s base, which the minors batch repairs (review ids 20, 25, 30, 47)
 - **hands-off** `TOOL-dMindYourWords-48` — `read_rename_map`, whose `git diff` spawn that unit moves onto the pinned runner (review id 21)
 
@@ -213,8 +217,7 @@ TOOL-dFurnishedOrders-4.
 - `tools/lexicon/kit.toml`
 - `tools/lexicon/README.md`
 - `tools/lexicon/LEXICON.md`
-- `tools/gate-legs.json` (the fallback row; rendered by `leg_factory.py --write` once it lands)
-- `.githooks/pre-commit`
+- `tools/gate-legs.json` (rendered by `leg_factory.py --write`)
 - `.githooks/pre-commit.test.sh`
 - `tools/roles/handoff.py`
 - `tools/roles/roles_lib.py`
@@ -237,18 +240,20 @@ TOOL-dFurnishedOrders-4.
 
 ## 5. Production-readiness checklist
 
-- security — the hook runs this tree's own kit through `resolve_kit_gate`; nothing reads a network.
-  The refusal is fail-closed: an exit other than 0 sets `rc=1`.
+- security — the hook runs this tree's own kit through its derived commit-time list; nothing reads a
+  network. The refusal is fail-closed: the pack's `class` `refuse` and `failure` `closed` make an exit
+  other than 0, or an overrun of `budget-ms`, set the hook's `rc`.
 - perf / scale — the commit arm grades only staged paths and their drift candidates; the bar arm costs
   two full measurements, about twice the 6.25 s pass; the replay is a one-off build cost.
-- error / empty / loading states — no base: `not graded` with its reason; no `.lexicon.conf`: the
-  block does not run; a kit no rung resolves: `print_kit_miss`; a merge: one line, nothing graded.
+- error / empty / loading states — no base: `not graded` with its reason; no `.lexicon.conf`: one
+  line, nothing graded; a kit absent from the tree: the derived list's `leg SKIPPED` line; a merge: one
+  line, nothing graded.
 - observability — the summary line, each added key with its detail, the replay record.
 - risks — a rename git's similarity index misses reads as a delete and an add; S4's tail rule excuses
   it, and the replay measures how often.
 - testing — fixtures in `tools/lexicon/selftest.py` and `.githooks/pre-commit.test.sh`; §7 New arms.
-- migration — N/A: no data changes; an adopter's hook gains a block that runs only where the
-  declaration exists.
+- migration — N/A: no data changes; an adopter's derived list gains the arm, which grades nothing
+  where no declaration exists.
 - user docs — `help/lexicon.md` (S11).
 
 ## 6. Acceptance criteria
@@ -257,7 +262,9 @@ The commit fixture is a scratch git repository under `%TEMP%` with a short name,
 this repository's `.githooks/` copy, a `.lexicon.conf` declaring `LANGS="py:python-ast:parser"` and the
 `VERBS` rows `load`, `read`, `parse` and `check`, `FAMILIES: acquire load read parse`, a first commit
 adding `a.py` defining `load_conf` and `get_x`, and a `main` branch with a remote-tracking copy for
-`resolve_compare_base`. Policy is a committed `.governance/policy.toml` on its default branch.
+`resolve_compare_base`. It carries the run-gates kit and a leg manifest holding S8's row, unguarded,
+with its `precommit` and `precommit_pack` (S6). Policy is a committed `.governance/policy.toml` on its
+default branch.
 
 - **AC1** — When `python lexicon.py --vocabulary spec.md --paths a.py` runs on a planted spec whose
   `### Inventory` line names `` `read_conf` `` and `` `py.function` ``, and another naming
@@ -290,8 +297,9 @@ adding `a.py` defining `load_conf` and `get_x`, and a `main` branch with a remot
   Red when: the split passes because the established site is outside the staged set.
 - **AC8** — When `bash .githooks/pre-commit` runs during a merge with `MERGE_HEAD` set and a staged
   offender, it prints the merge line and does not refuse; when the lexicon kit is absent it prints the
-  `print_kit_miss` line; the staged one-file commit's lexicon block finishes within 2000 ms.
-  Red when: a merge is graded, a miss is silent, or the block exceeds its budget.
+  derived list's `leg SKIPPED` line for `lexicon offenders by name`; the staged one-file commit's
+  `--staged` run finishes within its 2000 ms `budget-ms`.
+  Red when: a merge is graded, a miss is silent, or the run exceeds its budget.
   cost: about 0.5 s per run on this node; figure: the 2000 ms budget is PINNED, the run's time
   DERIVED.
 - **AC9** — When a fixture branch adds `fetch_y` and fixes `get_x`, `lexicon.py --compare` exits 1
@@ -323,6 +331,11 @@ adding `a.py` defining `load_conf` and `get_x`, and a `main` branch with a remot
 - **AC15** — When `grep -n "lexicon.at-commit\|--compare\|--vocabulary" lexicon.md` runs in `help/`,
   each matches.
   Red when: the page omits one.
+- **AC16** — When a probe imports `tools/roles/roles_lib.py` and calls `render_slot("vocabulary",
+  "filled", "x")`, it returns a block whose first two lines are `### vocabulary` and
+  `slot vocabulary · filled`, and `"vocabulary" in ORDER_SLOTS` is true.
+  Red when: the call raises `RolesError`, or the tuple omits the point.
+  fixture: `render_slot`, built by the ancestor build dFurnishedOrders (TOOL-dFurnishedOrders-4 S1).
 
 ## 7. Gates
 
@@ -337,10 +350,10 @@ New arm: .githooks/pre-commit.test.sh · covers AC5 AC8 · a staged offender, a 
   `ORDER_SLOTS` in `tools/roles/roles_lib.py` once TOOL-dFurnishedOrders-4 lands, and an ask makes
   that spec agree; (b) the slice waits until dFurnishedOrders admits the point itself; (c) the slice
   renders its own block beside `render_slot`. (b) may never arrive, and (c) is a second renderer of
-  one block grammar. Rung 3. RESOLVED (agent, 2026-10-29, delegated): (a). Ask for dFurnishedOrders:
-  `ORDER_SLOTS` (TOOL-dFurnishedOrders-4 S1) carries `vocabulary`, the lexicon's work-order slice ·
-  accept `render_slot("vocabulary", "filled", body)` returns its block rather than raising, and
-  TOOL-dFurnishedOrders-4 S1's tuple lists it. widens: none · relaxes: none
+  one block grammar. Rung 3. RESOLVED (agent, 2026-10-29, delegated): (a), this unit adding the point
+  itself (S12) on TOOL-dFurnishedOrders-4 S1's tuple; the ask for dFurnishedOrders is withdrawn by the
+  2026-12-04 ask fold, its accept line now AC16, and the build run closes ask TOOL-dMindYourWords-19
+  when this unit lands. widens: none · relaxes: none
 - **F2 — How is the base's offender set measured?** (a) This engine and this tree's declaration over
   the base's sources, read at the revision; (b) the base's committed debt ledger; (c) the base's own
   engine and declaration in a checkout. The test: a branch whose write-path change removes a verb row
@@ -355,11 +368,12 @@ New arm: .githooks/pre-commit.test.sh · covers AC5 AC8 · a staged offender, a 
 - **F4 — How does the commit check reach `.githooks/pre-commit`?** (a) A block written by hand,
   declaring the pack fields in its header so a renderer can take it over, and an ask; (b) wait for a
   parent to render git-hook packs. No parent does: TOOL-dWellOiledMachine-10's dispatcher handles
-  harness events only and gives `pre-commit` a witness row (its S2, S10). Rung 3. RESOLVED (agent,
-  2026-10-29, delegated): (a). Ask for dWellOiledMachine: render a git hook's staged arm from a kit's
-  pack fields (`owner`, `class`, `failure`, `budget-ms`, `key`) into `.githooks/pre-commit`'s
-  staged-arm sequence · accept the lexicon's block renders byte-identical to its hand-written form,
-  and a pack whose `class` is `refuse` sets the hook's `rc`. widens: none · relaxes: none
+  harness events only and gives `pre-commit` a witness row (its S2, S10). Rung 3. The ask for
+  dWellOiledMachine, a git hook's staged arm rendered from a kit's pack fields, is withdrawn by the
+  2026-12-04 ask fold: TOOL-dMindYourWords-11 S12 builds the pack in this build, on the hook's derived
+  commit-time list (its §8 F6). RESOLVED (agent, 2026-12-04, delegated): S6 declares this unit's arm
+  through TOOL-dMindYourWords-11 S12's pack, so no block is written by hand and no other build's
+  delivery is needed. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -368,14 +382,16 @@ New arm: .githooks/pre-commit.test.sh · covers AC5 AC8 · a staged offender, a 
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-48); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §2, §4, §7, §10 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#measure_pass`, `#scan_corpus`, `#render_offender_keys`, `#read_defs_at_sha`); the §7 leg line gains `playbook render selftest`, `drift-audit selftest`, `spawn-guard self-test` and `unattended-build self-test`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble, S2, S3, S6, S8, S12, §3, §3 Edges, §4 Files touched, §5, §6 fixture, AC8, AC16, §8 F1, F4, §10 · ask TOOL-dMindYourWords-19 withdrawn and the `vocabulary` point built here as S12, observed by AC16; ask TOOL-dMindYourWords-20 withdrawn and S6's arm declared through TOOL-dMindYourWords-11 S12's git-hook pack in place of a hand-written block; S3's revision read re-cited to the landed `tools/lexicon/extract_code.py#read_defs_at`, the wait dropped, and the leg factory re-cited as landed, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 3, 4, 5.
 
 ## 10. Reuse audit
 
 The seams extended: `render_offender_keys`, the bar's leg signature at this base
 (`tools/lexicon/lexicon.py#render_offender_keys`, `tools/gate-legs.json:1455-1477`); `read_defs_at_sha`'s batched
 revision read (`tools/lexicon/lexicon.py#read_defs_at_sha`), generalised into S3 rather than copied; `resolve_compare_base`
-(`tools/lib/compare_base.py:15-50`), inlined as every consumer inlines it; the hook's
-`with_hook_index`, `resolve_kit_gate` and `print_kit_miss` (`.githooks/pre-commit:9-11`, `:174-185`);
+(`tools/lib/compare_base.py:15-50`), inlined as every consumer inlines it; the hook's derived
+commit-time list (`tools/run-gates/precommit.py#run_precommit`) with TOOL-dMindYourWords-11 S12's pack,
+through which S6's arm reaches the hook;
 `render_handoff` (`tools/roles/handoff.py:312`) and TOOL-dFurnishedOrders-4's `render_slot`. The probe
 `python tools/codebase-map/reuse_lookup.py "compare the branch offender keys with the base offender
 keys and map renamed paths"` ranked `resolve_compare_base` (SEAM) and nothing that maps renames;

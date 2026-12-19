@@ -4852,6 +4852,49 @@ mkdir -p work/sub && printf 'a\n' > work/sub/x.txt && printf 'b\n' > work/elsewh
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 hit "$(run)" "a pass of the run this branch drives committed outside the set it declared before dispatch while its window overlapped a sibling pass, and that declaration is the disjointness proof two concurrent passes rest on"
 
+# ---- TOOL-dFreeFlow-2 AC8: THE PASS'S OWN DEVIATION RECORD LEAVES THE POPULATION, by the predicate
+# ---- `--check-commit` and `pass_commit` ask, so the three forgive one set. F is the exclusion, announced
+# ---- on the report channel; G is its control, another unit's record in the same commit, which still
+# ---- reports while the own record does not. Against `check_deviation_path` cut from check 23, F reds.
+FF2_REC=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
+FF2_OTH=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md
+reset_tree
+write_overlapping_dispatch ARCH-tRun-1 "work/one.txt"
+mkdir -p work memory/builds/tRun/build && printf 'a\n' > work/one.txt && printf '# d\n' > "$FF2_REC"
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+miss "$(run)" "check 23 FAILED"
+hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "check 23 excluded $FF2_REC for ARCH-tRun-1 in memory/builds/tRun/RUN.md — its own deviation record"
+reset_tree
+drow ARCH-tRun-1 "work/one.txt"
+mkdir -p work memory/builds/tRun/build && printf 'a\n' > work/one.txt && printf '# d\n' > "$FF2_REC" \
+  && printf '# d\n' > "$FF2_OTH"
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "wrote $FF2_OTH in memory/builds/tRun/RUN.md"
+miss "$out" "wrote $FF2_REC"
+# ---- TOOL-dFreeFlow-14 AC12: `pass_commit`'s SELECTOR FORGIVES THE SAME SET, in process. After the anchor and the
+# ---- dispatch row naming the unit's one work file, commit (a) touches only ARCH-tRun-1's own deviation record and
+# ---- commit (b) its work file, each subject naming the unit: (b) is the pass commit. The control gives (a)
+# ---- ARCH-tRun-2's record instead, which the selector does not forgive, so (a) is. RED with the selector's call to
+# ---- `check_deviation_path` cut back to `*) _pleft=1; break ;;`, under which (a) is printed. The subshell sources this
+# ---- kit's driver, which sources its library beside it, for the `resolve_python` and the `commit_trailers.py` the
+# ---- trailer reader calls, as pass-tree.test.sh's in-process call has them; the fixture holds neither.
+for _ff14 in "$FF2_REC" "$FF2_OTH"; do
+  reset_tree
+  _ff14an=$(git rev-parse HEAD)
+  drow ARCH-tRun-1 "work/one.txt"
+  mkdir -p work memory/builds/tRun/build && printf '# d\n' > "$_ff14"
+  git add -A && git commit -q -m "ARCH-tRun-1 records a deviation" --no-verify; _ff14a=$(git rev-parse HEAD)
+  printf 'a\n' > work/one.txt
+  git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify; _ff14b=$(git rev-parse HEAD)
+  _ff14got=$(cd "$TMP" && . "$HERE/unattended.sh" && pass_commit "$_ff14an" ARCH-tRun-1 memory/builds/tRun/RUN.md)
+  if [ "$_ff14" = "$FF2_REC" ]; then
+    same "FF14 AC12 pass_commit passes over a commit touching only the unit's own deviation record" "$_ff14got" "$_ff14b"
+  else
+    same "FF14 AC12 ...and prints one touching another unit's record (control)" "$_ff14got" "$_ff14a"
+  fi
+done
+
 # ---- THE BRIEF ROW'S PATH LEAVES THE POPULATION (TOOL-aLeakedHandle-7, TOOL-aRatifiedRulings-2).
 # ---- `--brief` stages only the run-state file and the brief is already tracked, so the pass's one
 # ---- commit carries a file the pass never wrote and never declared. Five fixtures, one shape: the
@@ -7488,7 +7531,11 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- observation is the close's.
 # LOWERED 1150 -> 1141 and FLOOR_SHARD_1 169 -> 160 by TOOL-dWellOiledMachine-28 S7: check 46's 9 assertions, region 1,
 # deleted with the check and the five retired restart-schedule keys it graded; the count DERIVED off the deleted lines.
-FLOOR_ASSERTIONS=1141
+# ---- RAISED 1150 -> 1152 by exactly the arms, TOOL-dFreeFlow-14: `pass_commit`'s own-record arm and its control
+# ---- after FF2 AC8 in region 8, two `same`, so FLOOR_SHARD_8 carries the same +2 and the other seven are
+# ---- untouched. COUNTED off the block's own lines; this pass runs no suite, and their RED-first observation is
+# ---- the close's.
+FLOOR_ASSERTIONS=1143
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7500,7 +7547,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=301
-FLOOR_SHARD_8=227
+FLOOR_SHARD_8=229
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

@@ -10,6 +10,7 @@
     python budget.py state --build <slug>
     python budget.py state --key run/<cadence>/<period>
     python budget.py ending --key run/<cadence>/<period>
+    python budget.py count --build <slug> --item <item>
     python budget.py --fixture --plant <case>
     python budget.py --selftest
 
@@ -122,7 +123,9 @@ it of each live claim before a patch build draws, and refuses the draw where ano
 patch of the same origin (TOOL-dDeclaredLoop-67 S35). `state` prints `budget_state`'s one line, `open
 <spent>/<total>`, `spent` or `unfrozen <spent>/<total>`, bare, exit 0, and refuses as `origin` does; the
 kickoff engine's card prints it as its `budget —` line (TOOL-dDeclaredLoop-104, KICK-dKeptSession-26 S6).
-After a draw appended to a transition log record,
+`count` prints `count_returns`' answer for one item, `<n> converging|non-converging`, bare, exit 0, and refuses
+as `state` does: the adopt program's decisions verb reads it after each below-floor round's `re-dispatch`
+draw, so its round bound is the budget's and never a caller's (TOOL-dLinkedLibrary-8 S6). After a draw appended to a transition log record,
 `draw` reads `git check-attr merge` on that record once, and where it answers anything but `union`
 prints, after the verdict, `loop: budget · notice · <record> merges as <answer>, not union: add
 <root>/builds/*/build/*-transition-*.md merge=union to .gitattributes`, the root the module reads (S34):
@@ -2048,6 +2051,14 @@ def main(argv):
                 read_period_key(args.key)   # the shape refused before any read
             print(budget_state(args.build or args.key, root))
             return 0
+        if argv[:1] == ["count"]:   # TOOL-dLinkedLibrary-8 S6: one item's draws against flow.route-backs
+            ap = argparse.ArgumentParser(prog="budget.py count", description="one item's draws and whether they "
+                                                                             "passed flow.route-backs")
+            for flag in ("--build", "--item"):
+                ap.add_argument(flag, required=True)
+            args = ap.parse_args(argv[1:])
+            print("%d %s" % count_returns(args.build, args.item, root))
+            return 0
         if argv[:1] == ["ending"]:
             ap = argparse.ArgumentParser(prog="budget.py ending", description="the ending a spent budget takes")
             who = ap.add_mutually_exclusive_group(required=True)
@@ -2080,7 +2091,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: budget · refused · %s" % (SAY, e))
         return 2
-    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | ending --key run/<cadence>/<period> | origin --build <slug> | state --build <slug> | state --key run/<cadence>/<period> | --fixture --plant <%s> "
+    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | ending --key run/<cadence>/<period> | origin --build <slug> | state --build <slug> | state --key run/<cadence>/<period> | count --build <slug> --item <item> | --fixture --plant <%s> "
           "| --selftest" % ("|".join(CAUSES), "|".join(PLANTS)), file=sys.stderr)
     return 2
 

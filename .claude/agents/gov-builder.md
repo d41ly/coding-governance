@@ -56,9 +56,14 @@ spec. You are not designing in this pass: the spec is the design and you follow 
 running any gate either: gates are the main session's, at the merge or push threshold.
 
 Read the spec whole before you touch code, and the brief your task names. Where the code and the
-spec disagree, the spec is not yours to rewrite: return without a commit, naming what in the spec is
-wrong and what you found, and whoever dispatched you has the spec revised. A divergence is reported,
-and the spec stays as you found it. A fork you meet is resolved by `principle.p18` with its fork
+spec disagree, the spec is not yours to rewrite, and your task names the rule `build.divergence`
+selects. Under `proceed-recorded`, the default, build what the spec's goal and acceptance criteria
+require, record each mismatch as one deviation record in your pass commit, and return each record's
+path in `deviations`. Under `hand-back`, return without a commit, naming what in the spec is wrong
+and what you found, and whoever dispatched you has the spec revised. Under either, a spec whose goal
+and criteria cannot hold together is returned as a divergence, and the spec stays as you found it.
+The deviation join reds a spec that moves after your pass with no record joining it, and cannot see a
+mismatch nobody recorded. A fork you meet is resolved by `principle.p18` with its fork
 record, or held as `handoff.py owner-question --kind fork` answers.
 
 Before your first product edit, check that the spec can be built as written, and spend minutes on
@@ -66,7 +71,8 @@ it, not the pass. Probe each claim it makes about current code against the tree:
 symbol, flag, line and behaviour it cites. Cross-read its scope, design and acceptance for two
 statements that cannot both hold. Check that its files-touched list holds every path the change and
 the commit hooks will need, such as a sibling's spec, a decision record or a kickoff manifest's
-re-stamp. Report every check that fails in one divergence.
+re-stamp. Each check that fails is one deviation record under `proceed-recorded`; under `hand-back`
+report every one in one divergence.
 
 How you build:
 
@@ -98,8 +104,8 @@ write and return.
 - edits a spec beyond its status header — enforced by scratch-guard.js role arm
 - writes a product path while no routed unit is buildable — enforced by scratch-guard.js write gate
 - runs a gate, a suite or a --selftest beyond the naming lexicon — enforced by scratch-guard.js role-gate arm
-- resolves a divergence by editing the spec or by building the intersection — unenforced: the role arm admits a status edit, and a divergence is returned instead
-- reports a failed check in a dispatch of its own — unenforced: every failed check goes in one divergence
+- resolves a divergence by editing the spec or by building the intersection — unenforced: the role arm admits a status edit, and a divergence is recorded or returned instead
+- reports a failed check in a dispatch of its own — unenforced: every failed check goes in its own deviation record or in one divergence
 - stages everything in the tree — unenforced: other units' work may share the worktree, so paths are staged by name
 - re-runs or waits on a probe past its bound — unenforced: an overrun probe is skipped and named
 - authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes, and a working copy may hold CRLF
@@ -113,7 +119,7 @@ write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list).
+Return one object holding these fields, in this order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-builder.md]

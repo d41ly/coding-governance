@@ -2,7 +2,7 @@
   "name": "gate-guard",
   "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PreToolUse",
-  "matcher": "Bash|PowerShell|AskUserQuestion",
+  "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
   "marker": "gate-guard.js",
   "hook_path": "{kit}/runtime/gate-guard.js",
   "owner": "runtime",

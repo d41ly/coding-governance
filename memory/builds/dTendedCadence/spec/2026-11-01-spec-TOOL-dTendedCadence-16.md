@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-16 — four readings over what one node and its pushes leave behind, each filed as an ask and never a bar or push leg, read on the nodes `maintain.node-readings` names
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 14 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 14 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0456@a3633e7f whole
 
@@ -42,8 +42,8 @@ Build-run preconditions, each specced and DEFERRED at this base: TOOL-dWellOiled
 S4, the journal classes `act-launch`, `act-exit` and `act-killed`; TOOL-dWellOiledMachine-16 S7, the
 journal under `<git common dir>/runlog/` read only through `read_journal`
 (`tools/runlog/runlog_lib.py:257`); TOOL-dWellOiledMachine-33 S7, S8 and -39 S4, S7, `commit_keys.py
---check` over `derive_act_range`'s range, with ask TOOL-dTendedCadence-31 of §8 F4; TOOL-dWellOiledMachine-59 S1, S3
-and -13 S6, the cadence row and its period lease, with ask TOOL-dTendedCadence-32 of §8 F5; PLAY-dOrderedCharter-14 S2,
+--check` over `derive_act_range`'s range, whose flags S11 extends (§8 F4); TOOL-dWellOiledMachine-59 S1, S2, S3
+and -13 S6, the cadence row and its period lease, which S12 extends (§8 F5); PLAY-dOrderedCharter-14 S2,
 S5, `memory_index.py directives`; and this build's TOOL-dTendedCadence-1 (`maintain.py`'s walk and
 `item.maintain.lease`), -6 (the run record and the maintenance record, I10), -8 (`[[reading]]`, I3;
 the offender key, I5), -4 (`read_policy_value`, drift-audit's one policy adapter, S6), -15 (`item.maintain.file`), -17 (the row key
@@ -98,7 +98,7 @@ the offender key, I5), -4 (`read_policy_value`, drift-audit's one policy adapter
   `landed_branches_unpruned`, takes the `act-direct` route to `item.maintain.direct` on this node
   (TOOL-dTendedCadence-3 S3), and every other finding goes to `item.maintain.file`; then
   `item.maintain.record`, under the key `<period>.<node>` its per-node cadence row's lease supplies in
-  `GOV_CADENCE_KEY` (§8 F5); the period run, `maintain.py` under a period key, is the walk as unit 1
+  `GOV_CADENCE_KEY` (S12, §8 F5); the period run, `maintain.py` under a period key, is the walk as unit 1
   builds it. `derive_node_reading_turn(value, run)` in `node_readings.py` answers whether a run reads
   the node-scoped rows: under `every-node` the node pass reads and the period run does not, so every
   node reads its own once a period, the period's holder through its own node pass; under
@@ -140,6 +140,22 @@ the offender key, I5), -4 (`read_policy_value`, drift-audit's one policy adapter
 - **S10** — The docs: `help/maintain.md` gains the section `## Node-scoped readings`, naming the four
   readings, why each files an ask and never gates, and each value of the key, creating the page where
   no earlier unit of this build has. Observed by AC9.
+- **S11** — The commit-key check over a given range (§8 F4; this unit builds what ask
+  TOOL-dTendedCadence-31 asked). `python <prefix>/runtime/commit_keys.py --check`
+  (TOOL-dWellOiledMachine-33 S8) gains `--repo <dir>` and `--default-tip <sha>`, passed to
+  `derive_act_range` as `bindings.py --check` passes them (TOOL-dWellOiledMachine-39 S7), so
+  `check_commit_keys` grades `<sha>..HEAD` of `<dir>` with `--no-merges`, both the `Gov-Act:` and the
+  `Gov-Session` half; with neither flag it grades its own tree's range as before, and its exits are
+  unchanged. S3 runs it with both. Observed by AC10.
+- **S12** — The per-node cadence row (§8 F5; this unit builds what ask TOOL-dTendedCadence-32 asked). A
+  `point.cadence-items` row may declare `per-node = true`, which `check_cadence_row` in
+  `tools/runtime/cadence.py` (TOOL-dWellOiledMachine-59 S2) admits as a boolean and refuses as anything
+  else. The tick runs such a row through `run_cadence_period` under the period key `<period>.<node>`,
+  `<node>` this node's fleet tag, the holder the lease take records (TOOL-dPlacedRequest-1 S5), so its
+  lease is `refs/gov/leases/run/<cadence>/<period>.<node>` and its `GOV_CADENCE_KEY` that key
+  (TOOL-dTendedCadence-1 S12): each node runs the row once a period, and a plain row still runs once a
+  period in all. A fleet tag the lease grammar refuses as a ref component refuses the row's run, naming
+  it. `help/runtime.md` names the field. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -151,7 +167,7 @@ the offender key, I5), -4 (`read_policy_value`, drift-audit's one policy adapter
 - The commits before the commit-key leg's registration: the clause puts them outside the population,
   and no legacy ledger is seeded for them (§8 F2).
 - The period lease, `item.maintain.lease` as TOOL-dTendedCadence-1 builds it, and the per-node cadence
-  row that runs the node pass: TOOL-dTendedCadence-2's, under ask TOOL-dTendedCadence-32 (§8 F5).
+  row that runs the node pass: TOOL-dTendedCadence-2's, declaring S12's `per-node` (§8 F5).
 - The auto-memory's dead pointers, a fifth node-scoped reading: TOOL-dTendedCadence-7.
 
 ### Edges
@@ -164,8 +180,8 @@ the offender key, I5), -4 (`read_policy_value`, drift-audit's one policy adapter
 - **consumes-from** `TOOL-dTendedCadence-3` — `act-direct`, the route the node pass gives `idle_processes_past_ceiling` and `landed_branches_unpruned`, whose direct fixes run at `item.maintain.direct` on each node
 - **consumes-from** `TOOL-dTendedCadence-17` — `route`, the row key whose value `ask` S7's four rows declare, which keeps each off the red leg
 - **consumes-from** `TOOL-dTendedCadence-18` — `maintain.reading-tree` (I14), the tree S3's repo-scoped reading is taken in
-- **hands-off** `TOOL-dTendedCadence-2` — `--scope node`, the node pass S6 adds, which that unit's per-node cadence row runs (§8 F5)
-- **consumes-from** external — TOOL-dWellOiledMachine-6 S12, -13 S6, -16 S7, -33 S7 and S8, -39 S4 and S7, -47 S4 and -59 S1 and S3 (the journal, its act lines, `commit_keys.py --check`, the cadence row and its lease), asks TOOL-dTendedCadence-31 and TOOL-dTendedCadence-32 (§8 F4, F5), and PLAY-dOrderedCharter-14 S2 and S5 (`memory_index.py directives`)
+- **hands-off** `TOOL-dTendedCadence-2` — `--scope node`, the node pass S6 adds, which that unit's per-node cadence row runs, and `per-node`, the cadence row field S12 adds, which that row declares (§8 F5)
+- **consumes-from** external — TOOL-dWellOiledMachine-6 S12, -13 S6, -16 S7, -33 S7 and S8, -39 S4 and S7, -47 S4 and -59 S1 and S3 (the journal, its act lines, `commit_keys.py --check`, the cadence row and its lease), `commit_keys.py --check` and the cadence row and lease that S11 and S12 extend (§8 F4, F5), and PLAY-dOrderedCharter-14 S2 and S5 (`memory_index.py directives`)
 - **consumes-from** `TOOL-dTendedCadence-35` — the `node` family of `RECORD_KEY_FAMILIES`, which admits the `<period>.<node>` key S6's node pass writes its record under (review id 1)
 - **hands-off** `TOOL-dTendedCadence-48` — the node-pass criteria, the recurrence observation, the row's kind, the four node-scoped readings and the unrecorded-runs population, which the minors batch repairs (review ids 8, 9, 16, 23, 27, 48)
 - **consumes-from** `TOOL-dTendedCadence-55` — the red leg's read of each node's newest node record, which counts the node pass's `over-pin:` lines and clears them by that node's clean pass (review id 2)
@@ -202,7 +218,9 @@ py.function` at this base and answered OK: `measure_acts_past_ceiling`, `measure
 `measure_unkeyed_commits`, `measure_unpromoted_directives`, `derive_node_reading_turn`. The four
 signal names, the constant `RUN_RECORD_GRACE_HOURS`, the record line `unread-nodes:` (I10, a field
 TOOL-dTendedCadence-6 owns the grammar of and this unit asks it to carry), the CLI verb `turn`, the
-argv `maintain.py --scope node`, and the row value `route = "ask"` (TOOL-dTendedCadence-17 S11).
+argv `maintain.py --scope node`, and the row value `route = "ask"` (TOOL-dTendedCadence-17 S11). S11
+mints the flags `--repo` and `--default-tip` of `commit_keys.py --check`, and S12 the cadence row field
+`per-node` and the period key form `<period>.<node>`.
 
 ### Files touched (estimate)
 
@@ -215,6 +233,9 @@ argv `maintain.py --scope node`, and the row value `route = "ask"` (TOOL-dTended
 - `tools/policy/catalogue.toml` (the row's `summary` and `usage`)
 - `tools/policy/unsummarised-keys.txt` (rendered by `policy.py lists --write`, never edited)
 - `help/maintain.md`
+- `tools/runtime/commit_keys.py` (S11: `--repo` and `--default-tip`)
+- `tools/runtime/cadence.py` (S12: `per-node` in `check_cadence_row` and the tick's `<period>.<node>` key)
+- `help/runtime.md` (S12)
 
 ### Alternatives rejected
 
@@ -271,7 +292,7 @@ runs with the fixture as its working directory and `--journal <the journal direc
   the later commit with rule `unmarked`; with the leg's row never added it prints `not asked: the
   commit-key leg is not registered`.
   Red when: the commit before the registration counts, or the unkeyed commit after it does not.
-  fixture: needs TOOL-dWellOiledMachine-33 and -39 built and ask TOOL-dTendedCadence-31 accepted; before them the
+  fixture: needs TOOL-dWellOiledMachine-33 and -39 built and S11; before them the
   subprocess is absent and the reading reads `not asked`, which is the other half of this criterion.
 - **AC4** — When `python node_readings.py` runs over a fixture auto-memory index holding two `type:
   feedback` entries, one carrying `promoted-to:`, it prints `standing_directives_not_promoted 1 of 1 ·
@@ -304,12 +325,28 @@ runs with the fixture as its working directory and `--journal <the journal direc
 - **AC9** — When `grep -n "maintain.node-readings\|runtime.act-ceiling" maintain.md` runs in `help/`,
   each matches.
   Red when: the page omits the key or the act reading.
+- **AC10** — When `python commit_keys.py --check --repo <fixture> --default-tip <sha>` runs over a
+  fixture repository whose `<sha>..HEAD` holds an act-made commit with no `Gov-Session:` under
+  `trace.identity: session`, it exits 1 naming that commit; with `--default-tip` at that commit it exits
+  0; and run inside the fixture with neither flag it grades the fixture's own range as before.
+  Red when: either flag is refused, or the range ignores it.
+  fixture: `commit_keys.py` is TOOL-dWellOiledMachine-33's, an ancestor's, built before this unit's build run.
+- **AC11** — When two fixture clones of one bare remote each run `python cadence.py tick --now
+  2026-11-01T09:00:00Z` over a `per-node = true` row whose stub argv appends `$GOV_CADENCE_KEY` to a
+  marker, the marker holds two lines, `2026-11-01.<node A>` and `2026-11-01.<node B>`, and a plain row's
+  marker holds one; and `python cadence.py --check` over a row declaring `per-node = "yes"` names it.
+  Red when: a per-node row runs once in all, or twice on one node in one period.
+  fixture: TOOL-dWellOiledMachine-13 AC5's two-clone fixture; `cadence.py` is TOOL-dWellOiledMachine-13's and
+  -59's, built before this unit's build run.
 
 ## 7. Gates
 
 `drift-audit selftest` · `drift-audit records` · `policy fixtures` · `policy check` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC4 AC5 · the node fixture's planted journal lines, a planted record, a planted index and each value of both keys committed on main, staged against a module absent at this base · none
+
+New arm: tools/runtime/commit_keys.py · covers AC10 · a fixture repository whose given range holds an act-made commit with no `Gov-Session:`, staged against a `--check` that takes neither flag · none
+New arm: tools/runtime/cadence.py · covers AC11 · two clones of one bare remote ticking a `per-node` row and a plain row, and a row whose `per-node` is no boolean, staged against a tick that keys every row by its period alone · none
 
 What the arm does not check: AC3's two halves of the commit-key check, which are
 TOOL-dWellOiledMachine-33's arms; and whether a node that is offline reads its readings on return,
@@ -352,15 +389,10 @@ which no fixture can stage.
   range, while `bindings.py --check` takes `--repo` and `--default-tip` (TOOL-dWellOiledMachine-39
   S7). Options: (a) an ask for dWellOiledMachine; (b) call `bindings.py --check` alone, grading the
   `Gov-Act:` half and not the `Gov-Session` half; (c) a copy of `check_commit_keys` here. (b) leaves
-  a required key unread, against the clause, veto 1; (c) is a second copy of a parent's check. Ask
-  TOOL-dTendedCadence-31, for the main loop to file in dWellOiledMachine's `BACKLOG.md`: "`commit_keys.py --check`
-  takes `--repo <dir>` and `--default-tip <sha>`, passed to `derive_act_range` as `bindings.py
-  --check` passes them, so Maintain's commit reading grades both halves over pushed commits · accept
-  `python commit_keys.py --check --repo <dir> --default-tip <sha>` grades `<sha>..HEAD` of `<dir>`
-  with `--no-merges`, seen red on a fixture whose range holds an act-made commit with no
-  `Gov-Session:` under `trace.identity: session`". Until it lands the reading's subprocess refuses
-  the flags, exit 2, and the reading is a dead probe filed to its source. Rung 3.
-  RESOLVED (agent, 2026-11-01, delegated): (a), ask TOOL-dTendedCadence-31. widens: none · relaxes: none
+  a required key unread, against the clause, veto 1; (c) is a second copy of a parent's check. Rung 3.
+  RESOLVED (agent, 2026-11-01, delegated): (a). Ask TOOL-dTendedCadence-31 is withdrawn: this unit gives
+  `commit_keys.py --check` the two flags, S11, and the build run closes its row when this unit lands.
+  widens: none · relaxes: none
 - **F5 — Every node must run Maintain once a period under `every-node`, and a cadence row runs once
   a period on one node.** `run_cadence_period` takes `refs/gov/leases/run/<cadence>/<period>` and
   runs nothing on a node that finds it held or witnessed (TOOL-dWellOiledMachine-13 S6 steps 1-2),
@@ -371,14 +403,10 @@ which no fixture can stage.
   node pass taking its own lease inside the period run, which a held period lease never reaches; (c)
   node-scoped readings read only by the holder, `lease-holder` alone. (b) never runs on a
   non-holder, so `every-node` reads one node, veto 1; (c) leaves `every-node`, the key's default,
-  unbuilt, veto 1. Ask TOOL-dTendedCadence-32, for the main loop to file in dWellOiledMachine's `BACKLOG.md`: "a
-  `point.cadence-items` row may declare `per-node = true`, its period lease keyed `<period>.<node>`
-  and its `GOV_CADENCE_KEY` that key, so a program each node runs for itself runs once a period on
-  every node · accept `cadence.py tick` on two nodes runs a `per-node` row once on each in one
-  period and a plain row once in all, seen on a two-clone fixture". Until it lands only the holder
-  reads node-scoped readings, the `lease-holder` behaviour, and its record names the rest unread.
-  Rung 3.
-  RESOLVED (agent, 2026-11-01, delegated): (a), ask TOOL-dTendedCadence-32. widens: none · relaxes: none
+  unbuilt, veto 1. Rung 3.
+  RESOLVED (agent, 2026-11-01, delegated): (a). Ask TOOL-dTendedCadence-32 is withdrawn: this unit builds
+  the `per-node` row field and its `<period>.<node>` lease, S12, and the build run closes its row when
+  this unit lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -386,6 +414,7 @@ which no fixture can stage.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 35, 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (unit 55); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 49 to 59 declare toward this unit (units 74); no scope, design or criterion moved.
+- rev-5 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · asks TOOL-dTendedCadence-31 and -32 folded into this unit as S11 (`commit_keys.py --check` takes `--repo` and `--default-tip`) and S12 (a `per-node` cadence row leased `<period>.<node>`), with AC10 and AC11, their files and arms, F4 and F5's resolutions withdrawing each ask, and the Edge toward TOOL-dTendedCadence-2, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 19, 20.
 
 ## 10. Reuse audit
 

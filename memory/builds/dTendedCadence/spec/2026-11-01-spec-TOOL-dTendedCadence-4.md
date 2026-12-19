@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-4 — reading admission: an ownerless or pinless reading refused at registration, or reported unowned
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 4 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 4 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0445@768c9f5b whole
 **Carries:** node:policy-key.maintain.reading-admission
@@ -33,10 +33,11 @@ derived (layer-expansions:200-205).
 
 Build-run preconditions: TOOL-dTendedCadence-8, which lands the `[[reading]]` rows (I3) and makes
 `SIGNALS` their reader; TOOL-dTotalRecall-1 S1 and TOOL-dTotalRecall-18, which land
-`tools/memory-tree/record-kinds.toml` with its `layer` column filled; TOOL-dWitnessedBar-16 S8, which
-moves `PINS` to `tools/drift-audit/drift-pins.txt`. Until that last one lands, "the pins" below is the
-`PINS` dict at `tools/drift-audit/drift_signals.py:243`, the source `ctx.pins` reads either way
-(`drift_report.py:3587`).
+`tools/memory-tree/record-kinds.toml` with its `layer` column filled. "The pins" below are the
+`drift-pins` population, `tools/drift-audit/drift_report.py#PINS_POPULATION`: a ceiling population
+declared in `tools/drift-audit/kit.toml`, whose home in this repository is
+`memory/project/drift-pins.txt`, read by the engine's `read_population` into the pins `ctx.pins`
+reads. TOOL-dWitnessedBar-16 landed it and retired the `PINS` dict, so this unit builds against it as landed.
 
 - **S1** — The owner, `derive_reading_owner(row, kinds)` in `tools/drift-audit/drift_report.py`. `kinds`
   is `read_record_layers(root)`: `{name: layer}` over the `[[record-kind]]` rows of
@@ -78,8 +79,8 @@ moves `PINS` to `tools/drift-audit/drift-pins.txt`. Until that last one lands, "
   `live_backlog_rows_per_shard` (`:1679`, `:1689`, `:1724`), `open_asks_cited_by_product_source`
   (`:2125`, `:2136`) and `live_builds_without_activity` (`:3514`). Gov's pins gain one entry per
   repo-scoped one of them whose value at the build run's base is above 0, PINNED at that value and
-  that sha in the entry's comment, as the pins' header requires ("seeded at MEASURED values, never
-  guessed", `drift_signals.py:239-241`); `dangling_pointers_in_own_ledger` is node-scoped and takes no
+  that sha in the row's columns, `seeded` its last, as the `drift-pins` population's rows carry
+  them (`tools/drift-audit/drift_report.py#PINS_POPULATION`); `dangling_pointers_in_own_ledger` is node-scoped and takes no
   gov entry, since one node's count bounds no other node. Observed by AC5 and AC6.
 - **S6** — The policy read: drift-audit's adapter `read_policy_value(key, root, rev=None)` and
   `PolicyRefused` in `drift_report.py`, built to the contract PLAY-dOrderedCharter-7 §4 "The policy
@@ -128,7 +129,7 @@ moves `PINS` to `tools/drift-audit/drift-pins.txt`. Until that last one lands, "
 - **hands-off** `TOOL-dTendedCadence-17` — `read_policy_value`, S6's adapter, through which it reads `maintain.interpreter-eol`
 - **hands-off** `TOOL-dTendedCadence-16` — `read_policy_value`, S6's adapter, through which it reads `runtime.act-ceiling`, `observability.run-record` and `maintain.node-readings`
 - **hands-off** `TOOL-dTendedCadence-9` — `read_policy_value`, S6's adapter, through which it reads `retrofit.cadence`
-- **consumes-from** external — TOOL-dTotalRecall-1 S1 and -18 (`record-kinds.toml` and its `layer` column), TOOL-dWitnessedBar-16 S8 (`drift-pins.txt`), the policy kit's `policy.py get`; the first two specced and unbuilt at base
+- **consumes-from** external — TOOL-dTotalRecall-1 S1 and -18 (`record-kinds.toml` and its `layer` column), the `drift-pins` population (`tools/drift-audit/drift_report.py#PINS_POPULATION`, landed), the policy kit's `policy.py get`; the first two specced and unbuilt at base
 - **hands-off** `TOOL-dTendedCadence-48` — the dormancy pin exception, the adapter's caller list and the help index line, which the minors batch repairs (review ids 13, 17, 19)
 
 ## 4. Design
@@ -210,8 +211,7 @@ both named in the help page.
 ### Files touched (estimate)
 
 - `tools/drift-audit/drift_report.py`
-- `tools/drift-audit/drift_signals.py` (gov's pin entries)
-- `tools/drift-audit/drift-pins.txt` (the same entries, once TOOL-dWitnessedBar-16 lands)
+- `memory/project/drift-pins.txt` (gov's pin entries, rows of the `drift-pins` population)
 - `tools/drift-audit/kit.toml` (a `[[reading]]` row's `kind`, where S5's migration needs one)
 - `tools/drift-audit/selftest.py`
 - `tools/drift-audit/README.md`
@@ -291,7 +291,7 @@ the fixture as its working directory and `tools/drift-audit/` as the path to the
 
 ## 7. Gates
 
-`drift-audit records` · `drift-audit selftest` · `policy fixtures` · `memory hygiene`
+`drift-audit records` · `drift-audit selftest` · `policy fixtures` · `recall floor` · `recall floor arms` · `memory hygiene`
 
 New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 · its admission fixture, a planted ownerless row, a planted pinless row and a node-scoped row with no kind under each value of the key, staged against an engine with no admission · none
 
@@ -326,6 +326,7 @@ New arm: tools/drift-audit/selftest.py · covers AC1 AC2 AC3 AC4 · its admissio
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 48); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §7 · the pins re-cited to the landed `drift-pins` population, `tools/drift-audit/drift_report.py#PINS_POPULATION`, and the wait on TOOL-dWitnessedBar-16 dropped, S5's pin rows, the Edges and Files touched following, and the leg line gaining `recall floor` and `recall floor arms`, whose guards the population's home trips, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 7.
 
 ## 10. Reuse audit
 

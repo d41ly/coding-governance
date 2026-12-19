@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-19 — the three Loop Review record kinds homed at their id-rules' globs, so no record sits under another kind's home
 
-**Status:** DEFERRED · rev-4 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 3 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-5 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 3 · advances TOOL-dCalibratedLens-18
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -45,12 +45,11 @@ repairs `TOOL-dCalibratedLens-3`, the unit at which the second row of the shared
 
 Build-run preconditions, each specced and unbuilt at base `8bec4cef`, re-grounded by the build run, which
 stops this unit when one is absent: TOOL-dCalibratedLens-2 and -3 (the writers, the rows and the
-`--fixture` frame); TOOL-dTotalRecall-1 and -42 (`record_kinds.py`); TOOL-dCalibratedLens-20's
-`**Serves:**` line on the snapshot and the record; and ask TOOL-dTotalRecall-108 (the dTotalRecall
-`BACKLOG.md` row filed 2026-11-03, THE RECORD-KIND CHECK READS NO SERVES LINE OUTSIDE THE BUILD FOLDERS).
-A record under `memory/loop-review/` gets a kind only through the last two: TOOL-dTotalRecall-53 S21 has
-each `derive_record_kind` caller take the kind `read_bindings` classified, and `read_bindings` walks the
-build folders only (TOOL-dCalibratedLens-20 §4 Evidence). Without them S2's planted break exits 0.
+`--fixture` frame); TOOL-dTotalRecall-1 and -42 (`record_kinds.py`); and TOOL-dCalibratedLens-20's
+`**Serves:**` line on the snapshot and the record. A record under `memory/loop-review/` gets a kind
+only through that line and S4: TOOL-dTotalRecall-53 S21 has each `derive_record_kind` caller take the
+kind `read_bindings` classified, and `read_bindings` walks the build folders only
+(`tools/memory-tree/tree_lib.py#record_paths`). Without them S2's planted break exits 0.
 
 - **S1** — The design change, made at the audit's disposal in the three sibling specs' text (each at
   rev-2, its §4 "Amendments (round-1 spec audit)", id 1): the `value-ledger` home is
@@ -69,7 +68,7 @@ build folders only (TOOL-dCalibratedLens-20 §4 Evidence). Without them S2's pla
   `python <memory-tree kit>/record_kinds.py --check` there as a bounded subprocess (60 s). The check
   exits 0, and the same tree with the snapshot's `**Window:**` line absent exits 1 naming the
   snapshot's path and `Window` and not naming the record, the per-record grading of TOOL-dTotalRecall-42 S5
-  read with TOOL-dTotalRecall-53 S21 and ask TOOL-dTotalRecall-108, over TOOL-dCalibratedLens-20's Serves
+  read with TOOL-dTotalRecall-53 S21 and S4, over TOOL-dCalibratedLens-20's Serves
   line, as that unit's §4 Evidence and TOOL-dCalibratedLens-42 S2 state it. The plant writes no keep at this order: the
   `keep` row is unit 5's, at order 11, and unit 5 adds its keep to this plant in that pass (round-2 id
   1, `TOOL-dCalibratedLens-35`). A `record_kinds.py` absent from the scratch tree's kit prints
@@ -79,6 +78,15 @@ build folders only (TOOL-dCalibratedLens-20 §4 Evidence). Without them S2's pla
   `loop-review` row's home rewritten in place to the bare folder, which TOOL-dTotalRecall-42 S4
   refuses naming the row. Its red rests on that clause; no case here expects a cross-graded record,
   since -42 S5 gives none. Observed by AC3.
+- **S4** — The Serves kind outside the build folders (this unit builds what ask TOOL-dTotalRecall-108
+  asked). `tools/memory-tree/tree_lib.py#read_bindings` gains a keyword `extra=()`: tracked paths that
+  `#record_paths` does not admit, each classified as a build folder's record is, by the same head read
+  and Serves grammar. `tools/memory-tree/record_kinds.py#read_written_kinds` passes as `extra` each of
+  its paths that `record_paths` does not admit, every one a path a `fields` row's home admits, so
+  `derive_record_kind` is given the Serves kind of a record under any `fields` row's home. Every other
+  caller of `read_bindings` passes none, so the memory hygiene population is unchanged. The fixture
+  plant `serves-outside-builds` joins `record_kinds.py --fixture`. The build run closes ask row
+  TOOL-dTotalRecall-108 when this unit lands. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -102,7 +110,7 @@ build folders only (TOOL-dCalibratedLens-20 §4 Evidence). Without them S2's pla
 - **consumes-from** `TOOL-dCalibratedLens-2` — `write_ledger_snapshot` and the `value-ledger` row, whose home S1 narrows; without them the plant has no snapshot to grade
 - **consumes-from** `TOOL-dCalibratedLens-3` — `write_loop_record`, the `loop-review` row and the `--fixture` frame the plant joins; without them there is no record and no plant runner
 - **consumes-from** `TOOL-dCalibratedLens-20` — the `**Serves:**` line on the snapshot and the record, the kind AC3's grading reads
-- **consumes-from** external — TOOL-dTotalRecall-1, -42 S5 and -53 S21, DEFERRED at base, and ask TOOL-dTotalRecall-108 in `memory/builds/dTotalRecall/BACKLOG.md`, without which the check grades no record under `memory/loop-review/`
+- **consumes-from** external — TOOL-dTotalRecall-1, -42 S5 and -53 S21, DEFERRED at base: `record_kinds.py`, `derive_record_kind` and `read_bindings`, which S4 extends so the check grades a record under `memory/loop-review/`
 - **hands-off** `TOOL-dCalibratedLens-32` — the `three-homes` plant and its scratch worktree, which that unit's `bare-home` case mutates (round-2 id 26)
 - **hands-off** `TOOL-dCalibratedLens-33` — the plant's committed records, which that unit's `disjoint-homes` case lists (round-2 id 2)
 - **hands-off** `TOOL-dCalibratedLens-35` — the records the plant writes, which that unit's `graded-by-a-row` case grades (round-2 id 1)
@@ -130,10 +138,14 @@ record", and unit 5 adds one to this plant when it lands the `keep` row.
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `three-homes` | `--fixture` plant name | none |
+| `extra` | keyword of `read_bindings` (S4) | none |
+| `serves-outside-builds` | `record_kinds.py --fixture` plant (S4) | none |
 
 ### Files touched (estimate)
 
 - `tools/loop/loop_review.py` — S2 and S3, the plant
+- `tools/memory-tree/tree_lib.py` — S4, `read_bindings`' `extra`
+- `tools/memory-tree/record_kinds.py` — S4, `read_written_kinds` and the `serves-outside-builds` plant
 
 ### Alternatives rejected
 
@@ -175,18 +187,25 @@ record", and unit 5 adds one to this plant when it lands the `keep` row.
 - **AC3** — When the same plant runs with the snapshot's `**Window:**` line cut, `record_kinds.py
   --check` exits 1 naming the snapshot's path and `Window` and not the record.
   Red when: the missing field passes, or the record is named for the snapshot's field.
-  fixture: the red needs ask TOOL-dTotalRecall-108 served and TOOL-dCalibratedLens-20's Serves line, both
-  build-run preconditions (§2); without them the check grades no record and exits 0, and the build run
-  waits for the ask rather than editing the plant.
+  fixture: the red needs S4 and TOOL-dCalibratedLens-20's Serves line (§2); without S4 the check
+  grades no record under `memory/loop-review/` and exits 0, the break S4's arm stages.
+- **AC4** — When `python tools/memory-tree/record_kinds.py --fixture --plant serves-outside-builds`
+  runs, its scratch tree holding a `fields` row homed at `memory/loop-review/*-loop-review-*.md` and one
+  committed record there whose `**Serves:**` line names `loop-review` and which lacks its `Window`
+  field, the check exits 1 naming the record's path and `Window`; with the field present it exits 0;
+  and `read_bindings` called with no `extra` over the same tree returns no row for that path.
+  Red when: a record outside the build folders is graded by no row, or a caller passing no `extra`
+  sees the path.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `record-kinds` · `memory-hygiene self-test` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures`
 
 The loop kit's leg `loop-review selftest` (TOOL-dCalibratedLens-2 S11) is not in the manifest at base
 and is named here in prose; it runs the plant once that unit lands.
 
 New arm: tools/loop/loop_review.py · covers AC2 AC3 · the `three-homes` plant, staged red by the snapshot's `**Window:**` line cut; its home red twin is `TOOL-dCalibratedLens-32`'s · none
+New arm: tools/memory-tree/record_kinds.py · covers AC4 · the `serves-outside-builds` plant, run by `--selftest` under the memory-hygiene suite, staged red by a `read_written_kinds` that passes no `extra` · none
 
 ## 8. Open questions
 
@@ -212,10 +231,17 @@ none
   added to the consumes-from lines, and S2's grading read through TOOL-dTotalRecall-53 S21 and -108, by
   the brief prompts/2026-11-04-prompt-TOOL-dCalibratedLens-1-crosscheck-audit-disposal.md (review
   2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit, items M6)
+- rev-5 · 2026-12-04 · §2 S2 S4 §3 §4 AC3 AC4 §7 §10 · the Serves kind of a record outside the build
+  folders moved into this unit as S4, `read_bindings` taking `extra` paths from `read_written_kinds`,
+  with AC4, its arm and its legs, and ask TOOL-dTotalRecall-108 withdrawn, by the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 17.
 
 ## 10. Reuse audit
 
-The seam extended is TOOL-dTotalRecall-42 S1's home grammar, a row's home narrowed to its id-rule's
+S4 extends `tools/memory-tree/tree_lib.py#read_bindings` and
+`tools/memory-tree/record_kinds.py#read_written_kinds`, the seams the ask-fold record names, both
+tracked at `418a4dfed`. The seam extended is TOOL-dTotalRecall-42 S1's home grammar, a row's home narrowed to its id-rule's
 glob, applied to three rows instead of one. `python tools/codebase-map/reuse_lookup.py "isolate each
 reader so one failure becomes an unread line, never the walk's exit"`, run once for this disposal's
 set, ranked name stems only (`read_text`, `read`, `walk`), none a registry home; `record_kinds.py` is

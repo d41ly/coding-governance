@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Workflow|Agent|AskUserQuestion",
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Workflow|Agent|AskUserQuestion|mcp__ccd_turn__wrap_up",
         "hooks": [
           {
             "type": "command",

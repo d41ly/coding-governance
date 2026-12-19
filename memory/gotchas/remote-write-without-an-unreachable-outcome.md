@@ -3,6 +3,10 @@ name: remote-write-without-an-unreachable-outcome
 description: a compare-and-swap push to a shared ref names its outcomes for won, lost and refused but none for a remote it cannot reach, so the builder either blocks every write or mints locally and collides on reconnection
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#M13
 ---
 
 # A remote write has no unreachable-remote outcome

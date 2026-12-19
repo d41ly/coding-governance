@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-45 — the spec audit of units 30 to 37: its 32 medium and low findings, closed in one batch
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -94,8 +94,8 @@ observes every item at its tip.
 - **S6** — Id 6, item M5 (with id 24). The `[[gate_leg]]` of `session-predicate callers (asked only at
   the act)` in `tools/loop/kit.toml`, its one declaration (TOOL-dWitnessedBar-11 S1), carries `ceiling
   = 300`, the value `review-join ban (no ref-keyed join)` carries (`tools/gate-legs.json:717-724`), and
-  `leg_factory.py --write` renders it into `tools/gate-legs.json`, hand-written as the stand-in until
-  TOOL-dWitnessedBar-11 lands. Its `tools/run-gates/ceiling-evidence.txt` row is written by
+  `leg_factory.py --write` renders it into `tools/gate-legs.json`, the landed
+  `tools/run-gates/leg_factory.py#run_write`, so no row is hand-written. Its `tools/run-gates/ceiling-evidence.txt` row is written by
   `derive-ceilings.py --write` from the close's measured run. `TOOL-dRankedPlan-31`'s Files touched
   gains that file through its hands-off edge. Observed by AC5.
 - **S7** — Id 24, item M5 (with id 6). `TOOL-dRankedPlan-31` §7 names `govkit selfcheck`,
@@ -152,8 +152,8 @@ observes every item at its tip.
   and `leg_factory.py --write` renders `tools/gate-legs.json`: `build-index selftest` gains
   `{prefix}/loop/`, and `loop selftest` gains `{prefix}/memory-tree/`. `TOOL-dRankedPlan-37` AC11
   reads: the descriptor guard holds the added entries beside its `{kit}/`, and the rendered manifest
-  guard holds the same entries. Until TOOL-dWitnessedBar-11 lands, the manifest edit is the hand-written
-  stand-in. Observed by AC13.
+  guard holds the same entries. The factory is landed, `tools/run-gates/leg_factory.py#run_write`, so
+  no manifest edit is hand-written. Observed by AC13.
 - **S19** — Id 30, item M14. As built the seam `TOOL-dRankedPlan-36` S2 widens is
   `tools/loop/scenario.py#derive_move_scenarios(root, state, facts, moves)`: the writer's one call,
   in `tools/loop/loop_transition.py#write_transition`, passes the pending move's facts and the
@@ -303,8 +303,8 @@ units' hands-off edges, so each lands in its own unit's pass and is observed her
 - `tools/lib/extract_code.py`, `tools/lexicon/extract_code.py`, `tools/codebase-map/extract_code.py`,
   `tools/loop/extract_code.py`: S10's `heredoc` token
 - `tools/loop/kit.toml`, `tools/memory-tree/kit.toml`: S6, S18
-- `tools/gate-legs.json`: S6, S18, rendered by `leg_factory.py --write`, hand-written as the stand-in
-  until TOOL-dWitnessedBar-11 lands
+- `tools/gate-legs.json`: S6, S18, rendered by `leg_factory.py --write`
+  (`tools/run-gates/leg_factory.py#run_write`)
 - `tools/run-gates/ceiling-evidence.txt`: S6
 - `tools/loop/scenario.py`, `tools/loop/loop_transition.py`: S22
 - `tools/memory-tree/tree_lib.py`: S23
@@ -357,7 +357,8 @@ units' hands-off edges, so each lands in its own unit's pass and is observed her
   least 1.
   Red when: the new leg has no ceiling or no `enforces`, its manifest row differs from its
   declaration, or its meta-gates are unnamed.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the descriptor probe is read.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so the descriptor probe and the
+  factory's check are both read.
 - **AC6** — When `python ratify.py --fixture --seed <dir> --build tFix` runs over a fresh scratch
   repository, its `.memory-tree.conf` declares `tooling:TOOL` and the seeded record's `**Serves:**` line
   binds.
@@ -388,7 +389,8 @@ units' hands-off edges, so each lands in its own unit's pass and is observed her
   tools/run-gates/leg_factory.py --check` exits 0.
   Red when: a suite reads a sibling kit its guard does not name, or a guard is widened in the manifest
   alone.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the two reads are compared.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so the two reads and the
+  factory's check are all read.
 - **AC14** — When `grep -n "derive_move_scenarios("` runs over the loop kit's `loop_transition.py` at
   this unit's tip, the call passes the pending move's facts and the build's earlier moves.
   Red when: the first move's admitted scenario never reaches the check.
@@ -453,6 +455,7 @@ New arm: tools/memory-tree/tree_lib.py · covers AC18 · the backslash and UNC c
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-46`, the hands-off edge to `TOOL-dRankedPlan-47`, the hands-off edge to `TOOL-dRankedPlan-48`, the hands-off edge to `TOOL-dRankedPlan-49`, the hands-off edge to `TOOL-dRankedPlan-52`, each the reciprocal of that promoted unit's own edge (spec audit of units 38 to 45, `reviews/2026-10-27-review-TOOL-dRankedPlan-38-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-28 · §2 S6, S7, S18 · §4 Evidence, Files touched · §6 AC5, AC13 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, row 63: a leg's `ceiling` and guards go on its one `[[gate_leg]]` declaration and `tools/gate-legs.json` is rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S2), hand-written as the stand-in until that unit lands; S7 names `gate-leg conformance` and `core meta-check`, and AC5 reads the new leg's `enforces`.
 - rev-4 · 2026-12-03 · S19 · AC14 · §7 · §8 F1 · S19 and AC14 name `derive_move_scenarios` and its landed arguments as the signature and call site to widen, the writer never calling `derive_step_scenarios`; F1 opens for the owner which leg the `loop selftest` items name, as row 51 notes for S18; three guarded legs that `tools/lexicon/extract_code.py` and `tools/memory-tree/tree_lib.py` trip join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, row 57.
+- rev-5 · 2026-12-04 · S6 · S18 · AC5 · AC13 · §4 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S6's and S18's hand-written manifest stand-ins, their Files touched note and the fixture waits of AC5 and AC13 go, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 18.
 
 ## 10. Reuse audit
 

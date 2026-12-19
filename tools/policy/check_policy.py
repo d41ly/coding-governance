@@ -7168,7 +7168,6 @@ def run_pass_lane_case(name):
                        "beside `Pass: none` and no unit id", rc == 0, f"exit {rc} · {render_said(out, 'red-fix limits')}"))
         rc, _out, _err = run_pass_adapter("HEAD~1")
         seen = read_lane_status()
-        rerun = f"bash {case['adapter']} --base HEAD~1 exited {rc}, the leg {seen[0]}"
         checks.append(("on", "step 7 · over the fix commit the adapter exits 0 and its run record reads the planted leg `ok`",
                        rc == 0 and seen[0] == "ok", f"exit {rc} · run record {seen[0]} · ledger {seen[1]}"))
         checks.append(check_product_write("on", f"step 8 · the lane closed with the red: the gate refuses, its stderr equal "
@@ -7176,7 +7175,7 @@ def run_pass_lane_case(name):
         folder = t / case["memroot"] / "builds" / case["build"] / "build"
         held = set(folder.glob("*-red-fix-*.md"))
         rc, out = run_case_argv(t, [sys.executable, case["records"], "new", "red-fix", "--build", case["build"], "--unit", unit,
-                                    "--leg", leg, "--red-line", red_line, "--commit", fix, "--rerun", rerun])
+                                    "--leg", leg, "--red-line", red_line, "--commit", fix])
         new = sorted(p.name for p in set(folder.glob("*-red-fix-*.md")) - held)
         checks.append(("on", "step 9 · the record door exits 0 for the fix commit and writes one red-fix record in the "
                        "build folder", rc == 0 and len(new) == 1, f"exit {rc} · {', '.join(new) or render_said(out, 'refused')}"))

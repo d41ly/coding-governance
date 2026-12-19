@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 15 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 15 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0397@155d665e whole
 **Carries:** node:item.design.streams
@@ -80,8 +80,8 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
 - **S4** — The opt-in signal, the build README front-matter key `stream-plan: <date>`, an ISO date, read by
   `when` through `gen_build_index.parse_front_matter` (`:405`) and added to `FRONT_MATTER_KEYS`
   (TOOL-dTotalRecall-4 S1) as an authored, optional key (§8 F2). Under `opt-in` its presence is "the
-  brief or the owner asks"; under `always` and `off` it is not read. Build-run precondition:
-  TOOL-dTotalRecall-4 landed. Observed by AC5.
+  brief or the owner asks"; under `always` and `off` it is not read. `FRONT_MATTER_KEYS` is landed at
+  HEAD 418a4dfed in `tools/memory-tree/gen_build_index.py`. Observed by AC5.
 - **S5** — The record. `write` names it `memory/builds/<slug>/build/<date>-build-<unit id>-stream-plan-<n>.md`,
   `<unit id>` the build's unit with the lowest declared order, ids ordered as `gen_build_index` orders
   them, and `<n>` one past the highest `<n>` already tracked for that build; the record opens with
@@ -89,8 +89,8 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
   tables (TOOL-dTotalRecall-25 §4 "Data model"). The `stream-plan` row's `writer` cell in
   `tools/memory-tree/record-kinds.toml` moves from `hand` to `python plan_streams.py write <slug>
   --from <file>` through TOOL-dTotalRecall-18's landed verb; the row's `unarmed` key
-  (TOOL-dTotalRecall-42 S3) stays until a build writes the first plan. Build-run precondition:
-  TOOL-dTotalRecall-25 and -42 landed. Observed by AC7.
+  (TOOL-dTotalRecall-42 S3) stays until a build writes the first plan. The `stream-plan` row and
+  `tools/memory-tree/record_kinds.py#check_stream_plan` are landed at HEAD 418a4dfed. Observed by AC7.
 - **S6** — The planning workflow, `tools/workflows/plan-streams.template.js`, rendered to
   `tools/workflows/plan-streams.js` by `check-protocol-parity.test.sh --render` with the token
   `MEMORY_TREE_DIR`, declared by a `[[files]]` row of `tools/workflows/kit.toml` and a row of the render
@@ -110,8 +110,8 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
   This unit is that row's body: `when` is the predicate its route from `design.overlaps` reads
   ("where `policy.design.streams-when` holds for the build"), the workflow is its actor, `check` its
   witness, and its `returns` names `record-kind.stream-plan`; where the landed row names another
-  actor or return, the pass amends that one row in place and records it as a rev. Build-run
-  precondition: TOOL-dDeclaredLoop-12 landed. Observed by AC10.
+  actor or return, the pass amends that one row in place and records it as a rev. The row is landed at
+  HEAD 418a4dfed in `tools/loop/loop.toml`, actor `role:gov-planner`. Observed by AC10.
 - **S8** — The key's catalogue row. `design.streams-when` in `tools/policy/catalogue.toml` (:931-935)
   gains `summary = "Whether Design's planner runs the planning workflow to group a build's units into
   streams: only where the build asks, on every build, or never."` and `usage = 'design.streams-when =
@@ -122,6 +122,16 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
   verbs, the opt-in key and the record; `KIT_MEMORY_TREE_VERSION` in
   `tools/memory-tree/check-memory-hygiene.sh` moves. NOT OBSERVED by a criterion: prose and a version,
   graded by the `memory hygiene` and `kit/dogfood doc parity` legs at the close.
+- **S10** — The `plan` entry runs the planning workflow. At HEAD 418a4dfed the `plan` entry of
+  `tools/roles/workflows.toml` reads `driver = "agent"` and `harness = "none"`. It becomes `driver =
+  "workflow"` and `harness = "{prefix}/workflows/plan-streams.js"`, with one `[[workflow.stages]]` row,
+  `key = "planner"`, `role = "gov-planner"`, `receives = []` and `returns = []`, graded by
+  `tools/roles/check_roles.py`'s R9; its `roles`, `kind`, `checklist`, `orientation` and `trigger` stay.
+  `render_agents.py --write` re-renders `.claude/roles.json`, and S6's harness throws, naming `roles`,
+  on a call without it. This is TOOL-dIndexedDesign-38 S18's change (report id 34), built here, at the
+  order of the unit that lands `plan-streams.js`, so the harness is never declared before it exists.
+  The build run closes ask TOOL-dIndexedDesign-27 in `memory/builds/dIndexedDesign/BACKLOG.md` when this
+  unit lands. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -132,8 +142,8 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
 - Running the planning workflow from a driver verb: the item's route reads `when`, and until the loop
   runs items the main loop that reaches `design.overlaps` runs `when` and launches the workflow on
   `run`.
-- The `plan` workflow entry's harness, driver and stages in `tools/roles/workflows.toml`: an ask in
-  dBoundRoles' `BACKLOG.md` (§8 F3), never an edit here.
+- The `plan` entry's keys beside S10's three: `roles`, `kind`, `checklist`, `orientation` and
+  `trigger` stay as `tools/roles/workflows.toml` holds them (§8 F3).
 - A guard on who writes `stream-plan:`. Opting in costs one agent and writes one record; a guard like
   check 89's for `spec-audit:` is not this clause's.
 - Choosing a minimal or balanced stream count: the agent groups, the check refuses only a plan that
@@ -143,7 +153,7 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
 
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, through which `when` reads `design.streams-when` by its literal key
 - **consumes-from** `TOOL-dIndexedDesign-2` — `record.overlap`, the overlap record whose rows, taken from `derive_design_overlaps`, `context` hands the planner and `check` prints beside its findings
-- **consumes-from** external — TOOL-dTotalRecall-25's `stream-plan` row and `check_stream_plan`, TOOL-dTotalRecall-4's `FRONT_MATTER_KEYS`, TOOL-dTotalRecall-18's column verb and -42's `unarmed` key; TOOL-dBoundRoles-1's `gov-planner` slot; TOOL-dDeclaredLoop-12's `item.design.streams` row; each DEFERRED at base and an ancestor's
+- **consumes-from** external — the `stream-plan` row and `tools/memory-tree/record_kinds.py#check_stream_plan`, `FRONT_MATTER_KEYS` in `tools/memory-tree/gen_build_index.py`, the registry's `unarmed` key; the `gov-planner` slot and the `plan` entry of `tools/roles/workflows.toml`; `tools/loop/loop.toml`'s `item.design.streams` row; each landed at HEAD 418a4dfed
 - **hands-off** external — dWellOiledMachine's pick and a head read the stream plan; dDeclaredLoop's route evaluator reads `plan_streams.py when` for the route out of `design.overlaps`
 - **hands-off** `TOOL-dIndexedDesign-37` — S1's `derive_write_meet` and arm (c), whose filter that unit replaces with `check_meet_path` so root files meet (report id 39, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 34 and 51, each a scope item of that batch unit
@@ -208,6 +218,7 @@ reds too, the finding the agent revises against.
 | `when`, `context`, `write`, `check`, `--fixture` | verbs of `plan_streams.py` | none |
 | `plan-streams.template.js`, `plan-streams.js` | workflow harness and its render | none |
 | `stream-plan` | README front-matter key | none declared |
+| `planner` | `[[workflow.stages]]` key of the `plan` entry, S10 | none |
 
 ### Fixture
 
@@ -234,6 +245,7 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
 - `tools/policy/catalogue.toml`: S8
 - `tools/policy/unsummarised-keys.txt`: the render of `policy.py lists --write`, never the edit
 - `tools/memory-tree/README.md`, `tools/memory-tree/check-memory-hygiene.sh`: S9
+- `tools/roles/workflows.toml`: S10's `plan` entry; `.claude/roles.json` its render, never the edit
 
 ### Alternatives rejected
 
@@ -311,11 +323,16 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
 - **AC10** — When `grep -A12 'tag = "item.design.streams"' loop.toml` runs in the loop kit's
   directory, it prints `item.design.overlaps` among the needs and `record-kind.stream-plan` as the return.
   Red when: the item's row returns another record than the plan this unit writes.
-  fixture: `loop.toml` is TOOL-dDeclaredLoop-12's, absent at base until it lands.
+  fixture: `tools/loop/loop.toml`, landed at HEAD 418a4dfed.
+- **AC11** — When `python tools/roles/handoff.py stage-efforts plan` runs at the pass tip, it prints a
+  `planner` key; `python tools/roles/check_roles.py` exits 0 over the `plan` entry with driver
+  `workflow` and its harness S6's planning workflow; and a stub run of that harness with no `roles`
+  throws naming `roles`.
+  Red when: the `plan` entry still declares `harness none`, or the harness spawns with no roles.
 
 ## 7. Gates
 
-`build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `kit/dogfood doc parity` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `spawn-guard self-test`
+`build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `kit/dogfood doc parity` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `spawn-guard self-test` · `roles catalogue` · `roles adopter self-test` · `check-wiring self-test`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the `--selftest` arm running `plan_streams.py --fixture` per case, its failing case staged by arm (c) testing only same-order units · none
 
@@ -339,15 +356,11 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - **F3 — The `plan` workflow entry gives the planner `harness none` and driver `agent`
   (TOOL-dBoundRoles-1 S4, its §8 F1), where the clause needs a planning workflow.** Options: (a) an
   ask in dBoundRoles' `BACKLOG.md`; (b) edit that spec; (c) leave the entry stale. RESOLVED (agent,
-  2026-10-28, delegated): (a), rung 3: a parent's spec is never edited here, and the harness spawns as
-  `gov-planner` whatever the entry says, so the ask is not a precondition of this unit. Target build:
-  dBoundRoles. Text: "THE `plan` WORKFLOW HAS A HARNESS. dIndexedDesign's `design.streams` runs the
-  planning workflow `tools/workflows/plan-streams.js`, and TOOL-dBoundRoles-1 S4 declares the `plan`
-  entry `harness none`, driver `agent`, so `handoff.py stage-efforts plan` and `harness-args` name no
-  stage for it (TOOL-dIndexedDesign-15 §8 F3)." Accept line: "accept the `plan` entry of
-  `tools/roles/workflows.toml` declares driver `workflow`, harness `{prefix}/workflows/plan-streams.js`
-  and stages `{ planner = "gov-planner" }`, seen as `python handoff.py stage-efforts plan` printing a
-  `planner` key". widens: none · relaxes: none
+  2026-10-28, delegated): (a), rung 3: a parent's spec is never edited here. That ask,
+  TOOL-dIndexedDesign-27, is withdrawn: dBoundRoles is CLOSED, and this unit changes the entry in
+  `tools/roles/workflows.toml` itself as S10, the change TOOL-dIndexedDesign-38 S18 specced, moved to
+  the unit that lands its harness. The build run closes that row when this unit lands.
+  grants: PLAY-dClosedLoop-3 the `plan` entry's `driver`, `harness` and stages. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -357,6 +370,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-2 · 2026-10-28 · §3 · the Edges block gains the hands-off bullets mirroring the consumes-from edges of TOOL-dIndexedDesign-37, TOOL-dIndexedDesign-38,
   promoted by the round-1 spec audit of this build; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 S4, S5, S7, S10 · §3 non-goal, Edges · §4 Inventory, Files touched · §6 AC10, AC11 · §7 · §8 F3 · the landed preconditions re-cite `tools/memory-tree/gen_build_index.py`, `tools/memory-tree/record_kinds.py#check_stream_plan` and `tools/loop/loop.toml` and drop the wait, and F3's ask is withdrawn as S10 changes the `plan` entry of `tools/roles/workflows.toml`, moved from TOOL-dIndexedDesign-38 S18, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 26, 27.
 
 ## 10. Reuse audit
 

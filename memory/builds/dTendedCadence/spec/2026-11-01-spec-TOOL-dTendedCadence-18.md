@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-18 — five gateable drift signals as core legs, the reading tree, and the remote-CI reading's liveness
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 6 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0499@2480b868 whole
 **Carries:** node:policy-key.maintain.reading-tree
@@ -52,10 +52,15 @@ TOOL-dTendedCadence-4 (`derive_reading_owner`, `read_policy_value`) and TOOL-dTe
   copy-installed kits. It holds two halves (§4 "The block"):
   - the judge, `run_signal_leg(signals, bounds)`: `signals` a list of I4 records, `bounds` a dict from
     signal name to an integer ceiling or a set of offender ids, a name it lacks taking the record's own
-    `tolerance`. It prints `<signal> <value> of <of> · ok` or `· over` for a live record, an `over`
-    id-set record followed by one `  new <id>` or `  stale <id>` line per moved id,
-    `<signal> · not asked: <why>` and `<signal> · dead probe: <why>`, and returns 1 when a gateable
-    record is over or dead, 2 when a record has neither a bound nor a tolerance, 0 otherwise; and
+    `tolerance`. It prints `<signal> <value> of <of> · ok` or `· over` for a live record with a bound
+    or a tolerance, an `over` id-set record followed by one `  new <id>` or `  stale <id>` line per
+    moved id, `<signal> · not asked: <why>` and `<signal> · dead probe: <why>`, and returns 1 when a
+    gateable record is over or dead, 2 when a gateable record has neither a bound nor a tolerance, 0
+    otherwise. A record whose `gateable` is False and that has neither is report-only, as
+    `lexicon_marginal_offense_rate` is at `418a4dfed` (`"tolerance": None, "gateable": False`,
+    `tools/drift-audit/drift_report.py#build_lexicon_marginal_offense_rate`): it prints `<signal>
+    <value> of <of> · report only, no pin`, the engine's own status for such a record, and judges
+    nothing, so it neither reds nor refuses the leg; and
     `render_signal_offenders(signals, bounds)`, the `<signal>\t<detail key>` keys of I5 for exactly the
     records `run_signal_leg` reds, moved out of `render_drift_offenders` (`drift_report.py:3985-4020`)
     with `derive_row_identity` (`:3746`) and `extract_unlocated` (`:3734`);
@@ -136,7 +141,8 @@ TOOL-dTendedCadence-4 (`derive_reading_owner`, `read_policy_value`) and TOOL-dTe
 - **S6** — `drift-audit records` stays (§8 F4), its `--check` no longer reaching the five: `SIGNALS`
   (`drift_report.py:3521-3538`) holds none of them, their bodies leave the module, and the leg keeps
   grading what remains: the ratchet and language-mode findings (`:4360-4363`), any gateable signal still
-  there (the lexicon's until TOOL-dMindYourWords-16 moves them) and admission (TOOL-dTendedCadence-4).
+  there (the lexicon's three, which TOOL-dMindYourWords-16, a descendant, moves after this unit lands) and
+  admission (TOOL-dTendedCadence-4).
   The five `[[reading]]` rows TOOL-dTendedCadence-8 wrote leave `tools/drift-audit/kit.toml`, since a
   leg's witness is not a reading (layer-expansions:191-195).
   **Readers:** by name: `tools/drift-audit/drift_report.py` (`SIGNALS`, `:506-712`, `:713-831`,
@@ -189,7 +195,8 @@ TOOL-dTendedCadence-4 (`derive_reading_owner`, `read_policy_value`) and TOOL-dTe
 
 ## 3. Non-goals (OUT)
 
-- The lexicon's three signals: TOOL-dMindYourWords-16, re-pointed at S1's factory by ask TOOL-dTendedCadence-26.
+- The lexicon's three signals: TOOL-dMindYourWords-16, a descendant of this build since deviation 522, which
+  builds its legs on S1's `run_signal_leg` after this unit lands; this unit moves none of them.
 - Filing a dead reading or an over-pin offender: TOOL-dTendedCadence-15 (`maintain.file`).
 - The leg factory, the `pack` key, the ledger factory and the `ratchet` pack: their parents, called.
 - `DEAD_FILED`, retired by the unit that files dead readings, TOOL-dTendedCadence-15.
@@ -207,7 +214,8 @@ TOOL-dTendedCadence-4 (`derive_reading_owner`, `read_policy_value`) and TOOL-dTe
 - **hands-off** `TOOL-dTendedCadence-12` — `maintain.reading-tree`, the tree its repo-scoped reading is taken in
 - **hands-off** `TOOL-dTendedCadence-16` — `maintain.reading-tree`, the tree its readings sit beside, node-scoped ones read in place
 - **hands-off** `TOOL-dTendedCadence-1` — `maintain.reading-tree`, through the reading pass the walk calls, and the liveness that makes a reading `dead`
-- **consumes-from** external — TOOL-dDeclaredLoop-1 S1, TOOL-dWitnessedBar-11, -13, -14, -16 and -28 S10, PLAY-dOrderedCharter-19 S12, each specced and unbuilt at base; TOOL-dMindYourWords-16, not an ancestor, re-pointed by ask TOOL-dTendedCadence-26
+- **consumes-from** external — TOOL-dDeclaredLoop-1 S1, TOOL-dWitnessedBar-11, -13, -14, -16 and -28 S10, PLAY-dOrderedCharter-19 S12, each specced and unbuilt at base
+- **hands-off** external — TOOL-dMindYourWords-16, of dMindYourWords, a descendant since deviation 522: `run_signal_leg`, the judge of S1's `signal_leg_py` block, which that unit's three lexicon legs carry inline and print through rather than a judge of their own
 - **hands-off** `TOOL-dTendedCadence-42` — the move of `PRODUCT_GLOBS`, whose two missed adopter instructions that unit redirects (review id 31)
 - **hands-off** `TOOL-dTendedCadence-46` — `resolve_reading_tree`, the scratch tree that unit's disposal probe runs in (review id 43)
 - **hands-off** `TOOL-dTendedCadence-48` — the signal table's moved rows, the shared scratch-tree helper and its path, the carriers row, the legs' dossiers and the manifest re-stamp, which the minors batch repairs (review ids 18, 29, 35, 36, 37, 47)
@@ -220,9 +228,9 @@ The five are the gateable signals drift-audit computes for itself, each `"gateab
 its pin (`drift_report.py:544`, `:762`, `:926`, `:1177`, `:2174-2177`), reached by `--check`
 (`:4364-4366`) through the leg `drift-audit records` (`tools/gate-legs.json:1052-1068`). The design
 draws the line: a signal that decides a position is a core witness, and each of the five moves to the
-layer whose records it grades (layer-expansions:189-195). TOOL-dMindYourWords-16 makes the same move
+layer whose records it grades (layer-expansions:189-195). TOOL-dMindYourWords-16 specs the same move
 for the lexicon's signals; this is the kind's second instance, so the charter's reuse rule extracts the
-factory (the spec brief's settled 6). Repeated readings at one (head, base, signal) differed in 14 of
+factory (the spec brief's settled 6), here, and that unit, a descendant since deviation 522, builds on it. Repeated readings at one (head, base, signal) differed in 14 of
 108 groups (gap-maint-10), which `drift-history.tsv` can measure because it keeps `base_sha` (`:3758`).
 The remote-CI signal is not asked under `--check` or `--offenders` (`:3391-3393`), and reads dead with
 no `gh` (`:3343-3344`).
@@ -403,6 +411,12 @@ holds 1. Each command runs with the fixture as its working directory.
 - **AC11** — When `grep -n "The reading tree and liveness\|maintain.dead-after" maintain.md` runs in
   `help/`, each matches.
   Red when: the page omits the section or a key.
+- **AC12** — When a `python -c` probe run from `tools/lib/` imports `signal_leg` and calls
+  `run_signal_leg` with `bounds` `{}` on one live record `{"signal": "rX", "value": 3, "of": 9,
+  "tolerance": None, "gateable": False}`, it prints `rX 3 of 9 · report only, no pin` and returns 0; the
+  same record with `"gateable": True` returns 2.
+  Red when: a report-only record returns 2 or prints `over`, or a gateable record with no bound and no
+  tolerance passes.
 
 ## 7. Gates
 
@@ -453,11 +467,12 @@ New arm: tools/lib/resolve-python.test.sh · covers AC6 · the `signal_leg_py` p
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 42, 46, 48); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §6, §10 · the wait on ask TOOL-dTendedCadence-26 dropped: dMindYourWords gains dTendedCadence as a parent, so TOOL-dMindYourWords-16 builds its legs on S1's `run_signal_leg`, handed over by a new hands-off external Edge, and S6, the non-goal, the design and the reuse audit no longer read that unit as landing first, and the report-only record and offenders hand-off aligned, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 522 (decision PLAY-dClosedLoop-1005), and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 21.
 
 ## 10. Reuse audit
 
-The seams extended: TOOL-dMindYourWords-16 S1-S5, the first instance of this move, whose line grammar
-the block keeps; the parity-block route for `tools/lib/` contents (`tools/lib/resolve-python.test.sh:168-241`);
+The seams extended: the line grammar TOOL-dMindYourWords-16 S1-S5 specs for this move, which the block
+keeps and that unit, now a descendant, consumes from S1 rather than building first; the parity-block route for `tools/lib/` contents (`tools/lib/resolve-python.test.sh:168-241`);
 the five bodies, the offender keys and the context they read, moved rather than rewritten
 (`drift_report.py:460-479`, `:506`, `:588-700`, `:713`, `:884`, `:1038`, `:2158`, `:3734-3751`,
 `:3985-4020`); the ledger factory and the `ratchet` pack for the bounds (TOOL-dWitnessedBar-13, -14);

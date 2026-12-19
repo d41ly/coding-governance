@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-8 — the full kickoff only where `kickoff.runs` says: a `kickoff —` line beside the card
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0376@f1c33063 whole
 **Carries:** node:policy-key.kickoff.runs
@@ -62,6 +62,16 @@ stand-in's paragraph reading that line instead of its fixed predicate.
   line.
 - **S6** — `help/orientation-card.md` (TOOL-dPlacedRequest-9's page) gains a paragraph on the
   `kickoff —` line: its four values, its three verdicts and when it is printed. Observed by AC8.
+- **S7** — The two plan keys read where the reader coverage counts them.
+  `skills/session-kickoff/manifest-check.sh#read_card_policy`, the card's one policy reader, gains
+  `kickoff.runs` (default `no-ready-card`), which S1 reads, and `plan.kickoff` (default
+  `offer-next`), which TOOL-dRankedPlan-7 reads, each in the three places the reader keeps per key:
+  a case of its key list with the catalogue default, one literal `policy.py get <key>` line in its
+  get case list, and the key's closed value set from its row in `tools/policy/catalogue.toml` in its
+  value check. Its header comment's key list and its refusal text name both keys. The landed `.sh`
+  row of `tools/policy/check_policy.py#READER_SHAPES` counts each literal line, so
+  `tools/policy/check_policy.py#scan_reader_keys` reads both keys and this unit adds no
+  `READER_SHAPES` row. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -72,13 +82,14 @@ stand-in's paragraph reading that line instead of its fixed predicate.
 - What Plan does with a request under `plan-absorbs`: Plan's items, units 2 and 16 among them.
 - The catalogue row: `tools/policy/catalogue.toml:204` already holds `kickoff.runs` with its four
   values and default, and no unit writes a catalogue row.
-- The reader-coverage arm's view of a `read_card_policy` read: §8 F6 asks dPlacedRequest for it.
+- A `READER_SHAPES` row for a `read_card_policy <key>` call: S7 spells each read in the shape the
+  landed `.sh` row already counts (§8 F6).
 
 ### Edges
 
 - **hands-off** `TOOL-dRankedPlan-7` — `render_card`, the card whose cell list this unit leaves as it is, so unit 7's `plan —` cell joins it beside `live —`, while the computed `kickoff —` line follows the card it describes
-- **consumes-from** external — dPlacedRequest, built before this build run: `read_card_policy`, the lookup, the replay's re-key and `card-store.fixture.sh` with its stub policy kit (TOOL-dPlacedRequest-2 S6, S7, S11, S12), and the stand-in paragraph S4 arms (TOOL-dPlacedRequest-3 S5)
-- **hands-off** external — dPlacedRequest: `read_card_policy <key>` reads counted by `check_policy.py`'s reader coverage, the ask of §8 F6
+- **consumes-from** external — dPlacedRequest, landed and serving at HEAD, so nothing waits: `skills/session-kickoff/manifest-check.sh#read_card_policy`, the lookup, the replay's re-key and `skills/session-kickoff/card-store.fixture.sh` with its stub policy kit (TOOL-dPlacedRequest-2 S6, S7, S11, S12), and the stand-in paragraph S4 arms (TOOL-dPlacedRequest-3 S5)
+- **hands-off** `TOOL-dRankedPlan-7` — the `plan.kickoff` case of `read_card_policy` with its literal `get` line, S7's, which that unit's S7 consumes so its reads are counted
 - **hands-off** `TOOL-dRankedPlan-29` — the computed `kickoff —` line and §8 F6, which that unit's S9 and S23 align with TOOL-dRankedPlan-7 (round-1 spec audit, ids 10, 26)
 
 ## 4. Design
@@ -94,8 +105,11 @@ stand-in's paragraph reading that line instead of its fixed predicate.
 - `print_replay` (:721) already prints one line computed at replay and never stored, `now —`.
 - `skills/session-kickoff/SKILL.md` is 18310 bytes at base against its 18432-byte row, and
   TOOL-dPlacedRequest-3 S5 and S6 spend prose there.
-- `check_policy.py`'s reader coverage counts a `.sh` read only in the shape `policy.py get <key>`
-  (`tools/policy/check_policy.py:423-434`).
+- `check_policy.py`'s reader coverage counts a `.sh` read only in the shape `policy.py get <key>`,
+  the `.sh` row of `tools/policy/check_policy.py#READER_SHAPES`. dPlacedRequest's
+  `skills/session-kickoff/manifest-check.sh#read_card_policy` spells one literal `get` line per key
+  so that row counts it, and its key list holds neither `kickoff.runs` nor `plan.kickoff` at
+  `418a4dfed`.
 
 ### The verdict
 
@@ -140,7 +154,7 @@ stand-in, so a repository that sets no value sees no change in what its sessions
 
 ### Files touched (estimate)
 
-- `skills/session-kickoff/manifest-check.sh`: S1 to S3, and `KIT_MANIFEST_VERSION` moved
+- `skills/session-kickoff/manifest-check.sh`: S1 to S3, S7's two keys in `read_card_policy`, and `KIT_MANIFEST_VERSION` moved
 - `skills/session-kickoff/manifest-check.test.sh`: the arm the §7 line declares
 - `skills/session-kickoff/card-store.fixture.sh`: S5's plants
 - `skills/session-kickoff/SKILL.md`: S4
@@ -164,8 +178,8 @@ stand-in, so a repository that sets no value sees no change in what its sessions
 - error / empty / loading states — S2's skipped form names the cause and still gives a verdict; a
   missing card reads as neither ORIENTED nor ROUTED.
 - observability — the line itself, on every card the hooks print.
-- risks — `kickoff.runs` reds `check_policy.py`'s reader coverage once dRankedPlan lands if
-  `read_card_policy kickoff.runs` is not counted as a read (§8 F6); `every-session` costs every
+- risks — `kickoff.runs` and `plan.kickoff` would red `check_policy.py`'s reader coverage once
+  dRankedPlan lands with no literal `get` line, which S7 writes (§8 F6); `every-session` costs every
   session the full kickoff, which is what the value asks.
 - testing — S5's plants and arm, red and green.
 - migration — none.
@@ -202,6 +216,13 @@ stand-in, so a repository that sets no value sees no change in what its sessions
 - **AC8** — When `grep -n "kickoff.runs" orientation-card.md` runs over the help page, it finds S6's
   paragraph naming the four values and the three verdicts.
   Red when: the page does not describe the line.
+- **AC9** — When `python -c "import sys; sys.path.insert(0,'tools/policy'); import check_policy as c;
+  print(sorted(c.scan_reader_keys('.') & {'kickoff.runs','plan.kickoff'}))"` runs at the pass tip, it
+  prints `['kickoff.runs', 'plan.kickoff']`; and `grep -cE 'policy\.py" get (kickoff\.runs|plan\.kickoff) '`
+  over `skills/session-kickoff/manifest-check.sh` prints 2.
+  Red when: either key is read only through a `read_card_policy <key>` call with no literal `get`
+  line, so the reader coverage counts no reader of it.
+  figure: the probe prints `[]` at `418a4dfed`, PINNED 2026-12-04, so it is seen red before the pass.
 
 ## 7. Gates
 
@@ -242,10 +263,13 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC4
   `.sh` row matches only `policy.py get <key>`, so a wrapper call passing the key reads as no reader,
   for this key and for TOOL-dPlacedRequest-2's five. Liveness: a `.sh` line spelling
   `policy.py get kickoff.runs` matches. RESOLVED (agent, 2026-10-26, delegated): the reader stays
-  `read_card_policy`, the one card reader, and the main loop is asked to file an ask: target
-  dPlacedRequest, "`read_card_policy <key>` reads are invisible to `check_policy.py`'s reader
-  coverage", accept: the arm counts `read_card_policy <key>` in a `.sh` file as a read of `<key>`,
-  seen red on a planted script whose one read is that call. widens: none · relaxes: none
+  `read_card_policy`, the one card reader. The ask on dPlacedRequest is withdrawn and this unit
+  builds the deliverable, S7: dPlacedRequest made its own card keys countable with one literal `get`
+  line per key in `skills/session-kickoff/manifest-check.sh#read_card_policy`, which the landed `.sh`
+  row of `tools/policy/check_policy.py#READER_SHAPES` counts, and S7 adds `kickoff.runs` and
+  `plan.kickoff` in that shape, the second for TOOL-dRankedPlan-7. The build run closes the filed ask
+  row TOOL-dPlacedRequest-73 in `memory/builds/dPlacedRequest/BACKLOG.md` when this unit lands.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -253,6 +277,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC4
   (orientation.md:259-263), v2:1172, TOOL-dPlacedRequest-2 S6, S7, S11 and S12,
   TOOL-dPlacedRequest-3 S5, and scout A's row for this unit.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
+- rev-3 · 2026-12-04 · S7 · AC9 · §3 · §4 · §5 · §8 · the consumes-from edge on dPlacedRequest is re-cited to the landed `skills/session-kickoff/manifest-check.sh#read_card_policy` and `skills/session-kickoff/card-store.fixture.sh` and its wait is dropped; F6's ask is withdrawn and S7 adds `kickoff.runs` and `plan.kickoff` to `read_card_policy` with their literal `get` lines, observed by AC9, which TOOL-dRankedPlan-7 consumes, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 5, 6, 7.
 
 ## 10. Reuse audit
 

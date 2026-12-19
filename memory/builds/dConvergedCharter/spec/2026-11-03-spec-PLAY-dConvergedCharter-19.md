@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-19 — the guides' positional citations migrated to tags, legacy anchors kept as aliases, and the per-directory line-ending pins retired into class pins
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 12 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-4 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 12 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0493@67838f7a whole
 
@@ -36,7 +36,7 @@ Build-run preconditions, each specced and DEFERRED at base `0d1c1dda`: PLAY-dOrd
 S2-S5 (the `positional` arm under `tags.positional` and its remedy verb), PLAY-dOrderedCharter-29 S8 (a vanished
 section with no `[[alias]]` row is red), TOOL-dTotalRecall-9 (`extract_section`'s authored-heading rule),
 TOOL-dTotalRecall-10 S1 (`derive_anchor`), TOOL-dWitnessedBar-24 S2 (`tools/gate-lint/eol_class.py` and the class
-lines `*.py`, `*.js`, `*.json`, `*.toml` beside `*.sh`), ask A1 of §8 F5, and this build's PLAY-dConvergedCharter-12,
+lines `*.py`, `*.js`, `*.json`, `*.toml` beside `*.sh`), and this build's PLAY-dConvergedCharter-12,
 which retires the four `UNATTENDED-*` guides and the unattended kit's pin rows first. `PLAYBOOK-TEMPLATE.md`
 stays until PLAY-dConvergedCharter-7 removes it after this unit, so it is in this unit's population; it carries
 no positional label or citation at base (`grep -cE '§[0-9]|\bM[0-9]+\b'` prints 0), so S1 and S3 change none of
@@ -104,6 +104,15 @@ its bytes, and `SESSION-KICKOFF.md` is in the population too (§4 Files touched)
   second block writer. Observed by AC8.
 - **S9** — The docs. `WIRE-INTO-PROJECT.md`'s pin section says a kit declares a class row and an instance only
   where no class covers it, and `help/upgrade-steps.md` lists `govkit/lf-pins-to-class`. Observed by AC9.
+- **S10** — The `doc` extractor honours an authored heading, built before S1 relabels any guide.
+  `tools/playbook/tag_index.py#extract_doc` today seeds `seen` with `read_authored_anchors` and still
+  folds every heading through `derive_anchor`, so `## [section.forks] Forks` is addressed
+  `#section-forks-forks`. It changes so a `##` heading whose text opens an authored tag that
+  `tools/playbook/tag_index.py#AUTHORED_SECTION_RE` matches takes that tag's `<seg>` as its address,
+  `doc.<name>#<seg>`, the rule `extract_section` of `tools/playbook/record_extract.py` applies to a
+  record's authored heading, and every other heading keeps `derive_anchor`'s fold with `seen` seeded as
+  now, so no unauthored address moves. The plant `section-authored` joins `gov_tag.py --fixture`'s
+  `PLANTS`. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -111,7 +120,6 @@ its bytes, and `SESSION-KICKOFF.md` is in the population too (§4 Files touched)
   checks and sections included, and the `REV_SCOPE_CUTOFF` rule: PLAY-dConvergedCharter-2.
 - The guides of the unattended kit: retired with it by PLAY-dConvergedCharter-12 before this unit.
 - The class leg, its arms over the index and the four class lines: TOOL-dWitnessedBar-24 S2.
-- The `doc` extractor's change to honour an authored heading: asked of dOrderedCharter (§8 F5, ask A1).
 - Rewriting a guide's prose beyond its labels and citations: PLAY-dConvergedCharter-1 and -13.
 - Renaming a Skill or re-pointing its kit rows: PLAY-dConvergedCharter-9.
 
@@ -168,7 +176,8 @@ receives S6 through S8's step at its next `govkit update`, whose `attributes` ar
 Minted, each asked of `lexicon.py --suggest <name> --as py.function` at base and answered OK:
 `check_covered_pins`. The step id `govkit/lf-pins-to-class`, its program `lf_class_pins.py`, the surface class
 word `attributes`, the line `eol-class: … pinned per path`, and one authored tag `section.<seg>` per relabelled
-heading, BUILD-METHOD's twelve among them.
+heading, BUILD-METHOD's twelve among them. S10 mints no function, changing `extract_doc` in place, and adds
+the `gov_tag.py --fixture` plant `section-authored`.
 
 ### Files touched (estimate)
 
@@ -185,6 +194,7 @@ heading, BUILD-METHOD's twelve among them.
 - `tools/gate-lint/eol_class.py`: S7
 - `tools/govkit/steps.toml`, `tools/govkit/steps/lf_class_pins.py` (new): S8
 - `WIRE-INTO-PROJECT.md`, `help/upgrade-steps.md`: S9
+- `tools/playbook/tag_index.py`, `tools/playbook/gov_tag.py` (the plant): S10
 
 ### Alternatives rejected
 
@@ -251,6 +261,11 @@ heading, BUILD-METHOD's twelve among them.
 - **AC9** — When `grep -n "lf-pins-to-class" upgrade-steps.md` runs in `help/` and `grep -n "class row"
   WIRE-INTO-PROJECT.md` runs at the root, each names the step and the class rule.
   Red when: either page still describes per-path pins as the rule.
+- **AC10** — When `python gov_tag.py --fixture --plant section-authored` runs in `tools/playbook/`, a
+  fixture guide heading `## [section.forks] Forks` resolves as `doc.alpha#forks` under `gov_tag.py where`,
+  `doc.alpha#section-forks-forks` resolves nowhere, and the fixture's unauthored `## Intro` keeps
+  `doc.alpha#intro`.
+  Red when: an authored heading takes a third fold, or an unauthored heading's address moves.
 
 ## 7. Gates
 
@@ -260,12 +275,14 @@ New arm: tools/gate-lint/eol_class.py · covers AC7 · `check_covered_pins` over
 
 New arm: tools/govkit/selftest.py · covers AC6 AC8 · the step `govkit/lf-pins-to-class` up, witness and down on a fixture adopter, staged red by an `up` that writes the pre-step block · none
 
+New arm: tools/playbook/gov_tag.py · covers AC10 · the plant `section-authored`, staged red by `extract_doc` folding the authored heading through `derive_anchor` · none
+
 ## 8. Open questions
 
 - **F1 — How does a positional label leave a guide's address?** (a) The authored form `## [section.<seg>]
   <Title>`, the label cut from the title (I12); (b) the label cut and the fold of the bare title kept as the
   address; (c) the label kept. (c) fails the clause's "survive reordering" reading of CV2; (b) re-addresses the
-  section on every title edit; (a) pins the address and needs the extractor change ask A1 states. Rung 3. RESOLVED (agent, 2026-11-03, delegated): (a), ask A1 a build-run precondition. widens: none · relaxes: none
+  section on every title edit; (a) pins the address and needs the extractor change ask A1 states. Rung 3. RESOLVED (agent, 2026-11-03, delegated): (a); since rev-4 the extractor change is S10's, built in this unit's pass. widens: none · relaxes: none
 - **F2 — Which classes pin gov's own file?** Research-compatibility's P-eol names the execution class (`*.py`,
   `*.js`, `*.json`, `*.toml`, extensionless hooks); 43 of gov's 77 pins are `md`, `txt`, `tsv`, `yml`, `conf` or
   `example`. (a) Those six extensions also become gov-only class lines; (b) they stay per-directory. (b)
@@ -282,7 +299,8 @@ New arm: tools/govkit/selftest.py · covers AC6 AC8 · the step `govkit/lf-pins-
   governance carrier beyond the clause; (c) leave BUILD-METHOD's citations positional, which fails the clause.
   (c) fails veto 1; (a) and (b) are veto-2 changes outside the grant, and (a) keeps every criterion. Rung 5, the standing ruling ER:388. RESOLVED (agent, 2026-11-03, delegated): (a), recorded as deviation 192. widens: tools/template-size-limits.txt memory/guides/BUILD-METHOD.md row and M1's Budget line · relaxes: none
 - **F5 — The ask this unit needs filed.** RESOLVED (agent, 2026-11-03, delegated): file A1. widens: none · relaxes: none
-  Ask A1 for dOrderedCharter, target build dOrderedCharter: "PLAY-dOrderedCharter-19 S3's `doc` extractor
+  Since rev-4 A1 is withdrawn, never having been filed: dOrderedCharter is terminal, and this unit builds
+  the extractor change itself (S10), its accept this unit's AC10. The withdrawn text, for dOrderedCharter: "PLAY-dOrderedCharter-19 S3's `doc` extractor
   honours an authored `## [section.<seg>] <Title>` heading by TOOL-dTotalRecall-9 `extract_section`'s rule, the
   authored `<seg>` its address, never a third fold"; accept: a fixture guide heading `## [section.forks] Forks`
   resolves as `doc.<name>#forks`, and an unauthored heading keeps S3's fold.
@@ -301,6 +319,7 @@ New arm: tools/govkit/selftest.py · covers AC6 AC8 · the step `govkit/lf-pins-
   renamed the leg, which also carries the guard §4's `tools/workflows/kit.toml` trips; `run-gates gov canary`
   added, its guard tripped by §4's `memory/guides/MERGE-BAR.md`, as the spec-token checker named it at
   7c685cecc, by the brief 2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 S10 §3 §4 AC10 §7 §8 · F5's ask A1 on dOrderedCharter withdrawn and S10 builds the `doc` extractor's authored-heading rule in `tools/playbook/tag_index.py#extract_doc` itself, its precondition and non-goal dropped, F1's resolution re-pointed, AC10 and the `gov_tag.py` arm added, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 6.
 
 ## 10. Reuse audit
 

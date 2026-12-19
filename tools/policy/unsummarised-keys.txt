@@ -3,9 +3,6 @@
 # row the catalogue no longer owes, a row the catalogue owes and this list lacks, and a row the
 # list at the compare base did not carry. Give a row both fields, then `lists --write`.
 annotations.delivery
-annotations.grammar
-annotations.lookup
-annotations.resolve-scope
 attendance.scope
 autonomy
 budgets.*
@@ -26,7 +23,6 @@ commits.edge-check
 commits.squash
 currency.max-behind
 currency.on-behind
-decisions.major
 deploy.currency
 deploy.on-verify-fail
 deploy.promotion
@@ -94,7 +90,6 @@ maintain.record-when
 maintain.security-review
 maintain.tiers
 memory.code-budget
-memory.code-enrich
 memory.code-roles
 memory.default-load
 memory.map-budget
@@ -133,16 +128,11 @@ resume.partial
 retrofit.cadence
 retrofit.claim-cap
 retrofit.claim-on-touch
-retrofit.decisions
 retrofit.drain
 retrofit.drain-cap
-retrofit.practice-pending
-retrofit.reconstruct
 retrofit.slot-bytes
 retrofit.unseeded
 retrofit.widen
-reuse.delivery
-reuse.propose
 review.<stage>
 review.<stage>.effort
 review.blocks

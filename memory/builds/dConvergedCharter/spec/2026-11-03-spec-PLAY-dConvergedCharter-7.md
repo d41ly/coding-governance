@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-7 — protocols and templates as tag-sliced views, the guides retired, their rationale in units' `help` and the `help/why/` tree under `help.explanation`
 
-**Status:** DEFERRED · rev-7 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 17 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-8 · 2026-11-05 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 17 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0481@a6574329 whole
 **Carries:** node:policy-key.help.explanation
@@ -69,11 +69,12 @@ cannot be retired, which the arm of S6 proves on a planted retirement (the owner
   ["doc"]`, `pin = "none"`) is written by PLAY-dConvergedCharter-12 S7 at order 4, the row's first
   reader, before this unit's pass; this unit's units write it in their `edges` list as
   `explains=doc.<name>#<seg>`, the section address of PLAY-dOrderedCharter-19 S3, and add no second row.
-  The closed set and the target-resolves check are dOrderedCharter's, so §8 F2 files the ask they owe.
-  Observed by AC6.
+  The retirement rule and the target-resolves read admit an `explains` target through
+  PLAY-dConvergedCharter-12 S8, which this unit consumes (§8 F2). Observed by AC6.
 - **S6** — The no-lost-rationale arm, `check_rationale_kept(root)`, run by
   `--check-render --scope explanation` under either value. Its population is
-  `derive_retired_sections(root)`: every `<memory_root>/guides/*.md` that a first-parent commit of
+  `derive_retired_sections(root)`, which PLAY-dConvergedCharter-12 S8 builds in
+  `tools/playbook/tag_index.py` and this arm calls: every `<memory_root>/guides/*.md` that a first-parent commit of
   `HEAD` takes out of the tree, plus one absent from the index or the working tree, each read at that
   commit's parent. The walk carries NO pathspec, `git log --first-parent --diff-merges=first-parent
   --diff-filter=D -M --name-status`, and keeps the `D` entries under `<memory_root>/guides/` after it
@@ -215,7 +216,7 @@ cannot be retired, which the arm of S6 proves on a planted retirement (the owner
 
 ### Edges
 
-- **consumes-from** `PLAY-dConvergedCharter-12` — `explains=`, the edges from units' `help` to the four UNATTENDED guides' sections, which S6 grades with this unit's own, and the `explains` `[[edge]]` row of `edges.toml` that unit's S7 writes, without which no edge of S7 here parses
+- **consumes-from** `PLAY-dConvergedCharter-12` — `explains=`, the edges from units' `help` to the four UNATTENDED guides' sections, which S6 grades with this unit's own, and the `explains` `[[edge]]` row of `edges.toml` that unit's S7 writes, without which no edge of S7 here parses; and that unit's S8, `derive_retired_sections` with `check_retired` and `run_resolve` admitting an `explains`-targeted retired section, which S6 calls and through which S8's removal of the guides reds neither the retirement rule nor an edge
 - **consumes-from** `PLAY-dConvergedCharter-40` — `guide_move.py apply`'s amend route, through which S7 gives a section whose directive text is already a unit its `help` and edge on that row; without it the builder appends a duplicate tag or hand-edits outside the guarded route
 - **consumes-from** `PLAY-dConvergedCharter-6` — `record_kinds.py`, every record kind registered, so `record_kinds.py --template spec` renders S10's skeleton and the `record` namespace of S9 is whole
 - **consumes-from** `PLAY-dConvergedCharter-19` — `extract_section`, the heading-to-section rule S6 cuts a retired guide by, so an address S6 derives equals the address a unit's edge spells
@@ -278,14 +279,14 @@ Explains: doc.build-method#m5-recall-and-reuse
 
 ### Inventory
 
-Minted: `render_explanation`, `check_rationale_kept`, `derive_retired_sections`, the scope
+Minted: `render_explanation`, `check_rationale_kept`, the scope
 `explanation`, the slot `<!-- record-template: <kind> -->` (the edge type `explains` is
-PLAY-dConvergedCharter-12's, S5), and the plant cases `explanation-rendered`, `explanation-registry-only`,
+PLAY-dConvergedCharter-12's, S5, and `derive_retired_sections` that unit's S8), and the plant cases `explanation-rendered`, `explanation-registry-only`,
 `rationale-unmapped`, `rationale-mapped` and `rationale-moved-out` on PLAY-dOrderedCharter-20 S10's
 fixture verb; the route `--rationale` of `guide_move.py plan` and its plant `rationale-route` on
 `guide_move.py --fixture`. Each function
-name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at `d8a12f046`: all
-three OK. No leg is added: the arm runs in `instruction render (one renderer of record)`.
+name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at `d8a12f046`: each
+OK. No leg is added: the arm runs in `instruction render (one renderer of record)`.
 
 ### Migration
 
@@ -468,13 +469,13 @@ New arm: tools/playbook/guide_move.py · covers AC12 · the `rationale-route` pl
 - **F2 — How do the closed edge set and the retirement rule admit `explains`?** Options: (a) this unit
   adds the `edges.toml` row and asks dOrderedCharter to name it; (b) the arm reads a side map with no edge.
   (b) is a second inventory beside the unit rows. RESOLVED (agent, 2026-11-03, delegated): (a), rung 3. The row's writer is PLAY-dConvergedCharter-12
-  S7 since this spec's rev-3, the row's first reader at order 4; this unit still files the ask.
-  The ask, target build dOrderedCharter: PLAY-dOrderedCharter-24 S1's closed set names `explains`
-  (`unit` to `doc`, inverse `explained-by`, `pin = "none"`), and PLAY-dOrderedCharter-25 S6 and -29 S8
-  read a `doc.<name>#<seg>` address that `derive_retired_sections` returns as resolved and retired with
-  a successor when an `explains=` edge targets it; accept: a fixture unit whose `explains=` edge targets a
-  section of a guide removed in an earlier commit passes `gov_tag.py check`, and the same address with no
-  edge reds the retirement rule. widens: none · relaxes: none
+  S7 since this spec's rev-3, the row's first reader at order 4. The ask this unit filed on
+  dOrderedCharter (its closed set naming `explains`, and the retirement rule and target-resolves read
+  taking a `doc.<name>#<seg>` address that `derive_retired_sections` returns as resolved and retired
+  with a successor when an `explains=` edge targets it) is withdrawn since rev-8: PLAY-dConvergedCharter-12
+  builds it, the row in its S7 and the rest in its S8 over `tools/playbook/tag_index.py#check_retired` and
+  `tools/playbook/edge_grammar.py#run_resolve`, its AC10 the ask's accept, and this unit consumes both
+  (§3 Edges). widens: none · relaxes: none
 - **F3 — Which population does the arm grade?** Options: (a) guides present at the compare base and gone
   at the tip; (b) every guide removed on the first-parent history. (a) grades nothing after landing and
   misses units 12 and 16 once they land (§4 "Alternatives rejected"). RESOLVED (agent, 2026-11-03,
@@ -537,6 +538,7 @@ New arm: tools/playbook/guide_move.py · covers AC12 · the `rationale-route` pl
   S8's commit route, §4 and AC14 still name `.governance/deploy.toml` as the charter line's home and are NOT
   re-grounded here, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-8 · 2026-12-04 · S5 S6 §3 §4 §8 · F2's ask on dOrderedCharter withdrawn and its deliverable consumed from PLAY-dConvergedCharter-12 S7 and S8, S6 calling that unit's `derive_retired_sections`, which leaves this unit's minted list, and the consumes-from edge to unit 12 naming S8; no criterion moved, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 3.
 
 ## 10. Reuse audit
 

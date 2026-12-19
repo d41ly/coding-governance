@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-2 — every remaining positional reference in live text migrated to tags, frozen records resolved through redirect rows
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 13 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-4 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 13 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0476@46c25c62 whole
 
@@ -13,6 +13,9 @@
 | [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-21 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
+| [2026-12-04-prompt-PLAY-dConvergedCharter-2-1-prompt-writer.md](../prompts/2026-12-04-prompt-PLAY-dConvergedCharter-2-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-PLAY-dConvergedCharter-2-2-spec-writer.md](../prompts/2026-12-04-prompt-PLAY-dConvergedCharter-2-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief.md](../prompts/2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief.md) | journal | — |
 | [2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md](../reviews/2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md) | spec-audit | PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-8 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-18 |
 
 <!-- /gen:spec-records -->
@@ -96,6 +99,13 @@ registry and its `lifecycle` column), TOOL-dIndexedDesign-9 (`SPEC_SECTION_TAGS`
   <case>` with the cases `positional-migrate`, `positional-live-listed`, `positional-live-unlisted`,
   `positional-frozen-redirect` and `positional-finding-label`, each run by the `tags positional
   selftest` leg PLAY-dOrderedCharter-26 S7 lands. Observed by AC1, AC2, AC6 and AC7.
+- **S9** — The exclusion stated where the kit documents the list. PLAY-dOrderedCharter-19 is CLOSED
+  and its S11 names no exclusion, so this unit states S5's rule itself: the sentence of
+  `tools/playbook/README.md` that names `--list-positional`'s rows, and the `--list-positional` entry
+  of `help/tags.md`, each say that the list holds no review-finding label (`H<n>`, `M<n>` or `L<n>`
+  after `round <n>` or `finding`) and no `check <n>` inside the program that numbers the checks it
+  runs. The seam is `tools/playbook/gov_tag.py#read_positional`, the predicate S5 narrows, which
+  both pages already describe. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -170,7 +180,8 @@ kit, and the live-row arm reds only rows the adopter's list holds, which `positi
 ### Files touched (estimate)
 
 - `tools/playbook/positional.py`: S1, S2, S3
-- `tools/playbook/README.md`: the user docs of §5
+- `tools/playbook/README.md`: the user docs of §5, and S9
+- `help/tags.md`: S9
 - `tools/playbook/gov_tag.py`: S5, S8
 - `tools/playbook/aliases.toml`: S4
 - `tools/playbook/positional-refs.txt`: S7
@@ -206,8 +217,8 @@ kit, and the live-row arm reds only rows the adopter's list holds, which `positi
   failed `--lifecycle` read refuses the arm, exit 2, naming the module, never classing a path live by
   default.
 - observability — every class line names the path and the reference.
-- risks — S5 narrows a predicate another build owns; §8 F2 records the ask that keeps its spec in
-  agreement.
+- risks — S5 narrows a predicate another build's CLOSED spec owns; S9 states the narrowed rule in the
+  kit's docs, so the pages and the code agree (§8 F2).
 - testing — AC1 to AC8 and the arms of §7.
 - migration — S7.
 - user docs — `tools/playbook/README.md`'s section on positional references gains `migrate` and the
@@ -253,10 +264,15 @@ kit, and the live-row arm reds only rows the adopter's list holds, which `positi
 - **AC8** — When `git grep -n "section.design" -- memory/TEMPLATE-SPEC.md` runs after the pass, it
   finds the skeleton's rev-2 example line and the scope grammar sentence naming `section.<seg>`.
   Red when: the format text still names `§<n>` as the only section token.
+- **AC9** — When `grep -n "review-finding" README.md` runs in `tools/playbook/` and `grep -n
+  "review-finding" tags.md` runs in `help/` after the pass, each prints a line beside the page's
+  `--list-positional` text stating that no review-finding label and no check number inside the program
+  that numbers its own checks reaches the list; AC7's plant is the fixture that shows the rule holding.
+  Red when: either page describes the list with no exclusion, so the docs and S5's predicate disagree.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `memory-hygiene self-test` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
+`govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `memory hygiene` · `memory-hygiene self-test` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `docs`
 
 The parents' legs `tags (the resolver's checks)` and `tags positional selftest` carry the arm and the
 plants once PLAY-dOrderedCharter-19 and -26 land them; neither is in the manifest at base.
@@ -279,10 +295,11 @@ New arm: tools/memory-tree/record_kinds.py · covers AC4 · its `--selftest` run
   live remainder. RESOLVED (agent, 2026-11-03, delegated): (b), rung 3: (a) rewrites ids no reader
   resolves through a tag and changes product messages for nothing, (c) fails the clause's "every
   remaining" (veto 1), and (b) narrows one predicate in place, called and never copied.
-  widens: none · relaxes: none · Ask, target dOrderedCharter: "PLAY-dOrderedCharter-19 S11's `--list-positional`
-  prints no review-finding label and no check number inside the program that numbers its own checks,
-  as PLAY-dConvergedCharter-2 S5 narrows it", accept "the spec's S11 states the exclusion, seen on a
-  fixture holding a finding label and the engine's own check number".
+  widens: none · relaxes: none · The ask on dOrderedCharter this fork filed ("PLAY-dOrderedCharter-19
+  S11's `--list-positional` prints no review-finding label and no check number inside the program that
+  numbers its own checks, as PLAY-dConvergedCharter-2 S5 narrows it") is withdrawn since rev-4:
+  PLAY-dOrderedCharter-19 is CLOSED and `tools/playbook/gov_tag.py#read_positional` names no exclusion,
+  so this unit states the rule itself in the kit's docs (S9, AC9), its fixture AC7's plant.
 - **F3 — The §9 scope token under tags: a new cutoff key, or `SPEC_TAGS_CUTOFF`?** Options: (a) a new
   `REV_SCOPE_TAGS_CUTOFF`; (b) TOOL-dIndexedDesign-9's `SPEC_TAGS_CUTOFF`, the date from which a spec's
   headings are tags; (c) admit tags and keep `§<n>` forever. RESOLVED (agent, 2026-11-03, delegated):
@@ -301,6 +318,7 @@ New arm: tools/memory-tree/record_kinds.py · covers AC4 · its `--selftest` run
 - rev-3 · 2026-12-03 · §7 · `branch-guard self-test` added to the leg line, its guard tripped by §4's hygiene
   checker, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · S9 §4 §5 AC9 §7 §8 · F2's ask on dOrderedCharter withdrawn and S9 states S5's exclusion in `tools/playbook/README.md` and `help/tags.md` itself, AC9 observing both pages and §7 gaining `docs`, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 1.
 
 ## 10. Reuse audit
 

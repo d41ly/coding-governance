@@ -3,6 +3,11 @@ name: status-set-in-a-subshell
 description: a gate that prints FAILED from inside a pipeline sets a status the parent never sees, so it reports the violation and exits 0
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — names its review by build and round, not by a review record and finding
+shape: syntactic
 ---
 
 # Reporting a failure and failing are two different things

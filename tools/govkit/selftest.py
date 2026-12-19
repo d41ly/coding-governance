@@ -259,6 +259,166 @@ KIT_DIRS["govkit"] = HERE
 KIT_NAMES = {home: d.name for home, d in KIT_DIRS.items()}
 
 
+# The marker-region factory (TOOL-dLinkedLibrary-18 S6), INLINED byte-identically from the canonical
+# copy named on its marker line and gated by the resolve-python self-test's parity table: the hold
+# region's fences are read through its `scan_pair`, indented and labelled.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
+
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed`, `mismatched` or `body`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    for i, line in enumerate(body.split("\n")):
+        for m in (open_mark, close_mark):
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
+
+
 def govkit_steps() -> tuple:
     """The engine's OWN step tuple, imported rather than restated.
 
@@ -995,6 +1155,24 @@ def check_retired_selection() -> None:
         except gk.Refusal as e:
             got = str(e)
         check(f"[dOrderedCharter-31 AC16] {label}", isinstance(got, str) and want in got, str(got))
+
+
+def check_malformed_only_block() -> None:
+    """TOOL-dLinkedLibrary-64 AC9 (S12): `find_block` over a text whose only open and close lines carry a
+    trailing tab raises `Refusal` naming the rule `malformed`, and `write_block` over it raises too, never
+    appending a second pair. RED with `find_block`'s exact-match test through `check_marker_line`, which
+    reads the text as holding no pair and returns None."""
+    gk = govkit_module()
+    om, cm = gk.marker_pair("hash-comment", gk.GA_BLOCK_ID)
+    text = f"*.md text eol=lf\n{om}\t\nx\n{cm}\t\n"
+    for label, call in (("find_block", lambda: gk.find_block(text, om, cm)),
+                        ("write_block", lambda: gk.write_block(text, om, cm, f"{om}\ny\n{cm}", "append"))):
+        try:
+            got = call()
+        except gk.Refusal as e:
+            got = str(e)
+        check(f"[dLinkedLibrary-64 AC9] {label} over a malformed-only pair raises Refusal naming `malformed`",
+              isinstance(got, str) and "malformed" in got, repr(got))
 
 
 def check_answers_parity(tmp: pathlib.Path) -> None:
@@ -1792,17 +1970,17 @@ def scan_hold_region(text: str):
     either sits in the write loop's counted span, calls `_add_held(` within the lines that follow it, or
     carries a `# hold-exempt:` comment just above; every `_refused_new.append(` sits in the landing
     span whose refusals are decided after it. Returns `(sites, unmarked, explicit)` as 1-based lines,
-    or None when a fence is missing, doubled or out of order — a region nobody can find holds nothing.
+    or None when a fence is missing, doubled, malformed or out of order — a region nobody can find holds
+    nothing. Each fence is `scan_pair`'s, an indented marker carrying a label (TOOL-dLinkedLibrary-18 S6).
     WHAT IT DOES NOT CHECK: that a `_add_held` call names the right kit, or that an exemption is true."""
     lines = text.replace("\r\n", "\n").split("\n")
-
-    def read_marker(marker):
-        ix = [i for i, ln in enumerate(lines) if marker in ln]
-        return ix[0] if len(ix) == 1 else None
-    b, e = read_marker("# ---- HOLD REGION BEGIN"), read_marker("# ---- HOLD REGION END")
-    cb, ce = read_marker("# ---- HOLD BY COUNT BEGIN"), read_marker("# ---- HOLD BY COUNT END")
-    lb, le = read_marker("# ---- HOLD BY LANDING DECISION BEGIN"), read_marker("# ---- HOLD BY LANDING DECISION END")
-    if None in (b, e, cb, ce, lb, le) or not (b < cb < ce < lb < le < e):
+    try:
+        (b, e), (cb, ce), (lb, le) = (
+            scan_pair(lines, "    # ---- HOLD %s BEGIN" % name, "    # ---- HOLD %s END" % name, labelled=True)
+            for name in ("REGION", "BY COUNT", "BY LANDING DECISION"))
+    except RegionError:
+        return None
+    if not (b < cb < ce < lb < le < e):
         return None
     sites, bad, explicit = [], [], 0
     for i in range(b + 1, e):
@@ -5263,6 +5441,178 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
                                       else not got), p.stdout + p.stderr + str(got))
 
 
+def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "steps" / "retire_reuse_lookup.py") -> None:
+    """TOOL-dLinkedLibrary-115 S1, the `lookup-step-` cases, closing finding id 4 (HIGH, H1) of
+    `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1`: the retire step `step_py` names deletes two
+    adopter files and rewrites `.unattended.conf` in place, and no suite ran its up, down or witness. Each phase
+    runs under `-I` as the runner runs it, over a target `build_target` makes with no template, its files given
+    as bytes, each holding the kit's `map_lib.py` where `upgrade_steps.resolve_kit_dir` probes. The cases:
+    lookup (witness 1, up, witness 0, down restoring every file outside `.git`, witness 1); dangling (a `MAP_CLI`
+    naming a missing `house_index.py` witnessed 1, then 0 once it is written); bom-override (a BOM-led conf whose
+    later `MAP_CLI` names the lookup, re-pointed alone with the BOM and both CRLFs kept, and restored by the down);
+    bom-blank (a later blank `MAP_CLI` overrides the lookup line, so the up takes the files out and leaves the conf
+    byte-identical). The failing case: the step's blob at `74a38311b^`, which reds the dangling case.
+    WHAT IT DOES NOT CHECK: a killed up, a down over a conf edited since the up, or an install-prefix kit
+    directory other than `codebase-map/`."""
+    home, conf = "codebase-map", ".unattended.conf"   # the step's home, which resolve_kit_dir probes
+    lookup, agent, house, anchor = (f"{home}/{n}" for n in (
+        "reuse_lookup.py", "reuse-lookup.agent.md", "house_index.py", "map_lib.py"))
+    bom = b"\xef\xbb\xbf"
+
+    def render_cli_line(value: str, end: bytes = b"\n") -> bytes:
+        return b'MAP_CLI="' + value.encode("utf-8") + b'"' + end
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*")
+                if p.is_file() and ".git" not in p.relative_to(t).parts}
+
+    def build_lookup_target(name: str, files: dict) -> pathlib.Path:
+        return build_target(tmp / name, None, files={anchor: b"# the map kit\n", **files})
+
+    # ---- lookup: both files and a lookup MAP_CLI; the up retires and re-points, the down restores.
+    t = build_lookup_target("rl-lookup", {lookup: b"# lookup\n", agent: b"# agent\n", house: b"# house\n",
+                                          conf: render_cli_line(lookup)})
+    before = read_tree(t)
+    w0, up = run_step("witness", t), run_step("up", t)
+    check("lookup-step-lookup LIVENESS the witness exits 1 before the up, naming both lookup files and " + conf,
+          w0.returncode == 1 and all(n in w0.stdout for n in (lookup, agent, conf)), w0.stdout + w0.stderr)
+    check("lookup-step-lookup the up exits 0, takes both lookup files out and re-points the conf at house_index.py",
+          up.returncode == 0 and not (t / lookup).exists() and not (t / agent).exists()
+          and (t / conf).read_bytes() == render_cli_line(house), up.stdout + up.stderr)
+    w1 = run_step("witness", t)
+    check("lookup-step-lookup ...and the witness then exits 0", w1.returncode == 0, w1.stdout + w1.stderr)
+    down = run_step("down", t)
+    after = read_tree(t)
+    w2 = run_step("witness", t)
+    check("lookup-step-lookup the down exits 0, every file outside .git byte-identical to the tree before the up, "
+          "and the witness exits 1 again", down.returncode == 0 and after == before and w2.returncode == 1,
+          down.stdout + down.stderr + " differing %s" % sorted(set(after) ^ set(before)
+                                                              | {k for k in after if after.get(k) != before.get(k)}))
+    # ---- dangling: MAP_CLI names house_index.py and no such file is there.
+    t = build_lookup_target("rl-dangling", {conf: render_cli_line(house)})
+    w0 = run_step("witness", t)
+    (t / house).write_bytes(b"# house\n")
+    w1 = run_step("witness", t)
+    check("lookup-step-dangling the witness exits 1 over a MAP_CLI naming a missing house_index.py, printing that "
+          "it names no file, and exits 0 once the file is written",
+          w0.returncode == 1 and "names no file under the target" in w0.stdout and w1.returncode == 0,
+          w0.stdout + w0.stderr + " · " + w1.stdout + w1.stderr)
+    # ---- bom-override: a BOM, then house_index.py, then a later lookup MAP_CLI, each line CRLF.
+    over = bom + render_cli_line(house, b"\r\n") + render_cli_line(lookup, b"\r\n")
+    t = build_lookup_target("rl-bom-override", {house: b"# house\n", conf: over})
+    w0, up = run_step("witness", t), run_step("up", t)
+    check("lookup-step-bom-override LIVENESS the witness exits 1 naming " + conf,
+          w0.returncode == 1 and conf in w0.stdout, w0.stdout + w0.stderr)
+    got = (t / conf).read_bytes()
+    check("lookup-step-bom-override the up exits 0 and rewrites the second line alone, keeping the BOM, the first "
+          "line and both CRLFs", up.returncode == 0 and got == bom + render_cli_line(house, b"\r\n") * 2,
+          up.stdout + up.stderr + " got %r" % got)
+    w1, down = run_step("witness", t), run_step("down", t)
+    check("lookup-step-bom-override ...the witness then exits 0, and the down restores the conf byte for byte",
+          w1.returncode == 0 and down.returncode == 0 and (t / conf).read_bytes() == over,
+          w1.stdout + w1.stderr + down.stdout + down.stderr)
+    # ---- bom-blank: a BOM-led lookup line, then a later blank MAP_CLI, which is what bash leaves set.
+    blank = bom + render_cli_line(lookup) + render_cli_line("")
+    t = build_lookup_target("rl-bom-blank", {lookup: b"# lookup\n", agent: b"# agent\n", conf: blank})
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("lookup-step-bom-blank the up exits 0, takes both lookup files out and leaves the conf byte-identical, "
+          "and the witness then exits 0", up.returncode == 0 and not (t / lookup).exists()
+          and not (t / agent).exists() and (t / conf).read_bytes() == blank and w1.returncode == 0,
+          up.stdout + up.stderr + w1.stdout + w1.stderr)
+
+
+# ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
+# The finding: a step whose up, down and witness no suite spawned was recorded `OWED: govkit selftest`.
+# The census reads the `[[upgrade]]` rows, the population the walker runs, and every step spawn this
+# process makes, recorded by a `Popen` subclass armed at `main`'s start, so an f-string argv and a spawn
+# through `run_step_isolated` are both seen. WHAT IT DOES NOT CHECK: a phase run only in a grandchild
+# process, another suite's runs, or a step program no row names.
+STEP_SPAWNS: set = set()
+
+
+class StepSpawnPopen(subprocess.Popen):
+    """`subprocess.Popen`, recording `(<file name>, <next element>)` in `STEP_SPAWNS` for each argv element
+    whose path sits in a directory named `steps` and ends `.py`; the argv is read, never changed."""
+
+    def __init__(self, args, *rest, **kw):
+        argv = [os.fsdecode(a) if isinstance(a, (str, bytes, os.PathLike)) else ""
+                for a in (args if isinstance(args, (list, tuple)) else [args])]
+        for i, el in enumerate(argv):
+            p = pathlib.PurePosixPath(el.replace("\\", "/"))
+            if p.parent.name == "steps" and p.suffix == ".py":
+                STEP_SPAWNS.add((p.name, argv[i + 1] if i + 1 < len(argv) else ""))
+        super().__init__(args, *rest, **kw)
+
+
+def arm_step_recorder() -> None:
+    """Route every `subprocess.Popen` of this process, `subprocess.run`'s included, through `StepSpawnPopen`."""
+    subprocess.Popen = StepSpawnPopen
+
+
+def derive_step_phases(rows) -> set:
+    """The `(<program file name>, <verb>)` pairs of each row's up, down and witness argv holding an element
+    ending `govkit/steps/<name>.py`, the verb the element after it; a `DOWN_EXIT` or empty down adds none."""
+    phases = set()
+    for r in rows:
+        for argv in (r.up, r.down, r.witness):
+            if not isinstance(argv, (list, tuple)):
+                continue
+            for i, el in enumerate(argv[:-1]):
+                m = _re.search(r"govkit/steps/([^/]+\.py)$", str(el).replace("\\", "/"))
+                if m:
+                    phases.add((m[1], str(argv[i + 1])))
+    return phases
+
+
+#: One row per step phase no arm of this suite spawns: `(program, verb, why, date, unit)`, shaped as
+#: `GIT_SPLIT_EXEMPT`. Each is a debt: the unit adding the arm deletes the row, and the census's `stale`
+#: line makes it. Read from each step arm's spawns at the build's base.
+_UNRUN = "pre-existing and unrun by any arm of this suite when the step census landed"
+STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-115") for prog, verb in (
+    ("adopter_rules_to_overlay.py", "up"), ("adopter_rules_to_overlay.py", "down"),
+    ("adopter_rules_witness.py", "witness"),
+    ("conf_pins_to_ledger.py", "up"), ("conf_pins_to_ledger.py", "down"), ("conf_pins_to_ledger.py", "witness"),
+    ("registry_to_ledger.py", "up"), ("registry_to_ledger.py", "down"), ("registry_to_ledger.py", "witness"),
+    # check_memory_tree_steps runs these two programs' up, and their witness over gov's own root
+    ("memory_journal_alias.py", "down"), ("memory_front_matter.py", "down"),
+    ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
+    ("kickoff_facts_to_overlay.py", "witness"),
+    ("python_floor.py", "down"),
+))
+
+
+def derive_unrun_steps(phases, seen, exempt) -> list[str]:
+    """Sorted `unrun <program> <verb>` for each phase neither seen nor exempt, `stale` for each exempt pair
+    seen (the row is paid and comes out), and `unknown` for each exempt pair no phase holds."""
+    ex = {(r[0], r[1]) for r in exempt}
+    return sorted([f"unrun {p} {v}" for p, v in phases if (p, v) not in seen and (p, v) not in ex]
+                  + [f"stale {p} {v}" for p, v in ex if (p, v) in seen]
+                  + [f"unknown {p} {v}" for p, v in ex if (p, v) not in phases])
+
+
+def check_step_census() -> None:
+    """TOOL-dLinkedLibrary-115 S2 AC3 AC4 AC5: every phase of every `[[upgrade]]` row `read_steps` reads is
+    spawned by this run or exempted by name. Its failing case: `check_retire_reuse_step`'s call taken out of
+    `main`, which leaves the retire step's three phases unrun."""
+    rr = "retire_reuse_lookup.py"
+    rows = govkit_module().upgrade_steps.read_steps(GOV_ROOT, None, None)
+    phases = derive_step_phases(rows)
+    lines = derive_unrun_steps(phases, set(STEP_SPAWNS), STEP_RUN_EXEMPT)
+    print(f"step census: {len(phases)} phases over {len(rows)} rows, {len(phases & STEP_SPAWNS)} seen run, "
+          f"{len(STEP_RUN_EXEMPT)} exempt")
+    check(f"step-census LIVENESS the [[upgrade]] rows hold the three {rr} phases",
+          {(rr, v) for v in ("up", "down", "witness")} <= phases, str(sorted(phases)))
+    check("step-census LIVENESS the step recorder saw a step spawn", bool(STEP_SPAWNS),
+          "STEP_SPAWNS is empty: arm_step_recorder did not run first in main")
+    check(f"step-census no STEP_RUN_EXEMPT row names {rr}", not any(r[0] == rr for r in STEP_RUN_EXEMPT))
+    check("step-census every step phase is spawned by this suite or exempted by name, no exemption stale or unknown",
+          not lines, "; ".join(lines))
+
+
 #: TOOL-dTotalRecall-20's planted adopter: two `journal` records and one `log` record, the first holding two
 #: `## Notes` headings, a spec carrying a heading the retag must never touch, and a README carrying an
 #: unknown key and a typed derived one.
@@ -7927,6 +8277,7 @@ def check_source_mode(tmp: pathlib.Path) -> None:
 
 
 def main() -> int:
+    arm_step_recorder()  # TOOL-dLinkedLibrary-115 S2: before any arm, so every step spawn is recorded
     init_owned_tempdir()
     # DEPL-dGaugedVintage-10. The measurer-currency probe reads a remote advertisement, and this
     # suite spawns a fresh `update` process dozens of times — one network round-trip each, which
@@ -8076,6 +8427,7 @@ def main() -> int:
         check_playbook_hole_modes(tmp / "pb")
         check_skill_home(tmp / "sh")
         check_retired_selection()
+        check_malformed_only_block()
         check_answers_parity(tmp / "ap")
         check_conf_reader_parity(tmp / "crp")
         check_shipped_verb(tmp)
@@ -8095,6 +8447,7 @@ def main() -> int:
         check_reviewer_merge(tmp / "drm")
         check_house_step(tmp / "dhs")
         check_spawn_guard_step(tmp / "dsg")
+        check_retire_reuse_step(tmp / "drl")
         check_memory_tree_steps(tmp / "dmt")
         check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
@@ -16984,7 +17337,7 @@ user_skills = "/tmp/gk-fake-skills"
             check(f"[-17] AC1 the {_n17} target reports `pins-withdrawn`, never `pins-moved`",
                   "pins-withdrawn" in _o17 and "pins-moved" not in _o17, _o17[-1200:])
             check(f"[-17] {_k17} the {_n17} run completes and raises no marker-pair refusal",
-                  _u17.returncode == 0 and "expected exactly one marker pair" not in _o17,
+                  _u17.returncode == 0 and "where a pair is exactly one of each" not in _o17,
                   f"rc={_u17.returncode} " + _o17[-1200:])
             check(f"[-17] AC3 gov's marked region is gone from the {_n17} target",
                   GK14.find_block(_now17, _om17, _cm17) is None, _now17)
@@ -22405,6 +22758,7 @@ user_skills = "/tmp/gk-fake-skills"
     check("[dSafePassage-5] upgrade_walk.py --list --pin HEAD exits 2 naming an [[upgrade]] row the pin carries",
           _p.returncode == 2 and "carries an [[upgrade]] row at" in _p.stdout,
           f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
+    check_step_census()  # TOOL-dLinkedLibrary-115 S2: after the last arm, so every spawn is in
 
     print()
     if FAILURES:

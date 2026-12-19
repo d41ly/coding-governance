@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-34 — re-entry's `diff` and `inventory` kinds bind as typed kinds, and the diff record has one writer of the typed name
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -41,14 +41,13 @@ it, at order 10.
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: `TYPED_RECORD_KINDS` and the file-name
-join (PLAY-dOrderedCharter-42 S1, S3); `tools/memory-tree/build_records.py`, its name grammar
+Landed at HEAD 418a4dfed, and called here, not built: `TYPED_RECORD_KINDS` and the file-name join in
+`tools/memory-tree/tree_lib.py`; `tools/memory-tree/build_records.py`, its name grammar
 `<date>-build-<unit id>-<kind>-<n>.md`, its `<n>` collision rule and its per-kind table checked
-against `TYPED_RECORD_KINDS` at import (PLAY-dOrderedCharter-7 S7, PLAY-dOrderedCharter-42 S2); the
-`diff` and `inventory` registry rows unit 20 S4 and S7 write; unit 20's `--reentry --write` and
-`check_inventory` (its S5, S8) and S10's `returns`; and `tools/loop/item-schema.toml` with its
-`[[record-version]]` table and the hash its check recomputes (TOOL-dDeclaredLoop-24 S2, S4 and §4
-"Records at a version").
+against `TYPED_RECORD_KINDS` at import; and the `[[record-version]]` table of `tools/loop/loop.toml`
+with the hash `tools/loop/loop_items.py#check_record_versions` recomputes. From this build: the `diff`
+and `inventory` registry rows unit 20 S4 and S7 write; unit 20's `--reentry --write` and
+`check_inventory` (its S5, S8) and S10's `returns`.
 
 - **S1** — Two typed kinds. `diff` and `inventory` join `TYPED_RECORD_KINDS` in
   `tools/memory-tree/tree_lib.py`, and `build_records.py`'s per-kind table gains their rows: `diff`
@@ -78,7 +77,7 @@ against `TYPED_RECORD_KINDS` at import (PLAY-dOrderedCharter-7 S7, PLAY-dOrdered
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-20` — the `diff` and `inventory` kinds of its S4 and S7, `--reentry --write` and `check_inventory`, which read through `read_bindings` and see nothing until S1 binds, and whose own next-free `<n>` S2 replaces with the factory's (id 21); and S10's `@1` `returns`, which S3 pins
-- **consumes-from** external — PLAY-dOrderedCharter-42 S1 to S3's `TYPED_RECORD_KINDS` and file-name join, PLAY-dOrderedCharter-7 S7's `build_records.py`, and TOOL-dDeclaredLoop-24 S2's `item-schema.toml` with its §4 "Records at a version", each DEFERRED at base and an ancestor's
+- **consumes-from** external — `TYPED_RECORD_KINDS` and the file-name join of `tools/memory-tree/tree_lib.py`, `tools/memory-tree/build_records.py`, and the `[[record-version]]` table of `tools/loop/loop.toml` graded by `tools/loop/loop_items.py#check_record_versions`, each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-43` — S1's typed `inventory` row, to which that unit adds `Of` and `Verdict` as repeatable fields (id 13)
 - **hands-off** `TOOL-dIndexedDesign-46` — S2's diff writer, whose number that unit scopes to the build and allocates over tracked and on-disk files, and AC3's fixture (ids 14, 35 and 34)
 - **hands-off** `TOOL-dIndexedDesign-53` — this unit's pass commit also carries `TOOL-dIndexedDesign-43`'s S1 to S3 and that unit's S14 list shape, so `inventory` is typed and admits repeated `Of` and `Verdict` in one commit (ids 4 and 29)
@@ -193,6 +192,7 @@ none
   (TOOL-dDeclaredLoop-24 §4), in this pass beside the table rows they hash; AC5 observes them, by the
   brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-5 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions re-cite `tools/memory-tree/build_records.py`, `tools/memory-tree/tree_lib.py` and `tools/loop/loop_items.py#check_record_versions`, the version table read in `tools/loop/loop.toml`, and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 35.
 
 ## 10. Reuse audit
 

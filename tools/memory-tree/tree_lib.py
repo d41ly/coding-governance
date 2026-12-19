@@ -52,7 +52,7 @@ FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # `Red-fix: <leg name>`, one leg per trailer line, and `routed_commits.py` reads it through this name.
 RED_FIX_TRAILER = "Red-fix"
 
-CR = chr(13)   # one carriage return; see check_marker_line()
+CR = chr(13)   # one carriage return
 
 # TOOL-dFramedEntrypoint-6 — records render inside the SPEC they serve. The pair sits between a
 # spec's status header and its first numbered section, which is the one place in a spec that hygiene
@@ -65,16 +65,165 @@ SPEC_RECORDS_OPEN = "<!-- gen:spec-records -->"
 SPEC_RECORDS_CLOSE = "<!-- /gen:spec-records -->"
 
 
-def check_marker_line(line: str, mark: str) -> bool:
-    """The ONE spelling of "is this line exactly this marker", CR-stripped.
+# The marker-region factory, carried inline once for the kit (TOOL-dLinkedLibrary-18 S6): its
+# `check_marker_line` is the ONE spelling of "is this line exactly this marker" (R2-L2, closing review
+# round 2, which found four), and `gen_build_index.py` and `routed_commits.py` import it and
+# `set_region` from here; `resolve-python.test.sh` in the gov lib dir reds this copy once it drifts.
+# >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
+import collections
 
-    R2-L2 (closing review round 2). This predicate had FOUR live spellings in `gen_build_index.py` — two
-    nested `_is` helpers, `_marker_index`'s inline compare, and `slot_violations`' own — inside a module
-    whose comments forbid two answers to one question. They agreed, which is why nothing caught it;
-    the cost of four copies is that the NEXT edit makes them disagree, and this build already spent
-    two rounds on exactly that between that file and the driver.
-    """
-    return (line[:-1] if line.endswith(CR) else line) == mark
+
+class RegionError(ValueError):
+    """A marker region refused. `rule` is `absent`, `malformed`, `count`, `order`, `nesting`,
+    `orphan`, `unclosed`, `crossed`, `mismatched` or `body`; the message names the marker and the rule, and a
+    reader with a fallback for an absent region keeps it by catching the `absent` rule."""
+
+    def __init__(self, message, rule):
+        super().__init__(message)
+        self.rule = rule
+
+
+class Span(collections.namedtuple("Span", "family name open close depth")):
+    """One span of a marker family: the family's index in the list given, its name, the 0-based
+    open and close line indexes, and its depth, 1 for an outermost span."""
+    __slots__ = ()
+
+
+def check_marker_line(line, mark, labelled=False):
+    """True when `line`, ONE trailing CR stripped, is the marker `mark`: equal to it, or, `labelled`,
+    `mark`, one space and any text. One CR, never all of them: awk's `sub(/\\r$/, "")` removes one."""
+    line = line[:-1] if line.endswith("\r") else line
+    return line == mark or (labelled and line.startswith(mark + " "))
+
+
+def scan_pair(lines, open_mark, close_mark, labelled=False):
+    """`(o, c)`, the 0-based indexes of the one open and the one close marker line of `lines`, the
+    close after the open; RegionError naming the marker and the rule otherwise."""
+    found = {open_mark: [], close_mark: []}
+    for i, line in enumerate(lines):
+        hit = [m for m in found if check_marker_line(line, m, labelled)]
+        if hit:
+            found[hit[0]].append(i)
+            continue
+        bare = line[:-1] if line.endswith("\r") else line
+        for m in found:
+            if bare.startswith(m):
+                raise RegionError("line %d: %r begins with the marker %r and is not it, so it is a "
+                                  "malformed marker" % (i + 1, bare, m), "malformed")
+    opens, closes = found[open_mark], found[close_mark]
+    if not opens and not closes:
+        raise RegionError("no %r / %r marker pair" % (open_mark, close_mark), "absent")
+    if len(opens) != 1 or len(closes) != 1:
+        raise RegionError("%d %r and %d %r marker line(s), where a pair is exactly one of each"
+                          % (len(opens), open_mark, len(closes), close_mark), "count")
+    if closes[0] < opens[0]:
+        raise RegionError("the %r marker at line %d precedes its open %r at line %d"
+                          % (close_mark, closes[0] + 1, open_mark, opens[0] + 1), "order")
+    return opens[0], closes[0]
+
+
+def read_region(text, open_mark, close_mark, labelled=False):
+    """The lines of `text` between its one marker pair, as split on newline; RegionError otherwise."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    return lines[o + 1:c]
+
+
+def set_region(text, open_mark, close_mark, body, labelled=False):
+    """`text` with `body` written between its one marker pair, both marker lines and every byte
+    outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
+    line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
+    lines = text.split("\n")
+    o, c = scan_pair(lines, open_mark, close_mark, labelled)
+    for i, line in enumerate(body.split("\n")):
+        for m in (open_mark, close_mark):
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
+    if body and not body.endswith("\n"):
+        body += "\n"
+    return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
+
+
+def scan_regions(text, open_mark, close_mark, labelled=False):
+    """`[(o, c), ...]`, every pair of a repeated, non-nested region in file order; RegionError on a
+    malformed marker, an open inside another, a close with none open, or an open never closed."""
+    pairs, at = [], None
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        if check_marker_line(line, open_mark, labelled):
+            if at is not None:
+                raise RegionError("line %d: %r opens inside another, opened at line %d"
+                                  % (i + 1, open_mark, at + 1), "nesting")
+            at = i
+        elif check_marker_line(line, close_mark, labelled):
+            if at is None:
+                raise RegionError("line %d: %r closes with none open" % (i + 1, close_mark), "orphan")
+            pairs.append((at, i))
+            at = None
+        elif bare.startswith(open_mark) or bare.startswith(close_mark):
+            raise RegionError("line %d: %r begins with a marker and is not one, so it is a malformed "
+                              "marker" % (i + 1, bare), "malformed")
+    if at is not None:
+        raise RegionError("line %d: %r is never closed" % (at + 1, open_mark), "unclosed")
+    return pairs
+
+
+def scan_family(text, families):
+    """`[Span, ...]` in file order: every span of the marker families given, each family
+    `(open_lead, close_lead, tail)`, a marker being its lead, a name of `[A-Za-z0-9_.-]`, then `tail`
+    exactly, or with `tail` None nothing or a space and any text. Spans nest by depth across every
+    family; RegionError on a malformed marker, an orphan close, an unclosed open, a crossed pair and a
+    close naming another name."""
+    allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+    stack, spans = [], []
+    for i, line in enumerate(text.split("\n")):
+        bare = line[:-1] if line.endswith("\r") else line
+        for f, (open_lead, close_lead, tail) in enumerate(families):
+            closing = bare.startswith(close_lead)
+            if not closing and not bare.startswith(open_lead):
+                continue
+            rest = bare[len(close_lead if closing else open_lead):]
+            n = 0
+            while n < len(rest) and rest[n] in allowed:
+                n += 1
+            name, after = rest[:n], rest[n:]
+            if tail is None:
+                bad = after != "" and not after.startswith(" ")
+            else:
+                bad = after != tail
+            if not name or bad:
+                raise RegionError("line %d: %r begins with the marker %r and is not one, so it is a "
+                                  "malformed marker" % (i + 1, bare, close_lead if closing else open_lead),
+                                  "malformed")
+            if not closing:
+                stack.append((f, name, i))
+            elif not stack:
+                raise RegionError("line %d: %r closes with none open, an orphan close" % (i + 1, bare),
+                                  "orphan")
+            elif stack[-1][:2] != (f, name):
+                held = [s for s in stack if s[:2] == (f, name)]
+                if held:
+                    raise RegionError("line %d: %r closes across %r opened at line %d, a crossed pair"
+                                      % (i + 1, bare, families[stack[-1][0]][0] + stack[-1][1],
+                                         stack[-1][2] + 1), "crossed")
+                raise RegionError("line %d: %r closes, but the open one is %r at line %d, a close "
+                                  "naming another name" % (i + 1, bare, families[stack[-1][0]][0]
+                                                           + stack[-1][1], stack[-1][2] + 1),
+                                  "mismatched")
+            else:
+                f0, name0, at = stack.pop()
+                spans.append(Span(f0, name0, at, i, len(stack) + 1))
+            break
+    if stack:
+        f, name, at = stack[-1]
+        raise RegionError("line %d: %r is never closed, an unclosed open"
+                          % (at + 1, families[f][0] + name), "unclosed")
+    return sorted(spans, key=lambda s: s.open)
+# <<< region_py
 
 
 # The one bash rule, carried inline once for the kit (TOOL-dWitnessedBar-57 S7): `row_grammar.py`'s
@@ -173,12 +322,13 @@ def scan_bash(script="", host=""):
                        + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
 
-def parse_leg_names(text: str) -> set:
-    """The leg names a leg manifest's text declares: the `name` of each `{name: ...}` row of its
+def parse_leg_rows(text: str) -> dict:
+    """The rows a leg manifest's text declares, keyed by leg name: each `{name: ...}` row of its
     top-level list, or of the list under a top-level object's `legs` key, the shape an adopter's
     documented manifest takes (TOOL-aWrappedRoster-1). ValueError when the text is not JSON or holds
     neither shape. The kit's one manifest parser (TOOL-aNimbleMend-8): `gotchas.py#load_leg_names`
-    reads a working-tree manifest through it and the commit grader a blob at a commit."""
+    reads a working-tree manifest through it, a leg's argv included (TOOL-dLinkedLibrary-24 S2), and
+    the commit grader a blob at a commit through `parse_leg_names`."""
     import json
 
     rows = json.loads(text)
@@ -186,7 +336,12 @@ def parse_leg_names(text: str) -> set:
         rows = rows.get("legs")
     if not isinstance(rows, list):
         raise ValueError("the top level is neither a list of leg rows nor an object whose `legs` is one")
-    return {r["name"] for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)}
+    return {r["name"]: r for r in rows if isinstance(r, dict) and isinstance(r.get("name"), str)}
+
+
+def parse_leg_names(text: str) -> set:
+    """The leg names a leg manifest's text declares: the keys of `parse_leg_rows`."""
+    return set(parse_leg_rows(text))
 
 
 def derive_docstring_ids(tree) -> set:
@@ -248,23 +403,25 @@ def derive_constant_charges(tree, module, is_needle) -> list:
     return sorted(found)
 
 
-def read_policy_value(key, root):
-    """`key` at `root`'s landed revision, through the policy kit's `policy.py get`, run as a process and
-    found beside this kit by the inline resolver: memory-tree's `requires` is empty, so the policy kit may
-    be absent, and that is a LookupError its caller degrades on (TOOL-dTotalRecall-43 S50); ValueError,
-    the reader's last line in it, where the reader refuses. The kit's one policy read
-    (TOOL-aNimbleMend-8 S7): each caller passes the key as a literal first argument."""
+def read_policy_value(key, root, many=False, rev=None):
+    """`key` at `root`'s landed revision, or at `rev`, through the policy kit's `policy.py get`, run as a
+    process and found beside this kit by the inline resolver: memory-tree's `requires` is empty, so the
+    policy kit may be absent, and that is a LookupError its caller degrades on (TOOL-dTotalRecall-43 S50);
+    ValueError, the reader's last line in it, where the reader refuses. Under `many`, a list key's members,
+    `get`'s stdout lines, zero or more, as house_index.py reads them; else exactly one token. The kit's one
+    policy read (TOOL-aNimbleMend-8 S7): each caller passes the key as a literal first argument."""
     import sys
     from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
     kit = resolve_kit_dir("policy", "policy.py", pathlib.Path(__file__).resolve().parent)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", key], cwd=str(root), env=env,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", key] + (["--rev", rev] if rev else []),
+                       cwd=str(root), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       stdin=subprocess.DEVNULL)
     said = p.stdout.split()
-    if p.returncode != 0 or len(said) != 1:
+    if p.returncode != 0 or (not many and len(said) != 1):
         why = (p.stderr or p.stdout).strip().splitlines()
         raise ValueError(f"{key} did not read: {why[-1] if why else f'exit {p.returncode}'}")
-    return said[0]
+    return [ln.strip() for ln in p.stdout.splitlines() if ln.strip()] if many else said[0]
 
 
 def kit_rel() -> str:
@@ -693,9 +850,13 @@ BIND_HEAD_LINES = 12
 # written once at its exit by the runtime kit's `act.py record` through `gov_record.py new act`. `quiesce`
 # (TOOL-dWellOiledMachine-58 S8) is one `--quiesce` of a build, each held unit lease's ack or ceiling, written by
 # the unattended kit's `--quiesce` through `gov_record.py new quiesce` and read by the record door's tombstone rule.
+# `census` and `ruling` (TOOL-dLinkedLibrary-8 S1) are an adoption's practice census, one record per practice,
+# and the owner's ruling on one practice or one reconstructed decision, each written by `gov_record.py new <kind>`
+# from the adopt program, `adopt_program.py`.
 TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix", "disposition", "acceptance",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
-                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce")
+                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce",
+                      "census", "ruling")
 RECORD_KIND_TOKENS = ("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS
 # TOOL-dTotalRecall-18 S7: `journal` was the evidence kind's name until the kind became `log`. The old
 # token is a READ-ONLY alias: a record written under it is bound as written, so no records region
@@ -720,6 +881,23 @@ RECORD_KEY_RE = re.compile(r"\d{4}-\d{2}-\d{2}-(?:build|review|prompt)-[A-Za-z0-
 # TOOL-dTotalRecall-19 S1, TOOL-dTotalRecall-51 S1: an untyped record's header edge lines in its head, behind
 # the prefix its Serves line wears
 HEAD_EDGE_RE = re.compile(BIND_PREFIX + r"\*\*(?P<key>Made-by|Caused-by):\*\*[ \t]+(?P<rest>.*\S)[ \t]*$")
+# TOOL-dLinkedLibrary-9 S1: an untyped record's origin line, the door's `**Origin:** <value>`
+# (TOOL-dLinkedLibrary-8 S2), read in the same head behind the same prefix; a value, never an edge
+ORIGIN_RE = re.compile(BIND_PREFIX + r"\*\*(?P<key>Origin):\*\*[ \t]+(?P<rest>.*\S)[ \t]*$")
+# TOOL-dLinkedLibrary-13 S1: a record's declared kind, a line holding exactly `kind: <name>` at column 0
+# within the head `read_bindings` reads, the discriminator the research-return kind is selected by
+KIND_LINE_RE = re.compile(r"^kind: (?P<name>[a-z][a-z0-9-]*)\r?$")
+
+
+def read_declared_kind(text: str) -> tuple:
+    """`(name, None)` for the one kind line in the first `BIND_HEAD_LINES` unfenced lines of `text`,
+    `(None, None)` where none is there, `(None, why)` where two or more are, `why` naming their lines.
+    A line inside a fence or past the head is never read (TOOL-dLinkedLibrary-13 S1)."""
+    head = itertools.islice(((n, ln) for n, ln in unfenced_lines(text) if ln is not None), BIND_HEAD_LINES)
+    hits = [(n, mo.group("name")) for n, ln in head if (mo := KIND_LINE_RE.match(ln))]
+    if len(hits) > 1:
+        return None, "kind lines on " + " and ".join(f"line {n} ({name})" for n, name in hits)
+    return (hits[0][1], None) if hits else (None, None)
 # TOOL-dTotalRecall-55 S1 S3: a census keeps a hit in a file no pass may edit by one path-keyed row held
 # outside the file's bytes, in the ledger factory's row grammar (TOOL-dTotalRecall-68 S2): the key fields
 # `KEPT_FIELDS`, then the count, the sha and the disposition. The census is named by its function, the path is one
@@ -820,44 +998,67 @@ def read_header_edges(text: str, path: str, binding=None) -> list:
     (`build_records.derive_record_name`) as its `- **Made-by:**` and `- **Caused-by:**` fields wherever they
     sit, read with `build_records.FIELD`. ValueError naming both lines where one key is given twice, or
     where an edge line's prefix differs from its Serves line's, whitespace ignored (TOOL-dTotalRecall-51 S2)."""
-    import build_records   # noqa: E402  the factory's name grammar and field grammar; at call time, no cycle
-    lines = text.replace("\r\n", "\n").split("\n")
-    typed = any(build_records.derive_record_name(k).search(path) for k in TYPED_RECORD_KINDS)
-    edges, seen, serves = [], {}, None
-    head = [(n, ln) for n, ln in unfenced_lines("\n".join(lines))][:BIND_HEAD_LINES]
-    for n, line in head:
+    edges = []
+    for n, line in [(n, ln) for n, ln in unfenced_lines(text.replace("\r\n", "\n"))][:BIND_HEAD_LINES]:
         if line is None:
             break
         mb = BIND_RE.match(line)
-        if mb and mb.group("key") == "Serves" and serves is None:
-            serves = (n, line, mb.group("prefix") or "")
         if binding and binding.get("ids") and mb and mb.group("key") == "Serves":
             edges.append({"path": path, "line": n, "type": "serves", "targets": list(binding["ids"]),
                           "site": "header", "kind": binding.get("kind")})
             binding = None
-    found = []
-    if typed:
+    for n, key, target in scan_head_fields(text, path, ("Made-by", "Caused-by"), HEAD_EDGE_RE):
+        edges.append({"path": path, "line": n, "type": key.lower(), "targets": [target.strip("`")], "site": "header"})
+    return edges
+
+
+def scan_head_fields(text: str, path: str, keys: tuple, line_re) -> list:
+    """`[(line, key, value)]`, each header field of `keys` `text` carries, in line order: a record whose name
+    a typed kind's grammar matches (`build_records.derive_record_name`) as its `- **<key>:**` fields wherever
+    they sit, read with `build_records.FIELD`; any other as `line_re` lines in its first `BIND_HEAD_LINES`
+    unfenced lines, behind the comment prefix its first Serves line wears, bare where that line is bare or
+    absent. ValueError naming both lines where one key is given twice, or naming the line whose prefix
+    differs from the Serves line's. The one head walk `read_header_edges` and `read_header_origin` share."""
+    import build_records   # noqa: E402  the factory's name grammar and field grammar; at call time, no cycle
+    lines = text.replace("\r\n", "\n").split("\n")
+    found, seen, serves = [], {}, None
+    if any(build_records.derive_record_name(k).search(path) for k in TYPED_RECORD_KINDS):
         for n, line in enumerate(lines, 1):
             m = build_records.FIELD.match(line)
-            if m and m.group(1) in ("Made-by", "Caused-by"):
+            if m and m.group(1) in keys:
                 found.append((n, m.group(1), m.group(2).strip()))
     else:
+        head = [(n, ln) for n, ln in unfenced_lines("\n".join(lines))][:BIND_HEAD_LINES]
         for n, line in head:
             if line is None:
                 break
-            m = HEAD_EDGE_RE.match(line)
-            if not m:
+            mb = BIND_RE.match(line)
+            if mb and mb.group("key") == "Serves" and serves is None:
+                serves = (n, line, mb.group("prefix") or "")
+        for n, line in head:
+            if line is None:
+                break
+            m = line_re.match(line)
+            if not m or m.group("key") not in keys:
                 continue
             if (m.group("prefix") or "") != (serves[2] if serves else ""):
                 said = f"its Serves line {serves[0]} `{serves[1].strip()}`" if serves else "no Serves line, so the bare form"
                 raise ValueError(f"{path}: {m.group('key')} line {n} `{line.strip()}` wears a prefix other than {said}")
             found.append((n, m.group("key"), m.group("rest")))
-    for n, key, target in found:
+    for n, key, _value in found:
         if key in seen:
             raise ValueError(f"{path}: {key} is given twice, at lines {seen[key]} and {n}")
         seen[key] = n
-        edges.append({"path": path, "line": n, "type": key.lower(), "targets": [target.strip("`")], "site": "header"})
-    return edges
+    return found
+
+
+def read_header_origin(text: str, path: str):
+    """The stored origin of the record `text` at `path` (TOOL-dLinkedLibrary-9 S1), or None where it carries
+    none: a typed kind's `- **Origin:**` field, an untyped record's `**Origin:**` line read by `ORIGIN_RE` in
+    its head, both through `scan_head_fields`, where `read_header_edges` reads `Made-by`. ValueError naming
+    both lines where the origin is given twice, or the line whose prefix differs from the Serves line's."""
+    found = scan_head_fields(text, path, ("Origin",), ORIGIN_RE)
+    return found[0][2].strip() if found else None
 
 
 def read_evidence_lines(text: str) -> list:
@@ -1061,6 +1262,33 @@ def read_bindings(root: str, tracked: list, conf: dict, *, counts=None) -> dict:
                           f"<date>-build-<unit id>-{rec['kind']}-<n>.md in a build's build/ folder")
         out[rel] = rec
     return out
+
+
+#: A reuse scout's record name under a build's `build/` folder, `<date>-build-<unit id>-reuse-scout[-<x>].md`
+#: (TOOL-dLinkedLibrary-2 S6), and the `**Index:** <sha8>` line its return carries from the house index.
+REUSE_SCOUT_NAME_RE = re.compile(r"/build/\d{4}-\d{2}-\d{2}-build-[^/]+-reuse-scout(?:-[a-z0-9]+)?\.md$")
+INDEX_LINE_RE = re.compile(r"^\*\*Index:\*\*[ \t]+([0-9a-f]{8})\b", re.M)
+
+
+def read_reuse_scouts(root, slug) -> list:
+    """`[(path, ids, index sha8 or None)]`, one per reuse scout record of build `slug` (TOOL-dLinkedLibrary-2
+    S6), newest first by name: each tracked file under the build's `build/` folder named as a scout record
+    whose Serves line `read_bindings` binds as `research`, its served ids and the `**Index:**` sha its text
+    carries. OSError naming the git call where the folder cannot be listed. WHAT IT DOES NOT CHECK: that
+    the sha names a commit, which the slot reading it grades."""
+    conf = {"MEMORY_ROOT": "memory", "FAMILIES": ""}
+    path = os.path.join(str(root), ".memory-tree.conf")
+    if os.path.isfile(path):
+        parse_conf(read_text(path), conf)
+    folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/build/"
+    tracked = [p for p in read_git_output(root, ("ls-files", "--", folder)).decode("utf-8", "replace").split("\n")
+               if REUSE_SCOUT_NAME_RE.search(p)]
+    rows = []
+    for rel, rec in read_bindings(str(root), tracked, conf).items():
+        if rec["state"] == "bound" and rec["kind"] == "research":
+            hit = INDEX_LINE_RE.search(read_text(os.path.join(str(root), rel)))
+            rows.append((rel, list(rec["ids"]), hit.group(1) if hit else None))
+    return sorted(rows, key=lambda r: os.path.basename(r[0]), reverse=True)
 
 
 # ------------------------------------------------------------------------------ the memory legs' rows

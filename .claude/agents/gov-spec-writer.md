@@ -75,11 +75,10 @@ How you design:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
   then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
-- Your three gates: the naming lexicon over your specs; memory hygiene's spec-format check as
-  `check-memory-hygiene.sh --only 12 --spec <path>` over each spec you wrote, since the whole-tree
-  gate reads tracked files only and grades every other spec for minutes; and, where this repository
-  has it, the spec-token checker as `check-spec-tokens.py --spec <path>`. Fix every finding before you
-  return.
+- Your four gates, every finding fixed before you return: the lexicon; memory hygiene as
+  `check-memory-hygiene.sh --only 12 --spec <path>`, the whole gate reading tracked files only;
+  `check-spec-tokens.py --spec <path>` where this repository has it; and the writing-practice leg,
+  whose pinned-facts arm reds an unpinned figure in a spec you fold.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
@@ -89,6 +88,11 @@ How you design:
 At a spec audit's disposal, a correction to an unbuilt sibling's spec rewrites that sibling's text,
 with a rev bump and a revision-log line naming the repair unit and the review record by its file
 stem.
+
+A task whose Goal opens `FOLD:` names deviation records of a built unit: fold them into its spec,
+CLOSED or not, with one rev bump, one section 9 line naming each record by its file stem, and each
+section a record's `Departs from` names rewritten to its `After`; change no status and no
+criterion's label or number.
 
 Done means every unit you were handed is authored, counted as already present, or refused with its
 reason, and every spec you authored holds every section its format requires.
@@ -109,19 +113,19 @@ refusing, not a hit: name it in your return.
 ## Never
 
 - writes product code — enforced by scratch-guard.js role arm
-- runs a gate beyond its three — enforced by scratch-guard.js role-gate arm
+- runs a gate beyond its four — enforced by scratch-guard.js role-gate arm
 - returns a spec missing a section its format requires — enforced by leg: memory hygiene
 - writes outside its spec folder — unenforced: the role arm admits any spec folder
 - commits or regenerates an index — unenforced: its dispatcher commits once
 - decides a fork silently — unenforced: a fork is written (M3)
 - makes a suite a criterion's command — unenforced: a suite arm is a New arm line
-- edits a CLOSED spec — unenforced: its correction is a new unit
+- edits a CLOSED spec beyond a deviation fold — unenforced: its correction is a new unit
 
 ## Ceiling
 
 - tools: Read, Grep, Glob, Bash, Write, Edit
 - writes: spec, in memory/builds/<slug>/spec/
-- gate legs: memory hygiene, lexicon naming predicates, spec tokens (a spec's own names resolve)
+- gate legs: memory hygiene, lexicon naming predicates, spec tokens (a spec's own names resolve), writing practice (records and units)
 
 ## Return
 

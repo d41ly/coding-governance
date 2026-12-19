@@ -3,6 +3,11 @@ name: async-job-starts-with-sigint-ignored
 description: a job a non-interactive shell starts with `&` has SIGINT ignored, bash cannot trap a signal it started with ignored, so an INT sent to it, or to anything it starts, is silently dropped
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
+gate: run-gates run-log line
 ---
 
 # An async job cannot trap INT

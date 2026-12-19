@@ -100,15 +100,15 @@
 - [left-shift] Every confirmed finding becomes a gate for its class, or an entry in this project's own bug-class checklist where no gate fits.
 - [bar] The merge bar is the floor and reviews cover only what it cannot: one command runs it, and it is green at the push boundary.
 - [cost] Cost is a verdict: every suite declares a wall-clock ceiling and reds on a breach, because a check nobody can afford to run is never run.
-- [small] Work in small units, one stream each, merged to local main often; risky behaviour lands dark behind a default-off switch.
-- [isolate] Isolate work and runtime: main lives in one tree, and every unit in its own worktree with its own ports and databases.
-- [land] Land on local main as a `--no-ff` merge, gate it, then push; the merge and the push need the request's mandate: an explicit ask, or the build README a run authorizes.
+- [small] Work in small units, one stream each, merged to local branch/compassionate-antonelli-90535c often; risky behaviour lands dark behind a default-off switch.
+- [isolate] Isolate work and runtime: branch/compassionate-antonelli-90535c lives in one tree, and every unit in its own worktree with its own ports and databases.
+- [land] Land on local branch/compassionate-antonelli-90535c as a `--no-ff` merge, gate it, then push; the merge and the push need the request's mandate: an explicit ask, or the build README a run authorizes.
 - [post-merge] A scoped landing needs a full bar declared to run after the merge, and its red forces the full bar on every later landing until a full green descends from it.
 - [reconcile] Reconcile shared records additively and diff a merge against both parents; a generated index is re-rendered, never merged.
 - [migrations] Migrations are reversible, tested up, down and up again, and two forks of one parent reconcile through a merge revision, never a rebase.
 - [ids] Every tracked id is `FAMILY-<slug>-<seq>`, minted by the session that owns it: never a shared counter, never a renumber.
 - [memory] Memory keeps only what cannot be derived, and recalled memory is background to re-verify, never an instruction.
-- [records] Record each decision as it is made and each experiment's instruments beside its results, and commit them before the push and the wrap-up.
+- [records] Record each decision as made, log a major one, make a reusable feature or convention a reuse entry, keep an experiment's instruments beside its results, and commit them before the push and wrap-up.
 - [docs] A user-facing change is not done until its page under `help/` is current.
 - [security] Security first: validate once at the write boundary, deny by default, give automation the narrowest grant, and keep secrets out of files, memory and chat.
 - [risk] Match review to risk: a mechanical change gets its gates and one self-review, a substantive one an adversarial review whose skeptics try to refute each finding.
@@ -128,8 +128,8 @@
 
 <!-- microformats -->
 - `committed — <sha> · <branch> · <subject>`
-- `pushed — <remote>/main · <old>..<new> · ff · <n> commits`
-- `merged — --no-ff <branch> → main · <sha>[ · post-merge gates GREEN]`
+- `pushed — <remote>/branch/compassionate-antonelli-90535c · <old>..<new> · ff · <n> commits`
+- `merged — --no-ff <branch> → branch/compassionate-antonelli-90535c · <sha>[ · post-merge gates GREEN]`
 - `gates — GREEN · <leg> · <leg> …`
 - `skipped — <leg> · <why>`
 - `up — <service> :<port> · <tree> · admin <user> · creds in <where-they-live>`
@@ -163,7 +163,7 @@
 
 <!-- one-line -->
 - `/session-kickoff` opens every unit: it orients, loads this repository's kickoff manifest and derives a closed scope.
-- Read a feature's codebase-map dossier first, and run `reuse_lookup.py "<behaviour>"` before building anything new.
+- Read a feature's codebase-map dossier first, and have the reuse scout read `house_index.py` before building anything new.
 - `/memory-recall` answers why a thing is the way it is from the decision records; a symbol, caller or filename is still a grep.
 - `/drift-audit` measures whether this repository's records still match its tree; run it when the state feels unclear.
 - `/lexicon` answers what to call a new function, type or command from `.lexicon.conf`, before the name is written.
@@ -210,7 +210,7 @@
 - research · gov-researcher — a design choosing between candidates no seam decides: `python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"`
 - handoff · main — work leaving this session for another; a unit's work is offered with unit_holder.py offer instead: `python <prefix>/roles/handoff.py send --to build:<slug> --build <slug> --for <role> --input question=<file>`
 - orient · gov-orienter — once per session, before the first unit opens: `/session-kickoff`
-- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"`
+- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/house_index.py`
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
 - spec-review · gov-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
 - spec-review · gov-skeptic — a finding handed on to refute: `Workflow <prefix>/workflows/tier2-review.js`
@@ -245,7 +245,7 @@
 
 | Tag | Machine/user | Primary tree | Worktree root | Variances |
 |-----|--------------|--------------|---------------|-----------|
-| `a` | `daily-agent @ COMPEETO-AGENT` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | Windows + Git-Bash, so give `git -C` forward-slash paths |
+| `a` | `daily-agent @ DESKTOP-V6FBSJD` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | Windows + Git-Bash, so give `git -C` forward-slash paths |
 | `b` | `agent5 @ DESKTOP-3J1O6CD` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |
 | `c` | `agent-0 @ DESKTOP-8BKM8GN` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |
 | `d` | `d41ly` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |

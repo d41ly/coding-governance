@@ -2,6 +2,10 @@
 name: test-oracle-read-from-a-historical-sha
 description: a test reads its subject out of git at a fixed revision — a literal sha, so every later legitimate edit of the subject reds it and the fix is always "move the sha", or HEAD, read while the runner records the verdict against the working tree, so the check certifies bytes it never read
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A test oracle read from a historical sha rots on the next legitimate edit

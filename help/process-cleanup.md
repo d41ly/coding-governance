@@ -98,6 +98,7 @@ is something to say:
 | `the watcher of this session is stale` | its heartbeat is old or its process has ended; started again | as above |
 | `the heartbeat ... is unreadable` | the file does not parse; started again | as above |
 | `BLIND, so nothing was counted or ended` | a source could not be read; the reasons follow | read the reasons: a blind watcher ends nothing |
+| `git-bash: ... on msys pid N, which is wedged` | the Git Bash read hung on process N, and a probe of its own `/proc` entry hung too; `not wedged` means the probe answered and the host was slow | find what process N is before you end it; the watcher never ends it for you |
 | `found N = ended N + kept N + unsure N` | the last read's figures, each unsure process named after it | nothing; an unsure process is yours to judge |
 | `N process(es) past the declared ceiling` | the census half: old processes in scope | `reap.py --sweep --dry-run`, as the line says |
 

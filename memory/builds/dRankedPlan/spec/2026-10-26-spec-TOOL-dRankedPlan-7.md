@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-7 — kickoff reads the plan as `plan.kickoff` says, and the attended brief is gated
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dRankedPlan-17
 **Carries:** cl-dClosedLoop-0375@33084fbd whole
 **Carries:** node:policy-key.plan.kickoff
 
@@ -78,11 +78,13 @@ record rules a run-built brief meets.
   `check_prompt_brief` grades one (`unattended.sh:3777-3780`). A brief that is the build
   `README.md`, the unattended authorization, is not graded here, because preflight grades that run.
   Observed by AC5, AC6.
-- **S7** — The key has a reader `check_policy.py`'s reader coverage sees. `scan_reader_keys`
-  (`tools/policy/check_policy.py:479`) reads a shell reader only in the `policy.py get <key>` shape
-  (`:433-434`), so `read_card_policy plan.kickoff` is no reader to it, and the key would red as
-  unread once dRankedPlan lands. `READER_SHAPES` (`:423`) gains one row for shell files reading
-  `read_card_policy <key>`, unless the row is present at this unit's build base. Observed by AC9.
+- **S7** — The key has a reader `check_policy.py`'s reader coverage sees.
+  `tools/policy/check_policy.py#scan_reader_keys` reads a shell reader only in the `policy.py get
+  <key>` shape of the `.sh` row of `tools/policy/check_policy.py#READER_SHAPES`, and
+  `skills/session-kickoff/manifest-check.sh#read_card_policy` spells one literal `get` line per key
+  it reads. TOOL-dRankedPlan-8 S7 adds `plan.kickoff` to that reader as a case with its literal
+  `get` line, so this unit's two `read_card_policy plan.kickoff` calls are counted as it lands and
+  this unit adds no `READER_SHAPES` row. Observed by AC9.
 - **S8** — The plants. `card-store.fixture.sh` (TOOL-dPlacedRequest-2 S12) gains the plants
   `plan-offer-next`, `plan-binding`, `plan-advisory`, `plan-absent`, `plan-unplaced`,
   `plan-refused`, `brief-attended` and `brief-grandfathered`. Each plants its `PLAN.md`, its stub
@@ -130,9 +132,13 @@ record rules a run-built brief meets.
   S1's next build; without it, every cell is `skipped:` and R8 binds nothing.
 - **consumes-from** `TOOL-dRankedPlan-8` — `render_card`, with the `kickoff —` cell that unit adds,
   which S2's `plan —` cell sits after.
-- **consumes-from** external — TOOL-dPlacedRequest-2's `read_card_policy` (S11) and
-  `card-store.fixture.sh` (S12), built before this build run because dPlacedRequest is a parent of
-  dTotalRecall and dBoundRoles; this unit's dispatch is refused while either is absent at its base.
+- **consumes-from** `TOOL-dRankedPlan-8` — the `plan.kickoff` case of `read_card_policy` and its
+  literal `get` line, which that unit's S7 adds and the landed `.sh` row of `READER_SHAPES` counts,
+  so S7 here adds no row.
+- **consumes-from** external — TOOL-dPlacedRequest-2's
+  `skills/session-kickoff/manifest-check.sh#read_card_policy` (S11) and
+  `skills/session-kickoff/card-store.fixture.sh` (S12), both landed and serving at HEAD, so nothing
+  waits.
 - **hands-off** `TOOL-dRankedPlan-29` — `read_plan_next`, `render_plan_cell` and the `READER_SHAPES` row, which that unit's S4, S5, S9 and S23 correct (round-1 spec audit, ids 8, 10, 26, 43)
 
 ## 4. Design
@@ -146,7 +152,8 @@ cell. It stops at the first `## Unplaced` heading, because a build listed there 
 order (I2). `render_card` calls `render_plan_cell` once. `--card --append` reads `plan.kickoff` once
 inside `check_card_route`, only when the body carries a route, since R8 and the advice line are the
 only consumers at append. Both reads go through `read_card_policy plan.kickoff`, the kickoff kit's one
-policy reader, and that call names the key as S7's row reads it.
+policy reader, whose `plan.kickoff` case TOOL-dRankedPlan-8 S7 adds with the literal `get` line the
+reader coverage counts.
 
 Rule order in `check_card_route` is R1 to R5 in the existing awk (`:1016-1053`), then S6's grade of
 the brief, then R8, then R6 (`:1054`). The grade and R8 read the route's `- build:` and `- brief:`
@@ -198,7 +205,6 @@ which the `lexicon naming predicates` leg grades at the close.
 - `skills/session-kickoff/card-store.fixture.sh`
 - `tools/unattended/unattended.sh`
 - `tools/lib/resolve-python.test.sh`
-- `tools/policy/check_policy.py`
 - `help/policy.md`
 - `help/orientation-card.md`, only where it exists at the build base
 
@@ -331,12 +337,13 @@ re-observe AC8's equivalence at the close; they are not a new arm.
   `READER_SHAPES` (`tools/policy/check_policy.py:423-435`) for a shell row matching a
   `read_card_policy <key>` call. Liveness: the same row set reads `policy.py get plan.kickoff` as a
   reader, so the probe can answer yes. Observation at `0689e7fa`: the one shell row reads only
-  `policy\.py["']?[ \t]+get`, so the answer is no. RESOLVED (agent, 2026-10-26, delegated): S7 adds
-  the row when the build base still lacks it. The same hole reds every card key TOOL-dPlacedRequest-2
-  S11 reads once dPlacedRequest lands, so the main loop files this ask once. Ask for
-  dPlacedRequest: READER_SHAPES reads `read_card_policy <key>` as a reader of `<key>`. Accept: when
-  `scan_reader_keys` runs over a planted shell file whose one read of a key is `read_card_policy
-  <key>`, it returns that key. widens: none · relaxes: none
+  `policy\.py["']?[ \t]+get`, so the answer is no. RESOLVED (agent, 2026-10-26, delegated): the
+  ask on dPlacedRequest is withdrawn, and nothing hangs on that build. dPlacedRequest closed the hole
+  for its own card keys with one literal `get` line per key in
+  `skills/session-kickoff/manifest-check.sh#read_card_policy`, which the `.sh` row of
+  `tools/policy/check_policy.py#READER_SHAPES` counts; TOOL-dRankedPlan-8 S7, this build's home for
+  the deliverable, adds `plan.kickoff` to that reader in the same shape, and S7 here consumes it.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -345,6 +352,7 @@ re-observe AC8's equivalence at the close; they are not a new arm.
   night-pass point 1 item 7 (night-pass:111), and scout A's row 2 and forks F7a-c.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` and `tier2-review self-test`, each a leg whose guard `tools/unattended/unattended.sh` trips, a path S5 still writes, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows none.
+- rev-4 · 2026-12-04 · S7 · §3 · §4 · §8 · §10 · the consumes-from edge on dPlacedRequest is re-cited to the landed `skills/session-kickoff/card-store.fixture.sh` and `skills/session-kickoff/manifest-check.sh#read_card_policy` and its wait is dropped; F5's ask is withdrawn, and S7 consumes the `plan.kickoff` case and literal `get` line TOOL-dRankedPlan-8 S7 builds, adding no `READER_SHAPES` row, so `tools/policy/check_policy.py` leaves Files touched, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 4, 5.
 
 ## 10. Reuse audit
 
@@ -355,8 +363,8 @@ R8 and R5's grade join. The record rules of `check_prompt_brief`
 (`tools/unattended/unattended.sh:3802-3820`) and the list awk of `read_brief_subheads` (`:3731-3733`)
 move into the shared block. The parity table (`tools/lib/resolve-python.test.sh:168-187`) gains a
 row in the shape of the `kickoff_region` row (`:170`). `READER_SHAPES`
-(`tools/policy/check_policy.py:423-435`) gains a row. The parent seams are TOOL-dPlacedRequest-2 S11
-and S12.
+is read as landed: its `.sh` row counts the literal `get` line TOOL-dRankedPlan-8 S7 adds to
+`read_card_policy`. The parent seams are TOOL-dPlacedRequest-2 S11 and S12.
 
 `python tools/codebase-map/reuse_lookup.py "kickoff card offers the next planned build and refuses a
 route to another build"` and `… "grade a prompt brief record's sub-heads and owner confirmation"`

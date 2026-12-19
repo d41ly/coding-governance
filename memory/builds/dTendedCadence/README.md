@@ -89,23 +89,23 @@ ids TOOL-dTendedCadence-74
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTendedCadence-10 — the maintainer's definition, registered through the observability layer's contract](spec/2026-11-01-spec-TOOL-dTendedCadence-10.md) | 1 | 2 | DEFERRED | rev-4 | 2026-11-01 |
-| [TOOL-dTendedCadence-6 — the maintenance record and the run record written by the journal reader](spec/2026-11-01-spec-TOOL-dTendedCadence-6.md) | 2 | 2 | DEFERRED | rev-4 | 2026-11-01 |
+| [TOOL-dTendedCadence-10 — the maintainer's definition, registered through the observability layer's contract](spec/2026-11-01-spec-TOOL-dTendedCadence-10.md) | 1 | 2 | DEFERRED | rev-5 | 2026-11-01 |
+| [TOOL-dTendedCadence-6 — the maintenance record and the run record written by the journal reader](spec/2026-11-01-spec-TOOL-dTendedCadence-6.md) | 2 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dTendedCadence-35 — the maintenance record's key class: every family a sibling mints, one anchored pattern each, held at the write boundary](spec/2026-11-01-spec-TOOL-dTendedCadence-35.md) | 3 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-37 — the maintenance record's `over-pin:` lines derived from the route a reading reached, never from its `over` flag](spec/2026-11-01-spec-TOOL-dTendedCadence-37.md) | 3 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dTendedCadence-8 — Maintain's readings registered by layer, keyed, and filed as patch intakes, with event runs keyed by event](spec/2026-11-01-spec-TOOL-dTendedCadence-8.md) | 3 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dTendedCadence-4 — reading admission: an ownerless or pinless reading refused at registration, or reported unowned](spec/2026-11-01-spec-TOOL-dTendedCadence-4.md) | 4 | 2 | DEFERRED | rev-2 | 2026-11-01 |
+| [TOOL-dTendedCadence-8 — Maintain's readings registered by layer, keyed, and filed as patch intakes, with event runs keyed by event](spec/2026-11-01-spec-TOOL-dTendedCadence-8.md) | 3 | 2 | DEFERRED | rev-4 | 2026-11-01 |
+| [TOOL-dTendedCadence-4 — reading admission: an ownerless or pinless reading refused at registration, or reported unowned](spec/2026-11-01-spec-TOOL-dTendedCadence-4.md) | 4 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-56 — the record's route set derived from the outcomes the item rows route to `item.maintain.record`, and the red leg's hold spelled `red-leg`](spec/2026-11-01-spec-TOOL-dTendedCadence-56.md) | 4 | 2 | DEFERRED | rev-2 | 2026-11-01 |
-| [TOOL-dTendedCadence-14 — reading bands: log, diagnose read-only or act, by a reading's deviation from its pin](spec/2026-11-01-spec-TOOL-dTendedCadence-14.md) | 5 | 2 | DEFERRED | rev-1 | 2026-11-01 |
+| [TOOL-dTendedCadence-14 — reading bands: log, diagnose read-only or act, by a reading's deviation from its pin](spec/2026-11-01-spec-TOOL-dTendedCadence-14.md) | 5 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-60 — unit 1's item rows route `red-leg`, `pending`, `declined` and `refused` to the record, so the derived route set holds what the walk returns](spec/2026-11-01-spec-TOOL-dTendedCadence-60.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-61 — unit 56's route set stated over the rows the siblings actually write, its evidence quoted as it stands](spec/2026-11-01-spec-TOOL-dTendedCadence-61.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-62 — unit 15's breach route spells the red leg's hold `red-leg` in its route list, its S3 and its diagram](spec/2026-11-01-spec-TOOL-dTendedCadence-62.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-63 — a drift-audit selftest case derives the record's route set from the shipped kit descriptor, never a planted copy](spec/2026-11-01-spec-TOOL-dTendedCadence-63.md) | 5 | 1 | DEFERRED | rev-1 | 2026-11-01 |
-| [TOOL-dTendedCadence-18 — five gateable drift signals as core legs, the reading tree, and the remote-CI reading's liveness](spec/2026-11-01-spec-TOOL-dTendedCadence-18.md) | 6 | 2 | DEFERRED | rev-2 | 2026-11-01 |
-| [TOOL-dTendedCadence-15 — `maintain.file`: an offender over its pin filed as an ask, held by a red leg, or reported, as `maintain.on-breach` says](spec/2026-11-01-spec-TOOL-dTendedCadence-15.md) | 7 | 2 | DEFERRED | rev-4 | 2026-11-01 |
+| [TOOL-dTendedCadence-18 — five gateable drift signals as core legs, the reading tree, and the remote-CI reading's liveness](spec/2026-11-01-spec-TOOL-dTendedCadence-18.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dTendedCadence-15 — `maintain.file`: an offender over its pin filed as an ask, held by a red leg, or reported, as `maintain.on-breach` says](spec/2026-11-01-spec-TOOL-dTendedCadence-15.md) | 7 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dTendedCadence-42 — the adopter instructions follow `PRODUCT_GLOBS` to `tools/loop/flow_layer.py`, from a Readers list built over the whole tree](spec/2026-11-01-spec-TOOL-dTendedCadence-42.md) | 7 | 2 | DEFERRED | rev-2 | 2026-11-01 |
-| [TOOL-dTendedCadence-1 — the Maintain run as its step checklist: `[[item]]` rows walked in `needs` order by `maintain.py` under the period lease, never a recipe-mode playbook](spec/2026-11-01-spec-TOOL-dTendedCadence-1.md) | 8 | 2 | DEFERRED | rev-4 | 2026-11-01 |
-| [TOOL-dTendedCadence-43 — the red leg reads the newest committed period record, each record names its run kind, and `on-finding` writes the clean record that clears a standing one](spec/2026-11-01-spec-TOOL-dTendedCadence-43.md) | 8 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dTendedCadence-1 — the Maintain run as its step checklist: `[[item]]` rows walked in `needs` order by `maintain.py` under the period lease, never a recipe-mode playbook](spec/2026-11-01-spec-TOOL-dTendedCadence-1.md) | 8 | 2 | DEFERRED | rev-5 | 2026-11-01 |
+| [TOOL-dTendedCadence-43 — the red leg reads the newest committed period record, each record names its run kind, and `on-finding` writes the clean record that clears a standing one](spec/2026-11-01-spec-TOOL-dTendedCadence-43.md) | 8 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dTendedCadence-47 — an offender that regresses after its ask closed is filed again, never absorbed as a `seen` receipt](spec/2026-11-01-spec-TOOL-dTendedCadence-47.md) | 8 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-3 — the safe-fix set: `maintain.fixes` read as a literal set, each fix routed direct, patch or owner-gated, and `maintain.direct` reaping and pruning](spec/2026-11-01-spec-TOOL-dTendedCadence-3.md) | 9 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-36 — the Maintain walk refuses a key no record family admits before any item takes a side effect](spec/2026-11-01-spec-TOOL-dTendedCadence-36.md) | 9 | 2 | DEFERRED | rev-2 | 2026-11-01 |
@@ -113,18 +113,18 @@ ids TOOL-dTendedCadence-74
 | [TOOL-dTendedCadence-46 — `defer dormant` probes the disposal in a scratch tree and lands it through a records-only patch intake, so the walk leaves no tracked write](spec/2026-11-01-spec-TOOL-dTendedCadence-46.md) | 10 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-7 — one dead-pointer detector over auto-memory and served text, its merge-bar leg kept in the maintain pack](spec/2026-11-01-spec-TOOL-dTendedCadence-7.md) | 10 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-40 — the `dead-path carriers` leg judges its served-text record as gateable, while the report's copy stays report-only](spec/2026-11-01-spec-TOOL-dTendedCadence-40.md) | 11 | 2 | DEFERRED | rev-1 | 2026-11-01 |
-| [TOOL-dTendedCadence-5 — map freshness on the caller map, each stale dossier one keyed `regenerate stale` patch](spec/2026-11-01-spec-TOOL-dTendedCadence-5.md) | 11 | 2 | DEFERRED | rev-4 | 2026-11-01 |
+| [TOOL-dTendedCadence-5 — map freshness on the caller map, each stale dossier one keyed `regenerate stale` patch](spec/2026-11-01-spec-TOOL-dTendedCadence-5.md) | 11 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dTendedCadence-12 — bundle members whose code moved under an unchanged head line, and the body-moved test extracted at its second caller](spec/2026-11-01-spec-TOOL-dTendedCadence-12.md) | 12 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-17 — the interpreter floor's end-of-life reading, filing an intake six months before it as `maintain.interpreter-eol` says](spec/2026-11-01-spec-TOOL-dTendedCadence-17.md) | 13 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dTendedCadence-16 — four readings over what one node and its pushes leave behind, each filed as an ask and never a bar or push leg, read on the nodes `maintain.node-readings` names](spec/2026-11-01-spec-TOOL-dTendedCadence-16.md) | 14 | 2 | DEFERRED | rev-4 | 2026-11-01 |
+| [TOOL-dTendedCadence-16 — four readings over what one node and its pushes leave behind, each filed as an ask and never a bar or push leg, read on the nodes `maintain.node-readings` names](spec/2026-11-01-spec-TOOL-dTendedCadence-16.md) | 14 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dTendedCadence-38 — the `[[reading]]` key `route` and its closed value set `ask | patch | file`, owned once by the registry's check](spec/2026-11-01-spec-TOOL-dTendedCadence-38.md) | 14 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dTendedCadence-9 — `maintain.retrofit-heat`: the share of reads on untouched legacy, each period's sweep filed as a patch build under `retrofit.cadence: hot-first`, and the progress cell's share of reads](spec/2026-11-01-spec-TOOL-dTendedCadence-9.md) | 15 | 2 | DEFERRED | rev-2 | 2026-11-01 |
-| [TOOL-dTendedCadence-11 — a cyclic playbook's cadence item, filing one repeat intake per cycle](spec/2026-11-01-spec-TOOL-dTendedCadence-11.md) | 16 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dTendedCadence-9 — `maintain.retrofit-heat`: the share of reads on untouched legacy, each period's sweep filed as a patch build under `retrofit.cadence: hot-first`, and the progress cell's share of reads](spec/2026-11-01-spec-TOOL-dTendedCadence-9.md) | 15 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dTendedCadence-11 — a cyclic playbook's cadence item, filing one repeat intake per cycle](spec/2026-11-01-spec-TOOL-dTendedCadence-11.md) | 16 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dTendedCadence-44 — the retrofit sweep's offender key carries only its target's identity, so an unchanged target recurs instead of filing a new sweep each period](spec/2026-11-01-spec-TOOL-dTendedCadence-44.md) | 16 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-13 — the recurring security review over each period's landed range](spec/2026-11-01-spec-TOOL-dTendedCadence-13.md) | 17 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-45 — a cyclic playbook's repeat intake text carries no period, so an open cycle recurs instead of stacking a second build](spec/2026-11-01-spec-TOOL-dTendedCadence-45.md) | 17 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dTendedCadence-57 — the retrofit sweep's offender key observed through `--readings`, one key per run and byte-equal across a count change](spec/2026-11-01-spec-TOOL-dTendedCadence-57.md) | 17 | 1 | DEFERRED | rev-1 | 2026-11-01 |
-| [TOOL-dTendedCadence-2 — the cadence: Maintain's row on Runtime's hosts, its period, its event runs and the session-start host](spec/2026-11-01-spec-TOOL-dTendedCadence-2.md) | 18 | 2 | DEFERRED | rev-2 | 2026-11-01 |
+| [TOOL-dTendedCadence-2 — the cadence: Maintain's row on Runtime's hosts, its period, its event runs and the session-start host](spec/2026-11-01-spec-TOOL-dTendedCadence-2.md) | 18 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-39 — the security review's head committed: its own record key and a records-only landing intake, so the next run starts where the last one stopped](spec/2026-11-01-spec-TOOL-dTendedCadence-39.md) | 18 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dTendedCadence-53 — a cyclic playbook's repeat text names the last finished cycle's build, so each cycle files once and an open cycle still recurs](spec/2026-11-01-spec-TOOL-dTendedCadence-53.md) | 18 | 2 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dTendedCadence-54 — three cycles of one playbook through the real filing as a drift-audit arm: a closed and built cycle files again, an open one recurs](spec/2026-11-01-spec-TOOL-dTendedCadence-54.md) | 18 | 1 | DEFERRED | rev-2 | 2026-11-01 |
@@ -149,17 +149,18 @@ ids TOOL-dTendedCadence-74
 | [TOOL-dTendedCadence-74 — the round-1 spec audit of units 49 to 59, its 26 minors batched: the hold's readers renamed, staleness and security claims that hold, criteria scoped to what they claim, and the population rules that can reach their fallback](spec/2026-11-01-spec-TOOL-dTendedCadence-74.md) | 24 | 2 | DEFERRED | rev-1 | 2026-11-01 |
 <!-- /gen:build-units -->
 
-Records: 107 bound to this build, across 4 record folder(s).
+Records: 111 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-dTendedCadence-60 TOOL-dTendedCadence-61 TOOL-dTendedCadence-62 TOOL-dTendedCadence-63 TOOL-dTendedCadence-64 TOOL-dTendedCadence-65 TOOL-dTendedCadence-66 TOOL-dTendedCadence-67 TOOL-dTendedCadence-68 TOOL-dTendedCadence-69 TOOL-dTendedCadence-70
 TOOL-dTendedCadence-71 TOOL-dTendedCadence-72 TOOL-dTendedCadence-73 TOOL-dTendedCadence-74.
 
-Ids whose spec moved past its audited revision: TOOL-dTendedCadence-1@rev-1 TOOL-dTendedCadence-10@rev-1 TOOL-dTendedCadence-11@rev-1 TOOL-dTendedCadence-12@rev-1 TOOL-dTendedCadence-13@rev-1 TOOL-dTendedCadence-15@rev-1 TOOL-dTendedCadence-16@rev-1 TOOL-dTendedCadence-17@rev-1
-TOOL-dTendedCadence-18@rev-1 TOOL-dTendedCadence-2@rev-1 TOOL-dTendedCadence-3@rev-1 TOOL-dTendedCadence-35@rev-1 TOOL-dTendedCadence-36@rev-1 TOOL-dTendedCadence-37@rev-1 TOOL-dTendedCadence-38@rev-1 TOOL-dTendedCadence-39@rev-1 TOOL-dTendedCadence-4@rev-1 TOOL-dTendedCadence-41@rev-1
-TOOL-dTendedCadence-42@rev-1 TOOL-dTendedCadence-43@rev-1 TOOL-dTendedCadence-44@rev-1 TOOL-dTendedCadence-45@rev-1 TOOL-dTendedCadence-46@rev-1 TOOL-dTendedCadence-47@rev-1 TOOL-dTendedCadence-48@rev-1 TOOL-dTendedCadence-49@rev-1 TOOL-dTendedCadence-5@rev-1 TOOL-dTendedCadence-50@rev-1
-TOOL-dTendedCadence-52@rev-1 TOOL-dTendedCadence-54@rev-1 TOOL-dTendedCadence-55@rev-1 TOOL-dTendedCadence-56@rev-1 TOOL-dTendedCadence-58@rev-1 TOOL-dTendedCadence-59@rev-1 TOOL-dTendedCadence-6@rev-1 TOOL-dTendedCadence-7@rev-1 TOOL-dTendedCadence-8@rev-1 TOOL-dTendedCadence-9@rev-1.
+Ids whose spec moved past its audited revision: TOOL-dTendedCadence-1@rev-1 TOOL-dTendedCadence-10@rev-1 TOOL-dTendedCadence-11@rev-1 TOOL-dTendedCadence-12@rev-1 TOOL-dTendedCadence-13@rev-1 TOOL-dTendedCadence-14@rev-1 TOOL-dTendedCadence-15@rev-1 TOOL-dTendedCadence-16@rev-1
+TOOL-dTendedCadence-17@rev-1 TOOL-dTendedCadence-18@rev-1 TOOL-dTendedCadence-2@rev-1 TOOL-dTendedCadence-3@rev-1 TOOL-dTendedCadence-35@rev-1 TOOL-dTendedCadence-36@rev-1 TOOL-dTendedCadence-37@rev-1 TOOL-dTendedCadence-38@rev-1 TOOL-dTendedCadence-39@rev-1 TOOL-dTendedCadence-4@rev-1
+TOOL-dTendedCadence-41@rev-1 TOOL-dTendedCadence-42@rev-1 TOOL-dTendedCadence-43@rev-1 TOOL-dTendedCadence-44@rev-1 TOOL-dTendedCadence-45@rev-1 TOOL-dTendedCadence-46@rev-1 TOOL-dTendedCadence-47@rev-1 TOOL-dTendedCadence-48@rev-1 TOOL-dTendedCadence-49@rev-1 TOOL-dTendedCadence-5@rev-1
+TOOL-dTendedCadence-50@rev-1 TOOL-dTendedCadence-52@rev-1 TOOL-dTendedCadence-54@rev-1 TOOL-dTendedCadence-55@rev-1 TOOL-dTendedCadence-56@rev-1 TOOL-dTendedCadence-58@rev-1 TOOL-dTendedCadence-59@rev-1 TOOL-dTendedCadence-6@rev-1 TOOL-dTendedCadence-7@rev-1 TOOL-dTendedCadence-8@rev-1
+TOOL-dTendedCadence-9@rev-1.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
@@ -222,7 +223,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dRankedPlan](../dRankedPlan/README.md), [dWellOiledMachine](../dWellOiledMachine/README.md), [dWitnessedBar](../dWitnessedBar/README.md)
-- **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md)
+- **Child builds:** [dCalibratedLens](../dCalibratedLens/README.md), [dMindYourWords](../dMindYourWords/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->
@@ -231,10 +232,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief.md`, `2026-12-03-prompt-TOOL-dTendedCadence-5-2-spec-writer.md` and 18 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dTendedCadence-1-2-spec-writer.md` and 21 more under prompts/ |
 | reviews | `2026-11-01-review-TOOL-dTendedCadence-49-to-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dTendedCadence-35-to-48-spec-audit-round1.md` (BLOCKED) and 1 more under reviews/ |
 | deviation | `2026-11-01-build-TOOL-dTendedCadence-9-deviation-91.md`, `2026-11-01-build-TOOL-dTendedCadence-8-deviation-82.md` and 73 more under build/ |
-| research | `2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md`, `2026-11-03-build-TOOL-dTendedCadence-1-crosscheck-returns.md` and 5 more under build/ |
+| research | `2026-12-04-build-TOOL-dTendedCadence-1-askfold.md`, `2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md` and 6 more under build/ |
 | logs | `2026-11-01-build-TOOL-dTendedCadence-1-departures-spec.md`, `2026-11-01-build-TOOL-dTendedCadence-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dTendedCadence/card` |

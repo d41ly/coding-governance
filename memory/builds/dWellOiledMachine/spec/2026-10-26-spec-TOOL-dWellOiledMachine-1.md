@@ -26,6 +26,7 @@
 | [2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md) | deviation | — |
 | [2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md) | research | — |
 | [2026-12-04-build-TOOL-dWellOiledMachine-1-acceptance-ledger.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-acceptance-ledger.md) | journal | — |
+| [2026-12-04-build-TOOL-dWellOiledMachine-1-askfold.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-askfold.md) | research | — |
 | [2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md) | research | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-1.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-1.md) | red-fix | — |
 | [2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-2.md](../build/2026-12-05-build-TOOL-dWellOiledMachine-1-red-fix-2.md) | red-fix | — |
@@ -49,6 +50,7 @@
 | [2026-12-14-build-TOOL-dWellOiledMachine-1-widen-46.md](../build/2026-12-14-build-TOOL-dWellOiledMachine-1-widen-46.md) | widen | — |
 | [2026-12-15-build-TOOL-dWellOiledMachine-1-widen-48.md](../build/2026-12-15-build-TOOL-dWellOiledMachine-1-widen-48.md) | widen | — |
 | [2026-12-16-build-TOOL-dWellOiledMachine-1-widen-57.md](../build/2026-12-16-build-TOOL-dWellOiledMachine-1-widen-57.md) | widen | — |
+| [2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md) | research | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |
@@ -79,6 +81,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-4-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-5-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-5-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-6-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-6-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-7-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-7-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-8-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-8-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md) | journal | — |

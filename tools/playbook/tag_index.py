@@ -100,9 +100,11 @@ def resolve_prefix_token(spelled, troot):
 # <<< resolve_prefix_token
 
 
+# >>> tag_re -- canonical copy: tag_re.py in the gov lib dir (byte-identical; gated)
 TAG_MAX_BYTES = 64
 SEG = r"[a-z0-9][a-z0-9-]*"
 TAG_RE = re.compile(rf"{SEG}(?:\.{SEG})+")
+# <<< tag_re
 SEG_RE = re.compile(SEG)
 #: a span that may be a citation (`<tag>` or `<tag>#<seg>`) or a bare reference (`<seg>(.<seg>)*`)
 SPAN_RE = re.compile(rf"{SEG}(?:\.{SEG})*(?:#{SEG})?")
@@ -866,6 +868,23 @@ def load_memory_tree():
     import id_grammar
     import tree_lib
     return tree_lib, id_grammar
+
+
+@functools.cache
+def load_roles_lib():
+    """The roles kit's `roles_lib`, the handoff grammar's one module, reached as `load_memory_tree` reaches
+    memory-tree: through the inline `resolve_kit_dir`, never a spelled sibling path. Cached, so a reader
+    over many handoffs reads the install receipt once (TOOL-dFreeFlow-15 S3)."""
+    from policy_value import resolve_kit_dir
+    try:
+        roles = resolve_kit_dir("roles", "roles_lib.py", KIT_DIR)
+    except LookupError as exc:
+        raise TagError("the positional arm reads a rendered handoff's handed blocks through the roles kit's "
+                       f"roles_lib.py: {exc}") from None
+    if str(roles) not in sys.path:
+        sys.path.append(str(roles))
+    import roles_lib
+    return roles_lib
 
 
 def derive_index_path(root) -> pathlib.Path:

@@ -794,8 +794,10 @@ under `workerType` in the review harness, and each harness logs one line per sta
 // dispatch.args to each unit; specFinder, skeptic and synthesis are forwarded to the audit's review call
 args: { repo, slug, scratch, units, roles: { specWriter: 'gov-spec-writer', disposal: 'gov-spec-writer',
         builder: 'gov-builder', specFinder: 'gov-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
-// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it
-args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }] }
+// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it and the
+// `divergence` value `policy.py get build.divergence` prints
+args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }],
+        divergence: 'proceed-recorded' }
 // tier2-review.js: its four keys, only the running kind's finder key read
 args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-reviewer', specFinder: 'gov-reviewer',
         skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
@@ -810,6 +812,47 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
   exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
+- **The builder's divergence rule** (TOOL-dFreeFlow-2). Wherever `roles.builder` travels, the unit
+  harness requires `divergence`, the value of the policy key `build.divergence`, which the main loop
+  reads with `policy.py get build.divergence` because a workflow script reads no file. It refuses,
+  before any spawn, a typed call without it, naming that read; a value other than `proceed-recorded` or
+  `hand-back`; an untyped call carrying it; and, under `proceed-recorded`, a `specPath` outside
+  `builds/<slug>/spec/`, since the records could not be named. Under `hand-back` the prompt, the schema
+  and the spawn options are the file's before the key, the hand-back above. Under `proceed-recorded` the
+  typed builder builds what the spec's goal and acceptance criteria require, writes one deviation
+  record per mismatch through `gov_record.py new deviation` in its pass commit, and returns their paths
+  in `deviations`, which the schema then requires; the passBase sentence excepts those records from the
+  declared write set. The return carries `deviations` only under `proceed-recorded`, and only a list
+  whose newline-joined form matches `<build folder>build/<date>-build-<unitId>-deviation-<n>.md` line by
+  line; any other list returns `[]` and one log line names the raw value, cut at 200 characters. A spec
+  whose goal and criteria cannot hold together still returns `DIVERGENCE:` under both values. The build
+  harness's hand-out names the read in `dispatch.readDivergence`, beside `cutFacts`, only where it
+  carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
+  whether a record's `Risk` class is honest.
+- **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
+  shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
+  ordering the main loop to list the deviation records the pass added, with `git diff --name-only
+  --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to run the
+  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, and on its exit 0
+  render the build index with `gen_build_index.py --write` and commit the spec with the build README
+  its render moved, `git commit -- <spec> <build>README.md`, under `Pass: none`, with no fold record
+  and no agent (TOOL-dQuickFold-2, TOOL-dQuickFold-5 S7). Its exit 3, every listed record already
+  folded, owes nothing and spawns no agent. Its exit 1, the lines saying the spec writer folds the
+  records, its exit 2, a `refused` line naming what it could not fold, and a kit with no `fold` verb
+  each send the order on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
+  render the spec writer on it, spawn that in the background beside the next dispatch, or before the
+  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), render the
+  build index again, and commit the spec, the record and the build README alone under `Pass: none`,
+  so no listed record is dropped. Both commits carry one subject and trailer block, spelled once in
+  `foldCommit`.
+  `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
+  shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
+  `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
+  `fold: none —` with the reason. THE BUILD FOLDER is derived once, `BUILD_FOLDER`, the pattern
+  `<prefix>builds/<slug>/` read off `specPath` with its optional `spec/`, and the record prefix, the
+  proceed-recorded refusal and the fold's folder all read it, so a spec path opening at `builds/` is
+  inside its folder for each (TOOL-dFreeFlow-14 S11). It does not check that the main loop acts on it;
+  the deviation join's host names a cutoff build's record whose spec never moved past it.
 - **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
   requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
   <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its
@@ -979,8 +1022,21 @@ losing test: past audits replayed with the map handed and without, run only as `
 known set is each audit's `### <item>.` headings, read by `extract_item_findings` into the confirmed
 appendix findings each names, and its lens transcripts are read through the runlog kit, reached in
 process by the inline `resolve_kit_dir` under a `requires_if` row; where no runlog kit resolves it
-exits 2 `unarmed`. All three sit in one `INSTANCES` table, and `check_instances` reds when it
-lacks one. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
+exits 2 `unarmed`. The fourth, `code-replay` (`TOOL-dLinkedLibrary-16`), is the per-item `code` slot's
+losing test: a unit's builds replayed with the slot handed and without, run only as `--experiment`. P is
+the `code_file` rows of the playbook-render kit's code record at the build commit's parent, outside
+`memory/`, not `.md` and not skipped; the seed is the spec's Files touched read by `check-spec-tokens.py`,
+kept in P; the slot is `code_record.py neighbourhood <seed>`'s rows, cut at 16 KiB by `render_code_slot`.
+Each builder transcript's `read_files` (`Read` calls and `cat`, `head`, `tail`, `sed`, `awk`, `less` or `wc`
+operands naming a path of P) and `lookups` (`measure_existence_searches`) are counted, and
+`derive_code_verdict` wins only where the slot names more of the files the `without` arm read than the seed
+does; the arms' median counts are reported and decide nothing. A case one arm answered and the other did
+not, a transcript that is not a file, a non-empty status before a call, a seed holding no path of P and an
+empty R are refused. `--instance code-replay --corpus` prints the research's unit and the two most recent
+CLOSED Tier-2 units whose one code-changing `Pass:` commit changes five files of P in two kits, and
+`--fixture --plant <counts|slot|verdict|unpaired|corpus>` runs one plant over a scratch repository. Both
+kits are read in process under `requires_if` rows, and where one does not resolve it exits 2 `unarmed`.
+All four sit in one `INSTANCES` table, and `check_instances` reds when it lacks one. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
 `<rev>:<path>`, read by one `git cat-file blob`, and an object git cannot read is refused, never an
 empty arm. `derive_paired_cases` is the one place variants are paired with cases: it refuses an
 answer outside the population, a variant that answered nothing and an empty pairing, and each figure
@@ -1233,7 +1289,7 @@ call — eight calls for the whole matrix, made by the caller in whatever order 
 |---|---|
 | `arm.agent` | `orient` (the custom definition below) · `Explore` (the built-in type) |
 | `arm.recall` | `true` — the memory-recall probe runs where the engine asks · `false` — skipped |
-| `arm.reuse` | `true` — the reuse-lookup probe runs where the engine asks · `false` — skipped |
+| `arm.reuse` | `true` — the reuse probe, a read of the house index `house_index.py` writes, runs where the engine asks · `false` — skipped |
 
 ```
 Workflow { scriptPath: '{kit}/orient-counterfactual.js',

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-34 — the posture read's failures named and bounded: a `breakpoints.py list` that fails, hangs or prints no `attendance —` line, and a policy read that fails, each an unreadable posture with its cause
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -53,7 +53,8 @@ id sort.
 - The turn half's causes and bound: `TOOL-dFurnishedOrders-28`.
 - One bounded runner for every roles subprocess: the minors batch `TOOL-dFurnishedOrders-37`, for ids
   20 and 37, re-points this read through it.
-- `breakpoints.py` itself: KICK-dKeptSession-17's, absent from this tree at `8c395e3c`.
+- `breakpoints.py` itself: KICK-dKeptSession-17's, landed as `tools/loop/breakpoints.py#main`, whose
+  `list` verb this unit's read runs.
 
 ### Edges
 
@@ -140,8 +141,10 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · stub posture reade
 - **F2 — Which binding line does a unit the spec audit promoted carry?** RESOLVED (agent, 2026-10-26,
   delegated): `**Derived:**` naming `PLAY-dClosedLoop-2`, rung 3, the precedent `TOOL-dBoundRoles-39`
   §8 F1 records. widens: none · relaxes: none
-- **F3 — The units this one extends are unbuilt.** `TOOL-dFurnishedOrders-16`, `-28` and `-33`, and
-  KICK-dKeptSession-17's `breakpoints.py`, are specced and unbuilt at `8c395e3c`. RESOLVED (agent,
+- **F3 — The units this one extends are unbuilt.** `TOOL-dFurnishedOrders-16`, `-28` and `-33` are
+  specced and unbuilt at `8c395e3c`; KICK-dKeptSession-17's `breakpoints.py`, unbuilt then, has
+  landed as `tools/loop/breakpoints.py#main` (that unit CLOSED), so the read runs against its `list`
+  verb with no wait. RESOLVED (agent,
   2026-10-26, delegated): the build run re-grounds on each at the pass and stops this unit if a named
   section of units 16, 28 or 33 is still absent then; the absent loop kit is unit 33's cause, and the
   stubs of AC1 stand in for it, rung 1, the brief's rule for unbuilt parents. widens: none · relaxes:
@@ -153,6 +156,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · stub posture reade
   (HIGH, item H3, shared with id 3).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet(s) mirroring TOOL-dFurnishedOrders-42, promoted from the spec audit of the round-2 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
+- rev-4 · 2026-12-04 · §3 Non-goals, §8 F3 · KICK-dKeptSession-17's `breakpoints.py` re-cited to the landed `tools/loop/breakpoints.py#main`, its wait dropped, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 15.
 
 ## 10. Reuse audit
 

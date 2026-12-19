@@ -2,7 +2,7 @@
 name: build
 description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.28 -->
+<!-- gov:kit roles@1.31 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -137,11 +137,14 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
 3. call the hand-out's `dispatch.scriptPath` with `dispatch.args` plus `unitId`, `specPath`,
    `briefPath`, `roles` from `handoff.py harness-args unattended-unit`, `efforts` from
    `handoff.py stage-efforts build --model <id>`,
-   and `facts` from `handoff.py facts --build <slug>
+   `facts` from `handoff.py facts --build <slug>
    --unit <id> --input prompt=<briefPath> --input spec=<specPath>`, cut just before the call, on every
-   dispatch;
+   dispatch, and `divergence` from `policy.py get build.divergence`, read once before the first
+   dispatch, as the hand-out's `dispatch.readDivergence` orders;
 4. act on the return's `nextAction`, where it carries one, before the next dispatch;
-5. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
+5. on a return carrying `fold`, act on it as it says, beside the next dispatch and never before it, or before the
+   build's close where no dispatch follows;
+6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
    prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder

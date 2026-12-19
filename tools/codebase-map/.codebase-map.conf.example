@@ -42,15 +42,14 @@ MAP_DIFF_CMD="python <prefix>/codebase-map/map_diff.py"   # the pre-stamp shape;
 # once and wrong for `c` or `go`, and an adopter carrying the old value has to be told rather than
 # guessed at.
 #
-# You do not have to author this from memory. The set is DERIVED from the corpus walk, so a layer
-# that is present, has no extractor and is not listed here makes `reuse_lookup.py` REFUSE and name
-# the extension and its file count. Run it once and paste back the layers you meant to leave dark.
-# Leave empty when every present layer has an extractor. Quote it — it has spaces.
+# The house index's symbol section lists only the layers an extractor covers, so a layer listed here
+# is the gap the reuse scout is told of rather than a falsely-confident "no seam fits". Leave empty
+# when every present layer has an extractor. Quote it — it has spaces.
 RECALL_DARK_LAYERS=""
 
 # Fan-in + install sites at/above which a symbol counts as a reusable "seam": files referencing it
 # (import/identifier positions) plus files carrying an inlined canonical copy of it (a `# >>> <name>`
-# marker). Used by reuse_lookup and gen_map --seed-affordances alike. Integer >= 1;
+# marker). Used by house_index.py and gen_map --seed-affordances alike. Integer >= 1;
 # default 3. Raise it in a big repo where 3 files is common, lower it in a small one.
 SEAM_FANIN_THRESHOLD=3
 

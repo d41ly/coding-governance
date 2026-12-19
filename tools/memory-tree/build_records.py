@@ -37,9 +37,14 @@ playbook kit's practice catalogue, a practice or its `<practice>.<rule>`. It is 
 until dTotalRecall's record door adopts it.
 
 THE RED-FIX KIND, its door and its join (TOOL-aNimbleMend-9): `build_records.py new red-fix --build <slug>
---unit <id> --leg <leg name> --red-line <line> --commit <rev> --rerun <command · result>` writes the next
+--unit <id> --leg <leg name> --red-line <line> --commit <rev>` writes the next
 `<date>-build-<unit id>-red-fix-<n>.md`, the record of an inline red fix, after the fix: `Leg`, `Red line`,
-`Files` and `Commit` (both derived from the commit, the sha in full), `Rerun` and `Caused-by`. It refuses,
+`Files` and `Commit` (both derived from the commit, the sha in full), `Rerun` and `Caused-by`. `Rerun` is
+derived too (TOOL-dLinkedLibrary-112), never typed: `derive_rerun` reads the leg's row of the bar runner's
+gate ledger, `gate-ledger.tsv` in the worktree's own git dir, and writes `green · run <run id> · head <sha>`
+only where that row is `ok` or `retried` at the fix or a descendant of it on HEAD's history, and
+`OWED · VERIFYING · <reason>` everywhere else, the leg then due whole at VERIFYING. `read_rerun` is the
+one parser of both forms, and reads any other text, a record written before this, as legacy. It refuses,
 exit 1 and writing nothing, a rev naming no commit reachable from HEAD, a commit carrying no `Red-fix:`
 trailer or none naming `--leg`, and an empty text flag. `build_records.py join red-fix [--staged] [--root
 <path>]` joins every `Red-fix:` commit reachable from HEAD to its record both ways, findings J1 to J6 of
@@ -49,9 +54,19 @@ commit; `--staged` grades HEAD alone and refuses that same fix, so the commit af
 A PATH-LESS trailer commit, an empty commit or any merge, whose paths the join's one log pass reads empty,
 owes no record (TOOL-aClearedLedger-9): the door refuses it saying so, and the join holds it out of the fix
 count, prints one `path-less` line per trailer value and counts such commits last on the summary.
-NOT CHECKED: that the record is the fix's direct child, that `Rerun` or `Red line` is true, that the leg
-was red, or whether a merge's resolution changed a file. `--fixture --plant red-fix-join` stages the door's
-refusals, the path-less cases and each finding.
+NOT CHECKED: that the record is the fix's direct child, that `Red line` is true, that the leg was red,
+whether a merge's resolution changed a file, that the ledger is honest, or that a green head graded the
+fix's tree rather than a later one. `--fixture --plant red-fix-join` stages the door's refusals, the
+path-less cases and each finding; `--fixture --plant red-fix-rerun` each ledger reading and each form.
+
+SEEN GREEN AFTER THE FIX (TOOL-dLinkedLibrary-114): `build_records.py seen red-fix --build <slug> --base <rev>
+[--root <path>]` grades every red-fix record of `<slug>` whose `Commit` is in `<rev>..HEAD`, through
+`check_red_fix_seen`: SEEN where its `Rerun` parses green, or the leg's ledger row reads `ok` or `retried`,
+at a head at or after the fix on HEAD's history; RED where that row reads `fail` or `timeout` at such a
+head; OWED otherwise. One line per record, `held` where the leg's manifest row's `chunk` is `selftests`,
+then the summary; exit 0 all SEEN, 1 any OWED or RED, 2 where git, a record or the manifest cannot be
+read. The unattended close's `gates-green` item reads it after its bar. NOT CHECKED: that a SEEN leg is
+still green at HEAD, or a fix no record answers, J1's. `--fixture --plant red-fix-seen` stages each state.
 
 THE DISPOSITION KIND and its stand-in door (TOOL-dDeclaredLoop-16 S4): `build_records.py new disposition
 --build <slug> --unit <id> --item <tag> --disposition <word> --channel <channel> [--reason <text>]` writes the
@@ -163,6 +178,33 @@ build's authority (`check_mint_authority`) and mints: a typed kind through `writ
 reads the exact bytes before the file opens, an empty id rule by the caller's `--name`, a `SEQ_RULE` by the
 claim CLI's counter. The factory's own `new` doors stay their kinds' doors.
 
+THE SPEC FOLD (TOOL-dQuickFold-1): `build_records.py fold <record> [<record> ...] [--says <text>] [--root <dir>]`
+folds deviation records into the one spec under their build's `spec/` whose H1 defines their unit, the unit
+their file name `<date>-build-<unit>-deviation-<n>` names and never their address's (TOOL-dQuickFold-5)
+(`read_fold_spec`, through `tree_lib.parse_spec_h1`), with no agent: `write_spec_fold` bumps the status header's
+rev to the departed `N` plus one and its date to the newest record's file-name date, and appends one entry after
+the Revision log's last non-blank line, `derive_fold_line`'s `- rev-<N+1> · <date> · <scope> · fold: <clause>,
+per <stem>[, <stem>]; no design change.` wrapped at `FOLD_WIDTH`, the scope the `§n`, `ACn` and `Sn` tokens of
+the records' `Departs from` tails or else the log's own section number, the clause `--says` or `FOLD_CLAUSE`.
+It writes no other byte, each line keeping its own ending: the header keeps its own, and each entry line takes
+the ending of the line it follows. It commits nothing and renders no index. It folds only its own unit's
+revision, a `Departs from` of `<unit>@rev-<N>` for the file name's unit; THE ADDRESS ROUTES, another unit,
+another build's unit, a build slug or a clause, each exit 1 with one `FOLD_KEY` line naming the address, for
+the spec writer. It admits only a record reading `Hand-off: spec-revised` with `Risk` editorial or additive,
+the one hand-off saying the spec's text already moved; any other record exits 1 with one `FOLD_KEY` line
+naming it. Its steps run in order: the record reads, the two-unit and two-build checks, the spec lookup, the
+already-folded check, routing, then the checks only its own write needs. Exit 2 refuses through one helper,
+each reason a `FOLD_REFUSALS` row, naming the record or the spec: an unreadable, misnamed or malformed record, a
+path outside the root, records of two units, builds or departed revisions, no spec or two, no status header or
+Revision log, a header rev other than `N`, a log naming some of the stems, an unnumbered log with no scope token,
+and a `--says` blank or spanning lines. Exit 3 is a retry, every stem already named, a routed record's
+included. Every exit but 0 writes nothing. NOT CHECKED: that the spec already carries each record's `After`,
+and the record's approval. `--fixture --plant fold` replays dFreeFlow's fold of deviation 15 from this
+repository's objects, printing `PASS fold replay`, or skips that replay aloud where they are absent, printing
+`SKIP fold replay` and no replay PASS line; and prints `PASS fold refusals` over its synthetic cases, which
+stage every address route, the digit-boundary rule, the section-number fallback, a mixed-ending spec and every
+`FOLD_REFUSALS` key, cross-checked against the keys the verb passes.
+
 `build_records.py read <path>` prints one record's fields and every refusal: exit 0 well-formed, 1 malformed,
 2 an unreadable path or a pending kind. A kind with a reader of its own is read by it; `exception` by
 `read_exception`; every other kind, `widen`, `leg-tail`, `flake` and `gate-health` among them, by
@@ -187,6 +229,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import textwrap
 
 sys.dont_write_bytecode = True
 
@@ -194,7 +237,7 @@ KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from design_lib import read_design_conf, read_tracked_builds  # noqa: E402  the tracked population
-from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS  # noqa: E402  the reader's kind list, this table's keys
+from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS, parse_leg_rows  # noqa: E402  the reader's kind list, this table's keys
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
 from record_causes import ACT_RE  # noqa: E402  the act id's one compiled form (TOOL-dWellOiledMachine-35)
 
@@ -347,16 +390,63 @@ KINDS = {
         "required": ("Build", "Request", "Unit-leases", "Ceiling-hours"),
         "closed": (),
     },
+    "census": {   # TOOL-dLinkedLibrary-8 S1: one practice of an adopter's tree, written by `adopt census` through
+        # `gov_record.py new census`; `State` is `importable` or `refused: <why>`, so no closed set holds it
+        "required": ("Class", "Practice", "Instances", "Paths", "Rank", "State", "Taken at", "Caused-by"),
+        "closed": (),
+    },
+    "ruling": {   # TOOL-dLinkedLibrary-8 S1: the owner's ruling on one census record or one routed candidate,
+        # written by `adopt practices --rule` or `adopt decisions --ratify` through `gov_record.py new ruling`
+        "required": ("Subject", "Ruling", "Ruled by", "Reason", "Caused-by"),
+        "closed": (("Ruling", ("import", "translate", "alongside", "retire", "ratified", "declined")),
+                   ("Ruled by", ("owner",))),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
-PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "recommendation", "ask-door", "door-header", "node-writer")
+PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "red-fix-seen", "recommendation", "ask-door",
+          "door-header", "node-writer", "fold")
+#: THE SPEC FOLD (TOOL-dQuickFold-1): the revision-log entry's wrap width, the one width that reproduces every
+#: multi-line entry of dFreeFlow spec 3's section 9; the default clause, never a copy of a record's `After`; and
+#: the one stable line a caller keys on to route a record to the spec writer
+FOLD_WIDTH = 98
+FOLD_CLAUSE = "the spec already carries each record's After"
+FOLD_KEY = "the spec writer folds it"
+FOLD_SAY = "build-records: fold · "
+FOLD_ADMITS = (("Hand-off", "hand", ("spec-revised",)), ("Risk", "risk", ("editorial", "additive")))
+FOLD_LOG = re.compile(r"^## (?:(\d+)\. )?Revision log\s*$")
+FOLD_SCOPE = re.compile(r"(?<![A-Za-z0-9])(?:§\d+|AC\d+|S\d+)(?![A-Za-z0-9])")   # a scope token of a `Departs from` tail
+#: THE SPEC FOLD (TOOL-dQuickFold-5 S4): every exit-2 reason of `write_spec_fold`, keyed by name, its
+#: values `str.format` fields; the fold plant stages each key and cross-checks the set against the verb
+FOLD_REFUSALS = {
+    "says": "--says is blank or spans lines: the entry's clause is one line",
+    "outside": "lies outside the root {root}",
+    "not-deviation": "is no deviation record: its name is not <date>-build-<unit id>-deviation-<n>.md in a "
+                     "build's build/ folder",
+    "unreadable": "cannot be read: {exc}",
+    "malformed": "is malformed: {field} {why}",
+    "two-units": "records of two units: {first} in {first_path}, {other} in {other_path}",
+    "two-builds": "records of two builds: {first} in {first_path}, {other} in {other_path}",
+    "two-revs": "records of two departed revisions: {first} in {first_path}, {other} in {other_path}",
+    "spec-count": "{count} specs under the {build} build's spec/ folder define {unit}, not one{listed}",
+    "no-header": "holds no status header",
+    "no-log": "holds no Revision log heading",
+    "partial": "its Revision log names {named} and not {unnamed}",
+    "header-rev": "the header reads rev-{header} and the records depart from rev-{rev}",
+    "no-scope": "no record names a section and its Revision log heading is unnumbered",
+}
 SHA40 = re.compile(r"[0-9a-f]{40}")
 #: how many taken `<n>` the mint steps past before it refuses (TOOL-dTotalRecall-43 S43), a bound, not a measure
 MINT_RETRIES = 64
 SAY_JOIN = "build-records: red-fix join"
+SAY_SEEN = "build-records: red-fix seen"
+#: the bar runner's gate ledger, a file of the worktree's own git dir, and the two `Rerun` forms derived from it
+#: (TOOL-dLinkedLibrary-112 S2): `read_rerun` parses them, and any other text is legacy
+GATE_LEDGER = "gate-ledger.tsv"
+RERUN_GREEN = re.compile(r"green · run (\S+) · head ([0-9a-f]{40})")
+RERUN_OWED = re.compile(r"OWED · (VERIFYING) · (\S.*)")
 #: PLAY-dOrderedCharter-55 S8's `pending-kind`: the exception kind's entry staged pending, in a copy of this module
 PENDING_ENTRY = ('    "exception": {\n        "required": ("Principle", "Excuses", "Reason", "Caused-by"),\n'
                  '        "closed": (),\n    },\n', '    "exception": {"pending": "ARCH-tKinds-9"},\n')
@@ -622,13 +712,62 @@ def read_red_fix(path, text):
             "malformed": bad}
 
 
-def write_red_fix(root, build, unit, leg, red_line, commit, rerun, today=None):
+def read_ledger_row(root, leg):
+    """The gate ledger's row of `leg` in `root`'s worktree git dir, `{"status", "run", "head"}` from fields 3,
+    6 and 9 of the runner's nine-field grammar; None for no file, an unreadable one, no row, a row short of
+    the grammar, a run id that is not one token or a head that is not 40 hex, so no ledger text reaches a
+    record unchecked."""
+    import routed_commits   # noqa: E402  imported here so no cycle forms at load
+    got = routed_commits.run_git(root, "rev-parse", "--absolute-git-dir", may_fail=True)
+    if not got:
+        return None
+    try:
+        text = (pathlib.Path(got.decode("utf-8", "replace").strip()) / GATE_LEDGER).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    row = next((cells for cells in (ln.split("\t") for ln in text.splitlines()) if cells[0] == leg), None)
+    if row is None or len(row) < 9 or not re.fullmatch(r"\S+", row[5]) or not SHA40.fullmatch(row[8]):
+        return None
+    return {"status": row[2], "run": row[5], "head": row[8]}
+
+
+def derive_rerun(root, leg, sha):
+    """The `Rerun` value of a red fix of `leg` at `sha`, from the ledger (TOOL-dLinkedLibrary-112 S1): the green
+    form where the leg's last run is `ok` or `retried` at `sha` or a descendant of it that HEAD holds, and the
+    OWED form, its reason naming which reading failed, everywhere else."""
+    import routed_commits   # noqa: E402  imported here so no cycle forms at load
+    row = read_ledger_row(root, leg)
+    if row is None:
+        return "OWED · VERIFYING · no ledger row for the leg"
+    head8 = row["head"][:8]
+    if row["status"] not in ("ok", "retried"):
+        return f"OWED · VERIFYING · its last run was {row['status']} at {head8}"
+    if routed_commits.run_git(root, "merge-base", "--is-ancestor", sha, row["head"], may_fail=True) is None:
+        return f"OWED · VERIFYING · its last green at {head8} does not follow the fix"
+    if routed_commits.run_git(root, "merge-base", "--is-ancestor", row["head"], "HEAD", may_fail=True) is None:
+        return f"OWED · VERIFYING · its last green at {head8} is not on HEAD"
+    return f"green · run {row['run']} · head {row['head']}"
+
+
+def read_rerun(value):
+    """A red-fix record's `Rerun` value: `("green", run, head)`, `("owed", "VERIFYING", reason)`, or
+    `("legacy", value)` for any other text, so a typed value never parses as green."""
+    value = value.strip()
+    if m := RERUN_GREEN.fullmatch(value):
+        return ("green", m.group(1), m.group(2))
+    if m := RERUN_OWED.fullmatch(value):
+        return ("owed", m.group(1), m.group(2))
+    return ("legacy", value)
+
+
+def write_red_fix(root, build, unit, leg, red_line, commit, today=None):
     """The door: the next red-fix record of `build`, written under `root`'s own memory tree after the fix,
     its `Commit` the full sha `commit` resolves to and its `Files` that commit's paths, both read from the
-    commit and never from a flag. -> its repo-relative path. Every value is validated here, the write
-    boundary; a refusal, a commit that is no `Red-fix:` commit of `leg` among them, is ValueError."""
+    commit and never from a flag, and its `Rerun` derived from the gate ledger by `derive_rerun`.
+    -> its repo-relative path. Every value is validated here, the write boundary; a refusal, a commit that
+    is no `Red-fix:` commit of `leg` among them, is ValueError."""
     import routed_commits   # noqa: E402  the trailer's one read; imported here so no cycle forms at load
-    for name, value in (("--leg", leg), ("--red-line", red_line), ("--commit", commit), ("--rerun", rerun)):
+    for name, value in (("--leg", leg), ("--red-line", red_line), ("--commit", commit)):
         if not value or not value.strip():
             raise ValueError(f"{name} is one non-empty line")
     leg = leg.strip()
@@ -650,7 +789,7 @@ def write_red_fix(root, build, unit, leg, red_line, commit, rerun, today=None):
     if not fix["paths"]:
         raise ValueError(f"commit {sha[:8]} touches no path, so it owes no red-fix record and the join asks none")
     fields = [("Leg", leg), ("Red line", red_line), ("Files", ", ".join(sorted(fix["paths"]))), ("Commit", sha),
-              ("Rerun", rerun), ("Caused-by", unit)]
+              ("Rerun", derive_rerun(root, leg, sha)), ("Caused-by", unit)]
     return write_record(root, build, unit, "red-fix", f"{leg} fixed in {sha[:8]}", fields, today)
 
 
@@ -720,6 +859,70 @@ def check_red_fix_join(root, staged=False):
     lines.append(f"{SAY_JOIN} · {len(fixes)} fix commit(s) · {len(records)} record(s) · {owed} owed · "
                  f"{len(bare)} path-less")
     return (1 if found else 0), lines
+
+
+def check_red_fix_seen(root, build, base):
+    """`seen red-fix` (TOOL-dLinkedLibrary-114 S1, S2): every tracked red-fix record of `build` whose `Commit`
+    is in `base..HEAD`, graded SEEN, RED or OWED, first match winning. SEEN: its `Rerun` parses green, or
+    `read_ledger_row` reads `ok` or `retried`, at a head that descends from the fix and is on HEAD's history.
+    RED: the ledger row reads `fail` or `timeout` at such a head. OWED: every other reading, a head before
+    the fix or off HEAD's history and a status the runner does not write among them. The `held` or `bar`
+    column is the leg's manifest row's `chunk`, a leg the manifest lacks reading `bar`.
+    -> (exit, lines): 0 every record SEEN, 1 any OWED or RED, 2 where git, a record of `build` or the
+    manifest cannot be read, naming which; the last line of 0 and 1 a summary."""
+    import routed_commits                  # noqa: E402  imported here so no cycle forms at load
+    from design_lib import DesignRefusal   # noqa: E402
+
+    def check_ancestor(a, b):
+        return routed_commits.run_git(root, "merge-base", "--is-ancestor", a, b, may_fail=True) is not None
+
+    def check_after(fix, head):   # a head at or after the fix, on HEAD's history
+        return check_ancestor(fix, head) and check_ancestor(head, "HEAD")
+
+    try:
+        got = routed_commits.run_git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                                     base + "^{commit}", may_fail=True)
+        base_sha = (got or b"").decode("utf-8", "replace").strip()
+        if not SHA40.fullmatch(base_sha):
+            return 2, [f"{SAY_SEEN} · refused · git · --base {base!r} names no commit"]
+        conf = read_design_conf(root)
+        records = [r for r in read_records(root, conf, "red-fix", read_red_fix) if r["build"] == build]
+    except (routed_commits.Refusal, DesignRefusal, OSError, ValueError) as exc:
+        return 2, [f"{SAY_SEEN} · refused · the records · {exc}"]
+    lines, rc, held = [], 0, None
+    seen = owed = red = 0
+    for r in records:
+        if r["malformed"]:
+            lines += [f"{SAY_SEEN} · {r['id']} · unreadable · {key} {why}" for key, why in r["malformed"]]
+            rc = 2
+            continue
+        fix, leg = r["Commit"], r["Leg"]
+        if fix == base_sha or not check_ancestor(base_sha, fix) or not check_ancestor(fix, "HEAD"):
+            continue
+        if held is None:   # the manifest, read once and only for a population that holds a record
+            manifest = routed_commits.resolve_leg_manifest(root, conf)
+            try:
+                held = parse_leg_rows(pathlib.Path(root, manifest).read_text(encoding="utf-8")) if manifest else None
+            except (OSError, ValueError):
+                held = None
+            if held is None:
+                return 2, [f"{SAY_SEEN} · refused · the manifest · "
+                           + (f"{manifest} does not read as a leg manifest" if manifest else "no leg manifest resolves")]
+        where = "held" if (held.get(leg) or {}).get("chunk") == "selftests" else "bar"
+        rerun = read_rerun(r.get("Rerun", ""))
+        row = read_ledger_row(root, leg)
+        if rerun[0] == "green" and check_after(fix, rerun[2]):
+            state, why = "SEEN", f"record run {rerun[1]}"
+        elif row and row["status"] in ("ok", "retried") and check_after(fix, row["head"]):
+            state, why = "SEEN", f"ledger run {row['run']}"
+        elif row and row["status"] in ("fail", "timeout") and check_after(fix, row["head"]):
+            state, why = "RED", f"its last run was {row['status']} at {row['head'][:8]}"
+        else:
+            state, why = "OWED", rerun[2] if rerun[0] == "owed" else "no green at or after the fix"
+        seen, owed, red = seen + (state == "SEEN"), owed + (state == "OWED"), red + (state == "RED")
+        lines.append(f"{SAY_SEEN} · {r['id']} · {leg} · {state} · {where} · {why}")
+    lines.append(f"{SAY_SEEN} · {seen + owed + red} record(s) · {seen} seen · {owed} owed · {red} red")
+    return rc or (1 if owed or red else 0), lines
 
 
 # -------------------------------------------------------------------------------- the disposition kind
@@ -1322,7 +1525,48 @@ def render_edge_lines(text, rows):
     return "\n".join(lines)
 
 
-def write_new_record(root, kind, build, unit, title, fields, name=None, caused_by=None, edges=()):
+def derive_record_origin(root, reconstructed_from=None, imported_from=None):
+    """A record's origin (TOOL-dLinkedLibrary-8 S2), derived and never typed: `written`; or, `reconstructed_from`
+    a `(sha, [source path…])` pair, `reconstructed@<sha8> <sources>` once the sha names a commit and each source
+    is a file at it; or, `imported_from` a path, `imported:<path>` once the path is tracked and outside the memory
+    root. ValueError naming the flag that does not hold, both given, or a source given with no sha."""
+    if reconstructed_from is not None and imported_from is not None:
+        raise ValueError("--reconstructed-from and --imported-from name two origins, and a record has one")
+    if imported_from is not None:
+        rel = str(imported_from).replace("\\", "/").strip()
+        memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+        tracked = subprocess.run(["git", "ls-files", "--", f":(literal){rel}"], cwd=str(root), capture_output=True,
+                                 text=True, encoding="utf-8").stdout.strip()
+        if not rel or tracked != rel:
+            raise ValueError(f"--imported-from {imported_from}: no tracked file of this tree, so nothing was imported")
+        if rel == memory_root or rel.startswith(memory_root + "/"):
+            raise ValueError(f"--imported-from {rel} is under the memory root {memory_root}/, and an import comes from "
+                             f"outside it")
+        return f"imported:{rel}"
+    if reconstructed_from is None:
+        return "written"
+    sha, sources = reconstructed_from
+    if not sha:
+        raise ValueError("--source names a reconstruction's sources and --reconstructed-from <sha> its commit; "
+                         "give both or neither")
+    if not sources:
+        raise ValueError(f"--reconstructed-from {sha} names no --source <path>, and a reconstruction reads one")
+    got = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{sha}^{{commit}}"], cwd=str(root),
+                         capture_output=True, text=True, encoding="utf-8")
+    full = got.stdout.strip()
+    if got.returncode != 0 or not SHA40.fullmatch(full):
+        raise ValueError(f"--reconstructed-from {sha} names no commit of this repository")
+    for src in sources:
+        rel = str(src).replace("\\", "/").strip()
+        kind = subprocess.run(["git", "cat-file", "-t", f"{full}:{rel}"], cwd=str(root), capture_output=True,
+                              text=True, encoding="utf-8").stdout.strip()
+        if not rel or any(c.isspace() for c in rel) or kind != "blob":
+            raise ValueError(f"--source {src} is no file at {full[:8]}, so the reconstruction cannot be verified")
+    return f"reconstructed@{full[:8]} " + " ".join(str(s).replace("\\", "/").strip() for s in sources)
+
+
+def write_new_record(root, kind, build, unit, title, fields, name=None, caused_by=None, edges=(),
+                     reconstructed_from=None, imported_from=None):
     """The record door's one write (TOOL-dTotalRecall-2 S1-S8): the `kind` record of `build` serving `unit`,
     headed `title`, `fields` its `(key, value)` pairs in the caller's order, `name` the stem a row with an
     empty `id-rule` takes. In order: the row (S2), the render and its refusal by the kind's own check (S3,
@@ -1342,8 +1586,12 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
 
     The content key (TOOL-dTotalRecall-117) holds everything the caller supplies, the build, the unit, the title,
     the cause, the edge lines and the fields, read back from the record's bytes by `read_key_fields`, the one
-    reader of both sides of the compare; `Made-by`, the date and the minted `<n>` stay out. A listed record whose
-    header refuses to read has no key: it is never `exists`, and at the call's own path it is the refusal."""
+    reader of both sides of the compare; `Made-by`, `Origin`, the date and the minted `<n>` stay out. A listed record
+    whose header refuses to read has no key: it is never `exists`, and at the call's own path it is the refusal.
+
+    The origin (TOOL-dLinkedLibrary-8 S2): `derive_record_origin(root, reconstructed_from, imported_from)`, refused
+    before anything is rendered, a typed kind's `- **Origin:**` field after its `- **Made-by:**` and an untyped
+    kind's `**Origin:**` line after its last header line; a caller's `Origin` field is refused as `Made-by` is."""
     import fnmatch
     import record_kinds  # noqa: E402  the registry's template and field check
     from tree_lib import BIND_RE, TYPED_RECORD_KINDS, read_header_edges
@@ -1360,6 +1608,10 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
         raise ValueError(why)
     if any(k == "Made-by" for k, _v in fields):
         raise ValueError("--field Made-by: the door writes Made-by from the authority it mints under")
+    if any(k == "Origin" for k, _v in fields):
+        raise ValueError("--field Origin: the door derives Origin, written unless --reconstructed-from or "
+                         "--imported-from names another")
+    origin = derive_record_origin(root, reconstructed_from, imported_from)
     named = [v for k, v in fields if k == "Caused-by"]
     if named and caused_by and named[0] != caused_by:
         raise ValueError(f"--caused-by {caused_by} and --field Caused-by={named[0]} name two causes, and a record "
@@ -1413,17 +1665,18 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
         body = [head, "", f"**Serves:** {kind} {unit}"]
         if not typed:
             body += [f"**Made-by:** {made_by}"] + ([f"**Caused-by:** {cause}"] if cause else [])
+            body += [f"**Origin:** {origin}"]
         body += [""]
         body += [f"- **{f}:** {given[f]}" if f in given else f"- **{f}:** " for f in order]
         body += [f"- **{k}:** {v}" for k, v in ordered if k not in order]
-        body += [f"- **Made-by:** {made_by}"] if typed else []
+        body += [f"- **Made-by:** {made_by}", f"- **Origin:** {origin}"] if typed else []
         return render_edge_lines("\n".join(body) + "\n", edge_rows)
 
     def read_ordered_fields(text):
         """A record's `(key, value)` field lines, the row's fields first in schema order, then the rest,
-        `Made-by` left out: who minted a record is no part of what it says."""
+        `Made-by` and `Origin` left out: who minted a record, and how, is no part of what it says."""
         pairs = [(m.group(1), m.group(2).strip()) for ln in text.replace("\r\n", "\n").split("\n")
-                 if (m := FIELD.match(ln)) and m.group(1) != "Made-by"]
+                 if (m := FIELD.match(ln)) and m.group(1) not in ("Made-by", "Origin")]
         seen = dict(pairs)
         return [(f, seen[f]) for f in order if f in seen] + [(k, v) for k, v in pairs if k not in order]
 
@@ -1538,7 +1791,7 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
                 raise ValueError(f"the factory's layout and the {kind} template disagree at {at}")
             check_text(at, written, made_by)
             text = written   # the bytes a refused stage undoes
-        rel = write_record(root, build, unit, kind, title, ordered + [("Made-by", made_by)], today,
+        rel = write_record(root, build, unit, kind, title, ordered + [("Made-by", made_by), ("Origin", origin)], today,
                            check=check_written, place=lambda text: render_edge_lines(text, edge_rows))
     else:
         if seq:
@@ -1569,8 +1822,8 @@ DOOR_ARGV = {
     "override": (["--rule", "practice.verify", "--words", "skip the bar on this one", "--session", "fixture"],
                  ["--rule", "practice.verify"]),
     # the fixture's first commit carries the trailer, so HEAD is a fix of this leg when the door runs
-    "red-fix": (["--leg", "the fixture leg", "--red-line", "FAIL the fixture leg", "--commit", "HEAD",
-                 "--rerun", "the fixture leg · green"], ["--leg", "the fixture leg"]),
+    "red-fix": (["--leg", "the fixture leg", "--red-line", "FAIL the fixture leg", "--commit", "HEAD"],
+                ["--leg", "the fixture leg"]),
     "disposition": (["--item", "item.plan.exit", "--disposition", "continue", "--channel", "terminal"],
                     ["--item", "item.plan.exit"]),
     "recommendation": (["--stage", "design", "--score", "review", "--source", "scored-signals-and-reasoning",
@@ -1673,6 +1926,144 @@ def check_recommendation_plant(root, unit, run_git):
         bad.append("a refused recommendation door wrote a record")
     run_git("add", "-A")
     return bad + check_bindings(root, "recommendation", written, run_git)
+
+
+#: the `Rerun` text of record 2026-12-14-build-TOOL-dLinkedLibrary-4-red-fix-22, typed before the door derived it
+LEGACY_RERUN = ("test_codebase_map.py exits 0; check_gate_coverage.py ok over 5 artifacts; the three gate-coverage "
+                "arms called directly pass; the suite awaits VERIFYING")
+
+
+def check_red_fix_rerun_plant(root, unit, run_git):
+    """`--fixture --plant red-fix-rerun` (TOOL-dLinkedLibrary-112 S4), over the fixture's committed build: a
+    commit before the fix, the fix carrying the trailer, its child on HEAD and a side-branch descendant, then
+    per case a ledger planted under the git dir and the door run: `ok` and `retried` at the child write the
+    green form; `fail` at the child, `ok` before the fix, `ok` on the side branch and no ledger the OWED form.
+    Each value is parsed back, and two typed values parse as legacy. -> the failures."""
+    leg, bad = DOOR_ARGV["red-fix"][1][1], []
+
+    def write_commit(name, *message):
+        (root / name).write_text(name + "\n", encoding="utf-8")
+        run_git("add", "-A")
+        run_git("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+                "commit", "-q", *(x for m in message for x in ("-m", m)))
+        return run_git("rev-parse", "HEAD").strip()
+
+    before = write_commit("before.txt", "a commit before the fix")
+    fix = write_commit("fix.txt", "the fix", f"{RED_FIX_TRAILER}: {leg}")
+    run_git("checkout", "-q", "-b", "side")
+    side = write_commit("side.txt", "a side-branch descendant of the fix")
+    run_git("checkout", "-q", "main")
+    child = write_commit("child.txt", "a child of the fix")
+    ledger = pathlib.Path(run_git("rev-parse", "--absolute-git-dir").strip()) / GATE_LEDGER
+    for case, status, head, form, needle in (
+            ("ok at the child", "ok", child, "green", f"green · run run-ok · head {child}"),
+            ("retried at the child", "retried", child, "green", f"green · run run-retried · head {child}"),
+            ("fail at the child", "fail", child, "owed", f"its last run was fail at {child[:8]}"),
+            ("ok before the fix", "ok", before, "owed", "does not follow the fix"),
+            ("ok on the side branch", "ok", side, "owed", "is not on HEAD"),
+            ("no ledger file", None, None, "owed", "no ledger row for the leg")):
+        if status:   # another leg's row first, so the read keys on the name
+            ledger.write_text(f"another leg\t1.0\tok\tk\t1\trun-other\t\tb\t{child}\n"
+                              f"{leg}\t2.5\t{status}\tk\t2\trun-{status}\t\tb\t{head}\n", encoding="utf-8")
+        elif ledger.exists():
+            ledger.unlink()
+        rc, said = run_door(root, "red-fix", unit, ["--leg", leg, "--red-line", "FAIL the fixture leg",
+                                                    "--commit", fix[:8]])
+        rel = (re.search(r"wrote (\S+)", said) or [None, ""])[1]
+        rerun = read_red_fix(rel, (root / rel).read_bytes().decode("utf-8")).get("Rerun", "") if rc == 0 and rel else ""
+        opening = "green · run" if form == "green" else "OWED · VERIFYING"
+        parsed = read_rerun(rerun)[0]
+        if rc != 0 or not rerun.startswith(opening) or needle not in rerun or parsed != form:
+            bad.append(f"{case}: exited {rc}, Rerun {rerun!r} parsed {parsed}, not opening {opening!r} with "
+                       f"{needle!r} and parsed {form}: {said.strip()[:200]}")
+        print(f"build-records: red-fix-rerun · {case} · exit {rc} · Rerun {rerun}")
+        print(f"build-records: red-fix-rerun · parse · {case} · read_rerun returned {parsed}")
+    for case, value in (("the red-fix-22 record's Rerun", LEGACY_RERUN), ("a hand-typed value", "the fixture leg · green"),
+                        ("a green form with a short head", f"green · run run-ok · head {child[:8]}")):
+        parsed = read_rerun(value)
+        if parsed != ("legacy", value):
+            bad.append(f"parse, {case}: read_rerun returned {parsed}, not legacy")
+        print(f"build-records: red-fix-rerun · parse · {case} · read_rerun returned {parsed[0]}")
+    return bad
+
+
+def check_red_fix_seen_plant(root, unit, run_git):
+    """`--fixture --plant red-fix-seen` (TOOL-dLinkedLibrary-114 S5), over the fixture's committed build: a fix
+    before the base, the base, one fix a leg after it, a side commit off HEAD's history and a tip, each
+    fix's record written through the door, then a planted ledger and `seen red-fix` run over the range. One
+    leg a case, since the ledger holds one row a leg: a green Rerun, ledger `ok` and `fail` after the fix,
+    `ok` at the base, `fail` off HEAD and a held leg with no row; the fix before the base is not printed.
+    Then the exits: 1 over the whole range, 0 over the tail whose records are all SEEN. -> the failures."""
+    bad = []
+
+    def write_commit(name, *message):
+        (root / name).write_text(name + "\n", encoding="utf-8")
+        run_git("add", "-A")
+        run_git("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+                "commit", "-q", *(x for m in message for x in ("-m", m)))
+        return run_git("rev-parse", "HEAD").strip()
+
+    def run_seen(base):
+        p = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "seen", "red-fix", "--build",
+                            "tKinds", "--base", base, "--root", str(root)], capture_output=True, text=True,
+                           encoding="utf-8")
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    (root / "legs.json").write_text('[{"name": "seen-held", "chunk": "selftests"}, {"name": "seen-ok", "chunk": '
+                                    '"records"}]\n', encoding="utf-8")
+    with open(root / ".memory-tree.conf", "a", encoding="utf-8", newline="\n") as fh:
+        fh.write('LEG_MANIFEST="legs.json"\n')
+    early = write_commit("early.txt", "a fix before the base", f"{RED_FIX_TRAILER}: seen-early")
+    base = write_commit("base.txt", "the base")
+    # the SEEN legs last, so the range after `seen-fail`'s fix holds them alone
+    order = ("seen-base", "seen-side", "seen-held", "seen-fail", "seen-green", "seen-ok")
+    fixes = {leg: write_commit(f"{leg}.txt", f"fix {leg}", f"{RED_FIX_TRAILER}: {leg}") for leg in order}
+    run_git("checkout", "-q", "-b", "side")
+    side = write_commit("side.txt", "a side commit, after every fix and off HEAD's history")
+    run_git("checkout", "-q", "main")
+    tip = write_commit("tip.txt", "the tip")
+    ledger = pathlib.Path(run_git("rev-parse", "--absolute-git-dir").strip()) / GATE_LEDGER
+
+    def write_ledger(rows):
+        ledger.write_text("".join(f"{leg}\t1.0\t{status}\tk\t1\trun-{leg}\t\tb\t{head}\n"
+                                  for leg, status, head in rows), encoding="utf-8")
+
+    for leg, sha in (("seen-early", early), *fixes.items()):
+        write_ledger([("seen-green", "ok", tip)] if leg == "seen-green" else [])   # the green case's Rerun alone is green
+        rc, said = run_door(root, "red-fix", unit, ["--leg", leg, "--red-line", f"FAIL {leg}", "--commit", sha[:8]])
+        if rc != 0:
+            bad.append(f"door, {leg}: exited {rc}: {said.strip()[:200]}")
+    if bad:
+        return bad
+    run_git("add", "-A")
+    run_git("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+            "commit", "-qm", "the records")
+    write_ledger([("seen-ok", "ok", tip), ("seen-fail", "fail", tip), ("seen-base", "ok", base), ("seen-side", "fail", side)])
+    rc, said = run_seen(base)
+    print("\n".join(f"build-records: red-fix-seen · {ln}" for ln in said.splitlines()))
+    for case, leg, state, where, needle in (
+            ("a green Rerun", "seen-green", "SEEN", "bar", "record run run-seen-green"),
+            ("ledger ok after the fix", "seen-ok", "SEEN", "bar", "ledger run run-seen-ok"),
+            ("ledger fail after the fix", "seen-fail", "RED", "bar", f"its last run was fail at {tip[:8]}"),
+            ("ledger ok at the base", "seen-base", "OWED", "bar", ""),
+            ("ledger fail off HEAD", "seen-side", "OWED", "bar", ""),
+            ("a held leg with no row", "seen-held", "OWED", "held", "")):
+        if not any(f" · {leg} · {state} · {where} · " in ln and needle in ln for ln in said.splitlines()):
+            bad.append(f"{case}: no line reads {leg} · {state} · {where}{' with ' + needle if needle else ''}: "
+                       f"{said[:600]}")
+    if "seen-early" in said:
+        bad.append(f"the fix before the base is printed, so the base bound is not applied: {said[:600]}")
+    last = (said.splitlines() or [""])[-1]
+    for case, at, want, summary in (
+            ("the whole range", base, 1, "6 record(s) · 2 seen · 3 owed · 1 red"),
+            ("the all-SEEN tail", fixes["seen-fail"], 0, "2 record(s) · 2 seen · 0 owed · 0 red")):
+        if at != base:
+            rc, said = run_seen(at)
+            last = (said.splitlines() or [""])[-1]
+        if rc != want or last != f"{SAY_SEEN} · {summary}":
+            bad.append(f"exit, {case}: exited {rc}, not {want}, its last line {last!r}, not the summary {summary!r}")
+        print(f"build-records: red-fix-seen · exit · {case} · {rc} · {last}")
+    return bad
 
 
 def seed_ask_repo(top, name, policy=None):
@@ -2235,6 +2626,454 @@ def check_ask_plant():
     return bad, cases[0]
 
 
+def read_fold_spec(root, build, unit):
+    """The spec paths, repo-relative, under `<MEMORY_ROOT>/builds/<build>/spec/` at any depth whose
+    `tree_lib.parse_spec_h1` id is `unit`, sorted; `MEMORY_ROOT` and `FAMILIES` read by `read_design_conf`."""
+    from tree_lib import parse_spec_h1   # noqa: E402  the one predicate for the id a spec defines
+    conf = read_design_conf(root)
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").strip("/")
+    families = [p.split(":", 1)[1] for p in (conf.get("FAMILIES") or "").split() if ":" in p]
+    folder = pathlib.Path(root, memory_root, "builds", build, "spec")
+    found = []
+    for path in sorted(folder.rglob("*.md")) if folder.is_dir() else ():
+        rel = path.relative_to(root).as_posix()
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        hit = parse_spec_h1(rel, text.replace("\r\n", "\n"), memory_root, families)
+        if hit and hit[1] == unit:
+            found.append(rel)
+    return found
+
+
+def derive_fold_line(rev, date, scope, clause, stems):
+    """The revision-log entry of a fold, wrapped: `- rev-<rev> · <date> · <scope> · fold: <clause>, per
+    <stem>[, <stem>]; no design change.` at `FOLD_WIDTH`, a two-space continuation, no word or stem split."""
+    text = f"- rev-{rev} · {date} · {scope} · fold: {clause}, per {', '.join(stems)}; no design change."
+    return textwrap.wrap(text, width=FOLD_WIDTH, subsequent_indent="  ", break_long_words=False,
+                         break_on_hyphens=False)
+
+
+def write_spec_fold(root, paths, says=None):
+    """`build_records.py fold` (TOOL-dQuickFold-1 S1 to S5, TOOL-dQuickFold-5 S1 to S4): fold the deviation
+    records at `paths` into the one spec of the unit their file names name, a header rev bump and one
+    revision-log entry, writing no other byte; a record addressing anything else is routed with exit 1.
+    -> `(exit, lines)`: 0 folded, 1 a record the spec writer folds (`FOLD_KEY`), 2 refused, 3 already folded;
+    every exit but 0 writes nothing. NOT CHECKED: that the spec already carries each record's `After`, or
+    that the record's approval holds; both are read as the record states them."""
+    from deviation_join import ADDRESS_REV, read_record as read_deviation   # noqa: E402  the kind's reader
+    from legacy_ledger import _write_atomic   # noqa: E402  the kit's one temp-file-and-replace write
+    from tree_lib import HDR_RE   # noqa: E402  the status header grammar
+
+    def derive_refusal(what, key, **values):
+        return 2, [f"{FOLD_SAY}{what} · refused · {FOLD_REFUSALS[key].format(**values)}"]
+
+    def derive_other(key):
+        return next((r for r in records if r[key] != records[0][key]), None)
+
+    root = pathlib.Path(root).resolve()
+    shown = paths[0].replace("\\", "/")
+    if pathlib.Path(paths[0]).is_absolute() and pathlib.Path(paths[0]).resolve().is_relative_to(root):
+        shown = pathlib.Path(paths[0]).resolve().relative_to(root).as_posix()
+    if says is not None:
+        says = says.strip().removesuffix(".")
+        if says.splitlines() != [says] or not says.strip():
+            return derive_refusal(shown, "says")
+    records, seen = [], set()
+    for given in paths:
+        path = pathlib.Path(given)
+        if not path.is_absolute():
+            path = path if path.exists() or not (root / path).exists() else root / path
+        path = path.resolve()
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            return derive_refusal(given.replace("\\", "/"), "outside", root=root.as_posix())
+        if rel in seen:
+            continue
+        seen.add(rel)
+        if not derive_record_name("deviation").search(rel):
+            return derive_refusal(rel, "not-deviation")
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return derive_refusal(rel, "unreadable", exc=exc)
+        rec = read_deviation(rel, text)
+        if rec["malformed"]:
+            field, why = rec["malformed"][0]
+            return derive_refusal(rel, "malformed", field=field, why=why)
+        # the unit the verb acts on is the file name's; an address naming any other target is routed
+        rec["unit"] = rec["id"][len("0000-00-00-build-"):rec["id"].rindex("-deviation-")]
+        hit = ADDRESS_REV.fullmatch(rec["address"])
+        rec["rev"] = int(hit.group("n")) if hit and hit.group("unit") == rec["unit"] else None
+        records.append(rec)
+    first = records[0]
+    other = derive_other("unit")
+    if other:
+        return derive_refusal(first["path"], "two-units", first=first["unit"], first_path=first["path"],
+                              other=other["unit"], other_path=other["path"])
+    other = derive_other("build")
+    if other:
+        return derive_refusal(first["path"], "two-builds", first=first["build"], first_path=first["path"],
+                              other=other["build"], other_path=other["path"])
+    unit, build = first["unit"], first["build"]
+    specs = read_fold_spec(root, build, unit)
+    if len(specs) != 1:
+        return derive_refusal(first["path"], "spec-count", count=len(specs), build=build, unit=unit,
+                              listed=f": {', '.join(specs)}" if specs else "")
+    spec = specs[0]
+    raw = (root / spec).read_bytes().decode("utf-8")
+    # each line keeps its own ending: its `\r` before the `\n` is held beside it and written back
+    lines, cr = zip(*((p.removesuffix("\r"), p.endswith("\r")) for p in raw.split("\n")))
+    lines, cr = list(lines), list(cr)
+    head = next((i for i, ln in enumerate(lines) if HDR_RE.match(ln)), None)
+    log = next((i for i, ln in enumerate(lines) if FOLD_LOG.match(ln)), None)
+    end, number, section = 0, None, ""
+    if log is not None:
+        end = next((i for i in range(log + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+        number, section = FOLD_LOG.match(lines[log]).group(1), "\n".join(lines[log:end])
+    records.sort(key=lambda r: (r["id"][:10], r["n"]))
+    # a stem is named where no digit continues it, so deviation-1 is not read inside deviation-15
+    named = [r for r in records if re.search(r"(?<!\d)" + re.escape(r["id"]) + r"(?!\d)", section)]
+    if named and len(named) == len(records):
+        return 3, [f"{FOLD_SAY}{r['path']} · already folded · {spec} section {number or 'Revision log'} names "
+                   f"{r['id']}" for r in records]
+    if named:
+        return derive_refusal(spec, "partial", named=", ".join(r["id"] for r in named),
+                              unnamed=", ".join(r["id"] for r in records if r not in named))
+    routed = []
+    for r in records:
+        if r["rev"] is None:
+            routed.append(f"{FOLD_SAY}{r['path']} · {FOLD_KEY} · Departs from {r['departs']}, not {unit}@rev-<N>: "
+                          f"the verb folds only its own unit's revision")
+        elif any(r[k] not in allowed for _f, k, allowed in FOLD_ADMITS):
+            routed.append(f"{FOLD_SAY}{r['path']} · {FOLD_KEY} · Hand-off {r['hand']}, Risk {r['risk']}: the fold "
+                          f"rewrites a section")
+    if routed:
+        return 1, routed
+    if head is None:
+        return derive_refusal(spec, "no-header")
+    if log is None:
+        return derive_refusal(spec, "no-log")
+    other = derive_other("rev")
+    if other:
+        return derive_refusal(first["path"], "two-revs", first=f"rev-{first['rev']}", first_path=first["path"],
+                              other=f"rev-{other['rev']}", other_path=other["path"])
+    rev = first["rev"]
+    m = HDR_RE.match(lines[head])
+    if int(m.group("rev")) != rev:
+        return derive_refusal(spec, "header-rev", header=m.group("rev"), rev=rev)
+    scope = []
+    for r in records:
+        tail = re.search(r"\[([^\]]*)\]", r["departs"])
+        scope += [t for t in FOLD_SCOPE.findall(tail.group(1) if tail else "") if t not in scope]
+    if not scope:
+        if not number:
+            return derive_refusal(spec, "no-scope")
+        scope = [f"§{number}"]
+    date = max(r["id"][:10] for r in records)
+    entry = derive_fold_line(rev + 1, date, " ".join(scope), says or FOLD_CLAUSE, [r["id"] for r in records])
+    last = max(i for i in range(log, end) if lines[i].strip())
+    put = entry if last > log else ["", *entry]
+    lines[last + 1:last + 1] = put
+    cr[last + 1:last + 1] = [cr[last]] * len(put)   # an inserted line takes the ending of the line it follows
+    hdr = lines[head]
+    lines[head] = (hdr[:m.start("rev")] + str(rev + 1) + hdr[m.end("rev"):m.start("date")] + date
+                   + hdr[m.end("date"):])
+    out = "\n".join(ln + "\r" * ending for ln, ending in zip(lines, cr))
+    _write_atomic(root / spec, out.encode("utf-8"))
+    return 0, [f"{FOLD_SAY}{spec} · rev-{rev} -> rev-{rev + 1} · per {', '.join(r['id'] for r in records)}"]
+
+
+#: the fold plant's replay (TOOL-dQuickFold-1 S6): dFreeFlow spec 3 at rev-4 and at rev-5, deviation 15, the
+#: paths fold-3 (103e3e831) wrote them at, and the clause it wrote
+FOLD_BLOBS = {"before": "daea43fe3956104cfecb7203539c03f8119ec212", "after": "c6984824250d569a46142dc2db15b0548037a670",
+              "record": "e8247a81c8a40d64e7eead8293ba0aa16b4a1230"}
+FOLD_REPLAY = ("memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md",
+               "memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-15.md")
+FOLD_REPLAY_SAYS = ("each figure of the risks line, and the old budget, carries its own PINNED citation on its own "
+                    "line, and the rev-4 line names no figure")
+FOLD_DEFAULT_ENTRY = ("- rev-5 · 2026-12-14 · §5 §9 · fold: the spec already carries each record's After, per\n"
+                      "  2026-12-14-build-TOOL-dFreeFlow-3-deviation-15; no design change.\n")
+#: the plant's `fallback` entry (TOOL-dQuickFold-5 S5): the log's own section number, the newer file-name date,
+#: and a second line 97 characters wide, so a `FOLD_WIDTH` of 96 or less wraps it otherwise
+FOLD_SMALL_ENTRY = ("- rev-5 · 2026-01-03 · §9 · fold: the spec already carries each record's After, per\n"
+                    "  2026-01-02-build-TOOL-tFold-1-deviation-8, 2026-01-03-build-TOOL-tFold-1-deviation-9; no design\n"
+                    "  change.\n")
+
+
+def check_fold_plant():
+    """`--fixture --plant fold` (TOOL-dQuickFold-1 S6, AC1 to AC5): a scratch git repository holding dFreeFlow
+    spec 3 at rev-4 and deviation 15, read from the repository holding this kit, folded with fold-3's clause
+    and committed (`replay`, equal to the rev-5 blob outside the generated region), its diff (`body`), a
+    second fold over it (`retry`) and a fold with no `--says` (`default`); then, against small specs and
+    records written from one template each (TOOL-dQuickFold-5 S5), two records the spec writer folds, the
+    four address routes and the retry of a routed one, the digit-boundary rule, the section-number fallback
+    with its date and wrap rules, a mixed-ending spec, and one case per `FOLD_REFUSALS` key, every case
+    but the three that write comparing every spec's bytes before and after. The key cross-check last: the
+    table's keys, the keys staged, and the key literals `write_spec_fold` passes its refusal helper, with
+    one `return 2` in its source. NOT CHECKED: a key passed through a variable, which the literal scan
+    cannot read, and a refusal written without returning.
+    -> `(failures, refusal case names, skipped)`, `skipped` the why where the replay's blobs are absent."""
+    import ast
+    import contextlib
+    import inspect
+    import io
+    import string
+    import tempfile
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    from tree_lib import HDR_RE, SPEC_RECORDS_CLOSE, SPEC_RECORDS_OPEN, check_marker_line   # noqa: E402
+    bad, cases, names, staged = [], [0], [], set()
+    top = pathlib.Path(tempfile.mkdtemp(prefix="fold-")).resolve()
+
+    def run_git(*args):
+        return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c",
+                               "commit.gpgsign=false", "-c", "core.autocrlf=false", *args], cwd=str(top),
+                              capture_output=True, check=True).stdout
+
+    def run_fold(*argv):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            try:
+                rc = main(["fold", *argv, "--root", str(top)])
+            except SystemExit as exc:
+                rc = exc.code
+        return rc, buf.getvalue()
+
+    def read_specs():
+        return {p: p.read_bytes() for p in sorted((top / "memory/builds").glob("*/spec/*.md"))}
+
+    def run_case(argv):
+        return run_fold(*(str(top / a) if a.startswith("memory/") else a for a in argv))
+
+    def check_case(case, argv, rc, needles, key=None):
+        """One case writing nothing: its exit, its needles, and every spec's bytes as they were."""
+        cases[0] += 1
+        held = read_specs()
+        got = run_case(argv)
+        lack = [n for n in needles if n not in got[1]]
+        moved = [p.name for p, data in read_specs().items() if held.get(p) != data]
+        if got[0] != rc or lack or moved:
+            bad.append(f"{case}: exited {got[0]}, not {rc}; missing {lack}; spec(s) changed {moved}:"
+                       f" {got[1].strip()[:300]}")
+        print(f"build-records: fold · {case} · exit {got[0]}")
+        if case != "retry":   # the replay's own case, counted on its own PASS line
+            names.append(case)
+        staged.add(key)
+
+    def check_written(case, argv, spec, want, needles):
+        """One case folding `spec`: exit 0, its needles, `spec` equal to `want` where given and no other spec
+        moved; the spec's bytes restored after, so a later case reads the same template."""
+        cases[0] += 1
+        held = read_specs()
+        got = run_case(argv)
+        now = read_specs()
+        lack = [n for n in needles if n not in got[1]]
+        moved = [p.name for p, data in now.items() if held.get(p) != data and p != top / spec]
+        wrong = want is not None and now.get(top / spec) != want
+        if got[0] != 0 or lack or moved or wrong:
+            bad.append(f"{case}: exited {got[0]}, not 0; missing {lack}; other spec(s) changed {moved}"
+                       f"{'; the spec differs from its want' if wrong else ''}: {got[1].strip()[:300]}")
+        print(f"build-records: fold · {case} · exit {got[0]}")
+        names.append(case)
+        (top / spec).write_bytes(held[top / spec])
+
+    def derive_outside_region(data):
+        kept, inside = [], False
+        for ln in data.decode("utf-8").split("\n"):
+            if check_marker_line(ln, SPEC_RECORDS_CLOSE):
+                inside = False
+            if not inside:
+                kept.append(ln)
+            if check_marker_line(ln, SPEC_RECORDS_OPEN):
+                inside = True
+        return "\n".join(kept)
+
+    blobs = {}
+    for key, sha in FOLD_BLOBS.items():
+        p = subprocess.run(["git", "cat-file", "blob", sha], cwd=str(KIT), capture_output=True)
+        if p.returncode == 0:
+            blobs[key] = p.stdout
+    skipped = None if len(blobs) == len(FOLD_BLOBS) else (
+        f"blob(s) {', '.join(FOLD_BLOBS[k][:8] for k in FOLD_BLOBS if k not in blobs)} absent from the "
+        f"repository holding this kit")
+    small = "memory/builds/tFold/spec/2026-01-02-spec-TOOL-tFold-1.md"
+    folder = "memory/builds/tFold/build"
+
+    def derive_spec(unit, header=True, log="## 9. Revision log", named=""):
+        """A fixture spec from the one template: its H1, the status header at rev-4, a Revision log of one
+        entry with `named` after it, and a section 10; `header` or `log` falsy leaves that part out."""
+        status = "**Status:** CLOSED · rev-4 · 2026-01-02 · node d · Tier-2 · base 0123abcd\n\n" if header else ""
+        logged = f"{log}\n\n- rev-1 · 2026-01-01 · initial draft.\n{named}\n" if log else ""
+        return (f"# {unit} — a unit the fold plant folds into\n\n{status}{logged}## 10. Reuse audit\n\n"
+                "none\n").encode("utf-8")
+
+    def write_deviation(n, address, hand="spec-revised", risk="additive", unit="TOOL-tFold-1", date="2026-01-02",
+                        build="tFold", tail="§4"):
+        rel = f"memory/builds/{build}/build/{date}-build-{unit}-deviation-{n}.md"
+        fields = (("Departs from", f"{address} [{tail}]" if tail else address), ("Hand-off", hand),
+                  ("Before", "the spec said one thing"), ("After", "the code does another"),
+                  ("Cause", "builder discovery"), ("Reason", "the fold plant stages it"),
+                  ("Evidence", "the fold plant's constants"), ("Risk", risk), ("Approver", "author, the fold plant"),
+                  ("Follow-through", "usage spec-revised"), ("Caused-by", unit))
+        text = (f"# {unit} deviation {n} — a planted record\n\n**Serves:** deviation {unit}\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                + "".join(f"- **{k}:** {v}\n" for k, v in fields if v is not None))
+        (top / rel).parent.mkdir(parents=True, exist_ok=True)
+        (top / rel).write_bytes(text.encode("utf-8"))
+        return rel
+
+    def derive_needle(key):
+        """A refusal's reason text up to its first field, or its first literal where a field opens it."""
+        return next(lit for lit, *_ in string.Formatter().parse(FOLD_REFUSALS[key]) if lit.strip())
+
+    def derive_record_id(rel):
+        return pathlib.PurePosixPath(rel).stem
+
+    try:
+        spec_dir = "memory/builds/tFold/spec"
+        files = {".memory-tree.conf": b'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n',
+                 small: derive_spec("TOOL-tFold-1"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-2.md": derive_spec("TOOL-tFold-2"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-4.md": derive_spec("TOOL-tFold-4"),
+                 f"{spec_dir}/2026-01-03-spec-TOOL-tFold-4.md": derive_spec("TOOL-tFold-4"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-5.md": derive_spec("TOOL-tFold-5", header=False),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-6.md": derive_spec("TOOL-tFold-6", log=None),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-7.md": derive_spec("TOOL-tFold-7", log="## Revision log"),
+                 f"{folder}/2026-01-02-build-TOOL-tFold-1-red-fix-1.md":
+                     b"# TOOL-tFold-1 red-fix 1 - a record of another kind\n",
+                 f"{folder}/2026-01-02-build-TOOL-tFold-1-deviation-14.md": b"# TOOL-tFold-1 deviation 14 \xff\n"}
+        if not skipped:
+            files.update({FOLD_REPLAY[0]: blobs["before"], FOLD_REPLAY[1]: blobs["record"]})
+        for rel, data in files.items():
+            (top / rel).parent.mkdir(parents=True, exist_ok=True)
+            (top / rel).write_bytes(data)
+        recs = {"to-code": write_deviation(1, "TOOL-tFold-1@rev-4", "spec-to-code", "editorial"),
+                "loosening": write_deviation(2, "TOOL-tFold-1@rev-4", "spec-revised", "loosening"),
+                "rev": write_deviation(3, "TOOL-tFold-1@rev-3", "spec-revised", "editorial"),
+                "one": write_deviation(4, "TOOL-tFold-1@rev-4"),
+                "cross-unit": write_deviation(5, "`TOOL-tFold-2@rev-4`", risk="editorial"),
+                "foreign-build": write_deviation(6, "`TOOL-dOther-3@rev-4`"),
+                "7": write_deviation(7, "TOOL-tFold-1@rev-4"),
+                "71": write_deviation(71, "TOOL-tFold-1@rev-4"),
+                "8": write_deviation(8, "TOOL-tFold-1@rev-4", tail=None),
+                "9": write_deviation(9, "TOOL-tFold-1@rev-4", date="2026-01-03", tail=None),
+                "mixed": write_deviation(10, "TOOL-tFold-1@rev-4"),
+                "slug": write_deviation(11, "dFoldPlant"),
+                "clause": write_deviation(12, "cl-dFoldPlant-0001@0123abcd"),
+                "malformed": write_deviation(13, "TOOL-tFold-1@rev-4", risk=None),
+                "other-unit": write_deviation(15, "TOOL-tFold-2@rev-4", unit="TOOL-tFold-2"),
+                "other-build": write_deviation(16, "TOOL-tFold-1@rev-4", build="tOther"),
+                **{u: write_deviation(1, f"{u}@rev-4", unit=u, tail=None if u == "TOOL-tFold-7" else "§4")
+                   for u in ("TOOL-tFold-3", "TOOL-tFold-4", "TOOL-tFold-5", "TOOL-tFold-6", "TOOL-tFold-7")}}
+        run_git("init", "-q", "--template=")
+        run_git("add", "-A")
+        run_git("commit", "-qm", "the fold seed")
+        if not skipped:
+            spec, rec = FOLD_REPLAY
+            got = run_fold(str(top / rec), "--says", FOLD_REPLAY_SAYS + ".")
+            run_git("commit", "-qm", "the fold", "--", spec)
+            folded = run_git("cat-file", "blob", f"HEAD:{spec}")
+            cases[0] += 1
+            same = derive_outside_region(folded) == derive_outside_region(blobs["after"])
+            if got[0] != 0 or "rev-4 -> rev-5" not in got[1] or not same:
+                bad.append(f"replay: exited {got[0]} and the committed spec {'equals' if same else 'differs from'} "
+                           f"blob {FOLD_BLOBS['after'][:8]} outside the generated region: {got[1].strip()[:300]}")
+            print(f"build-records: fold · replay · exit {got[0]}")
+            diff = run_git("diff", "-U0", "HEAD~1", "HEAD", "--", spec).decode("utf-8").split("\n")
+            minus = [ln[1:] for ln in diff if ln.startswith("-") and not ln.startswith("---")]
+            plus = [ln[1:] for ln in diff if ln.startswith("+") and not ln.startswith("+++")]
+            cases[0] += 1
+            if (len(minus) != 1 or not HDR_RE.match(minus[0]) or len(plus) < 2 or not HDR_RE.match(plus[0])
+                    or not plus[1].startswith("- rev-5 · ") or not all(ln.startswith("  ") for ln in plus[2:])):
+                bad.append(f"body: the replay's diff moves more than the header and one appended entry: "
+                           f"-{minus} +{plus}")
+            print(f"build-records: fold · body · {len(minus)} line(s) out, {len(plus)} in")
+            check_case("retry", [rec], 3, ["already folded", rec])
+            (top / spec).write_bytes(blobs["before"])
+            got = run_fold(str(top / rec))
+            after = derive_outside_region(blobs["after"])
+            entry = after[after.index("- rev-5 · "):after.index("\n\n## 10. ")] + "\n"
+            want = after.replace(entry, FOLD_DEFAULT_ENTRY, 1)
+            cases[0] += 1
+            if got[0] != 0 or derive_outside_region((top / spec).read_bytes()) != want:
+                bad.append(f"default: exited {got[0]} and the entry is not the FOLD_CLAUSE entry byte for byte: "
+                           f"{got[1].strip()[:300]}")
+            print(f"build-records: fold · default · exit {got[0]}")
+            run_git("checkout", "-q", "--", spec)
+        held = (top / small).read_bytes()
+        for case, argv, rc, needles in (
+                ("spec-writer, spec-to-code", [recs["to-code"]], 1, [FOLD_KEY, recs["to-code"]]),
+                ("spec-writer, loosening", [recs["loosening"]], 1, [FOLD_KEY, recs["loosening"]]),
+                ("cross-unit", [recs["cross-unit"]], 1, [FOLD_KEY, "TOOL-tFold-2@rev-4", "TOOL-tFold-1@rev-<N>"]),
+                ("foreign-build", [recs["foreign-build"]], 1, [FOLD_KEY, "TOOL-dOther-3@rev-4"]),
+                ("slug", [recs["slug"]], 1, [FOLD_KEY, "Departs from dFoldPlant [§4]"]),
+                ("clause", [recs["clause"]], 1, [FOLD_KEY, "cl-dFoldPlant-0001@0123abcd"])):
+            check_case(case, argv, rc, needles)
+        # the routed record's retry: the already-folded check runs before routing
+        (top / small).write_bytes(derive_spec("TOOL-tFold-1", named=f"- rev-4 · 2026-01-02 · §4 · per "
+                                                                     f"{derive_record_id(recs['slug'])}.\n"))
+        check_case("slug-folded", [recs["slug"]], 3, ["already folded", recs["slug"]])
+        # a stem is named only where no digit continues it: deviation-7 is not read inside deviation-71
+        (top / small).write_bytes(derive_spec("TOOL-tFold-1", named=f"- rev-4 · 2026-01-02 · §4 · per "
+                                                                     f"{derive_record_id(recs['71'])}.\n"))
+        check_written("digit-boundary", [recs["7"]], small, None, ["rev-4 -> rev-5"])
+        check_case("partial", [recs["7"], recs["71"]], 2,
+                   ["refused", f"names {derive_record_id(recs['71'])} and not {derive_record_id(recs['7'])}"], "partial")
+        (top / small).write_bytes(held)
+        # no tail: the log's own section number, the newest file-name date, and the wrap at FOLD_WIDTH
+        want = held.decode("utf-8").replace("rev-4 · 2026-01-02", "rev-5 · 2026-01-03", 1)
+        check_written("fallback", [recs["8"], recs["9"]], small,
+                      want.replace("initial draft.\n", "initial draft.\n" + FOLD_SMALL_ENTRY, 1).encode("utf-8"),
+                      ["rev-4 -> rev-5"])
+        # one CRLF line, the header: it keeps its CRLF, the entry takes the LF of the line it follows
+        mixed = held.split(b"\n")
+        mixed[2] += b"\r"
+        (top / small).write_bytes(b"\n".join(mixed))
+        entry = "\n".join(derive_fold_line(5, "2026-01-02", "§4", FOLD_CLAUSE, [derive_record_id(recs["mixed"])])) + "\n"
+        want = b"\n".join(mixed).decode("utf-8").replace("rev-4 · 2026-01-02", "rev-5 · 2026-01-02", 1)
+        check_written("mixed-ending", [recs["mixed"]], small,
+                      want.replace("initial draft.\n", "initial draft.\n" + entry, 1).encode("utf-8"),
+                      ["rev-4 -> rev-5"])
+        (top / small).write_bytes(held)
+        for key, case, argv in (
+                ("says", "says, blank", [recs["one"], "--says", "  "]),
+                ("says", "says, spanning lines", [recs["one"], "--says", "one clause\nand a forged second line"]),
+                ("outside", "outside", [str(top.parent / f"{derive_record_id(recs['one'])}.md")]),
+                ("not-deviation", "not-deviation", [f"{folder}/2026-01-02-build-TOOL-tFold-1-red-fix-1.md"]),
+                ("unreadable", "unreadable", [f"{folder}/2026-01-02-build-TOOL-tFold-1-deviation-14.md"]),
+                ("malformed", "malformed", [recs["malformed"]]),
+                ("two-units", "two-units", [recs["one"], recs["other-unit"]]),
+                ("two-builds", "two-builds", [recs["one"], recs["other-build"]]),
+                ("two-revs", "two-revs", [recs["one"], recs["rev"]]),
+                ("spec-count", "spec-count, none", [recs["TOOL-tFold-3"]]),
+                ("spec-count", "spec-count, two", [recs["TOOL-tFold-4"]]),
+                ("no-header", "no-header", [recs["TOOL-tFold-5"]]),
+                ("no-log", "no-log", [recs["TOOL-tFold-6"]]),
+                ("header-rev", "header-rev", [recs["rev"]]),
+                ("no-scope", "no-scope", [recs["TOOL-tFold-7"]])):
+            check_case(case, argv, 2, ["refused", derive_needle(key)], key)
+    except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+        bad.append(f"the fixture could not be built: {exc}")
+    finally:
+        remove_tree(top)
+    # the key cross-check: the table, the keys staged, and the literals the verb passes its one refusal helper
+    source = inspect.getsource(write_spec_fold)
+    passed = {n.args[1].value for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Call)
+              and getattr(n.func, "id", None) == "derive_refusal" and len(n.args) > 1
+              and isinstance(n.args[1], ast.Constant)}
+    for key in sorted(set(FOLD_REFUSALS) - staged):
+        bad.append(f"refusal {key} has no case")
+    for key in sorted((passed | staged) - set(FOLD_REFUSALS) - {None}):
+        bad.append(f"refusal {key} is passed or staged and FOLD_REFUSALS lacks it")
+    for key in sorted(set(FOLD_REFUSALS) - passed):
+        bad.append(f"refusal {key} is in FOLD_REFUSALS and write_spec_fold never passes it")
+    spelled = len(re.findall(r"\breturn 2\b", source))
+    if spelled != 1:
+        bad.append(f"write_spec_fold spells `return 2` {spelled} times, not once in its refusal helper")
+    return bad, names, skipped
+
+
 def run_fixture(plant):
     """`--fixture --plant typed-kinds` (PLAY-dOrderedCharter-42 S4): one record of every kind of
     `TYPED_RECORD_KINDS`, read at run time, in a build folder of a scratch git repository under the host
@@ -2245,6 +3084,19 @@ def run_fixture(plant):
     from deviation_join import remove_tree, set_env_aside   # noqa: E402  the kit's fixture helpers
     from tree_lib import GIT_ENV_LEAKS, read_bindings        # noqa: E402
     unit, bad, written = "ARCH-tKinds-1", [], {}
+    if plant == "fold":   # TOOL-dQuickFold-1 S6: the replay of dFreeFlow's fold-3 and every refusal
+        with set_env_aside(GIT_ENV_LEAKS):
+            bad, names, skipped = check_fold_plant()
+        if skipped:   # a skipped replay prints no PASS line of its own, so an arm with no skip branch reds
+            print(f"build-records: SKIP fold replay — {skipped}, so its 4 cases are UNEXERCISED here")
+        for why in bad:
+            print(f"build-records: FAIL fold · {why}")
+        if bad:
+            return 1
+        print(f"build-records: PASS fold refusals — {len(names)} cases: {'; '.join(names)}")
+        if not skipped:
+            print("build-records: PASS fold replay — 4 cases: replay, body, retry, default")
+        return 0
     if plant in ("ask-door", "door-header", "node-writer"):   # TOOL-dTotalRecall-7, -19, TOOL-dWellOiledMachine-32: a door's cases, each in a seed of its own
         with set_env_aside(GIT_ENV_LEAKS):
             bad, cases = {"ask-door": check_ask_plant, "door-header": check_door_header_plant,
@@ -2329,7 +3181,7 @@ def run_fixture(plant):
                     "commit", "-qm", "the fixture build", "-m", f"{RED_FIX_TRAILER}: {DOOR_ARGV['red-fix'][1][1]}")
             if plant == "red-fix-join":   # TOOL-aNimbleMend-9 S7: the door's refusals and each finding of the join
                 leg, folder = DOOR_ARGV["red-fix"][1][1], root / "memory/builds/tKinds/build"
-                door = ["--leg", leg, "--red-line", "FAIL the fixture leg", "--rerun", "the fixture leg · green"]
+                door = ["--leg", leg, "--red-line", "FAIL the fixture leg"]
                 cases = [0]
 
                 def run_join(*flags):
@@ -2402,7 +3254,9 @@ def run_fixture(plant):
                             ("J4", "- **Files:** .memory-tree.conf, ", "- **Files:** ", (rel,)),
                             ("J3", f"- **Leg:** {leg}", "- **Leg:** another leg", (rel, leg)),
                             ("J2", fix, "0" * 40, (rel, "0" * 40)),
-                            ("J6", "- **Rerun:** the fixture leg · green\n", "", (rel, "Rerun is missing")),
+                            # the derived line: this repository holds no ledger, so the OWED form
+                            ("J6", "- **Rerun:** OWED · VERIFYING · no ledger row for the leg\n", "",
+                             (rel, "Rerun is missing")),
                             ("J5", None, None, (rel, twin))):
                         if old is not None and old not in text:
                             bad.append(f"{case}: the record does not hold {old!r}, so the plant stages nothing")
@@ -2432,6 +3286,22 @@ def run_fixture(plant):
                 if not bad:
                     print(f"build-records: PASS {plant} — a score record, the reason answering it, five refusals "
                           f"writing nothing, and both bound")
+                return 1 if bad else 0
+            if plant == "red-fix-rerun":   # TOOL-dLinkedLibrary-112 S4: each ledger reading and each Rerun form
+                bad += check_red_fix_rerun_plant(root, unit, run_git)
+                for why in bad:
+                    print(f"build-records: FAIL {plant} · {why}")
+                if not bad:
+                    print(f"build-records: PASS {plant} — six ledger readings, two green and four OWED, each parsed "
+                          f"back, and three typed values legacy")
+                return 1 if bad else 0
+            if plant == "red-fix-seen":   # TOOL-dLinkedLibrary-114 S5: each state, the base bound and both exits
+                bad += check_red_fix_seen_plant(root, unit, run_git)
+                for why in bad:
+                    print(f"build-records: FAIL {plant} · {why}")
+                if not bad:
+                    print(f"build-records: PASS {plant} — six legs, two SEEN, one RED and three OWED, the fix before "
+                          f"the base unprinted, and exit 1 over the range and 0 over its all-SEEN tail")
                 return 1 if bad else 0
             try:
                 read_override_value(root)
@@ -2515,7 +3385,7 @@ def main(argv):
     change.add_argument("--promoted-from")
     for flag in ("--rule", "--words", "--session"):
         doors.choices["override"].add_argument(flag, required=True)
-    for flag in ("--leg", "--red-line", "--commit", "--rerun"):
+    for flag in ("--leg", "--red-line", "--commit"):
         doors.choices["red-fix"].add_argument(flag, required=True)
     for flag in ("--item", "--disposition", "--channel"):
         doors.choices["disposition"].add_argument(flag, required=True)
@@ -2530,6 +3400,16 @@ def main(argv):
     join.add_argument("joined", choices=("red-fix",))
     join.add_argument("--staged", action="store_true", help="grade HEAD alone against the records in the index")
     join.add_argument("--root", default=".")
+    fold = sub.add_parser("fold", help="fold spec-revised editorial or additive deviation records into their spec: "
+                                       "a rev bump and one revision-log entry")
+    fold.add_argument("records", nargs="+")
+    fold.add_argument("--says", help="the entry's clause, one line; default: " + FOLD_CLAUSE)
+    fold.add_argument("--root", default=".")
+    seen = sub.add_parser("seen", help="list each red-fix record of a build's range whose leg is not seen green after it")
+    seen.add_argument("seen", choices=("red-fix",))
+    seen.add_argument("--build", required=True)
+    seen.add_argument("--base", required=True, help="the range's base rev; the range is <base>..HEAD")
+    seen.add_argument("--root", default=".")
     args = ap.parse_args(argv)
     if args.fixture:
         if args.verb or not args.plant:
@@ -2538,9 +3418,17 @@ def main(argv):
     if args.plant:
         ap.error("--plant takes --fixture")
     if args.verb is None:
-        ap.error("a verb, new, read or join, or --fixture --plant <case>")
-    if args.verb == "join":
-        rc, lines = check_red_fix_join(pathlib.Path(args.root).absolute(), args.staged)
+        ap.error("a verb, new, read, join, seen or fold, or --fixture --plant <case>")
+    if args.verb == "fold":
+        rc, lines = write_spec_fold(args.root, args.records, args.says)
+        if hasattr(sys.stdout, "reconfigure"):   # a caller keys on these lines: UTF-8 and LF whatever the host
+            sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        print("\n".join(lines))
+        return rc
+    if args.verb in ("join", "seen"):
+        root = pathlib.Path(args.root).absolute()
+        rc, lines = (check_red_fix_join(root, args.staged) if args.verb == "join"
+                     else check_red_fix_seen(root, args.build, args.base))
         if hasattr(sys.stdout, "reconfigure"):   # check 31 reads these lines: UTF-8 and LF whatever the host
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
         print("\n".join(lines))
@@ -2554,7 +3442,7 @@ def main(argv):
             elif args.kind == "override":
                 rel = write_override(root, args.build, args.unit, args.rule, args.words, args.session)
             elif args.kind == "red-fix":
-                rel = write_red_fix(root, args.build, args.unit, args.leg, args.red_line, args.commit, args.rerun)
+                rel = write_red_fix(root, args.build, args.unit, args.leg, args.red_line, args.commit)
             elif args.kind == "disposition":
                 rel = write_disposition(root, args.build, args.unit, args.item, args.disposition, args.channel,
                                         args.reason)

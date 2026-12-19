@@ -211,6 +211,8 @@ Cite ids, never line numbers.
 | [TOOL-aMeteredTurnstile-5](../builds/aMeteredTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | longest-first dispatch pessimises time-to-first-signal by construction:… |
 | [TOOL-aMeteredTurnstile-6](../builds/aMeteredTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | the bar did not get slower, PROCESS CREATION did: measured 2026-08-20… |
 | [TOOL-aNamedGesture-2](../builds/aNamedGesture/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | the kickoff manifest's last-audit stamp read 2026-08-26T10:10:00+03:00… |
+| [TOOL-aNamedWedge-3](../builds/aNamedWedge/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | A PLACED BUILD DEADLOCKS ITS OWN SESSION ONCE A ROUTE IS APPENDED.… |
+| [TOOL-aNamedWedge-4](../builds/aNamedWedge/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | THE AWK-LISTING SCALAR PARSER IS AN OPEN GRAMMAR. Three review rounds… |
 | [TOOL-aNimbleMend-22](../builds/aNimbleMend/BACKLOG.md) | DEFERRED | LOW | TOOL-aClearedLedger-10 | 2026-11-13 | FOUR SUITES RAN PAST THEIR DECLARED COST BUDGETS AT THIS BUILD'S CLOSE.… |
 | [TOOL-aNimbleMend-28](../builds/aNimbleMend/BACKLOG.md) | OPEN | LOW | — | 2026-11-13 | THREE SUITES' FORK-IDIOM ROWS WERE RE-DECLARED UPWARD, NOT DRAINED.… |
 | [TOOL-aNumeralWarden-2](../builds/aNumeralWarden/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-10 | agent-cap's enclosing-opener walk is defeated by two nested wrappers or… |
@@ -330,6 +332,7 @@ Cite ids, never line numbers.
 | [TOOL-aScouredKit-29](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | tools/govkit/selftest.py's memory-recall leak arm is a SUBSTRING TEST… |
 | [TOOL-aScouredKit-33](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE WAIVER PRODUCER STILL WORD-SPLITS while its consumers no longer do.… |
 | [TOOL-aScouredKit-34](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | A MALFORMED DIRECTIVE SCOPE IS REPORTED AS THE RUN'S FAULT.… |
+| [TOOL-aScoutedSeam-4](../builds/aScoutedSeam/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | THE HOUSE INDEX READS POLICY KEYS.… |
 | [TOOL-aSealedCaravan-2](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | check-arms.py scans tracked *.sh only, so no Python write path is armed… |
 | [TOOL-aSealedCaravan-4](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | the memory-tree renders are install-prefix-correct but NOT… |
 | [TOOL-aSiftedFork-1](../builds/aSiftedFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-28 | THE AWK CHECK-23 COMMENT IS WRONG BY OMISSION about the change it is… |
@@ -574,6 +577,18 @@ Cite ids, never line numbers.
 | [TOOL-dFairHearing-56](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-08 | A HELD SUITE'S GUARD MISSES A SIBLING KIT. The hook destinations… |
 | [TOOL-dFoldedVerdict-7](../builds/dFoldedVerdict/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THREE CARRIERS WERE FOUND SITTING EXACTLY ON THEIR DECLARED CEILING IN… |
 | [TOOL-dFoldedVerdict-9](../builds/dFoldedVerdict/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | RETIRING ANOTHER BUILD'S UNIT LEFT TWO CONSEQUENCES ON THAT BUILD'S OWN… |
+| [TOOL-dFreeFlow-5](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | RE-DISPATCHES WITH THE SPEC UNMOVED ARE THE LARGEST RANKED DRAG AND THE… |
+| [TOOL-dFreeFlow-6](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | PROMPT-WRITER CYCLES COST A SPAWN EACH WITH NO MEASURED RETURN. The… |
+| [TOOL-dFreeFlow-7](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SPEC-AUDIT ROUNDS PAST THE FIRST ARE NOT ATTRIBUTED TO WHAT RE-ARMED… |
+| [TOOL-dFreeFlow-8](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | AN ITEM WORK ORDER CANNOT SPAWN BEFORE A BUILD ROUTES A UNIT. The drag… |
+| [TOOL-dFreeFlow-9](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | PLACEMENT COSTS A PROMPT-WRITER CYCLE. The drag census… |
+| [TOOL-dFreeFlow-11](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A FENCED PROMPT COPY TRIPS UNATTENDED CHECK 119. The drag census… |
+| [TOOL-dFreeFlow-12](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | EVERY COMMIT AFTER THE README-CREATING ONE WAITS ON A KICKOFF THAT RUNS… |
+| [TOOL-dFreeFlow-16](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE FILER'S DECLINE LINES HAVE NO ARM THAT REQUIRES EACH ONE. The… |
+| [TOOL-dFreeFlow-17](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | ONE FORGIVEN SET NAMED FOR SEVERAL SITES HAS NO ARM PER SITE. The… |
+| [TOOL-dFreeFlow-18](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE DEVIATION JOIN'S EXCEPT HANDLERS ARE OUTSIDE THE ARMS GATE. The… |
+| [TOOL-dFreeFlow-19](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A PROMPT THAT BRANCHES ON THE DIVERGENCE VALUE HAS NO ROW-PER-VALUE… |
+| [TOOL-dFreeFlow-20](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the roles suite's arms 8 and 31 red on main and on dFreeFlow alike:… |
 | [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
@@ -597,6 +612,7 @@ Cite ids, never line numbers.
 | [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-112](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-25 | THE PACKET JOIN'S carries.py --report SPAWNS ONE git show PER CHAIN… |
+| [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
 | [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
 | [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
 | [TOOL-dHonouredPark-5](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | A bespoke review fan-out must assign finding ids in the ORCHESTRATOR,… |
@@ -620,18 +636,35 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-54](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dIndexedDesign-16 cites… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
-| [TOOL-dLinkedLibrary-26](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | MED | TOOL-dLinkedLibrary-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
-| [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-1 | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
-| [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-2 | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
-| [TOOL-dLinkedLibrary-29](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-3 | 2026-10-26 | A [[retired]] ROW CANNOT NAME A PART OF A LIVE ENTRY.… |
-| [TOOL-dLinkedLibrary-30](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-3 | 2026-10-26 | MEMORY-RECALL'S BENCH AND UNION HAVE NO experiment ENTRY.… |
-| [TOOL-dLinkedLibrary-31](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-4 | 2026-10-26 | PLAY-dOrderedCharter-28 §3 GIVES THE gov:note GRAMMAR TO dTotalRecall.… |
-| [TOOL-dLinkedLibrary-32](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | MED | TOOL-dLinkedLibrary-8 | 2026-10-26 | AN ADOPT-PROGRAM ITEM HAS NO STEP. TOOL-dLinkedLibrary-8 and… |
-| [TOOL-dLinkedLibrary-33](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | MED | TOOL-dLinkedLibrary-16 | 2026-10-26 | THE PER-ITEM code SLOT HAS NO SPEC. v2 and TOOL-dTotalRecall-8 §3 give… |
-| [TOOL-dLinkedLibrary-34](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-20 | 2026-10-26 | THE feature NAMESPACE ROW IS SPECCED WITHOUT ITS ROLE.… |
-| [TOOL-dLinkedLibrary-35](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | MED | TOOL-dLinkedLibrary-24 | 2026-10-26 | --all-ungated READS THE STAND-IN. TOOL-dFairHearing-15 S6 prints every… |
-| [TOOL-dLinkedLibrary-36](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dLinkedLibrary-24 | 2026-10-26 | A GATED OR JUDGEMENT CLASS EARNS A LEFT-SHIFT. TOOL-dDeclaredLoop-20… |
+| [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
+| [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
+| [TOOL-dLinkedLibrary-29](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A [[retired]] ROW CANNOT NAME A PART OF A LIVE ENTRY.… |
+| [TOOL-dLinkedLibrary-30](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | MEMORY-RECALL'S BENCH AND UNION HAVE NO experiment ENTRY.… |
+| [TOOL-dLinkedLibrary-31](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-28 §3 GIVES THE gov:note GRAMMAR TO dTotalRecall.… |
+| [TOOL-dLinkedLibrary-32](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | AN ADOPT-PROGRAM ITEM HAS NO STEP. TOOL-dLinkedLibrary-8 and… |
+| [TOOL-dLinkedLibrary-33](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE PER-ITEM code SLOT HAS NO SPEC. v2 and TOOL-dTotalRecall-8 §3 give… |
+| [TOOL-dLinkedLibrary-34](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE feature NAMESPACE ROW IS SPECCED WITHOUT ITS ROLE.… |
+| [TOOL-dLinkedLibrary-36](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A GATED OR JUDGEMENT CLASS EARNS A LEFT-SHIFT. TOOL-dDeclaredLoop-20… |
 | [TOOL-dLinkedLibrary-103](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | HIGH | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dTotalRecall-8 lost its own… |
+| [TOOL-dLinkedLibrary-104](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dGroundRules-113 | 2026-12-05 | the bug-class platform membership arm TOOL-dLinkedLibrary-22 §8 F8… |
+| [TOOL-dLinkedLibrary-108](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-07 | the follow-through test's after window (TOOL-dLinkedLibrary-7 S7, its… |
+| [TOOL-dLinkedLibrary-109](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-13 | THE OWNER SETS TWO LIST KEYS. S26 and S27 of TOOL-dLinkedLibrary-52… |
+| [TOOL-dLinkedLibrary-110](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE MAP README HAS TWO CONTRACTS. TOOL-dLinkedLibrary-25 AC2 has… |
+| [TOOL-dLinkedLibrary-111](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SEEN-RED OWES A RETIRED SPEC'S ARMS. seen_red.py --build reads every… |
+| [TOOL-dLinkedLibrary-119](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A BUILDER MOVES A PIN ITS SPEC NEVER NAMES. TOOL-dLinkedLibrary-43 and… |
+| [TOOL-dLinkedLibrary-120](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | EIGHT RED-FIXES RAN OVER THE INLINE LANE, WAIVED UNATTENDED. a28c8c61,… |
+| [TOOL-dLinkedLibrary-121](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | BUILDERS COMMIT TOOLS CODE WITHOUT CODE_ENRICH. Several dLinkedLibrary… |
+| [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
+| [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
+| [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
+| [TOOL-dLinkedLibrary-125](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE DISPATCH SPEC-TOKEN CHECK RE-RENDERS THE CHAIN PACKET. Each… |
+| [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
+| [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
+| [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |
+| [TOOL-dLinkedLibrary-129](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a… |
+| [TOOL-dLinkedLibrary-130](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at… |
+| [TOOL-dLinkedLibrary-131](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | THE BAR'S CENSUS WAITS ON AN UNBOUNDED ps -ef. run-gates'… |
+| [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |
 | [TOOL-dMindYourWords-20](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | NO HOOK PACK RENDERS INTO A GIT HOOK. TOOL-dWellOiledMachine-10's… |
@@ -851,3 +884,5 @@ Cite ids, never line numbers.
 | [TOOL-dWitnessedBar-114](../builds/dWitnessedBar/BACKLOG.md) | OPEN | MED | — | 2026-11-21 | AN ADOPTER'S INSTRUCTIONS-LEGACY LIST READS EMPTY AFTER ITS UPDATE.… |
 | [TOOL-dWitnessedBar-1000](../builds/dWitnessedBar/BACKLOG.md) | OPEN | HIGH | — | 2026-11-21 | held red: suite unattended driver selftest shard 6/8 red at c2a407b0 on… |
 | [TOOL-dWitnessedBar-1001](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE FACTORY READS A LEDGER HOME LITERALLY. The ratchet pack's never… |
+| [TOOL-dWitnessedBar-1002](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | A GATE: LEG NEED NOT TAG ITS CLASS. gotchas.py --check reds a… |
+| [TOOL-dWitnessedBar-1003](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | OBSERVED: IS NOT YET A SEEN-RED RECORD. a class's observed: line… |

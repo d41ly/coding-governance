@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.145 -->
+<!-- gov:kit unattended@1.148 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -1445,7 +1445,10 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
   --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
   hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
-  refuses a typed call without `facts` or with a list cut from another brief or spec. With no
+  refuses a typed call without `facts` or with a list cut from another brief or spec. **A typed call
+  also carries `divergence`**: the value `policy.py get build.divergence` prints, read once before the
+  first unit dispatch, which the hand-out's `dispatch.readDivergence` names; the child refuses a typed
+  call without it, and an untyped call with it. With no
   `.claude/roles.json` the roles kit is not installed: pass no `roles` and no `efforts`, and each
   harness logs its per-stage fallback. A session started
   before the rendered agent types existed cannot spawn them: it passes none too, and once the spawn
@@ -1476,6 +1479,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.
+    A child return carrying `fold` is acted on as it says, beside the next dispatch, or before `--close`
+    where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
+    before `--close`, where the fold commit lands first.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
 - **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
@@ -1628,7 +1634,9 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    verb**, never by editing the record: `--attest <slug> --item keepalive-reaped` once
    `KEEPALIVE_DELETE` reaped the idle-wake, and `--item parked-decisions-surfaced`, optionally
    `--value "yes, <n> surfaced"`, a count `--close` checks against the record's surfaced lines,
-   `history` rows and this close's own overrides excluded.
+   `history` rows and this close's own overrides excluded. On a landing node the close then files one
+   HIGH ask per loosening or breaking deviation record of the build, its `deviations:` lines naming
+   each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
 7. **An INHERITED red is not yours to override.** Under `land`, the kit default, an inherited-only
    red is met at any age, and a leg older than the age bound has its ask filed BLOCKER; under a

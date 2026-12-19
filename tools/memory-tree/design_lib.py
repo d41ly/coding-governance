@@ -172,11 +172,13 @@ def run_git(root, *args, stdin=None, extra_env=None):
                           input=stdin, capture_output=True, env=env)
 
 
+# >>> pin_hash_py
 def derive_pin_hash(text):
     """THE ONE PIN NORMALISER (PLAY-dOrderedCharter-24 S7): the first eight hex digits of the SHA-256 of
     the UTF-8 text with each whitespace run folded to one space and the ends stripped. Every pin calls it."""
     body = re.sub(r"\s+", " ", text).strip()
     return hashlib.sha256(body.encode("utf-8")).hexdigest()[:8]
+# <<< pin_hash_py
 
 
 def derive_clause_hash(text):

@@ -145,6 +145,52 @@ entry = "{prefix}/roles/check_roles.py"
 flags = ["--root=", "--write", "--legacy-rows", "--out=", "--print-tag-rows=", "--print-rows=", "--check-actor-patch=", "--scenario-rows="]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/annotations.py#check"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+verb = "check"
+flags = ["--only="]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/annotations.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+flags = ["--selftest"]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/annotations.py#lookup"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+verb = "lookup"
+flags = ["--tag=", "--path=", "--json"]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/record_origin.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/record_origin.py"
+flags = ["--check", "--rank", "--of"]
+
+[[usage]]
+id = "script:{prefix}/runlog/follow_through.py"
+shape = "verb"
+entry = "{prefix}/runlog/follow_through.py"
+flags = ["--baseline=", "--after="]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/legacy_ledger.py#seed"
+shape = "verb"
+entry = "{prefix}/memory-tree/legacy_ledger.py"
+verb = "seed"
+flags = ["--all", "--population=", "--widen=", "--sha=", "--home=", "--copy="]
+
+[[usage]]
+id = "script:{prefix}/lib/legacy_ledger.py#carry"
+shape = "verb"
+entry = "{prefix}/lib/legacy_ledger.py"
+verb = "carry"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/roles/render_agents.py"
 shape = "verb"
 entry = "{prefix}/roles/render_agents.py"
@@ -161,7 +207,7 @@ id = "script:{prefix}/memory-tree/build_records.py#new"
 shape = "verb"
 entry = "{prefix}/memory-tree/build_records.py"
 verb = "new"
-flags = ["--build=", "--unit=", "--root=", "--principle=", "--excuses=", "--reason=", "--expires=", "--tag=", "--action=", "--mark=", "--before=", "--after=", "--successor=", "--promoted-from=", "--rule=", "--words=", "--session=", "--leg=", "--red-line=", "--commit=", "--rerun=", "--item=", "--disposition=", "--channel="]
+flags = ["--build=", "--unit=", "--root=", "--principle=", "--excuses=", "--reason=", "--expires=", "--tag=", "--action=", "--mark=", "--before=", "--after=", "--successor=", "--promoted-from=", "--rule=", "--words=", "--session=", "--leg=", "--red-line=", "--commit=","--item=", "--disposition=", "--channel="]
 
 [[usage]]
 id = "script:{prefix}/memory-tree/build_records.py#join"
@@ -169,6 +215,14 @@ shape = "verb"
 entry = "{prefix}/memory-tree/build_records.py"
 verb = "join"
 flags = ["--staged", "--root="]
+
+# `build_records.py seen red-fix`, the red-fix records of a range not seen green after the fix (TOOL-dLinkedLibrary-114 S6)
+[[usage]]
+id = "script:{prefix}/memory-tree/build_records.py#seen"
+shape = "verb"
+entry = "{prefix}/memory-tree/build_records.py"
+verb = "seen"
+flags = ["--build=", "--base=", "--root="]
 
 [[usage]]
 id = "script:{prefix}/memory-tree/routed_commits.py"
@@ -230,6 +284,55 @@ id = "script:{prefix}/playbook/gov_tag.py"
 shape = "verb"
 entry = "{prefix}/playbook/gov_tag.py"
 flags = ["--rebuild", "--gc", "--list-positional", "--fixture", "--plant=", "--set="]
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#show"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "show"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#callers"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "callers"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#tests"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "tests"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#where"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "where"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#map"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "map"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/code_enrich.py#pending"
+shape = "verb"
+entry = "{prefix}/playbook/code_enrich.py"
+verb = "pending"
+flags = ["--kit=", "--limit=", "--brief"]
+
+[[usage]]
+id = "script:{prefix}/playbook/code_enrich.py#write"
+shape = "verb"
+entry = "{prefix}/playbook/code_enrich.py"
+verb = "write"
+flags = []
 
 [[usage]]
 id = "script:{prefix}/playbook/edge_grammar.py"

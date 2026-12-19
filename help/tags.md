@@ -28,15 +28,15 @@ namespaces are registered today, each read from the file that declares its membe
 | `field` | each read key of `READ_FAMILIES` in `tools/roles/roles_lib.py`, as `field.<family>.<name>`, and each harness stage key of `tools/roles/workflows.toml`, as `field.stage.<key>` with each capital lower-cased behind a hyphen, `specWriter` as `field.stage.spec-writer` |
 | `record` | each `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml`, as `record.<kind>` at its row, so a kind with no record file resolves; beside them each record under `memory/`, `memory/archive/` included, keyed by its id or its file's stem, which defines no tag |
 | `section` | each heading of a build record or a spec, as `section.<seg>`: its authored tag, the tag its kind's `sections` table maps its title to, such as `section.goal` for a spec's `## 1. Goal`, or its derived anchor as `memory.legacy-anchors` admits |
-| `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
+| `feature` | each feature-tag anchor in tracked code outside Markdown, as `feature.<seg>`, and each map dossier's header under `memory/map/features/`, as `feature.<stem>`; a selector, so a unit's `scope` may name a `feature` tag, an `instructs` edge to it |
 | `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
-| `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>` |
+| `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>`; the words that exist, each with the check that reads it, are the rows of `tools/memory-tree/marker-words.toml`, and `python tools/memory-tree/annotations.py check --only markers` refuses a word outside the memory tree that no row declares, and a row whose word no file carries | <!-- usage: script:tools/memory-tree/annotations.py#check 1cb96e96 --> <!-- usage: script:tools/memory-tree/annotations.py c05705a3 -->
 | `hook` | each tracked `*.fragment.json`, as `hook.<name>` at its `name` line; any kit's fragment mints its own, so no layer owns the namespace |
 | `point` | each `[[point]]` row of the point registry, `tools/runtime/points.toml`, as its `name`: every extension point registers there once, with its purpose, its contract and its adapters. Each `declares` word of `tools/playbook/layers.toml` is read as a citation of a row, so a layer declaring a point with no row is red |
 
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
-`check` until one holds a `[[numbered_check]]` row, `feature` until a feature-tag anchor is written.
+`check` until one holds a `[[numbered_check]]` row.
 `policy` is graded today. A tag in a namespace no row registers is red. `record` joined with dTotalRecall:
 `gov_tag.py show <id>#<tag>` prints one section of a record, `TOOL-dTotalRecall-9#section.goal` that spec's
 goal, the same text `gov_record.py show` prints.
@@ -141,7 +141,14 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   `instructions-legacy.txt` (keyed by path), both under `memory/project/`, are ledger rows too. Where the list's folder,
   `<MEMORY_ROOT>/project/`, is absent too, as at a repository with no memory tree adopted, the arm
   prints `tags: positional · unarmed: <MEMORY_ROOT>/project is absent, so no memory tree is adopted
-  here` and is never red.
+  here` and is never red. A rendered handoff (a file directly under a build's `prompts/` folder that
+  carries its own `gov:handoff` marker) cannot be edited once it is sent, so a citation inside a
+  block it was handed from a record, the fenced lines under a `record:` fact line, is a copy: it is
+  printed `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red and never a
+  list row, and the summary counts `handed copies`. The record it was copied from is still graded,
+  so fix the citation there. The skip does not check that the copy matches its source, and a copy of a
+  record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
+  is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as
   `<path>:<line> · unclosed fence ·` at the line the fence opens. Every line after it is inside the
   fence, so a citation there goes unread; close the fence. Under `memory/builds/` the file is a frozen
@@ -253,11 +260,12 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 | `reads` | `read-by` | `item`, `role` | `kind` | none |
 | `writes` | `written-by` | `item`, `role` | `kind` | none |
 | `promoted-from` | `promoted-to` | `unit`, `scenario` | any | none, and written by `instructions.edit` alone |
+| `found-by` | `found` | `record` | any | none |
 
 `any` is every registered namespace and every native id. `selects` is every namespace whose row in
 `namespaces.toml` has `role = "selects"`, so a selector namespace a later build registers is an
-`instructs` target without a change to `edges.toml`. A word no row registers yet, such as `feature`,
-`item` or `session`, admits nothing until its build registers it, and an id under such a
+`instructs` target without a change to `edges.toml`. A word no row registers yet, such as `session`,
+admits nothing until its build registers it, and an id under such a
 word is counted `unarmed`.
 
 **Native ids.** An id that is no tag belongs to a native class, one `[[native]]` row of
@@ -282,7 +290,14 @@ resolves.
 its `**Caused-by:**` and `**Made-by:**` lines, or a typed record's `- **Caused-by:**` and
 `- **Made-by:**` fields, each key once, read by memory-tree's one header reader; a spec's `**Carries:**` line as `carries-clause`; a
 work order's `gov:handoff` marker's `unit=` and `build=` as `serves`; an instruction unit's `edges`,
-`scope`, `required-by` and `enforced-by`; a code note's `refs=` segment; and a commit's trailers,
+`scope`, `required-by` and `enforced-by`; a code note's `refs=` segment; a code note's span as
+`part-of` its tags, the edge carrying the span's first and last line, and a `gov:feature` anchor as
+`implements` sourced at the definition it heads, both from `annotations.py spans`; a bug class's
+`from:` as one `found-by` edge to the review records its items name, never the finding id, from
+`gotchas.py --front-matter`; a map dossier's claimed keys and the tracked paths its globs attribute as
+`part-of` its feature, from the codebase-map kit's `gen_map.py --dossiers`, its `decisions` list read as
+no edge since `decided-by` is derived; a decision log row as `decides` its `decides=` targets and the
+commit that first wrote it, from `row_grammar.py --decisions --json`; and a commit's trailers,
 `Pass:`, `Gov-Unit:` and `Gov-Item:` as `serves`, `Gov-Act:` as `made-by`, `Gov-Session:` as
 `runs-in` and `Decided:` as `decides`. The trailer keys are the `[[trailer]]` rows of `edges.toml`. A
 row may carry no `type`: it registers a key that carries a value and no edge, which `Gov-Transition:`,
@@ -317,7 +332,7 @@ red, since the hygiene check already reds it. Nothing grades an edge's source ag
 id's section (`PLAY-dOrderedCharter-24#goal`) stays `unarmed`.
 
 - **List the set:** `python tools/playbook/edge_grammar.py --list` prints each type with its inverse,
-  `From`, `To` and `Pin`, then `edges: 27 types, 26 declared, 1 derived` and the trailer keys.
+  `From`, `To` and `Pin`, then `edges: 28 types, 27 declared, 1 derived` and the trailer keys.
 - **Check a file:** `python tools/playbook/edge_grammar.py --parse memory/guides/BUILD-METHOD.md`
   prints each edge and each red, then the derived inverses or the red count. It exits 1 on a red.
 - **Check the tree:** `python tools/playbook/edge_grammar.py --check` reads every site and the commit

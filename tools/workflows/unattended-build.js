@@ -3698,6 +3698,13 @@ const handOut = {
         '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
     } : {}),
+    // TOOL-dFreeFlow-2 S4 - THE KEY IS READ ONCE, BY THE MAIN LOOP: a workflow script reads no file, and the
+    // child refuses a typed call without `divergence`, so the read travels as an instruction beside `cutFacts`.
+    ...(roles.builder ? {
+      readDivergence: "Before the first unit's Workflow call, run `python tools/policy/policy.py get build.divergence` " +
+        'in the foreground and pass the value it prints as every call\'s `divergence`. A refusal, or a value other ' +
+        'than proceed-recorded or hand-back, is binding: make no Workflow call, and act on what it names.',
+    } : {}),
   },
   // THE MODE IS PART OF THE RUN-INTEGRITY REPORT, not decoration. `degradation-known-but-unreported`
   // is the class where a pipeline computes how weak its own run was and then does not say so where a

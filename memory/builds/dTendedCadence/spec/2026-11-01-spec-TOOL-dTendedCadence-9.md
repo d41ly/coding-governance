@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-9 — `maintain.retrofit-heat`: the share of reads on untouched legacy, each period's sweep filed as a patch build under `retrofit.cadence: hot-first`, and the progress cell's share of reads
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 15 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-3 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 15 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0450@ff08f57f whole
 
@@ -40,9 +40,9 @@ Build-run preconditions, each specced and DEFERRED at this base: TOOL-dWitnessed
 `skills/session-kickoff/manifest-check.sh` with its `reads not installed` segment;
 TOOL-dWellOiledMachine-27 S1, S3 and S4, the filer, `intake.py ratifies` and the placement of an
 intake that does not ratify; TOOL-dPlacedRequest-4 and -21, the `patch` disposition and `entry.claim`;
-asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 (§8 F4, F1); and this build's TOOL-dTendedCadence-3 (`derive_fix_route` and the
+and this build's TOOL-dTendedCadence-3 (`derive_fix_route` and the
 `act` re-route), -6 (the maintenance record, I10), -8 (`[[reading]]`, I3; the offender key, I5;
-`item.maintain.patch`, I6), -4 (`read_policy_value`, drift-audit's one policy adapter, S6) and -17 (the row key `route`).
+`item.maintain.patch`, I6; its S9, a `cadence` receipt that ratifies under its standing ask, §8 F4), -4 (`read_policy_value`, drift-audit's one policy adapter, S6) and -17 (the row key `route`).
 
 - **S1** — The read counter, `measure_path_reads(projects_root, repo_root, since)` in
   `tools/runlog/extract.py`, a new reader beside `derive_tool_class`, which keeps nothing of a tool's
@@ -94,13 +94,13 @@ asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 (§8 F4, F1); and this bu
   the offender key `maintain.retrofit-heat\t<detail key>` (`render_drift_offenders`,
   `drift_report.py:3985`, I5), so a target unchanged next period adds a `seen` row and a new target
   files the new period's sweep. A sweep drains one population or path (retrofit.md:495-496) and
-  enters at Design through `entry.place`'s `patch` disposition, its origin the population (ask
-  TOOL-dTendedCadence-33, §8 F1). Observed by AC4.
+  enters at Design through `entry.place`'s `patch` disposition, its origin the population, which S10
+  admits (§8 F1). Observed by AC4.
 - **S6** — `retrofit.cadence`, read through I2 at one call site,
   `read_policy_value("retrofit.cadence", root)` (TOOL-dTendedCadence-4 S6), the key first, its values and default the catalogue row's verbatim: `off`, `hot-first`,
   default `hot-first` (`tools/policy/catalogue.toml:1541-1545`). Under `hot-first` the intake names
   the key and its value as the owner's standing ask for the period's sweep (retrofit.md `[never]`
-  :512-514), the form ask TOOL-dTendedCadence-21's accepted spelling gives, so the receipt ratifies and Entry places a
+  :512-514), as the line `standing-ask: retrofit.cadence = hot-first` that TOOL-dTendedCadence-8 S9 reads, so the receipt ratifies and Entry places a
   patch build. Under `off` it names none, the receipt does not ratify (TOOL-dWellOiledMachine-27 S3),
   and Entry places the sweep as an ask or at an owner breakpoint, never a build (its S4): sweep asks
   only. The reading and its share are taken under both values. The key's one reader ships in the
@@ -126,6 +126,16 @@ asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 (§8 F4, F1); and this bu
   window, the ranking, each value of `retrofit.cadence` and where a sweep goes, creating the page
   where no earlier unit of this build has; `help/retrofit.md` (TOOL-dLinkedLibrary-10 S6) names the
   `reads <p>%` segment and its two other forms. Observed by AC9.
+- **S10** — A population as a patch's origin (§8 F1; this unit builds what ask TOOL-dTendedCadence-33
+  asked). The `patch` arm of `tools/loop/placement.py#check_disposition_fact`, which holds today only for
+  an existing terminal build, also holds for a placement whose `build` is `population:<name>` when
+  `<name>` is the `population` of a registration the memory-tree kit's `read_registrations(root)` returns,
+  asked through `read_population_origin(root, name)` in `placement.py`, the memory-tree kit found through
+  the inline `resolve_kit_dir` as `placement.py` reaches its other siblings and never imported at module
+  load. A name no registration carries is refused `the population <name> is registered by no [[ledger]]
+  table`, and a `population:` origin under any disposition but `patch` is refused as naming no build.
+  S5's sweep intake names its origin `population:<name>`. `tools/loop/README.md` names the form.
+  Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -133,8 +143,8 @@ asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 (§8 F4, F1); and this bu
   through the retrofit's own drain (`retrofit.drain`), once placed.
 - The progress cell, its populations, counts and drain: TOOL-dLinkedLibrary-10, whose fourth segment
   this unit fills.
-- Ratifying a cadence receipt and admitting a population as a patch origin: asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33, the
-  parents' changes; this unit files the intake their accepted forms read.
+- Ratifying a cadence receipt: TOOL-dTendedCadence-8 S9, which reads the `standing-ask:` line S6's
+  intake names.
 - Reads by a harness other than this one's transcripts, and reads by a tool other than `Read`: a
   `Grep` or `Glob` hit reads no file whole, and the counter claims nothing about them.
 - A conditional catalogue default for `retrofit.cadence`: the key has one reader and it ships with
@@ -144,10 +154,10 @@ asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 (§8 F4, F1); and this bu
 
 - **consumes-from** `TOOL-dTendedCadence-3` — `maintain.py`'s `act` re-route and `derive_fix_route`, which S4 makes answer `patch` for a `route = "patch"` row; without them the sweep goes to `item.maintain.file`
 - **consumes-from** `TOOL-dTendedCadence-6` — the `maintenance-record` S7 writes `retrofit-heat:` into and reads the share back from; without it the cell has nothing to show
-- **consumes-from** `TOOL-dTendedCadence-8` — the `[[reading]]` row (I3) S4 declares, the offender key (I5), and `item.maintain.patch`, whose intake (I6) S5's sweep is
+- **consumes-from** `TOOL-dTendedCadence-8` — the `[[reading]]` row (I3) S4 declares, the offender key (I5), and `item.maintain.patch`, whose intake (I6) S5's sweep is, and its S9, which ratifies the sweep's receipt under the `standing-ask:` line S6 names
 - **consumes-from** `TOOL-dTendedCadence-4` — `read_policy_value`, drift-audit's one policy adapter, which S6 reads `retrofit.cadence` through
 - **consumes-from** `TOOL-dTendedCadence-17` — `route`, the row key whose value `patch` S4 adds
-- **consumes-from** external — TOOL-dWitnessedBar-13 S1, S2 and S8, TOOL-dLinkedLibrary-8 and -10 S2, S3 and S5, TOOL-dWellOiledMachine-27 S1, S3 and S4, TOOL-dPlacedRequest-4 and -21, and asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33
+- **consumes-from** external — TOOL-dWitnessedBar-13 S1, S2 and S8, TOOL-dLinkedLibrary-8 and -10 S2, S3 and S5, TOOL-dWellOiledMachine-27 S1, S3 and S4, and TOOL-dPlacedRequest-4 and -21, the `patch` fact landed in `tools/loop/placement.py#check_disposition_fact`, which S10 extends
 - **hands-off** `TOOL-dTendedCadence-44` — `measure_retrofit_heat`'s detail row, which that unit narrows to the target's identity (review id 41)
 - **consumes-from** `TOOL-dTendedCadence-38` — `ROUTE_VALUES`, the set whose `patch` value S4's row declares and cites (review id 4)
 - **hands-off** `TOOL-dTendedCadence-48` — the node-pass criterion, the recurrence observation, the manifest re-stamp and the route citation, which the minors batch repairs (review ids 8, 9, 37, 49)
@@ -181,7 +191,8 @@ target    = argmax over baselined & untouched with reads[p] > 0 of reads[p] * to
 
 Names this unit mints, each asked of `python tools/lexicon/lexicon.py --suggest <name> --as
 py.function` at this base and answered OK: `measure_path_reads`, `measure_retrofit_heat`,
-`derive_sweep_target`. Also minted: the runlog verb `reads`, the module verb `share`, the reading's
+`derive_sweep_target`, and `read_population_origin` in `tools/loop/placement.py` (S10), answered OK at
+`418a4dfed`. Also minted: the origin form `population:<name>`, the runlog verb `reads`, the module verb `share`, the reading's
 row `maintain.retrofit-heat` (its name the clause's, a reading the row names and no policy node), the
 record line `retrofit-heat: <value>/<of>` (I10, TOOL-dTendedCadence-6's grammar), and the row value
 `route = "patch"` (§8 F3), a value of TOOL-dTendedCadence-17's key.
@@ -203,6 +214,8 @@ record line `retrofit-heat: <value>/<of>` (I10, TOOL-dTendedCadence-6's grammar)
 - `tools/policy/unsummarised-keys.txt` (rendered by `policy.py lists --write`, never edited)
 - `help/maintain.md`
 - `help/retrofit.md`
+- `tools/loop/placement.py` (S10: the `patch` arm's population origin, `read_population_origin`)
+- `tools/loop/README.md` (S10)
 
 ### Alternatives rejected
 
@@ -264,8 +277,8 @@ heat fixture as its working directory.
   and under the default `hot-first` it prints `ratifies`.
   Red when: `off` ratifies, `hot-first` does not, or a second period files a second intake for one
   target.
-  fixture: needs TOOL-dTendedCadence-1 and -8, TOOL-dWellOiledMachine-27 and ask TOOL-dTendedCadence-21 built; before
-  them AC2, AC3 and AC5 are the observation.
+  fixture: needs TOOL-dTendedCadence-1 and -8, its S9 included, and TOOL-dWellOiledMachine-27 built;
+  before them AC2, AC3 and AC5 are the observation.
 - **AC5** — When `grep -cE 'read_policy_value\("retrofit\.cadence", root\)' retrofit_heat.py` runs, it
   prints 1, and `derive_fix_route` returns `patch` for a planted row declaring `route = "patch"` and
   no `fix`.
@@ -288,17 +301,23 @@ heat fixture as its working directory.
 - **AC9** — When `grep -n "maintain.retrofit-heat\|retrofit.cadence" maintain.md` and `grep -n "reads
   none this period" retrofit.md` run in `help/`, each matches.
   Red when: either page omits its part.
+- **AC10** — When `python tools/loop/placement.py check` runs in a fixture clone holding one armed
+  `[[ledger]]` registration of the population `sweep-fx`, over a sweep intake placed as `patch` with
+  `build = population:sweep-fx`, it admits the placement; with `population:nope` it refuses naming that
+  population; and a `patch` naming a live build is refused as before.
+  Red when: an unregistered population is admitted, or a registered one refused.
 
 ## 7. Gates
 
-`drift-audit selftest` · `drift-audit records` · `runlog selftest` · `format-guard self-test` · `pre-push run-log line` · `run-gates run-log line` · `manifest-check self-test` · `lexicon naming predicates` · `scratch-guard self-test` · `policy fixtures` · `policy check` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`drift-audit selftest` · `drift-audit records` · `runlog selftest` · `format-guard self-test` · `pre-push run-log line` · `run-gates run-log line` · `manifest-check self-test` · `lexicon naming predicates` · `scratch-guard self-test` · `policy fixtures` · `policy check` · `kit epoch (shipped bytes move, the version moves)` · `loop placement fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/runlog/selftest.py · covers AC1 · a transcript fixture planting reads inside, outside and before the window, a worktree path and a `Grep` call · none
 New arm: tools/drift-audit/selftest.py · covers AC2 AC3 AC5 AC6 · the heat fixture's touched, untouched and unbaselined paths, a planted ranking, and a committed record at each of the three share forms, staged against a module absent at this base · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the card rendered with the drift-audit kit present and removed · none
+New arm: tools/loop/placement.py · covers AC10 · a fixture clone's armed registration and a sweep intake placed as `patch` with a registered and an unregistered population origin, staged against a `patch` arm that admits only a terminal build · none
 
 What the arms do not check: that a sweep's patch build drains its target, which is the retrofit
-drain's; and ratification and placement at Entry, which are the parents' arms once asks TOOL-dTendedCadence-21 and TOOL-dTendedCadence-33 land.
+drain's; and ratification, which is TOOL-dTendedCadence-8 S9's arm.
 
 ## 8. Open questions
 
@@ -311,14 +330,10 @@ drain's; and ratification and placement at Entry, which are the parents' arms on
   is a patch build … through `entry.place`'s `patch` disposition, and enters at Design"
   (retrofit.md:495-496), veto 1. (b) holds in gov's tree and fails in an adopter, whose populations
   `test.seed` seeds at adoption with no build behind them, exactly where the reading matters
-  (retrofit.md:497-500). (a) holds in both. Ask TOOL-dTendedCadence-33, for the main loop to file in dPlacedRequest's
-  `BACKLOG.md`: "a patch's origin may be a ledger population, so a Maintain sweep that drains one is
-  placed as a patch at Design · accept `placement.py check` admits a `patch` whose origin names a
-  population `read_registrations` returns, and `entry.claim` records it as the origin, seen on a
-  fixture sweep intake for a population no build registered". Until it lands a ratified sweep's
-  `patch` placement is refused and routed back to `entry.place` (TOOL-dWellOiledMachine-27 S4), so
-  it is filed as an ask, the `off` behaviour. Rung 3, the most feature-rich survivor.
-  RESOLVED (agent, 2026-11-01, delegated): (a), ask TOOL-dTendedCadence-33. widens: none · relaxes: none
+  (retrofit.md:497-500). (a) holds in both. Rung 3, the most feature-rich survivor.
+  RESOLVED (agent, 2026-11-01, delegated): (a). Ask TOOL-dTendedCadence-33 is withdrawn: this unit
+  builds the population origin in `tools/loop/placement.py#check_disposition_fact`, S10, and the build
+  run closes its row when this unit lands. widens: none · relaxes: none
 - **F2 — What are "touches" in "reads times touches"?** (a) The commits that ever changed the path;
   (b) the commits in the window; (c) the commits over a longer fixed window. Every ranked path is
   untouched in the window by definition, so (b) is 0 for every candidate and ranks nothing. (c)
@@ -337,10 +352,10 @@ drain's; and ratification and placement at Entry, which are the parents' arms on
 - **F4 — A cadence receipt never ratifies.** TOOL-dWellOiledMachine-27 S3 says "A `cadence` receipt
   never ratifies", and S4 lets such an intake be placed only as a `breakpoint` or an `ask`, while
   RF-6 and retrofit.md `[never]` make `hot-first` the owner's standing ask for the sweep (scout D
-  disagreement 1). This is ask TOOL-dTendedCadence-21, which the main loop files once in
-  dWellOiledMachine's `BACKLOG.md`; this unit's intake names the key and value in the form its
-  accepted spelling gives. Until it lands every sweep is placed as an ask, the `off` behaviour.
-  RESOLVED (agent, 2026-11-01, delegated): ask TOOL-dTendedCadence-21, cited and not restated. widens: none · relaxes: none
+  disagreement 1). This unit's intake names the key and its value as the line `standing-ask:
+  retrofit.cadence = hot-first`. RESOLVED (agent, 2026-11-01, delegated): the receipt ratifies under
+  that line. Ask TOOL-dTendedCadence-21 is withdrawn: TOOL-dTendedCadence-8 S9 builds the ratification,
+  and this unit consumes it from that unit. widens: none · relaxes: none
 - **F5 — Where does the read counter live?** (a) runlog's `extract.py`, beside the transcript
   readers it reuses; (b) the drift-audit kit. The test: does the choice add a second reader of the
   session records? (b) does, a second parse of one source; (a) adds one function over the readers
@@ -351,6 +366,7 @@ drain's; and ratification and placement at Entry, which are the parents' arms on
 
 - rev-1 · 2026-11-01 · initial draft.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 38, 44, 48); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · ask TOOL-dTendedCadence-33 folded into this unit as S10, a registered ledger population admitted as a patch's origin in `tools/loop/placement.py#check_disposition_fact`, with AC10, its file, leg and arm and F1's resolution withdrawing the ask; and the sweep's ratification consumed from TOOL-dTendedCadence-8 S9 through the `standing-ask:` line, F4 withdrawing ask TOOL-dTendedCadence-21, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 11, 10.
 
 ## 10. Reuse audit
 

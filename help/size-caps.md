@@ -29,6 +29,19 @@ in one place.
   there as `(1 warned)`, and records it in the run's verdict. The unit is the newest specced unit
   whose commits touched the file, which may not be the one that grew it.
 
+- **A role body that grew still refuses under `warn`.** The `roles catalogue` leg's R5 measures each
+  role's static block against its `budget`. Under `warn`, a role over its budget whose source grew
+  since the compare base, its `budget:` line left out and carriage returns removed, is a defect:
+
+  ```text
+  roles: tools/roles/agents/gov-x.agent.md: R5 — static block is 9400 bytes, over its 9306-byte ceiling, and its source grew from 8100 to 8194 bytes since 1a2b3c4d (merge-base of HEAD and origin/main): trim it or raise its budget
+  ```
+
+  Trim the role or raise its `budget:` in the same diff; raising it is never read as growth. A role
+  over its budget whose source did not grow keeps the `BUDGET WARN` line. Where the compare base does
+  not resolve, no remote or no fetched default branch, the warn line adds `; growth not graded:` and
+  the reason. Growth through the charter excerpt or a rules line is not graded.
+
 - **Make every cap refuse:**
 
   ```toml
