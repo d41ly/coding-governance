@@ -9,7 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 234 touching
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: d9c510faf22af03fa0519c92cdde9647c395f67c
 phase: VERIFYING
@@ -123,3 +123,5 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-19T08:53:45Z dispatch · item 7bbf0c02 TOOL-dEarlyVerdict-10 · reason memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md
 
 2026-12-19T11:02:14Z resume · item dEarlyVerdict · reason working · keepalive 8dcc16e5 · manual
+
+2026-12-19T11:59:00Z decision · item add main's commit 9d651247 to ROUTED_COMMIT_WAIVED so this build can land? · reason routed-commits reds in its WHOLE half on 9d651247 alone, a dLinkedLibrary red-fix already on main at 16191ff7 whose subject names ask TOOL-dLinkedLibrary-109, which has no spec; no commit of this build is listed. A push-boundary check over another build's commit is the owner's to waive, and the owner's earlier override named dLinkedLibrary's landing only. Options: waive it by a row in the conf's waiver list, the route main took for c9e179d5 and 469e1649, with no hook bypassed; or wait until main carries its own fix. Recommendation: waive it.
