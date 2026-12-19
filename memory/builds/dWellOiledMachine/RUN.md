@@ -1428,3 +1428,21 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T14:36:40Z brief · item TOOL-dWellOiledMachine-999 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T15:03:17Z fix-pass · item TOOL-dWellOiledMachine-999 · reason reds 0 · CONVERGED
+
+2026-12-19T15:33:15Z rescope · item add TOOL-dWellOiledMachine-1000 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: the session period: derive_period gains every-session, and a cadence row admits it or a period-key
+
+2026-12-19T15:33:19Z rescope · item add TOOL-dWellOiledMachine-1001 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: the work order's script and allow blocks, from the loop item's declaration to act_binding
+
+2026-12-19T15:33:22Z rescope · item add TOOL-dWellOiledMachine-1002 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: the prompt intake's item, item.entry.intake, declared in the loop definition
+
+2026-12-19T15:33:26Z rescope · item add TOOL-dWellOiledMachine-1003 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: budget.py disposition --build <slug> --item <tag>, the read of a disposition record's path
+
+2026-12-19T15:33:29Z rescope · item add TOOL-dWellOiledMachine-1004 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: record find --all, the uncapped find for code readers
+
+2026-12-19T15:33:33Z rescope · item add TOOL-dWellOiledMachine-1005 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: the causes check resolves an act id in Made-by through the runtime kit's bindings
+
+2026-12-19T15:33:37Z rescope · item add TOOL-dWellOiledMachine-1006 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: the breaker's draw: route-refusal draws one re-dispatch when the returned breaker reads open
+
+2026-12-19T15:33:40Z rescope · item add TOOL-dWellOiledMachine-1007 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: unattended.sh --lease fields <key>..., the lease rows' node keys read by name
+
+2026-12-19T15:33:44Z rescope · item add TOOL-dWellOiledMachine-1008 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: render_playbook.py --answers worktree_root --user <user>, this node's own worktree root
