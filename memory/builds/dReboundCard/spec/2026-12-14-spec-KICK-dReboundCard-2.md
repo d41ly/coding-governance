@@ -1,6 +1,6 @@
 # KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,8 @@
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-2-2-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-2-2-builder.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-2-1-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-1-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-2-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-2-fold.md) | research | — |
 | [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 
 <!-- /gen:spec-records -->
@@ -46,17 +48,19 @@ of the brief, its re-home half, and acceptance A2.
   `skills/session-kickoff/RESUME.md`, and in `help/orientation-card.md` a paragraph naming the verb
   as the one-command re-point, with "What a rewrite of your card keeps" saying the verb is the one
   writer besides the append that changes the READY line. Observed by AC5.
-- **S6** — One ask filed with `gov_record.py new ask` in `memory/builds/dReboundCard/BACKLOG.md`, on
-  the owner of `tools/hooks/scratch-guard.js`: its tree-precondition remedy and
-  `renderOrientationDeny` name `cd <tree> && /session-kickoff`, and could name `--card --rebind`.
-  Observed by AC6.
+- **S6** — No ask is filed, and `memory/builds/dReboundCard/BACKLOG.md` stays as it is: its row
+  TOOL-dReboundCard-4, filed 2026-12-14 in commit `6b78c627`, is already the ask on the owner of
+  `tools/hooks/scratch-guard.js`. It names `renderOrientationDeny`, that deny's
+  `cd <tree> && /session-kickoff` remedy and `manifest-check.sh --card --rebind --session <sid>`,
+  and has its `SEV` row. Observed by AC6.
 - **S7** — Two new arms in `skills/session-kickoff/manifest-check.test.sh`, the `New arm:` lines of
   §7. NOT OBSERVED by a criterion of §6: they are suite arms, observed red and then green by the main
   loop at the close.
 
 ## 3. Non-goals (OUT)
 
-- No edit of `tools/hooks/scratch-guard.js` or what it refuses: its remedy text is S6's ask.
+- No edit of `tools/hooks/scratch-guard.js` or what it refuses: its remedy text is the standing ask
+  S6 names.
 - No rebind run by a hook. The resume hook keeps replaying; the verb is the session's own command.
 - No change to the card's sections, its byte budget or the READY grammar. The verb rewrites two
   fields of a READY line already in that grammar and refuses one that is not.
@@ -178,12 +182,16 @@ card and renders the card file into `CARD_TREE`, as every door write does.
 - `skills/session-kickoff/manifest-check.test.sh`
 - `skills/session-kickoff/RESUME.md`
 - `help/orientation-card.md`
-- `memory/builds/dReboundCard/BACKLOG.md`, the ask S6 files
 - `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator with
   `write_card_rebind` added: the freshness assertion of `codebase-map coverage + freshness` reds a
   stale one
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp alone, since its `watch:` line names
   `skills/session-kickoff/manifest-check.sh`
+- what `gen_build_index.py --write` re-renders, owed in the pass commit because the pre-commit
+  hygiene leg's check 9 refuses a stale render: `memory/LIVE.md`, this build's Landed-unclosed cell;
+  `memory/builds/dReboundCard/README.md`, its record count and records table; this spec's generated
+  records block; and the deviation-record count of
+  `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md`
 
 ### Alternatives rejected
 
@@ -254,8 +262,12 @@ gates run-gates`, the real READY line a kickoff appends, and copied aside as `CA
   Red when: a refusal writes the card, or the none-yet card is rebound.
   fixture: `F`.
 - **AC5** — When `git grep -n -- '--card --rebind' -- skills/session-kickoff/RESUME.md
-  help/orientation-card.md` runs, each file prints at least one line; and `git grep -n
-  '^## Re-pointing a card to this tree$' -- skills/session-kickoff/RESUME.md` prints one line.
+  help/orientation-card.md` runs, each file prints at least one line; and, with the section staged,
+  `git grep --cached -n '^## Re-pointing a card to this tree$' -- skills/session-kickoff/RESUME.md`
+  prints one line over the staged LF blob, as does
+  `git grep -n '^## Re-pointing a card to this tree' -- skills/session-kickoff/RESUME.md` over the
+  working tree. The second carries no end anchor, since under `core.autocrlf` `true` the working copy
+  holds CRLF and a `$` there matches no heading.
   Red when: a page does not name the verb as the re-point.
 - **AC6** — When `git grep -n -- '--card --rebind' -- memory/builds/dReboundCard/BACKLOG.md` runs,
   it prints a row that also names `renderOrientationDeny`.
@@ -263,7 +275,7 @@ gates run-gates`, the real READY line a kickoff appends, and copied aside as `CA
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `codebase-map coverage + freshness`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `codebase-map coverage + freshness` · `chain-packet self-test`
 
 `manifest-check self-test` holds the new arms. It is a slow suite, run only on the owner's typed
 `slow suites:` opt-in, and warned owed without it; each new arm is observed red and green by the
@@ -271,7 +283,8 @@ direct check its line names. `scratch-guard self-test` is the other suite whose 
 `skills/session-kickoff/`, held alike. `kickoff-manifest ratchet` grades the re-stamped manifest.
 `docs` grades the pages. `codebase-map coverage + freshness` grades the re-rendered
 `memory/map/generated/symbols.json`, and `recall floor` and `recall floor arms` are the legs whose
-guards name `memory/`.
+guards name `memory/`. `chain-packet self-test` is named because its guard reaches the re-rendered
+dClosedLoop as-built view.
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · a card written in the clone's first worktree and given a kickoff body there, rebound from its second worktree with `--card --rebind --session`: the tree cell names the second worktree, the READY line its branch `card-wt2` and HEAD, and every other line but the pockets section byte-identical; red at `8eb20618`, which refuses `--rebind` as no verb · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 · `--card --rebind` over a missing card exits 2, over a `READY — none yet` card exits 1 naming `/session-kickoff` with the card byte-identical; red at `8eb20618`, whose refusal is the unknown-verb line · none
@@ -285,6 +298,11 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief`, unit 2, and the prompt record
   `2026-12-14-prompt-KICK-dReboundCard-1-brief`, acceptance A2, grounded at `8eb20618`.
+- rev-2 · 2026-12-19 · S6 · §3 · §4 Files touched · AC5 · §7 · folded the deviation records of pass
+  `3575e164`: `2026-12-14-build-KICK-dReboundCard-2-deviation-2`, S6's ask already standing as
+  TOOL-dReboundCard-4; `2026-12-14-build-KICK-dReboundCard-2-deviation-3`, AC5's heading grep read
+  at the staged blob; and `2026-12-14-build-KICK-dReboundCard-2-deviation-4`, the generated index
+  renders the pass commit carries, with the leg their paths select named in §7.
 
 ## 10. Reuse audit
 

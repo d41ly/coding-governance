@@ -1,6 +1,6 @@
 # KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,8 @@
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-3-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-3-2-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-3-2-builder.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-3-1-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-3-1-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-3-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-3-fold.md) | research | — |
 | [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-4 |
 
 <!-- /gen:spec-records -->
@@ -78,12 +80,14 @@ commit" is admitted already, and what dFreeFlow's run lacked was the remedy.
 
 R5's first arm reads, in the same awk:
 
-1. `w` is `brief " is not a tracked file"`.
+1. `why` is `brief " is not a tracked file"`. The variable is not named `w`: awk variables are global
+   to the program, and R4's H1 scan in the same `END` block splits a spec's line into an array `w`,
+   so a string assigned to that name is fatal in GNU Awk.
 2. `f` is `root "/" brief`, the path R4 already opens for a spec
    (`skills/session-kickoff/manifest-check.sh@3863d647:2424`). Where `(getline l < f) >= 0`, the
-   path opens as a file: `close(f)`, and `w` gains `": it is in this tree untracked, and git add -- "
-   brief " admits it"`.
-3. `out("R5", bn, bs, w)`.
+   path opens as a file: `close(f)`, and `why` gains `": it is in this tree untracked, and git add
+   -- " brief " admits it"`.
+3. `out("R5", bn, bs, why)`.
 
 The refusal for a present, untracked brief therefore reads `… — <path> is not a tracked file: it is
 in this tree untracked, and git add -- <path> admits it; the shape is what manifest-check.sh
@@ -110,6 +114,11 @@ No identifier is minted.
 - `help/orientation-card.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp alone, since its `watch:` line names
   `skills/session-kickoff/manifest-check.sh`
+- what `gen_build_index.py --write` re-renders, carried in the same pass commit because the
+  pre-commit hygiene leg's check 9 refuses it without them: the units table, record count and records
+  table of `memory/builds/dReboundCard/README.md`; this spec's generated records block; and the
+  deviation-record count of
+  `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md`
 
 ### Alternatives rejected
 
@@ -172,14 +181,15 @@ same fixture runs at BASE.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `chain-packet self-test`
 
 `manifest-check self-test` holds the new arms. It is a slow suite, run only on the owner's typed
 `slow suites:` opt-in, and warned owed without it; each new arm is observed by the direct check its
 line names. `scratch-guard self-test` is the other suite whose guard names
 `skills/session-kickoff/`, held alike. `kickoff-manifest ratchet` grades the re-stamped manifest.
 `docs` grades the page. `recall floor` and `recall floor arms` are the legs whose guards name
-`memory/`, which the re-stamp touches.
+`memory/`, which the re-stamp and the index re-renders touch. `chain-packet self-test` is the leg
+whose guard names `memory/builds/dClosedLoop/build/`, where the as-built view is re-rendered.
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · in the KQ route block, a route over the clone's second worktree naming a brief written under the fixture build's `prompts/` and not added: refused by R5 naming `git add -- <path>`, the card byte-identical; red at `8eb20618`, whose refusal names no remedy · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC2 · the same brief after `git add` in that worktree: the route appends and the card names it; a pin, green at `8eb20618` and at the tip, never red-first, placed after the last arm that compares the card with its earlier copy, and unstaging and removing the brief after · none
@@ -193,6 +203,10 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief`, unit 3, and the prompt record
   `2026-12-14-prompt-KICK-dReboundCard-1-brief`, acceptance A3, grounded at `8eb20618`.
+- rev-2 · 2026-12-19 · §4 · §7 · folded the pass's deviation records: The change holds R5's reason in
+  `why`, per `2026-12-14-build-KICK-dReboundCard-3-deviation-5`, and Files touched names the index
+  re-renders the pass commit carries, per `2026-12-14-build-KICK-dReboundCard-3-deviation-6`;
+  §7 gains `chain-packet self-test`, the leg whose guard one of those paths trips.
 
 ## 10. Reuse audit
 

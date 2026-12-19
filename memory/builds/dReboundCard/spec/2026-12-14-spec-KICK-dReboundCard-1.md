@@ -1,6 +1,6 @@
 # KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
 
 <!-- gen:spec-records -->
 
@@ -26,6 +26,8 @@
 | [2026-12-14-prompt-KICK-dReboundCard-1-6-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-6-builder.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
+| [2026-12-19-prompt-KICK-dReboundCard-1-1-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-1-1-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-1-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-1-fold.md) | research | — |
 | [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 
 <!-- /gen:spec-records -->
@@ -152,6 +154,12 @@ No identifier is minted. `derive_head_state` gains an optional argument and keep
 - `help/orientation-card.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp alone, since its `watch:` line names
   `skills/session-kickoff/manifest-check.sh`
+- `memory/LIVE.md`, re-rendered by `gen_build_index.py --write`: dReboundCard's Landed-unclosed cell
+  moves from 0 to 1, because the pass stages a product path outside the memory root
+- what the same command re-renders for deviation record 1:
+  `memory/builds/dReboundCard/README.md`, its record count and records table; this spec's generated
+  records block; and the deviation-record count in
+  `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md`
 
 ### Alternatives rejected
 
@@ -225,14 +233,15 @@ branch `rb-main`, and one linked worktree of it, `B`, made by `git -C A worktree
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `chain-packet self-test`
 
 `manifest-check self-test` holds the new arm. It is a slow suite, run only on the owner's typed
 `slow suites:` opt-in, and warned owed without it; the new arm is observed red and green by the
 direct check its line names. `scratch-guard self-test` is the other suite whose guard names
 `skills/session-kickoff/`, held alike. `kickoff-manifest ratchet` grades the re-stamped manifest.
 `docs` grades the page. `recall floor` and `recall floor arms` are the legs whose guards name
-`memory/`, which the re-stamp touches.
+`memory/`, which the re-stamp and the generated renders touch. `chain-packet self-test` is the leg
+whose guard names `memory/builds/dClosedLoop/build/`, where the as-built view is re-rendered.
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · in the card-file block, after `run_card_file write` from the clone's primary tree with the second worktree as the payload's `cwd`, a `check_eq` that the stored card's tree cell names that worktree's toplevel, `worktree` and `branch card-wt2`; red at `8eb20618`, whose cell names the clone's primary tree · none
 
@@ -245,6 +254,9 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief`, unit 1, and the prompt record
   `2026-12-14-prompt-KICK-dReboundCard-1-brief`, acceptance A1, grounded at `8eb20618`.
+- rev-2 · 2026-12-19 · §4 §7 · folds `2026-12-14-build-KICK-dReboundCard-1-deviation-1`: Files
+  touched gains the generated renders the pass commit carries, and the leg line names the leg whose
+  guard the as-built view's path trips.
 
 ## 10. Reuse audit
 

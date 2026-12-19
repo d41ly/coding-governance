@@ -24,17 +24,17 @@ keepalive-reaped: yes
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 81 touching
 gates-run: unattended-179727959553655325272-1128514 68f9380f
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 33b28fec20715b9f57ed067ec818434fc65f9882
-phase: HELD
+witness: 25394f5ebf7b2b445cb90bd5ff62f12b92ea0694
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-goodall-eb8cca
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-14T14:10:02Z
+lease-utc: 2026-12-19T19:36:08Z
 pid-image: claude.exe
 host: compeeto
-pid: 36028
+pid: 12000
 session: 98141db0-f9d3-448f-b051-4b9ef41f957d
 keepalive: 3e2c117d
 anchor-url: https://github.com/d41ly/coding-governance
@@ -75,3 +75,5 @@ base: 8eb206180fa13319100631ec55f8ba7327cb7551
 2026-12-19T08:46:28Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dReboundCard && bash tools/push-main.sh --land --slug dReboundCard && bash tools/unattended/unattended.sh --settle dReboundCard
 
 2026-12-19T08:46:28Z hold · item owner-decision · reason until owner · reaped 3e2c117d · resume none(owner)
+
+2026-12-19T19:36:15Z resume · item dReboundCard · reason held · keepalive 3e2c117d · manual

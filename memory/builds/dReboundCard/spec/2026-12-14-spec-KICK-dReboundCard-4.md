@@ -1,6 +1,6 @@
 # KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
+**Status:** CLOSED · rev-3 · 2026-12-19 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-4-1-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-4-1-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-4-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-4-fold.md) | research | — |
 | [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 
 <!-- /gen:spec-records -->
@@ -45,16 +47,18 @@ brief and acceptance A4.
 - **S5** — The docs: the comments above the two bounds and above `run_item_boundary`, and in
   `help/orientation-card.md` the "When the section is rewritten" paragraph names the bound, its
   default and what a skip prints. Observed by AC5.
-- **S6** — One ask filed with `gov_record.py new ask` in `memory/builds/dReboundCard/BACKLOG.md`, on
-  the owner of `tools/unattended/`: the driver's `--plan` costs most of the read, as the record
-  measures. Observed by AC6.
+- **S6** — No ask is filed: the row TOOL-dReboundCard-1 in `memory/builds/dReboundCard/BACKLOG.md`,
+  filed 2026-12-14, already asks the owner of `tools/unattended/` for the cost of the driver's
+  `--plan`, most of the read. Its text now ends by naming the record of S4,
+  `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement`. Observed by AC6.
 - **S7** — One new plant in `skills/session-kickoff/card-store.fixture.sh`, which the suite runs, the
   `New arm:` line of §7. NOT OBSERVED by a criterion of §6 as a suite arm; AC1 and AC2 run the plant
   directly as a fixture.
 
 ## 3. Non-goals (OUT)
 
-- Speeding the unattended driver's `--plan`, or `position.py`'s `read_handover`: S6's ask.
+- Speeding the unattended driver's `--plan`, or `position.py`'s `read_handover`: the ask S6
+  names, TOOL-dReboundCard-1.
 - No edit of `tools/unattended/`, `tools/loop/` or `tools/hooks/scratch-guard.js`, each owned
   elsewhere.
 - The replay's `position —` cell and its bound, `CARD_POSITION_BOUND`, keep their bytes and value.
@@ -171,16 +175,22 @@ figure with the command that took it, under three headings:
 - `skills/session-kickoff/card-store.fixture.sh`
 - `help/orientation-card.md`
 - `memory/builds/dReboundCard/build/2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md`
-- `memory/builds/dReboundCard/BACKLOG.md`, the ask S6 files
+- `memory/builds/dReboundCard/BACKLOG.md`, the row TOOL-dReboundCard-1 that S6 rewords
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp alone, since its `watch:` line names
   `skills/session-kickoff/manifest-check.sh`
+- what `gen_build_index.py --write` re-renders from the pass's measurement and deviation records, owed
+  in the same commit: the record count and records table of `memory/builds/dReboundCard/README.md`,
+  this spec's generated records block, the dReboundCard row of `memory/LIVE.md`, and the
+  deviation-record count of the dClosedLoop as-built view,
+  `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md`
 
 ### Alternatives rejected
 
 - Raising `CARD_POSITION_BOUND` to 60. The replay's `position —` cell is read while a resumed session
   waits on its hook, and the brief keeps that cell and its bound out of scope.
 - Making the read answer inside the 10 s bound, PINNED 2026-11-21. The cost is the driver's
-  `--plan`, in `tools/unattended/`, which a sibling session owns; S6 asks its owner.
+  `--plan`, in `tools/unattended/`, which a sibling session owns; TOOL-dReboundCard-1
+  asks its owner.
 - Handing the read a `GOV_POSITION_STATES` the checker derives. The checker would run the driver's
   `--plan` itself and pay the same cost, plus a second reader of its output (`[one-fact]`).
 
@@ -246,14 +256,15 @@ of the plant: once with `CARD_POSITION_BOUND=1` and `CARD_BOUNDARY_BOUND=10`, on
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `chain-packet self-test`
 
 `manifest-check self-test` runs the new plant with every other plant `card-store.fixture.sh --list`
 names. It is a slow suite, run only on the owner's typed `slow suites:` opt-in, and warned owed
 without it; the plant is observed red and green by AC1 and AC2 run directly. `scratch-guard
 self-test` is the other suite whose guard names `skills/session-kickoff/`, held alike.
 `kickoff-manifest ratchet` grades the re-stamped manifest. `docs` grades the page. `recall floor` and
-`recall floor arms` are the legs whose guards name `memory/`.
+`recall floor arms` are the legs whose guards name `memory/`. `chain-packet self-test` is the leg whose
+guard the re-rendered as-built view trips.
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the card-store.fixture.sh plant `pointers-bound`, which the suite runs from that fixture's `--list`: a stub sleeping 3 s, a PINNED literal of the plant, answers under `CARD_POSITION_BOUND=1` with `CARD_BOUNDARY_BOUND=10`, and skips naming the variable and `--plan` under `CARD_BOUNDARY_BOUND=1`; red with `run_item_boundary`'s `timeout` reading `CARD_POSITION_BOUND` · none
 
@@ -270,6 +281,11 @@ none
   having no pin now carries PINNED, DERIVED, an id or a path:line citation on its own line; the
   design is unchanged. From the work order
   `2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer`.
+- rev-3 · 2026-12-19 · §2 S6 · §3 · §4 · §7 · folds `2026-12-14-build-KICK-dReboundCard-4-deviation-7`
+  (editorial): no ask is filed, and the existing row TOOL-dReboundCard-1 names the measurement
+  record; and `2026-12-14-build-KICK-dReboundCard-4-deviation-8` (editorial): Files touched lists the
+  generated index re-renders the pass commit carries, and §7 the leg whose guard the as-built view
+  trips. No status, label or number moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,9 @@
 | [2026-12-14-prompt-KICK-dReboundCard-5-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-5-4-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-4-builder.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-5-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-5-brief.md) | research | — |
+| [2026-12-19-prompt-KICK-dReboundCard-5-1-prompt-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-5-1-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-5-2-spec-writer.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-5-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-KICK-dReboundCard-5-fold.md](../prompts/2026-12-19-prompt-KICK-dReboundCard-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -59,9 +62,9 @@ The items, by the review's labels, and where each closes:
 - **S5** — Five R5 arms in the suite's KQ route block, and the RB3 AC1 arm moved to the quoted
   remedy, as §4 "The arms" lists them. Observed by AC1, AC2, AC3, AC4 and AC5, which run the same
   refusals directly over the fixture `F`.
-- **S6** — Two arms after the suite's card-file block, over a third worktree of the card clone
-  added for these two arms alone: the tree cell under an exported `GIT_DIR`, and the `drift —` cell
-  keeping the hook tree's HEAD. Observed by AC6 and AC7.
+- **S6** — Two arms after the suite's card-file block, over the third worktree of the card clone
+  that the suite's DL8 AC7 arm already adds: the tree cell under an exported `GIT_DIR`, and the
+  `drift —` cell keeping the hook tree's HEAD. Observed by AC6 and AC7.
 - **S7** — Four `--card --rebind` refusal arms after the suite's rebind block: `--build`, a READY
   line with no pair, two READY lines, and an unborn tree; each checks its exit, its words and that
   the card is byte-identical. Observed by AC8, AC9, AC10 and AC11.
@@ -183,11 +186,13 @@ Every arm below emits ok rows through the suite's own counters: `check_route_ref
 | the plant `rebind-door`, one loop row | M5 | `skills/session-kickoff/card-store.fixture.sh` | 1 |
 | the usage header's `--card` verbs equal the parser's, and the `--card needs one of` list equals the parser's | L1 | after the rebind refusals | 2 |
 
-The third worktree is `$TMP/card-wt3` on branch `card-wt3`, added from the clone before the two
-card-file arms and removed with `git worktree remove --force` and `git branch -D` after them, so the
-card files and owners of worktree B, which the card-file and owner arms compare, are untouched, and
-every later arm sees the clone's two worktrees. The `drift-history.tsv` the M6 arm plants is
-removed after it, since no earlier arm writes one in the clone.
+The third worktree is `$TMP/card-wt3` on branch `card-wt3`, which the suite's DL8 AC7 arm already
+adds as `CWT3` before the card-file block (`skills/session-kickoff/manifest-check.test.sh@cce20a09:1213`)
+and never removes. The two arms run in it, and neither adds or removes a worktree or a branch. No
+arm after DL8 AC7 reads `CWT3` but these two, so the card files and owners of worktree B, which the
+card-file and owner arms compare, are untouched. The M6 arm's empty commit lands in that worktree
+and stays; the `drift-history.tsv` it plants lands in the clone's common dir and is removed after
+it, since no earlier arm writes one in the clone.
 
 The M3 arm is red at `e2b506d8`, where the cell names the clone's branch. The M6, M5 and M7 arms
 are pins, green at `e2b506d8`; each is red under the staged break its criterion names.
@@ -299,8 +304,9 @@ The two asks, each in the BACKLOG's ask grammar:
   as eleven checker runs at the 14.8 s per arm, DERIVED from TOOL-dReboundCard-6's figures, plus one
   plant's scratch build; the leg's ceiling of 6480 s, PINNED in `tools/gate-legs.json`, still exceeds the
   measured run of about 4288.5 s, DERIVED in TOOL-dReboundCard-6, with these added.
-- Whether every later arm of the suite reads the state an earlier one leaves: the third worktree,
-  its branch and the drift history are removed, and the full run at the close is the evidence.
+- Whether every later arm of the suite reads the state an earlier one leaves: the drift history is
+  removed, the third worktree and its branch stay with the M6 arm's commit on them, and the full
+  run at the close is the evidence.
 
 ### Inventory
 
@@ -309,7 +315,7 @@ The two asks, each in the BACKLOG's ask grammar:
 | `rebind-door` | card-store fixture plant | ungraded: a plant name is a `case` label |
 | `remedy-probe-opens-an-unchecked-path` | gotcha class record | hygiene checks 17 to 19, through `gotchas.py --check` |
 | `remedy-offered-before-the-check-that-refuses-it` | gotcha class record | the same |
-| `card-wt3` | suite fixture branch and worktree | ungraded: removed by the arm that adds it |
+| `card-wt3` | suite fixture branch and worktree, DL8 AC7's, reused | ungraded: this unit neither adds nor removes it |
 | two ask ids, minted by `gov_record.py`, the next free `TOOL-dReboundCard-` numbers | BACKLOG ask | the memory-tree id grammar |
 
 ### Files touched (estimate)
@@ -327,6 +333,20 @@ The two asks, each in the BACKLOG's ask grammar:
 - `memory/builds/dReboundCard/BACKLOG.md`, the asks S11 files
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp alone, since its `watch:` line names
   `skills/session-kickoff/manifest-check.sh`
+- `memory/map/features/session-kickoff.md`, the feature dossier, claiming the two new gotcha classes,
+  since the codebase map's coverage check refuses a class no dossier claims
+- `memory/map/generated/CARDS.md`, `memory/map/generated/MAP.md`,
+  `memory/map/generated/inventories.json` and `memory/map/generated/symbols.json`, re-rendered by
+  `gen_map.py --write` from that claim
+- the pass's three deviation records under `memory/builds/dReboundCard/build/`, new:
+  `2026-12-14-build-KICK-dReboundCard-5-deviation-9`,
+  `2026-12-14-build-KICK-dReboundCard-5-deviation-10` and
+  `2026-12-14-build-KICK-dReboundCard-5-deviation-11`
+- what `gen_build_index.py --write` re-renders from those records and the two asks, owed in the same
+  commit: the records of `memory/builds/dReboundCard/README.md`, this spec's generated records
+  block, the dReboundCard row of `memory/LIVE.md`, `memory/backlog/TOOL.md`, and the
+  deviation-record count of
+  `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md`
 
 ### Alternatives rejected
 
@@ -445,9 +465,11 @@ that build, unit and spec are tracked at both `e2b506d8` and the unit's commit. 
   the repository root, it exits 0 and prints two `held` lines, one naming `shape ready` and one
   naming `shape 1`, and no `MISSED` line.
   Red when: the `"shape ready")` case at `skills/session-kickoff/manifest-check.sh@9817f6ad:2661` is
-  deleted, so round one prints `cannot write`; or `&& [ "$real" = 1 ]` at
-  `skills/session-kickoff/manifest-check.sh@9817f6ad:1943` is deleted, so round two prints the pair
-  refusal.
+  deleted, so `CARD_DOOR_WHY`, reading `shape ready`, falls to the `shape\ *` case and round one
+  prints `holds ready READY lines after its startup lines, not one; rewrite it with --card --write
+  --session t1, and nothing was rebound`, its row MISSED since it greps the pair refusal's words; or
+  `&& [ "$real" = 1 ]` at `skills/session-kickoff/manifest-check.sh@9817f6ad:1943` is deleted, so
+  round two prints the pair refusal.
   cost: one plant, a scratch repository and bare remote, a minute or two.
 - **AC13** — When `diff <(grep -E '^    1--.*CARD_VERB=' skills/session-kickoff/manifest-check.sh |
   grep -oE '1--[a-z-]+' | cut -c4- | sort -u) <(grep -oE '^#   manifest-check\.sh --card --[a-z-]+'
@@ -475,14 +497,15 @@ that build, unit and spec are tracked at both `e2b506d8` and the unit's commit. 
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `docs` · `recall floor` · `recall floor arms` · `chain-packet self-test`
 
 The merge bar runs once, at the push boundary. `manifest-check self-test` holds every new arm and
 the plant; it is a slow suite, run only on the owner's typed `slow suites:` opt-in and warned owed
 without it, and each arm is observed red then green by the direct check its line names.
 `scratch-guard self-test` is the other suite whose guard names `skills/session-kickoff/`, held
 alike. `kickoff-manifest ratchet` grades the re-stamped manifest, `docs` the page, and `memory
-hygiene` the gotcha records and their regenerated index.
+hygiene` the gotcha records and their regenerated index. `chain-packet self-test` is named because
+its guard reaches the re-rendered dClosedLoop as-built view; no arm of this unit lands in it.
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · KQ block, R5 over `../card-wt/AGENTS.md`, the bare refusal and no `git add`; red at `e2b506d8`, which offers the remedy · FLOOR_ASSERTIONS, 2 of S4's 27
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC2 · KQ block, R5 over the unstaged brief reached through `prompts/../prompts/`; red at `e2b506d8` · FLOOR_ASSERTIONS, 2 of S4's 27
@@ -504,6 +527,13 @@ none
 - rev-1 · 2026-12-14 · initial draft from the brief `2026-12-14-prompt-KICK-dReboundCard-5-brief`
   and the review record `2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1`,
   grounded at `c496b0ba`, the work order `2026-12-14-prompt-KICK-dReboundCard-5-2-spec-writer`.
+- rev-2 · 2026-12-19 · §2 §4 §6 §7 · S6 AC12 · the built pass's deviation records folded:
+  `2026-12-14-build-KICK-dReboundCard-5-deviation-9`, the M3 and M6 arms run in the `card-wt3`
+  worktree DL8 AC7 already adds; `2026-12-14-build-KICK-dReboundCard-5-deviation-10`, AC12's first
+  staged break prints the `shape\ *` case's words;
+  `2026-12-14-build-KICK-dReboundCard-5-deviation-11`, the files touched name the deviation records,
+  the map files and the index re-renders, and §7 the leg whose guard they reach. From the fold
+  record `2026-12-19-prompt-KICK-dReboundCard-5-fold`.
 
 ## 10. Reuse audit
 

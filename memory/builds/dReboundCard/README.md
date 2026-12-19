@@ -1,7 +1,7 @@
 ---
 slug: dReboundCard
 opened: 2026-12-14
-ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9
+ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 KICK-dReboundCard-6 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9
 authorized-by: prompt
 ---
 
@@ -52,19 +52,20 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
-ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9
+ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 KICK-dReboundCard-6 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8
+ids TOOL-dReboundCard-9
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to](spec/2026-12-14-spec-KICK-dReboundCard-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in](spec/2026-12-14-spec-KICK-dReboundCard-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends](spec/2026-12-14-spec-KICK-dReboundCard-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line](spec/2026-12-14-spec-KICK-dReboundCard-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-14 |
+| [KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to](spec/2026-12-14-spec-KICK-dReboundCard-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-19 |
+| [KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in](spec/2026-12-14-spec-KICK-dReboundCard-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-19 |
+| [KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends](spec/2026-12-14-spec-KICK-dReboundCard-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-19 |
+| [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-19 |
+| [KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line](spec/2026-12-14-spec-KICK-dReboundCard-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 56 bound to this build, across 4 record folder(s).
+Records: 67 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,7 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-KICK-dReboundCard-5-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-5-4-builder.md` and 19 more under prompts/ |
+| briefs | `2026-12-19-prompt-KICK-dReboundCard-5-fold.md`, `2026-12-19-prompt-KICK-dReboundCard-5-2-spec-writer.md` and 30 more under prompts/ |
 | reviews | `2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-KICK-dReboundCard-5-deviation-9.md`, `2026-12-14-build-KICK-dReboundCard-5-deviation-11.md` and 9 more under build/ |
 | red-fix | `2026-12-15-build-KICK-dReboundCard-5-red-fix-3.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md` and 1 more under build/ |
@@ -107,6 +108,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-15-build-KICK-dReboundCard-1-flake-1.md` |
 | research | `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md` |
 | logs | `2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md`, `2026-12-14-build-KICK-dReboundCard-4-1-acceptance-ledger.md` and 3 more under build/ |
-| open asks | `BACKLOG.md`, 9 open |
+| open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->
