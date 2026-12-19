@@ -1420,3 +1420,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T12:44:18Z brief · item TOOL-dWellOiledMachine-998 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T13:23:38Z fix-pass · item TOOL-dWellOiledMachine-998 · reason reds 0 · CONVERGED
+
+2026-12-19T13:40:32Z rescope · item add TOOL-dWellOiledMachine-999 · reason closing review round 2 confirmed two MEDIUM and four LOW findings, batched into one unit by the build method's severity rule

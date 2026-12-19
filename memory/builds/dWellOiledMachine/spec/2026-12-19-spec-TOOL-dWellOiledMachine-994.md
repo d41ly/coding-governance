@@ -14,6 +14,7 @@
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-4-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-4-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-adopt-brief.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-fold.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-fold.md) | research | — |
+| [2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md](../reviews/2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md) | diff-review | TOOL-dWellOiledMachine-995 TOOL-dWellOiledMachine-996 TOOL-dWellOiledMachine-997 TOOL-dWellOiledMachine-998 |
 
 <!-- /gen:spec-records -->
 
