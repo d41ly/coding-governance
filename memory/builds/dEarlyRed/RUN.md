@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 99 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: e2423ad343f93e0d1a2daac4be56961da8b48291
 phase: VERIFYING
@@ -134,3 +135,5 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-19T08:44:52Z draw · re-dispatch · TOOL-dEarlyRed-9 · 18/18 · 20261219T084452Z-817eb3
 
 2026-12-19T08:44:52Z dispatch · item 9b57870a TOOL-dEarlyRed-9 · reason memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md
+
+2026-12-19T09:02:11Z decision · item Reconcile with origin/main 16191ff7 cannot commit: HYGIENE check 12 decides the §10 evidence form from git ls-tree HEAD, and in a merge commit HEAD is this branch's tip, which still holds tools/codebase-map/reuse_lookup.py (main retired it at b4199ec1, TOOL-dLinkedLibrary-3), so main's spec TOOL-dLinkedLibrary-116 is graded against the retired form and reds. The resolved merge is saved as tag gov-dEarlyRed-reconcile-tree (3167f804). Options: the owner of tools/memory-tree/check-memory-hygiene.sh grades the cutoff against the index or MERGE_HEAD; or the owner records an override for this one merge commit · reason the defect is in tools/memory-tree, outside this build's write scope, and no hook bypass is allowed
