@@ -3,6 +3,10 @@ name: commit-time-diff-blind-to-amend
 description: a commit-time check reads only the index against HEAD, so a message-only `git commit --amend` of the commit that made the change stages nothing and the check passes what the push refuses
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: 2026-12-14-review-TOOL-dEarlyVerdict-1-diff-review-round1#M4
 ---
 
 # A commit-time diff is blind to an amend
