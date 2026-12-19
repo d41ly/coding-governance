@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1001 — a loop item's `script` and `allow`, rendered on its work order and handed to its act's named call
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 92 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 92 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

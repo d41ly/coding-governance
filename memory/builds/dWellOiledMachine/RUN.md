@@ -1446,3 +1446,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T15:33:40Z rescope · item add TOOL-dWellOiledMachine-1007 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: unattended.sh --lease fields <key>..., the lease rows' node keys read by name
 
 2026-12-19T15:33:44Z rescope · item add TOOL-dWellOiledMachine-1008 · reason the owner-approved ask fold, landed on main after BASE and merged at ce47cf6a0, gives this build scope no unit here built: render_playbook.py --answers worktree_root --user <user>, this node's own worktree root
+
+2026-12-19T16:08:33Z rescope · item add TOOL-dWellOiledMachine-1009 · reason the source-posture legs the gate sweep over the merged branch found red; a red this run caused is the run's work
+
+2026-12-19T16:08:37Z rescope · item add TOOL-dWellOiledMachine-1010 · reason the declaration legs the gate sweep over the merged branch found red: rows, purposes, owners and populations
+
+2026-12-19T16:08:40Z rescope · item add TOOL-dWellOiledMachine-1011 · reason the suites the gate sweep found red over expectations this build left stale, two merged texts and one merge arm
+
+2026-12-19T16:08:44Z rescope · item add TOOL-dWellOiledMachine-1012 · reason beat.py members and the live offer read, approved in specs 52 and 54, which unit 1007's act serves and no unit held

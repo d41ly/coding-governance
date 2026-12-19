@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1002 — the prompt intake's item, `item.entry.intake`, declared at the head of the loop's entry program
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 97 · advances TOOL-dWellOiledMachine-62
+**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 94 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
