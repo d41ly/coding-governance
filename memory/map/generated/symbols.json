@@ -39993,6 +39993,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "renderHeartbeat",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -40341,6 +40346,11 @@
       "id": "renderSlots",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "renderSpawnName",

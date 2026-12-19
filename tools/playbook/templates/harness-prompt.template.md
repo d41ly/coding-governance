@@ -1708,3 +1708,87 @@
 <!-- slot: downgrades -->
 <!-- slot: lens-writeups -->
 <!-- slot: judged -->
+
+## harness.unattended-unit.build
+<!-- slot: head -->
+<!-- units: message.harness.unattended-unit.build -->
+<!-- slot: rest -->
+
+## harness.unattended-unit.role-stamp
+<!-- units: message.harness.unattended-unit.role-stamp -->
+<!-- slot: role -->
+
+## harness.unattended-unit.worktree
+<!-- units: message.harness.unattended-unit.worktree -->
+<!-- slot: pass-base -->
+
+## harness.unattended-unit.docs-typed
+<!-- units: message.harness.unattended-unit.docs-typed -->
+<!-- slot: unit-id -->
+<!-- slot: brief -->
+<!-- slot: spec -->
+
+## harness.unattended-unit.docs-untyped
+<!-- units: message.harness.unattended-unit.docs-untyped -->
+<!-- slot: unit-id -->
+<!-- slot: brief -->
+<!-- slot: spec -->
+
+## harness.unattended-unit.docs-paths
+<!-- units: message.harness.unattended-unit.docs-paths -->
+<!-- slot: unit-id -->
+<!-- slot: brief -->
+<!-- slot: spec -->
+
+## harness.unattended-unit.handed
+<!-- units: message.harness.unattended-unit.handed -->
+<!-- slot: brief-text -->
+<!-- slot: rest -->
+<!-- slot: brief-key -->
+<!-- slot: brief-class -->
+
+## harness.unattended-unit.handed-spec
+<!-- units: message.harness.unattended-unit.handed-spec -->
+<!-- slot: spec-text -->
+<!-- slot: spec-key -->
+<!-- slot: spec-class -->
+
+## harness.unattended-unit.craft-typed
+<!-- units: message.harness.unattended-unit.craft-typed -->
+
+## harness.unattended-unit.craft-untyped
+<!-- units: message.harness.unattended-unit.craft-untyped -->
+
+## harness.unattended-unit.steps-attended
+<!-- units: message.harness.unattended-unit.steps-attended -->
+
+## harness.unattended-unit.steps-own
+<!-- units: message.harness.unattended-unit.steps-own -->
+<!-- slot: pass-base -->
+<!-- slot: writes -->
+
+## harness.unattended-unit.steps-recorded
+<!-- units: message.harness.unattended-unit.steps-recorded -->
+<!-- slot: driver -->
+<!-- slot: slug -->
+<!-- slot: unit-id -->
+<!-- slot: brief -->
+
+## harness.unattended-unit.prebuild-attended
+<!-- units: message.harness.unattended-unit.prebuild-attended -->
+<!-- slot: prebuild -->
+
+## harness.unattended-unit.prebuild-declared
+<!-- units: message.harness.unattended-unit.prebuild-declared -->
+<!-- slot: prebuild -->
+
+## harness.unattended-unit.orders
+<!-- units: message.harness.unattended-unit.orders -->
+<!-- slot: close -->
+<!-- slot: checklist -->
+
+## harness.unattended-unit.close-typed
+<!-- units: message.harness.unattended-unit.close-typed -->
+
+## harness.unattended-unit.close-untyped
+<!-- units: message.harness.unattended-unit.close-untyped -->

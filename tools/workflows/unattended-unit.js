@@ -20,8 +20,8 @@
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
 // single screen. What it DOES carry is one top-level definition of its own, `check`, beside the six of the
-// shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1), whose loop and arrows are the block's and not
-// this file's, and that is not a lapse: the
+// shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1) and the two of the rendered prompt region
+// (TOOL-dWellOiledMachine-972), whose loops and arrows are those blocks' and not this file's, and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
 // all, and `codebase-map coverage + freshness` runs unguarded on every bar. The child yields to the
 // floor rather than the floor to the child — widening a fail-closed check so a style preference can
@@ -165,6 +165,151 @@ function renderCanonical(v) {
   return v === undefined ? 'null' : JSON.stringify(v)
 }
 // <<< gov_returns_js
+
+// --- TOOL-dWellOiledMachine-972 — the text this script hands its builder, as `PROMPTS` ----------------------
+// One `harness.unattended-unit.<name>` section of the playbook kit's harness-prompt template for the prompt and
+// per fragment it composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6), by the
+// migration rule of TOOL-dWellOiledMachine-968. Edit a unit or a section, then re-render: never edit the region.
+// The composition below chooses sections and fills slots; it holds no prompt prose (spec 968 R6). A value carried
+// inside a line renders once more on its own line at its section's end (R3), a line over a unit's cap is cut at
+// a sentence boundary (R4), and a fixed line no value or definition types carries one code span around one of
+// its words (R4, F3). The region's two definitions, `renderSlots` and `renderHarnessPrompt`, are the renderer's.
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.unattended-unit.build": {
+    "text": "{head}\nBefore your first write, read `git rev-parse HEAD` and return what it prints as `base`: the commit this pass started from.\n{rest}",
+    "slots": [
+      "head",
+      "rest"
+    ]
+  },
+  "harness.unattended-unit.close-typed": {
+    "text": "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes.",
+    "slots": []
+  },
+  "harness.unattended-unit.close-untyped": {
+    "text": "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason.",
+    "slots": []
+  },
+  "harness.unattended-unit.craft-typed": {
+    "text": "\n`The` spec is the design and you do not edit it. Where the code you are about to write would diverge from it, stop before writing that code, restore every path you changed, commit nothing, and return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say. The caller has the spec revised by the spec-writer role and dispatches this unit again.",
+    "slots": []
+  },
+  "harness.unattended-unit.craft-untyped": {
+    "text": "\nBefore your first product edit, check that the spec can be built as written: probe each claim it makes about current code against the tree, cross-read its scope, design and acceptance for two statements that cannot both hold, and check that its files-touched list holds every path the change and the commit hooks will need. The spec is the design; where you must diverge, CHANGE THE SPEC FIRST as a rev-N bump with its section 9 line, then write the code.",
+    "slots": []
+  },
+  "harness.unattended-unit.docs-paths": {
+    "text": "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents and you read both whole before you touch code: the BRIEF at {brief} and the SPEC at {spec}. Before your first product edit, check that the spec can be built as written: probe each claim it makes about current code against the tree, cross-read its scope, design and acceptance for two statements that cannot both hold, and check that its files-touched list holds every path the change and the commit hooks will need.\nThe spec is the design; where you must diverge, CHANGE THE SPEC FIRST as a rev-N bump with its section 9 line, then write the code.\n{unit-id}\n{brief}\n{spec}",
+    "slots": [
+      "unit-id",
+      "brief",
+      "spec"
+    ]
+  },
+  "harness.unattended-unit.docs-typed": {
+    "text": "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents, each below as its content under its key and class: the BRIEF, cut from {brief}, and the SPEC, cut from {spec}.\n{unit-id}\n{brief}\n{spec}",
+    "slots": [
+      "unit-id",
+      "brief",
+      "spec"
+    ]
+  },
+  "harness.unattended-unit.docs-untyped": {
+    "text": "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents and you read both whole before you touch code, each below as its content under its key and class: the BRIEF, cut from {brief}, and the SPEC, cut from {spec}.\n{unit-id}\n{brief}\n{spec}",
+    "slots": [
+      "unit-id",
+      "brief",
+      "spec"
+    ]
+  },
+  "harness.unattended-unit.handed": {
+    "text": "\n### `input`:prompt\n\n<!-- gov:fact key={brief-key} class={brief-class} -->\n\n{brief-text}\n{rest}\n{brief-key}\n{brief-class}",
+    "slots": [
+      "brief-text",
+      "rest",
+      "brief-key",
+      "brief-class"
+    ]
+  },
+  "harness.unattended-unit.handed-spec": {
+    "text": "\n### `input`:spec\n\n<!-- gov:fact key={spec-key} class={spec-class} -->\n\n{spec-text}\n{spec-key}\n{spec-class}",
+    "slots": [
+      "spec-text",
+      "spec-key",
+      "spec-class"
+    ]
+  },
+  "harness.unattended-unit.orders": {
+    "text": "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture.\nA criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph.\nYOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop.\nCommit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever.\nThen run `{checklist}` and act on what it names before you return. Return committed:false with a `why` rather than a commit you cannot stand behind.\n{close}\n{checklist}",
+    "slots": [
+      "close",
+      "checklist"
+    ]
+  },
+  "harness.unattended-unit.prebuild-attended": {
+    "text": "Once your write set is written down, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
+    "slots": [
+      "prebuild"
+    ]
+  },
+  "harness.unattended-unit.prebuild-declared": {
+    "text": "Once your write set is declared, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
+    "slots": [
+      "prebuild"
+    ]
+  },
+  "harness.unattended-unit.role-stamp": {
+    "text": "`This` stage runs as the {role} agent type: your role is your system prompt, and this message is your task.\n{role}",
+    "slots": [
+      "role"
+    ]
+  },
+  "harness.unattended-unit.steps-attended": {
+    "text": "This run has NO run-state file, so the driver's recording verbs are unavailable and you must not call them: --dispatch, --brief and --rescope all refuse without one. Write down the paths each pass will touch before you touch them anyway — the declaration is what makes disjointness checkable, and here only you can check it.",
+    "slots": []
+  },
+  "harness.unattended-unit.steps-own": {
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}",
+    "slots": [
+      "pass-base",
+      "writes"
+    ]
+  },
+  "harness.unattended-unit.steps-recorded": {
+    "text": "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec.\nBefore you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves.\nRecord what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`.\n{driver}\n{slug}\n{unit-id}\n{brief}",
+    "slots": [
+      "driver",
+      "slug",
+      "unit-id",
+      "brief"
+    ]
+  },
+  "harness.unattended-unit.worktree": {
+    "text": "\nTHIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run `git reset --hard {pass-base}` there, then confirm `git rev-parse HEAD` prints a sha beginning with `{pass-base}`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed.\nRun every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as `branch`, as `git branch --show-current` prints it, and the worktree's path as `worktree`, as `git rev-parse --show-toplevel` prints it.\n{pass-base}",
+    "slots": [
+      "pass-base"
+    ]
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
 
 check('repo', 'Defaulting the build root to the process cwd is how a sibling harness reviewed the wrong repository, twice.')
 check('slug', 'Every driver verb in the prompt below is slug-addressed.')
@@ -336,10 +481,19 @@ if (facts !== null && (briefCut !== cfg.briefPath || specCut !== cfg.specPath)) 
   )
 }
 // The two handed blocks, each under its `reads` heading with the fact line the renderer writes atop it.
+// TOOL-dWellOiledMachine-972 - the spec's block is the later section, passed in as the brief block's `rest`,
+// since the brief's text stands between fixed lines (spec 968 R3). Each text is filled once and never read again.
 const HANDED = facts === null ? ''
-  : '### input:prompt\n\n<!-- gov:fact key=' + briefFact.key + ' class=' + briefFact.class + ' -->\n\n' +
-    briefFact.text + '\n\n### input:spec\n\n<!-- gov:fact key=' + specFact.key + ' class=' + specFact.class +
-    ' -->\n\n' + specFact.text + '\n\n'
+  : renderHarnessPrompt('harness.unattended-unit.handed', {
+    'brief-key': briefFact.key,
+    'brief-class': briefFact.class,
+    'brief-text': briefFact.text,
+    rest: renderHarnessPrompt('harness.unattended-unit.handed-spec', {
+      'spec-key': specFact.key,
+      'spec-class': specFact.class,
+      'spec-text': specFact.text,
+    }),
+  })
 
 // `efforts` IS OPTIONAL TOO (TOOL-aOrientedCast-10), keyed as `roles` is and independent of it: an
 // untyped builder still takes its level. Its one legal key is `builder`, a level of lower-case letters
@@ -411,132 +565,66 @@ phase('Unit')
 // It spells neither `cfg.driver` nor `cfg.slug`, so the prompt carries no runnable recording verb.
 const DRIVER_STEPS =
   cfg.mode === 'attended'
-    ? 'This run has NO run-state file, so the driver\'s recording verbs are unavailable and you must ' +
-      'not call them: --dispatch, --brief and --rescope all refuse without one. Write down the paths ' +
-      'each pass will touch before you touch them anyway — the declaration is what makes disjointness ' +
-      'checkable, and here only you can check it.\n'
+    ? renderHarnessPrompt('harness.unattended-unit.steps-attended', {})
     : cfg.passBase !== undefined
-    ? 'The main loop declared this pass\'s write set with --dispatch and recorded this brief with ' +
-      '--brief, on the run\'s branch at `' + cfg.passBase + '`, the commit you reset to, so you call ' +
-      'neither: both write the run-state file, which a pass running beside another must not touch. The ' +
-      'declared write set is `' + cfg.writes + '`. Write no path outside it. Where you need one, stop, ' +
-      'restore every path you changed, commit nothing, and return committed:false with a why naming each ' +
-      'such path: a declaration widens only before its pass commits, and only the main loop may widen ' +
-      'this one.\n'
-    : "The main loop declared this unit's write set with `" + cfg.driver + ' --dispatch ' + cfg.slug +
-      ' --pass ' + cfg.unitId + ' --writes <path>` before it spawned you, naming every path under the ' +
-      'spec\'s Files touched estimate and every `New arm:` suite path in its Gates section: the first ' +
-      'whitespace-delimited token of each `New arm:` line\'s first field, after one interpreter word, one ' +
-      'trailing comma stripped, when it is a path of two or more segments ' +
-      '(`design_lib.derive_arm_suite_path`), since ' +
-      '--dispatch reads the paths its caller passes and no spec. Before you write a path outside that ' +
-      'set, declare it with the same command, naming ' +
-      'only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ' +
-      'ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN ' +
-      'one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the ' +
-      'blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops ' +
-      'blocking whether or not it was ever built. Order is the parent roster you were dispatched from, ' +
-      'not something this verb proves.\n' +
-      'Record what you were handed with `' + cfg.driver + ' --brief ' + cfg.slug + ' --unit ' + cfg.unitId +
-      ' --path ' + cfg.briefPath + '`.\n'
+    ? renderHarnessPrompt('harness.unattended-unit.steps-own', { 'pass-base': cfg.passBase, writes: cfg.writes })
+    : renderHarnessPrompt('harness.unattended-unit.steps-recorded', {
+      driver: cfg.driver, slug: cfg.slug, 'unit-id': cfg.unitId, brief: cfg.briefPath,
+    })
 
 // TOOL-aOrientedCast-4 S7 - with `roles.builder` the stamp follows the ground text, the reading craft
 // the role carries is left out, and the two sentences on editing the spec become the hand-back.
-const PROMPT =
-  cfg.ground +
-  (builder
-    ? 'This stage runs as the ' + builder + ' agent type: your role is your system prompt, and this message is your task. '
-    : '') +
-  // TOOL-aTwinnedPass-1 - ahead of every order, so the reset is the first command the agent runs.
-  (cfg.passBase === undefined
-    ? ''
-    : '\n\nTHIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may ' +
-      'sit on another commit. BEFORE ANY OTHER COMMAND, run `git reset --hard ' + cfg.passBase + '` there, ' +
-      'then confirm `git rev-parse HEAD` prints a sha beginning with `' + cfg.passBase + '`, the commit ' +
-      'this pass was dispatched from; if it does not, commit nothing and return committed:false with a ' +
-      'why naming what it printed. Run every shell command with its working directory there, resolve ' +
-      'every relative path in this message under it, the brief and the spec included, and write and ' +
-      'commit only there, on the branch it has checked out, never in any other tree. Return that branch ' +
-      'as `branch`, as `git branch --show-current` prints it, and the worktree\'s path as `worktree`, as ' +
-      '`git rev-parse --show-toplevel` prints it.') +
-  '\n\nBuild exactly ONE unit: ' + cfg.unitId + '. You are handed two documents' +
-  (builder ? '' : ' and you read both whole before you touch code') +
-  // TOOL-dBoundRoles-13 S6 - with `facts`, each as its content under its key and class, not by its path.
-  (facts === null
-    ? ': the BRIEF at ' + cfg.briefPath + ' and the SPEC at ' + cfg.specPath + '. '
-    : ', each below as its content under its key and class: the BRIEF, cut from ' + cfg.briefPath +
-      ', and the SPEC, cut from ' + cfg.specPath + '.\n\n' + HANDED) +
-  // TOOL-aLightenedLoop-4 - the feasibility check is reading craft: the role carries it for a typed builder, and the untyped arm carries it inline.
-  (builder
-    ? 'The spec is the design and you do not edit it. Where the code you are about to write would diverge ' +
-      'from it, stop before writing that code, restore every path you changed, commit nothing, and return ' +
-      'committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have ' +
-      'to say. The caller has the spec revised by the spec-writer role and dispatches this unit again.\n'
-    : 'Before your first product edit, check that the spec can be built as written: probe each claim it ' +
-      'makes about current code against the tree, cross-read its scope, design and acceptance for two ' +
-      'statements that cannot both hold, and check that its files-touched list holds every path the ' +
-      'change and the commit hooks will need. ' +
-      'The spec is the design; where you must diverge, CHANGE THE SPEC FIRST as a rev-N bump with its ' +
-      'section 9 line, then write the code.\n') +
-  // TOOL-aNimbleMend-15 - asked in BOTH modes and with or without `passLegs`, so the prompt stays the
-  // same either way: a pass can make more than one commit, and only the builder saw where it started.
-  // AHEAD of the driver steps, never after them: the pre-build paragraph follows the `--brief` order
-  // and precedes the no-gate paragraph, and the suite pins both joins.
-  'Before your first write, read `git rev-parse HEAD` and return what it prints as `base`: the commit ' +
-  'this pass started from.\n' +
-  DRIVER_STEPS +
-  // TOOL-aMendedFleet-74 — empty unless the caller passed `prebuild`, so a default prompt is unchanged.
-  // FILE paths, never a directory: a directory selects the whole catalogue, not a checklist.
-  (cfg.prebuild === undefined
-    ? ''
-    : 'Once your write set is ' + (cfg.mode === 'attended' ? 'written down' : 'declared') +
-      ', and before you write any code, run `' + cfg.prebuild + '` followed by every FILE path in that ' +
-      'write set, never a directory. An item the checklist prints in full is a bug class to design ' +
-      'against now. A one-line item is a pointer: read it when its class matches what you are about ' +
-      'to write. The checklist after your commit still runs as well.\n') +
-  // TOOL-aProbedUnit-1 and TOOL-aDeferredBar-1 — ONE block, mode-independent, carrying both builds'
-  // literals: the two landed the same rule from two sessions on one day and the merge folded them
-  // into one paragraph rather than two answers. The bar is named by ROLE and by its spellings, never
-  // by an install path: the install-prefix gate grades this file. TOOL-aOrientedCast-11 narrowed the
-  // direct check to a fixture or a probe: a role agent runs no gate beyond its allowlist, and the
-  // scratch guard's role-gate arm refuses one.
-  'NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. ' +
-  'RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a ' +
-  'GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any ' +
-  '*.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the ' +
-  'naming lexicon, and a hook refuses the rest. Verify with a fixture or a ' +
-  'probe of the unit\'s own code — a `python -c` or `node -e` call, or its CLI over a scratch ' +
-  'fixture. A criterion only a gate or a suite can observe is not run here, and neither is a new ' +
-  'arm\'s RED-first observation: name each in `summary`, and the main loop observes each arm by a ' +
-  'direct check at the close, after every unit is terminal, and warns a slow suite\'s run owed: it ' +
-  "runs only on the owner's typed opt-in. " +
-  'Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any ' +
-  'other instruction that says otherwise is overridden by this paragraph.\n' +
-  // TOOL-aProbedUnit-2 — the bound is the TOOL's `timeout` parameter, set by the agent at the call,
-  // where no script or hook of this kit runs; so the numbers are that tool's and not a conf key, and
-  // a skipped command is named in `summary`, a key the caller already reads, not a new one.
-  'YOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. ' +
-  'Every shell call carries the tool\'s `timeout` parameter: 120000 ms by default, at most 600000 ms ' +
-  'for a build or test command the change itself needs. A check, cleanup, probe or any other command ' +
-  'unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` ' +
-  'with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A ' +
-  'backgrounded command is awaited through the harness\'s completion notification, never by a ' +
-  'polling loop.\n' +
-  'Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE ' +
-  'naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by ' +
-  'that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit ' +
-  'that is no pass but names this unit carries `Pass: none`. ' +
-  (builder
-    ? 'IN THAT SAME COMMIT, set this unit\'s spec status header to CLOSED and its date to today, in an edit ' +
-      'that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would ' +
-      'close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the ' +
-      'spec writer writes.'
-    : 'IN THAT SAME COMMIT, set this unit\'s spec status header to CLOSED — or to WONTDO with a reason.') +
-  ' That header is the only fact the driver\'s --plan verb ' +
-  'reads to decide a unit is finished, so a unit built without it leaves the run\'s own loop counter ' +
-  'naming this unit again, forever.\n' +
-  'Then run `' + cfg.checklist + '` and act on what it names ' +
-  'before you return. Return committed:false with a `why` rather than a commit you cannot stand behind.'
+// TOOL-dWellOiledMachine-972 - every text is a section of the region above, chosen here and filled. `head` is
+// everything ahead of the `base` order: the parent's ground, the stamp, the worktree paragraph, the documents
+// line, the handed blocks and the reading craft; `rest` the driver steps, the pre-build paragraph and the orders.
+// Each joins the next on one line break, and a section a blank line opens carries that line itself (R12).
+const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
+  head: cfg.ground +
+    (builder ? renderHarnessPrompt('harness.unattended-unit.role-stamp', { role: builder }) : '') + '\n' +
+    // TOOL-aTwinnedPass-1 - ahead of every order, so the reset is the first command the agent runs.
+    (cfg.passBase === undefined
+      ? ''
+      : renderHarnessPrompt('harness.unattended-unit.worktree', { 'pass-base': cfg.passBase }) + '\n') +
+    // TOOL-dBoundRoles-13 S6 - with `facts`, each as its content under its key and class, not by its path.
+    // TOOL-aLightenedLoop-4 - the feasibility check is reading craft: the role carries it for a typed builder,
+    // and the untyped arm carries it inline, on the documents line itself where the two are handed by path.
+    (facts === null
+      ? renderHarnessPrompt('harness.unattended-unit.docs-paths', {
+        'unit-id': cfg.unitId, brief: cfg.briefPath, spec: cfg.specPath,
+      })
+      : (builder
+        ? renderHarnessPrompt('harness.unattended-unit.docs-typed', {
+          'unit-id': cfg.unitId, brief: cfg.briefPath, spec: cfg.specPath,
+        })
+        : renderHarnessPrompt('harness.unattended-unit.docs-untyped', {
+          'unit-id': cfg.unitId, brief: cfg.briefPath, spec: cfg.specPath,
+        })) + '\n' + HANDED + '\n' +
+        (builder
+          ? renderHarnessPrompt('harness.unattended-unit.craft-typed', {})
+          : renderHarnessPrompt('harness.unattended-unit.craft-untyped', {}))),
+  // TOOL-aNimbleMend-15 - the `base` order is asked in BOTH modes and with or without `passLegs`, so the prompt
+  // stays the same either way: a pass can make more than one commit, and only the builder saw where it started.
+  // AHEAD of the driver steps, never after them: the pre-build paragraph follows the `--brief` order and
+  // precedes the no-gate paragraph, and the suite pins both joins.
+  rest: DRIVER_STEPS + '\n' +
+    // TOOL-aMendedFleet-74 — empty unless the caller passed `prebuild`, so a default prompt is unchanged.
+    // FILE paths, never a directory: a directory selects the whole catalogue, not a checklist.
+    (cfg.prebuild === undefined
+      ? ''
+      : (cfg.mode === 'attended'
+        ? renderHarnessPrompt('harness.unattended-unit.prebuild-attended', { prebuild: cfg.prebuild })
+        : renderHarnessPrompt('harness.unattended-unit.prebuild-declared', { prebuild: cfg.prebuild })) + '\n') +
+    // TOOL-aProbedUnit-1 and TOOL-aDeferredBar-1 — the no-gate paragraph is ONE block, mode-independent,
+    // carrying both builds' literals, and names the bar by ROLE and by its spellings, never by an install path.
+    // TOOL-aOrientedCast-11 narrowed the direct check to a fixture or a probe. TOOL-aProbedUnit-2 — the bound is
+    // the TOOL's `timeout` parameter, and a skipped command is named in `summary`, a key the caller already reads.
+    renderHarnessPrompt('harness.unattended-unit.orders', {
+      close: builder
+        ? renderHarnessPrompt('harness.unattended-unit.close-typed', {})
+        : renderHarnessPrompt('harness.unattended-unit.close-untyped', {}),
+      checklist: cfg.checklist,
+    }),
+})
 
 if (cfg.prebuild !== undefined) log('unit ' + cfg.unitId + ': prebuild checklist `' + cfg.prebuild + '`')
 if (cfg.passLegs !== undefined) log('unit ' + cfg.unitId + ': pass legs `' + cfg.passLegs + '`')

@@ -1432,11 +1432,13 @@ has "scratch: the child prompt opens with the ground that names it" "$childU" "p
 # driver steps and the no-gate paragraph (the two joins pin both neighbours) and a log line names it;
 # attended mode gets the paragraph and still no recording-verb order. Without it nothing appears:
 # the base child read no such key, so its absence is the base prompt. The value is refused before
-# any spawn unless it is a non-empty one-line string with no backtick.
+# any spawn unless it is a non-empty one-line string with no backtick. TOOL-dWellOiledMachine-972 - each join reads
+# the rendered prompt: the steps section ends on its value lines, the driver, slug, unit and brief, and the
+# paragraph on its command's (spec 968 R3). Staged break: a prompt whose prebuild paragraph loses a line reds both.
 CHILD_PB='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","prebuild":%s,"mode":"%s"}'
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' unattended)" '{}' "$C")
-has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
-has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. NO GATE, SUITE OR BAR RUNS"
+has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. bash drv.sh tBFix A-tBFix-1 b1 Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
+has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. PB --for-paths NO GATE, SUITE OR BAR RUNS"
 has "prebuild: the log names the unit and the command" "$o" "log:unit A-tBFix-1: prebuild checklist \`PB --for-paths\`"
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' attended)" '{}' "$C")
 has "prebuild: the ATTENDED prompt carries the paragraph" "$o" "Once your write set is written down, and before you write any code, run \`PB --for-paths\`"
@@ -1521,7 +1523,9 @@ has "TP1 T1 the result carries the worktree" "$tp_rs" '"worktree":"/w/.claude/wo
 has "TP1 T1 the log names passBase and the declared writes" "$o" 'log:unit A-tBFix-1: own worktree from `fedcba9`, declared writes `P1 P2`'
 # T2 — the attended prompt moves by its one paragraph alone, cut out by a fixed-string sed: the
 # paragraph's regex metacharacters are escaped first, so the pattern matches only its own bytes.
-TP_PARA="  THIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run \`git reset --hard fedcba9\` there, then confirm \`git rev-parse HEAD\` prints a sha beginning with \`fedcba9\`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed. Run every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as \`branch\`, as \`git branch --show-current\` prints it, and the worktree's path as \`worktree\`, as \`git rev-parse --show-toplevel\` prints it."
+# TOOL-dWellOiledMachine-972 - the paragraph is the rendered `worktree` section, its value line `fedcba9` last
+# (spec 968 R3); its R4 cut reads as a space here. Staged break: a paragraph that loses a line reds both arms.
+TP_PARA="  THIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run \`git reset --hard fedcba9\` there, then confirm \`git rev-parse HEAD\` prints a sha beginning with \`fedcba9\`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed. Run every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as \`branch\`, as \`git branch --show-current\` prints it, and the worktree's path as \`worktree\`, as \`git rev-parse --show-toplevel\` prints it. fedcba9"
 tp_re=$(printf '%s' "$TP_PARA" | sed 's/[][\.*^$/]/\\&/g')
 printf -v _wfj "$CHILD_ARGS" attended
 o=$(run_wf "${_wfj%\}}"',"passBase":"fedcba9"}' "$TP_OK" "$C")
@@ -3456,7 +3460,7 @@ for m in unattended attended; do
   has    "aLightenedLoop-4 AC3 child $m untyped: it checks its spec can be built first" "$o" "check that the spec can be built as written"
   hasnt_ "OC4 AC1 child $m untyped: ...and not to hand a divergence back" "$o" "a why that opens DIVERGENCE:"
   hasnt_ "OC4 AC1 child $m untyped: ...nor the status-only flip" "$o" "changes nothing else in the spec"
-  hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "This stage runs as the"
+  hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "stage runs as the"
 done
 # TOOL-dBoundRoles-13 S6 - a typed child carries `facts`, the list `handoff.py facts` prints for its brief b1
 # and its spec s1; every typed child arm below passes it.
@@ -3464,7 +3468,7 @@ OC_FACTS='"facts":[{"name":"input:prompt","key":"record:b1@0123456789ab","class"
 OC_CT=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'"$OC_FACTS"}
 o=$(run_wf "$OC_CT" '{}' "$C")
 same   "OC4 AC4 the typed child spawns as gov-builder" "$(printf '%s\n' "$o" | grep '^type:')" "type:build:gov-builder"
-has    "OC4 AC4 ...stamped" "$o" "This stage runs as the gov-builder agent type"
+has    "OC4 AC4 ...stamped" "$o" "\`This\` stage runs as the gov-builder agent type"
 has    "OC4 AC4 ...handing a divergence back" "$o" "a why that opens DIVERGENCE:"
 has    "OC4 AC4 ...with the status-only flip" "$o" "changes nothing else in the spec"
 hasnt_ "OC4 AC4 ...and never told to edit its spec" "$o" "CHANGE THE SPEC FIRST"

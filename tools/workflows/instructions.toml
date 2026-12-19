@@ -2156,7 +2156,7 @@ enforced-by = "none — a prompt line the agent reads; the return schema holds w
 tag = "unit.harness.unattended-build.role-stamp.p1"
 level = 6
 type = "constraint"
-scope = ["message.harness.unattended-build.role-stamp"]
+scope = ["message.harness.unattended-build.role-stamp", "message.harness.unattended-unit.role-stamp"]
 budget = "line"
 text = "`This` stage runs as the {role} agent type: your role is your system prompt, and this message is your task."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
@@ -3533,3 +3533,233 @@ scope = ["message.harness.drift-audit-state.synthesis"]
 budget = "block"
 text = "lenses {lenses-run}/{lenses} `returned`, {lenses-dead} DIED; skeptic batches {batches-run}/{batches} returned, {skeptics-dead} DIED; {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s), {conflicts} contradictory verdict(s) demoted to unverified, {downgrades} severity correction(s).\nIf lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\nlens writeups: {lens-writeups}\njudged findings: {judged}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+# ---- unattended-unit's prompt text (TOOL-dWellOiledMachine-972) ----------------------------------------------------
+# Every fixed line unattended-unit.js hands its builder, each unit scoped to the `message.harness.unattended-unit.<name>`
+# section(s) of the playbook kit's harness-prompt template that render it into the script's gov:harness-prompts
+# region. A prompt keeps its words: a line over 598 bytes is cut at a sentence, then a `; `, then a `, ` boundary,
+# and a unit no value or definition types carries one code span around one of its words (spec 968, R4).
+# Edit a unit here, then re-render with `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.unattended-unit.build.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.build"]
+budget = "line"
+text = "Before your first write, read `git rev-parse HEAD` and return what it prints as `base`: the commit this pass started from."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.worktree.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.worktree"]
+budget = "block"
+text = "\nTHIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run `git reset --hard {pass-base}` there, then confirm `git rev-parse HEAD` prints a sha beginning with `{pass-base}`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.worktree.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.worktree"]
+budget = "block"
+text = "Run every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as `branch`, as `git branch --show-current` prints it, and the worktree's path as `worktree`, as `git rev-parse --show-toplevel` prints it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.docs-typed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.docs-typed"]
+budget = "line"
+text = "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents, each below as its content under its key and class: the BRIEF, cut from {brief}, and the SPEC, cut from {spec}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.docs-untyped.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.docs-untyped"]
+budget = "block"
+text = "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents and you read both whole before you touch code, each below as its content under its key and class: the BRIEF, cut from {brief}, and the SPEC, cut from {spec}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.docs-paths.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.docs-paths"]
+budget = "block"
+text = "\n`Build` exactly ONE unit: {unit-id}. You are handed two documents and you read both whole before you touch code: the BRIEF at {brief} and the SPEC at {spec}. Before your first product edit, check that the spec can be built as written: probe each claim it makes about current code against the tree, cross-read its scope, design and acceptance for two statements that cannot both hold, and check that its files-touched list holds every path the change and the commit hooks will need."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.docs-paths.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.docs-paths"]
+budget = "line"
+text = "The spec is the design; where you must diverge, CHANGE THE SPEC FIRST as a rev-N bump with its section 9 line, then write the code."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.handed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.handed"]
+budget = "line"
+text = "\n### `input`:prompt\n\n<!-- gov:fact key={brief-key} class={brief-class} -->\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.handed-spec.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.handed-spec"]
+budget = "line"
+text = "\n### `input`:spec\n\n<!-- gov:fact key={spec-key} class={spec-class} -->\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.craft-typed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.craft-typed"]
+budget = "block"
+text = "\n`The` spec is the design and you do not edit it. Where the code you are about to write would diverge from it, stop before writing that code, restore every path you changed, commit nothing, and return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say. The caller has the spec revised by the spec-writer role and dispatches this unit again."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.craft-untyped.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.craft-untyped"]
+budget = "block"
+text = "\nBefore your first product edit, check that the spec can be built as written: probe each claim it makes about current code against the tree, cross-read its scope, design and acceptance for two statements that cannot both hold, and check that its files-touched list holds every path the change and the commit hooks will need. The spec is the design; where you must diverge, CHANGE THE SPEC FIRST as a rev-N bump with its section 9 line, then write the code."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-attended.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.unattended-unit.steps-attended"]
+budget = "block"
+text = "This run has NO run-state file, so the driver's recording verbs are unavailable and you must not call them: --dispatch, --brief and --rescope all refuse without one. Write down the paths each pass will touch before you touch them anyway — the declaration is what makes disjointness checkable, and here only you can check it."
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own"]
+budget = "block"
+text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-recorded.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-recorded"]
+budget = "block"
+text = "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-recorded.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-recorded"]
+budget = "block"
+text = "Before you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-recorded.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-recorded"]
+budget = "line"
+text = "Record what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.prebuild-attended.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.prebuild-attended"]
+budget = "block"
+text = "Once your write set is written down, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.prebuild-declared.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.prebuild-declared"]
+budget = "block"
+text = "Once your write set is declared, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.orders.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.orders"]
+budget = "block"
+text = "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.orders.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.orders"]
+budget = "block"
+text = "A criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.orders.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.orders"]
+budget = "block"
+text = "YOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.orders.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.orders"]
+budget = "block"
+text = "Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.orders.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.orders"]
+budget = "line"
+text = "Then run `{checklist}` and act on what it names before you return. Return committed:false with a `why` rather than a commit you cannot stand behind."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.close-typed.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.close-typed"]
+budget = "block"
+text = "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.close-untyped.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.unattended-unit.close-untyped"]
+budget = "line"
+text = "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason."
