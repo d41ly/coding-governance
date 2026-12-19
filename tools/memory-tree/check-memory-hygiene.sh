@@ -2361,7 +2361,7 @@ if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ]; then
   else c12_ltree=$(git ls-tree -r --name-only HEAD 2>/dev/null); fi
 fi
 if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
-   && ! printf '%s\n' "$c12_ltree" | grep -q '/reuse_lookup\.py$'; then
+   && ! grep -q '/reuse_lookup\.py$' <<<"$c12_ltree"; then
   if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
     echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted the codebase map's reuse_lookup.py, so §10 probe results are graded as before it." >&2
   else
