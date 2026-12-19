@@ -176,6 +176,7 @@ recall floor	repo	declarations
 recall floor arms	repo	selftests
 receipt sync (installed files match the receipt)	repo	declarations
 record causes (causes and orphans over the legacy population)	repo	records
+record door fixtures	kit	selftests
 record-kinds	repo	records
 remote literals (kit code names no remote)	repo	declarations
 remote literals self-test	kit	selftests
@@ -204,11 +205,17 @@ runlog record schema	repo	declarations
 runlog selftest	kit	selftests
 runlog skill wiring	repo	wiring
 runtime bindings fixtures	kit	selftests
+runtime graph fixtures	kit	selftests
 runtime hook-cap fixtures	kit	selftests
+runtime lifecycle fixtures	kit	selftests
+runtime limits fixtures	kit	selftests
 runtime next tails	repo	declarations
+runtime owner fixtures	kit	selftests
 runtime points registry	repo	declarations
+runtime progress fixtures	kit	selftests
 runtime selftest	kit	selftests
 runtime session-binding fixtures	kit	selftests
+runtime waits fixtures	kit	selftests
 runtime workspace fixtures	kit	selftests
 scratch-guard self-test	kit	selftests
 selftest harness self-test	kit	selftests

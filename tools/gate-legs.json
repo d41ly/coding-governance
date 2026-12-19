@@ -5927,6 +5927,236 @@
     ]
   },
   {
+    "name": "runtime graph fixtures",
+    "tag": "leg.gov.runtime-graph-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every wait-graph case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/graph_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime lifecycle fixtures",
+    "tag": "leg.gov.runtime-lifecycle-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every lifecycle case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/lifecycle_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime limits fixtures",
+    "tag": "leg.gov.runtime-limits-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every limit-hold case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/limits_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime owner fixtures",
+    "tag": "leg.gov.runtime-owner-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every owner-item case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/owner_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime progress fixtures",
+    "tag": "leg.gov.runtime-progress-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every progress-ledger case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/progress_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime waits fixtures",
+    "tag": "leg.gov.runtime-waits-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every wait case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/waits_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "record door fixtures",
+    "tag": "leg.gov.record-door-fixtures",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
+    "purpose": "runs every record-door case over a bare remote and clones",
+    "argv": [
+      "python",
+      "{prefix}/memory-tree/door_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/memory-tree/",
+      "{prefix}/runtime/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/lib/",
+      "{prefix}/run-gates/",
+      "{prefix}/policy/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "{prefix}/push-main.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "runtime hook-cap fixtures",
     "tag": "leg.gov.runtime-hook-cap-fixtures",
     "tests": [

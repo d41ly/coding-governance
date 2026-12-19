@@ -178,12 +178,12 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/memory-tree-hygiene.md`
 - decisions 3: `TOOL-aRelaxedShard-1`, `TOOL-aWidenedGuide-1`, `TOOL-dDerivedDocket-31`
-- gate-legs 24: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
+- gate-legs 25: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
 - kits 1
 - git-hooks 2
 - gotcha-classes 24
 - globs 11
-- cut 42 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 43 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -329,12 +329,12 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
 - decisions 1: `TOOL-dWellOiledMachine-1`
-- gate-legs 9: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`
+- gate-legs 15: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `runtime graph fixtures`, `runtime lifecycle fixtures`, `runtime limits fixtures`, `runtime owner fixtures`, `runtime progress fixtures`, `runtime waits fixtures`, `commit keys name their act`, `commit-keys selftest`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`, `PostToolUse tools/runtime/mail-notice.js`, `PreToolUse tools/runtime/gate-guard.js`, `Stop tools/runtime/stop-guard.js`
+- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`
 - globs 1
-- cut 2 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 6 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 

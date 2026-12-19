@@ -8713,6 +8713,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "check_fixture_population",
+      "kind": "function",
+      "file": "tools/run-gates/leg_factory.py"
+    },
+    {
       "id": "check_fixture_target",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -48545,6 +48550,11 @@
     {
       "id": "run_fixture_git",
       "kind": "function",
+      "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "run_fixture_git",
+      "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
@@ -62576,6 +62586,11 @@
       "id": "write_text",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "write_tracked_fixture",
+      "kind": "function",
+      "file": "tools/run-gates/leg_factory.py"
     },
     {
       "id": "write_tracking_policy",

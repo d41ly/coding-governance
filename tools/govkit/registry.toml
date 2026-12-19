@@ -2997,6 +2997,180 @@ enforces = ["principle.p36"]
 stage = ["step.test"]
 
 [[exempt_leg]]
+name = "runtime graph fixtures"
+tag = "leg.gov.runtime-graph-fixtures"
+why = "it runs every case of `<prefix>/runtime/graph_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every wait-graph case over scratch clones"
+argv = ["python", "{prefix}/runtime/graph_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime lifecycle fixtures"
+tag = "leg.gov.runtime-lifecycle-fixtures"
+why = "it runs every case of `<prefix>/runtime/lifecycle_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every lifecycle case over scratch clones"
+argv = ["python", "{prefix}/runtime/lifecycle_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime limits fixtures"
+tag = "leg.gov.runtime-limits-fixtures"
+why = "it runs every case of `<prefix>/runtime/limits_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every limit-hold case over scratch clones"
+argv = ["python", "{prefix}/runtime/limits_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime owner fixtures"
+tag = "leg.gov.runtime-owner-fixtures"
+why = "it runs every case of `<prefix>/runtime/owner_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every owner-item case over scratch clones"
+argv = ["python", "{prefix}/runtime/owner_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime progress fixtures"
+tag = "leg.gov.runtime-progress-fixtures"
+why = "it runs every case of `<prefix>/runtime/progress_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every progress-ledger case over scratch clones"
+argv = ["python", "{prefix}/runtime/progress_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime waits fixtures"
+tag = "leg.gov.runtime-waits-fixtures"
+why = "it runs every case of `<prefix>/runtime/waits_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every wait case over scratch clones"
+argv = ["python", "{prefix}/runtime/waits_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "record door fixtures"
+tag = "leg.gov.record-door-fixtures"
+why = "it runs every case of `<prefix>/memory-tree/door_fixture.py`, which drives the unattended, runtime, loop, lib and run-gates kits, none of them required by the memory-tree descriptor: a [[gate_leg]] there would reach an adopter without them and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.memory-tree-hygiene"]
+purpose = "runs every record-door case over a bare remote and clones"
+argv = ["python", "{prefix}/memory-tree/door_fixture.py"]
+guard = [
+  "{prefix}/memory-tree/",
+  "{prefix}/runtime/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/lib/",
+  "{prefix}/run-gates/",
+  "{prefix}/policy/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "{prefix}/push-main.sh",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
 name = "runtime hook-cap fixtures"
 tag = "leg.gov.runtime-hook-cap-fixtures"
 why = "it replays the three synthetic records under `<prefix>/runtime/fixtures/hook-cap/`, which `<prefix>/runtime/kit.toml` withholds with `role = \"project-owned\"` with the rest of `fixtures/`: its subject is the conformance fixture's `session-start-output-cap` derivation in that directory, so it has a job only when that source changes, and none in a tree that copy-installs the kit and never edits it, as the `runtime selftest` row beside it. NOT a [[gate_leg]] in the descriptor: govkit selfcheck reds a descriptor leg running a path its own descriptor withholds. TOOL-dWellOiledMachine-23 S9."

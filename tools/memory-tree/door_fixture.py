@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """door_fixture.py — the record door's fixture (TOOL-dWellOiledMachine-58 S10).
 
+    python <prefix>/memory-tree/door_fixture.py                # every case, then one count line; 1 on a miss
     python <prefix>/memory-tree/door_fixture.py --case <name> [--verb <GOV_DOOR_VERB>] [--closing <verb>]
     python <prefix>/memory-tree/door_fixture.py --list
 
@@ -933,17 +934,22 @@ def main(argv):
     ap.add_argument("--closing", default="")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args(argv)
-    if a.list or not a.case:
+    if a.list:
         print("\n".join(CASES))
-        return 0 if a.list else 2
-    try:
-        held, lines = check_case(a.case, a.verb, a.closing)
-    except (OSError, LookupError, subprocess.SubprocessError) as exc:
-        held, lines = False, [f"{SAY}: {a.case} · raised {type(exc).__name__}: {exc}"]
-    for line in lines:
-        print(line)
-    print(f"{SAY}: {a.case} · {'held' if held else 'MISSED'} · exit {0 if held else 1}")
-    return 0 if held else 1
+        return 0
+    missed = 0
+    for case in [a.case] if a.case else CASES:
+        try:
+            held, lines = check_case(case, a.verb, a.closing)
+        except (OSError, LookupError, subprocess.SubprocessError) as exc:
+            held, lines = False, [f"{SAY}: {case} · raised {type(exc).__name__}: {exc}"]
+        missed += not held
+        for line in lines:
+            print(line)
+        print(f"{SAY}: {case} · {'held' if held else 'MISSED'} · exit {0 if held else 1}", flush=True)
+    if not a.case:
+        print(f"{SAY}: {len(CASES)} case(s) · {missed} missed")
+    return 1 if missed else 0
 
 
 if __name__ == "__main__":

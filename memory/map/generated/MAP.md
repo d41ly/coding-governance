@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 250 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -176,6 +176,7 @@ Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · 
 | `recall floor arms` | memory-recall |
 | `receipt sync (installed files match the receipt)` | run-gates |
 | `record causes (causes and orphans over the legacy population)` | memory-tree-hygiene |
+| `record door fixtures` | memory-tree-hygiene |
 | `record-kinds` | memory-tree-hygiene |
 | `remote literals (kit code names no remote)` | install-prefix |
 | `remote literals self-test` | install-prefix |
@@ -204,11 +205,17 @@ Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 21 · 
 | `runlog selftest` | runlog |
 | `runlog skill wiring` | runlog |
 | `runtime bindings fixtures` | runtime |
+| `runtime graph fixtures` | runtime |
 | `runtime hook-cap fixtures` | runtime |
+| `runtime lifecycle fixtures` | runtime |
+| `runtime limits fixtures` | runtime |
 | `runtime next tails` | runtime |
+| `runtime owner fixtures` | runtime |
 | `runtime points registry` | runtime |
+| `runtime progress fixtures` | runtime |
 | `runtime selftest` | runtime |
 | `runtime session-binding fixtures` | runtime |
+| `runtime waits fixtures` | runtime |
 | `runtime workspace fixtures` | runtime |
 | `scratch-guard self-test` | agent-cap |
 | `selftest harness self-test` | run-gates |

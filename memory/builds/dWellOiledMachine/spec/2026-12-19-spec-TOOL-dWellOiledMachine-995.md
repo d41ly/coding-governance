@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names
 
-**Status:** INPROGRESS · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-995-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-995-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md) | log | — |
