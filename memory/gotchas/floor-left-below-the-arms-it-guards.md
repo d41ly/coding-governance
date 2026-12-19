@@ -3,6 +3,10 @@ name: floor-left-below-the-arms-it-guards
 description: a suite's assertion floor not raised when arms land leaves those arms stranded, so deleting them keeps the suite green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The floor did not move with the arms

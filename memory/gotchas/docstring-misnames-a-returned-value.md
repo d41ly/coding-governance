@@ -3,6 +3,10 @@ name: docstring-misnames-a-returned-value
 description: a docstring or README names an element of a returned tuple by a value the code does not return, so a caller unpacks it under the wrong name and reads a window as a token count
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-23-review-KICK-dKeptSession-69-closing-diff-review-round1#L1
 ---
 
 # A docstring misnames a returned value

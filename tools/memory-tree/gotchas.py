@@ -6,8 +6,15 @@
     python <prefix>/memory-tree/gotchas.py --report                # the counts the budget is measured on
     python <prefix>/memory-tree/gotchas.py --for-diff <base>..<head>   # STDOUT IS THE CHECKLIST
     python <prefix>/memory-tree/gotchas.py --for-paths [--base <rev>] <path>...   # the same checklist, no diff yet
-    python <prefix>/memory-tree/gotchas.py --declares < record.md   # prints `declares: yes|no`; rc 0 / 1, 2 unreadable
+    python <prefix>/memory-tree/gotchas.py --observe <class>|--all  # run a class's leg clean and planted, write `observed:`
+    python <prefix>/memory-tree/gotchas.py --front-matter          # each class record's from: and its line, JSON
+    python <prefix>/memory-tree/gotchas.py --leg-names             # LEG_MANIFEST's leg names, one per line
     python <prefix>/memory-tree/gotchas.py --selftest
+
+A CLASS'S GATE STATUS IS DERIVED, NEVER DECLARED (TOOL-dLinkedLibrary-24). A class is `gated` only
+where its `gate:` names a leg of `LEG_MANIFEST` and its `planted:` diff is seen to be refused by that
+leg, the `observed:` line `--observe` writes, current at the plant's index blob and the leg's argv;
+`partly-gated` or `ungated` otherwise (`derive_gate_status`). A gated class leaves every checklist.
 
 `--for-diff`'s STDOUT IS THE CHECKLIST. That is the point: a reviewer is handed the classes their
 diff can actually hit instead of being pointed at a catalogue and trusted to remember which entries
@@ -52,6 +59,7 @@ from __future__ import annotations
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -63,21 +71,48 @@ BEGIN, END = "<!-- BEGIN GENERATED -->", "<!-- END GENERATED -->"
 # (TOOL-aGraftedHelix-9): `row_grammar.py` reads the same block for check 27.
 # A path-ish token inside backticks: at least one `/`, or a known source extension.
 ANCHOR_RE = re.compile(r"`([^`\s]+(?:/[^`\s]*|\.(?:md|py|sh|js|json|ts|toml|yml|yaml|conf|txt)))`")
-# A record DECLARES its resolution by naming a gate, or by saying in as many words that it has none.
-# Both are acceptable; silence is not, because "no gate named" and "gate not yet written" are
-# indistinguishable from outside and the second one quietly never happens.
-#
-# THE ONE COPY OF THIS PREDICATE. Upstream shipped it typed twice — this alternation and a hand-copied
-# grep in the shell gate — and the two did not agree: the shell grepped the WHOLE file while the
-# module searched only the post-front-matter body, so a `description` carrying the word "gated"
-# satisfied one and not the other. Every consumer calls `declares()`; nobody re-types the alternation.
-DECLARES_RE = re.compile(r"gated by|gated in|gated at|documented[ -]check|no machine gate", re.I)
-KINDS = ("class", "note", "superseded", "invariant")
+# `note` left the set (TOOL-dLinkedLibrary-25 S8): no record carried it, and `parse_front_matter`
+# names its remedy, `kind: class`, to a record that still does (TOOL-dLinkedLibrary-52 S29).
+KINDS = ("class", "superseded", "invariant")
+# TOOL-dLinkedLibrary-22 S1 — a class's four front-matter fields and their closed sets. `CAUSES` is
+# the compatibility research's cause table plus `concurrency`, `logic` and `method`; `none` as a
+# language marks a `method` class. `platform` is `any` or one lowercase token: its membership in the
+# policy kit's `platforms.supported` set waits for `policy.py get --allowed`, and a run that grades a
+# platform says so once. The policy list key `gotchas.fields` names the keys every class must carry.
+CAUSES = ("line-endings", "quoting", "shell", "process-cost", "interpreter-discovery", "paths",
+          "encoding", "concurrency", "logic", "method")
+LANGUAGES = ("python", "bash", "javascript", "powershell", "awk", "any", "none")
+CLASS_FIELDS = ("cause", "language", "platform", "from")
+PLATFORM_RE = re.compile(r"any|[a-z][a-z0-9-]*")
+FROM_ITEM_RE = re.compile(r"(?P<stem>[0-9]{4}-[0-9]{2}-[0-9]{2}-review-[^#\s,]+)#(?P<finding>[A-Za-z0-9][A-Za-z0-9.-]*)")
+FROM_NONE = "none — "
+PLATFORM_UNCHECKED = "gotchas: platform values unchecked — policy.py get --allowed is not built"
+FIELDS_BLANK = "gotchas: gotchas.fields is empty — no class field is required"
+# TOOL-dLinkedLibrary-24 S1 — a class's gate keys, read beside `CLASS_FIELDS` and never joining it, so
+# no conf can require a class to claim a gate. `observed:` is `--observe`'s alone to write.
+SHAPES = ("syntactic", "judgement")
+OBSERVED_RE = re.compile(r"(?P<verdict>refused|passed|unobservable) (?P<blob>[0-9a-f]{8}) (?P<argv>[0-9a-f]{8}) "
+                         r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+# The reasons `derive_gate_status` gives, one per row of the spec's §4 table; check 18 reds on the two
+# in GATE_RED and counts every other `partly-gated` class on one line.
+REASON_NO_GATE = "names no gate"
+REASON_BLANK = "LEG_MANIFEST is blank"
+REASON_ABSENT = "names a leg absent from the manifest"
+REASON_NO_PLANT = "no tracked plant"
+REASON_STALE = "not observed at the plant's current blob and the leg's current argv — run gotchas.py --observe"
+REASON_UNOBSERVABLE = "neither a refusal nor a pass was observed — gotchas.py --observe prints why"
+REASON_PASSED = "the planted case passes the leg"
+REASON_REFUSED = "the leg refuses the planted case"
+GATE_RED = (REASON_ABSENT, REASON_PASSED)
+# TOOL-dLinkedLibrary-49 S2 — the bound on an observed run whose leg row carries no `ceiling`: the
+# `gotchas selftest` leg's own ceiling in the manifest (PINNED).
+OBSERVE_CEILING = 300
 # The checklist's ORDER and CUT (TOOL-aMendedFleet-16). A selected class is ranked by how specifically
 # its best anchor matched a changed path; whole tiers print in full while they fit the budget, and from
 # the first tier that does not, every class prints as one line. No class ever leaves the checklist.
-# An invariant is never ranked: it is not an item, it rides the by-design block.
-TIER_NAMES = ("path", "directory", "basename")
+# An invariant is never ranked: it is not an item, it rides the by-design block. An anchor under the
+# memory root ranks last, in `record` (TOOL-dLinkedLibrary-105 S1): it records where a class bit.
+TIER_NAMES = ("path", "directory", "basename", "record")
 CHECKLIST_FULL_BUDGET = 12
 # TOOL-aGraftedHelix-3 — an INVARIANT is a ruling a reviewer keeps mistaking for a bug: intended
 # behaviour, cited by its decision id, selected by the same anchors a class is. Its five body sections
@@ -96,6 +131,8 @@ INVARIANTS_UNPINNED = ("# invariants are read from the working tree; with no --b
 INVARIANTS_UNPARSED = "# {n} record(s) at {sha} did not parse, so none of them is by design: {paths}"
 MOVED_INVARIANT_ITEM = "- [ ] NEW/CHANGED invariant {name} — verify the ruling before treating it as by design"
 GUARD_TOKEN_RE = re.compile(r"`([^`]+)`")
+# TOOL-dLinkedLibrary-52 S30 — the sentence a leg-named class names its leg in (R28's predicate).
+LEG_NAMED_RE = re.compile(r"\bgated (?:by|in|at)\b", re.I)
 
 
 class Problem(Exception):
@@ -124,7 +161,7 @@ def write(path, text):
 # and the python half mis-read REMOVED coverage with the gate still green. TOOL-aRepatriatedFork-9
 # moved it into `tree_lib.py`, so this engine no longer needs a sibling ENGINE to import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tree_lib import FM_RE, kit_rel, parse_conf, parse_leg_names  # noqa: E402  the kit's ONE conf parser
+from tree_lib import FM_RE, kit_rel, parse_conf, parse_leg_rows, read_policy_value  # noqa: E402  the kit's ONE conf parser
 
 def load_conf(root: str) -> dict:
     conf = {"MEMORY_ROOT": "memory", "UNIVERSAL_BUDGET": "", "LEG_MANIFEST": ""}
@@ -198,7 +235,8 @@ def load_defined_ids(root: str, grammar_dir=None):
 
 
 def load_leg_names(root: str, conf: dict):
-    """The leg names the manifest `LEG_MANIFEST` declares, or None when the key is blank.
+    """The manifest `LEG_MANIFEST`'s rows keyed by leg name, or None when the key is blank. A `t in legs`
+    reader answers as it did over the name set; `derive_gate_status` reads a leg's argv from its row.
 
     Blank is legal and ANNOUNCED by the caller: a guard token that is no tracked path then cannot be
     judged, and saying so beats both a false red and a silent pass. A SET key naming a file that does
@@ -208,7 +246,7 @@ def load_leg_names(root: str, conf: dict):
     if not rel:
         return None
     try:
-        return parse_leg_names(read(os.path.join(root, rel)))   # the kit's one manifest parser
+        return parse_leg_rows(read(os.path.join(root, rel)))   # the kit's one manifest parser
     except (OSError, ValueError) as exc:
         raise Problem(f"gotchas: LEG_MANIFEST names {rel}, which cannot be read as a leg manifest "
                       f"({type(exc).__name__}: {exc}) — fix the path, or blank the key so a leg-name "
@@ -255,21 +293,14 @@ def parse_front_matter(path: str, text: str) -> dict:
         if key not in fm:
             raise Problem(f"{path}: front matter is missing required key '{key}'")
     kind = fm.get("kind", "class")
+    if kind == "note":
+        raise Problem(f"{path}: kind 'note' is retired — write `kind: class`; a class with no `gate:` "
+                      f"reads ungated (TOOL-dLinkedLibrary-52 S29)")
     if kind not in KINDS:
         raise Problem(f"{path}: kind '{kind}' is not one of {' '.join(KINDS)}")
     fm["kind"] = kind
     fm["universal"] = fm.get("universal", "").lower() in ("true", "yes", "1")
     return fm
-
-
-def declares(text: str) -> bool:
-    """Does this record name a gate, or say in as many words that it has none?
-
-    The BODY only, never the front matter — a `description` carrying the word "gated" is prose about
-    the class, not a declaration about its resolution.
-    """
-    m = FM_RE.match(text)
-    return bool(DECLARES_RE.search(text[m.end():] if m else text))
 
 
 def build_record(rel: str, text: str) -> dict:
@@ -281,16 +312,23 @@ def build_record(rel: str, text: str) -> dict:
     return {
         "path": rel, "name": fm["name"], "description": fm["description"],
         "kind": fm["kind"], "universal": fm["universal"],
-        "declares": declares(text),
         "anchors": sorted(set(ANCHOR_RE.findall(body))),
         # Read for an invariant only; a class carries neither key's meaning.
         "decision": fm.get("decision", ""),
         "sections": parse_sections(body) if fm["kind"] == "invariant" else {},
+        # A class's four fields (TOOL-dLinkedLibrary-22 S1), None where the record does not write one.
+        "cause": fm.get("cause"), "language": fm.get("language"),
+        "platform": fm.get("platform"), "from": fm.get("from"),
+        # Its gate keys (TOOL-dLinkedLibrary-24 S1), outside CLASS_FIELDS, None where it writes none.
+        "gate": fm.get("gate"), "planted": fm.get("planted"),
+        "shape": fm.get("shape"), "observed": fm.get("observed"),
         "text": text,
     }
 
 
-def records(root: str, m: str) -> list:
+def records(root: str, m: str, unparsed: list | None = None) -> list:
+    """Every record of the catalogue, by file name. A record that does not parse raises `Problem`, or, given
+    `unparsed`, is appended to it and passed over (TOOL-dLinkedLibrary-17 S2)."""
     d = os.path.join(root, m, "gotchas")
     out = []
     if not os.path.isdir(d):
@@ -298,8 +336,30 @@ def records(root: str, m: str) -> list:
     for name in sorted(os.listdir(d)):
         if not name.endswith(".md") or name == "INDEX.md":
             continue
-        out.append(build_record(f"{m}/gotchas/{name}", read(os.path.join(d, name))))
+        try:
+            out.append(build_record(f"{m}/gotchas/{name}", read(os.path.join(d, name))))
+        except Problem as exc:
+            if unparsed is None:
+                raise
+            unparsed.append(exc)
     return out
+
+
+def cmd_front_matter(root: str, conf: dict) -> int:
+    """`--front-matter` (TOOL-dLinkedLibrary-17 S2): one JSON object per class record `records` reads, its
+    `path`, `name`, `from` and `line`, the 1-based line of its `from:` key, `from` and `line` None where it
+    writes none. Every record that parses is printed; each that does not is named on stderr, exit 1."""
+    import json
+    unparsed = []
+    for r in records(root, conf["MEMORY_ROOT"], unparsed):
+        if r["kind"] != "class":
+            continue
+        head = FM_RE.match(r["text"]).group(1).split("\n")
+        line = next((n for n, ln in enumerate(head, 2) if ln.partition(":")[0].strip() == "from"), None)
+        print(json.dumps({"path": r["path"], "name": r["name"], "from": r["from"], "line": line}, ensure_ascii=False))
+    for exc in unparsed:
+        print(f"gotchas: --front-matter: {exc}", file=sys.stderr)
+    return 1 if unparsed else 0
 
 
 def load_records_at(root: str, m: str, sha: str) -> tuple:
@@ -376,15 +436,20 @@ def selectable(anchor: str, paths, m: str) -> set:
     return out
 
 
-def derive_anchor_tier(anchor: str, path: str) -> int:
+def derive_anchor_tier(anchor: str, path: str, m: str) -> int:
     """How specifically an anchor names a path `selectable` ALREADY admitted: an index into TIER_NAMES.
 
+    3 `record` — the anchor is under the memory root `m`: a record names where a class bit, so a
+      build's later review of its own records never meets the classes it filed at `path` tier
+      (TOOL-dLinkedLibrary-105 S1). Tested first, so it outranks every arm below.
     0 `path` — the anchor is the file, whole or as a trailing suffix of two or more segments.
     1 `directory` — the anchor is a LEADING directory of the path, ending at a segment boundary.
     2 `basename` — every other admitted pair: the basename arm, or a floating segment such as
       `/spec/`, which names a directory nowhere in particular.
     It only ORDERS; membership stays `selectable`'s, so the one selection predicate stays one.
     """
+    if anchor.startswith(m + "/"):
+        return 3
     if anchor == path or ("/" in anchor and not anchor.endswith("/") and path.endswith("/" + anchor)):
         return 0
     d = anchor.rstrip("/")
@@ -421,11 +486,7 @@ def scan_dead_anchors(recs: list, paths, m: str) -> list:
 def check_gate_token(t: str, tracked: set, legs):
     """Does backticked token `t` name a gate? One of three states: True, resolved, for a tracked path, a
     directory over tracked paths, or a leg name; None, unresolved because `legs is None`, so a leg name
-    cannot be checked; False, unresolved.
-
-    `check_invariant` keeps its note on the None state. `check_ungated` reads that state as not gated
-    and notes it on stderr (TOOL-dFairHearing-27 S9), so both read a class's gate through this one
-    rule, and no live path calls `check_ungated`; its docstring names its callers.
+    cannot be checked; False, unresolved. `check_invariant` keeps its note on the None state.
     """
     if t in tracked or any(x.startswith(t.rstrip("/") + "/") for x in tracked):
         return True
@@ -434,47 +495,87 @@ def check_gate_token(t: str, tracked: set, legs):
     return t in legs
 
 
-GATED_LINE_RE = re.compile(r"gated (?:by|in|at)", re.I)
-# From a `gated by|in|at` match to the end of its sentence: a full stop, optionally closed by `*`, `_`,
-# `)` or a backtick, then whitespace or the paragraph's end, never a dot inside a backticked token
-# (TOOL-dFairHearing-27 S11, TOOL-dFairHearing-32 S32: `.**` ends a bold sentence too).
-GATED_SCOPE_RE = re.compile(r"(?:`[^`]*`|\.(?![*_)`]*(?:\s|\Z))|[^.`])*")
-GATED_SECTION_RE = re.compile(r"^## Gated by[ \t]*\n(.*?)(?=^## |\Z)", re.M | re.S | re.I)
+def read_plant_blobs(root: str, recs: list) -> dict:
+    """Each tracked plant a class's `planted:` names -> its INDEX blob, from ONE `git ls-files -s` over
+    those plants (TOOL-dLinkedLibrary-24 S2). The index's blob, so every platform reads one value
+    whatever its line-ending conversion. Not run at all when no class carries `gate:`."""
+    plants = sorted({r["planted"] for r in recs if r["kind"] == "class" and r.get("gate") and r.get("planted")})
+    if not plants:
+        return {}
+    out = {}
+    for line in run("git", "ls-files", "-s", "-z", "--", *plants, cwd=root).split("\0"):
+        meta, tab, path = line.partition("\t")
+        if tab:
+            out[path] = meta.split()[1]
+    return out
 
 
-def extract_gated_scope(body: str) -> list:
-    """The text a class record names its gates in: each `gated by`, `gated in` or `gated at` match,
-    wherever it falls, to the end of its sentence across wrapped lines, and each `## Gated by` body."""
-    scopes = []
-    for para in re.split(r"\n[ \t]*\n", body):
-        flat = " ".join(para.split("\n"))
-        scopes += [GATED_SCOPE_RE.match(flat, m.end()).group(0) for m in GATED_LINE_RE.finditer(flat)]
-    return scopes + GATED_SECTION_RE.findall(body)
+def derive_argv_hash(row: dict) -> str:
+    """The first eight hex digits of the SHA-256 of a leg's argv as the manifest spells it."""
+    import hashlib
+    import json
+
+    return hashlib.sha256(json.dumps(row.get("argv"), separators=(",", ":")).encode("utf-8")).hexdigest()[:8]
 
 
-def check_ungated(text: str, tracked: set, legs) -> bool:
-    """Is this class record UNGATED? True when its body says `no machine gate`, or when no backticked
-    token in its gated scope (`extract_gated_scope`) passes `check_gate_token`.
+def derive_gate_status(rec: dict, legs, blobs: dict) -> tuple:
+    """`(status, reason)` for ONE class: `gated`, `partly-gated` or `ungated`, by the table of
+    TOOL-dLinkedLibrary-24 §4. `legs` is `load_leg_names`'s dict, None when `LEG_MANIFEST` is blank;
+    `blobs` is `read_plant_blobs`'s. An observation counts only at the plant's current blob and the
+    leg's current argv; any other is stale and reads `partly-gated`.
 
-    The BODY only, cut as `declares()` cuts it, so the front matter never decides. A token that cannot
-    be checked (no leg manifest) does not pass, so it reads ungated rather than gated, and is announced
-    on stderr as `check_invariant` notes it.
+    WHAT THIS DOES NOT CHECK: that the plant stages the class's mistake rather than any break the leg
+    refuses, and that `observed:` was written by `--observe` and not by hand — the record reviewer's
+    question and the record diff's."""
+    leg = rec.get("gate")
+    if not leg:
+        return "ungated", REASON_NO_GATE
+    if legs is None:
+        return "partly-gated", REASON_BLANK
+    if leg not in legs:
+        return "ungated", REASON_ABSENT
+    blob = blobs.get(rec.get("planted") or "")
+    if not blob:
+        return "partly-gated", REASON_NO_PLANT
+    m = OBSERVED_RE.fullmatch(rec.get("observed") or "")
+    if not m or m["blob"] != blob[:8] or m["argv"] != derive_argv_hash(legs[leg]):
+        return "partly-gated", REASON_STALE
+    if m["verdict"] == "refused":
+        return "gated", REASON_REFUSED
+    return "partly-gated", REASON_UNOBSERVABLE if m["verdict"] == "unobservable" else REASON_PASSED
 
-    No live path calls this. Its callers are this file's selftest arms and the replay instrument
-    `2026-11-04-build-TOOL-dFairHearing-30-ungated.py`, a committed build record. `gotchas.py` has no
-    `--all-ungated` flag, and the unit that adds one wires this in (TOOL-dFairHearing-23 S21).
-    """
-    m = FM_RE.match(text)
-    body = text[m.end():] if m else text
-    if re.search(r"no machine gate", body, re.I):
-        return True
-    states = [(t, check_gate_token(t, tracked, legs)) for s in extract_gated_scope(body) for t in GUARD_TOKEN_RE.findall(s)]
-    if any(ok is True for _, ok in states):
-        return False
-    for t in dict.fromkeys(t for t, ok in states if ok is None):
-        print(f"gotchas: gate `{t}` NOT resolved — LEG_MANIFEST is blank, so a token that is not a tracked "
-              f"path cannot be checked against a leg name, and the class reads ungated", file=sys.stderr)
-    return True
+
+def check_class_tags(recs: list, legs) -> list:
+    """TOOL-dLinkedLibrary-52 S31, one direction: each `class.<name>` in a leg's `tests` whose class record is
+    absent, or whose `gate:` names another leg, is a check 18 finding. WHAT THIS DOES NOT CHECK: a class whose
+    `gate:` names a leg lacking its tag (§8 F6 of that spec), so a manifest tagging no class reads no row."""
+    classes = {r["name"]: r for r in recs if r["kind"] == "class"}
+    bad = []
+    for leg, row in sorted((legs or {}).items()):
+        for tag in row.get("tests") or []:
+            if not (isinstance(tag, str) and tag.startswith("class.")):
+                continue
+            rec = classes.get(tag[len("class."):])
+            if rec is None:
+                bad.append(f"check 18: leg `{leg}` tests `{tag}`, which no class record names")
+            elif rec["gate"] and rec["gate"] != leg:
+                bad.append(f"check 18: leg `{leg}` tests `{tag}`, whose {rec['path']} `gate:` names `{rec['gate']}`")
+    return bad
+
+
+def derive_leg_named(classes: list, legs) -> list:
+    """TOOL-dLinkedLibrary-52 S30: the stems of the classes whose prose holds a backticked leg name of
+    `legs` in a sentence saying `gated by`, `gated in` or `gated at`, sorted; [] when `legs` is None."""
+    if legs is None:
+        return []
+    out = []
+    for r in classes:
+        body = r["text"][FM_RE.match(r["text"]).end():]
+        for sentence in re.split(r"(?<=[.!?])\s+", body):
+            if LEG_NAMED_RE.search(sentence) and any(t in legs for t in GUARD_TOKEN_RE.findall(sentence)):
+                out.append(os.path.basename(r["path"])[:-3])
+                break
+    return sorted(out)
 
 
 def check_invariant(rec: dict, tracked: set, legs, defined, why_undefined: str) -> tuple:
@@ -524,6 +625,70 @@ def check_invariant(rec: dict, tracked: set, legs, defined, why_undefined: str) 
 
 
 # ---------------------------------------------------------------------------------------- rendering
+def read_required_fields(root, words=None) -> list:
+    """The keys the policy list key `gotchas.fields` requires of every class, read at `root`'s HEAD in its
+    order, or `words` where a caller hands them (TOOL-dLinkedLibrary-52 S27); [] when empty, or, its
+    catalogue default, where no policy kit resolves. A word outside `CLASS_FIELDS` is a named failure,
+    never a key silently required of nobody, and so is the policy reader's refusal."""
+    if words is None:
+        try:
+            words = read_policy_value("gotchas.fields", root, many=True, rev="HEAD")
+        except LookupError:
+            words = []
+        except ValueError as exc:
+            raise Problem(f"gotchas: {exc}") from None
+    stray = [w for w in words if w not in CLASS_FIELDS]
+    if stray:
+        raise Problem(f"gotchas: gotchas.fields names {' '.join(stray)}, which is not one of "
+                      f"{' '.join(CLASS_FIELDS)}")
+    return words
+
+
+def check_class_fields(rec: dict, required: list, reviews: dict, read_review) -> tuple:
+    """`(findings, graded_platform)` for ONE class record's four fields (TOOL-dLinkedLibrary-22 S1, S2),
+    and its `shape:` and `observed:` keys where it writes them (TOOL-dLinkedLibrary-24 S1).
+
+    A key `required` names and the record lacks is a finding; a value present is graded either way.
+    `reviews` maps each tracked review record's stem to its path, `read_review(path)` its text: a
+    `from` item resolves only to a tracked review whose text holds the finding id. `graded_platform`
+    says a platform value was graded, which the caller announces as unchecked membership once."""
+    p, bad = rec["path"], []
+    missing = [k for k in required if not rec.get(k)]
+    if missing:
+        bad.append(f"class fields: {p} lacks {', '.join(missing)}, which gotchas.fields requires of every class")
+    cause, lang, plat, src = rec.get("cause"), rec.get("language"), rec.get("platform"), rec.get("from")
+    if cause and cause not in CAUSES:
+        bad.append(f"class fields: {p} cause: '{cause}' is not one of {', '.join(CAUSES)}")
+    if lang and lang not in LANGUAGES:
+        bad.append(f"class fields: {p} language: '{lang}' is not one of {', '.join(LANGUAGES)}")
+    if plat and not PLATFORM_RE.fullmatch(plat):
+        bad.append(f"class fields: {p} platform: '{plat}' is neither `any` nor one lowercase token [a-z][a-z0-9-]*")
+    # TOOL-dLinkedLibrary-24 S1 — the gate keys `shape:` and `observed:`, graded where a record writes them.
+    shape, seen = rec.get("shape"), rec.get("observed")
+    if shape and shape not in SHAPES:
+        bad.append(f"class fields: {p} shape: '{shape}' is not one of {', '.join(SHAPES)}")
+    if seen and not OBSERVED_RE.fullmatch(seen):
+        bad.append(f"class fields: {p} observed: '{seen}' is not `<refused|passed|unobservable> <plant blob8> "
+                   f"<argv hash8> <YYYY-MM-DD>`")
+    if src:
+        if src.startswith("none"):
+            if not (src.startswith(FROM_NONE) and src[len(FROM_NONE):].strip()):
+                bad.append(f"class fields: {p} from: '{src}' is not `none — <reason>`, its reason non-empty")
+        else:
+            for item in (s.strip() for s in src.split(",")):
+                m = FROM_ITEM_RE.fullmatch(item)
+                if not m:
+                    bad.append(f"class fields: {p} from: '{item}' is not <review record stem>#<finding id>")
+                elif m["stem"] not in reviews:
+                    bad.append(f"class fields: {p} from: '{item}' names a review record no tracked file "
+                               f"under builds/*/reviews/ carries")
+                elif not re.search(r"(?<![A-Za-z0-9])" + re.escape(m["finding"]) + r"(?![A-Za-z0-9])",
+                                   read_review(reviews[m["stem"]])):
+                    bad.append(f"class fields: {p} from: '{item}' names finding {m['finding']}, which "
+                               f"{reviews[m['stem']]} does not hold")
+    return bad, bool(plat)
+
+
 def render(recs: list, m: str) -> str:
     head = [
         f"# {m}/gotchas/ — the recurring bug-class catalogue",
@@ -543,7 +708,8 @@ def render(recs: list, m: str) -> str:
         "",
         BEGIN,
         "",
-        "| Class | Kind | Anchors | Universal | Description |",
+        # TOOL-dLinkedLibrary-105 S3: a class's anchors record where it bit, never what triggers it.
+        "| Class | Kind | Bit at | Universal | Description |",
         "|---|---|---:|---|---|",
     ]
     for r in recs:
@@ -553,7 +719,6 @@ def render(recs: list, m: str) -> str:
     head += [
         "",
         f"{len(recs)} record(s): {len(classes)} class, "
-        f"{sum(1 for r in recs if r['kind'] == 'note')} note, "
         f"{sum(1 for r in recs if r['kind'] == 'invariant')} invariant, "
         f"{sum(1 for r in recs if r['kind'] == 'superseded')} superseded · "
         f"{sum(1 for r in classes if r['universal'])} universal · "
@@ -617,10 +782,35 @@ def cmd_check(root: str, conf: dict) -> int:
         # TOOL-aGraftedHelix-3 — the invariant arms' two inputs, read only when an invariant exists:
         # the defined-id walk costs a corpus pass, and a catalogue of classes alone pays nothing.
         invs = [r for r in recs if r["kind"] == "invariant"]
+        # TOOL-dLinkedLibrary-24 S4 — the manifest is read whenever a class carries `gate:` too, and
+        # TOOL-dLinkedLibrary-52 S31 reads it whenever the conf names one, for its `class.<name>` tags.
+        legs = load_leg_names(root, conf)
+        bad += check_class_tags(recs, legs)
+        blobs = read_plant_blobs(root, recs)
+        partly = 0
+        # TOOL-dLinkedLibrary-105 S4 — read once, before the arms: a class whose every anchor is dead
+        # can never be selected, and the advisory below counts the same pairs.
+        dead = scan_dead_anchors(recs, paths, m)
+        dead_per = {}
+        for p, _ in dead:
+            dead_per[p] = dead_per.get(p, 0) + 1
         if invs:
-            legs = load_leg_names(root, conf)
             defined, why_undefined = load_defined_ids(root)
             tracked = set(paths)
+        # TOOL-dLinkedLibrary-22 S1, S2 — the class fields' inputs: the required keys, and the tracked
+        # review records a `from` resolves against, read from the listing above, each text read once.
+        required = read_required_fields(root)
+        review_re = re.compile(re.escape(m) + r"/builds/[^/]+/reviews/[^/]+\.md")
+        reviews = {os.path.basename(x)[:-3]: x for x in paths if review_re.fullmatch(x)}
+        review_texts = {}
+
+        def read_review(rel):
+            if rel not in review_texts:
+                review_texts[rel] = read(os.path.join(root, rel))
+            return review_texts[rel]
+        graded_platform = False
+        if not required and any(r["kind"] == "class" for r in recs):
+            notes.append(FIELDS_BLANK)
         for r in recs:
             if r["kind"] == "invariant":
                 b, n = check_invariant(r, tracked, legs, defined, why_undefined)
@@ -636,10 +826,17 @@ def cmd_check(root: str, conf: dict) -> int:
                 continue
             if r["kind"] != "class":
                 continue
-            # 18 — declares a gate, or says it has none.
-            if not r["declares"]:
-                bad.append(f"check 18: {r['path']} names no gate and does not say it has none — "
-                           f"'no gate named' and 'gate not yet written' are indistinguishable from outside")
+            # 18 — the derived gate status (TOOL-dLinkedLibrary-24 S4): an absent leg and a plant the leg
+            # passes red; every other `partly-gated` class is counted on one line.
+            if r["gate"]:
+                status, reason = derive_gate_status(r, legs, blobs)
+                if reason in GATE_RED:
+                    bad.append(f"check 18: {r['path']} gate `{r['gate']}` — {reason}")
+                elif status == "partly-gated":
+                    partly += 1
+            b, plat = check_class_fields(r, required, reviews, read_review)
+            bad += b
+            graded_platform = graded_platform or plat
             # 19 — the INERT-ANCHOR arm.
             if not r["anchors"] and not r["universal"]:
                 bad.append(f"check 19: {r['path']} derives no anchor and is not marked universal — "
@@ -647,6 +844,15 @@ def cmd_check(root: str, conf: dict) -> int:
             elif r["anchors"] and inert_only(r, paths, m, ao):
                 bad.append(f"check 19: {r['path']} has INERT anchors — every path they reach is "
                            f"append-only, so the record is reachable on paper and dead in practice")
+            # A gated class is exempt: it leaves every checklist anyway (TOOL-dLinkedLibrary-105 S4).
+            elif (r["anchors"] and dead_per.get(r["path"]) == len(r["anchors"])
+                  and derive_gate_status(r, legs, blobs)[0] != "gated"):
+                bad.append(f"check 19: {r['path']} has no anchor that selects a tracked path and is not "
+                           f"gated — it can never appear on a checklist")
+        if graded_platform:
+            notes.append(PLATFORM_UNCHECKED)
+        if partly:
+            notes.append(f"gotchas: {partly} class(es) partly-gated — gotchas.py --report lists them")
         budget, mode, rule = read_universal_cap(root, conf)
         if budget:
             n = sum(1 for r in recs if r["kind"] == "class" and r["universal"])
@@ -660,7 +866,6 @@ def cmd_check(root: str, conf: dict) -> int:
                 bad.append(f"check 19: {n} universal record(s) against a budget of {budget} — every one "
                            f"is emitted on EVERY checklist, so raise the budget in a commit that says why ({rule})")
         # 19 — the DEAD-ANCHOR advisory. One line, never the exit status (TOOL-aMendedFleet-23).
-        dead = scan_dead_anchors(recs, paths, m)
         if dead:
             graded = sum(len(r["anchors"]) for r in recs if r["kind"] == "class" and not r["universal"])
             advisory = (f"HYGIENE advisory check 19: {len(dead)} of {graded} anchor(s) in "
@@ -736,6 +941,26 @@ def cmd_report(root: str, conf: dict) -> int:
     print(f"universal        : {sum(1 for r in classes if r['universal'])}  "
           f"(budget {conf.get('UNIVERSAL_BUDGET') or 'unset'})")
     print(f"unanchored       : {sum(1 for r in classes if not r['anchors'] and not r['universal'])}")
+    # TOOL-dLinkedLibrary-22 §5: the classes per cause, in `CAUSES` order, then those writing none.
+    print("causes           : " + " · ".join(
+        f"{c} {n}" for c, n in [(c, sum(1 for r in classes if r["cause"] == c)) for c in CAUSES]
+        + [("unset", sum(1 for r in classes if not r["cause"]))] if n))
+    # TOOL-dLinkedLibrary-24 S10: the derived gate status's one summary, each partly-gated class's reason.
+    legs = load_leg_names(root, conf)
+    blobs = read_plant_blobs(root, recs)
+    status = [(r["name"], *derive_gate_status(r, legs, blobs)) for r in classes]
+    print("gate status      : " + " · ".join(f"{s} {sum(1 for _, x, _ in status if x == s)}"
+                                            for s in ("gated", "partly-gated", "ungated")))
+    for name, s, why in status:
+        if s == "partly-gated":
+            print(f"    {name} — {why}")
+    # TOOL-dLinkedLibrary-52 S30: the leg-named classes, a derived population and an observation, never a red.
+    named = derive_leg_named(classes, legs)
+    print(f"leg-named classes — {len(named)}:" + "".join(f" {s}" for s in named))
+    ungated = {os.path.basename(r["path"])[:-3] for r in classes if derive_gate_status(r, legs, blobs)[0] == "ungated"}
+    for stem in named:
+        if stem in ungated:
+            print(f"leg-named ungated — {stem}")
     for r in recs:
         print(f"    {r['kind']:<10} {len(r['anchors']):>2} anchor(s)  {r['name']}")
     paths = [p for p in run("git", "ls-files", cwd=root).split("\n") if p] if recs else []
@@ -748,6 +973,18 @@ def cmd_report(root: str, conf: dict) -> int:
             print(f"    {p}")
             last = p
         print(f"        {a}")
+    return 0
+
+
+def cmd_leg_names(root: str, conf: dict) -> int:
+    """`--leg-names` (TOOL-dLinkedLibrary-52 S42): `load_leg_names`' set, one name per line, sorted, the
+    read the codebase-map kit's house index runs as a subprocess; exit 3 with one line when blank."""
+    legs = load_leg_names(root, conf)
+    if legs is None:
+        print(f"gotchas: {REASON_BLANK}, so there is no leg name to print")
+        return 3
+    for name in sorted(legs):
+        print(name)
     return 0
 
 
@@ -807,27 +1044,35 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
     if not paths:
         print(f"gotchas: {label or 'those paths'} selects no file — nothing to check")
         return 0
-    hit, uni, inv = [], [], []
+    # TOOL-dLinkedLibrary-24 S5 — THE CUT: a `gated` class the selection reaches leaves the checklist,
+    # a universal one too, before anything is counted, so the selection line states the classes listed.
+    legs = load_leg_names(root, conf) if any(r["kind"] == "class" and r["gate"] for r in recs) else None
+    blobs = read_plant_blobs(root, recs)
+    hit, uni, inv, left_off = [], [], [], []
     for r in recs:
         if r["kind"] not in ("class", "invariant"):
             continue
+        cut = r["kind"] == "class" and derive_gate_status(r, legs, blobs)[0] == "gated"
         if r["kind"] == "class" and r["universal"]:
-            uni.append(r)
+            (left_off if cut else uni).append(r)
             continue
         if r["kind"] == "invariant":
             if any(selectable(a, paths, m) for a in r["anchors"]):
                 inv.append(r)
             continue
-        best, reach = None, set()
+        # `bit` is the anchor that ranked the class, the first in anchor order to reach its best tier.
+        best, reach, bit = None, set(), None
         for a in r["anchors"]:
             for p in selectable(a, paths, m):
-                t = derive_anchor_tier(a, p)
+                t = derive_anchor_tier(a, p, m)
                 if best is None or t < best:
-                    best, reach = t, {p}
+                    best, reach, bit = t, {p}, a
                 elif t == best:
                     reach.add(p)
-        if best is not None:
-            hit.append((best, -len(reach), r["name"], r))
+        if best is not None and cut:
+            left_off.append(r)
+        elif best is not None:
+            hit.append((best, -len(reach), r["name"], r, bit))
     # Tier, then the paths the class reaches at that tier (most first), then name.
     hit.sort(key=lambda h: h[:3])
     counts = [sum(1 for h in hit if h[0] == t) for t in range(len(TIER_NAMES))]
@@ -855,17 +1100,20 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
             head.append(INVARIANTS_UNPARSED.format(n=len(unparsed), sha=base[:12], paths=" ".join(unparsed)))
     print(f"# recurring-bug-class checklist for {label or f'{len(paths)} path(s)'} ({len(paths)} {noun}(s))")
     print(f"# {len(hit)} class(es) selected by an anchor + {len(uni)} universal")
+    names = ", ".join(r["name"] for r in left_off)
+    print(f"# {len(left_off)} gated class(es) left off" + (f": {names}" if names else ""))
     print("# by anchor specificity: " + " · ".join(f"{n} {TIER_NAMES[t]}" for t, n in enumerate(counts))
           + "; a cut tier prints one line per class")
     for line in head:
         print(line)
     for r in uni:
         print(f"\n- [ ] {r['name']} (universal)\n      {r['description']}\n      {r['path']}")
-    for t, _, _, r in hit:
+    # Each item's first line ends with where the class bit (TOOL-dLinkedLibrary-105 S2), in both forms.
+    for t, _, _, r, bit in hit:
         if t in full:
-            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]})\n      {r['description']}\n      {r['path']}")
+            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · bit at {bit}\n      {r['description']}\n      {r['path']}")
         else:
-            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · {r['path']}")
+            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · {r['path']} · bit at {bit}")
     # Moved invariants are never ranked or cut: an item that widens a review is never compacted away.
     for r in moved:
         print(f"\n{MOVED_INVARIANT_ITEM.format(name=r['name'])}\n      {r['description']}\n      {r['path']}")
@@ -950,6 +1198,168 @@ def cmd_for_diff(root: str, conf: dict, rng: str) -> int:
         return 0
     base = resolve_range_base(root, rng)
     return cmd_for_paths(root, conf, changed, label=rng, noun="changed file", base=base, changed=changed)
+
+
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+def run_bounded(argv: list, cwd: str, ceiling) -> int | None:
+    """One observed run's return code, or None when it ran past `ceiling` seconds and its whole process
+    tree was killed (TOOL-dLinkedLibrary-49 S2, TOOL-dLinkedLibrary-61 S2). OUTPUT THROUGH A FILE, NEVER
+    A PIPE, as the run-gates kit's `regen.py#run_command` runs a bounded command: on Windows a pipe a
+    grandchild holds kept the post-kill read waiting past the bound. The output is discarded. WHAT THIS
+    DOES NOT CHECK: an MSYS orphan that escaped `taskkill /T` is left running, though the call returns."""
+    with tempfile.TemporaryFile() as sink:
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            return proc.wait(timeout=ceiling)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            return None
+
+
+def derive_observe_verdict(clean, planted, ceiling) -> tuple:
+    """`(verdict, reason)` for one observation by TOOL-dLinkedLibrary-49 §4's table: `clean` and
+    `planted` are return codes, None for a run past the bound; `planted` is read only when `clean` is 0.
+    Only a planted exit of 1, the house's failing status, is `refused`; 0 is `passed`; every other
+    outcome is `unobservable` with the reason `--observe` prints, one string per row of 49's table: a
+    clean run past the bound `clean past <n>s`, a planted one `past <n>s` (TOOL-dLinkedLibrary-64 S17)."""
+    if clean is None:
+        return "unobservable", f"clean past {ceiling}s"
+    if clean == 0 and planted is None:
+        return "unobservable", f"past {ceiling}s"
+    if clean:
+        return "unobservable", f"clean exit {clean}"
+    if planted == 1:
+        return "refused", ""
+    if planted == 0:
+        return "passed", ""
+    return "unobservable", f"planted exit {planted}"
+
+
+def resolve_observed_argv(argv: list) -> list:
+    """A copy of `argv` whose leading `bash` is the kit's `corpus_ids.resolve_bash()` and whose leading
+    `python` or `python3` is `sys.executable`, every other element unchanged (TOOL-dLinkedLibrary-67 S1):
+    no observed run starts from a name `PATH` resolves, since on a Windows node with WSL a bare `bash` is
+    the System32 launcher and runs the leg under another filesystem. `regen.py#run_command` is the
+    precedent. A resolver failure is raised as this module's `Problem`, its text kept."""
+    if not argv:
+        return []
+    head = argv[0]
+    if head == "bash":
+        mod = _load_corpus_ids()
+        try:
+            head = mod.resolve_bash()
+        except mod.Problem as exc:  # the sibling's own Problem, a different class
+            raise Problem(str(exc)) from None
+    elif head in ("python", "python3"):
+        head = sys.executable
+    return [head, *argv[1:]]
+
+
+def cmd_observe(root: str, conf: dict, target: str) -> int:
+    """`--observe <class>|--all` (TOOL-dLinkedLibrary-24 S3): for each class carrying `gate:` and
+    `planted:`, clone HEAD into a scratch directory under the temp root, run the leg's argv from the
+    manifest there, its first word resolved by `resolve_observed_argv` (a resolver failure read
+    `unobservable` with its text, nothing run), clean, then with the plant's index blob applied by `git apply`, and write the verdict
+    into the record's `observed:` line. Each run is bounded by the leg row's `ceiling`, else
+    `OBSERVE_CEILING`, and read by `derive_observe_verdict` (TOOL-dLinkedLibrary-49): `refused` only on a
+    planted exit of 1 after a clean exit 0, `passed` on 0, and every other outcome, a plant that does
+    not apply included, `unobservable` with its reason printed below the verdict line and not recorded.
+    Every named plant is checked tracked, and every leg present, before any run. The working tree is
+    never a leg's cwd."""
+    import datetime
+    from coverage_join import resolve_prefix_token  # the kit's carrier of the inlined resolver, beside this file
+    from deviation_join import build_scratch_dir  # the kit's read-only-safe scratch directory
+
+    m = conf["MEMORY_ROOT"]
+    recs = [r for r in records(root, m) if r["kind"] == "class" and r["gate"] and r["planted"]
+            and target in ("--all", r["name"])]
+    if not recs:
+        raise Problem(f"gotchas: --observe {target} names no class carrying both `gate:` and `planted:`")
+    legs = load_leg_names(root, conf)
+    if legs is None:
+        raise Problem("gotchas: --observe reads a leg's argv from LEG_MANIFEST, which is blank")
+    blobs = read_plant_blobs(root, recs)
+    for r in recs:
+        if r["gate"] not in legs:
+            raise Problem(f"gotchas: {r['path']} gate `{r['gate']}` {REASON_ABSENT} — nothing ran")
+        if r["planted"] not in blobs:
+            raise Problem(f"gotchas: {r['path']} planted: {r['planted']} is not tracked — `git ls-files -s` "
+                          f"does not list it, so nothing ran")
+    troot = derive_install_prefix().rstrip("/")
+    head = run("git", "rev-parse", "HEAD", cwd=root).strip()
+    for r in recs:
+        row = legs[r["gate"]]
+        argv = [resolve_prefix_token(a, troot) for a in row.get("argv") or []]
+        if not argv:
+            raise Problem(f"gotchas: leg `{r['gate']}` carries no argv in LEG_MANIFEST")
+        try:
+            argv, unstartable = resolve_observed_argv(argv), ""   # resolved once, both runs reuse it
+        except Problem as exc:
+            unstartable = str(exc)
+        plant = subprocess.run(["git", "cat-file", "blob", blobs[r["planted"]]], cwd=root,
+                               capture_output=True, check=True).stdout
+        ceiling = row.get("ceiling") or OBSERVE_CEILING
+        try:
+            if unstartable:
+                # A run that cannot start reads `unobservable`, as 49's table reads every non-verdict outcome.
+                verdict, why = "unobservable", unstartable
+            else:
+                # The kit's read-only-safe scratch: a clone's objects are read-only on Windows.
+                with build_scratch_dir(prefix="gotchas-observe-") as scratch:
+                    clone = os.path.join(scratch, "c")
+                    run("git", "clone", "-q", "--no-checkout", root, clone)
+                    run("git", "-c", "advice.detachedHead=false", "checkout", "-q", head, cwd=clone)
+                    clean = run_bounded(argv, clone, ceiling)
+                    ap = subprocess.run(["git", "apply"], cwd=clone, input=plant, capture_output=True) if clean == 0 else None
+                    if ap is not None and ap.returncode:
+                        verdict = "unobservable"
+                        why = "git apply: " + ap.stderr.decode("utf-8", "replace").strip().replace("\n", " ")
+                    else:
+                        planted = run_bounded(argv, clone, ceiling) if ap is not None else None
+                        verdict, why = derive_observe_verdict(clean, planted, ceiling)
+                if why.startswith(("past ", "clean past ")):
+                    why += f"\n    resolved: {argv[0]}"   # the head that ran past its bound
+        except subprocess.CalledProcessError as exc:
+            raise Problem(f"gotchas: --observe could not clone HEAD for {r['name']} — "
+                          f"{(exc.stderr or '').strip() or f'git exited {exc.returncode}'}") from None
+        except OSError as exc:
+            raise Problem(f"gotchas: leg `{r['gate']}` could not start: {exc}") from None
+        line = f"{verdict} {blobs[r['planted']][:8]} {derive_argv_hash(row)} {datetime.date.today().isoformat()}"
+        path = os.path.join(root, r["path"])
+        with open(path, "rb") as fh:
+            raw = fh.read().decode("utf-8")
+        text = raw.replace("\r\n", "\n")
+        fm = FM_RE.match(text)
+        keys = [k for k in fm.group(1).split("\n") if not k.startswith("observed:")] + [f"observed: {line}"]
+        text = text[:fm.start(1)] + "\n".join(keys) + text[fm.end(1):]
+        write(path, text.replace("\n", "\r\n") if "\r\n" in raw else text)
+        print(f"observed — {r['name']} · {r['gate']} · {verdict}")
+        if why:
+            print(f"    {why}")
+    return 0
 
 
 # ----------------------------------------------------------------------------------------- selftest
@@ -1037,56 +1447,12 @@ def cmd_selftest() -> int:
         write(os.path.join(t, "memory", "gotchas", "INDEX.md"), "hand-edited\n")
         arm("check 17 catches a stale INDEX", "INDEX.md is stale", lambda: cmd_check(t, c))
 
-        # 18 — declares.
+        # 18 — the prose demand is retired (TOOL-dLinkedLibrary-24 AC13): a class that neither names a gate
+        # nor says it has none is clean. RED against the `declares()` arm, which redded it.
         t2 = os.path.join(base, "nogate"); os.makedirs(t2)
         c2 = _scratch(t2, {"x.md": _rec("x", "d", f"Fires on `{PFX}some-gate.sh`. Nothing said about a gate.\n")})
         cmd_write(t2, c2); run("git", "add", "-A", cwd=t2); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t2)
-        arm("check 18 catches a record that names no gate", "names no gate and does not say it has none",
-            lambda: cmd_check(t2, c2))
-        # TOOL-dFairHearing-23 S21 — `check_ungated` reads a class's gate through `check_gate_token`.
-        gate_set = {f"{PFX}check-wiring.sh"}
-        arm("check_ungated: a tracked gate is gated, `no machine gate` and an untracked token are ungated",
-            "ungated False True True",
-            lambda: print("ungated", check_ungated(f"Gated by `{PFX}check-wiring.sh`.\n", gate_set, set()),
-                          check_ungated("There is no machine gate.\n", gate_set, set()),
-                          check_ungated("Gated by `no-such-gate.sh`.\n", gate_set, set())) or 0)
-        # TOOL-dFairHearing-27 S9, S11 — the scope runs across wrapped lines to its sentence's end, a `## Gated by`
-        # body is read, and a leg name under a blank manifest reads ungated with a note. RED against the
-        # line-by-line reader of TOOL-dFairHearing-23, which read the two wrapped forms and the body as ungated.
-        def read_scoped_ungated():
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                got = [check_ungated(f"Gated in\n`{PFX}check-wiring.sh`'s arm.\n", gate_set, set()),
-                       check_ungated(f"The lock is gated by\n`{PFX}check-wiring.sh`.\n", gate_set, set()),
-                       check_ungated(f"Prose.\n\n## Gated by\n\n`{PFX}check-wiring.sh` runs it.\n", gate_set, set()),
-                       check_ungated("## Gated by\n\n`fixture leg`\n", gate_set, None)]
-            print("scoped", *got, "note" if "`fixture leg` NOT resolved" in err.getvalue() else "silent")
-            return 0
-        arm("check_ungated: a wrapped gated sentence and a `## Gated by` body are gated, a leg under a blank "
-            "manifest is ungated and announced", "scoped False False False True note", read_scoped_ungated)
-        # TOOL-dFairHearing-32 S32 — a bold sentence closing on `.**` ends there, so the next sentence's token is
-        # outside the scope: with only that token tracked the class reads ungated. RED against TOOL-dFairHearing-27's
-        # scope, which ran past `.**` and read `y` as the gate.
-        def read_bold_scope():
-            text = f"**Gated by `{PFX}check-wiring.sh`.** Next sentence names `{PFX}y`.\n"
-            print("bold", *[t for s in extract_gated_scope(text) for t in GUARD_TOKEN_RE.findall(s)],
-                  check_ungated(text, {f"{PFX}y"}, set()))
-            return 0
-        arm("check_ungated: a gated sentence closing on `.**` keeps the next sentence out of its scope",
-            f"bold {PFX}check-wiring.sh True\n[rc=0]", read_bold_scope)
-        # TOOL-dFairHearing-37 S15 — a mixed run of closers, `.*)`, ends the sentence as `.**` does. RED against
-        # GATED_SCOPE_RE's closer class narrowed to one character, which carries the scope past `.*)`.
-        def read_mixed_closer_scope():
-            text = f"(gated by `{PFX}check-wiring.sh`.*) Next sentence names `{PFX}y`.\n"
-            print("mixed", *[t for s in extract_gated_scope(text) for t in GUARD_TOKEN_RE.findall(s)],
-                  check_ungated(text, {f"{PFX}y"}, set()))
-            return 0
-        arm("check_ungated: a gated sentence closing on `.*)` keeps the next sentence out of its scope",
-            f"mixed {PFX}check-wiring.sh True\n[rc=0]", read_mixed_closer_scope)
-        arm("--declares is the one predicate: 'no machine gate' declares", "[rc=0]",
-            lambda: 0 if declares(_rec("x", "d", "There is no machine gate for this.\n")) else 1)
-        arm("--declares reads the BODY, not the front matter", "[rc=0]",
-            lambda: 0 if not declares(_rec("x", "gated by nothing", "plain body\n")) else 1)
+        arm("check 18 no longer asks a class to name a gate in prose", None, lambda: cmd_check(t2, c2))
 
         # 19 — inert anchors, and the unanchored case.
         t3 = os.path.join(base, "inert"); os.makedirs(t3)
@@ -1114,6 +1480,14 @@ def cmd_selftest() -> int:
         arm("--report lists the dead anchor under its record",
             "dead anchors     : 1 of 2 in 1 class record(s)\n    memory/gotchas/d.md\n        no/such/thing.sh\n",
             lambda: cmd_report(td, cd))
+        # TOOL-dLinkedLibrary-105 AC2: every anchor dead and not gated — the class can never fire, so red.
+        # RED with S4's arm dropped from `cmd_check`, which leaves only the advisory at exit 0.
+        tnf = os.path.join(base, "never-fires"); os.makedirs(tnf)
+        cnf = _scratch(tnf, {"nf.md": _rec("nf", "d", "Fires on `no/such/thing.sh`. Gated by the hygiene gate.\n")})
+        cmd_write(tnf, cnf); run("git", "add", "-A", cwd=tnf); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=tnf)
+        arm("TOOL-dLinkedLibrary-105 AC2: check 19 reds a class whose every anchor selects no tracked path",
+            "HYGIENE check 19: memory/gotchas/nf.md has no anchor that selects a tracked path and is not gated",
+            lambda: cmd_check(tnf, cnf))
 
         # the universal BUDGET.
         t6 = os.path.join(base, "budget"); os.makedirs(t6)
@@ -1127,6 +1501,11 @@ def cmd_selftest() -> int:
         t7 = os.path.join(base, "indent"); os.makedirs(t7)
         c7 = _scratch(t7, {"n.md": _rec("n", "d", f"Body cites `{PFX}some-gate.sh`. No machine gate.\n", indent=True)})
         arm("an indented front-matter key is named", "keys live at COLUMN 0", lambda: cmd_check(t7, c7))
+        # TOOL-dLinkedLibrary-25 S8: the retired `note` kind is refused naming the record and its remedy.
+        t7n = os.path.join(base, "notekind"); os.makedirs(t7n)
+        c7n = _scratch(t7n, {"n.md": _rec("n", "d", f"Body cites `{PFX}some-gate.sh`. No machine gate.\n", kind="note")})
+        arm("a `kind: note` record is refused, naming `kind: class`", "n.md: kind 'note' is retired — write `kind: class`",
+            lambda: cmd_check(t7n, c7n))
 
         # ---- the THREE CARRIED HARVEST DEFECTS. Each is asserted as OBSERVED behaviour so that a
         # ---- future "fix" fails loudly and has to be made deliberately.
@@ -1176,7 +1555,8 @@ def cmd_selftest() -> int:
             "hit.md": _rec("hit", "d", f"Fires on `{PFX}some-gate.sh`. Gated by the hygiene gate.\n"),
             "miss.md": _rec("miss", "d", "Fires on `memory/README.md`. Gated by the hygiene gate.\n"),
             "uni.md": _rec("uni", "d", "Everywhere. No machine gate.\n", universal=True),
-            "note.md": _rec("note", "d", f"A policy, not a class. Touches `{PFX}some-gate.sh`. No machine gate.\n", kind="note")})
+            "retired.md": _rec("retired", "d", f"A superseded class. Touches `{PFX}some-gate.sh`. No machine gate.\n",
+                               kind="superseded")})
         cmd_write(t8, c8); run("git", "add", "-A", cwd=t8); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t8)
         write(os.path.join(t8, PFX, "some-gate.sh"), "#!/usr/bin/env bash\n# edited\n")
         run("git", "add", "-A", cwd=t8); run("git", "commit", "-q", "-m", "edit", "--no-verify", cwd=t8)
@@ -1219,7 +1599,7 @@ def cmd_selftest() -> int:
 
         arm("--for-paths refuses a path that selects the whole tree", "selects the whole tree",
             lambda: cmd_for_paths(t8, c8, ["."]))
-        arm("--for-diff omits a non-class record", "[rc=0]", lambda: 0 if "- [ ] note" not in text else 1)
+        arm("--for-diff omits a non-class record", "[rc=0]", lambda: 0 if "- [ ] retired" not in text else 1)
 
         # ---- TOOL-aMendedFleet-16: order by anchor specificity, cut in whole tiers ------------------
         # File names put the catalogue in the REVERSE of tier order, so catalogue order reds the arm.
@@ -1231,9 +1611,10 @@ def cmd_selftest() -> int:
                  "u.md": _rec("u", "d", "Everywhere. No machine gate.\n", universal=True)}
         cut = {f"p{i}.md": _rec(f"p{i}", "d", f"Fires on `{tgt}`. {G}") for i in (1, 2)}
         cut.update({f"d{i:02}.md": _rec(f"d{i:02}", "d", f"Fires on `{PFX}sub/`. {G}") for i in range(1, 12)})
-        want3 = ["- [ ] u (universal)", "- [ ] c-path (path)", "- [ ] b-dir (directory)", "- [ ] a-base (basename)"]
-        wantc = (["- [ ] p1 (path)", "- [ ] p2 (path)"]
-                 + [f"- [ ] d{i:02} (directory) · memory/gotchas/d{i:02}.md" for i in range(1, 12)])
+        want3 = ["- [ ] u (universal)", f"- [ ] c-path (path) · bit at {tgt}", f"- [ ] b-dir (directory) · bit at {PFX}sub/",
+                 "- [ ] a-base (basename) · bit at elsewhere/target.sh"]
+        wantc = ([f"- [ ] p1 (path) · bit at {tgt}", f"- [ ] p2 (path) · bit at {tgt}"]
+                 + [f"- [ ] d{i:02} (directory) · memory/gotchas/d{i:02}.md · bit at {PFX}sub/" for i in range(1, 12)])
         for tag, recs_, want in (("three tiers", three, want3), ("2 path + 11 directory", cut, wantc)):
             tt = os.path.join(base, tag.replace(" ", "-").replace("+", "")); os.makedirs(tt)
             ct = _scratch(tt, recs_, {tgt: "#!/usr/bin/env bash\n"})
@@ -1250,7 +1631,25 @@ def cmd_selftest() -> int:
                 arm(f"{verb} ranks by specificity and cuts whole tiers: {tag}", "[rc=0]",
                     lambda got=got, want=want: 0 if got == want else 1)
         arm("the third header line counts each tier", "# by anchor specificity: 2 path · 11 directory · "
-            "0 basename; a cut tier prints one line per class", lambda: cmd_for_paths(tt, ct, [tgt]))
+            "0 basename · 0 record; a cut tier prints one line per class", lambda: cmd_for_paths(tt, ct, [tgt]))
+
+        # ---- TOOL-dLinkedLibrary-105 AC1: a class anchored only on a build record under the memory root
+        # ---- ranks last, at tier `record`, behind a tool-path class, and each item ends with the anchor
+        # ---- that ranked it. RED with `derive_anchor_tier`'s record arm dropped (the record reads `path`)
+        # ---- or with the `bit at` suffix dropped.
+        rec_p = "memory/builds/bOne/reviews/r.md"
+        trec = os.path.join(base, "record-tier"); os.makedirs(trec)
+        crec = _scratch(trec, {"a-rec.md": _rec("a-rec", "d", f"Bit on `{rec_p}`. {G}"),
+                               "b-tool.md": _rec("b-tool", "d", f"Fires on `{tgt}`. {G}")}, {rec_p: "r\n", tgt: "x\n"})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cmd_for_paths(trec, crec, [rec_p, tgt])
+        rtext = out.getvalue()
+        arm("TOOL-dLinkedLibrary-105 AC1: a record-path anchor ranks last at `record`, each item `bit at` its anchor",
+            "[rc=0]", lambda: (print(rtext), 0 if [ln for ln in rtext.split("\n") if ln.startswith("- [ ] ")]
+                               == [f"- [ ] b-tool (path) · bit at {tgt}", f"- [ ] a-rec (record) · bit at {rec_p}"]
+                               and "\n# by anchor specificity: 1 path · 0 directory · 0 basename · 1 record;" in rtext
+                               else 1)[1])
 
         # ---- TOOL-aGraftedHelix-3: the invariant kind (I5), its check 18/19 arms, and the by-design
         # ---- block (I4). The decision `ARCH-tOne-1` is DEFINED by the fixture's decision-log row, so
@@ -1276,11 +1675,11 @@ def cmd_selftest() -> int:
             return t, c
 
         # ---- TOOL-aHastenedSweep-4 AC1 AC2: `--check-with-ids` frames each verb's own output and exit
-        # ---- code, corpus_ids first, and the two verbs walk once. Checks 13-16 are clean and check 18
-        # ---- reds, so RED with the frame's rc fields swapped; and RED with the verb's `_WALK_MEMO = {}`
+        # ---- code, corpus_ids first, and the two verbs walk once. Checks 13-16 are clean and check 19
+        # ---- reds an unanchored class, so RED with the frame's rc fields swapped; and RED with the verb's `_WALK_MEMO = {}`
         # ---- removed, which takes three `git ls-files` calls of the loaded corpus_ids where one walk takes two.
         tw, _cw = build_tree("with-ids", {
-            "x.md": _rec("x", "d", f"Fires on `{PFX}some-gate.sh`. Nothing said about a gate.\n"),
+            "x.md": _rec("x", "d", "Applies nowhere in particular, and names no path.\n"),
             "inv.md": build_invariant("inv")},
             {".memory-tree.conf": conf_text + 'CHARTER="AGENTS.md"\n',
              # The orphan waiver, empty, arms checks 13 and 14 (TOOL-dWitnessedBar-17 S4).
@@ -1423,6 +1822,21 @@ def cmd_selftest() -> int:
         # A leg name resolves through a fixture manifest, and the reds a SET manifest makes possible.
         tl, cl = build_tree("inv-leg", {"l.md": build_invariant("l", over={"Guarded by": "`fixture leg`"})}, legs)
         arm("a leg name in the LEG_MANIFEST fixture resolves", None, lambda: cmd_check(tl, cl))
+        # TOOL-dLinkedLibrary-52 AC15, the `class-tag` arm: a leg tagging `class.x` while x's `gate:` names another
+        # leg reds, and so does a tag naming no class. RED with `check_class_tags`' call dropped from `cmd_check`.
+        gated_x = ("---\nname: x\ndescription: d\ngate: other leg\n---\n\n"
+                   f"Fires on `{PFX}some-gate.sh`. It is gated by `other leg`.\n")
+        tagged = {".memory-tree.conf": conf_text + 'LEG_MANIFEST="legs.json"\n',
+                  "legs.json": '[{"name": "fixture leg", "tests": ["class.x", "class.y"]}, {"name": "other leg"}]\n'}
+        tt, ct = build_tree("class-tag", {"x.md": gated_x}, tagged)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            trc = cmd_check(tt, ct)
+        ttext = out.getvalue()
+        arm("class-tag: a `class.x` tag on a leg x's `gate:` does not name reds", "[rc=0]",
+            lambda: 0 if trc == 1 and "leg `fixture leg` tests `class.x`, whose memory/gotchas/x.md `gate:` names "
+                         "`other leg`" in ttext and "tests `class.y`, which no class record names" in ttext else 1)
+        arm("class-tag: --report counts x as leg-named", "leg-named classes — 1: x\n", lambda: cmd_report(tt, ct))
         tr, cr = build_tree("inv-red", {
             "dec.md": build_invariant("dec", decision="ARCH-tNone-9"),
             "sec.md": build_invariant("sec", over={"Do not": None}),
@@ -1587,10 +2001,225 @@ def cmd_selftest() -> int:
         ktext = run_capture(lambda: cmd_for_diff(tk, ck, "HEAD~1..HEAD"))
         kitems = [ln for ln in ktext.split("\n") if ln.startswith("- ")]
         arm("one checklist: universal, ranked class, moved invariant, then the by-design block last", "[rc=0]",
-            lambda: 0 if kitems == ["- [ ] u (universal)", "- [ ] c-path (path)",
+            lambda: 0 if kitems == ["- [ ] u (universal)", f"- [ ] c-path (path) · bit at {gate}",
                                     MOVED_INVARIANT_ITEM.format(name="inv-new"), want_line]
             and extract_block(ktext) == [head1, want_line]
-            and "\n# by anchor specificity: 1 path · 0 directory · 0 basename;" in ktext else 1)
+            and "\n# by anchor specificity: 1 path · 0 directory · 0 basename · 0 record;" in ktext else 1)
+
+        # ---- TOOL-dLinkedLibrary-22 AC1-AC3: a class's four fields, each value graded against its set,
+        # ---- a `from` resolved against the tracked review records, and gotchas.fields as the switch.
+        conf_base = 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nUNIVERSAL_BUDGET="1"\n'
+        review = "memory/builds/bFix/reviews/2026-01-01-review-ARCH-tFix-1-diff-round1.md"
+
+        def build_fields(name, fields, gfields=""):
+            t = os.path.join(base, name); os.makedirs(t)
+            recs = {f"{k}.md": "---\nname: " + k + "\ndescription: d\n" + "".join(f"{a}: {b}\n" for a, b in v)
+                    + f"---\n\nFires on `{PFX}some-gate.sh`. Gated by the hygiene gate.\n" for k, v in fields.items()}
+            plant = {".memory-tree.conf": conf_base, review: "## Verdict: CLEAN\n\n### M3 — a finding\n"}
+            if gfields:
+                plant[".governance/policy.toml"] = "[gotchas]\nfields = [%s]\n" % ", ".join(f'"{w}"' for w in gfields.split())
+            c = _scratch(t, recs, plant)
+            cmd_write(t, c); run("git", "add", "-A", cwd=t); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t)
+            return t, c
+
+        def run_capture_rc(t, c):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cmd_check(t, c)
+            return buf.getvalue() + f"[rc={rc}]"
+        legal = [("cause", "logic"), ("language", "python"), ("platform", "any"), ("from", "none — filed from an incident")]
+        tv, cv = build_fields("fields-out", {"c-weather": [("cause", "weather")], "c-cobol": [("language", "cobol")],
+                                             "c-amiga": [("platform", "Amiga OS")]})
+        vtext = run_capture_rc(tv, cv)
+        arm("class fields: a value outside its set and a malformed platform each red naming record, key and value",
+            "[rc=0]", lambda: 0 if all(s in vtext for s in (
+                "c-weather.md cause: 'weather'", "c-cobol.md language: 'cobol'", "c-amiga.md platform: 'Amiga OS'",
+                "[rc=1]")) else 1)
+        tl, cl = build_fields("fields-legal", {"c-legal": legal[:2] + [("platform", "amiga"), legal[3]]})
+        ltext = run_capture_rc(tl, cl)
+        arm("class fields: legal values pass, and a graded platform announces its membership unchecked",
+            "[rc=0]", lambda: 0 if "[rc=0]" in ltext and ltext.count(PLATFORM_UNCHECKED) == 1 else 1)
+        tf, cf = build_fields("fields-from", {
+            "c-nostem": [("from", "2026-01-01-review-ARCH-tFix-9-diff-round1#M3")],
+            "c-nofinding": [("from", "2026-01-01-review-ARCH-tFix-1-diff-round1#H7")],
+            "c-found": [("from", "2026-01-01-review-ARCH-tFix-1-diff-round1#M3")],
+            "c-none": [("from", "none — filed from an incident")]})
+        ftext = run_capture_rc(tf, cf)
+        arm("class fields: an unresolving review stem and an absent finding red; a held finding and `none` pass",
+            "[rc=0]", lambda: 0 if "c-nostem.md from:" in ftext and "c-nofinding.md from:" in ftext
+            and "c-found.md" not in ftext and "c-none.md" not in ftext and "[rc=1]" in ftext else 1)
+        tb, cb = build_fields("fields-blank", {"c-bare": []})
+        btext = run_capture_rc(tb, cb)
+        arm("gotchas.fields empty: a class with no field passes and the blank switch is announced", "[rc=0]",
+            lambda: 0 if "[rc=0]" in btext and FIELDS_BLANK in btext else 1)
+        ts, cs = build_fields("fields-set", {"c-bare": []}, "cause language platform from")
+        arm("gotchas.fields set: the same class is refused naming the four missing keys",
+            "c-bare.md lacks cause, language, platform, from", lambda: run_capture_rc(ts, cs))
+
+        # ---- TOOL-dLinkedLibrary-24 AC1-AC6 AC12 AC13: the gate status derived from a stub leg seen to
+        # ---- refuse a planted diff, the check over it, the cut and the report line, and `--declares` gone.
+        plant_rel = "memory/gotchas/planted/stub.patch"
+        plant = ("diff --git a/target.txt b/target.txt\n--- a/target.txt\n+++ b/target.txt\n"
+                 "@@ -1 +1 @@\n-ok\n+BROKEN\n")
+        stub = {".memory-tree.conf": conf_text + 'LEG_MANIFEST="legs.json"\n',
+                "legs.json": '[{"name": "stub leg", "argv": ["python", "stub.py"]},'
+                             ' {"name": "lax leg", "argv": ["python", "-c", "pass"]},'
+                             ' {"name": "usage leg", "argv": ["python", "usage.py"]},'
+                             ' {"name": "hang leg", "argv": ["python", "hang.py"], "ceiling": 2}]\n',
+                "stub.py": 'import sys\nsys.exit(1 if "BROKEN" in open("target.txt", encoding="utf-8").read() else 0)\n',
+                "usage.py": 'import sys\nsys.exit(2 if "BROKEN" in open("target.txt", encoding="utf-8").read() else 0)\n',
+                "hang.py": 'import sys, time\nif "BROKEN" in open("target.txt", encoding="utf-8").read():\n'
+                           '    time.sleep(10)\n    sys.exit(1)\n',
+                "target.txt": "ok\n", plant_rel: plant}
+
+        def gate_rec(name, anchor, **keys):
+            return ("---\nname: " + name + "\ndescription: d\n" + "".join(f"{k}: {v}\n" for k, v in keys.items())
+                    + f"---\n\nFires on `{anchor}`.\n")
+        ta, ca = build_tree("gate-ok", {
+            "c-gated.md": gate_rec("c-gated", gate, gate="stub leg", planted=plant_rel, shape="syntactic"),
+            "c-ungated.md": gate_rec("c-ungated", gate),
+            "c-noplant.md": gate_rec("c-noplant", "memory/README.md", gate="stub leg")}, stub)
+        otext = run_capture(lambda: cmd_observe(ta, ca, "c-gated"))
+        arm("AC4 --observe records `refused` for a plant the stub leg refuses on a clean-passing tree", "[rc=0]",
+            lambda: (print(otext), 0 if "observed — c-gated · stub leg · refused" in otext
+                     and "\nobserved: refused " in read(os.path.join(ta, cat, "c-gated.md")) else 1)[1])
+
+        def read_status(t, c, name):
+            recs = records(t, "memory")
+            return derive_gate_status(next(r for r in recs if r["name"] == name), load_leg_names(t, c),
+                                      read_plant_blobs(t, recs))
+        arm("AC4 the observed class derives `gated`", "('gated',", lambda: print(read_status(ta, ca, "c-gated")) or 0)
+        arm("AC3 --check exits 0 counting the real-leg class with no plant on one line",
+            "gotchas: 1 class(es) partly-gated — gotchas.py --report lists them\n[rc=0]", lambda: cmd_check(ta, ca))
+        arm("AC12 --report prints the gate status after the causes line, and the partly-gated class's reason",
+            "gate status      : gated 1 · partly-gated 1 · ungated 1\n    c-noplant — no tracked plant\n",
+            lambda: cmd_report(ta, ca))
+        ctext = run_capture(lambda: cmd_for_paths(ta, ca, [gate]))
+        arm("AC6 the cut: a gated class leaves the checklist, named on a header line, and is not counted", "[rc=0]",
+            lambda: (print(ctext), 0 if "- [ ] c-ungated" in ctext and "- [ ] c-gated" not in ctext
+                     and "\n# 1 class(es) selected by an anchor + 0 universal\n# 1 gated class(es) left off: c-gated\n"
+                     in ctext and ctext.index("# 1 gated") < ctext.index("\n- ") else 1)[1])
+        # TOOL-dLinkedLibrary-105 AC2: the same never-fires shape on the GATED class passes — its anchor
+        # moved to a dead path, its observation untouched. RED with the `gated` exemption dropped.
+        gated_rel = os.path.join(ta, cat, "c-gated.md")
+        gated_text = read(gated_rel)
+        write(gated_rel, gated_text.replace(f"`{gate}`", "`no/such/thing.sh`"))
+        try:
+            dtext = run_capture_rc(ta, ca)
+        finally:
+            write(gated_rel, gated_text)
+        arm("TOOL-dLinkedLibrary-105 AC2: a gated class whose every anchor is dead passes check 19", "[rc=0]",
+            lambda: (print(dtext), 0 if "[rc=0]" in dtext and "c-gated.md has no anchor" not in dtext
+                     # the advisory proves the moved anchor IS dead, so the arm cannot pass by finding nothing
+                     and "1 class record(s) select no tracked path" in dtext
+                     and read_status(ta, ca, "c-gated")[0] == "gated" else 1)[1])
+        write(os.path.join(ta, plant_rel), plant.replace("BROKEN", "BROKEn"))
+        run("git", "add", "--", plant_rel, cwd=ta)
+        arm("AC4 one byte of the plant edited and staged makes the observation stale", f"('partly-gated', {REASON_STALE!r})",
+            lambda: print(read_status(ta, ca, "c-gated")) or 0)
+
+        tg, cg = build_tree("gate-red", {
+            "c-lax.md": gate_rec("c-lax", gate, gate="lax leg", planted=plant_rel),
+            "c-absent.md": gate_rec("c-absent", gate, gate="no such leg", planted=plant_rel),
+            "c-shape.md": gate_rec("c-shape", gate, shape="lexical"),
+            "c-legal.md": gate_rec("c-legal", gate, gate="stub leg", planted=plant_rel, shape="syntactic",
+                                   observed="refused 00000000 00000000 2026-01-01")}, stub)
+        ltext = run_capture(lambda: cmd_observe(tg, cg, "c-lax"))
+        gtext = run_capture_rc(tg, cg)
+        for label, want in (
+                ("AC5 --observe records `passed` for a plant the leg does not refuse", "observed — c-lax · lax leg · passed"),
+                ("AC5 check 18 reds the planted case the leg passes", "c-lax.md gate `lax leg` — the planted case passes the leg"),
+                ("AC2 check 18 reds a class naming a leg absent from the manifest",
+                 "c-absent.md gate `no such leg` — names a leg absent from the manifest"),
+                ("AC1 a malformed shape is a class-fields finding naming the value", "class fields: memory/gotchas/c-shape.md shape: 'lexical'")):
+            arm(label, want, lambda: (print(ltext + gtext), 0)[1])
+        arm("AC1 well-formed gate keys draw no class-fields finding, and the red run exits 1", "[rc=0]",
+            lambda: (print(gtext), 0 if "c-legal.md" not in gtext and "[rc=1]" in gtext else 1)[1])
+        arm("AC1 gotchas.fields cannot require `gate`", "gotchas.fields names gate",
+            lambda: read_required_fields(None, ["cause", "gate"]) and 0)
+        pd = run_cli(tg, "--declares")
+        arm("AC13 the retired --declares answers the usage line at exit 2", "[rc=0]",
+            lambda: 0 if pd.returncode == 2 and pd.stdout.startswith("usage: gotchas.py [") else 1)
+
+        # ---- TOOL-dLinkedLibrary-49 AC2 AC3 AC4: a planted exit of 2, and a planted run past its leg's
+        # ---- ceiling, each read `unobservable` with its reason printed and `partly-gated`, never `refused`.
+        tu, cu = build_tree("gate-unobservable", {
+            "c-usage.md": gate_rec("c-usage", gate, gate="usage leg", planted=plant_rel),
+            "c-hang.md": gate_rec("c-hang", gate, gate="hang leg", planted=plant_rel)}, stub)
+        for name, leg, reason in (("c-usage", "usage leg", "planted exit 2"), ("c-hang", "hang leg", "past 2s")):
+            utext = run_capture(lambda: cmd_observe(tu, cu, name))
+            seen = next(r for r in records(tu, "memory") if r["name"] == name).get("observed") or ""
+            arm(f"TOOL-dLinkedLibrary-49 --observe reads the {leg}'s planted run `unobservable`, its reason "
+                f"printed, the record line graded, the class partly-gated", "[rc=0]",
+                lambda: (print(utext), 0 if f"observed — {name} · {leg} · unobservable\n    {reason}\n" in utext
+                         and OBSERVED_RE.fullmatch(seen) and seen.startswith("unobservable ")
+                         and read_status(tu, cu, name) == ("partly-gated", REASON_UNOBSERVABLE) else 1)[1])
+        # ---- TOOL-dLinkedLibrary-64 AC14 observe-clean-hang: a clean run past the bound and a planted one
+        # ---- each have their own spelling, one per row of 49's table. RED with the single `past <n>s`.
+        arm("TOOL-dLinkedLibrary-64 observe-clean-hang: a clean run past the bound reads `clean past 2s`, a "
+            "planted one `past 2s`", "[rc=0]",
+            lambda: (print(derive_observe_verdict(None, None, 2), derive_observe_verdict(0, None, 2)),
+                     0 if derive_observe_verdict(None, None, 2) == ("unobservable", "clean past 2s")
+                     and derive_observe_verdict(0, None, 2) == ("unobservable", "past 2s") else 1)[1])
+
+        # ---- TOOL-dLinkedLibrary-61 AC1 observe-tree-hang: the planted run's grandchild holds the output
+        # ---- and sleeps 10 s under a ceiling of 2, so only a tree kill with file-routed output returns
+        # ---- within 5 s and leaves it dead. RED with HEAD's `subprocess.run(capture_output=True)` body.
+        # ---- TOOL-dLinkedLibrary-67 S3: the leading `bash` is `resolve_observed_argv`'s to resolve, and
+        # ---- the grandchild names its interpreter by path, so nothing in the plant resolves through PATH.
+        import json
+        import shlex
+        import time
+        pidfile = os.path.join(base, "tree-hang.pid").replace("\\", "/")
+        py = shlex.quote(sys.executable.replace("\\", "/"))
+        script = (f"grep -q BROKEN target.txt || exit 0; {py} -c \"import os, sys, time; "
+                  "f = open(sys.argv[1], 'w', encoding='utf-8'); f.write(str(os.getpid())); f.close(); "
+                  f"time.sleep(10)\" '{pidfile}'; true")
+        tree_leg = {"name": "tree hang leg", "argv": ["bash", "-c", script], "ceiling": 2}
+        tt, ct = build_tree("gate-tree-hang", {
+            "c-tree.md": gate_rec("c-tree", gate, gate="tree hang leg", planted=plant_rel)},
+            dict(stub, **{"legs.json": json.dumps([tree_leg]) + "\n"}))
+
+        def read_pid_alive(pid):
+            if os.name != "nt":
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    return False
+                return True
+            # `os.kill` on Windows terminates the process, so the liveness read is a `tasklist` filter.
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
+                                 encoding="utf-8", errors="replace").stdout
+            return str(pid) in out.split()
+        heads, real_run = [], run_bounded
+
+        def run_spied(argv, cwd, ceiling):
+            heads.append(argv[0])   # the head each observed run hands `Popen`
+            return real_run(argv, cwd, ceiling)
+        globals()["run_bounded"] = run_spied
+        try:
+            t0 = time.monotonic()
+            ttext = run_capture(lambda: cmd_observe(tt, ct, "c-tree"))
+            took = time.monotonic() - t0
+        finally:
+            globals()["run_bounded"] = real_run
+        time.sleep(1)
+        # ---- TOOL-dLinkedLibrary-67 AC1 AC2 observe-resolves: both runs of the bash-led leg reach `Popen`
+        # ---- headed by the kit's resolved bash, never a bare `bash` or one under System32; a leading
+        # ---- python3 is the running interpreter and any other head is untouched. RED with the
+        # ---- `resolve_observed_argv` call dropped from `cmd_observe`, which hands `Popen` a bare `bash`.
+        want_bash = _load_corpus_ids().resolve_bash()
+        arm("TOOL-dLinkedLibrary-67 observe-resolves: --observe hands Popen the kit's resolved bash, not one "
+            "under System32, and a leading python3 the running interpreter", "[rc=0]",
+            lambda: (print(heads, want_bash), 0 if heads == [want_bash, want_bash]
+                     and "system32" not in want_bash.lower().replace("\\", "/").split("/")
+                     and resolve_observed_argv(["python3", "x.py"]) == [sys.executable, "x.py"]
+                     and resolve_observed_argv(["git", "status"]) == ["git", "status"] else 1)[1])
+        arm("TOOL-dLinkedLibrary-61 observe-tree-hang: a planted run whose grandchild sleeps past the 2 s "
+            "ceiling returns within 5 s, reads `unobservable` past 2s, and leaves the grandchild dead", "[rc=0]",
+            lambda: (print(ttext + f"took {took:.1f}s"), 0 if took < 5
+                     and "observed — c-tree · tree hang leg · unobservable\n    past 2s\n" in ttext
+                     and not read_pid_alive(int(read(pidfile).strip())) else 1)[1])
 
     if fails:
         print(f"FAIL — {len(fails)} arm(s) failed")
@@ -1612,19 +2241,6 @@ def main(argv: list) -> int:
                           GIT_COMMITTER_EMAIL="t@t.test", GIT_CONFIG_COUNT="1",
                           GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
         return cmd_selftest()
-    if mode == "--declares":
-        # rc ALONE cannot carry the verdict: an uncaught exception also exits 1 and would read as
-        # "this record names no gate". So the verdict is PRINTED as a completion probe, and a
-        # consumer refuses a run that did not print one. The record is read as BYTES decoded UTF-8,
-        # never through the locale's text stdin.
-        try:
-            text = sys.stdin.buffer.read().decode("utf-8", "replace")
-        except OSError as exc:
-            print(f"gotchas --declares: could not read the record on stdin: {exc}", file=sys.stderr)
-            return 2
-        verdict = declares(text)
-        print(f"declares: {'yes' if verdict else 'no'}")
-        return 0 if verdict else 1
     if mode == "--check-with-ids":
         return cmd_check_with_ids()   # each verb resolves its own root, as it does standalone
     try:
@@ -1656,8 +2272,14 @@ def main(argv: list) -> int:
                 print("usage: gotchas.py --for-paths [--base <rev>] <path>...")
                 return 2
             return cmd_for_paths(root, conf, args, base=base)
+        if mode == "--observe" and len(argv) == 3:
+            return cmd_observe(root, conf, argv[2])
+        if mode == "--front-matter" and len(argv) == 2:
+            return cmd_front_matter(root, conf)
+        if mode == "--leg-names" and len(argv) == 2:
+            return cmd_leg_names(root, conf)
         print("usage: gotchas.py [--check|--check-with-ids|--write|--report|--for-diff <range>|"
-              "--for-paths [--base <rev>] <path>...|--declares|--selftest]")
+              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--front-matter|--leg-names|--selftest]")
         return 2
     except Problem as exc:
         print(f"HYGIENE {exc}")

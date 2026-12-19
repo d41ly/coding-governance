@@ -113,7 +113,8 @@ writer's own, `--allowance` too, and the prompt writer's marker carries `item=-`
 error. `--framed-by` reads the prompt writer's return off its own transcript, `read_framing`, and refuses with
 exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, no session, no
 `agent-<id>.jsonl` in its `subagents` folder, a `.meta.json` type other than `gov-prompt-writer`, a first record
-opening with no marker of a `gov-prompt-writer` work order of this build, no return text, a return
+opening with no marker of a `gov-prompt-writer` work order of this build, no return text (a `SubagentHandback`
+message counting as the agent's last assistant text, TOOL-dQuickFold-3), a return
 `roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
 task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:population`,
 `### framing:added` and `### framing:no-stop`, one per field the return carries, each verbatim, the first
@@ -159,7 +160,8 @@ is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`,
 charter (TOOL-aOrientedCast-17).
 
 `agent-return --agent <id>` prints one JSON object, `{"agent", "type", "text"}`: the agent's id, its
-`.meta.json` `agentType` and its last assistant text, its transcript `subagents/agent-<id>.jsonl` beside the
+`.meta.json` `agentType` and its last assistant text, a `SubagentHandback` message counting as that text
+(TOOL-dQuickFold-3), its transcript `subagents/agent-<id>.jsonl` beside the
 session `agents` finds, the id reaching a path only in `PATH_ID_RE`'s shape; exit 1 naming the id, the
 session or the transcript it does not find (TOOL-dBoundRoles-43 S56). The loop kit's `placement.py place
 --agent` runs it, so a placement is bound to the orientation scout's own words.
@@ -190,7 +192,8 @@ parses. Any other stop, a harness stage's whose return its stage schema grades, 
 path or an unreadable first record included, exits 0 printing nothing and writing no record, so it never
 reaches the retry count. Its role is the payload's `agent_type`, an `agent`-true slot of
 `roles_lib.load_roles`; a payload naming none prints nothing. Its return is the payload's
-`last_assistant_message`, else the last assistant text of that transcript, and its work order the
+`last_assistant_message`, else the last assistant text of that transcript, a `SubagentHandback` message
+counting as it, and its work order the
 marker the route test read.
 `roles_lib.check_return` grades the return; on defects, while the attempts recorded for the agent are
 fewer than the policy key `roles.retries`, read by `roles_lib.read_policy_setting` with its catalogue
@@ -410,6 +413,8 @@ CARD_FILE_REL = ".claude/orientation-card.md"
 LEDGER_TAIL = "-agent-ledger.md"
 UNKNOWN = "unknown"
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+#: TOOL-dQuickFold-3 S1: the harness's hand-back tool, whose `input.message` is a background agent's return.
+HANDBACK_TOOL = "SubagentHandback"
 SESSION_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 #: A run id or an agent id reaches a path only in this shape.
 PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -1129,6 +1134,31 @@ def read_agent_root(root, notes):
         return AGENT_ROOT_DEFAULT
 
 
+def read_reuse_slot(root, slug, unit, role):
+    """The text of the `task:reuse` block for `unit` (TOOL-dLinkedLibrary-2 S8), or None where it hands
+    none: the codebase-map kit's `house_index.py --slot` run as a subprocess under CHECKER_BOUND_S, the kit
+    found by `resolve_kit_dir`, its non-empty stdout the block. No resolver, a run past the bound or a refusal
+    hands `not searched — <why>` under `reuse.delivery` `rendered`, the default, and nothing under `on-demand`."""
+    argv = ["--slot", slug, unit, "--role", role]
+    try:
+        kit = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        r = subprocess.run([sys.executable, str(kit / "house_index.py"), *argv], cwd=str(root), env=env,
+                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                           timeout=CHECKER_BOUND_S)
+        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
+        text = r.stdout.strip()
+    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
+        why, text = str(exc).split("\n")[0], ""
+    if why is not None:
+        try:
+            delivery = lib.read_policy_setting("reuse.delivery", root, with_default=True) or "rendered"
+        except lib.RolesError:
+            delivery = "rendered"
+        text = "not searched — %s" % why if delivery == "rendered" else ""
+    return text or None
+
+
 class ReadRefused(lib.RolesError):
     """TOOL-dTotalRecall-9 S8: the memory read set refused, so the render is refused, exit 2."""
 
@@ -1305,6 +1335,15 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     item_keys = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in (declaration or {}).get("inputs") or ()
                                          if isinstance(x, str) and x.strip())]
     wanted = reads + item_keys
+    # TOOL-dLinkedLibrary-2 S8: a named unit's reuse slot is the `task:reuse` block of every role it is handed to,
+    # the card's authored `**Reuse:**` value after it; a role reading no `task:` key reads the card for that value
+    # only where a kickoff checker resolves to name its labels
+    reuse = read_reuse_slot(root, slug, unit, role) if unit else None
+    if reuse is not None:
+        if any(k.startswith("task:") for k in wanted) or (resolve_kickoff_checker(root) and resolve_bash()):
+            wanted.append("task:reuse?")
+        if "task:reuse" not in [k.rstrip("?") for k in reads]:
+            reads.append("task:reuse?")
     card = brief = None
     why, labels = {}, {}
     if any(k.startswith("task:") for k in wanted):
@@ -1362,6 +1401,12 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                              % (key[5:], shown))
                 pointers.add(key)
         values.update(held)
+    if reuse is not None:
+        authored = BLANK_EDGES_RE.sub("", values.get("task:reuse", ""))
+        values["task:reuse"] = reuse + ("\n\nauthored: %s" % authored if not check_placeholder(authored) else "")
+        fact_keys["task:reuse"] = lib.derive_fact_key("cmd", ["--slot", slug, unit, "--role", role],
+                                                      values["task:reuse"])
+        pointers.discard("task:reuse")   # derived from the slot command, so a fact line, not a pointer
     if any(k.startswith("brief:") for k in wanted):
         prompts = build_dir / "prompts"
         brief = resolve_brief_record(prompts, inputs.get("prompt") and pathlib.Path(
@@ -1955,6 +2000,25 @@ def print_agent_return(root, session_arg, agent_id):
     print(json.dumps({"agent": agent_id, "type": got["type"], "text": got["last"]}, ensure_ascii=False))
 
 
+def derive_record_return(msg):
+    """The return one `assistant` record's `message` carries, or None (TOOL-dQuickFold-3 S1): the
+    `input.message` of its last `tool_use` block named HANDBACK_TOOL holding a string with a non-blank
+    character, else its text, the string content or its `text` blocks joined by newlines. A hand-back whose
+    `message` is no string, or is blank, adds nothing (S2): it is never coerced to text."""
+    content = msg.get("content")
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return None
+    for b in reversed(content):
+        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == HANDBACK_TOOL:
+            said = b.get("input").get("message") if isinstance(b.get("input"), dict) else None
+            if isinstance(said, str) and said.strip():
+                return said
+    return "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
+                     and isinstance(b.get("text"), str))
+
+
 def load_agent_transcript(path):
     """What one agent's transcript and the `.meta.json` beside it record, each None when nothing does:
     `type` and `description` from the meta; `effort` and `model`, the last `assistant` record's
@@ -1962,9 +2026,11 @@ def load_agent_transcript(path):
     the sum over distinct `message.id` values of the largest `output_tokens`, because one response
     is split into records each carrying its usage as it streamed, which is the run-log kit's
     per-request rule; `files`, the set of distinct paths its WRITE_TOOLS uses name; and `first` and `last`
-    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and of
-    its last `assistant` record carrying any, a record's text its `message.content` string or the `text` of
-    its content blocks of type `text` joined by newlines. The one walk of an agent transcript: every reader,
+    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and the
+    return of its last `assistant` record carrying one, `derive_record_return`'s: a `SubagentHandback`
+    message, else the record's text, its `message.content` string or the `text` of its content blocks of type
+    `text` joined by newlines, so a later hand-back wins over an earlier text and a later text over an earlier
+    hand-back (TOOL-dQuickFold-3 S1). The one walk of an agent transcript: every reader,
     `check-return`, `--framed-by` and `agent-return` among them, takes its fields from here."""
     out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last"))
     out["files"] = set()
@@ -1995,16 +2061,14 @@ def load_agent_transcript(path):
         except (KeyError, AttributeError, TypeError, ValueError):
             pass
         msg = rec.get("message")
-        content = msg.get("content") if isinstance(msg, dict) else None
-        if isinstance(content, list):
-            content = "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
-                                and isinstance(b.get("text"), str))
-        if isinstance(content, str) and rec.get("type") == "user" and out["first"] is None:
-            out["first"] = content
-        elif isinstance(content, str) and rec.get("type") == "assistant" and content.strip():
-            out["last"] = content
+        if rec.get("type") == "user" and out["first"] is None and isinstance(msg, dict):
+            # a `user` record carries no hand-back, so its return is its text, read as before
+            out["first"] = derive_record_return(msg)
         if rec.get("type") != "assistant" or not isinstance(msg, dict):
             continue
+        text = derive_record_return(msg)   # TOOL-dQuickFold-3 S1, S2
+        if isinstance(text, str) and text.strip():
+            out["last"] = text
         if isinstance(rec.get("effort"), str) and rec["effort"]:
             out["effort"] = rec["effort"]
         # ponytail: `<synthetic>` marks a record Claude Code wrote itself, which no model ran

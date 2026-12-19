@@ -820,14 +820,26 @@ def build_session_fixture(root, sid):
     return sub
 
 
-def write_agent_transcript(sub, aid, kind, task, ret):
+def write_agent_transcript(sub, aid, kind, task, ret, before=None, handback=None, after=None, beside=None):
     """An agent `aid`'s transcript under `sub`, its first record `task` and its last a fenced json block of `ret`,
-    with its `.meta.json` naming the type `kind`, as `handoff.read_framing` reads a prompt writer's return."""
-    (sub / ("agent-%s.jsonl" % aid)).write_text("\n".join(json.dumps(r) for r in (
-        {"type": "user", "message": {"role": "user", "content": task}},
-        {"type": "assistant", "message": {"content": [{"type": "text", "text":
-                                                       "```json\n%s\n```" % json.dumps(ret)}]}})) + "\n",
-        encoding="utf-8")
+    with its `.meta.json` naming the type `kind`, as `handoff.read_framing` reads a prompt writer's return. With
+    `handback` given (TOOL-dQuickFold-3 S4), the last record is instead one `tool_use` block named
+    `handoff.HANDBACK_TOOL` whose `input.message` is `handback`, with no `text` block; with `before`, an `assistant`
+    record holding that text sits between the task and the last record. TOOL-dQuickFold-5 S9: with `beside`, a
+    `text` block holding it precedes the hand-back's `tool_use` block in that record; with `after`, an
+    `assistant` record holding that text follows it, the transcript's last."""
+    import handoff
+    last = ([{"type": "text", "text": "```json\n%s\n```" % json.dumps(ret)}] if handback is None else
+            [{"type": "tool_use", "id": "toolu_hb", "name": handoff.HANDBACK_TOOL, "input": {"message": handback}}])
+    if beside is not None:
+        last.insert(0, {"type": "text", "text": beside})
+    records = [{"type": "user", "message": {"role": "user", "content": task}}]
+    if before is not None:
+        records.append({"type": "assistant", "message": {"content": [{"type": "text", "text": before}]}})
+    records.append({"type": "assistant", "message": {"content": last}})
+    if after is not None:
+        records.append({"type": "assistant", "message": {"content": [{"type": "text", "text": after}]}})
+    (sub / ("agent-%s.jsonl" % aid)).write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
     (sub / ("agent-%s.meta.json" % aid)).write_text(json.dumps({"agentType": kind}), encoding="utf-8")
 
 
@@ -842,8 +854,15 @@ def check_framing_arm(state):
     `### framing:job` and `### framing:no-stop` holding the return's `job` and `nostop` byte for byte and one
     `Framed by:` line naming the prompt writer's work order and task-sha. `framed-invalid-return`, a return lacking
     `nostop` and one carrying a field the template does not name, and `framed-wrong-role`, an agent typed
-    `gov-researcher`, each refuse naming the failed condition. Staged against a render that ignores
-    `--framed-by`, `framed-valid` reds. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
+    `gov-researcher`, each refuse naming the failed condition. TOOL-dQuickFold-3 S4: `framed-handback`, the valid
+    return only as a `SubagentHandback` message, and `framed-handback-later`, that hand-back after a text lacking
+    `nostop`, each frame as `framed-valid` does; `framed-handback-nonstring`, a hand-back whose message is a json
+    object, refuses naming `left no return text`; and `agent-return-handback` prints the hand-back's message as
+    its `text`. TOOL-dQuickFold-5 S9: `framed-text-after-handback` (pw9), a hand-back lacking `nostop` then a
+    later text holding the valid return, and `framed-blank-handback` (pw10), a hand-back whose message is two
+    spaces beside a text block holding the valid return, each frame as `framed-valid` does. Staged against a
+    render that ignores `--framed-by`, `framed-valid` reds; deleting `and said.strip()` from
+    `derive_record_return` reds `pw10`. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
     guard's framing check, which the hooks kit's suite holds."""
     import handoff
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -915,6 +934,48 @@ def check_framing_arm(state):
                                            "--stdout")
                 check_arm(state, 24, rc == 1 and want in said and not out,
                           "%s (%s) exited %d with %r, not 1 naming %r" % (plant, aid, rc, said, want))
+            # TOOL-dQuickFold-3 S4: a background agent returns through the harness's hand-back tool, its message
+            # the walk's `last`; a later hand-back wins over an earlier text, and a non-string message adds nothing
+            fenced = "```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job, "nostop": nostop})
+            write_agent_transcript(sub, "pw6", handoff.PROMPT_WRITER, task, None, handback=fenced)
+            write_agent_transcript(sub, "pw7", handoff.PROMPT_WRITER, task, None, handback=fenced,
+                                   before="```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job}))
+            write_agent_transcript(sub, "pw8", handoff.PROMPT_WRITER, task, None,
+                                   handback={"outcome": "framed", "job": job, "nostop": nostop})
+            # TOOL-dQuickFold-5 S9: a later text wins over an earlier hand-back (pw9), and a blank hand-back
+            # falls back to its record's own text (pw10)
+            write_agent_transcript(sub, "pw9", handoff.PROMPT_WRITER, task, None,
+                                   handback="```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job}),
+                                   after=fenced)
+            write_agent_transcript(sub, "pw10", handoff.PROMPT_WRITER, task, None, handback="  ", beside=fenced)
+            for plant, aid in (("framed-handback", "pw6"), ("framed-handback-later", "pw7"),
+                               ("framed-text-after-handback", "pw9"), ("framed-blank-handback", "pw10")):
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                check_arm(state, 24, rc == 0 and "\n### framing:job\n\n%s\n\n%s\n" % (job, framed_by) in out
+                          and "\n### framing:no-stop\n\n%s\n" % nostop in out
+                          and out.split("\n").count(framed_by) == 1,
+                          "%s (%s) exited %d with %r, not the job and no-stop blocks and one Framed by: line"
+                          % (plant, aid, rc, said or out[-400:]))
+            rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", "pw8",
+                                       "--stdout")
+            check_arm(state, 24, rc == 1 and "left no return text" in said and not out,
+                      "framed-handback-nonstring (pw8) exited %d with %r, not 1 naming 'left no return text'"
+                      % (rc, said))
+            got = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+            # handoff.main reconfigures sys.stderr, which a StringIO lacks, so both redirects are TextIOWrappers
+            with contextlib.redirect_stdout(got), \
+                    contextlib.redirect_stderr(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")):
+                rc = handoff.main(["agent-return", "--agent", "pw6"])
+                sys.stdout.flush()
+            printed = got.buffer.getvalue().decode("utf-8")
+            try:
+                text = json.loads(printed).get("text")
+            except (ValueError, AttributeError):
+                text = None
+            check_arm(state, 24, rc == 0 and text == fenced,
+                      "agent-return-handback (pw6) exited %d printing %r, not the hand-back's message as its text"
+                      % (rc, printed[-400:]))
         finally:
             os.chdir(saved[2])
             handoff.KIT_DIR, handoff.WORK_ORDER = saved[:2]

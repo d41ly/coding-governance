@@ -3,6 +3,10 @@ name: fold-text-is-unreviewed-surface
 description: a review round's fixes are folded into fresh prose nobody has reviewed, and that prose is where the next round's findings are
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#6
 ---
 
 # The fold is unreviewed surface

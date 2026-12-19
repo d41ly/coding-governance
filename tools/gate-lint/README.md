@@ -176,11 +176,16 @@ python3 <tool-root>/gate-lint/sh_hygiene.py --spawn-idioms [registry-path] [root
 ```
 
 A third class. A command substitution forks a subshell — 89 to 315 ms each under MSYS — and some
-idioms fork for work bash does in the shell that asked. Three have no false positive and are BANNED
-on the population the pathspecs select, with no registry escape: `$(date +%s)` and its `%s%N` form
-(`$EPOCHSECONDS`, or `${EPOCHREALTIME/[.,]/}` scaled), `$(cat <<…` (read the heredoc first with
-`IFS= read -r -d '' v <<'TAG' || :`), and `$(<f …)` carrying a second redirection, which defeats
-bash's no-fork read so it reads EMPTY and still forks. Six more are counted per (path, class) in the
+idioms fork for work bash does in the shell that asked. Four are BANNED on the population the
+pathspecs select, with no registry escape. The first three cannot red falsely: `$(date +%s)` and its
+`%s%N` form (`$EPOCHSECONDS`, or `${EPOCHREALTIME/[.,]/}` scaled), `$(cat <<…` (read the heredoc
+first with `IFS= read -r -d '' v <<'TAG' || :`), and `$(<f …)` carrying a second redirection, which
+defeats bash's no-fork read so it reads EMPTY and still forks. The fourth, `awk-listing`, is an awk
+`-v` value bound from a whole-repo listing, such as `x=$(git ls-files)` then `awk -v t="$x"`: at
+megabytes the MSYS spawn never returns. It is the one that can red falsely, on a listing narrowed by
+a pathspec for instance, and its remedy is free: hand awk the list as a file,
+`awk 'FNR == NR { l[++n] = $0; next } …' <(printf '%s\n' "$x") -`. The class's own gaps are listed
+on `run_spawn_scan`. Six more are counted per (path, class) in the
 registry: `pure-fn-subst` (a function defined in the file or in a library it sources, whose body runs
 only builtins), `printf-subst`, `cat-file`, `path-subst`, `date-fmt` and `var-pipe`. The registry
 classes also count every tracked `*.test.sh`, so a suite site is a row rather than unseen; a BANNED

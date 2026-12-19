@@ -6,3 +6,4 @@
 ## Dispositions
 - SEV · TOOL-dEarlyRed-11 · MED · a session can still forge a verdict the bar trusts, contained by the forgery needing three agreeing files in git's layout
 - KEEP · TOOL-dEarlyRed-11 · filed by TOOL-dEarlyRed-9 as the class-level half of the closing review's H2; open for the session that owns tools/hooks/scratch-guard.js
+- REOPEN · TOOL-dFreeFlow-20 · of TOOL-dEarlyRed-2 · the fix for arms 8 and 31 is built but the roles suite has not been seen passing; the owner ruled "Land with them owed", so the ask stays open until that run

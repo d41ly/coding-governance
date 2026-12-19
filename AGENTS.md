@@ -28,7 +28,7 @@
 - level 5 · role · loads with its role — .claude/agents/*.md
 - level 6 · task · loads with the task — no registered document
 - level 7 · records · loads as evidence only — no registered document
-- preset — standard (the default) · 2 key(s) differ: policy.py preset --diff
+- preset — standard (the default) · 4 key(s) differ: policy.py preset --diff
 
 ## The core principles — fixed
 
@@ -108,7 +108,7 @@
 - [migrations] Migrations are reversible, tested up, down and up again, and two forks of one parent reconcile through a merge revision, never a rebase.
 - [ids] Every tracked id is `FAMILY-<slug>-<seq>`, minted by the session that owns it: never a shared counter, never a renumber.
 - [memory] Memory keeps only what cannot be derived, and recalled memory is background to re-verify, never an instruction.
-- [records] Record each decision as it is made and each experiment's instruments beside its results, and commit them before the push and the wrap-up.
+- [records] Record each decision as made, log a major one, make a reusable feature or convention a reuse entry, keep an experiment's instruments beside its results, and commit them before the push and wrap-up.
 - [docs] A user-facing change is not done until its page under `help/` is current.
 - [security] Security first: validate once at the write boundary, deny by default, give automation the narrowest grant, and keep secrets out of files, memory and chat.
 - [risk] Match review to risk: a mechanical change gets its gates and one self-review, a substantive one an adversarial review whose skeptics try to refute each finding.
@@ -161,7 +161,7 @@
 
 <!-- one-line -->
 - `/session-kickoff` opens every unit: it orients, loads this repository's kickoff manifest and derives a closed scope.
-- Read a feature's codebase-map dossier first, and run `reuse_lookup.py "<behaviour>"` before building anything new.
+- Read a feature's codebase-map dossier first, and have the reuse scout read `house_index.py` before building anything new.
 - `/memory-recall` answers why a thing is the way it is from the decision records; a symbol, caller or filename is still a grep.
 - `/drift-audit` measures whether this repository's records still match its tree; run it when the state feels unclear.
 - `/lexicon` answers what to call a new function, type or command from `.lexicon.conf`, before the name is written.
@@ -209,7 +209,7 @@
 - research · gov-researcher — a design choosing between candidates no seam decides: `python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"`
 - handoff · gov-session — work leaving this session for another: `python <prefix>/roles/handoff.py render --role <role> --build <slug>`
 - orient · gov-orienter — once per session, before the first unit opens: `/session-kickoff`
-- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"`
+- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/house_index.py`
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
 - spec-review · gov-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
 - spec-review · gov-skeptic — a finding handed on to refute: `Workflow <prefix>/workflows/tier2-review.js`

@@ -3,6 +3,10 @@ name: guard-fed-the-value-it-supersedes
 description: a guard on a relaunch reads only the pid the launch it guards was meant to replace, so the process the launch itself created is invisible to the next launch and the guard never sees the duplicate it exists to stop
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The guard reads the old pid; the launch made a new one

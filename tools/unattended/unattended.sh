@@ -98,7 +98,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.146 # gov:kit unattended@1.146 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.149 # gov:kit unattended@1.149 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -1656,36 +1656,32 @@ UNITS_OPEN='<!-- gen:build-units -->'; UNITS_CLOSE='<!-- /gen:build-units -->'
 # `splice` emitted everything up to the close, then dropped from the open marker to EOF — and the
 # caller, seeing exit 0, moved that truncation over the run-state file. That deletes the
 # owner-authored mandate block. Recording the two line numbers and comparing them is the whole fix.
-region() { # file · open · close   (reads stdin when file is `-`)
-  awk -v o="$2" -v c="$3" '
-    { ln = $0; sub(/\r$/, "", ln) }
-    index(ln, o) == 1 { if (ln != o) bad = 1; no++; if (no == 1) oat = NR; if (nc == 0) inside = 1; next }
-    index(ln, c) == 1 { if (ln != c) bad = 1; nc++; if (nc == 1) cat = NR; inside = 0; next }
-    inside { print }
-    END { if (bad || no != 1 || nc != 1 || cat < oat) exit 3 }
-  ' "$1"
-}
-
-# Replace the slice between the markers with the payload, keeping both markers. Same contract, and
-# the same order check — this is the copy whose absence destroyed data rather than merely lying.
 #
-# NO LIVE CALLER since the unit list became derived rather than copied. KEPT, deliberately and with
-# the reason in place rather than left to be rediscovered: it is the marker-region WRITE half of a
-# contract whose read half (`region`) is still load-bearing, the two are gated together by
-# `marker-contract.test.sh`'s case table, and deleting it would leave that contract with only a
-# reader. A function retained for a stated reason is not the same thing as one nobody noticed.
-splice() { # file · open · close · payload-file
-  awk -v o="$2" -v c="$3" -v pf="$4" '
-    { ln = $0; sub(/\r$/, "", ln) }
-    index(ln, o) == 1 { if (ln != o) bad = 1; no++; if (no == 1) oat = NR; print
-                        while ((getline pl < pf) > 0) { sub(/\r$/, "", pl); print pl }
-                        close(pf); skip = 1; next }
-    index(ln, c) == 1 { if (ln != c) bad = 1; nc++; if (nc == 1) cat = NR; skip = 0; print; next }
-    skip { next }
-    { print }
-    END { if (bad || no != 1 || nc != 1 || cat < oat) exit 3 }
-  ' "$1"
-}
+# `region <file> <open> <close>` reads stdin when <file> is `-`. `splice <file> <open> <close>
+# <payload-file>` replaces the slice with the payload, keeping both markers: the same contract and the
+# same order check, the copy whose absence destroyed data rather than merely lying. NO LIVE CALLER
+# since the unit list became derived rather than copied; KEPT as the WRITE half of a contract whose
+# read half is load-bearing, gated with it by `marker-contract.test.sh`'s case table.
+# Both are the marker-region factory's shell twin (TOOL-dLinkedLibrary-18 S3), INLINED byte-identically
+# from the canonical copy named on its marker line and gated by the resolve-python self-test's parity
+# table; until that unit this near-copy sat outside any marker, so parity never saw it.
+# >>> region_sh -- canonical copy: region.sh in the gov lib dir (byte-identical; gated)
+region()   { awk -v o="$2" -v c="$3" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; if (nc==0) inside=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; inside=0; next }
+               inside { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
+               { ln=$0; sub(/\r$/,"",ln) }
+               index(ln,o)==1 { if (ln!=o) bad=1; no++; if (no==1) oat=NR; print
+                                while ((getline pl < pf) > 0) { sub(/\r$/,"",pl); print pl }
+                                close(pf); skip=1; next }
+               index(ln,c)==1 { if (ln!=c) bad=1; nc++; if (nc==1) cat=NR; skip=0; print; next }
+               skip { next }
+               { print }
+               END { if (bad || no!=1 || nc!=1 || cat<oat) exit 3 }' "$1"; }
+# <<< region_sh
 
 # THE THREE READERS BELOW LEAVE THEIR ANSWER IN A FIXED GLOBAL and still print it, the convention
 # `normpath` set in the kit library: a hot caller writes `fact f k >/dev/null; v=$_fact`, which runs
@@ -10186,6 +10182,7 @@ verb_phase() { # slug · phase · witness
   # `--close` exports. No other target announces.
   [ "$want" = VERIFYING ] && print_touched_asks "$rel"
   [ "$want" = VERIFYING ] && print_selftests_owed "$rel"
+  [ "$want" = VERIFYING ] && print_red_fixes_seen "$rel"
   [ "$want" = VERIFYING ] && print_stale_dossiers "$rel"
   return 0
 }
@@ -13165,6 +13162,7 @@ print_resume_orientation() { # run-state file · phase
   # compaction or a process death, reads the owed-bar notice again: it never saw the move's.
   [ "$2" = VERIFYING ] && print_touched_asks "$1"
   [ "$2" = VERIFYING ] && print_selftests_owed "$1"
+  [ "$2" = VERIFYING ] && print_red_fixes_seen "$1"
   [ "$2" = VERIFYING ] && print_stale_dossiers "$1"
   return 0
 }
@@ -15086,6 +15084,55 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
   echo "unattended: the run's range ${_b:0:8}..HEAD touches a declared self-test surface (${_hit# }), so the kit Definition of Done owes the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this run's one --close, whose bar inherits both, only on the owner's typed opt-in (slow suites: all); without it, warn the owner it is owed and close with the plain bar; this driver never sets GATE_SELFTESTS"
 }
 
+# TOOL-dLinkedLibrary-114 S3 - A RED FIX'S LEG MUST BE SEEN GREEN WHOLE AT OR AFTER ITS FIX. The memory-tree
+# kit's `build_records.py seen red-fix` grades every red-fix record of the run's range, the pinned base fact
+# to HEAD, SEEN, RED or OWED against its Rerun and the gate ledger. Called at each MET return of the
+# gates-green arm, after the bar wrote the ledger: 0 every record SEEN, its lines printed; 1 otherwise, with
+# DOD_OUT holding the verb's lines and one remedy line per state, or naming what could not be read. It runs
+# no leg: a held OWED leg is the flagged bar's, on the owner's typed opt-in. Where no memory-tree kit
+# resolves, no red-fix record can exist, and it is met saying so.
+check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record of the range is seen green
+  local _py _d _kr _b _rc _out
+  _kr=$KIT_DIR
+  while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    echo "unattended: red-fix seen — no memory-tree kit's build_records.py resolves beside this kit, so no red-fix record can exist and none is owed"
+    return 0
+  fi
+  fact "$2" base >/dev/null; _b=$_fact
+  if [ -z "$_b" ]; then
+    DOD_OUT="unattended: red-fix seen — the record pins no base, so the range's red-fix records cannot be read; whether a red fix's leg is owed is unknown, not no"
+    return 1
+  fi
+  RB_BOUND=120 run_bounded "$_py" -B "${_kr:-.}/$_d/build_records.py" seen red-fix --root . --build "$1" --base "$_b"; _rc=$?
+  _out=${RB_OUT//$'\r'/}
+  while [[ $_out == *$'\n\n'* ]]; do _out=${_out//$'\n\n'/$'\n'}; done
+  _out=${_out#$'\n'}; _out=${_out%$'\n'}
+  [ -z "$_out" ] || _out="unattended: ${_out//$'\n'/$'\n'unattended: }"
+  # exit 1 counts only beside the verb's summary, since a capture run_bounded could not start exits 1 too
+  case "$_rc:$_out" in
+    0:*) printf '%s\n' "$_out"; return 0 ;;
+    1:*" record(s) · "*) DOD_OUT=$_out
+       case "$_out" in *" · OWED · held · "*)
+         DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a held OWED leg is paid by the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this --close only on the owner's typed opt-in; without it, park the question and hand off: bash $DRIVER_ARGV0 --handoff $1 --code owner-decision" ;;
+       esac
+       case "$_out" in *" · RED · "*|*" · OWED · bar · "*)
+         DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a RED leg, or an OWED leg the bar runs, is this run's to fix: its fix takes the red-fix lane again, and the next --close reads it" ;;
+       esac ;;
+    *)   DOD_OUT="unattended: red-fix seen — the verb exited $_rc, so whether a red fix's leg is owed is unknown, not no: ${_out:-it printed nothing}" ;;
+  esac
+  return 1
+}
+
+# TOOL-dLinkedLibrary-114 S4 - THE SAME LIST AT VERIFYING, report only, so a held OWED leg reaches the owner's
+# opt-in question before the one --close. A verb that cannot run prints that the answer is unknown.
+print_red_fixes_seen() { # run-state file -> prints the range's red-fix records not seen green
+  local DOD_OUT="" _s=${1%/*}
+  check_red_fixes_seen "${_s##*/}" "$1" || printf '%s\n' "$DOD_OUT"
+  return 0
+}
+
 # S4 - THE CARRY CHECK, ASKED BEFORE ANY WRITE. A landing that would publish another build's
 # unpushed commits is refused while the record still reads what it read before the close, so there
 # is no LANDING record left behind that cannot land. The list is the LANDER's, quoted rather than
@@ -15772,7 +15819,9 @@ dod_met() { # slug · run-state file · item · checker
       # TOOL-aFrugalTurnstile-9 S5 - a `covered` close ran no bar, so it writes no `gates-run` fact.
       if [ "$_gdec" = covered ]; then
         echo "unattended: gates-green — met without a bar: the boundary reads this tree as covered by $_grec"
-        GG_RUN_FACT=""; DOD_OUT=""; return 0
+        GG_RUN_FACT=""; DOD_OUT=""
+        check_red_fixes_seen "$slug" "$rel" || return 1
+        return 0
       fi
       GG_RUN_FACT="$_gid ${_gh:0:8}"
       if [ "$_grc" = 0 ]; then
@@ -15786,7 +15835,9 @@ dod_met() { # slug · run-state file · item · checker
           run_leg_records "$slug" verdict_flow.py flake flakes --record-only --run "$_gdir" || :
           RB_OUT=${_grb[0]}; RB_STDOUT=${_grb[1]}; RB_TOOK=${_grb[2]}; RB_ERR=${_grb[3]}
         fi
-        DOD_OUT=""; return 0
+        DOD_OUT=""
+        check_red_fixes_seen "$slug" "$rel" || return 1
+        return 0
       fi
       fact "$rel" gates-run >/dev/null; if { [ -n "$_gdir" ] && [ -d "$_gdir" ]; } || [ -n "$_fact" ]; then
         set_fact "$rel" gates-run "$GG_RUN_FACT" && stage_or_fail "$rel"
@@ -15891,6 +15942,7 @@ dod_met() { # slug · run-state file · item · checker
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
                 DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi
               if [ "$GR_STATE" = hold ]; then
@@ -16480,21 +16532,14 @@ $_bcopen"
       fi
       return 0 ;;
     reuse-probed)
-      # TOOL-aProvenReuse-2. The LIVENESS half of the `reuse-first` directive. Its sibling
-      # TOOL-aProvenReuse-1 makes a spec RECORD its reuse audit; nothing tracked can tell a recorded
-      # audit from a typed one, so this observes that a recall probe actually RAN in this tree.
-      #
-      # WHY IT IS HERE AND NOT ON THE BAR. The evidence is the declared recall CLI's query
-      # log, which lives in the git COMMON DIR and is neither tracked nor pushed. A leg in
-      # check-unattended.sh could only ever report DEAD PROBE on it in a fresh clone, and a check
-      # that cannot run where the bar runs does not belong on the bar.
+      # TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4. The LIVENESS half of the
+      # `reuse-first` directive. Its sibling TOOL-aProvenReuse-1 makes a spec RECORD its reuse audit;
+      # nothing tracked can tell a recorded audit from a typed one, so this observes that a reuse scout
+      # read the house index for a unit of THIS build and left its record under the build's folder.
       #
       # WHAT IT DOES NOT OBSERVE, stated here because a gate that does not declare its blind spots
-      # sells false confidence: that the probe was run FOR THIS BUILD rather than earlier in the same
-      # worktree, that its question was relevant, or that its answer was read. A worktree reused
-      # across two builds carries the earlier one's rows. The alternative -- a window anchored on the
-      # pinned BASE -- is WORSE, because the prompt path runs its orientation probes BEFORE the build
-      # folder exists and a BASE-anchored window would miss exactly the probes this item is about.
+      # sells false confidence: that the scout's question was relevant, that its matches are right, or
+      # that its answer was read. One record naming one unit meets the item for the whole build.
       DOD_OUT=""
       # 1. WAIVED, and this arm is the whole reason the waiver stopped being silent. It comes first:
       #    a run that was granted the waiver is not asked for the evidence.
@@ -16503,87 +16548,50 @@ $_bcopen"
         DOD_OUT="skipped — the reuse-first directive was waived at preflight, so no probe is owed: ${_rw:-<no reason recorded>}"
         return 0
       fi
-      # 2. THE RECALL CLI IS NOT ADOPTED. Checked BEFORE the log, and the two are different facts:
-      #    no CLI means nothing could ever have written a log, while no log in a project that HAS one
-      #    means the probe was not run. Without this arm a CORE item is structurally unmeetable for
-      #    every adopter who took this kit and not the recall one, and every --close there needs an
-      #    override. MET, and it ANNOUNCES the skip -- a skip that looks like a pass is
-      #    indistinguishable from coverage.
-      #
-      #    A DECLARATION, not a probe of two guessed paths, and the first cut got that wrong three
-      #    ways: it broke this kit's own declarations-not-constants rule, it raised the carried-prefix
-      #    ratchet (a literal kit path arrives verbatim in an adopter installed at another prefix and
-      #    resolves to nothing there), and it was unreachable by the self-test, which runs this driver
-      #    from OUTSIDE the tree under test so the probe always found the real repo's copy.
-      #    TWO CLIs, and the same reasoning applies to each. `MAP_CLI` is the codebase-map probe,
-      #    the OTHER half of the build method's M5 pair, and its log was a write-only surface until
-      #    this arm read it: the closed unit that specced this reader shipped the logger and not the
-      #    reader, and its acceptance ledger asserted a gate had accepted a declaration that did not
-      #    exist anywhere in the product.
-      _probe_kits=0
-      [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ] && _probe_kits=$((_probe_kits + 1))
-      [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ] && _probe_kits=$((_probe_kits + 1))
-      if [ "$_probe_kits" -eq 0 ]; then
-        DOD_OUT="skipped — this project declares no readable RECALL_CLI or MAP_CLI in its .unattended.conf, so no probe log can exist and there is nothing this item could observe${RECALL_CLI:+ (RECALL_CLI declared: $RECALL_CLI)}${MAP_CLI:+ (MAP_CLI declared: $MAP_CLI)}"
+      # 2. THE MAP IS NOT ADOPTED. `MAP_CLI` is the declaration that it is (TOOL-dLinkedLibrary-3 S4):
+      #    blank or naming no file, nothing could have written a scout record against a house index,
+      #    so the item is MET and ANNOUNCES the skip -- a skip that looks like a pass is
+      #    indistinguishable from coverage. A declaration, never a probe of a guessed path: a
+      #    `tools/<kit>/` literal arrives verbatim in an adopter installed at another prefix.
+      if [ -z "$MAP_CLI" ] || [ ! -f "$ROOT/$MAP_CLI" ]; then
+        DOD_OUT="skipped — this project declares no readable MAP_CLI in its .unattended.conf, so the codebase map is not adopted and no reuse scout record can be asked for${MAP_CLI:+ (MAP_CLI declared: $MAP_CLI)}"
         return 0
       fi
-      # 3. THE LOG. Located the way its two existing readers locate it -- query.py's own log_path()
-      #    and recall-opened.js -- never as a path literal.
-      _cd="$(cd "$(GIT rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)"
-      _rl="$_cd/recall/queries.jsonl"
-      _ml="$_cd/codebase-map/lookups.jsonl"
-      # A log counts only where its CLI is declared: an undeclared kit's stray log is not evidence
-      # that this project's probe ran. The two facts stay apart in the message, because "absent"
-      # and "not adopted" are different states and an operator who confuses them hunts the wrong bug.
-      _want=""; _have=""
-      if [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ]; then
-        _want="$_want $_rl"
-        [ -f "$_rl" ] && _have="$_have $_rl"
-      fi
-      if [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ]; then
-        _want="$_want $_ml"
-        [ -f "$_ml" ] && _have="$_have $_ml"
-      fi
-      if [ -z "${_have//[[:space:]]/}" ]; then
-        DOD_OUT="every declared probe log is ABSENT, so this item cannot answer its question rather than answering it with a zero — looked for:$_want. Run a declared probe, or override with a reason"
+      # 3. THE SCOUT'S RECORDS, GRADED by the map kit's `--graded-scouts` (TOOL-dLinkedLibrary-116 S3), one
+      #    `<record> TAB <ids> TAB <state> TAB <why>` row per row of the memory-tree generator's
+      #    `--reuse-scouts`: the one grade the slot renders, so the item and the slot never grade a record
+      #    two ways. A record counts where it read an index naming a commit here, `matched`, `searched` or
+      #    `stale`: whether a scout read an index is a fact a later commit cannot undo, so `stale` counts
+      #    here and only the slot, asking whether the advice is current, reads it as not searched. No query
+      #    log is read. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
+      local _rs_py _rs_rows _rs_ids _rs_n _rs_k _rs_j _rs_m _rs_rc _rs_x
+      if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ]; then
+        DOD_OUT="no python resolves, so build $slug's reuse scout records cannot be graded by $MAP_CLI --graded-scouts"
         return 1
       fi
-      # 4. THE JOIN, and every step of it was a review blocker.
-      #    The log is JSONL, so `worktree` is JSON-ESCAPED: the bytes on disk carry TWO backslashes
-      #    per separator. Folding a single backslash yields C://projects//... and matches nothing --
-      #    measured, that returned 0 on a tree holding three real rows. So fold every backslash byte
-      #    to a slash and SQUEEZE the doubles. Octal \134 rather than a quoted backslash, because the
-      #    literal spelling makes GNU tr warn on every run and a gate that cries wolf gets ignored.
-      #    The compare is EXACT (`grep -xF`) on the extracted value, not a substring: every worktree
-      #    here lives under the primary tree's path, so the primary's own logged value is a strict
-      #    PREFIX of every linked worktree's and a substring test counts another tree's probes.
-      #    The operand is `--show-toplevel`, NOT `pwd`: under Git-Bash pwd gives the MSYS spelling
-      #    /c/projects/... while the recall CLI records a Windows path, and that mismatch returns
-      #    correct run.
-      # $ROOT already holds --show-toplevel (set at :274). Re-deriving it here would be a second
-      # reader of one value, which is the class this repo files as two-readers-of-one-config.
-      _rt=$(printf '%s' "$ROOT" | tr -s '/')
-      # ONE counter, two logs. The map logger emits the same row grammar the recall one does --
-      # `type`, `at`, `query`, `worktree` -- which is why this is a second PATH to count and not a
-      # second parser. That compatibility is recorded in the closed unit's own spec, and it is what
-      # makes the reader a few lines rather than a rewrite.
-      _read_rows() {  # $1 = log path, $2 = the row `type` that log writes
-        [ -f "$1" ] || { printf '0'; return; }
-        grep "\"type\": \"$2\"" "$1" 2>/dev/null \
-          | grep -o '"worktree": "[^"]*"' \
-          | sed 's/^"worktree": "//; s/"$//' \
-          | tr '\134' '/' | tr -s '/' \
-          | grep -cxF "$_rt" || true
-      }
-      _rn=0; _mn=0
-      if [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ]; then _rn=$(_read_rows "$_rl" query); fi
-      if [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ]; then _mn=$(_read_rows "$_ml" lookup); fi
-      _tn=$(( ${_rn:-0} + ${_mn:-0} ))
-      if [ "$_tn" -lt 1 ]; then
-        DOD_OUT="no declared probe log holds a row for this tree ($_rt), so no reuse probe is recorded as having run — run a declared probe (${RECALL_CLI:-<no RECALL_CLI>}${MAP_CLI:+, $MAP_CLI}), or override with a reason"
+      RB_BOUND=60 run_bounded "$_rs_py" -B "$ROOT/$MAP_CLI" --graded-scouts "$slug"; _rs_rc=$?
+      if [ "$_rs_rc" -ne 0 ]; then
+        DOD_OUT="the house index refused, or outran its 60 s bound, grading build $slug's reuse scout records (exit $_rs_rc): ${RB_ERR//$'\n'/ }"
         return 1
       fi
-      DOD_OUT="$_tn probe row(s) recorded for this tree: ${_rn:-0} recall, ${_mn:-0} map"
+      _rs_rows=$RB_STDOUT
+      _rs_ids=$(unit_ids_of "$slug")
+      _rs_m=0; for _rs_x in $_rs_ids; do _rs_m=$((_rs_m + 1)); done
+      # n counts a record naming a unit of THIS build and graded as having read an index; k is the
+      # distinct units those name; j the records naming one that read none.
+      read -r _rs_n _rs_k _rs_j < <(printf '%s\n' "${_rs_rows//$'\r'/}" | awk -F'\t' -v ids="${_rs_ids//$'\n'/ }" '
+        BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) if (a[i] != "") u[a[i]] = 1 }
+        NF >= 3 { hit = 0; c = split($2, s, " "); for (i = 1; i <= c; i++) if (s[i] in u) hit = 1
+                  if (!hit) next
+                  if ($3 != "matched" && $3 != "searched" && $3 != "stale") { none++; next }
+                  recs++; for (i = 1; i <= c; i++) if (s[i] in u) seen[s[i]] = 1 }
+        END { k = 0; for (x in seen) k++; print recs + 0, k, none + 0 }')
+      if [ "${_rs_n:-0}" -lt 1 ]; then
+        [ "${_rs_j:-0}" -gt 0 ] && _rs_j="; $_rs_j record(s) name one and read no house index" || _rs_j=""
+        DOD_OUT="no reuse scout record names a unit of build $slug (${_rs_m:-0} unit(s))$_rs_j, so no reuse probe is recorded as having run for it — dispatch the reuse scout for a unit, or override with a reason"
+        return 1
+      fi
+      DOD_OUT="$_rs_n reuse scout record(s) name $_rs_k of $_rs_m unit(s)"
       return 0 ;;
     asks-disposed)
       # TOOL-dDerivedDocket-17. THE THIRTEENTH ITEM, and the only one that asks whether the run

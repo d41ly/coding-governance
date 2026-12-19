@@ -8,9 +8,12 @@ status drifts from the records that decide it. This module is the model that rep
 grammar for a build's own `BACKLOG.md`, the two spec-header verbs `closes` and `advances`, and an
 ORDER-FREE fold that derives every ask's status from SETS of records.
 
-THE MODULE SHIPS DARK. Nothing here reads the tree, runs a command or is wired into a check.
-`BACKLOG_MODE` defaults to `shards`, no spec header in this corpus carries either verb, and a
-header that carries neither parses byte-identically to how it parsed before.
+WHERE IT IS LIVE. `BACKLOG_MODE` selects where asks live (`read_conf`): blank or absent reads
+`shards`, the value the example conf `.memory-tree.conf.example` ships, and `builds` reads each
+build's own `BACKLOG.md`, the value this kit's home repository declares in its own
+`.memory-tree.conf`. The index generator `gen_build_index.py`, the hygiene gate
+`check-memory-hygiene.sh` and the merge driver `merge-rows.py` import this module, and a spec
+header that carries neither verb parses byte-identically to how it parsed before.
 
 THE FAMILY VIEW LIVES HERE TOO (TOOL-dDerivedDocket-7): the renderer, the predicate that
 RECOGNISES a view, and the relocation recipe every banner and message quotes. All three are

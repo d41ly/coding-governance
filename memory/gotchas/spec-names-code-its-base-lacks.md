@@ -3,6 +3,10 @@ name: spec-names-code-its-base-lacks
 description: a spec written from review records instead of from the code names machinery a commit ancestral to its own base already deleted
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The records describe the tree that was wrong, not the tree you are changing

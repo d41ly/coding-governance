@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the drift-audit kit's own falsifiability test.
 
-gov:kit drift-audit@1.38
+gov:kit drift-audit@1.39
 
     python <kit>/selftest.py
 
@@ -81,15 +81,6 @@ REPORT_REL = f"{ROOT_PFX}{KIT_NAME}/drift_report.py"
 FAILS: list[str] = []
 
 
-def resolve_grammar_name() -> str:
-    """The id grammar kit's directory NAME in this install, or "" where none is installed: a
-    fixture built from this install cannot carry a kit this install does not have."""
-    try:
-        return resolve_kit_dir("memory-tree", "id_grammar.py", KIT).name
-    except LookupError:
-        return ""
-
-
 SKIPS: list[str] = []
 EXECUTED: list[str] = []
 # TOOL-dLoggedFlight-13. The suite printed "all checks passed" with no count behind it, so an arm
@@ -97,7 +88,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 494
+CHECK_FLOOR = 496
+# 494 -> 496, TOOL-dLinkedLibrary-4 S1: the two checks of `test_note_refs_not_evidence`, COUNTED off the
+# arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
 # COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 482 + 482 -> 486, TOOL-aSparedSpawn-34, the merge of local main into aSparedSpawn: base 478, plus 4
@@ -2813,6 +2806,33 @@ def test_evidence_oracle(tmp: pathlib.Path) -> None:
           f"detail: {[row['id'] for row in read_signal()['detail']]}")
 
 
+def test_note_refs_not_evidence(tmp: pathlib.Path) -> None:
+    """The `note-refs-not-evidence` plant (TOOL-dLinkedLibrary-4 S1, AC2): an OPEN spec whose id the
+    product source cites only on a `gov` note head line's `refs=` reads 0 on Signal 2, and the same id
+    on a plain comment line reads 1. Both halves, since only the pair discriminates a filter from a
+    signal that counts nothing. The note is composed here, so this file carries no head line."""
+    r = make_repo(tmp, name="noterefs")
+    unit, mark = "TOOL-aNoted-1", "gov" + ":note"
+    spec = pathlib.Path(SPEC_DIR_FOR_FIXTURE) / "2026-01-04-spec-aNoted-1.md"
+    (r / spec).write_text(f"# {unit} — a noted thing\n\n"
+                          "**Status:** OPEN · rev-1 · 2026-01-04 · node a · Tier-2 · base 0000000\n",
+                          encoding="utf-8", newline="\n")
+    (r / "src" / "noted.py").write_text(f"# {mark} layer.memory — a pointer → layer.memory refs={unit}\n",
+                                        encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite an open spec on a note line only", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: an id cited only on a note line is not evidence its unit shipped",
+          all(row["id"] != unit for row in sig["detail"]), f"detail: {sig['detail']}")
+    (r / "src" / "plain.py").write_text(f"# cites {unit} on a plain comment line\n", encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite it on a plain comment line", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: the same id on a plain comment line IS evidence, the filter hides no plain citation",
+          [row["cited_in"] for row in sig["detail"] if row["id"] == unit] == [["src/plain.py"]],
+          f"detail: {sig['detail']}")
+
+
 def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
     """The local fallback is not a second grammar, and this is what keeps it honest.
 
@@ -2862,104 +2882,6 @@ def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# The source-citation signal: slug-resolvability as the discriminator, and two liveness halves.
-# ---------------------------------------------------------------------------------------------
-
-
-def test_source_cited_ids(tmp: pathlib.Path) -> None:
-    NL = chr(10)
-    r = make_repo(tmp, name="citations")
-    conf = r / ".memory-tree.conf"
-    proj = r / KIT_NAME / "drift_signals.py"
-
-    def run_commit(msg: str) -> None:
-        run(["git", "add", "-A"], r)
-        run(["git", "commit", "-q", "-m", msg, "--no-verify"], r)
-
-    def read_signal(*extra: str) -> dict:
-        return read_one_signal(r, "source_cited_ids_resolving_to_no_record", *extra)
-
-    base = read_signal()
-    check("citations: the signal is live on a fixture with records and source",
-          base["live"] and base["known_slugs"] > 0 and base["scanned_source_files"] > 0,
-          f"slugs={base['known_slugs']} files={base['scanned_source_files']}")
-
-    # ---- THE DISCRIMINATOR, both directions. A fabricated id under a slug that ANCHORS a record is
-    # a real dangling citation; the same shape under a slug no record anchors is a fixture. Only the
-    # pair proves the discriminator discriminates -- one half alone passes for a signal that counts
-    # everything, and the other for a signal that counts nothing.
-    before = read_signal()["value"]
-    (r / "src" / "resolving.py").write_text(
-        "# cites TOOL-aThing-999, whose slug anchors a record\n", encoding="utf-8", newline="\n")
-    run_commit("chore: cite a fabricated id under a RESOLVING slug")
-    check("citations: a dangling id under a known slug is a finding",
-          read_signal()["value"] == before + 1, f"value {before} -> {read_signal()['value']}, wanted +1")
-
-    mid = read_signal()["value"]
-    (r / "src" / "fixture.py").write_text(
-        "# cites TOOL-zNoSuchSlug-1, whose slug anchors nothing\n", encoding="utf-8", newline="\n")
-    run_commit("chore: cite a fabricated id under a slug no record anchors")
-    check("citations: a dangling id under an UNKNOWN slug is a fixture, not a finding",
-          read_signal()["value"] == mid, f"value {mid} -> {read_signal()['value']}, wanted no movement")
-
-    # ---- LIVENESS HALF ONE: no records, so no slugs. The signal must say it is dead rather than
-    # report a clean zero over a corpus it cannot see.
-    keep = {}
-    for p in sorted((r / FIXTURE_MEMORY_ROOT).rglob("*.md")):
-        keep[p] = p.read_text(encoding="utf-8")
-        p.unlink()
-    run_commit("chore: empty the memory root")
-    dead = read_signal()
-    check("citations: an empty memory root reports DEAD, not zero findings",
-          dead["live"] is False and dead["known_slugs"] == 0,
-          f"live={dead['live']} slugs={dead['known_slugs']}")
-    for p, text in keep.items():
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8", newline="\n")
-    run_commit("chore: restore the memory root")
-
-    # ---- LIVENESS HALF TWO, and it is NOT the scanned-file count. That count can never reach zero
-    # in a tree with this kit installed, because the report is itself a tracked non-memory file --
-    # measured, by writing the arm the obvious way and watching it fail to go dead. What CAN collapse
-    # is the CITED set: bind the grammar to a family nothing uses and every file is still scanned
-    # while nothing matches, which is a confident zero over a corpus full of ids the signal cannot
-    # see. That is the hazard, and this is the arm for it.
-    conf.write_text("MEMORY_ROOT=memory" + NL + 'FAMILIES="nothing:ZZZZ"' + NL,
-                    encoding="utf-8", newline=NL)
-    run_commit("chore: bind the grammar to a family nothing uses")
-    blind = read_signal()
-    check("citations: a grammar matching nothing reports DEAD, not a clean zero",
-          blind["live"] is False and blind["of"] == 0 and blind["scanned_source_files"] > 0,
-          f"live={blind['live']} of={blind['of']} files={blind['scanned_source_files']}")
-
-    # ---- THE FAMILY ENUM IS READ, NOT SPELLED, and the arm runs in the NARROWING direction. With no
-    # FAMILIES declared the engine falls back to a permissive family pattern, so declaring an enum
-    # can only narrow -- an arm that declared a family and expected the count to RISE would pass on
-    # an engine that ignored the conf entirely, which is how it was first written.
-    (r / "src" / "foreign.py").write_text(
-        "# cites WDGT-aThing-7, in a family the conf may or may not declare" + NL,
-        encoding="utf-8", newline=NL)
-    run_commit("chore: cite an id in a foreign family")
-    conf.write_text("MEMORY_ROOT=memory" + NL + 'FAMILIES="tooling:TOOL"' + NL,
-                    encoding="utf-8", newline=NL)
-    run_commit("chore: declare TOOL only")
-    narrow = read_signal()["value"]
-    conf.write_text("MEMORY_ROOT=memory" + NL + 'FAMILIES="widget:WDGT tooling:TOOL"' + NL,
-                    encoding="utf-8", newline=NL)
-    run_commit("chore: declare the foreign family too")
-    check("citations: the family enum is READ from the conf, not spelled in the engine",
-          read_signal()["value"] == narrow + 1,
-          f"value {narrow} -> {read_signal()['value']}, wanted +1 once the family was declared")
-
-    # ---- THE WHOLE REPORT SURVIVES A TREE WITH NO ID GRAMMAR KIT. This fixture has never had one, so
-    # the assertion is that the run RETURNS at all rather than raising and taking the other signals
-    # with it -- the failure mode is a dead leg for that adopter, not a missing signal.
-    check("citations: the report returns in a tree with drift-audit and no id grammar kit",
-          not (resolve_grammar_name() and (r / resolve_grammar_name() / "id_grammar.py").exists()) and read_signal()["signal"],
-          "the fixture unexpectedly has an id grammar kit beside it")
-
-
-# ---------------------------------------------------------------------------------------------
 # The two closing-review repairs, each with the arm it landed without.
 # ---------------------------------------------------------------------------------------------
 
@@ -2974,7 +2896,6 @@ def test_report_only_signal_is_judged_against_its_pin(tmp: pathlib.Path) -> None
     """
     r = make_repo(tmp, name="pinned")
     proj = r / KIT_NAME / "drift_signals.py"
-    NL = chr(10)
 
     def read_human_table() -> str:
         out = run([sys.executable, REPORT_REL], r)
@@ -2984,14 +2905,10 @@ def test_report_only_signal_is_judged_against_its_pin(tmp: pathlib.Path) -> None
     # A REPORT-ONLY SIGNAL WITH A NON-ZERO VALUE, built rather than assumed. The first version of
     # this arm reached for a signal the fixture leaves at 0, so pinning it at its value pinned it at
     # zero and the two checks below passed over nothing -- the fixture-passes-by-finding-nothing
-    # class, in the arm written to catch a reporting defect. The premise is asserted first now.
-    (r / "src" / "dangling.py").write_text(
-        "# cites TOOL-aThing-404, whose slug anchors a record but whose seq does not" + NL,
-        encoding="utf-8", newline=NL)
-    run(["git", "add", "-A"], r)
-    run(["git", "commit", "-q", "-m", "chore: plant a dangling citation", "--no-verify"], r)
-
-    name = "source_cited_ids_resolving_to_no_record"
+    # class, in the arm written to catch a reporting defect. The premise is asserted first now. The
+    # fixture's `shrinkme` list is seeded and never drained, so the shrink-only signal reads above zero
+    # with no plant (TOOL-dLinkedLibrary-11 S6, the source-citation signal it pinned before retired).
+    name = "shrink_only_lists_not_shrinking"
     value = read_one_signal(r, name)["value"]
     check("report-only: the fixture's report-only signal has a value to pin",
           value > 0, f"value {value} -- the arm below would pin at zero and prove nothing")
@@ -4705,8 +4622,8 @@ def main() -> int:
         test_ratchet_message_states_its_window(tmp)
         test_lang_mode_ratchet(tmp)
         test_evidence_oracle(tmp)
+        test_note_refs_not_evidence(tmp)
         test_local_grammar_matches_the_extractor(tmp)
-        test_source_cited_ids(tmp)
         test_report_only_signal_is_judged_against_its_pin(tmp)
         test_evidence_globs_exclude_test_templates(tmp)
         test_nonterminal_merged_runs(tmp)

@@ -14,6 +14,9 @@
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md) | widen | — |
 | [2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-16.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-13 |
 
 <!-- /gen:spec-records -->

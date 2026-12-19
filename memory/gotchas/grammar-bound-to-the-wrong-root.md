@@ -3,6 +3,10 @@ name: grammar-bound-to-the-wrong-root
 description: a module-level grammar resolved at import describes the repo the KIT lives in, not the tree being classified
 kind: class
 universal: false
+cause: paths
+language: python
+platform: any
+from: none — the record names no source finding
 ---
 
 # A grammar that recognises nothing produces the same output as a clean corpus

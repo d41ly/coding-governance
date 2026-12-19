@@ -1,6 +1,8 @@
 **Serves:** research TOOL-aTetheredBrood-40
 **Caused-by:** TOOL-aTetheredBrood-40
 
+kind: research-return
+
 # TOOL-aTetheredBrood-40 — what ends the Git Bash identity read with exit 256 inside a bar
 
 Run on node a on 2026-11-28, against the brief `2026-11-28-prompt-TOOL-aTetheredBrood-40-brief.md`.

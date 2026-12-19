@@ -9,6 +9,7 @@
 | [2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-8-widen-15.md](../build/2026-12-19-build-TOOL-dEarlyRed-8-widen-15.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 |
 | [2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md) | diff-review | TOOL-dEarlyRed-3 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 |
 

@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aDeferredBar-1 TOOL-aDeferredBar-2 TOOL-aDeferredBar-3
 
+kind: research-return
+
 Written before the specs, on node `a`, 2026-09-13. Every figure here was read from a tracked file,
 a git-dir ledger, or the operator's own transcript store, and each says which. The M12 loop: find
 the carriers that instruct the act, measure the act in the corpus, name the candidate mechanisms,

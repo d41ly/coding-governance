@@ -500,7 +500,7 @@ SPEC_PROBE_BLIND = (
 S10_RE = re.compile(r"^##\s*10\.\s*Reuse audit\b.*$", re.M)
 NEXT_H2_RE = re.compile(r"^##\s", re.M)
 # The closing quote MATCHES the opening one. A character-class close cuts "a spec's question" at the
-# apostrophe -- the rule node d's reuse_lookup harvester recorded; the rule is reused, not the code.
+# apostrophe -- the rule node d's harvester for the retired lookup recorded; the rule is reused, not the code.
 _QUOTED = r"(?:(?P<{0}d>[\"'])(?P<{0}>.{{1,800}}?)(?P={0}d)|“(?P<{0}c>.{{1,800}}?)”)"
 PROBE_RE = re.compile(
     r"query\.py\s+" + _QUOTED.format("q")

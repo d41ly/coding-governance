@@ -191,11 +191,11 @@ CONTRACT_BINDINGS = ("bound", "exempt")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tree_lib import (  # noqa: E402  the kit's shared helpers
     BIND_HEAD_LINES, BIND_RE, CR, GIT_ENV_LEAKS, HDR_RE, RECORD_KIND_TOKENS, RECORD_KINDS, SPEC_RECORDS_CLOSE,
-    SPEC_RECORDS_OPEN, STATUS_TOKENS, TERMINAL, TYPED_RECORD_KINDS, UNBOUND_RE, resolve_kind,
+    SPEC_RECORDS_OPEN, STATUS_TOKENS, TERMINAL, TYPED_RECORD_KINDS, UNBOUND_RE, RegionError, resolve_kind, set_region,
     _expand_ids, _id_alternation, build_id_token_re, build_spec_path_re, check_marker_line,
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
-    read_text, record_paths, scan_missing_citations, unfenced, unfenced_lines,
+    read_reuse_scouts, read_text, record_paths, scan_missing_citations, unfenced, unfenced_lines,
     add_leg_counts, read_rows_at, render_leg_line,
 )
 import atexit
@@ -508,6 +508,14 @@ import design_lib  # noqa: E402  a sibling of this file, reached by the path ins
 # The ledger factory this kit carries (TOOL-dWitnessedBar-13): the contract registry and the stale-header
 # waiver are its populations, read through `read_rows` and graded against the base by `compare_to_base`.
 import legacy_ledger as LL  # noqa: E402  a sibling of this file, reached by the path insert above
+# The research-return kind's check, which `cmd_check` prints as its own VERDICT block (TOOL-dLinkedLibrary-13 S4).
+import research_returns  # noqa: E402  a sibling of this file, reached by the path insert above
+# The library views, rendered and compared beside the as-built view by both verbs (TOOL-dLinkedLibrary-6 S3).
+import library_views  # noqa: E402  a sibling of this file, reached by the path insert above
+# The reuse entries' check, its own VERDICT block in `cmd_check`, and the decision rubric's fixture
+# (TOOL-dLinkedLibrary-1 S2, S12).
+import reuse_entries  # noqa: E402  a sibling of this file, reached by the path insert above
+import decision_rubric  # noqa: E402  a sibling of this file, reached by the path insert above
 
 
 def load_conf(root: str) -> dict:
@@ -2891,35 +2899,25 @@ def apply_front_matter_ids(readme_text: str, roster: list, readme: str) -> str:
 def apply_region(readme_text: str, region: str, readme: str,
                  mark_open: str = MARK_OPEN, mark_close: str = MARK_CLOSE) -> str:
     """Replace the marked slice EXACTLY. Never a regex substitution over the whole file: this
-    generator owns a region inside an AUTHORED file, and getting it wrong eats prose."""
-    lines = readme_text.split("\n")
-    # COLUMN 0, EXACT EQUALITY after one trailing CR — the contract the three awk readers in the
-    # unattended kit already enforce. `.strip()` was permissive AND mutating: it accepted an
-    # indented marker and a marker with trailing whitespace (two spaces is a Markdown hard break,
-    # so an authored construct), then re-emitted the bare marker — silently rewriting a line the
-    # author wrote, in a file they ran this tool over for another reason. Refusing is the only
-    # reading that cannot edit prose behind the author.
-    def _is(line, mark):
-        # ONE trailing CR, not all of them. awk's `sub(/\r$/, "")` in the three unattended readers
-        # removes exactly one, so `rstrip("\r")` would accept a line ending in two CRs that they
-        # refuse — a divergence introduced by the very change that removed two others. It cannot be
-        # demonstrated on an MSYS node, where the runtime strips CR before awk sees a byte, so it is
-        # asserted at SOURCE level here rather than by a fixture that would pass either way.
-        return check_marker_line(line, mark)
-    opens = [i for i, l in enumerate(lines) if _is(l, mark_open)]
-    closes = [i for i, l in enumerate(lines) if _is(l, mark_close)]
-    if not opens and not closes:
+    generator owns a region inside an AUTHORED file, and getting it wrong eats prose.
+
+    A THIN CALLER of the kit's `set_region` (TOOL-dLinkedLibrary-18 S6): column 0, exact equality
+    after ONE trailing CR, a marker-prefixed line refused, exactly one pair, close after open — the
+    contract the awk readers in the unattended kit hold. `region` is rendered with its own two marker
+    lines, so the body written is the lines between them."""
+    rendered = region.split("\n")
+    try:
+        return set_region(readme_text, mark_open, mark_close, "".join(l + "\n" for l in rendered[1:-1]))
+    except RegionError as e:
         # NAMES THE PAIR IT WAS CALLED WITH, not the module constants. "Preserved verbatim per named
         # pair" is impossible for a message built from the constants: it would be both unchanged and
         # wrong about a different region (TOOL-aRuledFrontispiece-1 S3a).
-        raise Problem(f"{readme}: no '{mark_open}' / '{mark_close}' marker pair — the generated "
-                      f"region has nowhere to go, and a README without one leaves the index silently")
-    if len(opens) != 1 or len(closes) != 1:
-        raise Problem(f"{readme}: expected exactly one '{mark_open}' marker pair, found "
-                      f"{len(opens)} open and {len(closes)} close")
-    if closes[0] < opens[0]:
-        raise Problem(f"{readme}: the '{mark_close}' marker precedes its opening one")
-    return "\n".join(lines[: opens[0]] + region.split("\n") + lines[closes[0] + 1 :])
+        if e.rule == "absent":
+            raise Problem(f"{readme}: no '{mark_open}' / '{mark_close}' marker pair — the generated "
+                          f"region has nowhere to go, and a README without one leaves the index silently")
+        if e.rule == "order":
+            raise Problem(f"{readme}: the '{mark_close}' marker precedes its opening one")
+        raise Problem(f"{readme}: expected exactly one well-formed '{mark_open}' marker pair: {e}")
 
 
 def derive_last_record(build: dict, asks) -> str:
@@ -3944,9 +3942,8 @@ def check_archives_tracked(root: str, conf: dict) -> None:
             f"then re-run. Nothing was written.")
 
 
-def cmd_check(root: str, conf: dict) -> int:
-    check_archives_tracked(root, conf)
-    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+def check_artifact_drift(root: str, artifacts: dict) -> list:
+    """A DRIFT row for each `{rel: text}` whose file is missing or whose text differs from the render."""
     bad = []
     for rel, want in sorted(artifacts.items()):
         path = os.path.join(root, rel)
@@ -3954,6 +3951,23 @@ def cmd_check(root: str, conf: dict) -> int:
             bad.append(f"{rel} (missing — never rendered)")
         elif read_text(path) != want:
             bad.append(f"{rel} (stale — differs from a fresh render)")
+    return bad
+
+
+def read_library_switch(root: str) -> None:
+    """TOOL-dLinkedLibrary-6 S2 — `memory.library-views` read before either verb renders or writes anything: a name no
+    library view holds is a Problem naming it."""
+    try:
+        library_views.read_armed_views(root)
+    except ValueError as exc:
+        raise Problem(f"library views refused · {exc}; nothing was rendered") from None
+
+
+def cmd_check(root: str, conf: dict) -> int:
+    read_library_switch(root)
+    check_archives_tracked(root, conf)
+    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+    bad = check_artifact_drift(root, artifacts)
     for p in orphans:
         bad.append(f"{p} (orphaned ledger shard — no build opened in that month; --write deletes it)")
     for p in unmanaged:
@@ -3972,6 +3986,18 @@ def cmd_check(root: str, conf: dict) -> int:
         print(view["line"])
     elif view["state"] == "armed":
         bad += [f"{view['rel']} ({d})" for d in view["drift"]]
+    # TOOL-dLinkedLibrary-6 S3 — the library views, once, in the as-built view's shape: an armed view's drift
+    # joins the list below under the --write remedy, its findings are a VERDICT block of their own, and a
+    # selector it cannot read is held beside the as-built refusal.
+    library = {"state": "unread"}
+    try:
+        library = library_views.render_library_views(root, conf)
+    except ValueError as exc:
+        refused = refused or Problem(f"library views refused · {exc}")
+    if library["state"] == "off":
+        print(library["line"])
+    elif library["state"] == "armed":
+        bad += check_artifact_drift(root, library["views"])
     if not (conf.get(CARRIES_KEY) or "").strip():
         print(f"build-index: coverage is not read — {CARRIES_KEY} is blank, so no README renders a coverage")
     rc = 0
@@ -3983,11 +4009,49 @@ def cmd_check(root: str, conf: dict) -> int:
     # A GUARDED VIEW IS NEVER IN `bad`: it is not in `artifacts` at all, so the remedy above cannot
     # be printed against it. That is the whole point — the line it would have printed is `--write`.
     rc = print_verdicts(verdicts, guarded, conf) or rc
+    # TOOL-dLinkedLibrary-13 S4 — the research-return kind's check, a second VERDICT block: its remedy is
+    # the record each row names, never `--write`. A refused read is held beside the as-built one.
+    try:
+        found, notes = research_returns.check_research_returns(root, None, conf)
+    except ValueError as exc:
+        found, notes = [], []
+        refused = refused or Problem(f"{research_returns.SAY}: refused · {exc}")
+    for line in notes:
+        print(line)
+    if found:
+        print(f"build-index VERDICT — {research_returns.SAY}")
+        for line in found:
+            print("    " + line)
+        rc = 1
+    rc = print_library_verdicts(library) or rc
+    # TOOL-dLinkedLibrary-1 S2 — the reuse entries' check, its own VERDICT block: its remedy is the part each
+    # line names. A refused read is held beside the as-built one.
+    try:
+        reuse = reuse_entries.check_reuse_entries(root, conf)
+    except (ValueError, OSError) as exc:
+        reuse = []
+        refused = refused or Problem(f"{reuse_entries.SAY}: refused · {exc}")
+    if reuse:
+        print(reuse_entries.VERDICT)
+        for line in reuse:
+            print("    " + line)
+        rc = 1
     if refused:
         raise refused
     if rc == 0:
-        print(f"build-index: clean ({len(artifacts) + (view['state'] == 'armed')} artifact(s))")
+        print(f"build-index: clean ({len(artifacts) + (view['state'] == 'armed') + len(library.get('views', {}))} "
+              "artifact(s))")
     return rc
+
+
+def print_library_verdicts(library: dict) -> int:
+    """TOOL-dLinkedLibrary-6 S3 — the `library view` VERDICT block, one line per finding; 1 when any printed."""
+    if not library.get("findings"):
+        return 0
+    print(library_views.VERDICT)
+    for line in library["findings"]:
+        print("    " + line)
+    return 1
 
 
 def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None) -> int:
@@ -4271,6 +4335,7 @@ def cmd_survey(root: str, conf: dict) -> int:
 
 
 def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
+    read_library_switch(root)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
     stamp = resolve_render_stamp(root)
@@ -4300,6 +4365,13 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
         view = render_asbuilt_view(root, conf)
     except Problem as exc:
         refused = exc
+    # TOOL-dLinkedLibrary-6 S3 — the library views beside it, by the same rules: written before plan(), a
+    # finding blocks no write, and a selector it cannot read is held, or declined here under staged.
+    library = {"state": "unread"}
+    try:
+        library = library_views.render_library_views(root, conf)
+    except ValueError as exc:
+        refused = refused or Problem(f"library views refused · {exc}")
     if staged and refused:
         # TOOL-aTrimmedWait-8 S1 — a decline writes nothing, so the view refusal is declined here,
         # before the first write, and not raised after the render is staged.
@@ -4314,13 +4386,16 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
         # TOOL-aTrimmedWait-4 — both paths write only what moved: a file left in place already holds
         # the bytes `write_text` would give it, so the tree is the one a full rewrite leaves.
         to_stage = []
-        if view["state"] == "armed" and derive_moved_artifacts(root, {view["rel"]: view["text"]}):
+        views = dict(library.get("views", {}))
+        if view["state"] == "armed":
+            views[view["rel"]] = view["text"]
+        for rel in derive_moved_artifacts(root, views):
+            view_path = os.path.join(root, rel)
             if staged:
-                to_stage.append(view["rel"])
-                view_path = os.path.join(root, view["rel"])
-                undo[view["rel"]] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
-            write_text(os.path.join(root, view["rel"]), view["text"])
-            written[view["rel"]] = view["text"]
+                to_stage.append(rel)
+                undo[rel] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
+            write_text(view_path, views[rel])
+            written[rel] = views[rel]
         artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, create_missing=True)
         if staged and guarded:
             print(f"build-index: render NOT staged — the data-loss guard holds {' '.join(sorted(guarded))}")
@@ -4382,6 +4457,13 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
     elif view["state"] == "armed":
         print(f"build-index: wrote the as-built view {view['rel']}")
         print_asbuilt_verdicts(view["findings"])
+    if library["state"] == "off":
+        print(library["line"])
+    elif library["state"] == "armed":
+        for rel in sorted(library["views"]):
+            print(f"build-index: wrote the library view {rel}")
+    # TOOL-dLinkedLibrary-6 S3 — a library finding fails no write, and a write that printed one leaves no stamp.
+    rc = print_library_verdicts(library) or rc
     if refused:
         raise refused
     # TOOL-aLightenedLoop-1 S2 — the stamp, only when `cmd_check` would exit 0 on the tree just written:
@@ -10941,6 +11023,23 @@ def cmd_selftest() -> int:
     test_asbuilt_view(arm)
     test_front_matter_schema(arm)
     test_forwarded_new_spec(arm)
+    # TOOL-dLinkedLibrary-13 S8 — the research-return kind's fixture, one arm per case, each reading the case's
+    # PASS line; the `design-unmarked` case fails where its planted design record passes the check.
+    for case in (None, *research_returns.PLANTS):
+        arm(f"TOOL-dLinkedLibrary-13 — research_returns.py --fixture{' --plant ' + case if case else ''}",
+            f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(research_returns.run_fixture(case)[0]))
+    # TOOL-dLinkedLibrary-6 S7 — the library views' fixture, one arm per case, each reading the case's PASS
+    # line; the `research-empty` case fails where an empty research view passes `--check`.
+    for case in (None, *library_views.PLANTS):
+        arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
+            f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
+    # TOOL-dLinkedLibrary-1 S12 — the reuse entries' and the decision rubric's fixtures, one arm per case, each
+    # reading the case's PASS line; the `accept-unproven` case fails where an unproven accept writes a part.
+    for module in (reuse_entries, decision_rubric):
+        for case in (None, *module.PLANTS):
+            arm(f"TOOL-dLinkedLibrary-1 — {module.__name__}.py --fixture{' --plant ' + case if case else ''}",
+                f"fixture {case or 'none'} · PASS",
+                lambda module=module, case=case: "\n".join(module.run_fixture(case)[0]))
 
     # THE SIBLING MODULE'S OWN ARMS RUN HERE, inside this leg, rather than as a leg of their own.
     # `backlog.py` is a LIBRARY with no bar leg and no adopter-visible verb; a second leg for it
@@ -11488,14 +11587,14 @@ def main(argv: list) -> int:
                     "--check-asbuilt",
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
-                    "--print-front-matter-findings", "--latest-records"):
+                    "--print-front-matter-findings", "--latest-records", "--reuse-scouts"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|"
+              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--reuse-scouts <slug>|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -11554,6 +11653,20 @@ def main(argv: list) -> int:
         except Problem as exc:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2
+    # `--reuse-scouts` (TOOL-dLinkedLibrary-2 S6): the house index's slot parses its stdout, so a refusal
+    # goes to stderr, exit 2.
+    if mode == "--reuse-scouts":
+        if len(argv) != 3 or not re.fullmatch(r"[A-Za-z0-9]+", argv[2]):
+            print("usage: gen_build_index.py --reuse-scouts <slug>", file=sys.stderr)
+            return 2
+        try:
+            rows = read_reuse_scouts(root, argv[2])
+        except OSError as exc:
+            print(f"build-index: --reuse-scouts: {exc}", file=sys.stderr)
+            return 2
+        for rel, ids, sha in rows:
+            print(f"{rel}\t{' '.join(ids)}\t{sha or '-'}")
+        return 0
     # `--asks` IS DISPATCHED OUTSIDE THE HANDLER BELOW, which prints its message to stdout. That is
     # right for every other mode and wrong for this one, whose stdout is a value a program parses:
     # a refusal printed there is a decode error rather than a refusal. `cmd_asks` owns all of its
