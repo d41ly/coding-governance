@@ -28,3 +28,4 @@ a builder runs no selfcheck. §5's sys.modules risk: no arm of `tools/govkit/sel
 - AC7 — `python -c` — the `govkit selftest` row's guard holds the four catalog files through `{prefix}`, and `leg_factory.py --check` printed `fresh · 234 legs, the manifest is what --write renders`
 - AC8 — `"$PY" -c` — the `ast` count of `check_descriptor_catalog_arms` calls in the body of `main` printed `1`
 - AC9 — `grep -n "CATALOG_JOINS" WIRE-INTO-PROJECT.md` — printed one line of the descriptor-authoring paragraph naming `LEG_KEYS`, `govkit selftest` and `CATALOG_JOINS`
+- seen-red — `govkit selftest` — red `5513ab01a` — green `5513ab01a` — `check_descriptor_catalog_arms`, by direct check over a scratch gov copy without `memory/builds/`: with `chunk` cut from LEG_RENDERED_KEYS the join named it; with `paths` cut from LEG_READ_MEMBERS the copy's selfcheck named the undeclared key, and the arm then ended on a KeyError

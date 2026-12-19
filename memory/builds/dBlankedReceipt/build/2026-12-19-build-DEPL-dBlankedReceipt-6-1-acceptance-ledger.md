@@ -20,3 +20,4 @@ arm's RED-first observation, are the main loop's at the close.
 - AC7 — `lk "$K" merge merged` printed `lookup fixture merge: setup FAIL — no MERGE_HEAD, so no merge is in progress`; `lk "$K" indel undeleted` printed `lookup fixture indel: setup FAIL — no commit deleting` with the lookup's path and `HEAD's history`
 - AC8 — `lk "$K" deleting kept` printed `lookup fixture deleting: setup FAIL — the index still holds` with the lookup's path
 - AC9 — the setup `hit` count printed `5`, and `grep -A1 '^out=\$(run_lookup_case' "$T"` printed each call followed by its own case's setup `hit`
+- seen-red — `memory-hygiene self-test` — red `5513ab01a` — green `5513ab01a` — `run_lookup_case` with its own hit and miss lines, by direct check: over the engine of f651fbfca the merge case failed on the section 10 verdict of tFixture-64 and the other cases passed; over this tree's engine every case passed
