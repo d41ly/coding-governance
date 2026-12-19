@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	239	85a1c45076fd9093f1b9a08a2d720c814
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	638	7ccc1b50be28cb8b726022dc5a8409d861c948af	widened:2026-11-21-build-TOOL-dWitnessedBar-108-widen-27
 tools/memory-tree/check-memory-hygiene.sh	2286	11db9678f40e97e6afe91cc0bd2dbbbd7db791b2	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40
-tools/memory-tree/check-memory-hygiene.test.sh	3937	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
+tools/memory-tree/check-memory-hygiene.test.sh	3944	3f40a1416cb5a503ca2b4863a5a64a5dad2b4720	widened:2026-12-19-build-TOOL-dQuickFold-5-widen-2
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -149,7 +149,7 @@ tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	474	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/tier2-review.test.sh	3800	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-15-widen-7
-tools/workflows/unattended-build.test.sh	3137	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-7
+tools/workflows/unattended-build.test.sh	3145	299d69ee32f3345c623b9d5dc1530629070f124e	widened:2026-12-14-build-TOOL-dQuickFold-5-widen-1
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15
 tools/hooks/actions-free.fixture.sh	168	c73e34154186571ed3862a7bf3821f08c944ea2f	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-3
