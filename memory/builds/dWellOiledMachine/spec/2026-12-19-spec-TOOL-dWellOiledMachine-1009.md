@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1009 — twelve source-posture legs green over this build's own files, each site fixed through its leg's remedy
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abf · streams tooling · order 102 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abf · streams tooling · order 102 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
