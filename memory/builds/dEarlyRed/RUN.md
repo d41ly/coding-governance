@@ -125,3 +125,12 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T22:39:41Z draw · re-dispatch · TOOL-dEarlyRed-12 · 15/18 · 20261214T223941Z-db3b8e
 
 2026-12-14T22:39:41Z dispatch · item 87f6da75 TOOL-dEarlyRed-12 · reason tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md help/slow-suites.md memory/map/generated/symbols.json memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-12-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-12.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-12-widen-12.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-12-widen-13.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-12-widen-14.md memory/builds/dEarlyRed/build/2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md memory/builds/dEarlyRed/build/2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md memory/builds/dEarlyRed/build/2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md
+2026-12-19T08:40:14Z draw · fix-pass · TOOL-dEarlyRed-9 · 16/18 · 20261219T084014Z-dfef33
+
+2026-12-19T08:40:14Z dispatch · item 9b57870a TOOL-dEarlyRed-9 · reason memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md
+2026-12-19T08:42:47Z draw · fix-pass · TOOL-dEarlyRed-10 · 17/18 · 20261219T084247Z-b7b647
+
+2026-12-19T08:42:47Z dispatch · item 9b57870a TOOL-dEarlyRed-10 · reason memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md
+2026-12-19T08:44:52Z draw · re-dispatch · TOOL-dEarlyRed-9 · 18/18 · 20261219T084452Z-817eb3
+
+2026-12-19T08:44:52Z dispatch · item 9b57870a TOOL-dEarlyRed-9 · reason memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md

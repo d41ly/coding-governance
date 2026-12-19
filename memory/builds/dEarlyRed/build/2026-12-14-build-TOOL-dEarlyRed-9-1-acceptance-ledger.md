@@ -24,3 +24,7 @@ loop at the close. The same goes for the RED-first observation of the third case
 - AC8 — `check_entry_bound` — `git grep -n 'check_entry_bound'` printed lines in `tools/run-gates/attr_cache.py` (the docstring, the def and its call) and one in `memory/map/generated/symbols.json`. `git grep -c 'run record'` counted 30 lines (DERIVED by that grep) in the README and 7 in the help page. `git grep -n 'trusts its caller' -- tools/run-gates/attr_cache.py` printed nothing and exited 1.
 - AC9 — `TOOL-dEarlyRed-11` — `git grep -n -e 'scratch-guard.js' -e 'gate-attr-cache' -- memory/builds/dEarlyRed/BACKLOG.md` printed one row, the ask `TOOL-dEarlyRed-11`. It names both, and carries an `accept` clause and a `seen` clause.
 - AC10 — `3457` — `python tools/gate-lint/sh_hygiene.py --shell-role --measure . tools/run-gates/run-gates.test.sh` printed 3457 code lines, up from the row's 3440. That is the second field of the file's row in `memory/project/shell-role.txt`, whose last field names `2026-12-14-build-TOOL-dEarlyRed-9-widen-9`. The spawn-idiom counts for the suite were read through `sh_hygiene.scan_spawn_tree`: cat-file 27, date-fmt 1, path-subst 12, printf-subst 2, pure-fn-subst 11 and var-pipe 166. Each equals its row, so no spawn-idiom row moved.
+
+## At the close
+
+- AC7 — `OWN · green at R` — stays owed: the owner ruled "Land with them owed" (relayed by dFreeFlow, 2026-12-15), so arm 7c's third case is not run before landing; the wrap-up names it.
