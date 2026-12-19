@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-17 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-17
+**Caused-by:** TOOL-dWellOiledMachine-17
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon excepted (`lexicon OK`,
 and `--suggest` OK for each new function name). The criteria were observed on 2026-12-05 at base `3fc89ad0f`

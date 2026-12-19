@@ -28,7 +28,7 @@
 - level 5 · role · loads with its role — .claude/agents/*.md
 - level 6 · task · loads with the task — no registered document
 - level 7 · records · loads as evidence only — no registered document
-- preset — standard (the default) · 2 key(s) differ: policy.py preset --diff
+- preset — standard (the default) · 4 key(s) differ: policy.py preset --diff
 
 ## The core principles — fixed
 
@@ -100,9 +100,9 @@
 - [left-shift] Every confirmed finding becomes a gate for its class, or an entry in this project's own bug-class checklist where no gate fits.
 - [bar] The merge bar is the floor and reviews cover only what it cannot: one command runs it, and it is green at the push boundary.
 - [cost] Cost is a verdict: every suite declares a wall-clock ceiling and reds on a breach, because a check nobody can afford to run is never run.
-- [small] Work in small units, one stream each, merged to local branch/compassionate-antonelli-90535c often; risky behaviour lands dark behind a default-off switch.
-- [isolate] Isolate work and runtime: branch/compassionate-antonelli-90535c lives in one tree, and every unit in its own worktree with its own ports and databases.
-- [land] Land on local branch/compassionate-antonelli-90535c as a `--no-ff` merge, gate it, then push; the merge and the push need the request's mandate: an explicit ask, or the build README a run authorizes.
+- [small] Work in small units, one stream each, merged to local main often; risky behaviour lands dark behind a default-off switch.
+- [isolate] Isolate work and runtime: main lives in one tree, and every unit in its own worktree with its own ports and databases.
+- [land] Land on local main as a `--no-ff` merge, gate it, then push; the merge and the push need the request's mandate: an explicit ask, or the build README a run authorizes.
 - [post-merge] A scoped landing needs a full bar declared to run after the merge, and its red forces the full bar on every later landing until a full green descends from it.
 - [reconcile] Reconcile shared records additively and diff a merge against both parents; a generated index is re-rendered, never merged.
 - [migrations] Migrations are reversible, tested up, down and up again, and two forks of one parent reconcile through a merge revision, never a rebase.
@@ -128,8 +128,8 @@
 
 <!-- microformats -->
 - `committed — <sha> · <branch> · <subject>`
-- `pushed — <remote>/branch/compassionate-antonelli-90535c · <old>..<new> · ff · <n> commits`
-- `merged — --no-ff <branch> → branch/compassionate-antonelli-90535c · <sha>[ · post-merge gates GREEN]`
+- `pushed — <remote>/main · <old>..<new> · ff · <n> commits`
+- `merged — --no-ff <branch> → main · <sha>[ · post-merge gates GREEN]`
 - `gates — GREEN · <leg> · <leg> …`
 - `skipped — <leg> · <why>`
 - `up — <service> :<port> · <tree> · admin <user> · creds in <where-they-live>`

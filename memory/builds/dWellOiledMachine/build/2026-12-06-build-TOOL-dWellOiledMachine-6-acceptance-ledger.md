@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-6 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-6
+**Caused-by:** TOOL-dWellOiledMachine-6
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass except the naming lexicon, whose run
 printed `lexicon OK` once the supervisor's eight new names were re-spelled with declared verbs (`run_beat`,

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-67 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-67
+**Caused-by:** TOOL-dWellOiledMachine-67
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass but the naming lexicon, which
 answered OK for the one new function name, `run_shipped_table`. The criteria were observed on 2026-12-07 at base

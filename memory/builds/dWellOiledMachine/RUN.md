@@ -1454,3 +1454,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T16:08:40Z rescope · item add TOOL-dWellOiledMachine-1011 · reason the suites the gate sweep found red over expectations this build left stale, two merged texts and one merge arm
 
 2026-12-19T16:08:44Z rescope · item add TOOL-dWellOiledMachine-1012 · reason beat.py members and the live offer read, approved in specs 52 and 54, which unit 1007's act serves and no unit held
+
+2026-12-19T16:25:34Z brief · item TOOL-dWellOiledMachine-1001 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

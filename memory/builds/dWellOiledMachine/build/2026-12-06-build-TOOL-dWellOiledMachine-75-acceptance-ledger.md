@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-75 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-75
+**Caused-by:** TOOL-dWellOiledMachine-75
 
 No merge bar and no self-test suite ran in this pass, and `dispatch.test.sh` did not run either.
 The criteria were observed on 2026-12-14 at base `5d79a0326`, with this pass's change applied, on node a (win32). <!-- PINNED 2026-12-14 -->

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-86 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-86
+**Caused-by:** TOOL-dWellOiledMachine-86
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon excepted (`lexicon OK`).
 The criteria were observed on 2026-12-05 at base `a3de1d571` by a `python -c` probe of

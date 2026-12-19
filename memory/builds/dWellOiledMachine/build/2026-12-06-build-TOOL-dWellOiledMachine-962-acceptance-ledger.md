@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-962 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-962
+**Caused-by:** TOOL-dWellOiledMachine-962
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon
 (`python tools/lexicon/lexicon.py --check`, OK, and `--suggest` OK for each new function name). The criteria were

@@ -7,6 +7,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90.md) | widen | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1010-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1010-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

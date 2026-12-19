@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-994 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-994
+**Caused-by:** TOOL-dWellOiledMachine-994
 
 This pass ran no merge bar and no self-test suite; the one gate it ran is the naming lexicon, `lexicon.py --check`.
 The pass started from base `123feedca`. `checkAllowance` in `tools/runtime/dispatch.js` now tests a PowerShell rule's

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-4 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-4
+**Caused-by:** TOOL-dWellOiledMachine-4
 
 No merge bar and no self-test suite ran in this pass. The only gate leg run was the naming lexicon
 (`python tools/lexicon/lexicon.py --check`, exit 0, P1 offenders at the pin, 1468). <!-- PINNED 2026-12-14 -->

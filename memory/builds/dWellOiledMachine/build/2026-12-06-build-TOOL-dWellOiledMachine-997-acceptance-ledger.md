@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-997 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-997
+**Caused-by:** TOOL-dWellOiledMachine-997
 
 No merge bar and no self-test suite ran in this pass. A hook refused the bare `workspace.py --fixture`, the argv of
 the 'runtime workspace fixtures' leg, so single plants ran in its place. The rest was observed on 2026-12-19 over

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-973 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-973
+**Caused-by:** TOOL-dWellOiledMachine-973
 
 This pass ran no merge bar and no self-test suite; the one gate it ran is the naming lexicon (`lexicon.py --check`, OK in 17.10 s, and `lexicon.py --tags` over the 7 new unit tags and 8 message keys, 15 graded, 0 refused, PINNED 2026-12-19).
 The pass started from base `e07c7a4f5`. It moves orient-counterfactual's one kickoff prompt, and every branch it chooses, into 8 `harness.orient-counterfactual.<name>` sections (PINNED 2026-12-19) of `tools/playbook/templates/harness-prompt.template.md`.

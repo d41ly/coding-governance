@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-21 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-21
+**Caused-by:** TOOL-dWellOiledMachine-21
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon, which read
 no offender in a changed file. The criteria were observed on 2026-12-06 at base `d576303df` with this

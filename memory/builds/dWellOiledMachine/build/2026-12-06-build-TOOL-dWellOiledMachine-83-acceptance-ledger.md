@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-83 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-83
+**Caused-by:** TOOL-dWellOiledMachine-83
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass but the naming lexicon: no function
 name was minted, and `python tools/lexicon/lexicon.py --check` printed `lexicon OK`. The criteria were observed on 2026-12-13 at the pass's base `e3a722fb6`, over

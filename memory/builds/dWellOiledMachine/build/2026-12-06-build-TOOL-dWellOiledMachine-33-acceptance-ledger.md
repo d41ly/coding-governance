@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-33 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-33
+**Caused-by:** TOOL-dWellOiledMachine-33
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass, except the naming lexicon, which
 printed `lexicon OK`. The criteria were observed on 2026-12-07 at the rev-10 re-dispatch's base `a5f7be39e`, over

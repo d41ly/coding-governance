@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-991 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-991
+**Caused-by:** TOOL-dWellOiledMachine-991
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon
 (`python tools/lexicon/lexicon.py --check`, `lexicon OK`). Each criterion was observed with the unit's own CLI at

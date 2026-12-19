@@ -2,7 +2,7 @@
 
 **Serves:** deviation TOOL-dWellOiledMachine-90
 
-- **Departs from:** `TOOL-dWellOiledMachine-90@rev-9 [§2 S9 S18 S19 S31 S32 S37 S40 S43 S46 S47 S50]`
+- **Departs from:** TOOL-dWellOiledMachine-90@rev-9 [§2 S9 S18 S19 S31 S32 S37 S40 S43 S46 S47 S50]
 - **Hand-off:** spec-to-code
 - **Before:** the spec puts eleven more items in this one unit: the static require probe (S9) and the two hook refusal cases (S40); the intake's `requests-unwritable` plant (S18); the tick's Windows pid and the `unknown` claim's age bound (S19, S50); the `machine` binding arm in five readers (S31); the graveyard's `reaper` file, its restore and its rename outcomes (S32, S46, S47); the hold's reader cut (S43); and the measured `runtime selftest` budget (S37).
 - **After:** none of the eleven is built. This pass built S16, S17, S23, S24, S25, S28, S29, S35, S38, S41, S45, S49, S52 and S55 and folded the items already at HEAD. The eleven stay open for a follow-on unit, as spec 79's unbuilt items went to TOOL-dWellOiledMachine-992. S37 needs the suite run once, which a pass may not do, so it belongs to the main loop or to that unit. S31 changes who skips orientation and who carries `Gov-*` trailers, a security surface each reader has to be read for separately.

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-995 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-995
+**Caused-by:** TOOL-dWellOiledMachine-995
 
 No merge bar and no self-test suite ran in this pass. A hook refused `leg_factory.py --conform`, the argv of the
 `gate-leg conformance` leg, so no criterion below rests on that command over the live tree. What was observed was

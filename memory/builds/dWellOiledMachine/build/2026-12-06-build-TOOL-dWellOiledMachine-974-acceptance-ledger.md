@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-974 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-974
+**Caused-by:** TOOL-dWellOiledMachine-974
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon. The criteria
 were observed on 2026-12-06 at base `a57431fa9` with this pass's change applied, from the worktree root,

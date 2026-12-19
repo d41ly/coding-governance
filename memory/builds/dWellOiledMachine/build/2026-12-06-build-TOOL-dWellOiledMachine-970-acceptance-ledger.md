@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-970 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-970
+**Caused-by:** TOOL-dWellOiledMachine-970
 
 This pass ran no merge bar and no self-test suite; the one gate it ran is the naming lexicon (`lexicon.py --check`, OK in 17.61 s, and `lexicon.py --tags` over the 50 new unit tags and message keys, 0 refused, PINNED 2026-12-19).
 The pass started from base `ed1e28e2c`. It moves drift-audit-code's three agent texts, the find, the verify and the synthesis, and every fragment they compose, into 17 `harness.drift-audit-code.<name>` sections (PINNED 2026-12-19) of `tools/playbook/templates/harness-prompt.template.md`.

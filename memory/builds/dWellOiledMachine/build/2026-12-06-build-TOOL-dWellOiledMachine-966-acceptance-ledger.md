@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-966 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-966
+**Caused-by:** TOOL-dWellOiledMachine-966
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass, except the naming lexicon, which
 printed `lexicon OK`. The criteria were observed on 2026-12-06 at base `b21464269`, over the pass's working tree.

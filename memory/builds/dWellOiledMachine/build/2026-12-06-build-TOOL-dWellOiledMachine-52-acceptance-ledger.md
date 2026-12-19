@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-52 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-52
+**Caused-by:** TOOL-dWellOiledMachine-52
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon
 (`python tools/lexicon/lexicon.py --check`, OK, `VERB_OFFENDER_PIN` unchanged at 1468: every function minted <!-- PINNED 2026-12-14 -->

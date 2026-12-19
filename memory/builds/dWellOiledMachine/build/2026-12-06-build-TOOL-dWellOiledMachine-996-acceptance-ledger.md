@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-996 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-996
+**Caused-by:** TOOL-dWellOiledMachine-996
 
 No merge bar and no self-test suite ran in this pass. A hook refused the bare `py_reads.py`, the argv of the
 'python reads' leg, so AC2 is owed to the close. The rest was observed on 2026-12-19 at base `455a60b97` with this

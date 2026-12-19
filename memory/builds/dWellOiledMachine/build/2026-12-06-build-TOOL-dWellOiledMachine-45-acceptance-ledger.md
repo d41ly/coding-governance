@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-45 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-45
+**Caused-by:** TOOL-dWellOiledMachine-45
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon
 (`python tools/lexicon/lexicon.py --check`, OK, its `VERB_OFFENDER_PIN` re-measured 1466 for `admit`'s one arrival,

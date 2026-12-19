@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-972 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-972
+**Caused-by:** TOOL-dWellOiledMachine-972
 
 This pass ran no merge bar and no self-test suite; the one gate it ran is the naming lexicon (`lexicon.py --check`, OK in 17.23 s, and `lexicon.py --tags` over the 25 new unit tags and 18 message keys, 43 graded, 0 refused, PINNED 2026-12-19).
 The pass started from base `9e747bef7`. It moves unattended-unit's one builder prompt, and every fragment it composes, into 18 `harness.unattended-unit.<name>` sections (PINNED 2026-12-19) of `tools/playbook/templates/harness-prompt.template.md`.

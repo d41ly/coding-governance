@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-48 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-48
+**Caused-by:** TOOL-dWellOiledMachine-48
 
 No merge bar and no self-test suite ran in this pass. Each criterion was observed through
 `tools/runtime/owner_fixture.py --case <name>`, the unit's own fixture, over scratch worlds under `%TEMP%`, on

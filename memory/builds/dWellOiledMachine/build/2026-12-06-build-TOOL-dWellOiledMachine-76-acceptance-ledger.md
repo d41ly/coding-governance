@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-76 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-76
+**Caused-by:** TOOL-dWellOiledMachine-76
 
 No merge bar and no self-test suite ran in this pass. Each criterion was observed through `intake.py fixture`, the
 unit's own CLI, over scratch repositories, on node a (win32), with this pass's change applied.

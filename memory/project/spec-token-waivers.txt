@@ -38,16 +38,10 @@ spawn-guard self-test <- tools/workflows/reuse-scout.js	2	8f621a161c3343306ee349
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/.unattended.conf.example	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
 runtime session-binding fixtures <- skills/session-kickoff/manifest-check.sh	1	f699be92244331a9e9432f2737d92a2fe326d59e	widened:2026-12-13-build-TOOL-dWellOiledMachine-12-widen-36
-adopt instructions selftest <- tools/unattended/	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt instructions selftest <- tools/unattended/.unattended.conf.example	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt instructions selftest <- tools/unattended/VERBS.template.md	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt instructions selftest <- tools/unattended/check-driver-populations.sh	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt program selftest <- tools/unattended/	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt program selftest <- tools/unattended/.unattended.conf.example	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt program selftest <- tools/unattended/VERBS.template.md	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-adopt program selftest <- tools/unattended/check-driver-populations.sh	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/DECISIONS.md:230	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/codebase-map.md:43	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/memory-tree-merge-driver.md:142	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/memory-tree-merge-driver.md:38	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/memory-tree-merge-driver.md:49	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+tools/unattended/gate-guard.js	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
+tools/unattended/gate-guard.fragment.json	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90

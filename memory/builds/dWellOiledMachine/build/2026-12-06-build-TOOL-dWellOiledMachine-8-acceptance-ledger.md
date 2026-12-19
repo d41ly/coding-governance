@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-8 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-8
+**Caused-by:** TOOL-dWellOiledMachine-8
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass except the naming lexicon
 (`python tools/lexicon/lexicon.py`, OK at the re-measured verb pin). The criteria were observed on 2026-12-13 at the

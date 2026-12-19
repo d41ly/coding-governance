@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-68 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-68
+**Caused-by:** TOOL-dWellOiledMachine-68
 
 No merge bar and no self-test suite ran in this pass, and no gate leg: the role hook refused the runlog adopter's
 `--check`, the "runlog skill wiring" leg, so the adopters were observed by `--scaffold` alone. No new function

@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-39 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-39
+**Caused-by:** TOOL-dWellOiledMachine-39
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass but the naming lexicon, which
 answered OK for each new function name. The criteria were observed on 2026-12-07 at base `7d6f9fb69` (PINNED

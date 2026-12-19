@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-72 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-72
+**Caused-by:** TOOL-dWellOiledMachine-72
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon's `--suggest` excepted
 (OK for `check_pruned_head` and `test_record_pruned_verify`). The criteria were observed on 2026-12-05 at base

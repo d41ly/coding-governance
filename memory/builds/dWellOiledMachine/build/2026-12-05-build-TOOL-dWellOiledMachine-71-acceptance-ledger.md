@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-71 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-71
+**Caused-by:** TOOL-dWellOiledMachine-71
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon. The criteria
 were observed on 2026-12-06 at base `6c318bcb4` with this pass's change applied, by `tools/settings-merge.py`

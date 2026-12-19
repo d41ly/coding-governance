@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-11 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-11
+**Caused-by:** TOOL-dWellOiledMachine-11
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass, except the naming lexicon. The
 criteria were observed on 2026-12-07 at base `217ec8ad5`, over the pass's working tree, and re-observed at the

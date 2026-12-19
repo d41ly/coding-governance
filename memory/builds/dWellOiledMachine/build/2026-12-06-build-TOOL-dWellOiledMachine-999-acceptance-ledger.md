@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-999 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-999
+**Caused-by:** TOOL-dWellOiledMachine-999
 
 No merge bar and no self-test suite ran in this pass, and no command carrying a `--selftest` flag. The rest was
 observed on 2026-12-19 over base `74a211cd8` with this pass's change applied. Each staged break was made in the

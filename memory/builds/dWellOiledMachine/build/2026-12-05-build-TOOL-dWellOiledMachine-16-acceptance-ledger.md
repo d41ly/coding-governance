@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-16 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-16
+**Caused-by:** TOOL-dWellOiledMachine-16
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon's own run
 excepted. The criteria were observed on 2026-12-05 at base `54b9d4cdc` by the unit's own CLIs and

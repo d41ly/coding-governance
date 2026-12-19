@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-977 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-977
+**Caused-by:** TOOL-dWellOiledMachine-977
 
 No merge bar and no self-test suite ran in this pass, and no gate leg. The criteria were observed on 2026-12-13
 (PINNED 2026-12-13) at base `6994ab12`, from the worktree root, by §6's own commands. The line is the one the

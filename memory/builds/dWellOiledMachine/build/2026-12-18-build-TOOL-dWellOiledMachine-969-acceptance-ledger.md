@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-969 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-969
+**Caused-by:** TOOL-dWellOiledMachine-969
 
 This pass ran no merge bar and no self-test suite; the one gate it ran is the naming lexicon (`lexicon.py`, OK,
 and `lexicon.py --tags` over the 91 new unit tags and 54 message keys, 145 graded, 0 refused, PINNED 2026-12-18).

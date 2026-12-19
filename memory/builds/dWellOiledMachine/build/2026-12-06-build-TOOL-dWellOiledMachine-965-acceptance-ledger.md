@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-965 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-965
+**Caused-by:** TOOL-dWellOiledMachine-965
 
 The builder ran no merge bar, no self-test suite and no gate leg in this pass, except the naming lexicon. Its
 `--offenders` listing names no identifier this pass added. The criteria were observed on 2026-12-06 at base

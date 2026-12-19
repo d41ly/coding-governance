@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-82 — acceptance ledger
 
 **Serves:** journal TOOL-dWellOiledMachine-82
+**Caused-by:** TOOL-dWellOiledMachine-82
 
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon. The criteria
 were observed on 2026-12-06 at base `5b27e607c` with this pass's change applied, by a probe script outside
