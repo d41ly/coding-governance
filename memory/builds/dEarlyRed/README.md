@@ -1,7 +1,7 @@
 ---
 slug: dEarlyRed
 opened: 2026-12-14
-ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 TOOL-dEarlyRed-14
+ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 TOOL-dEarlyRed-14 TOOL-dEarlyRed-15
 authorized-by: prompt
 ---
 
@@ -76,7 +76,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 12 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 TOOL-dEarlyRed-14
+ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 TOOL-dEarlyRed-14 TOOL-dEarlyRed-15
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -130,6 +130,6 @@ Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carr
 | flake | `2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md` |
 | research | `2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md`, `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
 | logs | `2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md` and 11 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
