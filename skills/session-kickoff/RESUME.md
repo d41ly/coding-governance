@@ -20,6 +20,16 @@ A card whose last READY line is not `READY — none yet` is oriented (`kickoff.r
 `## classes`, `## open` and `## pockets`, then go to Step 5's hand-back, not re-running Steps 2 to 4.
 No such card → the full kickoff.
 
+## Re-pointing a card to this tree
+
+A resumed session whose card names another tree, its `tree —` cell's first field not this tree's
+toplevel, re-points it with one command run in this tree, before any commit:
+`manifest-check.sh --card --rebind --session <sid>`. It re-renders the `tree —` line here and sets
+the READY line's branch and `base` to this tree's, keeping `## task`, `## read`, `## route` and every
+other section, and prints `rebound — <card file> · tree <old> → <new>`. It never re-runs the
+kickoff. A card still reading `READY — none yet` is refused with exit 1: run the full kickoff in this
+tree instead.
+
 ## Step 2b's repair of a `## pockets` fact
 
 In Step 2b's repair, a §B fact that is a level-2 unit the card prints under `## pockets` is repaired
