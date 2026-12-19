@@ -1366,3 +1366,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-18T23:49:37Z brief · item TOOL-dWellOiledMachine-972 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T00:15:22Z fix-pass · item TOOL-dWellOiledMachine-972 · reason reds 0 · CONVERGED
+
+2026-12-19T00:48:53Z dispatch · item e07c7a4f TOOL-dWellOiledMachine-973 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/playbook/templates/harness-prompt.template.md tools/workflows/instructions.toml tools/workflows/orient-counterfactual.js memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-973-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-973.md
+
+2026-12-19T00:52:20Z brief · item TOOL-dWellOiledMachine-973 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

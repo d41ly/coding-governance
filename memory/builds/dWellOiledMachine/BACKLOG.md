@@ -32,3 +32,15 @@
 - SEV · TOOL-dWellOiledMachine-987 · LOW · the copied mailbox does not say which message was left open
 - SEV · TOOL-dWellOiledMachine-988 · MED · a held unit loses its lease mid-unit, since no push it makes can renew it
 - SEV · TOOL-dWellOiledMachine-989 · LOW · a unit that deletes a file its CLOSED spec cites can never turn its own pass leg green
+- KEEP · TOOL-dWellOiledMachine-128 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-129 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-130 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-131 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-961 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-963 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-983 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-985 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-986 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-987 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-988 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
+- KEEP · TOOL-dWellOiledMachine-989 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
