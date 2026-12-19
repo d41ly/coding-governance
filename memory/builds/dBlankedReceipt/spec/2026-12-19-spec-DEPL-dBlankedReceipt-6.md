@@ -1,11 +1,14 @@
 # DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md) | log | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-12.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-12.md) | deviation | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-13.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-13.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-6-disposition-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-disposition-5.md) | disposition | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md) | override | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md) | log | — |
