@@ -17,6 +17,7 @@
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyRed-5-red-fix-1.md](../build/2026-12-19-build-TOOL-dEarlyRed-5-red-fix-1.md) | red-fix | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
