@@ -4,8 +4,11 @@ supervisor's lease beat to every project the node serves (TOOL-dWellOiledMachine
 
     python beat.py render                    one `<key>: <value>` line per NODE_BEAT_KEYS member, exit 0;
                                              `beat — refused · <key> · not a node value`, exit 1
+    python beat.py members [--repo <root>]   one line per node with a live lease carrying a node beat, exit 0;
+                                             `beat — members not read · <why>`, exit 2
     python beat.py fixture [--case <name>] [--plant <break>]
-                                             the cases over a scratch node home, `lease-fields` over a scratch remote
+                                             the cases over a scratch node home, `lease-fields` and `members` over a
+                                             scratch remote
 
 `render_node_beat` reads the node profile (`profile.read_node_profile`, I6) and the node ledgers
 (`ledgers.read_node_ledgers`, I23): `node-capacity` the profile's `capacity`; `node-free-slots` that less every
@@ -26,9 +29,14 @@ THE WIRING: `unattended.sh`'s `write_claim_beat` runs `render` before it writes,
 lines of an exit 0 to the record of that beat and of no other write. The driver's `--lease fields <key>...` prints
 them back per lease, its LEASE_NODE_KEYS the same seven in the same order (TOOL-dWellOiledMachine-1007).
 
-WHAT IT DOES NOT CHECK: `members`, membership read from live beats (S5), is not built; the act it reads is
-`--lease fields`. Nor a plan source naming a project, since the source is a lowercase word the node's own plan
-reader writes; nor a load above one CPU's worth, clamped to 1.
+MEMBERSHIP (TOOL-dWellOiledMachine-1012) is read and never stored: `members` joins the driver's `--claims` to its
+`--lease fields` on the lease's name, through `discover.py`, and prints `<tag> · capacity <n> · free <m> · load <x> ·
+beat <utc>` per fleet tag, or `beat — no live node beat`. An unread fleet is never an empty one: its exit is 2.
+
+WHAT IT DOES NOT CHECK: a node that holds no live lease in this project, which `members` does not list; a lease that
+changed hands between its two reads, whose line can carry the old tag with the new holder's values until the next
+run; a plan source naming a project, since the source is a lowercase word the node's own plan reader writes; a load
+above one CPU's worth, clamped to 1.
 """
 from __future__ import annotations
 
@@ -51,6 +59,7 @@ import profile  # noqa: E402
 SAY = "beat"
 NODE_BEAT_KEYS = ("node-capacity", "node-free-slots", "node-load", "node-load-source", "node-hold", "node-plan",
                   "node-unaccounted")
+MEMBER_KEYS = ("node-capacity", "node-free-slots", "node-load", "beat-utc")   # what `members` reads of a lease
 DASH = "-"
 COUNT_RE = re.compile(r"[0-9]+")
 DECIMAL_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
@@ -159,6 +168,31 @@ def check_node_beat(lines, profile_doc) -> str:
     return ""
 
 
+# ------------------------------------------------------------------------------------------ the members
+def derive_member_rows(claims, fields) -> list:
+    """One line per fleet tag of `claims` whose lease reads `live` and holds a node value in `fields`, sorted by tag; a
+    tag's newest `beat-utc` wins, its stamps being one node's clock."""
+    newest = {}
+    for name, tag, _status, _age, verdict in claims:
+        values = fields.get(name)
+        if verdict == "live" and values and any(v != DASH for v in values[:3]) \
+                and (tag not in newest or values[3] > newest[tag][3]):
+            newest[tag] = values
+    return [f"{tag} · capacity {c} · free {f} · load {x} · beat {at}" for tag, (c, f, x, at) in sorted(newest.items())]
+
+
+def run_members(repo) -> int:
+    """The `members` verb's lines printed; 0, or 2 where either read was refused or not answered."""
+    import discover  # lazily: `render` runs on every beat and needs no loop or roles reader
+    try:
+        lines = derive_member_rows(discover.read_claim_lines(repo), discover.read_lease_fields(repo, *MEMBER_KEYS))
+    except (discover.DiscoverRefused, OSError) as exc:   # OSError: a root that is no directory
+        print(f"{SAY} — members not read · {exc}")
+        return 2
+    print("\n".join(lines) or f"{SAY} — no live node beat")
+    return 0
+
+
 def main(argv) -> int:
     if hasattr(sys.stdout, "reconfigure"):   # the fixture runs a verb under a captured stdout
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
@@ -166,6 +200,8 @@ def main(argv) -> int:
         lines = render_node_beat()
         print("\n".join(lines))
         return 1 if lines[0].startswith(f"{SAY} — refused") else 0
+    if argv == ["members"] or (len(argv) == 3 and argv[:2] == ["members", "--repo"]):
+        return run_members(pathlib.Path(argv[2] if len(argv) == 3 else ".").absolute())
     if argv[:1] == ["fixture"]:
         opts = dict(zip(argv[1::2], argv[2::2]))
         if len(argv) % 2 and set(opts) <= {"--case", "--plant"} and opts.get("--case") in (None, *CASE_RUNS) \
@@ -206,11 +242,11 @@ class Fixture:
     def write(self):
         ledgers.write_ledger_files(ledgers.resolve_ledgers_dir(), self.led)
 
-    def run_render(self):
-        """`beat.py render` in this process -> (exit, stdout)."""
+    def run_verb(self, *argv):
+        """`beat.py <argv>` in this process, so a plant reaches it -> (exit, stdout)."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = main(["render"])
+            rc = main(list(argv))
         return rc, out.getvalue()
 
     def remove(self):
@@ -226,7 +262,7 @@ def run_case_render():
     """AC1: capacity 6, reservations of 3 and 1, pool `personal` with no reading."""
     fx = Fixture()
     try:
-        rc, out = fx.run_render()
+        rc, out = fx.run_verb("render")
         names = [n for n in (*FX_PROJECTS, *FX_ACTS, "item.build.unit") if n in out]
         return [("AC1 render prints node-capacity: 6 and node-free-slots: 2", rc == 0 and "node-capacity: 6\n" in out
                  and "node-free-slots: 2\n" in out, (rc, out)),
@@ -248,9 +284,9 @@ def run_case_load():
             super().__init__(*a, **k)
     subprocess.Popen = CountedPopen
     try:
-        rc1, first = fx.run_render()
+        rc1, first = fx.run_verb("render")
         time.sleep(1)
-        rc2, second = fx.run_render()
+        rc2, second = fx.run_verb("render")
     finally:
         subprocess.Popen = real
         fx.remove()
@@ -274,7 +310,7 @@ def run_case_foreign_build():
                                                    "read-utc": ledgers.render_utc(ledgers.read_utc_now()),
                                                    "hold-until": ledgers.render_utc(ahead)}
         fx.write()
-        rc, out = fx.run_render()
+        rc, out = fx.run_verb("render")
         return [("AC3 render refuses the hold, exit 1", rc == 1 and out == "beat — refused · node-hold · not a node value\n",
                  (rc, out)),
                 ("AC3 no node- line and no `fy` is printed", not any(ln.startswith("node-") for ln in out.splitlines()) and "fy" not in out,
@@ -283,43 +319,57 @@ def run_case_foreign_build():
         fx.remove()
 
 
+def build_lease_world(top):
+    """A bare remote `o.git` and its clone `a` under `top`, claims on -> (origin, repo, run_git, write_conf,
+    write_lease); `write_lease` plants one `live` build lease and returns its commit."""
+    origin, repo = top / "o.git", top / "a"
+
+    def run_git(*args, text=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        p = subprocess.run(["git", *args], cwd=top, env=env, input=text if text is not None else "",
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=60, check=True)
+        return p.stdout.strip()
+
+    def write_conf(claims):
+        (repo / ".unattended.conf").write_text(f'MEMORY_ROOT=memory\nRUN_CLAIMS="{claims}"\n', encoding="utf-8",
+                                               newline="\n")
+
+    def write_commit(ref, msg):
+        tree = run_git("--git-dir", str(origin), "mktree")
+        c = run_git("--git-dir", str(origin), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", tree, text=msg)
+        run_git("--git-dir", str(origin), "update-ref", ref, c)
+        return c
+
+    def write_lease(slug, offer=DASH, node_lines="", tag="z", hours=0):
+        at = ledgers.render_utc(ledgers.read_utc_now() - ledgers.datetime.timedelta(hours=hours))
+        msg = (f"gov-claim {slug}/build\n\nslug: {slug}\nnode: other\nhost: h\nsession: s9\nkeepalive: k\n"
+               f"status: live\nlease-utc: {at}\nbeat-utc: {at}\nepoch: 1\nkind: build\nfleet-tag: {tag}\nrenews: yes\n"
+               f"witness: -\noffer: {offer}\noffer-deadline: -\nlast-fetch: -\nclock-offset: -\n" + node_lines)
+        return write_commit(f"refs/gov/leases/{slug}/build", msg)
+
+    run_git("init", "-q", "--bare", "-b", "main", str(origin))
+    write_commit("refs/heads/main", "base\n")   # with no default branch no policy reads, and every verdict is `unknown`
+    run_git("clone", "-q", str(origin), str(repo))
+    write_conf("on")
+    return origin, repo, run_git, write_conf, write_lease
+
+
 def run_case_lease_fields():
     """TOOL-dWellOiledMachine-1007 AC1, AC2: the driver's `--lease fields` over a bare remote holding two planted build
     leases, `fx` with every node beat key and no offer, `gy` with an offer and no node beat key."""
     import owner_items  # lazily: `render` runs on every beat and needs no driver
     fx = Fixture()
     try:
-        origin, repo, conf = fx.top / "o.git", fx.top / "a", fx.top / "a" / ".unattended.conf"
-
-        def run_git(*args, text=None):
-            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-            p = subprocess.run(["git", *args], cwd=fx.top, env=env, input=text if text is not None else "",
-                               capture_output=True, encoding="utf-8", errors="replace", timeout=60, check=True)
-            return p.stdout.strip()
-
-        def write_conf(claims):
-            conf.write_text(f'MEMORY_ROOT=memory\nRUN_CLAIMS="{claims}"\n', encoding="utf-8", newline="\n")
-
-        def write_lease(slug, offer, node_lines):
-            at = ledgers.render_utc(ledgers.read_utc_now())
-            msg = (f"gov-claim {slug}/build\n\nslug: {slug}\nnode: other\nhost: h\nsession: s9\nkeepalive: k\n"
-                   f"status: live\nlease-utc: {at}\nbeat-utc: {at}\nepoch: 1\nkind: build\nfleet-tag: z\nrenews: yes\n"
-                   f"witness: -\noffer: {offer}\noffer-deadline: -\nlast-fetch: -\nclock-offset: -\n" + node_lines)
-            tree = run_git("--git-dir", str(origin), "mktree")
-            c = run_git("--git-dir", str(origin), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", tree, text=msg)
-            run_git("--git-dir", str(origin), "update-ref", f"refs/gov/leases/{slug}/build", c)
+        origin, repo, run_git, write_conf, write_lease = build_lease_world(fx.top)
 
         def run_driver(*args):
             rc, out = owner_items.run_driver(repo, *args)   # stderr's conf-default notes are not the answer
             return rc, [ln for ln in out.splitlines() if not ln.startswith("unattended: NOTE")]
 
-        run_git("init", "-q", "--bare", "-b", "main", str(origin))
-        run_git("clone", "-q", str(origin), str(repo))
-        write_conf("on")
         planted = {k: [f"v{i}"] for i, k in enumerate(NODE_BEAT_KEYS)}
         planted.update({"node-capacity": ["6"], "node-hold": ["pa@2026-12-19T00:00:00Z", "pb@2026-12-20T00:00:00Z"]})
-        write_lease("fx", DASH, "".join(f"{k}: {v}\n" for k, vals in planted.items() for v in vals))
-        write_lease("gy", "b/s1", "")
+        write_lease("fx", node_lines="".join(f"{k}: {v}\n" for k, vals in planted.items() for v in vals))
+        write_lease("gy", offer="b/s1")
         two = run_driver("--lease", "fields", "node-capacity", "offer")
         seven = run_driver("--lease", "fields", *NODE_BEAT_KEYS)
         claims = run_driver("--claims")
@@ -351,12 +401,62 @@ def run_case_lease_fields():
         fx.remove()
 
 
+def run_case_members():
+    """TOOL-dWellOiledMachine-1012 AC1, AC2: `members` over four planted leases, tag `a` beating now and an hour ago,
+    tag `b` beating last 25 hours ago and tag `c` with no node line; then claims off, a key the act refuses, the
+    remote moved away and every lease deleted."""
+    from bindings import EMPTY_TREE
+    fx = Fixture()
+    g = globals()
+    saved = g["MEMBER_KEYS"]
+    try:
+        origin, repo, run_git, write_conf, write_lease = build_lease_world(fx.top)
+        node = "node-capacity: {}\nnode-free-slots: {}\nnode-load: {}\n".format
+        write_lease("fx", tag="a", node_lines=node(6, 2, "0.25"))
+        write_lease("gy", tag="a", node_lines=node(5, 5, "0.75"), hours=1)
+        stale = write_lease("hz", tag="b", node_lines=node(4, 4, "0.50"), hours=25)
+        write_lease("jw", tag="c")
+        sighted = ledgers.render_utc(ledgers.read_utc_now() - ledgers.datetime.timedelta(hours=25))
+        with open(repo / ".git" / "gov-feed.log", "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"900\trefs/gov/leases/hz/build\tleases\t{EMPTY_TREE}\t{stale}\t{sighted}\n")
+
+        def run_list():
+            return fx.run_verb("members", "--repo", str(repo))
+        four = run_list()
+        write_conf("off")
+        off = run_list()
+        write_conf("on")
+        g["MEMBER_KEYS"] = (*saved, "host")
+        host = run_list()
+        g["MEMBER_KEYS"] = saved
+        origin.rename(fx.top / "gone.git")
+        gone = run_list()
+        (fx.top / "gone.git").rename(origin)
+        for slug in ("fx", "gy", "hz", "jw"):
+            run_git("--git-dir", str(origin), "update-ref", "-d", f"refs/gov/leases/{slug}/build")
+        none = run_list()
+        unread = f"{SAY} — members not read · "
+        return [("AC1 one line, the newest live beat of tag a; not the older, the stale b or c with no node line",
+                 four[0] == 0 and len(four[1].splitlines()) == 1
+                 and four[1].startswith("a · capacity 6 · free 2 · load 0.25 · beat "), four),
+                ("AC2 RUN_CLAIMS off is not read, exit 2", off[0] == 2 and off[1].startswith(f"{unread}RUN_CLAIMS is off"),
+                 off),
+                ("AC2 a key the act refuses is not read and names it, exit 2",
+                 host[0] == 2 and host[1].startswith(unread) and "'host'" in host[1], host),
+                ("AC2 a remote that does not answer is not read and says so, exit 2",
+                 gone[0] == 2 and gone[1].startswith(unread) and "the remote did not answer" in gone[1], gone),
+                ("AC2 no lease at all is no live node beat, exit 0", none == (0, f"{SAY} — no live node beat\n"), none)]
+    finally:
+        g["MEMBER_KEYS"] = saved
+        fx.remove()
+
+
 CASE_RUNS = {"render": run_case_render, "load": run_case_load, "foreign-build": run_case_foreign_build,
-             "lease-fields": run_case_lease_fields}
+             "lease-fields": run_case_lease_fields, "members": run_case_members}
 # Each case's planted break, the arm's red: a project name read into the payload, a subprocess load read, a foreign
-# build passed by the check, a lease reader handed no node beat key.
+# build passed by the check, a lease reader handed no node beat key, a stale lease handed on as live.
 PLANTS = {"project-name": "render", "subprocess-load": "load", "pass-check": "foreign-build",
-          "blind-reader": "lease-fields"}
+          "blind-reader": "lease-fields", "count-stale": "members"}
 
 
 @contextlib.contextmanager
@@ -388,7 +488,7 @@ def set_plant(plant):
             yield
         return
     g = globals()
-    saved = {n: g[n] for n in ("render_node_beat", "measure_node_load", "check_node_beat")}
+    saved = {n: g[n] for n in ("render_node_beat", "measure_node_load", "check_node_beat", "derive_member_rows")}
     if plant == "project-name":
         g["render_node_beat"] = lambda home=None, repo=None: saved["render_node_beat"](home, repo) + [
             f"node-unaccounted: {r.get('project')}" for r in ledgers.read_node_ledgers(home)["hardware"]["reservations"]]
@@ -399,6 +499,9 @@ def set_plant(plant):
         g["measure_node_load"] = measure_spawned
     elif plant == "pass-check":
         g["check_node_beat"] = lambda lines, profile_doc: ""
+    elif plant == "count-stale":
+        g["derive_member_rows"] = lambda claims, fields: saved["derive_member_rows"](
+            [[*f[:4], "live"] for f in claims], fields)
     try:
         yield
     finally:

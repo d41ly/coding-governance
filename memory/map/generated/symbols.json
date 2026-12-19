@@ -4688,6 +4688,11 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "build_lease_world",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "build_ledger_plane",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -18938,6 +18943,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "derive_member_rows",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "derive_memory_disciplines",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -31638,6 +31648,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_claim_lines",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "read_claim_policy",
       "kind": "function",
       "file": "tools/loop/claim.py"
@@ -34571,6 +34586,11 @@
       "id": "read_lease_field",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_lease_fields",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "read_lease_hash",
@@ -49873,6 +49893,11 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "run_case_members",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "run_case_mid_unit",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
@@ -52768,6 +52793,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_members",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "run_memory_plant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -52996,6 +53026,11 @@
       "id": "run_offer_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_offer_case",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "run_on_invalid_classes",

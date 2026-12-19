@@ -614,7 +614,24 @@ newest write was something else reads `-` until its next heartbeat. A key writte
 held pools, prints every value joined by `; `. The command writes nothing, and a key it does not print is refused
 with the list of those it does.
 
-`python beat.py members`, one line per node whose lease records carry a live node beat, is not built.
+To see which nodes are working in a project, run `python beat.py members --repo <root>`, or leave `--repo` out to
+read the project you are in. It prints one line per node that holds a live lease there and has beaten on it, sorted
+by fleet tag:
+
+```text
+$ python beat.py members
+a · capacity 6 · free 2 · load 0.25 · beat 2026-12-19T10:15:00Z
+```
+
+A node holding several live leases is listed once, from its newest heartbeat. A node whose heartbeats stopped for
+longer than `leases.expiry-hours` is not listed, and neither is one that holds no live lease in this project. The
+list is read each time and stored nowhere. Three answers are not a list:
+
+- `beat — no live node beat`, exit 0: the leases were read and none carries one.
+- `beat — members not read · RUN_CLAIMS is off, so no lease is read and none is taken`, exit 2: the project takes no
+  leases, so there is nothing to read.
+- `beat — members not read · <the command, its exit and its last line>`, exit 2: the read was refused or the remote
+  did not answer, so who is working is unknown rather than nobody.
 
 ## Grants and secrets: `runtime.secret-scan` and `runtime.secret-home`
 
@@ -2574,9 +2591,15 @@ many there are. Node `a` and node `b` start at different units. Released work is
 taken oldest first.
 
 **What an offer may do.** A row whose `offer` names your node, or your node and a session, moves to the front. An
-offer only reorders. It never brings back a row the filters set aside. The unattended driver's
-`--lease fields offer` prints each lease's offer, but the pick does not read it yet, so today every row reads
-`offer -` and nothing moves.
+offer only reorders. It never brings back a row the filters set aside. A `released` row prints the offer its lease
+holds, and every other row prints `offer -`. A unit offered to node `b` reads:
+
+```text
+pick — fxPick/TOOL-fxPick-2 · released · offer b
+```
+
+A row offered to another node stays in your list. While that offer is open, your claim on it is refused `offered`
+and the tick tries the next row.
 
 **The claim.** The tick claims the first row with `--lease acquire`, or `--lease take-over` for an `expired` row,
 and prints the lease line, such as `lease — gyPick/build · take · epoch 2`. If the claim is refused, because

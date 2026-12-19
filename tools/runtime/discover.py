@@ -6,8 +6,8 @@ through `owner_items.run_kit_verb`, since a kit imports no sibling kit:
 
 - the leases, the unattended driver's `--claims`, its five fields: name, fleet tag, status, beat-age, verdict. A
   name holding no `/` is a build lease, `<slug>/unit/<unit>` a unit lease; every other lease names no build's work.
-  The driver's `--lease fields offer` prints a lease's `offer`, and this module does not read it yet, so every row's
-  `offer` is `-` and no field past the fifth is read;
+  Where some verdict is `released`, the one state an offer is written in, the driver's `--lease fields offer` is a
+  second read and a released row's `offer` is its lease's own; on every other row it is `-`;
 - the builds' units, the memory-tree kit's `gen_build_index.py --units`: each unit's derived status and `order`,
   each build's `opened:` and its newest stream plan's units (§8 F5);
 - per build holding a candidate unit, the loop kit's `position.py <slug> --json` through
@@ -26,8 +26,9 @@ holds, whose `driver` is `workflow` and whose loop `order` is 0 or at or after t
 role its harnesses (`roles_lib.py act`), whether each has a model (`roles_lib.py model`, exit 0) and its hardware
 (`roles_lib.py hardware`).
 
-WHAT THIS DOES NOT CHECK: another project's leases; whether a released lease's holder will come back; a stream
-plan's grade beyond the one `--units` applies.
+WHAT THIS DOES NOT CHECK: another project's leases; whether a released lease's holder will come back; whether an
+offer's window has passed, which the claim judges; a lease that changed between the two lease reads, which can only
+reorder the list; a stream plan's grade beyond the one `--units` applies.
 """
 from __future__ import annotations
 
@@ -48,7 +49,8 @@ SETTLED = ("CLOSED", "WONTDO", "SUPERSEDED")   # a unit no stream waits on again
 TERMINAL_LEASE = ("landed", "aborted", "withdrawn")
 VERB_BOUND = 600   # seconds one sibling verb may take, as progress.LOOP_TIMEOUT_S bounds the loop's
 SLUG_RE = re.compile(r"[A-Za-z0-9]+")
-NO_OFFER = "-"   # every live row's offer until this module reads the driver's `--lease fields offer`
+CLAIMS_OFF = "RUN_CLAIMS is off, so no lease is read and none is taken"
+NO_OFFER = "-"   # the offer of a row whose unit holds no lease, as the driver prints a lease with none
 
 
 class DiscoverRefused(Exception):
@@ -56,28 +58,43 @@ class DiscoverRefused(Exception):
 
 
 def run_sibling_verb(home, anchor, argv, repo):
-    """stdout of `<kit>/<anchor> <argv>` in `repo`; DiscoverRefused naming the exit and its last line otherwise."""
+    """stdout of `<kit>/<anchor> <argv>` in `repo`; otherwise DiscoverRefused naming the exit and its last line that is
+    not the driver's `unattended: NOTE`, which follows the reason where a conf leaves a bound undeclared."""
     try:
         rc, out, err = owner_items.run_kit_verb(home, anchor, argv, repo, timeout=VERB_BOUND)
     except owner_items.Refused as exc:
         raise DiscoverRefused(str(exc)) from None
     if rc != 0:
-        raise DiscoverRefused(f"{anchor} {' '.join(argv)} exited {rc}: {owner_items.read_last_line(out + err)}")
+        said = "\n".join(ln for ln in (out + err).splitlines() if not ln.startswith("unattended: NOTE"))
+        raise DiscoverRefused(f"{anchor} {' '.join(argv)} exited {rc}: {owner_items.read_last_line(said)}")
     return out
 
 
-def read_claim_rows(repo):
-    """{(slug, unit or "build"): (status, verdict, beat-age or None)} of this repository's leases, `--claims`'s
-    five fields; DiscoverRefused where claims are off or the remote does not answer."""
+def read_claim_lines(repo):
+    """[[name, fleet tag, status, beat-age, verdict]] of this repository's leases, `--claims`'s five fields;
+    DiscoverRefused where claims are off or the remote does not answer."""
     out = run_sibling_verb("unattended", "unattended.sh", ["--claims"], repo)
     if out.strip() == "claims: off":
-        raise DiscoverRefused("RUN_CLAIMS is off, so no lease is read and none is taken")
+        raise DiscoverRefused(CLAIMS_OFF)
+    return [f[:5] for f in (line.split("\t") for line in out.splitlines()) if len(f) >= 5]
+
+
+def read_lease_fields(repo, *keys):
+    """{lease name: [each key's value, `-` for none]} of one `--lease fields <key>...`; DiscoverRefused where a key is
+    refused, claims are off or the remote does not answer."""
+    out = run_sibling_verb("unattended", "unattended.sh", ["--lease", "fields", *keys], repo)
+    if out.strip() == "lease — off":
+        raise DiscoverRefused(CLAIMS_OFF)
+    return {f[0]: f[1:] for f in (line.split("\t") for line in out.splitlines()) if len(f) == len(keys) + 1}
+
+
+def read_claim_rows(repo):
+    """{(slug, unit or "build"): (status, verdict, beat-age or None, offer)} of this repository's leases, the offers
+    read only where some verdict is `released`; DiscoverRefused as its two reads are."""
+    lines = read_claim_lines(repo)
+    offers = read_lease_fields(repo, "offer") if any(f[4] == "released" for f in lines) else {}
     rows = {}
-    for line in out.splitlines():
-        f = line.split("\t")
-        if len(f) < 5:
-            continue
-        name, status, age, verdict = f[0], f[2], f[3], f[4]
+    for name, _tag, status, age, verdict in lines:
         parts = name.split("/")
         if len(parts) == 1 and SLUG_RE.fullmatch(name):
             key = (name, "build")
@@ -85,7 +102,7 @@ def read_claim_rows(repo):
             key = (parts[0], parts[2])
         else:
             continue
-        rows[key] = (status, verdict, int(age) if age.isdigit() else None)
+        rows[key] = (status, verdict, int(age) if age.isdigit() else None, offers.get(name, [NO_OFFER])[0])
     return rows
 
 
@@ -127,7 +144,7 @@ def derive_lease_class(lease):
     """`fresh` for no lease, `released` or `expired` for one a claimant may take, None for any other."""
     if lease is None:
         return "fresh"
-    status, verdict, _age = lease
+    status, verdict = lease[:2]
     if status in TERMINAL_LEASE:
         return None
     if verdict == "released":
@@ -138,19 +155,21 @@ def derive_lease_class(lease):
 def derive_claimable_set(repo, check_open=check_build_open):
     """(rows, plans) of the claimable ready set at `repo` (S1): each row a dict of `slug`, `unit` (a unit id or
     `build`), `kind` (`unit` or `build`), `class` (`fresh`, `released` or `expired`), `age` (the lease's beat-age,
-    None for a fresh unit), `opened`, `order` and `offer`, always `-`; `plans` `{slug: [[{id, order, settled}]]}`,
-    one list per stream, `settled` true for a unit closed or under a live or held lease."""
+    None for a fresh unit), `opened`, `order` and `offer`, a released lease's own and `-` on every other row; `plans`
+    `{slug: [[{id, order, settled}]]}`, one list per stream, `settled` true for a unit closed or under a live or held
+    lease."""
     leases = read_claim_rows(repo)
     builds, streams = read_build_units(repo)
     rows, plans = [], {}
     for slug, b in builds.items():
         units = []
         for uid, status, order in b["units"]:
-            cls = derive_lease_class(leases.get((slug, uid)))
+            lease = leases.get((slug, uid))
+            cls = derive_lease_class(lease)
             if status in CANDIDATE and cls:
                 units.append({"slug": slug, "unit": uid, "kind": "unit", "class": cls,
-                              "age": (leases.get((slug, uid)) or (None, None, None))[2], "opened": b["opened"],
-                              "order": order, "offer": NO_OFFER})
+                              "age": lease[2] if lease else None, "opened": b["opened"],
+                              "order": order, "offer": lease[3] if lease else NO_OFFER})
         if not units or not check_open(repo, slug):
             continue
         rows += units
@@ -158,7 +177,7 @@ def derive_claimable_set(repo, check_open=check_build_open):
         cls = derive_lease_class(lease) if lease else None
         if cls in ("released", "expired"):
             rows.append({"slug": slug, "unit": "build", "kind": "build", "class": cls, "age": lease[2],
-                         "opened": b["opened"], "order": None, "offer": NO_OFFER})
+                         "opened": b["opened"], "order": None, "offer": lease[3]})
         status_of = {uid: status for uid, status, _o in b["units"]}
         for members in streams.get(slug, {}).values():
             plans.setdefault(slug, []).append([

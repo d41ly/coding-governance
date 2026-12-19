@@ -2,7 +2,9 @@
 """pick.py — the pick: what this node claims next of a project's claimable ready set (TOOL-dWellOiledMachine-54 S3, S4).
 
     python pick.py next --repo <root>          the ordered rows, one `pick — set aside` line per row set aside
-    python pick.py fixture [--plant <plant>]   AC1-AC5, pure cases and a bare remote with two clones
+    python pick.py fixture [--case offer] [--plant <plant>]
+                                               AC1-AC5, pure cases and a bare remote with two clones, then the offer
+                                               case over its own; `--case offer` runs that case alone
 
 THE PICK (S3), `derive_pick(rows, needs, profile, plans, fleet_tag)`: pure, reading nothing and writing nothing, the
 function the built-in `node-pick` adapter at `point.offer-sources` names, so another adapter row replaces it. It
@@ -19,7 +21,8 @@ returns `(ordered, aside)`, `aside` a list of `(row, why)`. In order:
 4. the fresh units sharing the head's priority rotate by `derive_spread_start(fleet_tag, n)`, the first eight hex
    digits of the SHA-256 of the fleet tag modulo `n`, so two nodes start at different units;
 5. a row whose `offer` names this node, or this node and a session, moves to the front: an offer only reorders, and
-   never restores a row set aside. A live row's offer reads `-` until `discover.py` reads it.
+   never restores a row set aside. The offer is the released lease's own, read by `discover.py`, and a row offered
+   to another node stays listed: the claim refuses it `offered`.
 
 THE CLAIM (S4). `next` reads the profile through `profile.read_node_profile` at `resolve_node_home`, refusing
 `pick — refused · profile <state>` unless it reads, and `pick — refused · claims · <why>` where discovery cannot
@@ -40,7 +43,6 @@ import io
 import json
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -138,7 +140,7 @@ def run_pick_next(repo):
 
 
 # ---- the fixture (§7's arm) -------------------------------------------------------------------------------------
-PLANTS = ("no-aside", "no-stream", "no-spread")
+PLANTS = ("no-aside", "no-stream", "no-spread", "no-offer")
 CASE_BOUND = 600   # seconds one world case may take, its driver calls included
 FX, GY, HZ = "fxPick", "gyPick", "hzPick"   # the slug grammar refuses the spec's two-letter `fx` and `gy`
 NODES = {"na": ("sA", "daily-agent", "a"), "nb": ("sB", "agent5", "b")}   # the users the fleet gives tags a and b
@@ -364,19 +366,35 @@ def run_world_cases(w):
                       f"{[ln for ln in out.splitlines() if ln.startswith(('pick', 'lease'))][-6:]}")
 
 
+def run_offer_case(w):
+    """(name, held, detail) of TOOL-dWellOiledMachine-1012 AC4: na, driving fxPick, offers its second unit to b."""
+    uid = f"TOOL-{FX}-2"
+    rc, said = w.run_driver("na", "--lease", "acquire", "build", FX)
+    rc2, said2 = w.run_driver("na", "--lease", "offer", "unit", FX, uid, "--to", "b")
+    rc3, lines = w.run_next("nb")
+    fresh = [ln for ln in lines if " · fresh · " in ln]
+    ok = (rc == rc2 == rc3 == 0 and f"{SAY} — {FX}/{uid} · released · offer b" in lines and bool(fresh)
+          and all(ln.endswith(" · offer -") for ln in fresh))
+    yield "offer", ok, f"acquire exit {rc} {said[-1:]} · offer exit {rc2} {said2[-1:]} · next exit {rc3} · {lines[-8:]}"
+
+
 def resolve_tick():
     return discover.launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
 
 
-def run_pick_fixture(plant=None) -> int:
-    """Every case, the pure ones then the world's, each world case bounded by CASE_BOUND; 0 when each holds."""
+def run_pick_fixture(case=None, plant=None) -> int:
+    """Every case, the pure ones, the world's, then the offer's in a world of its own, or the offer's alone under `case`;
+    each world case bounded by CASE_BOUND; 0 when each holds."""
     if plant == "no-aside":
         globals()["derive_aside_why"] = lambda *_a: None
     if plant == "no-stream":
         globals()["check_stream_turn"] = lambda *_a: True
     if plant == "no-spread":
         globals()["derive_spread_start"] = lambda *_a: 0
+    if plant == "no-offer":
+        discover.read_lease_fields = lambda *_a: {}
     import commit_queue
+    from bindings import remove_tree
     for name in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH", "GOV_NODE", "GOV_DOOR_VERB", "GOV_SESSION_KIND", "GOV_ACT",
                  *commit_queue.GIT_ENV_LEAKS):
         os.environ.pop(name, None)
@@ -384,30 +402,31 @@ def run_pick_fixture(plant=None) -> int:
                       GIT_COMMITTER_EMAIL="fx@example.invalid", GIT_TERMINAL_PROMPT="0", GOV_RUNLOG="0",
                       PYTHONIOENCODING="utf-8")
     failed = n = 0
-    for name, ok, detail in run_pure_cases():
+    for name, ok, detail in () if case else run_pure_cases():
         print(f"{'PASS' if ok else 'FAIL'} {name} — {detail}", flush=True)
         failed, n = failed + (not ok), n + 1
-    w = World()
-    try:
-        w.build()
-        cases = run_world_cases(w)
-        while True:
-            start = time.monotonic()
-            try:
-                name, ok, detail = next(cases)
-            except StopIteration:
-                break
-            except (OSError, ValueError, LookupError, TimeoutError, subprocess.SubprocessError,
-                    discover.DiscoverRefused) as exc:
-                name, ok, detail = "a case", False, f"it did not complete: {exc}"
-            took = time.monotonic() - start
-            ok = ok and took <= CASE_BOUND
-            print(f"{'PASS' if ok else 'FAIL'} {name} — {detail} · {took:.0f}s", flush=True)
-            failed, n = failed + (not ok), n + 1
-            if name == "a case":
-                break
-    finally:
-        shutil.rmtree(w.top, ignore_errors=True)
+    for run_cases in (run_offer_case,) if case else (run_world_cases, run_offer_case):
+        w = World()
+        try:
+            w.build()
+            cases = run_cases(w)
+            while True:
+                start = time.monotonic()
+                try:
+                    name, ok, detail = next(cases)
+                except StopIteration:
+                    break
+                except (OSError, ValueError, LookupError, TimeoutError, subprocess.SubprocessError,
+                        discover.DiscoverRefused) as exc:
+                    name, ok, detail = "a case", False, f"it did not complete: {exc}"
+                took = time.monotonic() - start
+                ok = ok and took <= CASE_BOUND
+                print(f"{'PASS' if ok else 'FAIL'} {name} — {detail} · {took:.0f}s", flush=True)
+                failed, n = failed + (not ok), n + 1
+                if name == "a case":
+                    break
+        finally:
+            remove_tree(w.top)   # git's objects are read-only on Windows
     print(f"{SAY}: fixture · {n - failed} of {n} case(s) held{f' · plant {plant}' if plant else ''}")
     return 1 if failed or not n else 0
 
@@ -418,11 +437,11 @@ def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) == 3 and args[:2] == ["next", "--repo"]:
         return run_pick_next(pathlib.Path(args[2]).absolute())
-    if args == ["fixture"]:
-        return run_pick_fixture()
-    if len(args) == 3 and args[:2] == ["fixture", "--plant"] and args[2] in PLANTS:
-        return run_pick_fixture(args[2])
-    print(f"{SAY}: usage: next --repo <root> | fixture [--plant {'|'.join(PLANTS)}]", file=sys.stderr)
+    opts = dict(zip(args[1::2], args[2::2]))
+    if args[:1] == ["fixture"] and len(args) % 2 and set(opts) <= {"--case", "--plant"} \
+            and opts.get("--case") in (None, "offer") and opts.get("--plant") in (None, *PLANTS):
+        return run_pick_fixture(opts.get("--case"), opts.get("--plant"))
+    print(f"{SAY}: usage: next --repo <root> | fixture [--case offer] [--plant {'|'.join(PLANTS)}]", file=sys.stderr)
     return 2
 
 
