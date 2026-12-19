@@ -3216,7 +3216,7 @@ printf '#!/usr/bin/env bash\necho bad\nexit 1\n' > "$AD/repo/fx/x.sh"
 ( cd "$AD/repo" && git init -q --template= -b main . && git add -A && git commit -qm x ) >/dev/null 2>&1
 AD_SHA=$(git -C "$AD/repo" rev-parse HEAD); AD_ROW=rowhash-a;
 # The root as git spells it, the runner's own spelling, so the header and the entry agree on Windows too.
-AD_ROOT=$(git -C "$AD/repo" rev-parse --show-toplevel); AD_ARGV=$'bash\037fx/x.sh'
+AD_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$AD/repo" rev-parse --show-toplevel); AD_ARGV=$'bash\037fx/x.sh'
 AD_REC="$AD/c/gate-run/r1"; AD_DIR="$AD/c/gate-attr-cache/${AD_SHA:0:2}/$AD_SHA"
 write_ad_header() { # head · tree_clean · [worktree, the root by default] -> the run record's header
   printf 'head\t%s\ntree_clean\t%s\nworktree\t%s\n' "$1" "$2" "${3:-$AD_ROOT}" > "$AD_REC/header"
