@@ -1508,3 +1508,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T22:32:13Z brief · item TOOL-dWellOiledMachine-1007 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T22:57:59Z fix-pass · item TOOL-dWellOiledMachine-1007 · reason reds 0 · CONVERGED
+
+2026-12-19T23:13:14Z dispatch · item 798a4879 TOOL-dWellOiledMachine-1012 · reason help/runtime.md memory/map/generated/symbols.json tools/runtime/beat.py tools/runtime/discover.py tools/runtime/pick.py tools/runtime/selftest.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1012-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-1012.md memory/map/generated/symbols.json
+
+2026-12-19T23:13:20Z brief · item TOOL-dWellOiledMachine-1012 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T23:42:45Z fix-pass · item TOOL-dWellOiledMachine-1012 · reason reds 0 · CONVERGED
