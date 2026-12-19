@@ -371,10 +371,10 @@ class FixtureStore(dict):
         super().__init__()
         self.refuse = refuse
 
-    def read(self, name, home=None):
+    def read(self, name, _home=None):
         return self.get(f"gov:{name}")
 
-    def write(self, name, value, home=None):
+    def write(self, name, value, _home=None):
         if self.refuse:
             raise OSError("fixture-store refuses writes")
         self[f"gov:{name}"] = value
@@ -500,7 +500,7 @@ def run_plant_session(fx, top):
     return held, "; ".join(seen)
 
 
-def run_plant_digest(fx, top):
+def run_plant_digest(_fx, top):
     """AC7: two digests under the stub store agree, are its HMAC, and the salt is in no file; no store, exit 2."""
     a = bindings.build_bindings_fixture(top, "salted")
     write_keys_policy(a, '[trace]\nidentity = "salted"\n\n[runtime]\nsecret-home = "env-injected"\n')
@@ -522,7 +522,7 @@ def run_fixture_digest(clone, err=None) -> tuple:
     return rc, out.getvalue().strip()
 
 
-def run_plant_seeded_old_salt(fx, top):
+def run_plant_seeded_old_salt(_fx, top):
     """85 AC1, AC3: under `os-keychain`, over `fixture-store` standing in for the credential store so no real
     one is touched, `ab` seeded under the old name only gives two `digest s1` calls its HMAC and is copied under the
     new name, the old entry kept; a store holding `cd` under the new name and `ab` under the old digests under `cd`."""
@@ -541,7 +541,7 @@ def run_plant_seeded_old_salt(fx, top):
                 f"{'digest under the new' if both == want[1] else 'WRONG: ' + str(both)}")
 
 
-def run_plant_unwritable_store(fx, top):
+def run_plant_unwritable_store(_fx, top):
     """TOOL-dWellOiledMachine-94 AC28: under `os-keychain`, `ab` seeded under the old name in a `fixture-store`
     that refuses writes: `digest s1` is the HMAC under `ab`, the notice names the failed copy once over two calls,
     and the copy is retried at the second, since the new name still holds nothing."""
@@ -565,7 +565,7 @@ def run_plant_unwritable_store(fx, top):
                 f"{len(said)} time(s) «{said[:1]}», copy tried {len(tries)} time(s)")
 
 
-def run_plant_seeded_old_env(fx, top):
+def run_plant_seeded_old_env(_fx, top):
     """85 AC2: under `env-injected`, `GOV_NODE_SALT=ab` and no `GOV_SECRET_NODE_SALT` digests under `ab`, and the
     notice names `GOV_SECRET_NODE_SALT`."""
     a = bindings.build_bindings_fixture(top, "salted")
@@ -578,7 +578,7 @@ def run_plant_seeded_old_env(fx, top):
                f"{'printed' if notice in out else 'MISSING'} «{out[-160:]}»"
 
 
-def run_plant_first_use_race(fx, top):
+def run_plant_first_use_race(_fx, top):
     """90 AC55: two first users started together, twenty times, over `fixture-store` standing in for the
     credential store, its write wrapped to lag its read: every round ends with one salt minted and both digests
     equal."""

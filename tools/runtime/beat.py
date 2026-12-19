@@ -221,7 +221,7 @@ class Fixture:
         shutil.rmtree(self.top, ignore_errors=True)
 
 
-def run_case_render(plant):
+def run_case_render():
     """AC1: capacity 6, reservations of 3 and 1, pool `personal` with no reading."""
     fx = Fixture()
     try:
@@ -236,7 +236,7 @@ def run_case_render(plant):
         fx.remove()
 
 
-def run_case_load(plant):
+def run_case_load():
     """AC2: two renders a second apart; the first with no `[load]` sample, no render spawning a subprocess."""
     fx = Fixture()
     spawned, real = [], subprocess.Popen
@@ -264,7 +264,7 @@ def run_case_load(plant):
             ("AC2 no render spawned a subprocess", not spawned, spawned)]
 
 
-def run_case_foreign_build(plant):
+def run_case_foreign_build():
     """AC3: a plan-ledger pool named for another project's build, `fy-TOOL-fy-1`, with a hold ahead."""
     fx = Fixture()
     try:
@@ -314,7 +314,7 @@ def run_fixture(name=None, plant=None) -> int:
     for case_name in [name] if name else list(CASE_RUNS):
         try:
             with set_plant(plant):
-                results = CASE_RUNS[case_name](plant)
+                results = CASE_RUNS[case_name]()
         except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
             results = [(f"{case_name} ran", False, f"{type(exc).__name__}: {exc}")]
         for check, ok, got in results:

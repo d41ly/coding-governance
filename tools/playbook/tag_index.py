@@ -730,7 +730,7 @@ def extract_pack(ctx, path, text=None):
     return rows
 
 
-def extract_hook(ctx, path, text=None):
+def extract_hook(_ctx, path, text=None):
     """The `hook` namespace (TOOL-dWellOiledMachine-20 S2): `hook.<name>` for each tracked `*.fragment.json`,
     `<name>` its `name` field, at that field's line. A fragment that does not parse as JSON, or holds no
     string `name`, names nothing: settings-merge's `load_fragment` refuses it at wiring."""

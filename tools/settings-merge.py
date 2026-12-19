@@ -663,10 +663,10 @@ def build_pack_row(frag: dict, hook_path: str, frag_file: str | None = None) -> 
     return {k: row[k] for k in _PACK_ORDER if k in row}
 
 
-def resolve_pack_table(settings_file: str) -> Path:
+def resolve_pack_table(_settings_file: str) -> Path:
     """TOOL-dWellOiledMachine-94 S16: the pack table, `<target root>/.claude/hook-packs.json` whatever
-    `settings_file` names, the target root being the cwd every command here is relative to and the root
-    `dispatch.js` reads it under. The self-test swaps this for one keyed on `settings_file`, so each of its
+    `_settings_file` names, the target root being the cwd every command here is relative to and the root
+    `dispatch.js` reads it under. The self-test swaps this for one keyed on `_settings_file`, so each of its
     fixtures keeps its own table; the settings path never moves the table here."""
     return Path.cwd() / ".claude" / PACK_TABLE
 
@@ -934,7 +934,7 @@ def _selftest() -> int:
             root = Path(d)
             if kit is not None:
                 rel = (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
-                check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings,
+                check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture, read_settings,
                                   read_table, resolve_sibling, resolve_shipped, here)
                 check_table_root(root, capf)
             else:
@@ -948,7 +948,7 @@ def _selftest() -> int:
                 assert not sf0.exists() and not (sf0.parent / PACK_TABLE).exists()
                 print("settings-merge selftest: SKIP the render arms (1-8, 11, 13-17) — no runtime kit beside "
                       "this script, so every render refuses, which arm 18b just observed")
-            check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shipped, here)
+            check_fragment_arms(root, cap, capf, recall, resolve_sibling)
 
         # 17d) the REAL policy reader answers a catalogue value of each key the render reads.
         globals()["read_policy_value"] = real_policy
@@ -1029,7 +1029,7 @@ def check_table_root(root, capf) -> None:
                  else "no bash on PATH shares this filesystem"))
 
 
-def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings, read_table,
+def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture, read_settings, read_table,
                       resolve_sibling, resolve_shipped, here) -> None:
     """The selftest's render arms (TOOL-dWellOiledMachine-10 AC1, AC3): each fragment a row of the pack table
     beside the settings file, behind one dispatcher entry per event."""
@@ -1323,7 +1323,7 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
                  else "no bash on PATH shares this filesystem"))
 
 
-def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shipped, here) -> None:
+def check_fragment_arms(root, cap, capf, recall, resolve_sibling) -> None:
     """The selftest's fragment arms, which render nothing and so run in every install."""
     # 9) a fragment with no marker is REFUSED, not defaulted; the two OPTIONAL keys are refused when
     #    malformed (an interpreter outside the pair is a program name in a command Claude Code runs, an arg

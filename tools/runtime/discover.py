@@ -20,7 +20,7 @@ lease is that unit's row as `released`, an expired one (verdict `stale`) as `exp
 build lease released or expired in a build with an (a) row. A lease whose status is `landed`, `aborted` or
 `withdrawn` is never a row and leaves its unit none; a live, held or unknown one leaves its unit none.
 
-`read_unit_needs(row, repo)` is what the row's work needs, the same for every unit of the project: the roles of
+`read_unit_needs(repo)` is what the row's work needs, the same for every unit of the project: the roles of
 every workflow the roles kit's `handoff.py stage-rows <harness>` prints, over every harness script the workflows kit
 holds, whose `driver` is `workflow` and whose loop `order` is 0 or at or after the `build` workflow's (§8 F6); per
 role its harnesses (`roles_lib.py act`), whether each has a model (`roles_lib.py model`, exit 0) and its hardware
@@ -212,6 +212,6 @@ def read_role_need(repo, role):
     return {"harnesses": harnesses, "hardware": {"cpus": int(m[1]), "memory-gb": int(m[2])} if m else {}}
 
 
-def read_unit_needs(row, repo):
-    """{role: need} of the work `row` names (S2): the same for every unit of the project, read once per process."""
+def read_unit_needs(repo):
+    """{role: need} of a claimable row's work (S2): the same for every unit of the project, read once per process."""
     return {role: read_role_need(str(repo), role) for role in read_stage_roles(str(repo))}

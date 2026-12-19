@@ -648,7 +648,7 @@ class Fixture:
         shutil.rmtree(self.top, ignore_errors=True)
 
 
-def run_case_charge(plant):
+def run_case_charge():
     """AC1: a fan-three call in `pa` charges one reservation to both files under one id; `release` empties both."""
     fx = Fixture()
     try:
@@ -670,7 +670,7 @@ def run_case_charge(plant):
         fx.remove()
 
 
-def run_case_one_plan(plant):
+def run_case_one_plan():
     """AC2: `pa` under `session` and `pb` under `pool` on one six-hour pool: `pa`'s charge holds `pb` back; a limit
     hold stops `pb` until its reset."""
     fx = Fixture(scopes=("session", "pool"))
@@ -696,7 +696,7 @@ def run_case_one_plan(plant):
         fx.remove()
 
 
-def run_case_shares(plant):
+def run_case_shares():
     """AC3: capacity 8, shares 3 and 1, both contending for eight slots: `pa` admitted 6, `pb` 2; and the four
     `checks` lines."""
     fx = Fixture(scopes=("project", "project"), shares=(3, 1))
@@ -712,7 +712,7 @@ def run_case_shares(plant):
         fx.remove()
 
 
-def run_case_forged(plant):
+def run_case_forged():
     """AC4: a charge naming `pb` run from `pa`, and a release from `pa` of `pb`'s reservation, each exit 2 `forged`,
     both files unchanged."""
     fx = Fixture()
@@ -731,7 +731,7 @@ def run_case_forged(plant):
         fx.remove()
 
 
-def run_case_schema(plant):
+def run_case_schema():
     """AC5: `hardware.json` at schema 2.0: a call from `pa` prints the refusal, admits nothing, and journals one
     `ledger-refused` line."""
     fx = Fixture()
@@ -763,7 +763,7 @@ def build_record_stub(walls):
         recs[pathlib.Path(path).stem] = (path, f"# act act-{act}\n\n- **Act:** act-{act}\n- **Item:** {FX_KIND}\n"
                                                f"- **Tokens-in:** 10\n- **Tokens-out:** 5\n- **Wall:** {w}m00s\n")
 
-    def run_stub(repo, args, timeout):
+    def run_stub(_repo, args, _timeout):
         if args[0] == "show":
             return recs[args[1]][1]
         glob = args[args.index("--paths") + 1] if "--paths" in args else "*"
@@ -774,7 +774,7 @@ def build_record_stub(walls):
     return run_stub
 
 
-def run_case_estimate(plant):
+def run_case_estimate():
     """AC6: ten act records of `item.build.unit` walling 1 to 10 minutes size a fan-one reservation at 0.15 hours;
     nine leave it at the ceiling, 1.5."""
     fx = Fixture()
@@ -795,7 +795,7 @@ def run_case_estimate(plant):
         fx.remove()
 
 
-def run_case_unaccounted(plant):
+def run_case_unaccounted():
     """AC7: a profile naming a third project that never charges: `status` prints `unaccounted — pc`."""
     fx = Fixture(extra=(("pc", 1),))
     try:
@@ -848,7 +848,7 @@ def run_fixture(name=None, plant=None) -> int:
     for case_name in [name] if name else list(CASE_RUNS):
         try:
             with set_plant(plant):
-                results = CASE_RUNS[case_name](plant)
+                results = CASE_RUNS[case_name]()
         except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
             results = [(f"{case_name} ran", False, f"{type(exc).__name__}: {exc}")]
         for check, ok, got in results:

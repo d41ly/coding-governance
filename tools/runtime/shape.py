@@ -360,7 +360,7 @@ def run_plant_reconcile_shape():
                   for _ in range(parts["fan"][k])]
         other = "low" if agents[0][1] != "low" else "high"
 
-        def run(label, runs):
+        def run(runs):
             act, sid = "act-" + uuid.uuid4().hex[:12], str(uuid.uuid4())
             act_mod.write_act_pending({"act": act, "item": "i", "work-order": "k·task-sha x", "harness": "claude-code",
                                        "session": sid, "node": "a", "cause": "k", "epoch": "4",
@@ -370,10 +370,10 @@ def run_plant_reconcile_shape():
             act_binding.write_session_plant(cfg, sid, {"wf_01": runs})
             return act_binding.run_reconcile(act, fx.repo)
         wrong = [(agents[0][0], other, 10)] + agents[1:]
-        clean = run("clean", agents)
-        refuse = run("refuse", wrong)
+        clean = run(agents)
+        refuse = run(wrong)
         fx.write_policy("record")
-        record = run("record", wrong)
+        record = run(wrong)
         return [("AC5 agents matching E and F reconcile clean", clean[0] == "clean" and "shape" not in
                  clean[1].split(" · shape-run")[0], clean),
                 ("AC5 one agent at another effort is void under refuse, naming shape efforts differs",

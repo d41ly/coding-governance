@@ -389,7 +389,7 @@ def run_case_seventh(case, plant, pause):
     return out
 
 
-def run_case_two_cap_four(case, plant, pause):
+def run_case_two_cap_four(case, _plant, _pause):
     """AC2: two cap-four Workflow calls under a limit of 6; the second waits for the first run's four slots."""
     w1, w2 = Caller(case, "w1", "workflow", 4), Caller(case, "w2", "workflow", 4)
     w1.run_call()
@@ -406,7 +406,7 @@ def run_case_two_cap_four(case, plant, pause):
              early is None and w2.started is not None and w2.started >= t and case.peak <= 6, (early, case.peak))]
 
 
-def run_case_clamp(case, plant, pause):
+def run_case_clamp(case, _plant, _pause):
     """AC3: a cap-four call under a limit of 3 with three agents in flight, a cap-one call behind it."""
     for i in (1, 2, 3):
         d = Caller(case, f"d{i}", "agent", 1)
@@ -430,7 +430,7 @@ def run_case_clamp(case, plant, pause):
              and c1.started > c4.started, (early, c1.started, c4.started))]
 
 
-def run_case_outlives_hold(case, plant, pause):
+def run_case_outlives_hold(case, _plant, _pause):
     """AC4: `hook-hold-seconds` 12 and a first agent that outlives the hold at a limit of 1; the held call's deny
     names its ticket, the notice and `admission.py wait`; the executor stub starts it once a slot frees; `wait`
     prints its return."""
@@ -440,14 +440,14 @@ def run_case_outlives_hold(case, plant, pause):
     d.add_agent("ad1")
     seen, threads = {}, []
 
-    def build_stub_act(repo, payload, size, ticket):
+    def build_stub_act(_repo, _payload, _size, ticket):
         seen["at"], seen["in-flight"] = time.monotonic(), slots.measure_ledger(case.ledger)[0]
         out = case.fx.top / f"{ticket}.out"
         out.write_text(json.dumps({"type": "result", "is_error": False, "structured_output": {"answer": "fx"}}) + "\n",
                        encoding="utf-8")
         return types.SimpleNamespace(poll=lambda: 0, returncode=0), out
 
-    def add_executor_stub(repo, sid, here=None):
+    def add_executor_stub(repo, sid, _here=None):
         t = threading.Thread(target=supervise.run_serve, args=(repo, sid), kwargs={"here": case.fx.kit,
                                                                                  "start": build_stub_act}, daemon=True)
         t.start()
@@ -490,7 +490,7 @@ def run_case_outlives_hold(case, plant, pause):
              wait and (wait.returncode, wait.stdout, wait.stderr[-300:]))]
 
 
-def run_case_split(case, plant, pause):
+def run_case_split(case, _plant, _pause):
     """AC5: `split` at a limit of 6: a cap-five Workflow call reserves 3, and with the Workflow share free a fourth
     direct spawn is held."""
     w5 = Caller(case, "w5", "workflow", 5)
@@ -508,7 +508,7 @@ def run_case_split(case, plant, pause):
              "d4 · held" in case.lines and d4.started is None, case.lines)]
 
 
-def run_case_driver(case, plant, pause):
+def run_case_driver(case, plant, _pause):
     """AC6: a second fan-two act under a limit of 3 with a fan-two act in flight: the first beat prints the notice
     and keeps the act's ticket; the beat after the first act's exit launches it ahead of a later call."""
     import supervise

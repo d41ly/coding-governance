@@ -609,7 +609,7 @@ def check_plant_miss() -> tuple[bool, str]:
     return ok, " | ".join(lines)
 
 
-def check_plant_precompact(here=None) -> tuple[bool, str]:
+def check_plant_precompact() -> tuple[bool, str]:
     repo = build_scratch_repo({"a.txt": "a\n", "b.txt": "b\n"})
     stub = build_scratch_dir("sbk")
     loop_dir = stub / launch.resolve_kit_dir("loop", "position.py", HERE).name

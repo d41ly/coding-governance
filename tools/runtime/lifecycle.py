@@ -213,7 +213,7 @@ def write_life_request(repo, req):
 
 
 # ------------------------------------------------------------------------------------------ the reads
-def read_build_lease(repo, slug):
+def read_build_lease(repo):
     """`--claims`: {tail: status} of every claim and lease on the remote; Refused where it does not read."""
     rc, out = owner_items.run_driver(repo, "--claims")
     if rc != 0:
@@ -295,7 +295,7 @@ def check_life_witness(slug, item, repo=None):
         raise Refused(f"the item {item!r} is neither {REQUEST_ITEM} nor {CLOSE_ITEM}")
     if not any(check_close_recorded(repo, slug, s) for s in CLOSES.values()):
         return False
-    claims = read_build_lease(repo, slug)
+    claims = read_build_lease(repo)
     units = [st for tail, st in claims.items() if tail.startswith(f"{slug}/unit/")]
     return claims.get(slug) == "withdrawn" and all(st in ("withdrawn", "landed") for st in units)
 
@@ -312,7 +312,7 @@ def read_wait_seconds(repo):
 
 
 # ------------------------------------------------------------------------------------------ the steps
-def run_step(repo, slug, tag, home, anchor, argv):
+def run_step(repo, slug, home, anchor, argv):
     """(exit, last line) of one kit verb run in `repo`, its line printed as the step's outcome where it fails."""
     rc, out, err = owner_items.run_kit_verb(home, anchor, argv, repo, timeout=VERB_TIMEOUT_S)
     failed = re.findall(r"^UNATTENDED check \S+ FAILED — .*$", out + err, re.M)   # the driver's refusal line
@@ -342,7 +342,7 @@ def run_loop_move(repo, slug, item, outcome, facts=()):
     argv = ["record", "--build", slug, "--from", state, "--item", item, "--outcome", outcome, "--witness", "HEAD"]
     for f in facts:
         argv += ["--fact", f]
-    rc, line = run_step(repo, slug, item, "loop", "loop_transition.py", argv)
+    rc, line = run_step(repo, slug, "loop", "loop_transition.py", argv)
     if rc == 0:
         print_step(item, slug, outcome)
     return rc
@@ -383,7 +383,7 @@ def run_pause(repo, req):
         return write_pause_wait(repo, req, seconds)
     rel, phase = read_run_state(repo, slug)
     if rel and phase not in ("HELD", "ABORTED", "LANDED"):
-        rc, _line = run_step(repo, slug, "run.hold", "unattended", "unattended.sh",
+        rc, _line = run_step(repo, slug, "unattended", "unattended.sh",
                              ["--hold", slug, "--code", "host-owner-action", "--until", "owner", "--reason", req["id"],
                               "--keepalive-unreachable", req["fleet-tag"]])
         if rc != 0:
@@ -453,11 +453,11 @@ def run_close(repo, req):
         print_step(CLOSE_ITEM, slug, f"{state} · already recorded")
         return 0
     write_owner_answer(repo, slug, "withdraw")
-    unleased = read_build_lease(repo, slug).get(slug) == "withdrawn"
+    unleased = read_build_lease(repo).get(slug) == "withdrawn"
     if not unleased:
         rel, phase = read_run_state(repo, slug)
         if rel and phase not in ("ABORTED", "LANDED"):
-            rc, _line = run_step(repo, slug, "run.abort", "unattended", "unattended.sh",
+            rc, _line = run_step(repo, slug, "unattended", "unattended.sh",
                                  ["--abort", slug, "--code", CLOSE_HALT, "--reason", f"{verb} {rid}"])
             if rc != 0:
                 return 2
@@ -465,13 +465,13 @@ def run_close(repo, req):
             print_step("run.abort", slug, "aborted")
         # the abort releases the build lease, and a build no lease holds is closed by the wake: the close's verbs
         # admit only its holder, so the lease is taken again before them
-        if read_build_lease(repo, slug).get(slug, "absent") in ("absent", "released"):
+        if read_build_lease(repo).get(slug, "absent") in ("absent", "released"):
             rc, out = owner_items.run_driver(repo, "--lease", "acquire", "build", slug)
             if rc != 0:
                 print(f"{SAY} — refused · {slug} · {owner_items.read_last_line(out)}")
                 return 2
         if not check_quiesced(repo, slug, rid):
-            rc, line = run_step(repo, slug, "life.quiesce", "unattended", "unattended.sh",
+            rc, line = run_step(repo, slug, "unattended", "unattended.sh",
                                 ["--quiesce", slug, "--request", rid])
             if rc == 3:
                 m = re.search(r"([0-9]+) unit lease", line)
@@ -492,7 +492,7 @@ def run_close(repo, req):
         if run_snapshot(repo, slug, state) != 0:
             return 2
         print_step("item.life.snapshot", slug, state)
-        rc, _line = run_step(repo, slug, "life.unlease", "unattended", "unattended.sh", ["--unlease", slug])
+        rc, _line = run_step(repo, slug, "unattended", "unattended.sh", ["--unlease", slug])
         if rc != 0:
             return 2
         write_life_commit(repo, slug, verb, rid)
@@ -605,7 +605,7 @@ def run_request(verb, slug, by, repo):
               f"runs `python lifecycle.py {verb} {slug}{' --by ' + by if by else ''}` at a terminal")
         return 2
     seconds = read_wait_seconds(repo)
-    if read_build_lease(repo, slug).get(slug, "absent") in waits.UNHELD:
+    if read_build_lease(repo).get(slug, "absent") in waits.UNHELD:
         rc = waits.declare_wait("owner-request", req["id"], slug, f"{LIFE_NS}/{slug}", seconds, repo=repo)
         if rc != 0:
             return rc

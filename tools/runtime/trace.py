@@ -284,7 +284,7 @@ def read_session_act(repo, session):
     return None
 
 
-def derive_transcript_cell(repo, pointer, node, here):
+def derive_transcript_cell(pointer, node, here):
     """The transcript row's detail: `not-local: node <x>` where the act ran on another node, else the main
     transcript the `session_glob_py` block finds on this one, or why there is none."""
     if node and node not in ("none", here):
@@ -375,7 +375,7 @@ def read_trace_events(repo, key):
         t = read_pending_mtime(act, repo) if pending else (times.get(act_file) if act_file else None)
         events.append({"t": t or time.time(), "source": "transcript", "kind": "session",
                        "subject": pointer.partition(":")[2] or pointer,
-                       "detail": derive_transcript_cell(repo, pointer, node, here)})
+                       "detail": derive_transcript_cell(pointer, node, here)})
     return events
 
 
@@ -557,7 +557,6 @@ def run_fixture():
         check("a key with a leading dash is refused, never an option", rc == 2, (rc, out, err))
 
         # AC3: the stall recorder writes its stall through the journal writer, and no sidecar.
-        unattended = journal.resolve_kit_dir("unattended", "stall-recorder.js", HERE)
         write_fixture_file(".unattended.conf", "MEMORY_ROOT=memory\n")
         write_fixture_file("memory/builds/tFx/RUN.md", "# tFx\n\n## Run facts\nwitness: abc\nphase: BUILDING\nsession: %s\n\n## Parked\n" % sid[2])
         node = shutil.which("node")
@@ -567,7 +566,7 @@ def run_fixture():
             import json as _json
             payload = _json.dumps({"session_id": sid[2], "hook_event_name": "StopFailure", "cwd": repo.as_posix(),
                                    "error": "rate_limit"})
-            p = subprocess.run([node, str(unattended / "stall-recorder.js")], input=payload, capture_output=True,
+            p = subprocess.run([node, str(HERE / "stall-recorder.js")], input=payload, capture_output=True,
                                text=True, encoding="utf-8", errors="replace", timeout=120)
             stall = [ln.fields for ln in journal.read_journal(runtime).lines
                      if ln.fields.get("class") == "stall" and ln.fields.get("session") == sid[2]]

@@ -467,7 +467,7 @@ REPLAY_RECORD = """# fxRe run log
 """
 
 
-def run_case_replay(plant):
+def run_case_replay(_plant):
     """AC9: two planted run records, one whose unit reran three times and then reached CLOSED: one would-be
     no-progress instance, marked a false positive."""
     top = pathlib.Path(tempfile.mkdtemp(prefix="p46-", dir=os.environ.get("TEMP") or None)).absolute()

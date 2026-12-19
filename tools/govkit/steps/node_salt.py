@@ -131,7 +131,7 @@ def cmd_up(target: pathlib.Path, prefix: str, scan=None) -> int:
     return 0
 
 
-def cmd_down(target: pathlib.Path, prefix: str, scan=None) -> int:
+def cmd_down(_target: pathlib.Path, _prefix: str) -> int:
     print(f"{SAY} — {STEP_ID} · down · nothing to restore: the up kept the old entry")
     return 0
 
@@ -148,7 +148,7 @@ def cmd_witness(target: pathlib.Path, prefix: str, scan=None) -> int:
 
 def build_standin(store: dict, home="os-keychain"):
     """An in-memory stand-in for `secret_scan`'s store reads and writes, `store` keyed by target or reference."""
-    def write_secret_ref(name, value, h=None):
+    def write_secret_ref(name, value, _h=None):
         store["writes"] = store.get("writes", 0) + 1
         store[f"gov:{name}"] = value
     return types.SimpleNamespace(

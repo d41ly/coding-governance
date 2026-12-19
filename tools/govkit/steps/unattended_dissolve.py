@@ -257,7 +257,7 @@ def run_tick(target: pathlib.Path, tick: pathlib.Path) -> tuple[int, str]:
     return p.returncode, p.stdout
 
 
-def cmd_u2_up(target: pathlib.Path, prefix: str) -> int:
+def cmd_u2_up(_target: pathlib.Path, _prefix: str) -> int:
     print(f"{SAY}: U2 up · writes nothing: the forwarder ships as an engine file")
     return 0
 
@@ -304,7 +304,7 @@ def read_held_slugs(target: pathlib.Path) -> list[tuple[str, int]]:
     return out
 
 
-def cmd_u3_up(target: pathlib.Path, prefix: str) -> int:
+def cmd_u3_up(target: pathlib.Path, _prefix: str) -> int:
     conf = target / CONF
     data = conf.read_bytes() if conf.is_file() else b""
     if derive_conf_after(data) == data:
@@ -320,7 +320,7 @@ def cmd_u3_up(target: pathlib.Path, prefix: str) -> int:
     return 0
 
 
-def cmd_u3_witness(target: pathlib.Path, prefix: str) -> int:
+def cmd_u3_witness(target: pathlib.Path, _prefix: str) -> int:
     conf = target / CONF
     data = conf.read_bytes() if conf.is_file() else b""
     if derive_conf_after(data) != data:
@@ -331,7 +331,7 @@ def cmd_u3_witness(target: pathlib.Path, prefix: str) -> int:
 
 
 def cmd_down(step: str):
-    def run_down(target: pathlib.Path, prefix: str) -> int:
+    def run_down(target: pathlib.Path, _prefix: str) -> int:
         restored = STEPS.write_from_before_image(target, STEP_IDS[step])
         print(f"{SAY}: {step} down · restored {', '.join(restored) or 'nothing: no before-image, no up applied'}")
         return 0

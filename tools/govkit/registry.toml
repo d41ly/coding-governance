@@ -1179,12 +1179,19 @@ guard = [
   "{prefix}/process-monitor/census.py",
   "{prefix}/process-monitor/selftest.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/process-monitor/leak_shapes.py",
   "{prefix}/process-monitor/owner.py",
   "{prefix}/process-monitor/process-monitor.template.conf",
   "{prefix}/process-monitor/procmon-hook.js",
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/tether.py",
+  "{prefix}/gate-lint/coverage_join.py",
+  "{prefix}/gate-lint/legacy_ledger.py",
+  "{prefix}/gate-lint/sh_hygiene.py",
+  "{prefix}/run-gates/held_halves.py",
+  "{prefix}/run-gates/measure_legs.py",
+  "{prefix}/run-gates/profile_bar.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -2989,7 +2996,16 @@ why = "it runs `selftest.py`, which `<prefix>/runtime/kit.toml` withholds with `
 tests = ["feature.runtime"]
 purpose = "arms the runtime launcher and the spike decoder, then every runtime module's own fixture"
 argv = ["python", "{prefix}/runtime/selftest.py", "--modules"]
-guard = ["{prefix}/runtime/", "{prefix}/policy/"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
 chunk = "selftests"
 ceiling = 600
 subject = "kit"

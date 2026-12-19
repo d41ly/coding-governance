@@ -453,7 +453,7 @@ def read_key_of_file(path) -> str:
     return p.stdout.strip()
 
 
-def run_case_owner(plant):
+def run_case_owner(_plant):
     """AC1: `please land dFoo` from an owner binding, again, then once more as `Please  land DFOO`, one key."""
     fx = Fixture("yes")
     try:
@@ -485,7 +485,7 @@ def run_case_owner(plant):
         fx.remove()
 
 
-def run_case_secret(plant):
+def run_case_secret(_plant):
     """AC2: a prompt carrying a GitHub token: the placeholder stored, `redacted=1`, the token's bytes nowhere."""
     fx = Fixture("yes")
     try:
@@ -502,7 +502,7 @@ def run_case_secret(plant):
         fx.remove()
 
 
-def run_case_oversize(plant):
+def run_case_oversize(_plant):
     """AC3: 70000 bytes whose cap falls inside a three-byte character."""
     fx = Fixture("yes")
     try:
@@ -525,7 +525,7 @@ def run_case_oversize(plant):
         fx.remove()
 
 
-def run_case_act(plant):
+def run_case_act(_plant):
     """AC4: a prompt from an act's binding writes nothing."""
     fx = Fixture("act-0123456789ab")
     try:
@@ -536,7 +536,7 @@ def run_case_act(plant):
         fx.remove()
 
 
-def run_case_unbound(plant):
+def run_case_unbound(_plant):
     """AC4: a prompt from a session with no binding writes nothing and says so."""
     fx = Fixture(None)
     try:
@@ -548,7 +548,7 @@ def run_case_unbound(plant):
         fx.remove()
 
 
-def run_case_multiline(plant):
+def run_case_multiline(_plant):
     """TOOL-dWellOiledMachine-79 AC23: `a\\nb\\n` from an owner binding is stored as typed, no CR added."""
     fx = Fixture("yes")
     try:
@@ -575,19 +575,19 @@ def check_hook_payloads(payloads):
         fx.remove()
 
 
-def run_case_no_prompt_field(plant):
+def run_case_no_prompt_field(_plant):
     """AC44: a payload with no `prompt` or no `session_id` field fails the pack, exit 1; a present empty prompt is 0."""
     return check_hook_payloads((("no prompt field", json.dumps({"session_id": "fx-yes"}), 1),
                                 ("no session_id field", json.dumps({"prompt": "x"}), 1),
                                 ("a present empty prompt", None, 0)))
 
 
-def run_case_bad_json(plant):
+def run_case_bad_json(_plant):
     """AC44: stdin that does not parse fails the pack, exit 1."""
     return check_hook_payloads((("stdin that is no JSON", "{not json", 1),))
 
 
-def run_case_unwritable(plant):
+def run_case_unwritable(_plant):
     """The hook's half of AC5: a file in place of `requests/`, so the record cannot be written: exit 1, a failed
     pack, one line (TOOL-dWellOiledMachine-75 AC1)."""
     fx = Fixture("yes")
@@ -607,7 +607,7 @@ def read_filed_key(out) -> str:
     return m.group(1) if m else "none"
 
 
-def run_case_origins(plant):
+def run_case_origins(_plant):
     """TOOL-dWellOiledMachine-27 AC1: one mailbox message and one cadence text filed, each receipt marking its origin;
     the message filed again exits 2 with no new receipt."""
     fx = Fixture(None)
@@ -655,7 +655,7 @@ def write_request_ref(fx, key, forge=False):
     fx.run_git("push", "-q", "origin", f"{tip}:refs/gov/requests/{key}")
 
 
-def run_case_proof(plant):
+def run_case_proof(_plant):
     """TOOL-dWellOiledMachine-27 AC2: a mailbox intake whose proof names a request ref that passes the driver's
     `--request-check` ratifies; one whose ref's `proof` line is planted wrong does not."""
     fx = Fixture(None)
@@ -677,7 +677,7 @@ def run_case_proof(plant):
         fx.remove()
 
 
-def run_case_borrowed_proof(plant):
+def run_case_borrowed_proof(_plant):
     """TOOL-dWellOiledMachine-76 AC1: a mailbox intake whose text differs from a published owner request and whose
     `proof` names that request's valid ref does not ratify; the owner's own intake, the ref's liveness, does."""
     fx = Fixture(None)
@@ -702,7 +702,7 @@ def run_case_borrowed_proof(plant):
         fx.remove()
 
 
-def run_case_act_proposes(plant):
+def run_case_act_proposes(_plant):
     """TOOL-dWellOiledMachine-27 AC3: an `intake` an act session posted proposing a new build: no proof, so it does
     not ratify, and the loop kit's `placement.py check` refuses a `new` placement for it, never a `breakpoint` one
     on the intake's account."""
@@ -733,7 +733,7 @@ def run_case_act_proposes(plant):
         fx.remove()
 
 
-def run_case_drain(plant):
+def run_case_drain(_plant):
     """TOOL-dWellOiledMachine-27 AC4: the memory-tree kit's causes check over its own fixture tree, the `build-readme`
     row carrying the shipped row's `root-until`: a README opened the day before passes with no cause, one opened on
     it reds, and one opened on it naming a planted intake key as its `caused-by` passes."""

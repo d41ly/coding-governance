@@ -118,7 +118,7 @@ def cmd_up(target: pathlib.Path, prefix: str) -> int:
     return 0
 
 
-def cmd_down(target: pathlib.Path, prefix: str) -> int:
+def cmd_down(target: pathlib.Path, _prefix: str) -> int:
     restored = STEPS.write_from_before_image(target, STEP_ID)
     print(f"{SAY} — {STEP_ID} · down · restored {', '.join(restored) or 'nothing: no before-image, no up applied'}")
     return 0

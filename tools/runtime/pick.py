@@ -122,7 +122,7 @@ def run_pick_next(repo):
     discover.read_role_need.cache_clear()
     try:
         rows, plans = discover.derive_claimable_set(repo)
-        needs = {(r["slug"], r["unit"]): discover.read_unit_needs(r, repo) for r in rows}
+        needs = {(r["slug"], r["unit"]): discover.read_unit_needs(repo) for r in rows}
     except discover.DiscoverRefused as exc:
         print(f"{SAY} — refused · claims · {exc}")
         return 2

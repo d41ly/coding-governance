@@ -303,7 +303,7 @@ def render_fixture_table(prompt_submit):
     return "[install]\n" + row
 
 
-def render_fixture_base(fx, adapter, builds):
+def render_fixture_base(adapter, builds):
     """The base commit's files: the policy naming `adapter` and each build's README."""
     files = {".governance/policy.toml": f'[runtime]\nowner-harness = "{adapter}"\n'}
     for b in builds:
@@ -374,13 +374,13 @@ def build_fixture():
     return intake.Fixture(None)
 
 
-def run_case_codex(plant):
+def run_case_codex():
     """AC1: claude-code drained, the build's policy naming codex, whose table has no `prompt-submit` row, and the
     owner's disposition committed after the drain: `fallback · codex undrained`, the gate released."""
     fx = build_fixture()
     try:
         kit = derive_kit_rel(fx.top)
-        base = render_fixture_base(fx, "codex", ["tCodex"])
+        base = render_fixture_base("codex", ["tCodex"])
         base.update({f"{kit}/harnesses/claude-code.toml": render_fixture_table("unmeasured"),
                      f"{kit}/harnesses/codex.toml": render_fixture_table(None)})
         write_fixture_commit(fx, base, "the base")
@@ -406,13 +406,13 @@ def run_case_codex(plant):
         fx.remove()
 
 
-def run_case_crossing(plant):
+def run_case_crossing():
     """AC2: §4's three commits: A's disposition, the drain, B's disposition; the builds are `tEarly` and `tLate`, since
     the record door refuses a one-letter slug."""
     fx = build_fixture()
     try:
         kit = derive_kit_rel(fx.top)
-        base = render_fixture_base(fx, "claude-code", ["tEarly", "tLate"])
+        base = render_fixture_base("claude-code", ["tEarly", "tLate"])
         base[f"{kit}/harnesses/claude-code.toml"] = render_fixture_table("unmeasured")
         write_fixture_commit(fx, base, "the base")
         c_a = write_fixture_disposition(fx, "tEarly")
@@ -446,11 +446,11 @@ def write_fixture_receipt(fx, line):
         fh.write((line + " received-utc=2026-12-14T00:00:00Z redacted=0 bytes=20 capped=no\n").encode("utf-8"))
 
 
-def run_case_intake(plant):
+def run_case_intake():
     """AC3: an owner hook receipt and no disposition record: `intake · hook`, the gate released."""
     fx = build_fixture()
     try:
-        write_fixture_commit(fx, render_fixture_base(fx, "claude-code", ["tIntake"]), "the base")
+        write_fixture_commit(fx, render_fixture_base("claude-code", ["tIntake"]), "the base")
         write_fixture_claim(fx, "tIntake", FX_KEY)
         write_fixture_receipt(fx, "origin=hook session=fx-owner")
         rc, out = run_fixture_verb(fx, "check", "--build", "tIntake", "--request", FX_KEY)
@@ -463,11 +463,11 @@ def run_case_intake(plant):
         fx.remove()
 
 
-def run_case_act_proposes(plant):
+def run_case_act_proposes():
     """AC4: only a mailbox receipt an act posted, with no proof: `none`, the gate held."""
     fx = build_fixture()
     try:
-        write_fixture_commit(fx, render_fixture_base(fx, "claude-code", ["tActs"]), "the base")
+        write_fixture_commit(fx, render_fixture_base("claude-code", ["tActs"]), "the base")
         write_fixture_claim(fx, "tActs", FX_KEY)
         write_fixture_receipt(fx, "origin=mailbox sender=act-0a1b2c3d4e5f tag=a message=m-18 proof=none")
         rc, out = run_fixture_verb(fx, "check", "--build", "tActs", "--request", FX_KEY)
@@ -478,11 +478,11 @@ def run_case_act_proposes(plant):
         fx.remove()
 
 
-def run_case_dispositions(plant):
+def run_case_dispositions():
     """AC5: one build placed through the intake record, one whose disposition is only in its claim commit."""
     fx = build_fixture()
     try:
-        write_fixture_commit(fx, render_fixture_base(fx, "claude-code", ["tPlaced", "tClaimed"]), "the base")
+        write_fixture_commit(fx, render_fixture_base("claude-code", ["tPlaced", "tClaimed"]), "the base")
         claimed_key = "f0e1d2c3b4a5"
         fx.home.mkdir(parents=True, exist_ok=True)
         (fx.home / f"{FX_KEY}.placement").write_bytes(
@@ -546,7 +546,7 @@ def run_fixture(name=None, plant=None) -> int:
     for case_name in [name] if name else list(CASE_RUNS):
         try:
             with set_plant(plant):
-                results = CASE_RUNS[case_name](plant)
+                results = CASE_RUNS[case_name]()
         except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
             results = [(f"{case_name} ran", False, f"{type(exc).__name__}: {exc}")]
         for check, ok, got in results:
