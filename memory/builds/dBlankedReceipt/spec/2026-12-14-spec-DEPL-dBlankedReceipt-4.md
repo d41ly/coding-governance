@@ -12,6 +12,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md) | override | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md) | red-fix | — |
 | [2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md](../build/2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md) | widen | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md) | disposition | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md) | log | — |
