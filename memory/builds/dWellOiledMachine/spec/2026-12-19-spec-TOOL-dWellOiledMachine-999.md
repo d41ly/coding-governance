@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-999 — the closing review's round 2 minors: one guard, three missing arms, one budget row and one corrected sentence
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 1304074ed · streams tooling · order 91 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-19 · node a · Tier-2 · base 1304074ed · streams tooling · order 91 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-999-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-999-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-999-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-999-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-999-3-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-999-3-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-999-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-999-adopt-brief.md) | journal | — |

@@ -11193,6 +11193,11 @@
       "file": "tools/policy/guard.py"
     },
     {
+      "id": "check_raised_case",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "check_range_whole",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
@@ -47421,6 +47426,11 @@
       "id": "run_case_witnesses",
       "kind": "function",
       "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "run_cases",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "run_cause_writers",

@@ -689,7 +689,8 @@ def run_plant_sweep(top):
 
 def run_plant_remote(top):
     """TOOL-dWellOiledMachine-997: a clone with no `origin/HEAD` and a clone with two remotes, each on a branch of
-    its own, are refused and hold no build branch; a repository with no remote starts it at HEAD."""
+    its own, are refused and hold no build branch, the first again where `GOV_DEFAULT_BRANCH` names a branch that
+    exists nowhere (TOOL-dWellOiledMachine-999 S8); a repository with no remote starts it at HEAD."""
     build_workspace_fixture(top, "per-unit")   # the remote both clones read
     bb = derive_build_branch(FX_BUILD)
     headless, two, alone = add_fixture_clone(top, "b"), add_fixture_clone(top, "c"), top / "d"
@@ -701,16 +702,23 @@ def run_plant_remote(top):
     run_git(top, "init", "-q", "--template=", "d")
     run_git(alone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "one commit")
     start = read_fx_refusal(resolve_build_branch, headless, FX_BUILD)
+    os.environ["GOV_DEFAULT_BRANCH"] = "nosuch"
+    try:
+        named = read_fx_refusal(resolve_build_branch, headless, FX_BUILD)
+    finally:
+        del os.environ["GOV_DEFAULT_BRANCH"]   # the calls below and the later plants read it too
     several = read_fx_refusal(resolve_build_branch, two, FX_BUILD)
     merge = read_fx_refusal(integrate_unit, two, FX_BUILD, "TOOL-fx-1")
     none = read_fx_refusal(resolve_build_branch, alone, FX_BUILD)
     made = [c.name for c in (headless, two) if check_git(c, "rev-parse", "--verify", "-q", f"refs/heads/{bb}")]
     at_head = not none and run_git(alone, "rev-parse", f"refs/heads/{bb}") == run_git(alone, "rev-parse", "HEAD")
     ok = start.startswith(f"{SAY} — refused · build branch start · no origin/{bb}, ") \
-        and "GOV_DEFAULT_BRANCH" in start and several.startswith(f"{SAY} — refused · remote · ") \
+        and "GOV_DEFAULT_BRANCH" in start \
+        and "neither refs/remotes/origin/nosuch nor refs/heads/nosuch" in named and several.startswith(f"{SAY} — refused · remote · ") \
         and "GOV_REMOTE" in several and merge.startswith("integrate — refused · TOOL-fx-1 · remote · ") \
         and "GOV_REMOTE" in merge and not made and at_head
-    return ok, (f"no origin/HEAD «{start or 'NOT refused'}»; two remotes «{several or 'NOT refused'}»; integrate "
+    return ok, (f"no origin/HEAD «{start or 'NOT refused'}»; GOV_DEFAULT_BRANCH=nosuch "
+                f"there «{named or 'NOT refused'}»; two remotes «{several or 'NOT refused'}»; integrate "
                 f"there «{merge or 'NOT refused'}»; a build branch left in {' '.join(made) or 'neither'}; no remote "
                 f"starts at HEAD {at_head}{f' «{none}»' if none else ''}")
 

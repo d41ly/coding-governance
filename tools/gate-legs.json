@@ -1896,7 +1896,11 @@
       "{prefix}/runtime/preflight.py",
       "{prefix}/runtime/redaction.py",
       "{prefix}/runtime/secret_scan.py",
-      "{prefix}/runtime/bindings.sh"
+      "{prefix}/runtime/bindings.sh",
+      "{prefix}/runtime/redaction.tsv",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/"
     ],
     "chunk": "selftests",
     "subject": "kit",

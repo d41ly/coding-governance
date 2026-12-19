@@ -57,6 +57,8 @@ Python `build_records.read_host_name` and the bash `lib-unattended.sh` one print
 `namespace-coverage` (S3) builds no world: it reads every `refs/gov/<name>` literal `git grep` finds in the runtime,
 unattended and memory-tree kits, and prints each one whose first arm in the `case "$ref"` of `write_gov_ref`, in
 every `gov_ref_sh` copy, runs no door, or that no arm matches, outside `DOOR_EXEMPT`.
+`raised-case` (TOOL-dWellOiledMachine-999 S5) builds no world of its own: it runs three cases through `run_cases`
+over a kit copy with no `# >>> gov_ref_sh` marker, so two raise, and checks that the third and the count line print.
 
 WHAT IT DOES NOT CHECK: a remote's own hooks, which the clones turn off; a slow remote, every read local;
 the owner's guarded command, whose terminal a fixture has none of.
@@ -64,6 +66,8 @@ the owner's guarded command, whose terminal a fixture has none of.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import os
 import pathlib
 import re
@@ -103,7 +107,7 @@ DOOR_EXEMPT = {"refs/gov/bar-red": "the post-merge hook writes it from no sessio
                                    "verdict fields"}
 CASES = ("own-mail", "cross-session-mail", "foreign-release", "forged-tombstone", "holder-tombstone",
          "prune-no-lease", "closing-build", "other-mailbox", "quiesce-ceiling", "unwired",
-         "fenced-push-forged") + NODE_CASES + TOKEN_CASES + NAMESPACE_CASES
+         "fenced-push-forged") + NODE_CASES + TOKEN_CASES + NAMESPACE_CASES + ("raised-case",)
 #: The identity every gov commit carries, which a raw plant copies so only its payload differs.
 GOV_CLAIM_ENV = {"GIT_AUTHOR_NAME": "gov-claim", "GIT_AUTHOR_EMAIL": "gov-claim@invalid",
                  "GIT_COMMITTER_NAME": "gov-claim", "GIT_COMMITTER_EMAIL": "gov-claim@invalid"}
@@ -749,8 +753,36 @@ def check_host_parity():
     return not misses, lines + [f"{SAY}: host-parity · miss · {m}" for m in misses]
 
 
+def check_raised_case():
+    """`(held, lines)` of TOOL-dWellOiledMachine-999 S5: with `BLOCK_COPIES` pointed at one `gov-claim.sh` copy whose
+    `# >>> gov_ref_sh` marker is gone, `unwired` and `namespace-coverage` raise `ValueError`, and `run_cases` still
+    runs `host-parity` after them and prints its count line. An exception that leaves `run_cases` is the miss."""
+    global BLOCK_COPIES
+    marker, anchor = "# >>> gov_ref_sh", "gov-claim.sh"
+    kept, top, out, misses = BLOCK_COPIES, pathlib.Path(tempfile.mkdtemp(prefix="dfr")), io.StringIO(), []
+    try:
+        text = (KIT / anchor).read_bytes().decode("utf-8")
+        copy = top / anchor
+        copy.write_bytes("".join(ln for ln in text.splitlines(True) if marker not in ln).encode("utf-8"))
+        BLOCK_COPIES = (("memory-tree", str(copy)),)   # absolute, so resolve_kit_dir's probe joins it unchanged
+        with contextlib.redirect_stdout(out):
+            run_cases(("unwired", "namespace-coverage", "host-parity"), "", "")
+    except Exception as exc:  # noqa: BLE001 — the defect this case stands for, reported as its miss
+        misses.append(f"the run ended at {type(exc).__name__}: {exc}")
+    finally:
+        BLOCK_COPIES = kept
+        shutil.rmtree(top, ignore_errors=True)
+    said = out.getvalue()
+    wants = [f"{SAY}: {c} · {w}" for c in ("unwired", "namespace-coverage") for w in ("raised ValueError", "MISSED")]
+    misses += [f"no line opens «{w}»" for w in (*wants, f"{SAY}: host-parity · held", f"{SAY}: 3 case(s) · 2 missed")
+               if not any(ln.startswith(w) for ln in said.splitlines())]
+    return not misses, [f"  | {ln}" for ln in said.splitlines()] + [f"{SAY}: raised-case · miss · {m}" for m in misses]
+
+
 def check_case(case, verb, closing):
     """`(held, lines)` of one case over a fresh world."""
+    if case == "raised-case":
+        return check_raised_case()
     if case == "namespace-coverage":
         return check_namespace_coverage()
     if case == "host-parity":
@@ -922,6 +954,24 @@ def run_fenced_push(w):
     return (p.returncode if unchanged else 9), out
 
 
+def run_cases(cases, verb, closing):
+    """Run each case, print its lines, and return the missed count. A case that raises is a miss named by its type and
+    the cases after it run, whatever the type (TOOL-dWellOiledMachine-999 S4)."""
+    missed = 0
+    for case in cases:
+        try:
+            held, lines = check_case(case, verb, closing)
+        except Exception as exc:  # noqa: BLE001 — a case that raised is a missed case, named
+            held, lines = False, [f"{SAY}: {case} · raised {type(exc).__name__}: {exc}"]
+        missed += not held
+        for line in lines:
+            print(line)
+        print(f"{SAY}: {case} · {'held' if held else 'MISSED'} · exit {0 if held else 1}", flush=True)
+    if len(cases) > 1:
+        print(f"{SAY}: {len(cases)} case(s) · {missed} missed")
+    return missed
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
@@ -937,19 +987,7 @@ def main(argv):
     if a.list:
         print("\n".join(CASES))
         return 0
-    missed = 0
-    for case in [a.case] if a.case else CASES:
-        try:
-            held, lines = check_case(case, a.verb, a.closing)
-        except (OSError, LookupError, subprocess.SubprocessError) as exc:
-            held, lines = False, [f"{SAY}: {case} · raised {type(exc).__name__}: {exc}"]
-        missed += not held
-        for line in lines:
-            print(line)
-        print(f"{SAY}: {case} · {'held' if held else 'MISSED'} · exit {0 if held else 1}", flush=True)
-    if not a.case:
-        print(f"{SAY}: {len(CASES)} case(s) · {missed} missed")
-    return 1 if missed else 0
+    return 1 if run_cases((a.case,) if a.case else CASES, a.verb, a.closing) else 0
 
 
 if __name__ == "__main__":

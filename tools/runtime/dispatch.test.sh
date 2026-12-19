@@ -129,7 +129,7 @@ run_dispatch PermissionRequest "$(render_payload 'git status; rm -rf build')"
 check_case "AC8 allowance: a compound call behind an allowed prefix gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 # TOOL-dWellOiledMachine-994 AC1: a PowerShell call is judged by PowerShell's operators, and `:*` ends at a word.
 seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["PowerShell(git log:*)", "Bash(git log:*)"]')"
-for probe in 'PowerShell git log (Remove-Item x)' 'PowerShell git log @(iex x)' 'Bash git log-tree'; do
+for probe in 'PowerShell git log (Remove-Item x)' 'PowerShell git log @(iex x)' 'PowerShell git log {Remove-Item x}' 'Bash git log-tree'; do
   run_dispatch PermissionRequest "$(render_payload "${probe#* }" "${probe%% *}")"
   check_case "DW994 AC1 allowance: $probe gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 done

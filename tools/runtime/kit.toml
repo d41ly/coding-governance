@@ -231,6 +231,10 @@ terminal = true
 #
 # The guards of this leg and of the session-binding, workspace and commit-keys legs below name every runtime module
 # that `py_reads.py --guards "<leg>"` prints and each sibling kit it reaches; a new import is re-read from there.
+# That verb walks Python imports only. What a subprocess reaches is read by hand, from the `resolve_kit_dir` homes of
+# the shell and Python files the fixture runs: for this leg the memory-tree kit (the record door), the playbook kit
+# (the key table) and the policy kit (`bindings.sh` reads `trace.identity`), and this kit's `redaction.tsv`, which
+# the payload scan opens (TOOL-dWellOiledMachine-999 S1).
 [[gate_leg]]
 name = "runtime bindings fixtures"
 tag = "leg.runtime.runtime-bindings-fixtures"
@@ -249,6 +253,10 @@ guard = [
   "{kit}/redaction.py",
   "{kit}/secret_scan.py",
   "{kit}/bindings.sh",
+  "{kit}/redaction.tsv",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
 ]
 subject = "kit"
 enforces = ["principle.p35"]

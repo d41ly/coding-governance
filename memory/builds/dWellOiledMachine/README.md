@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 157 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** CLOSED · 157 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -302,11 +302,11 @@ ids TOOL-dWellOiledMachine-993 TOOL-dWellOiledMachine-994 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-996 — four runtime suite legs guard their whole import closure](spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md) | 89 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment](spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md) | 90 | 2 | CLOSED | rev-3 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-998 — the `python reads` leg green over this build's own files: 74 unread parameters, two guards, and one closure per tree](spec/2026-12-19-spec-TOOL-dWellOiledMachine-998.md) | 90 | 2 | CLOSED | rev-1 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-999 — the closing review's round 2 minors: one guard, three missing arms, one budget row and one corrected sentence](spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md) | 91 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-999 — the closing review's round 2 minors: one guard, three missing arms, one budget row and one corrected sentence](spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md) | 91 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 952 bound to this build, across 4 record folder(s).
+Records: 953 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -491,7 +491,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-19-build-TOOL-dWellOiledMachine-998-widen-86.md`, `2026-12-19-build-TOOL-dWellOiledMachine-998-widen-85.md` and 84 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md` and 153 more under build/ |
+| logs | `2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md`, `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md` and 154 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

@@ -765,7 +765,7 @@ def run_plant_shell():
     try:
         probes = [(tool, cmd, fx.run_pack("PermissionRequest", fx.build_call(tool, {"command": cmd})))
                   for tool, cmd in (("PowerShell", "git log (Remove-Item x)"), ("PowerShell", "git log @(iex x)"),
-                                    ("Bash", "git log-tree"))]
+                                    ("PowerShell", "git log {Remove-Item x}"), ("Bash", "git log-tree"))]
         spaced = fx.run_pack("PermissionRequest", fx.build_call("Bash", {"command": "git log -1"}))
     finally:
         fx.remove()
