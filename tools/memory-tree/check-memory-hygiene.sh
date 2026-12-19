@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.195   # gov:kit memory-tree@2.195 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.196   # gov:kit memory-tree@2.196 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -2345,26 +2345,42 @@ fi
 # TOOL-dLinkedLibrary-3 S2 - THE LOOKUP'S CUTOFF, DERIVED and never typed: the committer date of the
 # commit whose diff took `<prefix>/codebase-map/reuse_lookup.py` out of the graded tree. A Tier-2 spec dated on
 # or after it no longer buys the section 10 probe half with the retired lookup's name, and buys it with
-# a reuse scout record's citation instead. With the file at HEAD there is no cutoff yet; with it absent
-# and no deletion in history every spec is past it. A shallow clone cannot see the deletion, so the
+# a reuse scout record's citation instead. DEPL-dBlankedReceipt-5: the cutoff is read from
+# the tree being committed - the index under --staged, else HEAD's tree - and from the history of both
+# its parents, HEAD and, while a merge is in progress, MERGE_HEAD, so a merge commit is graded as the
+# tree it creates. With the file in that tree there is no cutoff yet. With it absent and no deletion in either parent's history,
+# a parent whose tree still holds it makes this commit the one taking it out, so no cutoff stands yet, and
+# with no parent holding it every spec is past it. A shallow clone cannot see the deletion, so the
 # derivation is skipped with one announce line and the arm grades as before, as the base arm below does.
-c12_lcut=""; c12_lside=""
+# WHAT IT DOES NOT CHECK: a run that is not staged reads HEAD's tree even mid-merge, and `git log -1` over
+# two tips dates a lookup taken out on both sides by the later commit.
+c12_lcut=""; c12_lside=""; c12_ltree=""
+c12_tips=HEAD; git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && c12_tips='HEAD MERGE_HEAD'
+if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ]; then
+  if [ "$STAGED" = 1 ]; then c12_ltree=$(git ls-files 2>/dev/null)
+  else c12_ltree=$(git ls-tree -r --name-only HEAD 2>/dev/null); fi
+fi
 if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
-   && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q '/reuse_lookup\.py$'; then
+   && ! grep -q '/reuse_lookup\.py$' <<<"$c12_ltree"; then
   if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
     echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted the codebase map's reuse_lookup.py, so §10 probe results are graded as before it." >&2
   else
-    c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*/reuse_lookup.py' 2>/dev/null || true)
-    c12_lcut=${c12_lcut:-0000-00-00}
+    # shellcheck disable=SC2086  # c12_tips is one or two fixed words
+    c12_lrow=$(git log -1 --diff-filter=D --format='%H %cs' $c12_tips -- '*/reuse_lookup.py' 2>/dev/null || true)
+    c12_ldel=${c12_lrow%% *}; c12_lcut=${c12_lrow#* }
+    if [ -z "$c12_lrow" ]; then
+      c12_lcut=0000-00-00
+      for c12_t in $c12_tips; do
+        git ls-tree -r --name-only "$c12_t" 2>/dev/null | grep -q '/reuse_lookup\.py$' && c12_lcut=""
+      done
+    fi
     # A spec ADDED by a commit the deletion is no ancestor of was written where the lookup still served:
     # a branch cut before the deletion and merged after it, so a date alone cannot place it. Its lookup
-    # citation still buys the probe half; MERGE_HEAD counts while a merge is being committed.
-    c12_ldel=$(git log -1 --diff-filter=D --format=%H -- '*/reuse_lookup.py' 2>/dev/null || true)
-    c12_tips=HEAD; git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && c12_tips='HEAD MERGE_HEAD'
-    # shellcheck disable=SC2086  # c12_tips is two fixed words
+    # citation still buys the probe half; MERGE_HEAD counts while a merge is being committed, on both sides.
+    # shellcheck disable=SC2086  # c12_tips is one or two fixed words
     [ -z "$c12_ldel" ] || c12_lside=$(comm -23 \
       <(git log --format= --name-only --diff-filter=A $c12_tips "^$c12_ldel" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
-      <(git log --format= --name-only --diff-filter=A --ancestry-path "$c12_ldel..HEAD" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
+      <(git log --format= --name-only --diff-filter=A --ancestry-path "^$c12_ldel" $c12_tips -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
       | tr '\n' ' ')
   fi
 fi

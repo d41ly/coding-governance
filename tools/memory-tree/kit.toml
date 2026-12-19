@@ -23,12 +23,12 @@ optional = [
 ]
 
 [[files]]
-path = "build-readme-slot-limits.txt"
+include = ["build-readme-slot-limits.txt"]
 role = "seed"
 why = "the declared per-slot byte ceilings for a build README's authored half. Copied to an adopter with its rows and WITHOUT gov's values; see the slot-budget-ceilings hole."
 
 [[files]]
-path = "build-readme-slot-highwater.txt"
+include = ["build-readme-slot-highwater.txt"]
 role = "seed"
 why = "the advisory high-water per slot, rewritten by `gen_build_index.py --bump` and never by hand. Split from the ceilings file because --bump writes this one, and a ceiling inside the write path of the thing that must not move it is guarded only by a diff reader."
 

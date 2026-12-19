@@ -2,7 +2,7 @@
 """settings-merge.py — idempotently wire a hook into a target repo's .claude/settings.json.
 Stdlib only (json, argparse, pathlib), at the interpreter floor python-floor.txt in gov's lib dir declares.
 
-# gov:kit settings-merge@1.21
+# gov:kit settings-merge@1.22
 
 The default fragment, with no --fragment, is the roles kit's `spawn-guard.fragment.json`, READ FROM ITS
 FILE and never typed here (TOOL-dBoundRoles-25 §8 F4), found through the sibling-kit resolver: the
@@ -211,7 +211,7 @@ def scan_bash(script="", host=""):
                        + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
 
-KIT_SETTINGS_MERGE_VERSION = "1.21"  # gov:kit settings-merge@1.21 — engine identity
+KIT_SETTINGS_MERGE_VERSION = "1.22"  # gov:kit settings-merge@1.22 — engine identity
 def _kit_rel() -> str:
     """Where this kit sits, relative to the target repo root — DERIVED, never spelled.
 
