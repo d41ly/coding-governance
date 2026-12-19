@@ -264,10 +264,11 @@
       "gates": [
         "memory hygiene",
         "lexicon naming predicates",
-        "spec tokens (a spec's own names resolve)"
+        "spec tokens (a spec's own names resolve)",
+        "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "727020cd4553",
+      "role-sha": "dafc6ad3b3c1",
       "shapes": [
         "per-unit"
       ],
