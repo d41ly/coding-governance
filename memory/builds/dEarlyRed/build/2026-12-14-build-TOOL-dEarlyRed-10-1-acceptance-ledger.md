@@ -17,3 +17,8 @@ after; `S` a scratch tree under the run's scratchpad holding copies of `tools/ga
 - AC3 — `GR_BASE=` — the grep printed `GR_BASE=` at line 912, the line writing the planted runner at 919, and `commit -q -am two` at 921.
 - AC4 — `memory/project/shell-role.txt` — the measure mode printed 707 at this pass against the row's 699; the row is left for the main loop to widen after units 8 and 10 land, deviation 17, and no spawn-idiom row of the suite moved. DERIVED
 - AC5 — `FLOOR_ASSERTIONS=` — the grep printed 239 at this pass and 238 at `4fb28718`, with a `RAISED` comment line naming `TOOL-dEarlyRed-10` beneath it. DERIVED
+
+## At the close
+
+- AC4 — `memory/project/shell-role.txt` — the row was set to its measured 707 at `013532a09`, through `ratchet.py widen` (widen-10).
+- GR4's RED-first observation stays owed: the owner ruled "Land with them owed" (relayed by dFreeFlow, 2026-12-15), and the wrap-up names it.
