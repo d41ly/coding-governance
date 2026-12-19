@@ -2110,18 +2110,27 @@ continues or amends a live build is sent there rather than opened as a new one. 
 
 ## The entry items: orienting, placing and claiming a request
 
-Before any step, a request passes through the entry program: six items tagged `item.entry.<name>`, which
+Before any step, a request passes through the entry program: seven items tagged `item.entry.<name>`, which
 sit in no step, as the review and probe programs' items do, and which `--check` prints as
 `loop: program entry`.
 
 | Item | Actor | Needs | Its work today |
 |---|---|---|---|
-| `item.entry.orient` | `role:gov-orienter` | none | the `/session-kickoff` orientation and its card; where the card routes a build, that build's card |
+| `item.entry.intake` | `hook:UserPromptSubmit` | none | your prompt, written with its receipt by the runtime kit's `intake.py hook` under `<git-common-dir>/requests/` |
+| `item.entry.orient` | `role:gov-orienter` | `item.entry.intake` | the `/session-kickoff` orientation and its card; where the card routes a build, that build's card |
 | `item.entry.place` | `role:gov-orienter` | `item.entry.orient` | the scout's return, placed by `placement.py place --request <key> --return <file>` and checked by `placement.py check` |
 | `item.entry.place-check` | `command:entry.place-check` | `item.entry.orient` | the request's own declaration, `placement.py place --request <key> --declared <word> [<build>]`, then `placement.py check` |
 | `item.entry.place-owner` | `owner` | `item.entry.orient` | your disposition record naming `item.entry.place-owner`, read by `placement.py place --request <key> --owner <record>` |
 | `item.entry.claim` | `command:entry.claim` | any one of the three placing items | the unattended driver's `--entry-claim`, which claims the build on `refs/gov/claims/<slug>` |
 | `item.entry.mailbox-answer` | `command:mailbox.answer` | none | a `question` addressed to a build, answered with the unattended driver's `--mail answer` |
+
+`item.entry.intake` is the prompt hook's item, in a repository that wires the runtime kit's `intake` pack.
+It answers `recorded` when your prompt is written and its receipt appended, and `skipped` when nothing is
+written: the session is an act's, a machine's or has no binding, or the prompt is empty. Both go on to
+`item.entry.orient`. It answers `refused` when the write fails and the hook dispatcher refuses the prompt,
+as it does while `runtime.hook-failure` is `closed`. The flow ends there, so type the prompt again: the
+new prompt enters at this item. Nothing reads the need on this item at run time yet, so a session with no
+such hook is not held.
 
 `item.entry.orient` answers the value of the policy key `placement`, `agent-places`, `declared-checked`
 or `owner-places`, and each value routes to the placing item it names; its `probe` goes to the probe

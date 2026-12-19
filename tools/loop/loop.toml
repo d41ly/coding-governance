@@ -1336,18 +1336,31 @@ key = "UserPromptSubmit {prefix}/hooks/scratch-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 # ---- The entry program (TOOL-dPlacedRequest-3) -------------------------------------------------------
-# The flow's router before any step (flow-steps' [entry]): orient, place by the policy key `placement`,
-# claim, and answer a question to a build. Each row sits in no step. entry.orient's placing outcome is the value `policy.py get placement`
-# returns at the item boundary, one outcome per value; the three placing rows share one route table, and a
-# failed placement.check is the item's refusal, back to it by default. item.entry.intake joins
-# entry.orient's needs when dWellOiledMachine declares it.
+# The flow's router before any step (flow-steps' [entry]): take in the owner's prompt, orient, place by the
+# policy key `placement`, claim, and answer a question to a build. Each row sits in no step. entry.orient's
+# placing outcome is the value `policy.py get placement` returns at the item boundary, one outcome per value;
+# the three placing rows share one route table, and a failed placement.check is the item's refusal, back to
+# it by default. item.entry.intake is the prompt hook's item, and the one item.entry.orient needs.
+
+[[item]]
+tag = "item.entry.intake"
+step = "none"
+actor = "hook:UserPromptSubmit"
+needs = []
+inputs = ["layer.runtime:the owner's prompt and session id from the UserPromptSubmit payload"]
+allowance = "the request's .md and .intake files under <git-common-dir>/requests/"
+returns = "the intake receipt"
+outcomes = ["recorded", "skipped", "refused"]
+witness = { class = "hook-record", by = "the receipt intake.py hook appends to <git-common-dir>/requests/<key>.intake, read by intake.py show" }
+owner = "dWellOiledMachine"
+routes = { recorded = "item.entry.orient", skipped = "item.entry.orient", refused = "stand-in:{prefix}/runtime/dispatch.js" }
 
 [[item]]
 tag = "item.entry.orient"
 step = "none"
 actor = "role:gov-orienter"
 map = "base"
-needs = []
+needs = ["item.entry.intake"]
 outcomes = ["agent-places", "declared-checked", "owner-places", "probe"]
 witness = { class = "history", by = "the session's card, its view key recomputing; the build card at refs/gov/builds/<slug>/card where the card routes a build" }
 owner = "dPlacedRequest"
