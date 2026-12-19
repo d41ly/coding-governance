@@ -23,3 +23,4 @@ arms are owed a RED-first observation at the close, named by the spec's `New arm
 - AC9 — `MERGE_HEAD` — written by hand in R, `bash -x` over m1 held no `--red-fix-message` in its trace; the file was removed after.
 - AC10 — `date +%s%N` — on node d, m2 read 487 467 487 445 552 ms and m0 176 180 147 171 217 ms; medians 487 and 176, added 311 ms, under 1000.
 - AC11 — `commit-msg` — `grep -n "red-fix-message"` printed help/red-fix-lane.md:68 and the README's `routed_commits.py` row, each naming the verb and the `commit-msg` hook.
+- seen-red — `transition-audit arms` — red `527e0c25c` — green `79be2a404` — this build's `transition-audit.test.sh` run over the base's `commit-msg` hook and kit: its three F12 lines, AC7 twice and AC8, fail; restored, the suite exits 0
