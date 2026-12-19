@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 170 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 170 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -308,7 +308,7 @@ ids TOOL-dWellOiledMachine-1003 TOOL-dWellOiledMachine-1004 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1006 — the breaker's draw: `route-refusal` draws one `re-dispatch` when the returned `breaker` reads `open`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1006.md) | 93 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1000 — the session period: `derive_period` gains `every-session`, and a cadence row admits it or a `period-key`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1000.md) | 94 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1002 — the prompt intake's item, `item.entry.intake`, declared at the head of the loop's entry program](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1002.md) | 94 | 2 | CLOSED | rev-1 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-1008 — `render_playbook.py --answers worktree_root --user <user>` answers this node's own worktree root, and the workspace allocator asks for it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1008.md) | 95 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1008 — `render_playbook.py --answers worktree_root --user <user>` answers this node's own worktree root, and the workspace allocator asks for it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1008.md) | 95 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1003 — `budget.py disposition --build <slug> --item <tag>`: one read-only verb prints the path of the disposition record that releases an item, and Plan's ratification reads its fallback through it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1003.md) | 96 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1004 — `record find --all`, the uncapped find, and the two act-record readers moved to it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1004.md) | 98 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-1005 — the causes check resolves an act id in `Made-by` through the runtime kit's bindings](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1005.md) | 99 | 2 | SPECCED | rev-1 | 2026-12-19 |

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1008 — `render_playbook.py --answers worktree_root --user <user>` answers this node's own worktree root, and the workspace allocator asks for it
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 95 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 95 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
