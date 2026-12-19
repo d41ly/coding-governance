@@ -1,11 +1,14 @@
 # DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 16191ff7 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md) | deviation | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md) | widen | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md) | log | — |
