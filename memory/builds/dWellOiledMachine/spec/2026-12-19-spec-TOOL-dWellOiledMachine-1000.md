@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1000 — the session period: `derive_period` gains `every-session`, and a cadence row admits it or a `period-key`
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 94 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dTendedCadence-29
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 94 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dTendedCadence-29
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

@@ -790,7 +790,7 @@ Cite ids, never line numbers.
 | [TOOL-dTendedCadence-26](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-18 | 2026-11-01 | THE FIRST SIGNAL MOVE KEEPS ITS OWN COPY. TOOL-dTendedCadence-18… |
 | [TOOL-dTendedCadence-27](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | A CADENCE ARGV CANNOT TELL WHICH PERIOD IT RUNS. run_cadence_period… |
 | [TOOL-dTendedCadence-28](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | THE POSITION ENGINE IS KEYED BY BUILD ONLY. position.py answers a… |
-| [TOOL-dTendedCadence-29](../builds/dTendedCadence/BACKLOG.md) | SPECCED | LOW | TOOL-dWellOiledMachine-1000 | 2026-11-01 | A CADENCE ROW CANNOT TAKE ITS PERIOD FROM A KEY, AND NO PERIOD IS A… |
+| [TOOL-dTendedCadence-29](../builds/dTendedCadence/BACKLOG.md) | INPROGRESS | LOW | TOOL-dWellOiledMachine-1000 | 2026-11-01 | A CADENCE ROW CANNOT TAKE ITS PERIOD FROM A KEY, AND NO PERIOD IS A… |
 | [TOOL-dTendedCadence-30](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-2 | 2026-11-01 | A HOST'S READINESS DOES NOT FOLLOW ITS HOOK. check_host_row refuses a… |
 | [TOOL-dTendedCadence-31](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | THE COMMIT-KEY CHECK TAKES NO REPO OR TIP. commit_keys.py --check reads… |
 | [TOOL-dTendedCadence-32](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | A CADENCE ROW RUNS ONCE PER PERIOD ACROSS ALL NODES. The period lease… |
