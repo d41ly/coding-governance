@@ -11,31 +11,31 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 units-at-landing: TOOL-dQuickFold-1 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-2 TOOL-dQuickFold-5
 hold-run: 
-hold-streak: 1 · at aab2e41a
+hold-streak: 1 · at 2aef1f39
 resume-owed: none · owner
-held-at: 2026-12-14T21:16:18Z
-hold-reason: the work is sound and the close's full bar is green but for leak shapes, which is red at main too and reads MIXED; the owner decides whether to land over it
+held-at: 2026-12-19T12:27:51Z
+hold-reason: the build is done and its own reds are fixed; the owner decides whether the one landing push skips the pre-push hook over two reds main already has
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 0 touching
 gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 4fd494637e17bcd84b4e505edd3fb3207fac1876
+witness: 2aef1f39eb5042c20b99b0992e3beb568e5cca13
 phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/vibrant-mestorf-45cddc
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-19T11:02:27Z
+lease-utc: 2026-12-19T13:51:40Z
 pid-image: claude.exe
 host: compeeto
 pid: 8972
 session: e8dc286d-1d71-489a-a15f-1669b053915b
-keepalive: 13d7b244
+keepalive: 8c29bcaf
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 anchor-ref: refs/heads/main
@@ -92,3 +92,9 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-19T11:02:38Z resume · item dQuickFold · reason held · keepalive 13d7b244 · manual
 
 2026-12-19T12:27:20Z decision · item push dQuickFold to main once with the pre-push hook skipped? · reason the landing is prepared on main 16191ff7 and the build's own reds are fixed; the hook still refuses over two reds main already has, routed commits at 9d651247 and record-kinds on the retired lookup log in the shared git directory. Options: skip the hook for one push, or waive the commit and move the log aside and run another full bar. Refused unasked: skipping a hook and moving shared machine state are the owner's. Leak shapes is green run alone at main and here, so the earlier records calling it inherited are wrong
+
+2026-12-19T12:27:53Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dQuickFold && bash tools/push-main.sh --land --slug dQuickFold && bash tools/unattended/unattended.sh --settle dQuickFold
+
+2026-12-19T12:27:53Z hold · item owner-decision · reason until owner · reaped 13d7b244 · resume none(owner)
+
+2026-12-19T13:51:47Z resume · item dQuickFold · reason held · keepalive 8c29bcaf · manual

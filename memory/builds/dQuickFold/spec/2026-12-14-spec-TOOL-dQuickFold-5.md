@@ -15,6 +15,8 @@
 | [2026-12-14-build-TOOL-dQuickFold-5-override-1.md](../build/2026-12-14-build-TOOL-dQuickFold-5-override-1.md) | override | — |
 | [2026-12-14-build-TOOL-dQuickFold-5-widen-1.md](../build/2026-12-14-build-TOOL-dQuickFold-5-widen-1.md) | widen | — |
 | [2026-12-19-build-TOOL-dQuickFold-5-disposition-2.md](../build/2026-12-19-build-TOOL-dQuickFold-5-disposition-2.md) | disposition | — |
+| [2026-12-19-build-TOOL-dQuickFold-5-disposition-3.md](../build/2026-12-19-build-TOOL-dQuickFold-5-disposition-3.md) | disposition | — |
+| [2026-12-19-build-TOOL-dQuickFold-5-override-2.md](../build/2026-12-19-build-TOOL-dQuickFold-5-override-2.md) | override | — |
 | [2026-12-19-build-TOOL-dQuickFold-5-widen-2.md](../build/2026-12-19-build-TOOL-dQuickFold-5-widen-2.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md) | log | — |
