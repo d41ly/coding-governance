@@ -52,7 +52,7 @@ The owner's prompt and the measurements are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-14 · streams deployer
+**Build status:** SPECCED · 6 unit(s) · node d · opened 2026-12-14 · streams deployer
 ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
 
 <!-- gen:build-units -->
@@ -63,15 +63,16 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm](spec/2026-12-14-spec-DEPL-dBlankedReceipt-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs](spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [DEPL-dBlankedReceipt-5 — hygiene check 12 derives its lookup cutoff from the tree being committed and both parents' history](spec/2026-12-19-spec-DEPL-dBlankedReceipt-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-19 |
+| [DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs](spec/2026-12-19-spec-DEPL-dBlankedReceipt-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 69 bound to this build, across 4 record folder(s).
+Records: 70 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5.
+Ids no `spec-audit` record has ever named: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6.
 
-Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 6 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -83,6 +84,7 @@ Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry
 | 3 | `DEPL-dBlankedReceipt-3` | no |
 | 4 | `DEPL-dBlankedReceipt-4` | no |
 | 5 | `DEPL-dBlankedReceipt-5` | no |
+| 6 | `DEPL-dBlankedReceipt-6` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -98,7 +100,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md`, `2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md` and 32 more under prompts/ |
+| briefs | `2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md`, `2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md` and 33 more under prompts/ |
 | reviews | `2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md` (BLOCKED), `2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md` and 9 more under build/ |
 | override | `2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md` |
