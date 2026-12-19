@@ -3763,3 +3763,72 @@ type = "definition"
 scope = ["message.harness.unattended-unit.close-untyped"]
 budget = "line"
 text = "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason."
+
+# ---- orient-counterfactual's prompt text (TOOL-dWellOiledMachine-973) ----------------------------------------------
+# Every fixed line orient-counterfactual.js hands its kickoff agents, each unit scoped to the
+# `message.harness.orient-counterfactual.<name>` section(s) of the playbook kit's harness-prompt template that
+# render it into the script's gov:harness-prompts region. A prompt keeps its words: a line over 598 bytes is cut
+# at a sentence, then a `; `, then a `, ` boundary, and a unit no value or definition types carries one code span
+# around one of its words (spec 968, R4).
+# Edit a unit here, then re-render with `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.kickoff.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.orient-counterfactual.kickoff"]
+budget = "block"
+text = "You are kickoff run {run} of 2 under one measured arm. Work ONLY in the repository at {repo}.\n\nFIRST, before anything else, run `date +%s%3N` in Bash and keep the integer: that is startMs. Your LAST action before returning is the same command: that is endMs. Both are epoch milliseconds.\n\nThen run the kickoff engine's Steps 0 through 4 for this task:\n  {task}"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.engine-path.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.orient-counterfactual.engine-path"]
+budget = "line"
+text = "\nLoad the engine by invoking the `session-kickoff` Skill. If you hold no Skill tool, Read the engine's text WHOLE at {engine} instead and follow it."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.engine-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.orient-counterfactual.engine-none"]
+budget = "line"
+text = "\nLoad the engine by invoking the `session-kickoff` Skill. If you hold no Skill tool, you cannot run this arm: return refusedStep naming `Skill`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.kickoff-probes.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.orient-counterfactual.kickoff-probes"]
+budget = "block"
+text = "\nProbe set for this arm: the memory-recall probe is {recall}; the reuse-lookup probe is {reuse}.\n\nRules: never mint a session slug; write NO file and run NO command that mutates the tree; every question the engine would put to a user becomes a line under `open` in the card instead of an ask. Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.kickoff-probes.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.orient-counterfactual.kickoff-probes"]
+budget = "block"
+text = "Return JSON {ready, card, startMs, endMs, refusedStep, recallRan, reuseRan}: `ready` is the READY line the engine derives (empty if you never reached it); `card` is the orientation card body you would append — task, the rows you read, the records recall found, the gotcha classes, the open questions — as text; `refusedStep` is EMPTY when every step ran, else the step you could not execute and why (a tool you do not hold, a command that was refused); `recallRan` and `reuseRan` say whether each probe actually executed."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.recall-in.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.orient-counterfactual.recall-in", "message.harness.orient-counterfactual.reuse-in"]
+budget = "line"
+text = "IN — run it where the engine asks"
+
+[[unit]]
+tag = "unit.harness.orient-counterfactual.recall-out.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.orient-counterfactual.recall-out", "message.harness.orient-counterfactual.reuse-out"]
+budget = "line"
+text = "OUT — skip it and say so in the card"

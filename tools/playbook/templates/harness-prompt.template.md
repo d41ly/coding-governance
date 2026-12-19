@@ -1792,3 +1792,35 @@
 
 ## harness.unattended-unit.close-untyped
 <!-- units: message.harness.unattended-unit.close-untyped -->
+
+## harness.orient-counterfactual.kickoff
+<!-- units: message.harness.orient-counterfactual.kickoff -->
+<!-- slot: engine-line -->
+<!-- slot: rest -->
+<!-- slot: run -->
+<!-- slot: repo -->
+<!-- slot: task -->
+
+## harness.orient-counterfactual.engine-path
+<!-- units: message.harness.orient-counterfactual.engine-path -->
+<!-- slot: engine -->
+
+## harness.orient-counterfactual.engine-none
+<!-- units: message.harness.orient-counterfactual.engine-none -->
+
+## harness.orient-counterfactual.kickoff-probes
+<!-- units: message.harness.orient-counterfactual.kickoff-probes -->
+<!-- slot: recall -->
+<!-- slot: reuse -->
+
+## harness.orient-counterfactual.recall-in
+<!-- units: message.harness.orient-counterfactual.recall-in -->
+
+## harness.orient-counterfactual.recall-out
+<!-- units: message.harness.orient-counterfactual.recall-out -->
+
+## harness.orient-counterfactual.reuse-in
+<!-- units: message.harness.orient-counterfactual.reuse-in -->
+
+## harness.orient-counterfactual.reuse-out
+<!-- units: message.harness.orient-counterfactual.reuse-out -->

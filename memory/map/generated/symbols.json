@@ -39985,6 +39985,11 @@
     {
       "id": "renderHarnessPrompt",
       "kind": "function",
+      "file": "tools/workflows/orient-counterfactual.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -40336,6 +40341,11 @@
       "id": "renderSlots",
       "kind": "function",
       "file": "tools/workflows/drift-audit-state.template.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/orient-counterfactual.js"
     },
     {
       "id": "renderSlots",
