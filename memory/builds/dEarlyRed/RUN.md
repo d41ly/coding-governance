@@ -15,7 +15,7 @@ hold-run:
 hold-streak: 1 · at 942aec3b
 resume-owed: none · owner
 held-at: 2026-12-19T09:03:36Z
-hold-reason: all 12 units built and VERIFYING; the reconcile merge with origin/main 16191ff7 is refused by HYGIENE check 12, which reads the pre-merge HEAD (still holding the retired reuse_lookup.py) and so grades main's spec TOOL-dLinkedLibrary-116 against the retired form; the resolved merge is saved as tag gov-dEarlyRed-reconcile-tree; the owner decides an override for that merge commit or a check-12 fix, then the run resumes to close and land after dQuickFold, dReboundCard and dEarlyVerdict
+hold-reason: all 12 units built and VERIFYING; the reconcile merge with origin/main 16191ff7 is refused by memory-hygiene's spec-template check, which reads the pre-merge HEAD (still holding the retired reuse_lookup.py) and so grades main's spec TOOL-dLinkedLibrary-116 against the retired form; the resolved merge is saved as tag gov-dEarlyRed-reconcile-tree; the owner decides an override for that merge commit or a check-12 fix, then the run resumes to close and land after dQuickFold, dReboundCard and dEarlyVerdict
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
@@ -146,7 +146,7 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 
 2026-12-19T08:44:52Z dispatch · item 9b57870a TOOL-dEarlyRed-9 · reason memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md
 
-2026-12-19T09:02:11Z decision · item Reconcile with origin/main 16191ff7 cannot commit: HYGIENE check 12 decides the §10 evidence form from git ls-tree HEAD, and in a merge commit HEAD is this branch's tip, which still holds tools/codebase-map/reuse_lookup.py (main retired it at b4199ec1, TOOL-dLinkedLibrary-3), so main's spec TOOL-dLinkedLibrary-116 is graded against the retired form and reds. The resolved merge is saved as tag gov-dEarlyRed-reconcile-tree (3167f804). Options: the owner of tools/memory-tree/check-memory-hygiene.sh grades the cutoff against the index or MERGE_HEAD; or the owner records an override for this one merge commit · reason the defect is in tools/memory-tree, outside this build's write scope, and no hook bypass is allowed
+2026-12-19T09:02:11Z decision · item Reconcile with origin/main 16191ff7 cannot commit: memory-hygiene's spec-template check decides the §10 evidence form from git ls-tree HEAD, and in a merge commit HEAD is this branch's tip, which still holds tools/codebase-map/reuse_lookup.py (main retired it at b4199ec1, TOOL-dLinkedLibrary-3), so main's spec TOOL-dLinkedLibrary-116 is graded against the retired form and reds. The resolved merge is saved as tag gov-dEarlyRed-reconcile-tree (3167f804). Options: the owner of tools/memory-tree/check-memory-hygiene.sh grades the cutoff against the index or MERGE_HEAD; or the owner records an override for this one merge commit · reason the defect is in tools/memory-tree, outside this build's write scope, and no hook bypass is allowed
 
 2026-12-19T09:03:39Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dEarlyRed && bash tools/push-main.sh --land --slug dEarlyRed && bash tools/unattended/unattended.sh --settle dEarlyRed
 
