@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-19-build-DEPL-dBlankedReceipt-6-disposition-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-disposition-5.md) | disposition | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md) | override | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md) | research | — |

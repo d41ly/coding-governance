@@ -21,7 +21,7 @@ hold-reason: the rework budget is spent at 8/8 with DEPL-dBlankedReceipt-4 built
 hold-until: owner
 hold-code: owner-decision
 held-from: BUILDING
-refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · handoff · 0 touching
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 4ee5c6d1e5fbcfab2e8717c3c6be7ac242acb935
 phase: BUILDING
@@ -46,7 +46,7 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T15:12:41Z brief · item DEPL-dBlankedReceipt-1 · reason deadab96da2f memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md
 
 2026-12-14T15:15:59Z dispatch · item 99e63097 DEPL-dBlankedReceipt-1 · reason tools/memory-tree/kit.toml
-2026-12-14T15:36:24Z budget · frozen · 2 unit(s) · 9
+2026-12-14T15:36:24Z budget · frozen · 2 unit(s) · 10
 2026-12-14T15:36:24Z draw · re-dispatch · DEPL-dBlankedReceipt-1 · 1/8 · 20261214T153624Z-0b05de
 
 2026-12-14T15:36:24Z dispatch · item 7ad1bd01 DEPL-dBlankedReceipt-1 · reason memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md
@@ -114,3 +114,5 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-19T10:24:53Z brief · item DEPL-dBlankedReceipt-6 · reason 56d6d650edf8 memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md
 
 2026-12-19T10:28:28Z dispatch · item 041e882b DEPL-dBlankedReceipt-6 · reason tools/memory-tree/check-memory-hygiene.test.sh memory/builds/dBlankedReceipt/spec/2026-12-19-spec-DEPL-dBlankedReceipt-6.md memory/builds/dBlankedReceipt/build/2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md
+
+2026-12-19T10:33:48Z decision · item rework budget spent (9/9) with DEPL-dBlankedReceipt-6, the repair of round 1's blocker B1, specced and dispatched but unbuilt: raise flow.rework-budget's frozen total to 10 so the unit builds and the build lands; or descope unit 6 and land with the arm that certifies nothing; or the owner finishes it · reason the budget's total is the owner's to raise (the last raise, 8 to 9, was an override in the owner's words); budget.py's ending reads descope, which would land a known blocker, and the scratch-guard refuses the builder's writes at item none
