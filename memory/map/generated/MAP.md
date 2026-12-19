@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 192 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 194 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -499,6 +499,8 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `reflowed-prompt-string-reads-as-a-deleted-stop.md` | unattended |
 | `refusal-branch-with-no-arm.md` | unattended |
 | `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
+| `remedy-offered-before-the-check-that-refuses-it.md` | session-kickoff |
+| `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
