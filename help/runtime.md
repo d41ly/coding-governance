@@ -2745,7 +2745,7 @@ token-shaped value is never sent, and the relay prints `mirror — withheld · <
 - `gov_record.py show <id>`: a record your index does not know, printed with a last line
   `· via mirror <path>@<commit8>`;
 - `gov_record.py find --build <slug>`: one more row per record the mirror holds under that build, ending
-  `· via mirror`, inside the 40-row cap;
+  `· via mirror`, inside the 40-row cap unless `--all` is given;
 - `unattended.sh --mail notice <slug>`: each message addressed to the build, shown as
   `<id> (via mirror: <subject>)`;
 - `manifest-check.sh --card --lookup --build <slug> --session <sid>`: a card published elsewhere, its line

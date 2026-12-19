@@ -417,7 +417,7 @@ since it keys as another record.
 ### Finding and reading records — `gov_record.py find`, `show` and `budget` (TOOL-dTotalRecall-9)
 
 ```
-python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
+python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>] [--all]
 python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
 python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
 ```
@@ -427,7 +427,9 @@ the tree. A record is keyed by its id (an id-anchored entry, a spec's defining H
 file under a build's `build`, `reviews` or `prompts` folder, by its file stem; the playbook-render kit's
 `record` and `section` namespaces index them, `memory/archive/` included. `find` lists at most 40 records,
 `key · kind · build · origin · bytes · path:line`, by build then key, never their content and never a superseded
-one; past 40 its last line names the total and the three narrowing flags. The origin is the stored one
+one; past 40 its last line names the total and the three narrowing flags. `--all` prints every
+match and no total line, for a program that reads a whole population; beside a question, which ranks only its
+nearest 200, it is refused (TOOL-dWellOiledMachine-1004). The origin is the stored one
 `tree_lib.read_header_origin` reads from the record's file, or `unrecorded` where its head carries none, a
 spec's id among them (TOOL-dLinkedLibrary-9 S5). A question ranks by the fusion
 memory-recall's `query.py` used to hold, now `record_find.py`'s and imported back there, over that kit's

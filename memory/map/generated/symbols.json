@@ -61343,6 +61343,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_run_acts_uncapped",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_run_kill_refuses_a_bare_set",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"

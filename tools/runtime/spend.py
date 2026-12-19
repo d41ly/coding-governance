@@ -3,8 +3,8 @@
 unrecorded-spend refusal; and a set cap's ending (TOOL-dWellOiledMachine-51).
 
 A BUILD'S SPEND IS DERIVED, never typed. `derive_build_spend(root, slug)` sums `Tokens-in` plus `Tokens-out`, and
-`Wall`, over the build's act records, read through `ledgers.read_act_records` (`record find --kind act --build
-<slug>`, split by `--paths` past the 40-row cap, each record's fields through `record show`). An act record whose
+`Wall`, over the build's act records, read through `ledgers.read_act_records` (`record find --kind act --all
+--build <slug>`, every match in one read, each record's fields through `record show`). An act record whose
 token field reads `withheld` or is absent is UNRECORDED. So is an act the build's process ledger names, the
 `<slug>.procs` file of the git dir's driver sidecar whose `act` rows the supervisor writes, whose node-local pending
 record reads `state: ended` (`act.read_act`) while no act record carries its `Act`.

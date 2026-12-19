@@ -47,7 +47,6 @@ from __future__ import annotations
 
 import contextlib
 import datetime
-import fnmatch
 import io
 import json
 import math
@@ -79,7 +78,6 @@ NONE = "none"
 LOCK_WAIT_SECONDS = 10     # how long a writer waits for the ledgers' lock, a bound and not a measure
 POLICY_BOUND = 60          # seconds one `policy.py get` may take
 RECORD_BOUND = 30          # seconds every `find` and `show` of one act record read may take together, a bound
-ACT_HEX_DIGITS = 12        # the act id's hex digits (TOOL-dWellOiledMachine-32 S1), where the `find` split ends
 TOTAL_RE = re.compile(r"^[0-9]+ rows match")
 FIELD_RE = re.compile(r"^- \*\*([A-Za-z-]+):\*\* (.*)$")
 WALL_RE = re.compile(r"(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?")
@@ -249,9 +247,9 @@ def run_record_cli(repo, args, timeout) -> str:
 
 
 def read_act_records(repo, build=None) -> list:
-    """S4: `{key, Item, Wall, Tokens-in, Tokens-out}` of every act record `record find --kind act` lists, a query
-    printing its total line split by a `--paths` glob one hex digit longer until none does, each row's fields
-    read through `record show`. ValueError, LookupError or TimeoutExpired where a read fails or passes RECORD_BOUND."""
+    """S4: `{key, Item, Wall, Tokens-in, Tokens-out}` of every act record `record find --kind act --all` lists,
+    each row's fields read through `record show`. ValueError, LookupError or TimeoutExpired where a read fails or
+    passes RECORD_BOUND, and ValueError naming the total line where `find` still ends in one."""
     end = time.monotonic() + RECORD_BOUND
 
     def read_left():
@@ -259,18 +257,12 @@ def read_act_records(repo, build=None) -> list:
         if left <= 0:
             raise ValueError(f"the act records were not read within {RECORD_BOUND}s")
         return left
-    base = ["find", "--kind", "act"] + (["--build", build] if build else [])
-    keys, todo = [], [None]
-    while todo:
-        p = todo.pop(0)
-        lines = [ln for ln in run_record_cli(repo, base + ([] if p is None else ["--paths", f"*-act-{p}*.md"]),
-                                             read_left()).splitlines() if ln.strip()]
-        if lines and TOTAL_RE.match(lines[-1]) and len(p or "") < ACT_HEX_DIGITS:
-            todo += [(p or "") + h for h in "0123456789abcdef"]
-            continue
-        keys += [ln.split(" · ")[0].strip() for ln in lines if not TOTAL_RE.match(ln)]
+    query = ["find", "--kind", "act", "--all"] + (["--build", build] if build else [])
+    lines = [ln for ln in run_record_cli(repo, query, read_left()).splitlines() if ln.strip()]
+    if lines and TOTAL_RE.match(lines[-1]):
+        raise ValueError(f"record find stopped at its total line: {lines[-1]}")
     rows = []
-    for key in dict.fromkeys(keys):   # a record two globs match is read once
+    for key in dict.fromkeys(ln.split(" · ")[0].strip() for ln in lines):
         fields = {"key": key}
         for ln in run_record_cli(repo, ["show", key], read_left()).splitlines():
             m = FIELD_RE.match(ln.strip())
@@ -750,27 +742,27 @@ def run_case_schema():
         fx.remove()
 
 
-FX_FIND_CAP = 4   # the stub `find`'s cap, below ten so the split past the total line is exercised
+FX_FIND_CAP = 4   # the stub `find`'s cap, below ten so a read without `--all` meets the total line
 
 
 def build_record_stub(walls):
-    """A `run_record_cli` stand-in over act records of FX_KIND whose `Wall` is each of `walls` minutes, its `find`
-    capped at FX_FIND_CAP rows with the total line past it, as the real one is at 40."""
+    """A `run_record_cli` stand-in over act records of FX_KIND whose `Wall` is each of `walls` minutes, each
+    named as the door mints it, one unit apiece; its `find` prints every row under `--all`, else FX_FIND_CAP rows
+    with the total line past them, as the real one does at 40."""
     recs = {}
-    for w in walls:
+    for k, w in enumerate(walls, 1):
         act = secrets.token_hex(6)
-        path = f"memory/builds/fx/build/2026-12-14-build-TOOL-fx-1-act-{act}.md"
+        path = f"memory/builds/fx/build/2026-12-14-build-TOOL-fx-{k}-act-1.md"
         recs[pathlib.Path(path).stem] = (path, f"# act act-{act}\n\n- **Act:** act-{act}\n- **Item:** {FX_KIND}\n"
                                                f"- **Tokens-in:** 10\n- **Tokens-out:** 5\n- **Wall:** {w}m00s\n")
 
     def run_stub(_repo, args, _timeout):
         if args[0] == "show":
             return recs[args[1]][1]
-        glob = args[args.index("--paths") + 1] if "--paths" in args else "*"
-        hits = sorted((k, p) for k, (p, _t) in recs.items() if fnmatch.fnmatchcase(p, glob))
-        lines = [f"{k} · act · fx · 100 · {p}:1" for k, p in hits[:FX_FIND_CAP]]
-        return "\n".join(lines + ([f"{len(hits)} rows match; narrow with --kind, --build or --paths"]
-                                  if len(hits) > FX_FIND_CAP else [])) + "\n"
+        lines = [f"{key} · act · fx · written · 100 · {p}:1" for key, (p, _t) in sorted(recs.items())]
+        if "--all" not in args and len(lines) > FX_FIND_CAP:
+            lines[FX_FIND_CAP:] = [f"{len(lines)} rows match; narrow with --kind, --build or --paths"]
+        return "\n".join(lines) + "\n"
     return run_stub
 
 

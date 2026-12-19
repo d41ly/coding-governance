@@ -8984,6 +8984,50 @@ def test_schema_acts_act_key():
           ("Summary", "Timeline", "Units", "Decisions", "Conformance", "Anomalies", "Coverage", "Data"))
 
 
+def test_run_acts_uncapped():
+    """TOOL-dWellOiledMachine-1004 AC4: `read_run_acts` over 41 act records committed inside the window, the
+    record door stubbed: 41 rows where `find --all` prints every row, and no row where it still ends in its
+    total line. Red on `--all` dropped from the read, and on a total line read as a whole population."""
+    total, slug, at = 41, "dFix", 1790000000
+    folder = f"memory/builds/{slug}/build"
+    recs = {f"2026-09-21-build-TOOL-{slug}-{n}-act-1": f"act-{n:012x}" for n in range(1, total + 1)}
+
+    def run_stub(cap_under_all):
+        def run_door(_home, anchor, args, _repo):
+            if anchor == "policy.py":
+                return 0, "session\n", ""
+            if args[0] == "show":
+                return 0, f"- **Act:** {recs[args[1]]}\n- **Session:** {FX_SID}\n- **Tokens-out:** 5\n- **Wall:** 1m00s\n", ""
+            lines = [f"{key} · act · {slug} · written · 100 · {folder}/{key}.md:1" for key in sorted(recs)]
+            if cap_under_all or "--all" not in args:
+                lines[40:] = [f"{total} rows match; narrow with --kind, --build or --paths"]
+            return 0, "\n".join(lines) + "\n", ""
+        return run_door
+
+    keep = rl_record.ex.run_kit_verb
+    with build_scratch_dir("runlog-acts-") as base:
+        repo = pathlib.Path(base) / "repo"
+        (repo / folder).mkdir(parents=True)
+        for key, act in recs.items():
+            (repo / folder / f"{key}.md").write_bytes(f"- **Act:** {act}\n".encode("utf-8"))
+        run_git(["init", "-q"], repo)
+        run_git(["-c", "core.autocrlf=false", "add", "-A"], repo)
+        date = f"@{at} +0000"
+        subprocess.run(["git", "-c", "user.name=runlog selftest", "-c", "user.email=selftest@runlog.invalid",
+                        "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={pathlib.Path(base).as_posix()}/none",
+                        "commit", "-q", "-m", "acts"], cwd=str(repo), capture_output=True,
+                       env={**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date})
+        model = {"slug": slug, "window": {"start": at, "end": at + 1}}
+        try:
+            for label, cap_under_all, want in (("every row under --all reads whole", False, (total, False, total)),
+                                               ("a total line under --all is capped, no row", True, (total, True, 0))):
+                rl_record.ex.run_kit_verb = run_stub(cap_under_all)
+                got = rl_record.read_run_acts(repo, model)
+                check(f"1004 AC4: {label}", (got["total"], got["capped"], len(got["rows"])), want)
+        finally:
+            rl_record.ex.run_kit_verb = keep
+
+
 def test_schema_ac4_cost_and_index():
     """AC4: fixture indexes of 1 and 100 records, and of 1 and 50 builds carrying run-state files, cost
     the same git calls, the five S4 and S6 name; and the leg grades the index, not the working tree."""

@@ -12,7 +12,7 @@
     python <prefix>/memory-tree/gov_record.py new shape-run --review <path>
     python <prefix>/memory-tree/gov_record.py new shape-run --act <act id> --build <slug> --unit <anchor unit id>
                                               [--field <Name>=<value>]...
-    python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
+    python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>] [--all]
     python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
     python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
     python <prefix>/memory-tree/gov_record.py door [--node <tag>] <ref> <expected sha or empty> <src or empty>
@@ -57,9 +57,10 @@ and `Caused-by` the door's own (TOOL-dWellOiledMachine-962), each graded by `che
 
 Exit and stdout: 0 `wrote <path> key <content key>` · 0 `exists <path> key <content key>` · 2 `refused
 <kind>: <why>` · 4 `waiting offline <ref>`, nothing written. A handler prints its scaffold's lines.
-The read verbs write nothing in the tree (TOOL-dTotalRecall-9): `find` lists at most 40 records, never
-their content, `show` prints one record or one section of it, and `budget` sums a role's read set against
-`memory.item-budget`; `record_find.py` beside this door holds all three and says what each prints.
+The read verbs write nothing in the tree (TOOL-dTotalRecall-9): `find` lists at most 40 records, or every
+match under `--all`, which is refused beside a question, and never their content; `show` prints one record or
+one section of it, and `budget` sums a role's read set against `memory.item-budget`; `record_find.py` beside
+this door holds all three and says what each prints.
 `door` is the coordination write's door (TOOL-dWellOiledMachine-58), `check_writer_binding`: exit 0 admitted, 1
 `door — refused · <ref> · <reason>`, 2 `door — unread · <ref> · <why>` where git cannot say what the write is.
 An admitted write whose messages hold a token shape is refused `token-shape <class id> …` (TOOL-dWellOiledMachine-57).
@@ -437,6 +438,7 @@ def run_read_verb(root, verb, argv):
         ap.add_argument("--terms", action="append", default=[])
         for flag in ("--kind", "--tag", "--build", "--paths"):
             ap.add_argument(flag)
+        ap.add_argument("--all", action="store_true")
     elif verb == "show":
         ap.add_argument("address")
     else:
@@ -447,7 +449,7 @@ def run_read_verb(root, verb, argv):
         if verb == "find":
             terms = [t for spelled in a.terms for t in spelled.split()]
             lines, rc = record_find.run_find(root, a.question, terms, kind=a.kind, tag=a.tag, build=a.build,
-                                             paths=a.paths), 0
+                                             paths=a.paths, uncapped=a.all), 0
         elif verb == "show":
             sec = record_find.read_section(root, a.address)
             lines, rc = [f"origin {sec['origin']}", sec["text"]], 0   # TOOL-dLinkedLibrary-9 S5: every slice opens with it

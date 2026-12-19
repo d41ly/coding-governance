@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1004 — `record find --all`, the uncapped find, and the two act-record readers moved to it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 98 · closes TOOL-dTotalRecall-128 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 98 · closes TOOL-dTotalRecall-128 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1004-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1004-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1004-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1004-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

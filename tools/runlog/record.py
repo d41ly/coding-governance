@@ -293,8 +293,9 @@ RECORD_SCHEMA = {
         },
         "Units": {
             # `acts` (TOOL-dWellOiledMachine-32 S10): the run's act records, found through the record door's
-            # capped `find`; its second template names the total where `find` printed its cap line, and the
-            # table is then not rendered. A record carrying neither, every one landed before it, grades as before.
+            # uncapped `find --all`; its second template names the total where `find` still printed its cap
+            # line, and the table is then not rendered. A record carrying neither, every one landed
+            # before it, grades as before.
             "facts": (("units", ("{int} · shown {int} · aggregated {yes-no}",)),
                       ("acts", ("{int} · shown {int}", "{int} · not rendered past the find cap"))),
             "tables": (
@@ -1279,16 +1280,17 @@ FIND_CAP_RE = re.compile(r"([0-9]+) rows match; ")
 def read_run_acts(root, model) -> dict:
     """The run's act records (TOOL-dWellOiledMachine-32 S10): `{"total", "capped", "rows", "identity"}`,
     each row `[act, session, tokens, wall]` from one act record's `Act`, `Session`, `Tokens-out` and `Wall`.
-    The records are found by `gov_record.py find --kind act --build <slug>` and each read by `show <key>`,
-    the memory-tree kit's door found beside this one and run as a process, and kept where the commit that
-    added the record falls inside the run's window, half-open. A `find` ending in its cap line is never
+    The records are found by `gov_record.py find --kind act --build <slug> --all`, which no cap cuts, and
+    each read by `show <key>`, the memory-tree kit's door found beside this one and run as a process, and kept
+    where the commit that added the record falls inside the run's window, half-open. A `find` ending in its cap line is never
     read as the whole population: `capped`, its total, and no row. `total` None where `find` refused, so
     the count renders `-`. `identity` is `trace.identity` as the policy kit's `get` prints it."""
     m = derive_view(model)
     slug = str(m.get("slug") or "")
     rc, out, _why = ex.run_kit_verb("policy", "policy.py", ["get", "trace.identity"], root)
     identity = out.strip() if rc == 0 else None
-    rc, out, _why = ex.run_kit_verb("memory-tree", "gov_record.py", ["find", "--kind", "act", "--build", slug], root)
+    rc, out, _why = ex.run_kit_verb("memory-tree", "gov_record.py", ["find", "--kind", "act", "--build", slug, "--all"],
+                                    root)
     if rc != 0:
         return {"total": None, "capped": False, "rows": [], "identity": identity}
     lines = [ln for ln in out.splitlines() if ln.strip()]
@@ -1303,10 +1305,12 @@ def read_run_acts(root, model) -> dict:
     start, end = (m.get("window") or {}).get("start"), (m.get("window") or {}).get("end")
     added = {}
     if keys and isinstance(start, (int, float)) and isinstance(end, (int, float)):
+        # the paths go by stdin: an uncapped list on the command line passes Windows' 32,767 characters
         p = subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", "log", "--diff-filter=A",
-                            "--format=%x1e%ct", "--name-only", "--", *sorted(set(keys.values()))],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-        for chunk in (p.stdout if p.returncode == 0 else "").split("\x1e"):
+                            "--format=%x1e%ct", "--name-only", "--stdin"],
+                           input="\n".join(["HEAD", "--", *sorted(set(keys.values()))]).encode("utf-8") + b"\n",
+                           capture_output=True)
+        for chunk in (p.stdout.decode("utf-8", "replace") if p.returncode == 0 else "").split("\x1e"):
             head, *paths = [x for x in chunk.split("\n") if x.strip()] or [""]
             for path in paths:
                 if head.isdigit():

@@ -2,14 +2,16 @@
 """record_find — `record find`, `record show` and the per-item read budget over the one tag index
 (TOOL-dTotalRecall-9 S3, S5, S6, S7).
 
-    python gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
+    python gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>] [--all]
     python gov_record.py show <key>[#<tag>][@<blob>]
     python gov_record.py budget --role <role> <key>...
     python record_find.py --fixture --plant <case>
 
 `find` lists records, never their content: at most FIND_CAP rows, one per record, `key · kind · build ·
 origin · bytes · path:line`, sorted by build then key, superseded records hidden; past the cap the last line reads
-`<total> rows match; narrow with --kind, --build or --paths`. Filters read the `record` and `section` rows
+`<total> rows match; narrow with --kind, --build or --paths`. `--all` prints every matching row and no total
+line, for a program reading a whole population, and is refused beside a question (TOOL-dWellOiledMachine-1004).
+Filters read the `record` and `section` rows
 of the served view (the playbook-render kit's `tag_index.load_view` and `VIEW_JOIN`), reached through the
 inline `resolve_kit_dir` at call time; a question ranks by the fusion moved here from memory-recall's
 `query.py` (`query_expr` through `run_fusion`, unchanged in ranking) over the FTS tables that kit's
@@ -462,10 +464,14 @@ def read_mirror_records(root, prefix: str) -> list[dict] | None:
     return None
 
 
-def run_find(root, question=None, terms=None, **filters) -> list[str]:
-    """S3's lines: at most FIND_CAP record rows, then the total line where more match. With `--build` and no
+def run_find(root, question=None, terms=None, uncapped=False, **filters) -> list[str]:
+    """S3's lines: at most FIND_CAP record rows, then the total line where more match; every row and no total line
+    under `uncapped`, refused beside a question, whose ranking stops at QUESTION_DEPTH. With `--build` and no
     question, each record the mirror holds under that build's folder and the index lacks is one more row,
     marked `via mirror` (TOOL-dWellOiledMachine-44 S6)."""
+    if question and uncapped:
+        raise FindError("--all lists every record its filters match, and a question ranks its nearest "
+                        f"{QUESTION_DEPTH}; give one or the other")
     if question:
         con, ctx, tree, _ti, smap = load_served(root)
     else:
@@ -483,7 +489,7 @@ def run_find(root, question=None, terms=None, **filters) -> list[str]:
                         rows.append({"key": pathlib.PurePosixPath(m["path"]).stem, "kind": "", "build": filters["build"],
                                      "path": m["path"], "line": 1, "size": len(m["text"].encode("utf-8"))})
             rows.sort(key=lambda r: (r["build"], r["key"], r["path"], r["line"]))
-        shown = rows[:FIND_CAP]
+        shown = rows if uncapped else rows[:FIND_CAP]
         texts = read_view_texts(root, con, tree, [r for r in shown if "size" not in r])
     finally:
         con.close()
@@ -496,7 +502,7 @@ def run_find(root, question=None, terms=None, **filters) -> list[str]:
         size = len(derive_slice(text, r["line"], r["end_line"]).encode("utf-8"))
         origin = read_record_origin(text, r["path"])
         lines.append(f"{r['key']} · {r['kind'] or '-'} · {r['build'] or '-'} · {origin} · {size} · {r['path']}:{r['line']}")
-    if len(rows) > FIND_CAP:
+    if len(rows) > len(shown):
         lines.append(f"{len(rows)} rows match; narrow with --kind, --build or --paths")
     return lines
 
@@ -655,7 +661,7 @@ def check_read_set(root, role: str, keys: list[str]) -> tuple[int, list[str]]:
 
 
 # ---------------------------------------------------------------------------------- the fixture
-PLANTS = ("cap", "archive", "superseded", "over-report", "over-refuse", "over-off", "superseded-refuse",
+PLANTS = ("cap", "cap-all", "archive", "superseded", "over-report", "over-refuse", "over-off", "superseded-refuse",
           "superseded-mark", "unheld-blob", "blob-unknown-key", "blob-foreign-text", "blob-foreign-record",
           "missing-section", "section-outside", "section-later-row", "section-second-file", "other-tree",
           "origin", "other-tree-unpathed")
@@ -709,7 +715,7 @@ def build_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
     if plant == "blob-foreign-record":
         write_fixture_file(root, f"{folder}/build/2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-deviation-2.md",
                            f"# deviation 2\n\n**Serves:** deviation TOOL-{FIXTURE_BUILD}-1\n")  # census: kept cause-writer fixture: a record head its fixture plants
-    if plant == "cap":
+    if plant in ("cap", "cap-all"):
         for i in range(2, FIND_CAP + 2):
             write_fixture_file(root, f"{folder}/build/2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-deviation-{i}.md",
                                f"# deviation {i}\n\n**Serves:** deviation TOOL-{FIXTURE_BUILD}-1\n")  # census: kept cause-writer fixture: a record head its fixture plants
@@ -773,6 +779,7 @@ def run_fixture(plant: str) -> tuple[int, list[str]]:
         stem = f"2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-deviation-1"
         question = ["find", "what colour do the snark hunters paint the boojum", "--terms", "boojum colour mauve teal"]
         argv = {"cap": ["find", "--build", FIXTURE_BUILD], "origin": ["find", "--build", FIXTURE_BUILD],
+                "cap-all": ["find", "--build", FIXTURE_BUILD, "--all"],
                 "archive": question, "superseded": question,
                 "superseded-refuse": ["budget", "--role", "gov-builder", "DEC-tFix-1"],
                 "superseded-mark": ["budget", "--role", "gov-builder", "DEC-tFix-1"],

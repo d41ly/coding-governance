@@ -3815,6 +3815,12 @@ fi
 run_find_plant() { out=$("$_PY" "$HERE/record_find.py" --fixture --plant "$1" 2>&1); }
 run_find_plant cap; hit '41 rows match; narrow with --kind, --build or --paths'; hit 'record-find: fixture cap · exit 0'
 out_rows=$(grep -c ' · deviation · bFix · ' <<<"$out"); n=$((n+1)); [ "$out_rows" = 40 ] || { echo "FAIL record find printed $out_rows rows, not 40"; st=1; }
+# --- TOOL-dWellOiledMachine-1004 (AC1, AC2): `--all` prints all 41 records and no total line, and a question beside it is
+# --- refused before any index is read. Red on FIND_CAP kept under `--all`, and on the refusal cut.
+run_find_plant cap-all; miss 'rows match'; hit 'record-find: fixture cap-all · exit 0'
+out_rows=$(grep -c ' · deviation · bFix · ' <<<"$out"); n=$((n+1)); [ "$out_rows" = 41 ] || { echo "FAIL record find --all printed $out_rows rows, not 41"; st=1; }
+out=$(cd "$HERE" && "$_PY" "$HERE/gov_record.py" find "a question" --all 2>&1); rc=$?; hit 'refused find: --all lists every record its filters match, and a question ranks its nearest 200'
+n=$((n+1)); [ "$rc" = 2 ] || { echo "FAIL record find of a question with --all exited $rc, not 2"; st=1; }
 run_find_plant archive; hit 'DEC-tFix-1 · - · - · '; hit 'memory/archive/2025-01-01-decisions.md:3'
 run_find_plant superseded; hit 'DEC-tFix-2 · - · - · '; miss 'DEC-tFix-1 · '
 run_find_plant unheld-blob; hit 'the second'; miss 'the third'; hit 'record-find: fixture unheld-blob · exit 0'
@@ -6102,7 +6108,9 @@ done
 # RAISED 904 -> 905 by TOOL-dQuickFold-5 on 2026-12-14: the fold arm split in two, the refusals' PASS line and
 # the replay's PASS line, or its SKIP counted in n_skip, which the floor adds. Counted by reading; OWED: observed
 # at the close.
-FLOOR_ASSERTIONS=914
+# RAISED 914 -> 919 by TOOL-dWellOiledMachine-1004 on 2026-12-19: the cap-all plant's three and the refused pair's two,
+# each top-level and never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=919
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"
