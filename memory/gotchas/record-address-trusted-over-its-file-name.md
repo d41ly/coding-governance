@@ -3,6 +3,10 @@ name: record-address-trusted-over-its-file-name
 description: a writer acts on the unit a record's address field names instead of the unit its file name names, so a record listed for one unit rewrites another unit's file
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1#1
 ---
 
 # The record's address trusted over its file name

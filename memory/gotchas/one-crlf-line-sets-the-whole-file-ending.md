@@ -3,6 +3,10 @@ name: one-crlf-line-sets-the-whole-file-ending
 description: a writer that detects CRLF anywhere in a file and rewrites every line with it turns a mixed-ending file into a whole-file rewrite while promising to touch two lines
 kind: class
 universal: false
+cause: line-endings
+language: python
+platform: any
+from: 2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1#4
 ---
 
 # One CRLF line sets the whole file's ending
