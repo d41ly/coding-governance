@@ -46,6 +46,7 @@
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
+#   unattended.sh --lease fields <key>...                          # the named record keys of every lease, read-only, one TAB-separated line each, its name first; or `lease — none`
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
 #   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
 #   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, 2 refused or not done
@@ -2423,6 +2424,9 @@ CLAIM_NS="refs/gov/runs"
 CLAIM_CACHE="refs/gov/remote/runs"
 LEASE_NS="refs/gov/leases"
 LEASE_CACHE="refs/gov/remote/leases"
+# The node beat's keys, `NODE_BEAT_KEYS` of the runtime kit's beat.py in its order: `read_claims` keeps
+# them as fields 21 to 27 and `print_lease_fields` admits them (TOOL-dWellOiledMachine-1007).
+LEASE_NODE_KEYS="node-capacity node-free-slots node-load node-load-source node-hold node-plan node-unaccounted"
 LEASE_REF=""
 CR_NAME=""; CR_URL=""
 CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""; CL_QUEUED=""; GQ_HOLD=""; GQ_DIR=""
@@ -2501,6 +2505,9 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
 # place of the ref's cached tip, one `git cat-file`, and moves no ref: the commit stays a local object.
 # TOOL-dPlacedRequest-19 S4: a lease tail `request/<content key>` is kind `request`, slug `-`, named by
 # its tail as a cadence lease is; the fetch's refspecs are unchanged, so no request record is read here.
+# TOOL-dWellOiledMachine-1007 S1: the keys of LEASE_NODE_KEYS leave as fields TWENTY-ONE to TWENTY-SEVEN,
+# in that order, read from the row's own tip and `-` where it holds none. A key the record repeats, as
+# `node-hold` and `node-plan` do, keeps every value, joined by `; `.
 read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WHY
   local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" own=- _st=$status _nc=${#RUNLOG_CHECKS[@]}
   CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""
@@ -2561,9 +2568,9 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   fi
   # PATHS REACH awk THROUGH THE ENVIRONMENT: `-v` processes escapes, and a Windows TMPDIR's
   # backslashes turned `\Users` into `Users` and the stamps into a file nobody read.
-  CL_TIPS="$d/tips" awk -v rns="$CLAIM_CACHE/" -v lns="$LEASE_CACHE/" -v rfe="$CLAIM_NS/" -v lfe="$LEASE_NS/" "$CLAIM_KV_AWK"'
+  CL_TIPS="$d/tips" awk -v rns="$CLAIM_CACHE/" -v lns="$LEASE_CACHE/" -v rfe="$CLAIM_NS/" -v lfe="$LEASE_NS/" -v nks="$LEASE_NODE_KEYS" "$CLAIM_KV_AWK"'
     function dash(x) { return x == "" ? "-" : x }
-    function flush(  k, ok, st, i, nm, kd, sl, f2, ep, ko) {
+    function flush(  k, ok, st, i, nm, kd, sl, f2, ep, ko, nc) {
       if (ref == "") return
       ok = 1
       for (k in want) if (!(k in v)) ok = 0
@@ -2583,18 +2590,22 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
         if (v["slug"] != nm) ok = 0
         f2 = v["node"]; ep = ("epoch" in v ? v["epoch"] : "0"); ko = "-"
       }
-      row[++nr] = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", nm, dash(f2), dash(st), sha, dash(v["session"]), dash(v["keepalive"]), dash(v["host"]), dash(v["lease-utc"]), dash(v["beat-utc"]), ok, (lease ? lfe : rfe) tail, dash(ep), ko, dash(v["renews"]), dash(v["witness"]), dash(v["offer"]), dash(v["offer-deadline"]), dash(v["last-fetch"]))
+      nc = ""; for (i = 1; i <= nn; i++) nc = nc "\t" dash(nv[N[i]])
+      row[++nr] = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s%s", nm, dash(f2), dash(st), sha, dash(v["session"]), dash(v["keepalive"]), dash(v["host"]), dash(v["lease-utc"]), dash(v["beat-utc"]), ok, (lease ? lfe : rfe) tail, dash(ep), ko, dash(v["renews"]), dash(v["witness"]), dash(v["offer"]), dash(v["offer-deadline"]), dash(v["last-fetch"]), nc)
       old[nr] = !lease; who[nr] = nm; tip[nr] = sha
     }
     BEGIN { split("slug node host session keepalive status lease-utc beat-utc", K, " "); for (j in K) want[K[j]] = 1
             split("epoch kind fleet-tag renews witness offer offer-deadline last-fetch", E, " "); for (j in E) more[E[j]] = 1
-            for (j in want) rk[j] = 1; for (j in more) rk[j] = 1 }
+            for (j in want) rk[j] = 1; for (j in more) rk[j] = 1
+            nn = split(nks, N, " "); for (j = 1; j <= nn; j++) nk[N[j]] = 1 }
     /^\001/ { flush(); split(substr($0, 2), a, "\t"); ref = a[1]; sha = a[2]
               lease = (index(ref, lns) == 1); tail = substr(ref, length(lease ? lns : rns) + 1)
-              split("", v); hdr = ""; head = 1; next }
+              split("", v); split("", nv); hdr = ""; head = 1; next }
     { sub(/\r$/, "")
       if (head) { hdr = $0; head = 0; next }
-      read_kv($0, rk, v, 0) }
+      read_kv($0, rk, v, 0)
+      split("", one); read_kv($0, nk, one, 0)
+      for (k in one) nv[k] = (k in nv) ? nv[k] "; " one[k] : one[k] }
     END { flush(); for (j = 1; j <= nr; j++) if (!(old[j] && (who[j] in lb))) { print row[j]; print tip[j] > ENVIRON["CL_TIPS"] } }' "$d/refs" >"$d/rows"
   if [ -s "$d/rows" ]; then
     read_lease_bound expiry >/dev/null || LB_VALUE=""
@@ -2710,7 +2721,7 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
         else if (bound == "") vd = "unknown"
         else if (ra + 0 <= bound + 0 && (ca == "" || ca + 0 <= bound + 0)) vd = "live"
         else vd = "stale"
-        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]), (ho[NR] == "" ? "-" : ho[NR]) }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
+        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]), (ho[NR] == "" ? "-" : ho[NR]), $19, $20, $21, $22, $23, $24, $25 }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
     IFS= read -r -d '' CLAIM_ROWS <"$d/claims" || :
     CLAIM_ROWS=${CLAIM_ROWS%$'\n'}
   fi
@@ -5142,6 +5153,38 @@ print_lease_witness() { # slug -> 0 the witness or `-` on one line, 2 not read
   [ -n "$row" ] || { echo "-"; return 0; }
   IFS=$'\t' read -r c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c_wit c_rest <<<"$row"
   printf '%s\n' "${c_wit:--}"
+  return 0
+}
+
+# --lease fields, NAMED KEYS OF EVERY LEASE (TOOL-dWellOiledMachine-1007 S2): read-only, beside `--lease
+# show`. One `read_claims quiet`, then one TAB-separated line per row of CLAIM_ROWS: its name, `--claims`'s
+# first field, then each named key's column in the order named, `-` where the record holds none. The keys
+# are fields 10 to 18 and the seven of LEASE_NODE_KEYS, fields 21 to 27; any other, the holder's `host`,
+# `session` and `keepalive` among them, is refused, exit 2, whether RUN_CLAIMS is on or not. `lease —
+# none` where the remote holds no lease and `lease — off` with RUN_CLAIMS off, exit 0; `lease not
+# written — <why>`, exit 2, for a read that does not answer. WHAT THIS DOES NOT CHECK: the age of a
+# `node-` value, which only a beat writes, so a lease whose tip is another write reads `-`.
+print_lease_fields() { # <key>... -> 0 one line per lease, 2 refused or not read
+  local keys="lease-utc beat-utc epoch kind renews witness offer offer-deadline last-fetch" k n=10 cols=""
+  local -A col=()
+  for k in $keys; do col[$k]=$n; n=$((n + 1)); done
+  n=21; for k in $LEASE_NODE_KEYS; do col[$k]=$n; n=$((n + 1)); done
+  [ $# -gt 0 ] || set -- -   # no key is refused as an option is
+  for k in "$@"; do
+    case "$k" in -*) echo "lease not written — --lease fields takes <key>... and nothing else"; return 2 ;; esac
+  done
+  for k in "$@"; do
+    if [ -z "$k" ] || [ -z "${col[$k]:-}" ]; then
+      echo "lease not written — --lease fields prints no '$k'; it prints $keys $LEASE_NODE_KEYS"; return 2
+    fi
+    cols+=" ${col[$k]}"
+  done
+  [ "$RUN_CLAIMS" = on ] || { echo "lease — off"; return 0; }
+  read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
+  [ -n "$CLAIM_ROWS" ] || { echo "lease — none"; return 0; }
+  printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v cols="$cols" '
+    BEGIN { n = split(cols, c, " ") }
+    { o = $1; for (i = 1; i <= n; i++) o = o "\t" $(c[i]); print o }'
   return 0
 }
 
@@ -20993,6 +21036,9 @@ while [ $# -gt 0 ]; do
                     shift; LV_ACT=${1:-}; [ $# -eq 0 ] || shift
                     export GOV_DOOR_VERB="lease.$LV_ACT"   # TOOL-dWellOiledMachine-58: the verb the record door reads
                     LV_POS=(); LV_WIT=""; LV_AS=""; LV_FOR=""; LV_TO=""; LV_AFTER=""; _rl_rc=""
+                    # TOOL-dWellOiledMachine-1007 S2 - named keys of every lease, read-only; it takes no option, so
+                    # it reads its own words before the options below are parsed.
+                    if [ "$LV_ACT" = fields ]; then print_lease_fields "$@"; _rl_rc=$?; set --; fi
                     while [ $# -gt 0 ]; do
                       case "$1" in
                         --witness|--as|--for|--to|--after)

@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1007 — `unattended.sh --lease fields <key>...`: the lease reader keeps the node beat's keys, and one read-only act prints them by name
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 100 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dPlacedRequest-112
+**Status:** CLOSED · rev-1 · 2026-12-20 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 100 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dPlacedRequest-112
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1007-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1007-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1007-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1007-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

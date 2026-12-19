@@ -1378,7 +1378,8 @@ def test_beat():
     projects' reservations of 3 and 1, the plan line with no reading, no project named; two renders a second apart,
     the first `-` with no `[load]` sample and neither spawning; a foreign build's pool hold refused. Red against each
     case's `--plant`: a project name read into the payload, a subprocess load read, a foreign build passed by the
-    check. AC5's stale beat is not armed: `members` waits on TOOL-dPlacedRequest-112."""
+    check. AC5's stale beat is not armed, because `members` is not built. TOOL-dWellOiledMachine-1007 AC1-AC3: the
+    driver's `--lease fields` over two planted leases; red against a driver copy whose reader is handed no node key."""
     def run_beat(*args):
         p = subprocess.run([sys.executable, str(HERE / "beat.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
@@ -1386,7 +1387,8 @@ def test_beat():
     rc, out = run_beat()
     check("52 AC1-AC3 beat.py fixture holds every case, exit 0",
           rc == 0 and "beat: PASS — 0 failed" in out and "beat: FAIL" not in out, (rc, out[-1200:]))
-    for plant, case in (("project-name", "render"), ("subprocess-load", "load"), ("pass-check", "foreign-build")):
+    for plant, case in (("project-name", "render"), ("subprocess-load", "load"), ("pass-check", "foreign-build"),
+                        ("blind-reader", "lease-fields")):   # TOOL-dWellOiledMachine-1007 AC3
         rc, out = run_beat("--case", case, "--plant", plant)
         check(f"52 beat.py fixture --case {case} reds under --plant {plant}, exit 1",
               rc == 1 and f"beat: FAIL · {case} · " in out, (rc, out[-800:]))

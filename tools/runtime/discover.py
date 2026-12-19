@@ -6,8 +6,8 @@ through `owner_items.run_kit_verb`, since a kit imports no sibling kit:
 
 - the leases, the unattended driver's `--claims`, its five fields: name, fleet tag, status, beat-age, verdict. A
   name holding no `/` is a build lease, `<slug>/unit/<unit>` a unit lease; every other lease names no build's work.
-  Until TOOL-dPlacedRequest-112 lands no verb prints a lease's `offer` (field 17), so every row's `offer` is `-` and
-  no field past the fifth is read;
+  The driver's `--lease fields offer` prints a lease's `offer`, and this module does not read it yet, so every row's
+  `offer` is `-` and no field past the fifth is read;
 - the builds' units, the memory-tree kit's `gen_build_index.py --units`: each unit's derived status and `order`,
   each build's `opened:` and its newest stream plan's units (§8 F5);
 - per build holding a candidate unit, the loop kit's `position.py <slug> --json` through
@@ -48,7 +48,7 @@ SETTLED = ("CLOSED", "WONTDO", "SUPERSEDED")   # a unit no stream waits on again
 TERMINAL_LEASE = ("landed", "aborted", "withdrawn")
 VERB_BOUND = 600   # seconds one sibling verb may take, as progress.LOOP_TIMEOUT_S bounds the loop's
 SLUG_RE = re.compile(r"[A-Za-z0-9]+")
-NO_OFFER = "-"   # every live row's offer until TOOL-dPlacedRequest-112 lands its read
+NO_OFFER = "-"   # every live row's offer until this module reads the driver's `--lease fields offer`
 
 
 class DiscoverRefused(Exception):

@@ -19,7 +19,7 @@ returns `(ordered, aside)`, `aside` a list of `(row, why)`. In order:
 4. the fresh units sharing the head's priority rotate by `derive_spread_start(fleet_tag, n)`, the first eight hex
    digits of the SHA-256 of the fleet tag modulo `n`, so two nodes start at different units;
 5. a row whose `offer` names this node, or this node and a session, moves to the front: an offer only reorders, and
-   never restores a row set aside. A live row's offer reads `-` until TOOL-dPlacedRequest-112 lands its read.
+   never restores a row set aside. A live row's offer reads `-` until `discover.py` reads it.
 
 THE CLAIM (S4). `next` reads the profile through `profile.read_node_profile` at `resolve_node_home`, refusing
 `pick — refused · profile <state>` unless it reads, and `pick — refused · claims · <why>` where discovery cannot

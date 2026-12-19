@@ -600,8 +600,21 @@ node value`, and the heartbeat renews the lease with no node line.
 From the kit directory, `python beat.py render` prints the lines the next heartbeat publishes, and
 `python beat.py fixture` runs its cases over a scratch node home.
 
-`python beat.py members`, one line per node whose lease records carry a live node beat, is not yet
-available: it waits on the lease reader's read-only verb for a record's `node-` fields (TOOL-dPlacedRequest-112).
+To read the values back, run the unattended driver's `--lease fields` with the keys you want. It prints one
+TAB-separated line per lease: the lease's name, then each key's value in the order you named them.
+
+```text
+$ unattended.sh --lease fields node-capacity node-free-slots offer
+fxPick	6	2	-
+gyPick	-	-	b/s1
+```
+
+`-` means the lease's newest record holds no such value. Only a heartbeat writes the `node-` keys, so a lease whose
+newest write was something else reads `-` until its next heartbeat. A key written twice, as `node-hold` is for two
+held pools, prints every value joined by `; `. The command writes nothing, and a key it does not print is refused
+with the list of those it does.
+
+`python beat.py members`, one line per node whose lease records carry a live node beat, is not built.
 
 ## Grants and secrets: `runtime.secret-scan` and `runtime.secret-home`
 
@@ -2561,8 +2574,9 @@ many there are. Node `a` and node `b` start at different units. Released work is
 taken oldest first.
 
 **What an offer may do.** A row whose `offer` names your node, or your node and a session, moves to the front. An
-offer only reorders. It never brings back a row the filters set aside. No verb prints a lease's offer yet (ask
-TOOL-dPlacedRequest-112), so today every row reads `offer -` and nothing moves.
+offer only reorders. It never brings back a row the filters set aside. The unattended driver's
+`--lease fields offer` prints each lease's offer, but the pick does not read it yet, so today every row reads
+`offer -` and nothing moves.
 
 **The claim.** The tick claims the first row with `--lease acquire`, or `--lease take-over` for an `expired` row,
 and prints the lease line, such as `lease — gyPick/build · take · epoch 2`. If the claim is refused, because

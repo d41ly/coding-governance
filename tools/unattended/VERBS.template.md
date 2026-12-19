@@ -590,7 +590,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing: its `witness` alone, or `-` where it holds none or no lease exists (exit 0), `lease — off ·
   <slug>/build` with `RUN_CLAIMS` off, `lease not written` for a read that does not answer or any
   other shape (exit 2); a dependent build's engine reads its parent's witness with it
-  (KICK-dKeptSession-7). An offer is refused `offered` over an offer still open, whoever
+  (KICK-dKeptSession-7). `--lease fields <key>...` reads every lease and writes nothing: one
+  TAB-separated line per lease, its name as `--claims` prints it, then each named key's value in the
+  order named, `-` where the record holds none and a repeated key's values joined by `; ` (exit 0);
+  `lease — none` where the remote holds no lease and `lease — off` with `RUN_CLAIMS` off (exit 0);
+  `lease not written` for a read that does not answer, no key, an option or any other key (exit 2).
+  The keys are `lease-utc`, `beat-utc`, `epoch`, `kind`, `renews`, `witness`, `offer`,
+  `offer-deadline`, `last-fetch` and the node beat's `node-capacity`, `node-free-slots`, `node-load`,
+  `node-load-source`, `node-hold`, `node-plan` and `node-unaccounted`, which only a `--beat` writes, so
+  a lease whose newest write is another act reads `-` there (TOOL-dWellOiledMachine-1007). An offer is refused `offered` over an offer still open, whoever
   it names, and when `--to` names the caller's own tag or its own session on it, and `tombstone` over
   a build or unit tombstone, `terminal` kept for a cadence or legacy claim. A create whose feed commit
   git cannot read is refused `epoch-fence` for a build or unit lease and is a plain create at epoch 1

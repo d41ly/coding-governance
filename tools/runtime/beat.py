@@ -5,7 +5,7 @@ supervisor's lease beat to every project the node serves (TOOL-dWellOiledMachine
     python beat.py render                    one `<key>: <value>` line per NODE_BEAT_KEYS member, exit 0;
                                              `beat — refused · <key> · not a node value`, exit 1
     python beat.py fixture [--case <name>] [--plant <break>]
-                                             AC1-AC3 over a scratch node home
+                                             the cases over a scratch node home, `lease-fields` over a scratch remote
 
 `render_node_beat` reads the node profile (`profile.read_node_profile`, I6) and the node ledgers
 (`ledgers.read_node_ledgers`, I23): `node-capacity` the profile's `capacity`; `node-free-slots` that less every
@@ -23,11 +23,12 @@ THE LOAD is read with the standard library and never a subprocess: `os.getloadav
 (`facts.write_node_fact`), and `-` on a first beat with no sample.
 
 THE WIRING: `unattended.sh`'s `write_claim_beat` runs `render` before it writes, and `write_claim` appends the
-lines of an exit 0 to the record of that beat and of no other write.
+lines of an exit 0 to the record of that beat and of no other write. The driver's `--lease fields <key>...` prints
+them back per lease, its LEASE_NODE_KEYS the same seven in the same order (TOOL-dWellOiledMachine-1007).
 
-WHAT IT DOES NOT CHECK: `members`, membership read from live beats (S5), waits on the read-only `read_claims`
-verb asked of dPlacedRequest (TOOL-dPlacedRequest-112) and is not built; a plan source naming a project, since
-the source is a lowercase word the node's own plan reader writes; a load above one CPU's worth, clamped to 1.
+WHAT IT DOES NOT CHECK: `members`, membership read from live beats (S5), is not built; the act it reads is
+`--lease fields`. Nor a plan source naming a project, since the source is a lowercase word the node's own plan
+reader writes; nor a load above one CPU's worth, clamped to 1.
 """
 from __future__ import annotations
 
@@ -36,7 +37,6 @@ import io
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -218,7 +218,8 @@ class Fixture:
             os.environ.pop("GOV_NODE_HOME", None)
         else:
             os.environ["GOV_NODE_HOME"] = self.saved
-        shutil.rmtree(self.top, ignore_errors=True)
+        from bindings import remove_tree  # lazily, as `render` needs none of it; git's objects are read-only on Windows
+        remove_tree(self.top)
 
 
 def run_case_render():
@@ -282,14 +283,110 @@ def run_case_foreign_build():
         fx.remove()
 
 
-CASE_RUNS = {"render": run_case_render, "load": run_case_load, "foreign-build": run_case_foreign_build}
+def run_case_lease_fields():
+    """TOOL-dWellOiledMachine-1007 AC1, AC2: the driver's `--lease fields` over a bare remote holding two planted build
+    leases, `fx` with every node beat key and no offer, `gy` with an offer and no node beat key."""
+    import owner_items  # lazily: `render` runs on every beat and needs no driver
+    fx = Fixture()
+    try:
+        origin, repo, conf = fx.top / "o.git", fx.top / "a", fx.top / "a" / ".unattended.conf"
+
+        def run_git(*args, text=None):
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            p = subprocess.run(["git", *args], cwd=fx.top, env=env, input=text if text is not None else "",
+                               capture_output=True, encoding="utf-8", errors="replace", timeout=60, check=True)
+            return p.stdout.strip()
+
+        def write_conf(claims):
+            conf.write_text(f'MEMORY_ROOT=memory\nRUN_CLAIMS="{claims}"\n', encoding="utf-8", newline="\n")
+
+        def write_lease(slug, offer, node_lines):
+            at = ledgers.render_utc(ledgers.read_utc_now())
+            msg = (f"gov-claim {slug}/build\n\nslug: {slug}\nnode: other\nhost: h\nsession: s9\nkeepalive: k\n"
+                   f"status: live\nlease-utc: {at}\nbeat-utc: {at}\nepoch: 1\nkind: build\nfleet-tag: z\nrenews: yes\n"
+                   f"witness: -\noffer: {offer}\noffer-deadline: -\nlast-fetch: -\nclock-offset: -\n" + node_lines)
+            tree = run_git("--git-dir", str(origin), "mktree")
+            c = run_git("--git-dir", str(origin), "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", tree, text=msg)
+            run_git("--git-dir", str(origin), "update-ref", f"refs/gov/leases/{slug}/build", c)
+
+        def run_driver(*args):
+            rc, out = owner_items.run_driver(repo, *args)   # stderr's conf-default notes are not the answer
+            return rc, [ln for ln in out.splitlines() if not ln.startswith("unattended: NOTE")]
+
+        run_git("init", "-q", "--bare", "-b", "main", str(origin))
+        run_git("clone", "-q", str(origin), str(repo))
+        write_conf("on")
+        planted = {k: [f"v{i}"] for i, k in enumerate(NODE_BEAT_KEYS)}
+        planted.update({"node-capacity": ["6"], "node-hold": ["pa@2026-12-19T00:00:00Z", "pb@2026-12-20T00:00:00Z"]})
+        write_lease("fx", DASH, "".join(f"{k}: {v}\n" for k, vals in planted.items() for v in vals))
+        write_lease("gy", "b/s1", "")
+        two = run_driver("--lease", "fields", "node-capacity", "offer")
+        seven = run_driver("--lease", "fields", *NODE_BEAT_KEYS)
+        claims = run_driver("--claims")
+        host = run_driver("--lease", "fields", "host")
+        bare = run_driver("--lease", "fields")
+        write_conf("off")
+        off = run_driver("--lease", "fields", "offer")
+        write_conf("on")
+        for slug in ("fx", "gy"):
+            run_git("--git-dir", str(origin), "update-ref", "-d", f"refs/gov/leases/{slug}/build")
+        none = run_driver("--lease", "fields", "offer")
+        origin.rename(fx.top / "gone.git")
+        gone = run_driver("--lease", "fields", "offer")
+        want = "\t".join(["fx", *("; ".join(v) for v in planted.values())])
+        return [("AC1 node-capacity and offer print per lease", two == (0, ["fx\t6\t-", "gy\t-\tb/s1"]), two),
+                ("AC1 all seven node beat keys print in order, both node-hold values joined",
+                 seven == (0, [want, "\t".join(["gy"] + [DASH] * len(NODE_BEAT_KEYS))]), seven),
+                ("AC1 --claims keeps its five fields per row", claims[0] == 0 and [ln.split("\t")[0] for ln in claims[1]]
+                 == ["fx", "gy"] and all(len(ln.split("\t")) == 5 for ln in claims[1]), claims),
+                ("AC2 a key outside the list is refused by name, exit 2", host[0] == 2 and len(host[1]) == 1
+                 and host[1][0].startswith("lease not written — ") and "'host'" in host[1][0], host),
+                ("AC2 no key is refused, exit 2",
+                 bare == (2, ["lease not written — --lease fields takes <key>... and nothing else"]), bare),
+                ("AC2 RUN_CLAIMS off prints lease — off, exit 0", off == (0, ["lease — off"]), off),
+                ("AC2 a remote holding no lease prints lease — none, exit 0", none == (0, ["lease — none"]), none),
+                ("AC2 a remote that does not answer is lease not written, exit 2",
+                 gone[0] == 2 and len(gone[1]) == 1 and gone[1][0].startswith("lease not written — "), gone)]
+    finally:
+        fx.remove()
+
+
+CASE_RUNS = {"render": run_case_render, "load": run_case_load, "foreign-build": run_case_foreign_build,
+             "lease-fields": run_case_lease_fields}
 # Each case's planted break, the arm's red: a project name read into the payload, a subprocess load read, a foreign
-# build passed by the check.
-PLANTS = {"project-name": "render", "subprocess-load": "load", "pass-check": "foreign-build"}
+# build passed by the check, a lease reader handed no node beat key.
+PLANTS = {"project-name": "render", "subprocess-load": "load", "pass-check": "foreign-build",
+          "blind-reader": "lease-fields"}
+
+
+@contextlib.contextmanager
+def set_blind_reader():
+    """A scratch copy of the driver, its KIT_DIR the real kit, whose lease reader is handed no node beat key, found by
+    `launch.resolve_kit_dir` in place of the real driver."""
+    import launch
+    real, anchor = launch.resolve_kit_dir, "unattended.sh"
+    kit = real("unattended", anchor, HERE)
+    text = (kit / anchor).read_text(encoding="utf-8")
+    for old, new in (('KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"', f'KIT_DIR="{kit.as_posix()}"'),
+                     ('-v nks="$LEASE_NODE_KEYS"', '-v nks=""')):
+        if text.count(old) != 1:
+            raise ValueError(f"the driver holds {text.count(old)} of `{old}`, so blind-reader plants nothing")
+        text = text.replace(old, new)
+    with tempfile.TemporaryDirectory(prefix="br-", ignore_cleanup_errors=True) as tmp:
+        (pathlib.Path(tmp) / anchor).write_text(text, encoding="utf-8", newline="\n")
+        launch.resolve_kit_dir = lambda home, name, here: pathlib.Path(tmp) if name == anchor else real(home, name, here)
+        try:
+            yield
+        finally:
+            launch.resolve_kit_dir = real
 
 
 @contextlib.contextmanager
 def set_plant(plant):
+    if plant == "blind-reader":
+        with set_blind_reader():
+            yield
+        return
     g = globals()
     saved = {n: g[n] for n in ("render_node_beat", "measure_node_load", "check_node_beat")}
     if plant == "project-name":

@@ -28878,6 +28878,11 @@
       "file": "tools/run-gates/profile_bar.py"
     },
     {
+      "id": "print_lease_fields",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_lease_status",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -49853,6 +49858,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "run_case_lease_fields",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "run_case_load",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -58491,6 +58501,11 @@
       "id": "set_binding",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "set_blind_reader",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "set_builds_mode",
