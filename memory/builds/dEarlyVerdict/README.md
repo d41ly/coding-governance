@@ -1,7 +1,7 @@
 ---
 slug: dEarlyVerdict
 opened: 2026-12-14
-ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10
+ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11
 authorized-by: prompt
 ---
 
@@ -62,7 +62,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 9 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10
+ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -78,7 +78,7 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail](spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md) | 10 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 64 bound to this build, across 4 record folder(s).
+Records: 65 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -121,7 +121,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md` and 1 more under build/ |
 | disposition | `2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
 | widen | `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, `2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9.md` and 7 more under build/ |
+| research | `2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md` |
 | logs | `2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md` and 8 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->
