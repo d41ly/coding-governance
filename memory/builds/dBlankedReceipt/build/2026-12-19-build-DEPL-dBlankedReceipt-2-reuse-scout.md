@@ -2,6 +2,7 @@
 
 **Serves:** research DEPL-dBlankedReceipt-2
 **Caused-by:** DEPL-dBlankedReceipt-2
+**Answers:** memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-2-7-reuse-scout.md task-sha=45ceeaba221e
 
 The return of the gov-reuse-scout dispatched from
 `memory/builds/dBlankedReceipt/prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-2-7-reuse-scout.md`, run
