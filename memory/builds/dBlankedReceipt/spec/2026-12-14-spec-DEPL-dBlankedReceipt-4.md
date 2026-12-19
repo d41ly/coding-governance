@@ -19,6 +19,7 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md) | research | — |
+| [2026-12-19-prompt-DEPL-dBlankedReceipt-4-fold.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-4-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
