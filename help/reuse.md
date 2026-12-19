@@ -86,6 +86,9 @@ question over decisions and records; it holds no code, so it is no reuse probe.
   date of the commit that deleted it, derived from history and never typed. A spec dated on or after
   that day cites its reuse scout record, `<date>-build-<unit id>-reuse-scout[-<x>].md`, or says
   "no existing seam fits" with the evidence. While the file is still in your tree there is no cutoff.
+  A commit, a merge included, is graded as the tree it records: the pre-commit check reads the staged
+  tree and the history of both parents, so a merge that brings in the lookup's deletion is graded past
+  the cutoff, and the commit that deletes the lookup is graded with no cutoff yet.
   In a shallow clone the deletion cannot be seen, so the check says it skipped the cutoff and grades as
   before.
 - **Two cases to know.** If you deleted the lookup by hand before taking the step, your cutoff is the

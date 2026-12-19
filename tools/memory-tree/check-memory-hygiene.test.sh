@@ -4963,6 +4963,90 @@ hit  'the §10 lookup cutoff is SKIPPED — this is a shallow repository'
 miss 'tFixture-61.md (§10 Reuse audit'          # graded as before the deletion
 rm -rf "$_lc"
 
+# ---- DEPL-dBlankedReceipt-5 S6, AC1 to AC5: THE LOOKUP CUTOFF UNDER --staged, read from the tree being
+# ---- committed and the history of both its parents. merge: a merge in progress whose MERGE_HEAD takes
+# ---- the lookup out on 2026-09-01 and adds a spec past it citing a reuse scout record is silent; the
+# ---- base engine named it with the lookup-citation message. held: the lookup in the index means no
+# ---- cutoff. indel: its deletion in HEAD's history dates the cutoff. shallow: the skip is announced.
+# ---- deleting: the commit taking the lookup out grades with no cutoff. Staged red by reading the
+# ---- presence test from HEAD's tree, or the side set's ancestry path to HEAD alone: the merge arm reds.
+_lk=kits/map/reuse_lookup.py
+write_lookup_spec() { # date number probe-sentence -> a post-cutoff good10 spec at $D/spec
+  good10 | sed "s/tFixture-1/tFixture-$2/; s/2026-08-10/$1/g; s/base 0123abcd/base 0123abcd · streams architecture/" \
+    | sed "s|^No existing seam fits\.\$|$3 Recall terms used: alpha beta gamma delta.|" > "$D/spec/$1-spec-tFixture-$2.md"
+}
+run_dated_commit() { GIT_COMMITTER_DATE=$1 git -c commit.gpgsign=false commit -q --no-verify -m "$2"; }
+run_lookup_case() { # case -> a fresh fixture staged as the case states, and the engine's --staged output over it
+  _ls=$(mktemp -d)
+  ( cd "$_ls" || exit 1
+    set -e
+    {
+      git init -q --template= -b main .
+      printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-04"\nSPEC10_EVIDENCE_CUTOFF="2026-08-24"\n' > .memory-tree.conf
+      mkdir -p kits/map "$D/spec"; : > "$_lk"; printf 'sentinel\n' > memory/HYGIENE.md
+      git add -A
+      run_dated_commit 2026-08-20T00:00:00 base
+      _lsl="The seam is \`$_lk\`."
+      case $1 in
+        merge) git checkout -q -b side; : > side.txt; git add side.txt
+          run_dated_commit 2026-08-21T00:00:00 side
+          git checkout -q main; git rm -q "$_lk"
+          run_dated_commit 2026-09-01T00:00:00 deleted
+          write_lookup_spec 2026-09-02 64 'The seam is in `2026-09-02-build-ARCH-tFixture-64-reuse-scout-a.md`.'
+          git add -A
+          run_dated_commit 2026-09-02T00:00:00 spec
+          git checkout -q side; git merge -q --no-ff --no-commit main ;;
+        held) write_lookup_spec 2026-09-02 65 'The seam is in `2026-09-02-build-ARCH-tFixture-65-reuse-scout-a.md`.'; git add -A ;;
+        indel) git rm -q "$_lk"
+          run_dated_commit 2026-09-01T00:00:00 deleted
+          write_lookup_spec 2026-09-01 67 "$_lsl"; write_lookup_spec 2026-08-31 68 "$_lsl"; git add -A ;;
+        shallow) git rm -q "$_lk"
+          run_dated_commit 2026-09-01T00:00:00 deleted
+          git clone -q --depth 1 "file://$_ls" s; cd s; mkdir -p "$D/spec"
+          write_lookup_spec 2026-09-02 69 "$_lsl"; git add -A ;;
+        deleting) git rm -q "$_lk"; write_lookup_spec 2026-09-02 66 "$_lsl"; git add -A ;;
+      esac
+    } >/dev/null 2>&1
+    _lbad=
+    git rev-parse -q --verify HEAD >/dev/null || _lbad="HEAD is not born"
+    case $1 in
+      merge) _ltip=MERGE_HEAD
+        git rev-parse -q --verify MERGE_HEAD >/dev/null || _lbad="no MERGE_HEAD, so no merge is in progress" ;;
+      *) _ltip=HEAD ;;
+    esac
+    case $1 in merge|indel)
+      [ -n "$(git log --diff-filter=D --format=%H "$_ltip" -- "$_lk" 2>/dev/null)" ] \
+        || _lbad=${_lbad:-"no commit deleting $_lk in $_ltip's history"} ;; esac
+    case $1 in deleting)
+      [ -n "$(git ls-tree -r --name-only HEAD -- "$_lk")" ] || _lbad="HEAD's tree does not hold $_lk"
+      [ -z "$(git ls-files -- "$_lk")" ] || _lbad="the index still holds $_lk" ;; esac
+    [ -z "$_lbad" ] || { echo "lookup fixture $1: setup FAIL — $_lbad" >&2; exit 1; }
+    echo "lookup fixture $1: setup ok"
+    bash "$SCRIPT" --staged 2>&1 )
+  rm -rf "$_ls"
+}
+# Each case first proves its fixture built what it names, then that its spec was staged and graded.
+out=$(run_lookup_case merge)
+hit  'lookup fixture merge: setup ok'
+hit  '2026-09-02-spec-tFixture-64.md is staged as A'
+miss 'tFixture-64.md (§10 Reuse audit'          # D8: the merge is graded as the tree it creates
+out=$(run_lookup_case held)
+hit  'lookup fixture held: setup ok'
+hit  'tFixture-65.md (§10 Reuse audit does not record the probe result (a reuse_lookup citation'
+out=$(run_lookup_case indel)
+hit  'lookup fixture indel: setup ok'
+hit  'tFixture-67.md (§10 Reuse audit does not record the probe result (a reuse scout record citation'
+hit  'stopped counting at its deletion, 2026-09-01)'
+miss 'tFixture-68.md (§10 Reuse audit'
+out=$(run_lookup_case shallow)
+hit  'lookup fixture shallow: setup ok'
+hit  'the §10 lookup cutoff is SKIPPED — this is a shallow repository'
+miss 'tFixture-69.md (§10 Reuse audit'
+out=$(run_lookup_case deleting)
+hit  'lookup fixture deleting: setup ok'
+hit  '2026-09-02-spec-tFixture-66.md is staged as A'
+miss 'tFixture-66.md (§10 Reuse audit'          # S4: the commit taking the lookup out has no cutoff yet
+
 # ---- TOOL-aRepatriatedFork-42: every adopter path in the renders comes from the adopter's own
 # ---- declarations. A flat install at `scripts/`, memory root `notes`, a gate runner that is not
 # ---- the run-gates kit, kickoff selected with its two answers, review-harness and unattended NOT

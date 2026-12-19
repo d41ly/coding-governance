@@ -384,7 +384,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-16](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map… |
 | [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
 | [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
-| [TOOL-aTetheredBrood-20](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
 | [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
@@ -398,8 +397,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-35](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stall-recorder selftest red at a9dcf939 on… |
 | [TOOL-aTetheredBrood-36](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended resume-tick selftest red at a9dcf939 on the… |
 | [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-38](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg instruction render (one renderer of record) flaked… |
-| [TOOL-aTetheredBrood-39](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg playbook render wiring flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-45](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a… |
 | [TOOL-aTetheredBrood-47](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | held flaky leg: leg leak shapes (every leftover ends within its bound)… |
 | [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
@@ -481,6 +478,9 @@ Cite ids, never line numbers.
 | [TOOL-cTracedPromise-4](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | check-memory-hygiene.test.sh printed an AUTHORED assertion count, stuck… |
 | [TOOL-cTracedPromise-5](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | an adopter who fills TRACE_CUTOFF before closing any spec after it reds… |
 | [TOOL-cTracedPromise-7](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | the unset-TRACE_CUTOFF row prints DEAD PROBE though --check ignores it:… |
+| [TOOL-dBlankedReceipt-1](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP CUTOFF TAKES A STALE DELETION. In check-memory-hygiene.sh… |
+| [TOOL-dBlankedReceipt-2](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP-CUTOFF ARM DOES NOT PROVE ITS SILENT SPECS WERE GRADED, and… |
+| [TOOL-dBlankedReceipt-3](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | MED | — | 2026-12-19 | A STALE REMOTE-TRACKING TIP LEAVES A RUN WITH NO ITEM, AND NO ACT CAN… |
 | [TOOL-dBoundRoles-28](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MARKER'S item= HAS NO WRITER IN THE SPEC WHO IS HANDED IT.… |
 | [TOOL-dBoundRoles-29](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-36's KIND SCHEMA HAS NO ROW-SCOPED fixed-by. A… |
 | [TOOL-dBoundRoles-30](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-11 S3 AND S4 READ A TABLE THIS BUILD DELETES. They… |

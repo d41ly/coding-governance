@@ -227,6 +227,18 @@
       "source": "tools/lexicon/lexicon-suffix-waivers.txt"
     },
     {
+      "path": "tools/memory-tree/build-readme-slot-limits.txt",
+      "kit": "memory-tree",
+      "role": "seed",
+      "source": "tools/memory-tree/build-readme-slot-limits.txt"
+    },
+    {
+      "path": "tools/memory-tree/build-readme-slot-highwater.txt",
+      "kit": "memory-tree",
+      "role": "seed",
+      "source": "tools/memory-tree/build-readme-slot-highwater.txt"
+    },
+    {
       "path": "tools/memory-tree/.memory-tree.conf.example",
       "kit": "memory-tree",
       "role": "engine",
@@ -297,18 +309,6 @@
       "kit": "memory-tree",
       "role": "engine",
       "source": "tools/memory-tree/backlog.py"
-    },
-    {
-      "path": "tools/memory-tree/build-readme-slot-highwater.txt",
-      "kit": "memory-tree",
-      "role": "engine",
-      "source": "tools/memory-tree/build-readme-slot-highwater.txt"
-    },
-    {
-      "path": "tools/memory-tree/build-readme-slot-limits.txt",
-      "kit": "memory-tree",
-      "role": "engine",
-      "source": "tools/memory-tree/build-readme-slot-limits.txt"
     },
     {
       "path": "tools/memory-tree/build_records.py",
