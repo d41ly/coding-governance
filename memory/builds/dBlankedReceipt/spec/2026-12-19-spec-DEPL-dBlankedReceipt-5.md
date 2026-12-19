@@ -9,6 +9,7 @@
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-10.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md) | deviation | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-red-fix-2.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-red-fix-2.md) | red-fix | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md) | widen | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md) | widen | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-6.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-6.md) | widen | — |
