@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment
 
-**Status:** SPECCED · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
