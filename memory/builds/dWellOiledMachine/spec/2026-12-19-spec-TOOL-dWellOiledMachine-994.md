@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-994 — a prefix allowance reads the shell its call runs in, and `:*` stops at a word boundary
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 87 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 87 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -9,7 +9,10 @@
 |---|---|---|
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-994-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-994-4-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-4-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-994-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-adopt-brief.md) | journal | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-994-fold.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-994-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -54,7 +57,12 @@ the command its rule names.
 - **S6** — The bug class. No gate covers a guard written in one shell's grammar and applied to
   another shell's calls, so the unit files `memory/gotchas/prefix-allowance-guard-speaks-one-shell.md`,
   `kind: class`, its body naming `tools/runtime/dispatch.js` so the class anchors, and re-renders
-  `memory/gotchas/INDEX.md` with `python tools/memory-tree/gotchas.py --write`. Observed by AC7.
+  `memory/gotchas/INDEX.md` with `python tools/memory-tree/gotchas.py --write`. The codebase-map
+  coverage check refuses a class no dossier claims, so `gotcha-classes` in
+  `memory/map/features/runtime.md` names `prefix-allowance-guard-speaks-one-shell.md`, and
+  `python tools/codebase-map/gen_map.py --write` re-renders the map's four generated files:
+  `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md`,
+  `memory/map/generated/inventories.json` and `memory/map/generated/symbols.json`. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -153,7 +161,9 @@ not PowerShell's grammar.
 - S3: `tools/runtime/dispatch.test.sh`
 - S4: `tools/runtime/act_binding.py`
 - S5: `help/runtime.md`
-- S6: `memory/gotchas/prefix-allowance-guard-speaks-one-shell.md`, `memory/gotchas/INDEX.md`
+- S6: `memory/gotchas/prefix-allowance-guard-speaks-one-shell.md`, `memory/gotchas/INDEX.md`,
+  `memory/map/features/runtime.md`, `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md`,
+  `memory/map/generated/inventories.json`, `memory/map/generated/symbols.json`
 
 ### Alternatives rejected
 
@@ -210,8 +220,11 @@ not PowerShell's grammar.
   Red when: the page still says only that `*` matches anything, or its example keeps the bare-glob rules.
 - **AC7** — When `python tools/memory-tree/gotchas.py --for-paths tools/runtime/dispatch.js` runs, its
   output names `prefix-allowance-guard-speaks-one-shell`, and `python tools/memory-tree/gotchas.py --check`
-  exits 0.
-  Red when: the record is absent, names no path and so anchors nothing, or the index was not re-rendered.
+  exits 0. When `grep -n "prefix-allowance-guard-speaks-one-shell.md" memory/map/features/runtime.md memory/map/generated/MAP.md`
+  runs, it prints the dossier's `gotcha-classes` line and the map's row for the class, whose claimant
+  is `runtime`.
+  Red when: the record is absent, names no path and so anchors nothing, or the index was not re-rendered;
+  or the dossier does not claim the class, or the map was not re-rendered after the claim.
 
 ## 7. Gates
 
@@ -246,6 +259,11 @@ gate grades a guard against the grammar of every shell it is applied to.
   for review item H1 of 2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1: the PowerShell
   operator set as S1, the anchored suffix as S2, the two callers' arms as S3 and S4, the page as S5
   and the gotcha as S6, each read at base 710b9f0c0.
+- rev-2 · 2026-12-19 · S6, §4 Files touched, AC7 · folds
+  2026-12-19-prompt-TOOL-dWellOiledMachine-994-fold: the unit's first pass (run wf_98679654-529) was
+  handed back with its commit refused, because no map dossier claimed S6's new gotcha class. S6 gains
+  the claim in the `runtime` dossier and the map re-render, Files touched gains their five paths, and
+  AC7 gains the observation of the claim. No mechanism changes.
 
 ## 10. Reuse audit
 

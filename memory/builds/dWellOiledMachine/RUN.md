@@ -1382,3 +1382,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T01:43:06Z rescope · item add TOOL-dWellOiledMachine-996 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes item H3 (id 5), the HIGH on four suite legs guarding a fraction of their import closure, to a unit of its own
 
 2026-12-19T01:43:11Z rescope · item add TOOL-dWellOiledMachine-997 · reason closing diff review round 1 (reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) exited CONVERGED, disposition promote, to units: BUILD-METHOD M4's diff-exit rule promotes the four minors M1 (id 2), M2 (id 6), L1 (id 3) and L2 (id 7) batched into one unit, the last in build order, closing ask TOOL-dWellOiledMachine-62
+
+2026-12-19T08:50:00Z dispatch · item 123feedc TOOL-dWellOiledMachine-994 · reason help/runtime.md memory/gotchas/INDEX.md memory/gotchas/prefix-allowance-guard-speaks-one-shell.md tools/runtime/act_binding.py tools/runtime/dispatch.js tools/runtime/dispatch.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-994-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md
+
+2026-12-19T08:59:10Z dispatch · item 123feedc TOOL-dWellOiledMachine-995 · reason memory/map/features/memory-tree-hygiene.md memory/map/features/runtime.md tools/gate-legs.json tools/govkit/registry.toml tools/govkit/subject-pins.tsv tools/memory-tree/door_fixture.py tools/run-gates/README.md tools/run-gates/leg_factory.py tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-995-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md memory/map/generated/symbols.json memory/map/generated/inventories.json memory/map/generated/MAP.md memory/map/generated/CARDS.md
+
+2026-12-19T08:59:19Z brief · item TOOL-dWellOiledMachine-994 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T08:59:23Z brief · item TOOL-dWellOiledMachine-995 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

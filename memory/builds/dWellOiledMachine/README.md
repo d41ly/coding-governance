@@ -297,14 +297,14 @@ ids TOOL-dWellOiledMachine-993 TOOL-dWellOiledMachine-994 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-971.md) | 84 | 2 | CLOSED | rev-4 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-972 — unattended-unit's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-972.md) | 85 | 2 | CLOSED | rev-4 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-973 — orient-counterfactual's agent() prompt moves into its rendered PROMPTS region](spec/2026-12-06-spec-TOOL-dWellOiledMachine-973.md) | 86 | 2 | CLOSED | rev-4 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-994 — a prefix allowance reads the shell its call runs in, and `:*` stops at a word boundary](spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md) | 87 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names](spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md) | 88 | 2 | INPROGRESS | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-994 — a prefix allowance reads the shell its call runs in, and `:*` stops at a word boundary](spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md) | 87 | 2 | INPROGRESS | rev-2 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names](spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md) | 88 | 2 | INPROGRESS | rev-2 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-996 — four runtime suite legs guard their whole import closure](spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md) | 89 | 2 | SPECCED | rev-1 | 2026-12-19 |
-| [TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment](spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md) | 90 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment](spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md) | 90 | 2 | SPECCED | rev-2 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 923 bound to this build, across 4 record folder(s).
+Records: 932 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -480,7 +480,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md`, `2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md` and 400 more under prompts/ |
+| briefs | `2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md`, `2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md` and 409 more under prompts/ |
 | reviews | `2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md`, `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md` and 211 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

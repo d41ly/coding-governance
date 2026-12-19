@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-995 — every tracked fixture under the tool root is run by a leg, and the leg conformance check reds one no leg names
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 88 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -9,7 +9,10 @@
 |---|---|---|
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-995-4-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-4-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-adopt-brief.md) | journal | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-995-fold.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -46,6 +49,12 @@ no leg's argv names, so the class closes rather than the seven instances. Dispos
   walks. The starting sets are in §4 "Guards"; the builder widens each to what
   `python tools/run-gates/py_reads.py --guards "<name>"` walks. `python tools/run-gates/regen.py --write`
   renders the rows into `tools/gate-legs.json` and `tools/govkit/subject-pins.tsv`.
+  The kickoff manifest watches `tools/gate-legs.json`
+  (`memory/guides/SESSION-KICKOFF.md@8cf19abedb69:7`), so the same commit re-stamps the `last-audit`
+  line of `memory/guides/SESSION-KICKOFF.md`, and no other line of it. After these rows, S3's and S4's
+  functions and S5's dossier claims, `python tools/codebase-map/gen_map.py --write` re-renders the map's
+  four generated files: `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md`,
+  `memory/map/generated/inventories.json` and `memory/map/generated/symbols.json`.
   Observed by AC1 and AC7.
 - **S2** — `tools/memory-tree/door_fixture.py#main` runs every case when no `--case` is given, the
   convention the six runtime fixtures already keep (`tools/runtime/waits_fixture.py#run_fixture`).
@@ -195,7 +204,12 @@ and the seven tags piped to `python tools/lexicon/lexicon.py --tags`, at the bas
 
 ### Files touched (estimate)
 
-- S1: `tools/govkit/registry.toml`, `tools/gate-legs.json`, `tools/govkit/subject-pins.tsv`
+- S1: `tools/govkit/registry.toml`, `tools/gate-legs.json`, `tools/govkit/subject-pins.tsv`, and
+  `memory/guides/SESSION-KICKOFF.md`, the kickoff manifest that watches the leg manifest, its
+  `last-audit` line only, re-stamped in the same commit
+- S1, the map's renders: `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md` and
+  `memory/map/generated/inventories.json`, which the new legs and S5's claims move, and
+  `memory/map/generated/symbols.json`, which the new functions of S3 and S4 move
 - S2: `tools/memory-tree/door_fixture.py`
 - S3, S4: `tools/run-gates/leg_factory.py`
 - S5: `tools/run-gates/selftest-budgets.txt`, `memory/map/features/runtime.md`,
@@ -236,8 +250,11 @@ and the seven tags piped to `python tools/lexicon/lexicon.py --tags`, at the bas
 
 - **AC1** — When `git grep -ohE '[{]prefix[}]/[a-z-]+/[a-z]+_fixture[.]py' -- tools/gate-legs.json`
   runs, sorted and de-duplicated, it prints the seven paths `git ls-files -- 'tools/*_fixture.py'`
-  prints, with `tools/` read as `{prefix}/`, one line each.
-  Red when: a fixture has no row, or its row's argv names another file.
+  prints, with `tools/` read as `{prefix}/`, one line each. When
+  `git diff -U0 710b9f0c0 -- memory/guides/SESSION-KICKOFF.md` runs, it prints one `-last-audit:` line
+  and one `+last-audit:` line with a later datetime, and no other changed line.
+  Red when: a fixture has no row, or its row's argv names another file; or the diff is empty, so the
+  kickoff manifest was not re-stamped, or it changes a line other than `last-audit`.
   figure: seven is PINNED at base 710b9f0c0 by that `git ls-files`; a fixture added later moves both
   sides.
 - **AC2** — When `python tools/run-gates/leg_factory.py --conform` runs over the tree, it prints no line
@@ -314,6 +331,12 @@ there.
   the class the skeptic named. The seven legs are S1, the door fixture's bare run S2, the population
   arm S3 and its self-test S4, the budget and dossier rows S5, and the README S6, each read at base
   710b9f0c0.
+- rev-2 · 2026-12-19 · S1, §4 Files touched, AC1 · folds
+  2026-12-19-prompt-TOOL-dWellOiledMachine-995-fold: the unit's first pass (run wf_39959a6e-9f6) was
+  handed back with its commit refused by the kickoff manifest's check 5, because S1 moves
+  `tools/gate-legs.json` and the manifest that watches it was not re-stamped. S1 gains the `last-audit`
+  re-stamp and the map re-render, Files touched gains their five paths, and AC1 gains the observation of
+  the re-stamp. No mechanism changes.
 
 ## 10. Reuse audit
 

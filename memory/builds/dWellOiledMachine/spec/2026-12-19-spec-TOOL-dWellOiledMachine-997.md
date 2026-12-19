@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
+**Status:** SPECCED · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -9,7 +9,10 @@
 |---|---|---|
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-4-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-4-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md) | journal | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -78,7 +81,11 @@ whose only hold has released. L2 rewords the comment that reds spec 28's AC8 and
 - **S10** — L2, the class record. A new `kind: class` record under `memory/gotchas/`, named in §4,
   says a fix pass can bring back a name its unit's first pass took out of the tree. Its body anchors
   `tools/unattended/adopt-unattended.test.sh` and spec 28's path, and `INDEX.md` is rendered by
-  `gotchas.py --write`. Observed by AC8.
+  `gotchas.py --write`. In the same commit, the record's file name joins the `gotcha-classes` list of
+  `memory/map/features/unattended.md`, the claim §4 spells, since the codebase-map coverage check
+  refuses a class no dossier claims. After that edit and S3's and S5's functions,
+  `python tools/codebase-map/gen_map.py --write` re-renders the four map files §4 lists.
+  Observed by AC8.
 - **S11** — The page and the docstring. `help/runtime.md`'s Workspaces section and the module
   docstring of `tools/runtime/workspace.py` state S1, S2 and S4's refusals and the kept `_build`
   line, and the docstring's `--plant` list names the two new plants. Observed by AC9.
@@ -227,6 +234,12 @@ has. It links that record as the neighbouring class: that one misses readers tha
 name, and this one brings a spelled name back. Its Detection section says no gate re-runs a
 unit's §6 absence probes after its last fix pass.
 
+`memory/map/features/unattended.md` claims `retired-name-reintroduced-by-a-fix-pass.md`, in its
+`gotcha-classes` list. That dossier owns the surface because its globs hold `tools/unattended/*`,
+which covers the adopt suite. The other dossiers with globs under that directory,
+`unattended-mandate`, `unattended-stops` and `playbook-mode`, list narrower paths, and the adopt
+suite is in none of them (each dossier's `[paths]` table, read 2026-12-19).
+
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
@@ -239,6 +252,12 @@ unit's §6 absence probes after its last fix pass.
 The verdicts are `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at the base,
 2026-12-19.
 
+Against the coverage check's key kinds (`tools/codebase-map/map_extractors.py#EXTRACTORS`), the
+class record is this unit's one new key, so S10's claim is the one dossier edit it owes. The two
+functions enter the symbol tier, `symbols.json`, which the coverage check does not grade. The
+`PLANTS` keys belong to no kind. The new arms sit in suites that already have their legs, and no
+kit, hook, skill, guide, workflow script, backlog shard or lexicon verb is added.
+
 ### Files touched (estimate)
 
 - S1 to S5, S11: `tools/runtime/workspace.py`
@@ -246,6 +265,9 @@ The verdicts are `python tools/lexicon/lexicon.py --suggest <name> --as py.funct
 - S8: `memory/builds/dWellOiledMachine/BACKLOG.md`
 - S9: `tools/unattended/adopt-unattended.test.sh`
 - S10: `memory/gotchas/retired-name-reintroduced-by-a-fix-pass.md`, `memory/gotchas/INDEX.md`
+- S10, the claim: `memory/map/features/unattended.md`, and its renders `memory/map/generated/MAP.md`,
+  `memory/map/generated/CARDS.md` and `memory/map/generated/inventories.json`
+- S3 and S5, the new functions' render: `memory/map/generated/symbols.json`
 - S11: `help/runtime.md`
 
 ### Alternatives rejected
@@ -328,7 +350,10 @@ The verdicts are `python tools/lexicon/lexicon.py --suggest <name> --as py.funct
 - **AC8** — When `python tools/memory-tree/gotchas.py --for-paths tools/unattended/adopt-unattended.test.sh`
   runs, it lists `retired-name-reintroduced-by-a-fix-pass`. And
   `grep -c "retired-name-reintroduced-by-a-fix-pass" memory/gotchas/INDEX.md` prints a count above 0.
-  Red when: the record anchors no path the review cites, or `INDEX.md` was not rendered.
+  And `grep -n "retired-name-reintroduced-by-a-fix-pass.md" memory/map/features/unattended.md memory/map/generated/MAP.md`
+  prints the claim in the dossier's `gotcha-classes` list and the `MAP.md` row naming `unattended`.
+  Red when: the record anchors no path the review cites, or `INDEX.md` was not rendered, or the
+  dossier carries no claim, so the last grep prints no line from it.
 - **AC9** — When `grep -c "the build lease reads" help/runtime.md` runs, it prints 1, and
   `grep -c "build branch start" help/runtime.md` prints 1. When
   `grep -c "the build lease reads\|build branch start" tools/runtime/workspace.py` runs, it prints
@@ -380,6 +405,10 @@ S10's record says.
 - rev-1 · 2026-12-19 · initial draft, by the brief 2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief,
   from the review 2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1: M1 as S1 to S3, L1
   as S4 and S5, M2 as S6 to S8, L2 as S9 and S10, and the page as S11, each read at base 710b9f0c0.
+- rev-2 · 2026-12-19 · S10 · §4 · AC8 · by the fold record
+  2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold: S10 gains the `unattended` dossier's claim on the
+  new gotcha class, AC8 observes it, and §4 lists the dossier, the four map renders and the key-kind
+  check, which finds no other dossier owed.
 
 ## 10. Reuse audit
 
