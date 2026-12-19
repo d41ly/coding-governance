@@ -1,6 +1,6 @@
 ---
 name: gov-tester
-description: Judges a red the bar attributed to this build, and answers the Test step's question.
+description: Judges a red the bar attributed to this build.
 tools: Read, Grep, Glob, Bash
 model: inherit
 effort: medium
