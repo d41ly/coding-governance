@@ -1,7 +1,7 @@
 ---
 slug: dBlankedReceipt
 opened: 2026-12-14
-ids: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
+ids: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 TOOL-dBlankedReceipt-1 TOOL-dBlankedReceipt-2 TOOL-dBlankedReceipt-3 TOOL-dBlankedReceipt-4
 authorized-by: prompt
 ---
 
@@ -52,8 +52,8 @@ The owner's prompt and the measurements are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 6 unit(s) · node d · opened 2026-12-14 · streams deployer
-ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6
+**Build status:** CLOSED · 6 unit(s) · node d · opened 2026-12-14 · streams deployer+tooling
+ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4 DEPL-dBlankedReceipt-5 DEPL-dBlankedReceipt-6 TOOL-dBlankedReceipt-1 TOOL-dBlankedReceipt-2 TOOL-dBlankedReceipt-3 TOOL-dBlankedReceipt-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -66,7 +66,7 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-6 — the lookup-cutoff fixture arm builds the history each case names and asserts it before the engine runs](spec/2026-12-19-spec-DEPL-dBlankedReceipt-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 75 bound to this build, across 4 record folder(s).
+Records: 77 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,14 +101,15 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-19-prompt-DEPL-dBlankedReceipt-6-repair-brief.md`, `2026-12-19-prompt-DEPL-dBlankedReceipt-6-2-spec-writer.md` and 33 more under prompts/ |
-| reviews | `2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md` (BLOCKED), `2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
+| reviews | `2026-12-19-review-DEPL-dBlankedReceipt-6-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md` (BLOCKED) and 2 more under reviews/ |
 | deviation | `2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-13.md`, `2026-12-19-build-DEPL-dBlankedReceipt-6-deviation-12.md` and 11 more under build/ |
 | override | `2026-12-19-build-DEPL-dBlankedReceipt-6-override-2.md`, `2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md` |
 | red-fix | `2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md` |
 | disposition | `2026-12-19-build-DEPL-dBlankedReceipt-6-disposition-5.md`, `2026-12-19-build-DEPL-dBlankedReceipt-4-disposition-4.md` and 3 more under build/ |
-| widen | `2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md` and 3 more under build/ |
+| widen | `2026-12-19-build-DEPL-dBlankedReceipt-5-widen-6.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md` and 4 more under build/ |
 | leg-tail | `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-4.md`, `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-3.md` and 2 more under build/ |
 | flake | `2026-12-15-build-DEPL-dBlankedReceipt-1-flake-1.md` |
 | logs | `2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md` and 4 more under build/ |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dBlankedReceipt/card` |
 <!-- /gen:build-routes -->

@@ -6,7 +6,7 @@
 **Origin:** written
 
 The gov-builder pass over base `c7a7a81d8`. The §6 harness ran from the worktree root with its root
-spelled as a POSIX path, as deviation 13 records; `K` is the unit's engine and `B` is the engine of
+spelled as a POSIX path, as the record of deviation 13 states; `K` is the unit's engine and `B` is the engine of
 `f651fbfca`. Each probe cuts the arm out of the suite. The suite itself did not run: its run, and the
 arm's RED-first observation, are the main loop's at the close.
 

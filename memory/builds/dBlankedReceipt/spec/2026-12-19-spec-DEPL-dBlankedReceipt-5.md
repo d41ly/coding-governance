@@ -11,6 +11,7 @@
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-deviation-11.md) | deviation | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-4.md) | widen | — |
 | [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-5.md) | widen | — |
+| [2026-12-19-build-DEPL-dBlankedReceipt-5-widen-6.md](../build/2026-12-19-build-DEPL-dBlankedReceipt-5-widen-6.md) | widen | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-3-prompt-writer.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-3-prompt-writer.md) | log | — |
@@ -18,6 +19,7 @@
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief.md) | research | — |
 | [2026-12-19-prompt-DEPL-dBlankedReceipt-5-fold.md](../prompts/2026-12-19-prompt-DEPL-dBlankedReceipt-5-fold.md) | research | — |
 | [2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md](../reviews/2026-12-19-review-DEPL-dBlankedReceipt-5-closing-diff-round1.md) | diff-review | — |
+| [2026-12-19-review-DEPL-dBlankedReceipt-6-closing-diff-round2.md](../reviews/2026-12-19-review-DEPL-dBlankedReceipt-6-closing-diff-round2.md) | diff-review | DEPL-dBlankedReceipt-6 |
 
 <!-- /gen:spec-records -->
 
