@@ -494,7 +494,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-71](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-9 | 2026-10-26 | ARM 2 OF THE ROLE MATRIX HAS NO SPEC IN ITS NAMED OWNER.… |
 | [TOOL-dBoundRoles-72](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-16 | 2026-10-26 | THE OWNER-QUESTION READER TAKES ATTENDANCE FROM ITS CALLER.… |
 | [TOOL-dBoundRoles-73](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-19 | 2026-10-26 | THE PER-ORDER RETURN SCHEMA IS HANDED IN A CIRCLE. TOOL-dBoundRoles-5… |
-| [TOOL-dBoundRoles-75](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE BREAKER'S BUDGET DRAW HAS NO DRAWER. cl-dClosedLoop-0327 has an act… |
+| [TOOL-dBoundRoles-75](../builds/dBoundRoles/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1006 | 2026-10-26 | THE BREAKER'S BUDGET DRAW HAS NO DRAWER. cl-dClosedLoop-0327 has an act… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
 | [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
@@ -509,7 +509,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-107](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stop-guard selftest red at 9dcc07a9 on the… |
 | [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
 | [TOOL-dBoundRoles-109](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily… |
-| [TOOL-dBoundRoles-113](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE REFUSAL ARM REFUSES THE BREAKER'S FIELDS. roles_lib.py#check_return… |
+| [TOOL-dBoundRoles-113](../builds/dBoundRoles/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1006 | 2026-12-04 | THE REFUSAL ARM REFUSES THE BREAKER'S FIELDS. roles_lib.py#check_return… |
 | [TOOL-dBoundRoles-115](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | TOOL-dBoundRoles-75'S ACCEPT LINE NAMES THE WRONG DRAWER.… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
@@ -544,7 +544,7 @@ Cite ids, never line numbers.
 | [TOOL-dDeclaredLoop-118](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | AN ITEM ROW MAY NAME A PROGRAM OUTSIDE THE FIVE STEPS.… |
 | [TOOL-dDeclaredLoop-119](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | AN ITEM THAT WRITES NO RECORD KIND HAS NO RETURNS VALUE.… |
 | [TOOL-dDeclaredLoop-121](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE PLAIN ENGINE CALL STILL PRINTS A MAIL LINE. TOOL-dDeclaredLoop-7… |
-| [TOOL-dDeclaredLoop-122](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE DISPOSITION READER HAS NO VERB THAT PRINTS ITS RECORD.… |
+| [TOOL-dDeclaredLoop-122](../builds/dDeclaredLoop/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1003 | 2026-12-14 | THE DISPOSITION READER HAS NO VERB THAT PRINTS ITS RECORD.… |
 | [TOOL-dDeclaredLoop-123](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE LIFE PROGRAM HAS NO ITEM ROWS, SO ITS TWO STAND-INS CANNOT LEAVE.… |
 | [TOOL-dDerivedDocket-38](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | tools/run-gates/run-selftests.sh SELECTS SUITES ONLY BY A --kit <dir>… |
 | [TOOL-dDerivedDocket-39](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | govkit's requires_if SELECTS NO KIT AT APPLY. Its one reader is… |
@@ -693,7 +693,7 @@ Cite ids, never line numbers.
 | [TOOL-dPlacedRequest-109](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-11-21 | THE SCRATCH-GUARD FLOOR SITS BELOW THE ROWS IT GUARDS.… |
 | [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | OPEN | HIGH | — | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
 | [TOOL-dPlacedRequest-111](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
-| [TOOL-dPlacedRequest-112](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | A LEASE'S node- KEYS HAVE NO READER. TOOL-dWellOiledMachine-52 §8 F3… |
+| [TOOL-dPlacedRequest-112](../builds/dPlacedRequest/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1007 | 2026-12-14 | A LEASE'S node- KEYS HAVE NO READER. TOOL-dWellOiledMachine-52 §8 F3… |
 | [TOOL-dPolishedVitrine-3](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/memory-recall/adopt-memory-recall.sh probes for the settings… |
 | [TOOL-dPolishedVitrine-4](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | derive_gate_runner in tools/playbook/render_playbook.py tries four… |
 | [TOOL-dPolishedVitrine-7](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/check-kit-placeholders.py EXEMPTS the review-harness kit because… |
@@ -792,7 +792,7 @@ Cite ids, never line numbers.
 | [TOOL-dTendedCadence-26](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-18 | 2026-11-01 | THE FIRST SIGNAL MOVE KEEPS ITS OWN COPY. TOOL-dTendedCadence-18… |
 | [TOOL-dTendedCadence-27](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | A CADENCE ARGV CANNOT TELL WHICH PERIOD IT RUNS. run_cadence_period… |
 | [TOOL-dTendedCadence-28](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | THE POSITION ENGINE IS KEYED BY BUILD ONLY. position.py answers a… |
-| [TOOL-dTendedCadence-29](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-2 | 2026-11-01 | A CADENCE ROW CANNOT TAKE ITS PERIOD FROM A KEY, AND NO PERIOD IS A… |
+| [TOOL-dTendedCadence-29](../builds/dTendedCadence/BACKLOG.md) | SPECCED | LOW | TOOL-dWellOiledMachine-1000 | 2026-11-01 | A CADENCE ROW CANNOT TAKE ITS PERIOD FROM A KEY, AND NO PERIOD IS A… |
 | [TOOL-dTendedCadence-30](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-2 | 2026-11-01 | A HOST'S READINESS DOES NOT FOLLOW ITS HOOK. check_host_row refuses a… |
 | [TOOL-dTendedCadence-31](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | THE COMMIT-KEY CHECK TAKES NO REPO OR TIP. commit_keys.py --check reads… |
 | [TOOL-dTendedCadence-32](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | A CADENCE ROW RUNS ONCE PER PERIOD ACROSS ALL NODES. The period lease… |
@@ -814,7 +814,7 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-35](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE SLICE CHANNEL HAS NO PRODUCER. TOOL-dTotalRecall-12 counts the work… |
 | [TOOL-dTotalRecall-101](../builds/dTotalRecall/BACKLOG.md) | OPEN | HIGH | — | 2026-10-26 | held red: suite policy fixtures red at 60d90cb7 on the daily held job,… |
 | [TOOL-dTotalRecall-104](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MEMORY READ LIST IS RENDERED AS A SECOND BLOCK. TOOL-dTotalRecall-9… |
-| [TOOL-dTotalRecall-106](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE CAUSES CHECK READS NO BINDING. TOOL-dTotalRecall-19 S8's… |
+| [TOOL-dTotalRecall-106](../builds/dTotalRecall/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1005 | 2026-10-26 | THE CAUSES CHECK READS NO BINDING. TOOL-dTotalRecall-19 S8's… |
 | [TOOL-dTotalRecall-107](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE ITEM BUDGET HAS NO PER-ROLE FORM. v2:1370 gives memory.item-budget… |
 | [TOOL-dTotalRecall-108](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE RECORD-KIND CHECK READS NO SERVES LINE OUTSIDE THE BUILD FOLDERS.… |
 | [TOOL-dTotalRecall-110](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-22 | THE RECORD KINDS WITH NO PURPOSE. TOOL-dTotalRecall-16's… |
@@ -822,7 +822,7 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-112](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | THE THIRTY-DAY MEMORY VERDICT IS OWED. TOOL-dTotalRecall-12 lands the… |
 | [TOOL-dTotalRecall-113](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE BUILD METHOD HAS NO ROOM FOR ITS OWN CAUSE LINE.… |
 | [TOOL-dTotalRecall-126](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE LEGS NOT SEEN RED AT THE CLOSE. python… |
-| [TOOL-dTotalRecall-128](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | RECORD FIND HAS NO UNCAPPED MODE. gov_record.py find prints at most 40… |
+| [TOOL-dTotalRecall-128](../builds/dTotalRecall/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-1004 | 2026-12-04 | RECORD FIND HAS NO UNCAPPED MODE. gov_record.py find prints at most 40… |
 | [TOOL-dTracedLedger-2](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aSparedSpawn's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTracedLedger-3](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aOrientedCast's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTrackedAtlas-13](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite pre-push run-log line red at 9e21ac76 on the daily held… |

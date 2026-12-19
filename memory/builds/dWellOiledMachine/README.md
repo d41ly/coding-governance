@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 157 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** SPECCED · 166 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -304,6 +304,15 @@ ids TOOL-dWellOiledMachine-1003 TOOL-dWellOiledMachine-1004 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment](spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md) | 90 | 2 | CLOSED | rev-3 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-998 — the `python reads` leg green over this build's own files: 74 unread parameters, two guards, and one closure per tree](spec/2026-12-19-spec-TOOL-dWellOiledMachine-998.md) | 90 | 2 | CLOSED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-999 — the closing review's round 2 minors: one guard, three missing arms, one budget row and one corrected sentence](spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md) | 91 | 2 | CLOSED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1001 — a loop item's `script` and `allow`, rendered on its work order and handed to its act's named call](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1001.md) | 92 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1006 — the breaker's draw: `route-refusal` draws one `re-dispatch` when the returned `breaker` reads `open`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1006.md) | 93 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1000 — the session period: `derive_period` gains `every-session`, and a cadence row admits it or a `period-key`](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1000.md) | 94 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1008 — `render_playbook.py --answers worktree_root --user <user>` answers this node's own worktree root, and the workspace allocator asks for it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1008.md) | 95 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1003 — `budget.py disposition --build <slug> --item <tag>`: one read-only verb prints the path of the disposition record that releases an item, and Plan's ratification reads its fallback through it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1003.md) | 96 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1002 — the prompt intake's item, `item.entry.intake`, declared at the head of the loop's entry program](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1002.md) | 97 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1004 — `record find --all`, the uncapped find, and the two act-record readers moved to it](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1004.md) | 98 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1005 — the causes check resolves an act id in `Made-by` through the runtime kit's bindings](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1005.md) | 99 | 2 | SPECCED | rev-1 | 2026-12-19 |
+| [TOOL-dWellOiledMachine-1007 — `unattended.sh --lease fields <key>...`: the lease reader keeps the node beat's keys, and one read-only act prints them by name](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1007.md) | 100 | 2 | SPECCED | rev-1 | 2026-12-19 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
@@ -314,7 +323,8 @@ Ids no record names: none — every unit id is named by a record.
 Ids no `spec-audit` record has ever named: TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965
 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 TOOL-dWellOiledMachine-975 TOOL-dWellOiledMachine-976
 TOOL-dWellOiledMachine-977 TOOL-dWellOiledMachine-978 TOOL-dWellOiledMachine-979 TOOL-dWellOiledMachine-980 TOOL-dWellOiledMachine-981 TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-984 TOOL-dWellOiledMachine-990 TOOL-dWellOiledMachine-991 TOOL-dWellOiledMachine-992 TOOL-dWellOiledMachine-993
-TOOL-dWellOiledMachine-994 TOOL-dWellOiledMachine-995 TOOL-dWellOiledMachine-996 TOOL-dWellOiledMachine-997 TOOL-dWellOiledMachine-998 TOOL-dWellOiledMachine-999.
+TOOL-dWellOiledMachine-1000 TOOL-dWellOiledMachine-1001 TOOL-dWellOiledMachine-1002 TOOL-dWellOiledMachine-1003 TOOL-dWellOiledMachine-1004 TOOL-dWellOiledMachine-1005 TOOL-dWellOiledMachine-1006 TOOL-dWellOiledMachine-1007 TOOL-dWellOiledMachine-1008 TOOL-dWellOiledMachine-994
+TOOL-dWellOiledMachine-995 TOOL-dWellOiledMachine-996 TOOL-dWellOiledMachine-997 TOOL-dWellOiledMachine-998 TOOL-dWellOiledMachine-999.
 
 Ids whose spec moved past its audited revision: TOOL-dWellOiledMachine-1@rev-1 TOOL-dWellOiledMachine-10@rev-1 TOOL-dWellOiledMachine-11@rev-1 TOOL-dWellOiledMachine-12@rev-1 TOOL-dWellOiledMachine-13@rev-1 TOOL-dWellOiledMachine-14@rev-1 TOOL-dWellOiledMachine-15@rev-1
 TOOL-dWellOiledMachine-16@rev-1 TOOL-dWellOiledMachine-17@rev-1 TOOL-dWellOiledMachine-18@rev-1 TOOL-dWellOiledMachine-19@rev-1 TOOL-dWellOiledMachine-2@rev-1 TOOL-dWellOiledMachine-20@rev-1 TOOL-dWellOiledMachine-21@rev-1 TOOL-dWellOiledMachine-22@rev-1 TOOL-dWellOiledMachine-23@rev-1
@@ -334,7 +344,7 @@ TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledM
 
 <!-- gen:build-coverage -->
 
-Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 155 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 164 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 61
 - carried in parts: 0 (none)
@@ -369,7 +379,10 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 155 spec
   `spec/2026-12-13-spec-TOOL-dWellOiledMachine-978.md` (PLAY-dClosedLoop-2), `spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md` (PLAY-dClosedLoop-2), `spec/2026-12-14-spec-TOOL-dWellOiledMachine-980.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-14-spec-TOOL-dWellOiledMachine-981.md` (PLAY-dClosedLoop-2), `spec/2026-12-14-spec-TOOL-dWellOiledMachine-982.md` (PLAY-dClosedLoop-2), `spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-15-spec-TOOL-dWellOiledMachine-990.md` (PLAY-dClosedLoop-2), `spec/2026-12-16-spec-TOOL-dWellOiledMachine-991.md` (PLAY-dClosedLoop-2), `spec/2026-12-16-spec-TOOL-dWellOiledMachine-992.md` (PLAY-dClosedLoop-2),
-  `spec/2026-12-18-spec-TOOL-dWellOiledMachine-993.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md` (PLAY-dClosedLoop-2),
+  `spec/2026-12-18-spec-TOOL-dWellOiledMachine-993.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1000.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1001.md` (PLAY-dClosedLoop-2),
+  `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1002.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1003.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1004.md` (PLAY-dClosedLoop-2),
+  `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1005.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1006.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1007.md` (PLAY-dClosedLoop-2),
+  `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1008.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-998.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0283, cl-dClosedLoop-0285, cl-dClosedLoop-0286, cl-dClosedLoop-0290, cl-dClosedLoop-0291, cl-dClosedLoop-0292, cl-dClosedLoop-0296, cl-dClosedLoop-0299, cl-dClosedLoop-0300, cl-dClosedLoop-0302, cl-dClosedLoop-0308, cl-dClosedLoop-0309,
@@ -467,6 +480,15 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 155 spec
 | 89 | `TOOL-dWellOiledMachine-996` | no |
 | 90 | `TOOL-dWellOiledMachine-997`, `TOOL-dWellOiledMachine-998` | no |
 | 91 | `TOOL-dWellOiledMachine-999` | no |
+| 92 | `TOOL-dWellOiledMachine-1001` | no |
+| 93 | `TOOL-dWellOiledMachine-1006` | no |
+| 94 | `TOOL-dWellOiledMachine-1000` | no |
+| 95 | `TOOL-dWellOiledMachine-1008` | no |
+| 96 | `TOOL-dWellOiledMachine-1003` | no |
+| 97 | `TOOL-dWellOiledMachine-1002` | no |
+| 98 | `TOOL-dWellOiledMachine-1004` | no |
+| 99 | `TOOL-dWellOiledMachine-1005` | no |
+| 100 | `TOOL-dWellOiledMachine-1007` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 
