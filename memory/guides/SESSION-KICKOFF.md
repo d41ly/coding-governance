@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-19T17:27:07+02:00 @ 2ebfb696733e6005b8949a29bc68fcfffc9b4061
+last-audit: 2026-12-19T20:29:04+02:00 @ 4c573e1f84f63d559f91913f09213f69827f135e
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 8e4775b54dcd46af70850017841129e9cad197ce
+last-body-change: 4c573e1f84f63d559f91913f09213f69827f135e
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -218,5 +218,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A spent budget blocks RECORDING work, not doing it. The read-path ceiling that did that is
   RETIRED (`TOOL-dSpentCeiling-1`). Lesson: measure with the checker before and after, never
   estimate, and record every movement beside the number.
+- A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
+  default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
+  made in one. `TOOL-dWellOiledMachine-1010`.
 - Every gate, hook and the lander resolve python through `tools/lib/resolve-python.sh`, which refuses a launcher below the floor `tools/lib/python-floor.txt` declares; `bash tools/lib/python-floor.sh preflight` names each candidate and the install command (`help/python-floor.md`, `TOOL-dSafePassage-11`).
 [/memory/guides/SESSION-KICKOFF.md]

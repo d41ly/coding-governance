@@ -1456,3 +1456,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T16:08:44Z rescope · item add TOOL-dWellOiledMachine-1012 · reason beat.py members and the live offer read, approved in specs 52 and 54, which unit 1007's act serves and no unit held
 
 2026-12-19T16:25:34Z brief · item TOOL-dWellOiledMachine-1001 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T17:57:07Z dispatch · item 5ad72fe5 TOOL-dWellOiledMachine-1001 · reason help/loop.md help/roles.md help/runtime.md tools/loop/README.md tools/loop/item-schema.toml tools/loop/loop.toml tools/loop/loop_lib.py tools/loop/position.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py tools/roles/render_agents.py tools/roles/roles_lib.py tools/runtime/run.py tools/runtime/supervise.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1001-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-1001.md memory/map/generated/symbols.json
+
+2026-12-19T18:29:04Z fix-pass · item TOOL-dWellOiledMachine-1001 · reason reds 0 · CONVERGED

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1006 — the breaker's draw: `route-refusal` draws one `re-dispatch` when the returned `breaker` reads `open`
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 93 · closes TOOL-dBoundRoles-75 TOOL-dBoundRoles-113 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 93 · closes TOOL-dBoundRoles-75 TOOL-dBoundRoles-113 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
