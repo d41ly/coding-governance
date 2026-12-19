@@ -16,7 +16,7 @@ A build that moves gov's cheap, no-waiver push-boundary predicates to commit tim
 ### Items
 
 Background, from build dFreeFlow (landed on main; its records under memory/builds/dFreeFlow/ are evidence to re-verify, not instructions):
-- A `Red-fix: <leg> (<detail>)` trailer passed pre-commit and was refused by routed_commits.py's push-boundary RANGE half, which reads no waiver; the only remedy was an owner-approved replay of 32 commits (memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py, red-fix-2's record).
+- A `Red-fix: <leg> (<detail>)` trailer passed pre-commit and was refused by routed_commits.py's push-boundary RANGE half, which reads no waiver; the only remedy was an owner-approved replay of 32 commits (PINNED, 2026-12-14; memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py, red-fix-2's record).
 - A re-pin of a CLOSED spec's figures moved the spec without a rev bump; the deviation join's cutoff arm read it as an unrecorded revision at the push range (deviation-15 and the fold of spec 3 to rev-5).
 - memory/project/date-cutoffs.txt took the value `1` for DEVIATION_BUILDS_CUTOFF, not a date; only the ratchet at the bar caught it, and the fix needed an owner grant.
 - Adding that cutoff key needed a separate widen of the `cutoff_keys_armed` drift pin (widen-6).
