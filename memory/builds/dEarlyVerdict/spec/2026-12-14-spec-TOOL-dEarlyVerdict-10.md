@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail
 
-**Status:** CLOSED · rev-1 · 2026-12-19 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
+**Status:** CLOSED · rev-2 · 2026-12-19 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
@@ -10,7 +10,9 @@
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md) | deviation | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md) | deviation | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md) | disposition | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md) | widen | — |
+| [2026-12-19-prompt-TOOL-dEarlyVerdict-10-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyVerdict-10-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -369,6 +371,13 @@ the Red-fix verb's module and the `commit-msg` hook, lists the class under `gotc
 - `help/deviation-close.md`
 - `help/red-fix-lane.md`
 - `help/commit-checks.md`
+- `tools/memory-tree/README.md`, whose `routed_commits.py`, `deviation_join.py` and `date-cutoffs` rows
+  state the three verbs this unit changes, declared by `--dispatch`
+- `memory/project/shell-role.txt`, the ledger row the widen below sets, declared by `--dispatch`
+- `memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, that widen's
+  record
+- `memory/builds/dEarlyVerdict/build/2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md`,
+  the log record memory hygiene's acceptance-ledger check wants evidencing AC1 to AC15 of a CLOSED unit
 
 `tools/gate-legs.json` is on the kickoff manifest's `watch:` line, so the pass commit re-stamps
 `last-audit` in `memory/guides/SESSION-KICKOFF.md`. The kit README's view rule counts
@@ -402,7 +411,8 @@ S4, so no commit leaves that arm red.
 - **security** — Each verb reads the index, HEAD and its first parent, and writes nothing. The new
   reader runs two fixed git argvs with no input from the message.
 - **perf / scale** — The record population is linear in the tracked records, 2494 today. AC8 holds
-  each verb under one second, and every commit pays one `diff-tree` for the selector.
+  the deviation verb's median under 1000 ms, and records the Red-fix verb's median and its cause with
+  no bound. Every commit pays one `diff-tree` for the selector.
 - **error / empty / loading states** — An unborn HEAD, a root commit and a merge contribute no path
   from HEAD's change. A git failure in the new reader is the verb's existing `Refusal`, exit 2, which
   every hook block lets through with its line.
@@ -482,11 +492,21 @@ The deviation verb is `"$PY" "$MT/deviation_join.py" --staged`, and the Red-fix 
   HEAD that changed no spec prints no `FROZEN RAN`.
   Red when: the amend lands with no stand-in run, the selector reading the staged names alone.
 - **AC8** — When the deviation verb runs five times in AC6's committed state, and the Red-fix verb
-  five times in AC5's routed state, each timed by `date +%s%N`, each median is under 1000 ms. When
+  five times in AC5's routed state, each timed by `date +%s%N`, the deviation verb's median is under
+  1000 ms, and the Red-fix verb's median is recorded with its cause and held to no bound. When
   `git diff-tree --no-commit-id -r --name-only HEAD` runs five times in `$W`, its median is recorded.
   The builder records every reading and the node in the acceptance ledger line for AC8.
-  Red when: either verb's median reaches 1000 ms.
-  figure: DERIVED at observation time; the bound is the brief's cost rule.
+  With `MT` the worktree's kit the Red-fix verb read 2193, 2788, 1435, 1638 and 1524 ms, median 1638
+  ms, of which `read_head_change` adds 34 to 51 ms (PINNED, 2026-12-19, node d). With the kit copied
+  into the clone it read 965, 970, 943, 927 and 973 ms, against the base verb's 910, 904, 882, 926
+  and 919 ms (PINNED, 2026-12-19, node d). The cause is `build_id_re` in
+  `tools/memory-tree/routed_commits.py`, 1285 of 1519 ms in a profile of the routed run (PINNED,
+  2026-12-19, node d): its slug class costs three `policy.py get` processes through
+  `read_policy_value` in `tools/memory-tree/tree_lib.py`, against the repository the kit lives in.
+  That read precedes the routed test since TOOL-dEarlyVerdict-1, and this unit does not touch it.
+  Red when: the deviation verb's median reaches 1000 ms, or the ledger line omits a Red-fix reading.
+  figure: DERIVED at observation time for the deviation verb, whose bound is the brief's cost rule;
+  PINNED for the Red-fix verb, as above.
 - **AC9** — When a throwaway repository wires the hook as AC7 does, with a stand-in `ratchet.py` that
   prints `RATCHET STUB` and its argv and exits with the code in a file beside it, a commit staging
   `memory/project/date-cutoffs.txt` is refused with HEAD unmoved at exit 1, lands at exit 0, and at
@@ -544,6 +564,13 @@ none
 - rev-1 · 2026-12-15 · initial draft, from the MEDIUM and LOW sections of
   `2026-12-14-review-TOOL-dEarlyVerdict-1-diff-review-round1` and the framing of
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-9-prompt-writer`, grounded at `8998faf9`.
+- rev-2 · 2026-12-19 · §6 AC8 · §5 · folds `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15`
+  (loosening): the Red-fix verb's median is recorded, not held under 1000 ms; it read 1638 ms
+  (PINNED, 2026-12-19) with the worktree's kit, from the policy reads of `build_id_re`, which predate
+  this unit. The deviation verb keeps the bound. Section 5's perf / scale bullet follows AC8.
+- rev-2 · 2026-12-19 · §4 Files touched · folds `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16`
+  (additive): the list gains `tools/memory-tree/README.md`, `memory/project/shell-role.txt`, the widen
+  record and the acceptance ledger, the first two declared by `--dispatch`.
 
 ## 10. Reuse audit
 

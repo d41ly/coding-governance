@@ -75,10 +75,10 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail](spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md) | 10 | 2 | CLOSED | rev-1 | 2026-12-19 |
+| [TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail](spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md) | 10 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 4 record folder(s).
+Records: 58 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -115,12 +115,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-8-fold.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-7-fold.md` and 16 more under prompts/ |
+| briefs | `2026-12-19-prompt-TOOL-dEarlyVerdict-10-fold.md`, `2026-12-19-prompt-TOOL-dEarlyVerdict-1-2-spec-writer.md` and 19 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dEarlyVerdict-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md`, `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md` and 14 more under build/ |
-| red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
+| red-fix | `2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md` and 1 more under build/ |
 | disposition | `2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
-| widen | `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, `2026-12-14-build-TOOL-dEarlyVerdict-1-widen-3.md` and 2 more under build/ |
+| widen | `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, `2026-12-19-build-TOOL-dEarlyVerdict-1-widen-5.md` and 3 more under build/ |
 | logs | `2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md` and 8 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
