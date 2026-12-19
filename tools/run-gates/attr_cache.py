@@ -58,6 +58,7 @@ stores is the hook's half, filed as an ask. A run record the runner's `GATE_RUN_
 takes its entries with it: they miss, which costs the saving and never a verdict.
 """
 import argparse
+import contextlib
 import hashlib
 import os
 import pathlib
@@ -67,6 +68,36 @@ import subprocess
 import sys
 import tempfile
 import time
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
 
 STORE = "gate-attr-cache"
 KEY_SALT = "attr-cache v1\n"
@@ -248,7 +279,7 @@ def remove_aged(store, now):
             continue
         for d in shard.iterdir():
             if SHA_RE.match(d.name) and d.is_dir() and d.stat().st_mtime < cut:
-                shutil.rmtree(str(d), ignore_errors=True)
+                remove_tree(d)
     write_replaced(stamp, b"")
 
 
