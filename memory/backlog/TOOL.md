@@ -384,7 +384,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-16](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map… |
 | [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
 | [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
-| [TOOL-aTetheredBrood-20](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
 | [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
@@ -398,8 +397,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-35](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stall-recorder selftest red at a9dcf939 on… |
 | [TOOL-aTetheredBrood-36](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended resume-tick selftest red at a9dcf939 on the… |
 | [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-38](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg instruction render (one renderer of record) flaked… |
-| [TOOL-aTetheredBrood-39](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg playbook render wiring flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-45](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a… |
 | [TOOL-aTetheredBrood-47](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | held flaky leg: leg leak shapes (every leftover ends within its bound)… |
 | [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
