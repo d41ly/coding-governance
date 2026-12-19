@@ -1404,3 +1404,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T10:57:58Z brief · item TOOL-dWellOiledMachine-996 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-19T11:09:09Z fix-pass · item TOOL-dWellOiledMachine-994 · reason reds 0 · CONVERGED
+
+2026-12-19T11:28:10Z fix-pass · item TOOL-dWellOiledMachine-996 · reason reds 0 · CONVERGED
+
+2026-12-19T11:28:15Z rescope · item add TOOL-dWellOiledMachine-998 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): after unit 996 the 'python reads' leg exits 1 over this branch and 0 over main at 1cea4b4bf, so its 79 guard gaps and 75 parameter findings are this build's own; the repair, with the closure walk's seed-dependent order, is carried by a unit of its own so the close's bar does not meet it

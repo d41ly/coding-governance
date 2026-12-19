@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-997 — the closing review's four minors: the build branch's remote refusal, the live `_build` sweep, V10 over a released hold, and AC8's comment
 
-**Status:** INPROGRESS · rev-2 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-3 · 2026-12-19 · node a · Tier-2 · base 710b9f0c0 · streams tooling · order 90 · closes TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -11,7 +11,10 @@
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-3-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-4-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-4-spec-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-5-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-5-prompt-writer.md) | log | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-6-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-6-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-adopt-brief.md) | journal | — |
+| [2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold-2.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold-2.md) | research | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -363,14 +366,15 @@ kit, hook, skill, guide, workflow script, backlog shard or lexicon verb is added
 
 ## 7. Gates
 
-`runtime workspace fixtures` · `runtime selftest` · `runtime points registry` · `build-index selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `policy fixtures` · `recall floor` · `recall floor arms` · `gotchas selftest` · `docs` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`runtime workspace fixtures` · `runtime session-binding fixtures` · `commit-keys selftest` · `runtime selftest` · `runtime points registry` · `build-index selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `policy fixtures` · `recall floor` · `recall floor arms` · `gotchas selftest` · `docs` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/runtime/workspace.py · covers AC1 AC2 · the `remote` plant: a clone with no `origin/HEAD` on `side` and a clone with two remotes, red while line 205's HEAD start is reached with a remote · none
 New arm: tools/runtime/workspace.py · covers AC3 · the `build-sweep` plant: `integrate_unit` under `per-unit`, then a sweep under a live build lease, red while a record-less `_build` reads as unheld · none
 New arm: tools/memory-tree/backlog.py · covers AC5 · the arm planting a DEFERRED row on a CLOSED target in a CLOSED build, red while V10 counts any status row as a disposition · none
 
-What these gates do not check: the `runtime workspace fixtures` leg runs the plants, but its guard
-lists only five files (review item H3, unit 996's), so an edit to `facts.py` alone skips S3's plant.
+What these gates do not check: the `runtime session-binding fixtures` and `commit-keys selftest` legs
+guard `workspace.py` because their suites import it through other modules. Neither suite names it, so
+a green there says nothing of S1 to S5, whose plants the `runtime workspace fixtures` leg runs.
 `unit_holder.py`'s fixture also calls `integrate_unit` and sets `origin/HEAD` with
 `remote set-head origin -a`, so S1 does not refuse it; no arm here proves that. AC6 reads the tree
 at one revision: a later backlog can hold a released hold again, and V10 then reds it, which is
@@ -409,6 +413,11 @@ S10's record says.
   2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold: S10 gains the `unattended` dossier's claim on the
   new gotcha class, AC8 observes it, and §4 lists the dossier, the four map renders and the key-kind
   check, which finds no other dossier owed.
+- rev-3 · 2026-12-19 · §7 · by the fold record
+  2026-12-19-prompt-TOOL-dWellOiledMachine-997-fold-2: unit 996 widened the guards at f65af94e3, so the
+  leg line gains `runtime session-binding fixtures` and `commit-keys selftest`. The sentence that read
+  the `runtime workspace fixtures` guard as five files without `facts.py` goes, since that guard now
+  names `facts.py`, and what the two added legs leave unchecked takes its place.
 
 ## 10. Reuse audit
 
