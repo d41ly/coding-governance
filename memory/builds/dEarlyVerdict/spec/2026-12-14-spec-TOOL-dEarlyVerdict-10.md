@@ -9,6 +9,7 @@
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md) | log | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md) | deviation | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md) | deviation | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md) | disposition | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md) | widen | — |
 
 <!-- /gen:spec-records -->
