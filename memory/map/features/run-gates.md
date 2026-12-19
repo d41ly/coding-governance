@@ -78,6 +78,8 @@ globs = [
   "tools/run-gates/post-merge.sh",
   "tools/run-gates/owed_rows.py",
   "tools/run-gates/py_reads.py",
+  "tools/run-gates/pass_shell.py",
+  "tools/run-gates/attr_cache.py",
 ]
 ```
 

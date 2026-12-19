@@ -4,8 +4,20 @@
 #
 #   bash <this kit>/pass-legs.sh --base <rev>
 #
-# Exit: the runner's own code, unchanged. 0 too when `pass.fast-legs` is off or cannot be read, and
-# when no row carries the field. 2 when --base is absent or resolves to no commit, with nothing run.
+# Exit: the runner's own code where it is red. Where the runner is green or did not start, 1 when the
+# shell scans below found or refused, else 0. 0 too when `pass.fast-legs` is off or cannot be read.
+# 2 when --base is absent or resolves to no commit, with nothing run.
+#
+# THE SHELL SCANS (TOOL-dEarlyRed-1). After the runner, whether or not a leg was declared, it runs
+# `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
+# over only the shell files the diff from the base touches, each finding on a touched file one
+# `pass-legs: FINDING shell:` line in the scanner's own words and figures, followed by its
+# `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
+# figure and record growth the unit's spec does not name as a deviation record of risk `additive`; for
+# a shrink, lower or delete the row (TOOL-dEarlyRed-13). A scan that crashed reads refused. Those two legs
+# stay bar legs with their ceilings; neither carries `pass_leg`. No module beside the kit is a NOTE and
+# reads unarmed. The scans do not check growth in a file the pass did not touch, a deleted file whose
+# row stays, a raised row's deviation record, or any other scanner mode: the bar does.
 #
 # WHAT IT DOES. It holds no leg command and no verdict logic. It filters the leg manifest to the
 # rows whose `pass_leg` is true (`pass_legs.py` derives that field), writes them to
@@ -19,11 +31,12 @@
 # waits out another worktree's bar cannot be held to a budget of its own.
 #
 # THE RUNNER'S OUTPUT IS NEVER CAPTURED. A captured runner is bounded through a pipe, which is not
-# bounded. Only the two small python calls are read.
+# bounded. Only the two small python calls are read; the shell scans speak uncaptured too.
 #
 # THE RECORD, `<git-dir>/gate-pass-legs.txt`, `key TAB value` per line, replaced on every run that
 # got as far as reading the manifest: run_id, base, head, started, exit, verdict, declared, wall_s,
-# budget_s, limit_s, over, held, and one `leg TAB name TAB status TAB seconds` line per declared leg.
+# budget_s, limit_s, over, held, shell (the scans' word: clean, red, refused, unarmed or none), and one
+# `leg TAB name TAB status TAB seconds` line per declared leg.
 # A declared leg with no row in the runner's record reads `not-run`: its guard skipped it, or the
 # runner held it.
 #
@@ -368,6 +381,18 @@ if [ "$PL_DECLARED" -gt 0 ]; then
   PL_WALL=$((SECONDS - _pl_t0))
 fi
 
+# ---- 7b. the shell scans over the pass's own shell files, whether or not a leg was declared --------
+# TOOL-dEarlyRed-1. The module's output passes through uncaptured; its exit spells the record's word.
+# The words sit on 10 to 14 and every other code reads refused, so a traceback's exit 1 is never a red
+# scan (TOOL-dEarlyRed-13).
+PL_SHELL=unarmed
+if [ -f "$KITDIR/pass_shell.py" ]; then
+  "$PYBIN" -B "$KITDIR/pass_shell.py" --base "$PL_BASE" --verdict-exit
+  case $? in 10) PL_SHELL=clean ;; 11) PL_SHELL=red ;; 13) PL_SHELL=unarmed ;; 14) PL_SHELL=none ;; *) PL_SHELL=refused ;; esac
+else
+  echo "pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit"
+fi
+
 # ---- 8. the record and the findings --------------------------------------------------------------
 # Every status and count is COPIED from the runner's own record of this run id; the one comparison
 # made here is the wall time against the two declared figures.
@@ -375,6 +400,7 @@ fi
 import json, os, sys
 gd, run_id, base, head, started, rc = sys.argv[1:7]
 wall, budget, limit = (int(a) for a in sys.argv[7:10])
+shell = sys.argv[10]
 with open(os.path.join(gd, "gate-pass-legs.json"), encoding="utf-8") as f:
     names = [l["name"] for l in json.load(f)]
 run = os.path.join(gd, "gate-run", run_id)
@@ -402,7 +428,7 @@ verdict = "EMPTY" if not names else keys.get("verdict") or "NO-VERDICT"
 over = "limit" if wall > limit else "tolerance" if wall > budget else "none"
 out = [("run_id", run_id), ("base", base), ("head", head), ("started", started), ("exit", rc),
        ("verdict", verdict), ("declared", len(names)), ("wall_s", wall), ("budget_s", budget),
-       ("limit_s", limit), ("over", over), ("held", held)]
+       ("limit_s", limit), ("over", over), ("held", held), ("shell", shell)]
 text = "".join("%s\t%s\n" % kv for kv in out)
 text += "".join("leg\t%s\t%s\t%s\n" % ((n,) + rows.get(n, ("not-run", "-"))) for n in names)
 path = os.path.join(gd, "gate-pass-legs.txt")
@@ -421,7 +447,9 @@ elif over == "tolerance":
 if held.isdigit() and int(held) > 0:
     print("pass-legs: FINDING held: %s declared leg(s) did not run, held as a self-test or a kit-subject leg" % held)
 ' "$PL_GD" "$PL_RUN" "$PL_BASE" "$PL_HEAD" "$PL_STARTED" "$PL_RC" "$PL_WALL" "$PL_BUDGET" "$PL_LIMIT" \
-  || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
+  "$PL_SHELL" || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
 
-[ "$PL_RC" = "-" ] && exit 0
-exit "$PL_RC"
+# A red runner keeps its own code; a green or absent runner with a red or refused scan exits 1.
+case "$PL_RC" in -|0) ;; *) exit "$PL_RC" ;; esac
+case "$PL_SHELL" in red|refused) exit 1 ;; esac
+exit 0

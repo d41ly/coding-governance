@@ -1691,27 +1691,30 @@ check_arm "arm 30 with the house file deleted and no key set, stage-efforts prin
 # ---- (ac3a to ac3c), and with the scorer `scouted-seam` and every variant keyed exiting 0 (ac3d); gov-builder's
 # ---- shapes cut to `single` while its stages run per-unit, one line naming both stages and the kind (ac4a),
 # ---- and the role index listing each role's shapes as its file declares them after a render (ac4b);
-# ---- closing-review's orientation `unit.orient.nothing` (ac6a), the four tags resolved over the fixture
-# ---- (ac6b), and the join printed unarmed with the playbook kit's unit reader moved away (ac6c). The failing
+# ---- closing-review's orientation `unit.orient.nothing` (ac6a), every tag resolved over the fixture, its count
+# ---- read from the copied catalogue by `tomllib` and above zero (ac6b, TOOL-dEarlyRed-2), and the join printed unarmed with the playbook kit's unit reader moved away (ac6c). The failing
 # ---- cases, owed at the close and not observed by the pass that wrote this: only explicit row caps bounded
 # ---- (ac2), the table read without its exactly-one rule (ac3a, ac3b), `shapes` read by no check (ac4a), and
 # ---- the tag graded by its shape alone (ac6a). WHAT IT DOES NOT CHECK: a twin entry's `of`, a `merge` value,
 # ---- a stage row's own `kind`, a judge file's content, or a scorer join with no workflows kit.
 build_fixture; _rc31=$?
 _tr31=$FX; [[ $FXK == */* ]] && _tr31=$FX/${FXK%/*}
-A31=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+A31=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys, tomllib
 fx, kit, tool_root, src = (pathlib.Path(a).resolve() for a in sys.argv[1:5])
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "GOV_DEFAULT_BRANCH"}
 def git(*a):
-    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env,
-                          capture_output=True, text=True).returncode
+    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env, capture_output=True, text=True).returncode
 def run(cwd, *a):
-    p = subprocess.run([sys.executable, "-B", *a], cwd=str(cwd), env=env, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    return p.returncode, p.stdout
+    p = subprocess.run([sys.executable, "-B", *a], cwd=str(cwd), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    run.err = p.stderr or ""; return p.returncode, p.stdout
 def check(*extra):
     rc, out = run(kit, "check_roles.py", "--root", str(fx), *extra)
     return rc, out, [ln for ln in out.splitlines() if ": R9 — " in ln]
+# The evidence of a failing case (TOOL-dEarlyRed-2 S6): after its `<case> 0` line, the exit code of the checker
+# or renderer it ran, any lead the case names, then its first three R9 lines, or its first three output lines
+# where it printed none, so a red names its cause and not only its label.
+def report(case, good, rc, out, r9=(), lead=()):
+    print("\n".join(["%s %d" % (case, int(bool(good)))] + ([] if good else ["    evidence %s: %s" % (case, ln) for ln in ["exit %s" % rc, *lead, *(list(r9) or out.splitlines() + run.err.splitlines())[:3]]])))
 homes = {}
 for home in ("policy", "playbook"):
     homes[home] = tool_root / home
@@ -1727,13 +1730,13 @@ ok = git("symbolic-ref", "HEAD", "refs/heads/main") == 0 and git("add", "-A") ==
     and git("commit", "-q", "--allow-empty", "-m", "limit 6") == 0
 table, role = kit / "workflows.toml", kit / "agents" / "gov-builder.agent.md"
 held, role_held = table.read_text(encoding="utf-8"), role.read_text(encoding="utf-8")
+tags = {w[f] for w in tomllib.loads(held).get("workflow", []) for f in ("checklist", "orientation") if isinstance(w.get(f), str)} - {"none"}
 rc, out, r9 = check("--write")
-print("ac6b %d" % int(ok and rc == 0 and not r9 and "4 unit tag(s) resolved" in out))
+report("ac6b", ok and rc == 0 and not r9 and len(tags) > 0 and "%d unit tag(s) resolved" % len(tags) in out, rc, out, r9, ["expected %d unit tag(s) resolved" % len(tags)])
 table.write_text(held.replace("kind = \"panel\"\nfan = 5\ncap = 5", "kind = \"panel\"\nfan = 5\ncap = 9", 1), encoding="utf-8")
 rc, out, r9 = check()
-print("ac2 %d" % int(rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("panel", "9", "runtime.agents-in-flight"))))
-EXP = ("[workflow.experiment]\ncases = \"fx-cases.json\"\nvariants = [\"base\", \"house-index\"]\nfan = 4\n%s"
-       "reruns = { \"base.medium\" = 3, \"house-index.medium\" = 3%s }\n\n")
+report("ac2", rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("panel", "9", "runtime.agents-in-flight")), rc, out, r9)
+EXP = ("[workflow.experiment]\ncases = \"fx-cases.json\"\nvariants = [\"base\", \"house-index\"]\nfan = 4\n%sreruns = { \"base.medium\" = 3, \"house-index.medium\" = 3%s }\n\n")
 def plant(names, extra=""):
     text = held.replace("roles = [\"gov-reuse-scout\"]\nkind = \"single\"",
                         "roles = [\"gov-reuse-scout\"]\nkind = \"experiment\"", 1)
@@ -1745,38 +1748,38 @@ for case, names, extra, needle in (("ac3a", SCORER + JUDGE, "", "both scorer and
                                    ("ac3b", "", "", "neither scorer nor judge"),
                                    ("ac3c", SCORER, ", \"ghost.medium\" = 1", "ghost.medium")):
     rc, out, r9 = plant(names, extra)
-    print("%s %d" % (case, int(rc == 1 and len(r9) == 1 and needle in r9[0])))
+    report(case, rc == 1 and len(r9) == 1 and needle in r9[0], rc, out, r9)
 rc, out, r9 = plant(SCORER)
-print("ac3d %d" % int(rc == 0 and not r9 and "no scorer factory answers" not in out))
+report("ac3d", rc == 0 and not r9 and "no scorer factory answers" not in out, rc, out, r9)
 table.write_text(held, encoding="utf-8")
 check("--write")
 role.write_text(role_held.replace("shapes: per-unit", "shapes: single", 1), encoding="utf-8")
 rc, out, r9 = check()
-print("ac4a %d" % int(rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("per-unit", "build.builder", "spec-write.builder"))))
+report("ac4a", rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("per-unit", "build.builder", "spec-write.builder")), rc, out, r9)
 role.write_text(role_held, encoding="utf-8")
-rc, _out = run(fx, str(kit / "render_agents.py"), "--write")
+rc, rout = run(fx, str(kit / "render_agents.py"), "--write")
 index = json.loads((fx / ".claude" / "roles.json").read_text(encoding="utf-8")).get("roles", {})
 declared = {}
 for path in (kit / "agents").glob("*.agent.md"):
     head = path.read_text(encoding="utf-8").split("\n---", 1)[0]
     m = re.search(r"(?m)^shapes: *(.*?)\r?$", head)
     declared[path.name[:-len(".agent.md")]] = [s.strip() for s in m.group(1).split(",")] if m else []
-print("ac4b %d" % int(rc == 0 and len(declared) > 1 and any(declared.values())
-                      and {s: r.get("shapes") for s, r in index.items()} == declared))
-table.write_text(held.replace("orientation = \"unit.orient.verifier-cold\"\nenforced-by = [\"spawn-guard.js spawn guard\"]",
-                              "orientation = \"unit.orient.nothing\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", 1),
-                 encoding="utf-8")
+listed = {s: r.get("shapes") for s, r in index.items()}
+report("ac4b", rc == 0 and len(declared) > 1 and any(declared.values()) and listed == declared, rc, rout, (),
+       ["%s: index %s, file %s" % (s, listed.get(s), declared.get(s)) for s in sorted(set(listed) | set(declared)) if listed.get(s) != declared.get(s)][:3])
+planted = held.replace("orientation = \"unit.orient.verifier-cold\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", "orientation = \"unit.orient.nothing\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", 1)
+table.write_text(planted, encoding="utf-8")
 rc, out, r9 = check()
-print("ac6a %d" % int(rc == 1 and len(r9) == 1 and "unit.orient.nothing" in r9[0] and "no declared unit" in r9[0]))
+report("ac6a", rc == 1 and len(r9) == 1 and "unit.orient.nothing" in r9[0] and "no declared unit" in r9[0], rc, out, r9, ["the plant %s" % ("landed" if planted != held else "matched no entry")])
 table.write_text(held, encoding="utf-8")
 reader = homes["playbook"].joinpath("instruction_units.py")
 reader.rename(reader.with_suffix(".away"))
 rc, out, r9 = check()
 reader.with_suffix(".away").rename(reader)
-print("ac6c %d" % int(rc == 0 and not r9 and "the unit join is unarmed" in out and "units unarmed" in out))
+report("ac6c", rc == 0 and not r9 and "the unit join is unarmed" in out and "units unarmed" in out, rc, out, r9)
 ' "$FX" "$FX/$FXK" "$_tr31" "$HERE/.." 2>&1)
 A31=${A31//$'\r'/}
-check_arm "arm 31 over the fixture the four orientation and checklist tags resolve and no R9 line prints" \
+check_arm "arm 31 over the fixture every orientation and checklist tag the catalogue names resolves and no R9 line prints" \
    "$([ "$_rc31" = 0 ] && [[ $A31 == *'ac6b 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 31 the panel kind row capping 9 over a committed limit of 6 is one R9 line naming panel and the limit" \
    "$([[ $A31 == *'ac2 1'* ]] && echo 1 || echo 0)"

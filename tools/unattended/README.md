@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.149 -->
+<!-- gov:kit unattended@1.150 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -184,6 +184,31 @@ one the protocol lets the run decide, and it fires only where the harness routes
 app routes a wrap_up there is unverified. The widened matcher reaches every session from its
 next tool call, one already running included, because the harness re-reads the hooks settings on
 each call (measured 2026-08-10, and recorded as a bug class in the memory tree).
+
+At `VERIFYING` or `LANDING` the same hook GRANTS a touched kit's slow suite (`TOOL-dEarlyRed-4`),
+so the close runs the suites it owes with no typed `slow suites:` line. On a suite command, a word
+ending `.test.sh` or `selftest.py` or a manifest leg's script word, it resolves the word against
+the payload's `cwd` to a file inside the repository, and grants it when the file carries
+`check_suite_grant`, the nearest `kit.toml` above it marks a kit, `git diff --name-only <base>
+HEAD -- <kit dir>` prints a line, `checkSuiteOwned` finds the file tracked at HEAD with no tracked
+path outside its kit sharing its file name (`TOOL-dEarlyRed-12`; the block keys a grant by name, so
+a shared name such as `selftest.py` keeps needing the owner's line), and the payload's `session_id`
+has the block's shape. The run's branch, phase and base come from the driver's grant authority,
+`<git common dir>/suite-grants/runs/<slug>`: `write_grant_authority` writes its `run-branch:`,
+`phase:` and `base:` lines at `--phase`, `--close` and a take-over that releases a hold, under a
+path scratch-guard already refuses to an agent's write, and the hook grants for a record only when
+those three equal the record's own, the branch is the worktree's and the phase is `VERIFYING` or
+`LANDING`. The `<base>` above is the one the authority file holds, so a hand-written `RUN.md`
+grants nothing; a failed write prints one `unattended: grant authority` line and the verb goes on.
+The grant is one line, `<epoch> TAB <session> TAB <file name>`, appended to
+`<git common dir>/suite-grants/<session>.tsv`, the file the block reads, and the hook prints
+`gate-guard: granted <name> to session <id> — kit <dir> touched since <base> at <phase>` on stderr
+and exits 0. Every other suite still needs the owner's line: a runner of many kits' suites, a suite
+with no kit above it, an untouched kit's suite. Before `VERIFYING` the deny fires first and nothing
+is granted. It does not check that the session it grants is the one the suite reads, that the kit's
+diff is the unit's rather than a merge's, a suite launched through a path assembled at run time or
+outside the payload's `cwd` tree, or that the session holds the run's lease. A grant lives the
+block's twelve hours in that session. `help/slow-suites.md` is the page.
 
 `govkit update` and `govkit apply` wire every fragment an install lands, before the kit's own
 `[check]` runs, through the target's `settings-merge.py` (a required kit since 1.33); a verify
@@ -493,6 +518,24 @@ learned when the second one merges. The summary line always prints, opening
   symref unset, prints `overlap probe UNAVAILABLE`. The session-kickoff kit's orientation card calls
   it once per session start, bounded, and prints its answer as the `overlaps —` cell
   (`KICK-aMendedFleet-2`).
+
+## The replay verb
+
+`replay.py` (`TOOL-dEarlyRed-7`) is for a landing that waits on one commit's trailer. It rewrites
+`<base>..HEAD` from `--commit` on, keeping every tree. In the target's trailer block it replaces the
+`--trailer-from` line with `--trailer-to`, and an optional `--body` line goes in before the block.
+Each later commit keeps its tree, author, committer and message, with its parents mapped and each
+commit hash its message cites remapped. A hex token of 7 to 40 characters that prefixes exactly one
+rewritten commit becomes the same-length prefix of its new hash. This is dFreeFlow's replay program,
+byte for byte, and it reproduces that program's head and map in a clone. The old head is kept at
+`refs/heads/backup/<branch>-pre-replay`, and the branch moves only over its old value. Then every
+tracked text file under `MEMORY_ROOT` is remapped by the same rule, unless a class of the declared
+`FROZEN_CLASSES` holds it: a spec, a `prompts/` record or an acceptance ledger. Those keep their old
+hashes, and each is printed with its stale count. It refuses a dirty tracked tree, a detached HEAD, a
+target outside the range, a missing trailer line, a signed or non-UTF-8 commit and an existing backup
+ref, each before any write. `--plan` writes nothing, and `--fixture` stages every refusal and one
+rewrite. It never pushes and never commits the remap. Git reads go through `commit_trailers.run_git`,
+the kit's pinned runner. The user's page is gov's `help/replay.md`.
 
 ## Running the kit's own checks
 
