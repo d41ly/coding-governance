@@ -73,3 +73,4 @@ TOOL-dLinkedLibrary-77	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-1
 TOOL-dLinkedLibrary-78	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-8	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-9	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
+TOOL-dEarlyVerdict-1	1	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9
