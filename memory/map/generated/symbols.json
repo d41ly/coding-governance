@@ -7203,6 +7203,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "check_card_same",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "check_card_task",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -11179,6 +11184,11 @@
     },
     {
       "id": "check_route_refusal",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "check_route_refusal_bare",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
@@ -20726,6 +20736,11 @@
       "id": "extract_unlocated",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "extract_unrebound_lines",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "extract_upstream_item",
@@ -39613,6 +39628,11 @@
       "file": "tools/playbook/fixtures/row_kind.py"
     },
     {
+      "id": "render_verb_set",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "render_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -54099,6 +54119,11 @@
     },
     {
       "id": "write_card_publish",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_card_rebind",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
