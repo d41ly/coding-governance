@@ -14,6 +14,8 @@
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-widen-2.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-widen-2.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-widen-3.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-widen-3.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-1-widen-5.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-1-widen-5.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-1-widen-6.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-1-widen-6.md) | widen | — |
+| [2026-12-19-build-TOOL-dEarlyVerdict-1-widen-7.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-1-widen-7.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-10-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-10-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md) | log | — |
