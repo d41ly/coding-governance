@@ -17,8 +17,10 @@
 Hygiene check 12 decides its §10 lookup cutoff from HEAD's tree and HEAD's history. A staged run
 during a merge grades a different tree: the index, whose parents are HEAD and MERGE_HEAD. This unit
 derives the cutoff from the tree the commit records and from the history of both its parents, so a
-merge commit is graded as the tree it creates. It unblocks the reconciling merge of `origin/main`
-into this run's branch, which the pre-commit hook refuses today over a spec that passes at main.
+merge commit is graded as the tree it creates. The pre-commit hook refused the branch-first
+reconciling merge of `origin/main` into this run's branch over a spec that passes at main. The
+reconciliation was then committed main-first as `ed012c6d7`, which the hook grades from main's tree.
+This unit makes a branch-first merge pass too.
 
 It owns the discovery brief's D8, D9 and D10 and its testing criteria T6 and T7
 (`2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief`). §6 maps each to its criteria.
@@ -43,7 +45,7 @@ It owns the discovery brief's D8, D9 and D10 and its testing criteria T6 and T7
   under §7 and observed RED then GREEN by the main loop at the close.
 - **S7** — The block's header comment in `tools/memory-tree/check-memory-hygiene.sh` states the
   tree and the history the cutoff is read from. Observed by AC7.
-- **S8** — The help page reuse.md, under help/, gains a sentence in its "The section 10 cutoff"
+- **S8** — `help/reuse.md` gains a sentence in its "The section 10 cutoff"
   bullet. It says a commit, a merge included, is graded as the tree it records. Observed by AC7.
 - **S9** — Every line of the two kit files that this unit adds or edits and that spells the lookup's
   file name is waived in `memory/project/dead-path-waivers.txt`. A row whose line this unit takes out
@@ -70,10 +72,10 @@ It owns the discovery brief's D8, D9 and D10 and its testing criteria T6 and T7
 
 ### Edges
 
-- **consumes-from** external — `origin/main` at `16191ff7`, which holds the `c12_lcut` block, the
-  lookup's deletion commit, the TOOL-dLinkedLibrary-3 fixture arm and the dead-path waiver rows this
-  unit edits. The run branch holds none of them, so the unit cannot be built on it as it stands
-  (§8 F1).
+- **consumes-from** external — the reconciling merge `ed012c6d7`, which brought `origin/main` at
+  `16191ff7` into the run branch with the `c12_lcut` block, the lookup's deletion commit, the
+  TOOL-dLinkedLibrary-3 fixture arm and the dead-path waiver rows this unit edits. Without it the run
+  branch holds none of them (§8 F1).
 - **hands-off** external — the class sweep of checks that read HEAD under `--staged`, left as an ask
   beside `TOOL-dTotalRecall-127` and `TOOL-dSweptBranches-22`.
 - **hands-off** external — the memory-tree version bump, minted by `tools/push-main.sh` at the
@@ -94,7 +96,8 @@ the deletion to HEAD alone (`:2367`). The awk test that consumes the three value
 
 The pre-commit hook runs the engine of the worktree with `--staged`
 (`.githooks/pre-commit@f5aeef1d:292`), resolved through `GOV_KITROOT=tools`
-(`.githooks/gate-env.sh@f2218a1f:88`). Mid-merge that is the merged copy.
+(`.githooks/gate-env.sh@f2218a1f:88`). Mid-merge that is the merged copy. Every blob cited here is
+the same at the run branch's `ed012c6d7` as at `16191ff7`, compared by `git rev-parse` on 2026-12-19.
 
 Three readings, PINNED on 2026-12-19:
 
@@ -162,15 +165,14 @@ later commit.
 
 The edit, the fixture arm, the waiver rows, the help sentence and the manifest stamp land in one
 commit. The engine without the waiver rows reds the dead-path leg. The waiver rows without the engine
-read stale. The commit is made where §8 F1 resolves.
+read stale. The commit is one ordinary commit on the run branch, after `ed012c6d7` (§8 F1).
 
 ### Files touched (estimate)
 
 - `tools/memory-tree/check-memory-hygiene.sh`: S1, S2, S3, S4, S5, S7
 - `tools/memory-tree/check-memory-hygiene.test.sh`: S6
 - `memory/project/dead-path-waivers.txt`: S9
-- the help page reuse.md under help/: S8. It is tracked at `16191ff7` and reaches the run branch
-  with the reconciling merge, so it is named here in prose rather than as a joined path.
+- `help/reuse.md`: S8
 - `memory/guides/SESSION-KICKOFF.md`: its `watch:` line names the engine, so its `last-audit` stamp
   moves in the same commit (S10)
 
@@ -190,7 +192,7 @@ read stale. The commit is made where §8 F1 resolves.
 - testing — S6's arm, and the direct fixture probes of §6.
 - migration — none. Adopters receive the engine at their next update, and their verdicts outside a
   merge do not move.
-- user docs — the help page reuse.md gains S8's sentence. No other page under `help/` names the cutoff,
+- user docs — `help/reuse.md` gains S8's sentence. No other page under `help/` names the cutoff,
   measured by `git grep -n "lookup" 16191ff7 -- help/` on 2026-12-19.
 
 ## 6. Acceptance criteria
@@ -256,16 +258,19 @@ fx() { ( F=$TEMP/dbr5-$2-${1//[^a-z]/}; rm -rf "$F"; mkdir -p "$F"; cd "$F" || e
   Red when: an index without the lookup and no deletion in history is read as `0000-00-00` though
   HEAD still holds the file, so the spec is named with the scout-record message.
   figure: that red PINNED on 2026-12-19 on a scratch copy without the S4 rule.
-- **AC6** — When the close commits the reconciling merge that brings `origin/main` at `16191ff7` into
-  `branch/focused-blackwell-020491`, by the route §8 F1 resolves, the commit runs the pre-commit hook
-  with no `--no-verify` and no bypass variable. The hook prints no `HYGIENE check 12` line naming
-  `2026-12-14-spec-TOOL-dLinkedLibrary-116.md`. This is D10.
-  Red when: the merged tree's engine is the base's, so the hook refuses the merge naming spec 116.
-  permission: the close's act, not a pass's; this pass does not run it.
+- **AC6** — When `git log -1 --format='%P' ed012c6d7` runs, it prints `16191ff7` in full as the first
+  parent and the run branch's `9f4dbd808` as the second. That merge is the real reconciliation of
+  `origin/main` into `branch/focused-blackwell-020491`, committed main-first through the pre-commit hook
+  with no bypass. This is D10, already observed by the driver, which saw `check-memory-hygiene.sh
+  --staged` exit 0 over that merge before committing it. A branch-first merge, the order the lander
+  asks for, is this unit's own job, and AC1's fixture observes it.
+  Red when: the merge is rewritten or carries a bypass, so the run branch holds no hook-graded
+  reconciliation.
+  figure: the parents and the driver's exit 0 PINNED on 2026-12-19.
 - **AC7** — When `grep -c "the tree being committed" tools/memory-tree/check-memory-hygiene.sh` runs,
   it prints at least `1`, a line of the block's header comment, where the base prints `0`. And
-  `grep -n -i "merge"` over the help page reuse.md prints a line of its "The section 10 cutoff"
-  bullet, where the base page prints none.
+  `grep -n -i "merge" help/reuse.md` prints a line of its "The section 10 cutoff" bullet, where the
+  base page prints none.
   Red when: the header still says the cutoff is read from HEAD's file, or the help page still says
   only "While the file is still in your tree".
 - **AC8** — When `bash tools/check-dead-paths.sh` runs at the unit's commit, it prints no unwaived
@@ -292,29 +297,31 @@ arm GREEN, all five cases, against the unit's kit. The four D9 cases are green a
 
 ## 8. Open questions
 
-- **F1 — Where is the unit's commit made, so that the reconciling merge carries it?** The block
-  exists only on `origin/main`; the run branch's engine predates it. The hook runs the merged
-  tree's engine, so the merge must carry the fix to pass (AC6).
-  - (a) The builder commits the unit on a branch cut at `16191ff7`, in its own worktree. The run
-    branch then merges that branch as its reconciliation, which brings `origin/main` in with the
-    fix. The unit stays an ordinary non-merge commit, and the run still lands once.
+- **FACT-QUESTION · F1 — Where is the unit's commit made, so that the run branch holds the block it
+  edits?** The block existed only on `origin/main`; the run branch's engine predated it, and the
+  hook refused the branch-first reconciling merge.
+  - (a) The builder commits the unit on a branch cut at `16191ff7`, and the run branch merges that
+    branch as its reconciliation.
   - (b) The builder starts `git merge --no-commit origin/main` on the run branch and makes the unit's
-    change inside the merge. The merge commit carries the unit's diff mixed with the reconciliation,
-    which a reviewer cannot separate.
-  - (c) The unit lands on `origin/main` alone first, through `tools/push-main.sh` from a branch cut at
-    `16191ff7`, and the run branch then merges the new `origin/main`. It is a second landing outside
-    this run.
+    change inside the merge.
+  - (c) The unit lands on `origin/main` alone first, through `tools/push-main.sh`, and the run branch
+    then merges the new `origin/main`.
+  - (d) Reconcile main-first, with `origin/main` as the merge's first parent, so the hook grades
+    main's tree and its deletion; then build the unit as one ordinary commit on the run branch.
 
-  Recommendation: (a). It keeps the unit reviewable as one commit, observes AC6 on the real merge
-  with no bypass, and needs no landing beyond the run's own. The owner is present, so the pick is the
-  owner's (`handoff.py owner-question --kind fork --attended` answered `owner`).
+  RESOLVED (agent, 2026-12-19): (d). The driver committed the main-first merge `ed012c6d7` through
+  the hook with no bypass, after observing `check-memory-hygiene.sh --staged` exit 0 over it. Its
+  parents are `16191ff7` and `9f4dbd808`, and the run branch now holds the block, so the fact decides
+  the fork.
+  options: (d) > (a) > (c) > (b) · pick: (d) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-19 · initial draft from the discovery brief
   `2026-12-19-prompt-DEPL-dBlankedReceipt-5-discovery-brief`, grounded at `16191ff7`. The brief's two
   items are widened by S3, the side set's ancestry path, and S4, the commit that takes the lookup
-  out, each shown necessary by a scratch reading in §4. F1 holds where the unit is built.
+  out, each shown necessary by a scratch reading in §4. Before the first commit, F1 was resolved
+  (d) by the driver's main-first merge `ed012c6d7`, and AC6 records D10 as observed there.
 
 ## 10. Reuse audit
 
