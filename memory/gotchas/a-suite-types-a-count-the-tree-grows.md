@@ -3,6 +3,10 @@ name: a-suite-types-a-count-the-tree-grows
 description: a suite arm asserts a typed number of something the shipped tree holds, such as roles, tags, legs, fragments or rows, so the arm reds the day the tree grows by one, whatever the change was
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A suite types a count the tree grows
