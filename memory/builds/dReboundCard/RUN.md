@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 81 touching
 gates-run: unattended-179727959553655325272-1128514 68f9380f
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 885a8a0033478bb056a66e2fc6aa1096f93cee80
@@ -56,3 +57,5 @@ base: 8eb206180fa13319100631ec55f8ba7327cb7551
 2026-12-14T19:38:11Z draw · re-dispatch · KICK-dReboundCard-5 · 1/14 · 20261214T193811Z-5f33ef
 
 2026-12-14T19:38:11Z dispatch · item b9d9d857 KICK-dReboundCard-5 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/card-store.fixture.sh help/orientation-card.md memory/gotchas memory/builds/dReboundCard/BACKLOG.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-5.md memory/builds/dReboundCard/build memory/builds/dReboundCard/README.md memory/map/features/session-kickoff.md
+
+2026-12-19T08:44:51Z decision · item Land dReboundCard over the inherited check-12 red on TOOL-dLinkedLibrary-116's spec, or have dLinkedLibrary's spec writer record its §10 probe result first? · reason options: (a) dLinkedLibrary's spec writer adds the reuse_lookup citation to TOOL-dLinkedLibrary-116 §10 on main, then this run recommits the parked merge 86d1c975 and closes; (b) the owner authorizes the merge commit past pre-commit check 12. Refused to the run: the hook may not be bypassed, and the spec is another build's
