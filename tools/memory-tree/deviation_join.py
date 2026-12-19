@@ -2186,7 +2186,7 @@ def check_staged_arms(skip):
         # below and each reads the index alone; the amend cases last commit on top of it.
         fx.write_commit({"notes.txt": "n\n"}, "a note", ["Pass: none"])
         fx.set_branch("amend", new=True)
-        fx.set_branch("main")
+        fx.set_branch("run")
         fx.write_tree()
 
         def write_staged_case(case, staged):
