@@ -9,13 +9,23 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dReboundCard-1=OPEN TOOL-dReboundCard-2=OPEN TOOL-dReboundCard-3=OPEN TOOL-dReboundCard-4=OPEN TOOL-dReboundCard-5=OPEN TOOL-dReboundCard-6=OPEN TOOL-dReboundCard-7=OPEN TOOL-dReboundCard-8=OPEN TOOL-dReboundCard-9=OPEN
+units-at-landing: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5
+hold-run: 
+hold-streak: 1 · at 33b28fec
+resume-owed: none · owner
+held-at: 2026-12-19T08:46:25Z
+hold-reason: main at 16191ff7 conflicts with the branch; the resolved reconcile merge is parked at refs/gov/scratch/dReboundCard-resolved-merge (86d1c975), and its commit is refused by pre-commit hygiene check 12 on TOOL-dLinkedLibrary-116's spec, inherited byte-identical from main; the parked decision names the two ways on
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 81 touching
+refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 81 touching
 gates-run: unattended-179727959553655325272-1128514 68f9380f
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 885a8a0033478bb056a66e2fc6aa1096f93cee80
-phase: VERIFYING
+witness: 33b28fec20715b9f57ed067ec818434fc65f9882
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-goodall-eb8cca
@@ -61,3 +71,7 @@ base: 8eb206180fa13319100631ec55f8ba7327cb7551
 2026-12-14T19:38:11Z dispatch · item b9d9d857 KICK-dReboundCard-5 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/card-store.fixture.sh help/orientation-card.md memory/gotchas memory/builds/dReboundCard/BACKLOG.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-5.md memory/builds/dReboundCard/build memory/builds/dReboundCard/README.md memory/map/features/session-kickoff.md
 
 2026-12-19T08:44:51Z decision · item Land dReboundCard over the inherited check-12 red on TOOL-dLinkedLibrary-116's spec, or have dLinkedLibrary's spec writer record its §10 probe result first? · reason options: (a) dLinkedLibrary's spec writer adds the reuse_lookup citation to TOOL-dLinkedLibrary-116 §10 on main, then this run recommits the parked merge 86d1c975 and closes; (b) the owner authorizes the merge commit past pre-commit check 12. Refused to the run: the hook may not be bypassed, and the spec is another build's
+
+2026-12-19T08:46:28Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dReboundCard && bash tools/push-main.sh --land --slug dReboundCard && bash tools/unattended/unattended.sh --settle dReboundCard
+
+2026-12-19T08:46:28Z hold · item owner-decision · reason until owner · reaped 3e2c117d · resume none(owner)
