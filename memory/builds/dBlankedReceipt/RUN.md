@@ -30,12 +30,12 @@ mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-14T19:56:40Z
+lease-utc: 2026-12-19T11:46:07Z
 pid-image: claude.exe
 host: compeeto
-pid: 44196
+pid: 24384
 session: ea2bf7e0-7438-4486-bdab-37cf14ce1d12
-keepalive: 05068f84
+keepalive: d3772564
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 anchor-ref: refs/heads/main
@@ -116,3 +116,5 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-19T10:28:28Z dispatch · item 041e882b DEPL-dBlankedReceipt-6 · reason tools/memory-tree/check-memory-hygiene.test.sh memory/builds/dBlankedReceipt/spec/2026-12-19-spec-DEPL-dBlankedReceipt-6.md memory/builds/dBlankedReceipt/build/2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md
 
 2026-12-19T10:33:48Z decision · item rework budget spent (9/9) with DEPL-dBlankedReceipt-6, the repair of round 1's blocker B1, specced and dispatched but unbuilt: raise flow.rework-budget's frozen total to 10 so the unit builds and the build lands; or descope unit 6 and land with the arm that certifies nothing; or the owner finishes it · reason the budget's total is the owner's to raise (the last raise, 8 to 9, was an override in the owner's words); budget.py's ending reads descope, which would land a known blocker, and the scratch-guard refuses the builder's writes at item none
+
+2026-12-19T11:46:14Z resume · item dBlankedReceipt · reason working · keepalive d3772564 · manual
