@@ -16,7 +16,7 @@
 After unit 996 the `python reads` leg still exits 1 over this branch, and it exits 0 over main at `1cea4b4bf`, so every
 red is this build's own. Two arms are red: the guard arm on the legs 'runtime selftest' and 'process-monitor census
 selftest', and the parameter arm on parameters no body reads, with one kept ledger row nothing measures. The run adopts
-the repair as a discovery (BUILD-METHOD M10), so the close's bar does not meet it as a red.
+the repair as a discovery (`doc.build-method#m10-if-the-run-is-unattended`), so the close's bar does not meet it as a red.
 
 ### Items
 
