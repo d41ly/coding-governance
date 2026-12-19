@@ -3,6 +3,10 @@ name: remedy-offered-before-the-check-that-refuses-it
 description: a refusal's remedy is offered by the first check that fails, and a later check the same input also fails refuses it again once the remedy is followed
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: 2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1#9
 ---
 
 # The remedy is offered before the check that refuses it next

@@ -3,6 +3,10 @@ name: remedy-probe-opens-an-unchecked-path
 description: a refusal decides whether to offer a remedy by opening a path taken from the input it refuses, with no containment or shape check first, so the probe reads outside the tree, blocks on a FIFO, or offers a command for a path the remedy cannot fix
 kind: class
 universal: false
+cause: paths
+language: any
+platform: any
+from: 2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1#1
 ---
 
 # The remedy's probe opens a path nobody checked
