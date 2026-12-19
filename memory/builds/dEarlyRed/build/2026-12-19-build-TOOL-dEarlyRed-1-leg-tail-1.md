@@ -18,5 +18,5 @@ sh-hygiene:   [near miss] 94 site(s) in 71 file(s) — `rev-parse --show-*` with
 sh-hygiene:   [near miss] 3 site(s) in 3 file(s) — a comment carrying the gated spelling — it never runs
 sh-hygiene: 1 finding(s). With GIT_DIR set and no GIT_WORK_TREE, which git exports into a linked worktree's hooks and merge drivers, git takes the current directory for the top of the work tree, so a probe asked from a moved directory answers about that directory as if it were the root.
   tools/run-gates/run-gates.test.sh: the location probe `-C "$AD/repo" --show-toplevel` is asked bare and no registry row declares it — scrub each site in place:
-    tools/run-gates/run-gates.test.sh:3219: AD_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$AD/repo" rev-parse --show-toplevel); AD_ARGV=$'bash\037fx/x.sh'
+    tools/run-gates/run-gates.test.sh@18756620:3219: AD_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$AD/repo" rev-parse --show-toplevel); AD_ARGV=$'bash\037fx/x.sh'
 ```
