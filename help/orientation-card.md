@@ -11,6 +11,23 @@ The `node —` cell names your machine's row of the node registry: the row whose
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.
 
+The `tree —` cell names the tree the session-start payload's `cwd` resolves to: its toplevel,
+`worktree` or `primary`, and the branch, HEAD and dirt read there. So a desktop session started in a
+worktree gets a card naming that worktree, though its hooks run from the primary tree, and the
+scratch guard admits its commits there without a hand edit. With no payload, as for `--session`, or
+a `cwd` git places in no repository, the cell names the tree the verb runs in. The `now —` line and
+the `drift —` cell still read the tree the hook runs in.
+
+A session that resumes in, or moves to, another tree of the same repository re-points its card there
+with one command run in that tree: `manifest-check.sh --card --rebind --session <sid>`. It rewrites
+the `tree —` cell for that tree and the `READY` line's branch and `base` to that tree's branch and
+HEAD, so the scratch guard admits the session's commits there, and keeps every other part of the
+card; the `## pockets` section is re-derived, as at every write. It prints
+`rebound — <card file> · tree <old> → <new>`. It refuses, leaving the card as it was, a card that
+does not exist, one that holds other than one `READY` line, one whose `READY` line carries no
+`<branch> · base <sha>` pair, a tree with no commit, and, with exit 1, a card still reading
+`READY — none yet`, which has no kickoff to re-point: run `/session-kickoff` there instead.
+
 ## The retrofit cell
 
 The `retrofit —` cell, directly below `health —`, shows how much legacy each ledger population still
@@ -119,6 +136,12 @@ card — dExample · step unrecorded · published 2026-11-19T10:00:00+0000 · by
 Below that line come the card's cells, rendered afresh, then your session card's `## task`,
 `## route` and `READY` line. The card has the same cap as the session card, `CARD_CAP_BYTES`.
 
+A route's brief must be in the index, staged or committed, before the append takes the route.
+A brief you wrote and have not added is refused with `route R5 REFUSED`. The refusal names the
+remedy `git add -- '<path>'`, quoted, only for a brief under the build's `prompts/` or its `README.md`
+that is a plain relative path and a regular file in the tree, since only that brief is admitted once
+added; any other untracked brief gets the refusal alone.
+
 The card is written to each store the `card.store` policy key selects. All three are selected by
 default:
 
@@ -215,6 +238,12 @@ decides whether the build's card is published too: <!-- usage: policy:card.point
 - `at-transitions`: only your session card is rewritten; the build's card gets a fresh section at the
   next stage move.
 
+The read of the build's current item has its own bound, `CARD_BOUNDARY_BOUND`, 60 seconds by
+default, since the read runs the unattended driver's `--plan` and took up to 24.6 s on one node. A
+read past it prints `boundary — skipped: the position read did not answer within 60s
+(CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, and the section's `forks —` and
+`item —` lines read `skipped:` with the same reason.
+
 The verb's lines are reported to the session at the shell call after it finishes. Run
 `manifest-check.sh --card --pointers --build <slug> --session <sid>` to write the section by hand.
 A card the section would push past `CARD_CAP_BYTES` is not written and prints `card — pointers not
@@ -267,7 +296,9 @@ after the lookup a replay runs.
 ## What a rewrite of your card keeps
 
 Your kickoff's `## task`, `## route`, any other section it appended and its `READY` line are the
-part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them. Every
+part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them, and
+`--card --rebind` is the one writer besides it that changes the `READY` line, its branch and `base`
+alone. Every
 other writer re-renders what is derived and keeps that part byte for byte: the replay and its
 re-key, the lookup, the item boundary, `--card --pointers --session`, and `--card --write`. A
 follow and a publish write the build's card and never yours.

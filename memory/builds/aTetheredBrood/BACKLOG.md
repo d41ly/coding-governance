@@ -86,7 +86,6 @@
 - SEV · TOOL-aTetheredBrood-49 · LOW · a fixture race that reds a case, never a wrong kill
 - SEV · TOOL-aTetheredBrood-50 · LOW · a fixture that inherits ambient machine state, never a wrong kill
 - SEV · TOOL-aTetheredBrood-51 · MED · a gate that refuses routed work after an ordinary file write
-- KEEP · TOOL-aTetheredBrood-47 · filed under verdict.flakes, which holds a leg while its held-flaky-leg ask is OPEN; closing it releases the leg
 - KEEP · TOOL-aTetheredBrood-48 · filed at the close of TOOL-aTetheredBrood-46; changing a shape's verdict was outside its brief
 - KEEP · TOOL-aTetheredBrood-49 · filed at the close of TOOL-aTetheredBrood-46; the case's race was outside its items
 - KEEP · TOOL-aTetheredBrood-50 · filed at the close of TOOL-aTetheredBrood-46; the truth case was outside its items
@@ -94,3 +93,4 @@
 - CLOSED · TOOL-aTetheredBrood-20 · by db1e6f56d43b29a0fa2283df78f6dc53524d5051 · released: leg govkit acceptance matrix, 5 green since its hold, verdict.flakes.release 3 · runs unattended-179743040663201225098-213402 unattended-179742620889785610592-125172 unattended-179742064053870425580-3873 unattended-179738546147612226103-881860 unattended-179734513323012220667-264894
 - CLOSED · TOOL-aTetheredBrood-38 · by db1e6f56d43b29a0fa2283df78f6dc53524d5051 · released: leg instruction render (one renderer of record), 5 green since its hold, verdict.flakes.release 3 · runs unattended-179743040663201225098-213402 unattended-179742620889785610592-125172 unattended-179742064053870425580-3873 unattended-179738546147612226103-881860 unattended-179734513323012220667-264894
 - CLOSED · TOOL-aTetheredBrood-39 · by db1e6f56d43b29a0fa2283df78f6dc53524d5051 · released: leg playbook render wiring, 5 green since its hold, verdict.flakes.release 3 · runs unattended-179743040663201225098-213402 unattended-179742620889785610592-125172 unattended-179742064053870425580-3873 unattended-179738546147612226103-881860 unattended-179734513323012220667-264894
+- CLOSED · TOOL-aTetheredBrood-47 · by 221f11e8a324015f0144fb81369c48cf227cd5a9 · released: leg leak shapes (every leftover ends within its bound), 3 green since its hold, verdict.flakes.release 3 · runs unattended-179769839061491711250-1870 unattended-17976875518941578925-2017 unattended-179743040663201225098-213402

@@ -38,6 +38,8 @@
 #                                         # HEAD, and a crossing written and published as card.pointers says,
 #                                         # the notice as a `notice —` line, as mailbox.notice says,
 #                                         # and the build's open mail as `interrupt — mailbox` lines, as mailbox.reads says
+#   manifest-check.sh --card --rebind --session <sid>   # re-point the stored card's tree — line and
+#                                         # READY branch and base to this tree
 #   manifest-check.sh --card --fixture-run <scratch-dir>   # run card-compaction.fixture.sh there and
 #                                         # record its verdict in <git-common-dir>/orientation/card-fixture.verdict
 #   manifest-check.sh --brief-skeleton   # the brief record's skeleton and the card's `## route`
@@ -62,7 +64,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.47"   # gov:kit kickoff-manifest@1.47 — the registry id
+KIT_MANIFEST_VERSION="1.48"   # gov:kit kickoff-manifest@1.48 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -217,7 +219,7 @@ for _a in "$@"; do
   esac
   case "$CARD$_a" in
     1--card) ;;
-    1--write|1--replay|1--path|1--append|1--check|1--publish|1--follow|1--lookup|1--pointers|1--boundary) CARD_VERB="${_a#--}" ;;
+    1--write|1--replay|1--path|1--append|1--check|1--publish|1--follow|1--lookup|1--pointers|1--boundary|1--rebind) CARD_VERB="${_a#--}" ;;
     1--fixture-run) CARD_VERB=fixture-run; _want=fixture ;;
     1--session) _want=sid ;;
     1--session=*) CARD_SID="${_a#--session=}" ;;
@@ -231,7 +233,7 @@ for _a in "$@"; do
 done
 set -- ${_rest[@]+"${_rest[@]}"}
 if [ -n "$CARD" ] && [ -z "$CARD_VERB" ]; then
-  echo "MANIFEST env ERROR — --card needs one of --write, --replay, --path, --append, --check, --publish, --follow, --lookup, --pointers, --boundary or --fixture-run"; exit 2
+  echo "MANIFEST env ERROR — --card needs one of --write, --replay, --path, --append, --check, --publish, --follow, --lookup, --pointers, --boundary, --rebind or --fixture-run"; exit 2
 fi
 # The session the caller named, before a follow's or a pointers publish's default fills CARD_SID below:
 # `--card --pointers` writes a session card only when one was named (KICK-dKeptSession-13 S4).
@@ -239,7 +241,7 @@ CARD_SID_GIVEN=${CARD_SID:+1}
 if [ -n "$CARD" ]; then
   case "$CARD_VERB:${CARD_BUILD:+b}" in
     publish:|follow:|lookup:|pointers:|boundary:) echo "MANIFEST env ERROR — --card --$CARD_VERB needs --build <slug>"; exit 2 ;;
-    write:b|replay:b|append:b|check:b|fixture-run:b) echo "MANIFEST env ERROR — --build is the build card's flag, and --card --$CARD_VERB takes none"; exit 2 ;;
+    write:b|replay:b|append:b|check:b|rebind:b|fixture-run:b) echo "MANIFEST env ERROR — --build is the build card's flag, and --card --$CARD_VERB takes none"; exit 2 ;;
   esac
   # The boundary verb's flags (KICK-dKeptSession-13 S6): it reads one named session's card, and its `--out`
   # file is written through a temp beside it, so a directory that does not exist is refused here.
@@ -307,11 +309,17 @@ CARD_MEMORY_BOUND=${CARD_MEMORY_BOUND:-5}
 # self-test's slow-stub arm and is not an adopter knob.
 CARD_RETROFIT_BOUND=${CARD_RETROFIT_BOUND:-10}
 CARD_RETROFIT_ROWS=5
-# The `## pointers` section's two bounds, in seconds (KICK-dKeptSession-13): the loop kit's item boundary,
-# `position.py --boundary`, PINNED 2026-11-21 at KICK-dKeptSession-15's figure for the same read, above the
-# 7.3 s measured over dKeptSession; and the records reader, `gen_build_index.py --latest-records`. The env
-# overrides exist for the self-test's slow-stub arms, as CARD_CLI_BOUND's does; neither is an adopter knob.
+# Two bounds in seconds: the replay's `position —` cell, `position.py <slug> --json` (KICK-dKeptSession-15),
+# PINNED 2026-11-21 above the 7.3 s measured over dKeptSession; and the `## pointers` section's records
+# reader, `gen_build_index.py --latest-records` (KICK-dKeptSession-13). The env overrides exist for the
+# self-test's slow-stub arms, as CARD_CLI_BOUND's does; neither is an adopter knob.
 CARD_POSITION_BOUND=${CARD_POSITION_BOUND:-10}
+# The item boundary's bound, `position.py <slug> --boundary <pointer>` run by `run_item_boundary`, in seconds
+# (KICK-dReboundCard-4), PINNED 2026-12-14 from the record
+# 2026-12-14-build-KICK-dReboundCard-4-boundary-measurement: about 2.4 times the slowest read measured on
+# node d, 24.6 s, most of it the unattended driver's `--plan`. The env override exists for the card-store
+# fixture's slow-stub plant, as CARD_CLI_BOUND's does, and is not an adopter knob.
+CARD_BOUNDARY_BOUND=${CARD_BOUNDARY_BOUND:-60}
 CARD_RECORDS_BOUND=${CARD_RECORDS_BOUND:-5}
 # The `budget —` line's bound on the loop kit's `budget.py state`, in seconds (KICK-dKeptSession-26),
 # PINNED 2026-11-21: the module reads the build's homes with no remote call, and its `ending` verb, the
@@ -1063,6 +1071,7 @@ if [ -n "$CARD" ]; then
   CARD_FILE="$CARD_DIR/$CARD_SID.md"
   [ "$CARD_VERB" = path ] && { printf '%s\n' "$CARD_FILE"; exit 0; }
   # The session's own tree, resolved once: the payload's `cwd` when git places it in a repository.
+  # The card file lands in it, and the card's `tree —` cell names it (KICK-dReboundCard-1).
   CARD_TREE=$ROOT
   if [ -n "$CARD_CWD" ] && _ct=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CARD_CWD" rev-parse --show-toplevel 2>/dev/null) && [ -n "$_ct" ]; then
     CARD_TREE=${_ct%$'\r'}
@@ -1240,11 +1249,13 @@ derive_drift_line() {
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
 # `render_health_cell`. The `retrofit —` cell, between `health —` and `recent —`, is
 # `derive_retrofit_line`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
-derive_head_state() {   # → HEAD_BRANCH HEAD_SHA HEAD_DIRTY, read once by the card and once by the `now —` line
+# A named tree is read with GIT_DIR and GIT_WORK_TREE unset, as it was located, since an exported GIT_DIR
+# overrides -C's discovery; with no argument the caller's environment is kept (KICK-dReboundCard-5 S2).
+derive_head_state() {   # [tree] → HEAD_BRANCH HEAD_SHA HEAD_DIRTY read in that tree, else the current directory
   local n
-  HEAD_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
-  HEAD_SHA=$(git rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
-  n=$(git status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
+  HEAD_BRANCH=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
+  HEAD_SHA=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
+  n=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
   if [ "$n" -eq 0 ]; then HEAD_DIRTY=clean; else HEAD_DIRTY="dirty $n"; fi
 }
 # The memory tree's root, the one read of `MEMORY_ROOT` in this script: the `live —` cell and the
@@ -1883,7 +1894,8 @@ write_card_file() {
 # through `derive_pockets_block`, refuses past CARD_CAP_BYTES, writes a temp beside the card, renames it
 # into place and renders the card file, its lines into `$CARD_TMP/door.said`, which accumulates across calls.
 # A stored card is startup lines, then the tail. Two parts of the tail are derived, the `## pointers`
-# section and each `injected — breach` line; the rest is the AUTHORED tail, which only `body` changes.
+# section and each `injected — breach` line; the rest is the AUTHORED tail, which only `body` changes,
+# and `rebind` in its READY line's branch and base alone.
 #   keep [breach file]   the stored tail where it holds exactly one READY line, else `READY — none yet`;
 #                        with a file, the stored breach lines are left out and the file's end the card
 #   adopt <build card>   that card's tail where the stored one holds no real READY line or no card is
@@ -1896,10 +1908,12 @@ write_card_file() {
 #   body <annotated>     `--card --append`'s merge: a real-READY body replaces the whole tail and
 #                        re-renders the `tree —` cell; any other goes in before the READY line, its route
 #                        taking the stored one's place
+#   rebind <tree line>   the file's `tree —` line in the startup's place, and the stored tail with its one
+#                        real READY line's pair set by CARD_REBIND_AWK (KICK-dReboundCard-2 S3)
 #   render               no stored write: the lock, then the card file alone
 # The breach lines sit outside the cap check and the pockets room in every mode, and end the card.
-# `pointers`, `item-at` and `body` need a stored card. Returns 1 with nothing written and CARD_DOOR_WHY
-# one of `lock <dir> <seconds>`, `cap <bytes>`, `write <path>`, `absent` and `shape <n>`. Never exits; it
+# `pointers`, `item-at`, `body` and `rebind` need a stored card. Returns 1 with nothing written and CARD_DOOR_WHY
+# one of `lock <dir> <seconds>`, `cap <bytes>`, `write <path>`, `absent`, `shape <n>` and `shape ready`. Never exits; it
 # releases the lock on every return past the take, and the dispatcher's EXIT trap releases it too.
 # WHAT THIS DOES NOT CHECK: a holder alive past CARD_LOCK_HOLD is broken while it writes, and the rename
 # keeps the card whole; a process killed between the temp and the rename leaves one `.session.*` file;
@@ -1913,6 +1927,23 @@ CARD_POINTERS_AWK='BEGIN { while ((getline l < ENVIRON["PT_SEC"]) > 0) s = s l "
     !done && /^(- )?READY — / { printf "%s", s; done = 1 }
     { print }
     END { if (!done) printf "%s", s }'
+# THE PAIR RULE (KICK-dReboundCard-2 S3): a tail on stdin, `tl` a rendered `tree —` line. Each READY line,
+# its optional `- ` kept, is split on ` · `; its pair is the first field from the fourth on reading `base `
+# and a hex run, and the field before it. The branch becomes `tl`'s third field less `branch `, the base
+# `base ` and its fourth less `BASE `, so the READY line and the tree cell carry one read. Every other line
+# passes as read. Exits 1 where a READY line carries no pair or `tl` no branch and hex BASE.
+CARD_REBIND_AWK='BEGIN { nt = split(tl, t, / · /); br = t[3]; sub(/^branch /, "", br); bs = t[4]; sub(/^BASE /, "", bs)
+      if (nt < 4 || br == "" || bs !~ /^[0-9a-f]+$/) bad = 1 }
+    /^(- )?READY — / && !bad {
+      pre = ""; s = $0; if (substr(s, 1, 2) == "- ") { pre = "- "; s = substr(s, 3) }
+      n = split(s, f, / · /); k = 0
+      for (i = 4; i <= n; i++) if (f[i] ~ /^base [0-9a-f]+$/) { k = i; break }
+      if (!k) { bad = 1; print; next }
+      f[k - 1] = br; f[k] = "base " bs; s = f[1]
+      for (i = 2; i <= n; i++) s = s " · " f[i]
+      print pre s; next }
+    { print }
+    END { exit bad }'
 write_session_card() { # startup file, or - for the stored card's · mode · [arg] -> 0 written; 1 not, CARD_DOOR_WHY naming why
   local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l
   CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0
@@ -1929,7 +1960,8 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     n=$(grep -c "$CARD_READY_RE" "$t/tail"); n=${n:-0}
     real=$(grep "$CARD_READY_RE" "$t/tail" | grep -vc "${CARD_READY_RE}none yet\$"); real=${real:-0}
     [ "$start" != - ] || start="$t/startup"
-    case "$mode:$had" in pointers:0|item-at:0|body:0) CARD_DOOR_WHY=absent; break ;; esac
+    case "$mode:$had" in pointers:0|item-at:0|body:0|rebind:0) CARD_DOOR_WHY=absent; break ;; esac
+    tree=""
     case "$mode" in
       keep)
         if [ "$n" = 1 ]; then cat "$t/tail"; else printf 'READY — none yet\n'; fi > "$t/door.tail"
@@ -1956,9 +1988,7 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
       body)
         [ "$n" = 1 ] || { CARD_DOOR_WHY="shape $n"; break; }
         if [ "$CARD_APPEND_READY" = 1 ]; then
-          tree=$(render_tree_cell)
-          while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$t/startup" > "$t/door.start"
-          start="$t/door.start"; cat "$arg" > "$t/door.tail"
+          tree=$(render_tree_cell); cat "$arg" > "$t/door.tail"
         else
           # A body carrying a route takes the stored route section's place, so a card holds at most one.
           grep -v "$CARD_READY_RE" "$t/tail" > "$t/kept"
@@ -1967,7 +1997,17 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
           fi
           { cat "$t/kept"; cat "$arg"; grep "$CARD_READY_RE" "$t/tail"; } > "$t/door.tail"
         fi ;;
+      # KICK-dReboundCard-2 S3: the caller's rendered `tree —` line, and the READY line's pair set from it,
+      # over a tail read afresh here, so a writer that reset the card since the caller's pre-check is kept.
+      rebind)
+        [ "$n" = 1 ] && [ "$real" = 1 ] || { CARD_DOOR_WHY="shape $n"; break; }
+        IFS= read -r tree < "$arg"
+        LC_ALL=C awk -v tl="$tree" "$CARD_REBIND_AWK" "$t/tail" > "$t/door.tail" || { CARD_DOOR_WHY="shape ready"; break; } ;;
     esac
+    if [ -n "$tree" ]; then
+      while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$t/startup" > "$t/door.start"
+      start="$t/door.start"
+    fi
     grep '^injected — breach' "$t/door.tail" > "$t/door.breach"
     { cat "$start"; grep -v '^injected — breach' "$t/door.tail"; } | derive_pockets_block > "$t/door.new"
     bytes=$(wc -c < "$t/door.new" | tr -d '[:space:]')
@@ -2008,13 +2048,21 @@ print_card_said() { # -> the card file's lines not printed yet; 0 always
 CARD_ID_ERE_KEY='# id-ere: '
 CARD_ID_ERE=""; CARD_TOKENS=0; CARD_TMP=""
 
-# The one spelling of the `tree —` line. `render_card` writes it at session start and `add_card_body`
-# re-renders it in the tree the append runs in, so the deny that compares the cell to the commit's
-# toplevel sees the tree the kickoff ran in. Callers run `derive_head_state` first.
+# The one spelling of the `tree —` line. It names `CARD_TREE`, the tree the session-start payload's
+# `cwd` resolves to, so a desktop hook run from the primary tree still names the session's worktree
+# (KICK-dReboundCard-1). `render_card` writes it at session start and `add_card_body` re-renders it in
+# the tree the append runs in, so the deny that compares the cell to the commit's toplevel sees the
+# tree the kickoff ran in. Callers run `derive_head_state` first: where `CARD_TREE` is neither `ROOT`
+# nor `TOPLEVEL` the head state is read again in it, into locals, so the caller's `HEAD_SHA`, which
+# the `drift —` cell compares, stays the hook's own tree's.
 render_tree_cell() {
-  local kind
-  if [ -f "$ROOT/.git" ]; then kind=worktree; else kind=primary; fi
-  printf 'tree — %s · %s · branch %s · BASE %s · %s\n' "$TOPLEVEL" "$kind" "$HEAD_BRANCH" "$HEAD_SHA" "$HEAD_DIRTY"
+  local top=$TOPLEVEL kind HEAD_BRANCH=$HEAD_BRANCH HEAD_SHA=$HEAD_SHA HEAD_DIRTY=$HEAD_DIRTY
+  if [ -n "${CARD_TREE:-}" ] && [ "$CARD_TREE" != "$ROOT" ] && [ "$CARD_TREE" != "$TOPLEVEL" ]; then
+    top=$CARD_TREE
+    derive_head_state "$CARD_TREE"
+  fi
+  if [ -f "${CARD_TREE:-$ROOT}/.git" ]; then kind=worktree; else kind=primary; fi
+  printf 'tree — %s · %s · branch %s · BASE %s · %s\n' "$top" "$kind" "$HEAD_BRANCH" "$HEAD_SHA" "$HEAD_DIRTY"
 }
 
 # The python that spawns the id reader. INLINED from the shared resolver named on the marker line
@@ -2423,7 +2471,12 @@ CARD_READY_RE='^\(- \)\{0,1\}READY — '
 # the write gate and handed to subagents, so an annotated miss would hand both a line naming nothing.
 # The section runs from `## route` to the line before the next `## ` heading, READY line or the end.
 # R3 to R5 read the two sets `check_card_citations` already holds, so no rule spawns git or the id
-# reader; R4 reads one spec file per unit line. Sets CARD_ROUTE=1 when the body carries a route.
+# reader; R4 reads one spec file per unit line. R5 opens nothing: an untracked brief that would pass
+# R5's folder check, a plain relative path of allow-listed characters with no `.`, `..` or empty
+# segment, is handed back from the awk as a candidate, and bash tests whether it is a regular file
+# under the root; only then is the refusal given the quoted `git add -- '<path>'` that admits it (a
+# route's brief is in the index, staged or committed), and every other untracked brief gets the bare
+# refusal (KICK-dReboundCard-5 S1). Sets CARD_ROUTE=1 when the body carries a route.
 # WHAT THIS DOES NOT CHECK: the brief's content, a routed unit's status (the write gate's question,
 # asked at write time), or that the owner said go — existence and pairing only.
 # R7 (TOOL-dPlacedRequest-2 S9), `check_card_terminal`: a route whose build's card, as this node's cache
@@ -2445,7 +2498,7 @@ check_card_terminal() { # body file -> R7's verdict line, or nothing
 }
 CARD_ROUTE=0; CARD_APPEND_READY=0
 check_card_route() {
-  local body="$1" nready="$2" n memroot verdict rule ln line why where="" self=${0##*/}
+  local body="$1" nready="$2" n memroot verdict rule ln line why cand where="" self=${0##*/}
   CARD_ROUTE=0
   n=$(grep -c '^[[:space:]]*## route[[:space:]]*$' "$body"); n=${n:-0}
   [ "$n" -gt 0 ] || return 0
@@ -2456,7 +2509,7 @@ check_card_route() {
   [ "$n" = 1 ] || { echo "MANIFEST route R1 REFUSED — the body carries $n '## route' sections, and a card holds one; the shape is what $self --brief-skeleton prints, and nothing was appended"; exit 1; }
   verdict=$(LC_ALL=C awk -v mr="$memroot" -v root="$ROOT" -v idf="$CARD_TMP/ids" -v trf="$CARD_TMP/tracked" '
     BEGIN { while ((getline l < idf) > 0) I[l] = 1; while ((getline l < trf) > 0) T[l] = 1 }
-    function out(r, n, s, w) { gsub(/\t/, " ", s); if (!done) printf "%s\t%s\t%s\t%s\n", r, n, s, w; done = 1 }
+    function out(r, n, s, w, c) { gsub(/\t/, " ", s); if (!done) printf "%s\t%s\t%s\t%s\t%s\n", r, n, s, w, c; done = 1 }
     /^[[:space:]]*## route[[:space:]]*$/ { inr = 1; at = NR; next }
     inr && (/^## / || /^(- )?READY — /) { inr = 0 }
     !inr || done || /^[ \t]*$/ { next }
@@ -2496,7 +2549,18 @@ check_card_route() {
         if (!hit) out("R4", un[i], us[i], usp[i] " carries no unfenced H1 whose first token is " uid[i])
       }
       if (done) exit
-      if (!(brief in T)) out("R5", bn, bs, brief " is not a tracked file")
+      if (!(brief in T)) {
+        # The remedy candidate, opened by nothing here: a brief the folder check below would pass, of
+        # allow-listed characters, relative, with no `.`, `..` or empty segment, so it is the string
+        # git add stages and `brief in T` then matches; bash tests it is a regular file under root.
+        # `why`, since the H1 scan above holds `w` as an array.
+        why = brief " is not a tracked file"; cand = ""
+        if ((index(brief, dir "prompts/") == 1 || brief == dir "README.md") && brief ~ /^[A-Za-z0-9._\/-]+$/ && substr(brief, 1, 1) != "/") {
+          cand = brief; ns = split(brief, seg, "/")
+          for (j = 1; j <= ns; j++) if (seg[j] == "" || seg[j] == "." || seg[j] == "..") cand = ""
+        }
+        out("R5", bn, bs, why, cand)
+      }
       else if (index(brief, dir "prompts/") != 1 && brief != dir "README.md") out("R5", bn, bs, brief " is neither under " dir "prompts/ nor " dir "README.md")
     }' "$body")
   if [ -z "$verdict" ] && [ "$nready" = 0 ] && grep "$CARD_READY_RE" "$CARD_TMP/tail" | grep -q 'READY — none yet$'; then
@@ -2504,7 +2568,8 @@ check_card_route() {
   fi
   [ -n "$verdict" ] || verdict=$(check_card_terminal "$body")
   [ -n "$verdict" ] || return 0
-  IFS=$'\t' read -r rule ln line why <<<"$verdict"
+  IFS=$'\t' read -r rule ln line why cand <<<"$verdict"
+  [ -z "$cand" ] || [ ! -f "$ROOT/$cand" ] || why="$why: it is in this tree untracked, and git add -- '$cand' admits it"
   [ "$ln" = - ] || where="line $ln: $line — "
   echo "MANIFEST route $rule REFUSED — $where$why; the shape is what $self --brief-skeleton prints, and nothing was appended"
   exit 1
@@ -2632,6 +2697,46 @@ add_card_body() {
   bytes=$(wc -c < "$CARD_FILE" | tr -d '[:space:]')
   cut -f2 "$CARD_TMP/misses"
   printf 'appended — %s · %s tokens · %s unverified · %s/%s bytes\n' "$CARD_FILE" "$CARD_TOKENS" "$(grep -c . "$CARD_TMP/misses")" "$bytes" "$CARD_CAP_BYTES"
+}
+
+# `--card --rebind` (KICK-dReboundCard-2): the stored card re-pointed to the tree the verb runs in, its
+# `tree —` line re-rendered and its READY line's branch and base set from that line by the pair rule,
+# through the door's `rebind` mode, so a resumed or moved session needs no hand edit. The pre-checks read
+# the card outside the lock, as the append's do; each refusal is one line and leaves the card
+# byte-identical, and the door reads it again under the lock. A card already naming this tree is
+# rewritten all the same. WHAT THIS DOES NOT CHECK: that the session will commit in this tree, or that
+# its `## task`, `## read` and `## route` still hold here; the `## pockets` section is re-derived here.
+write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 for any other refusal
+  local n old new bytes
+  [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE, so there is no card to rebind"; exit 2; }
+  extract_card_parts "$CARD_FILE"
+  n=$(grep -c "$CARD_READY_RE" "$CARD_TMP/tail"); n=${n:-0}
+  [ "$n" = 1 ] || { echo "MANIFEST env ERROR — $CARD_FILE holds $n READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID"; exit 2; }
+  if grep -q "${CARD_READY_RE}none yet\$" "$CARD_TMP/tail"; then
+    echo "MANIFEST card REFUSED — $CARD_FILE still reads READY — none yet: no kickoff has appended to it, so there is nothing to re-point; run /session-kickoff in this tree"; exit 1
+  fi
+  derive_head_state
+  render_tree_cell > "$CARD_TMP/rebind.tree"
+  new=$(LC_ALL=C sed -n '1{s/^tree — //;s/ · .*//;p;}' "$CARD_TMP/rebind.tree")
+  ! grep -q ' · BASE unborn · ' "$CARD_TMP/rebind.tree" \
+    || { echo "MANIFEST env ERROR — $new has no commit, so the READY line has no base to re-point to"; exit 2; }
+  LC_ALL=C awk -v tl="$(<"$CARD_TMP/rebind.tree")" "$CARD_REBIND_AWK" "$CARD_TMP/tail" > /dev/null \
+    || { echo "MANIFEST env ERROR — the READY line carries no '<branch> · base <sha>' pair, so nothing was rebound"; exit 2; }
+  old=$(LC_ALL=C sed -n '/^tree — /{s/^tree — //;s/ · .*//;p;q;}' "$CARD_TMP/startup")
+  if ! write_session_card - rebind "$CARD_TMP/rebind.tree"; then
+    case "$CARD_DOOR_WHY" in
+      cap\ *) bytes=${CARD_DOOR_WHY#cap }
+        echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES), so nothing was rebound" ;;
+      "shape ready") echo "MANIFEST env ERROR — the READY line carries no '<branch> · base <sha>' pair, so nothing was rebound" ;;
+      "shape 1") echo "MANIFEST env ERROR — $CARD_FILE reads READY — none yet again: a writer reset it since the check, so nothing was rebound; run /session-kickoff in this tree" ;;
+      shape\ *) echo "MANIFEST env ERROR — $CARD_FILE holds ${CARD_DOOR_WHY#shape } READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID, and nothing was rebound" ;;
+      absent) echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID before appending to it, and nothing was rebound" ;;
+      lock\ *) echo "MANIFEST env ERROR — the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was rebound" ;;
+      *) echo "MANIFEST env ERROR — cannot write $CARD_FILE, so nothing was rebound" ;;
+    esac
+    exit 2
+  fi
+  printf 'rebound — %s · tree %s → %s\n' "$CARD_FILE" "${old:-none}" "$new"
 }
 
 # `--card --check`: the same check over the whole stored card, its own annotations skipped, one line
@@ -3104,7 +3209,10 @@ write_card_follow() { # slug · state · terminal 0|1 -> its card — lines; 0 a
 #                                     --ids`, under CARD_CLAIMS_BOUND (KICK-dKeptSession-5 S13)
 # A source that does not resolve is its line's `<word> — skipped: <why>`, the `item —` line still ending
 # ` · at <sha8>`. THE ITEM BOUNDARY, I12, is the loop kit's `position.py <slug> --boundary <pointer>`, run by
-# `run_item_boundary` under CARD_POSITION_BOUND, once per process: its file is kept for every later write.
+# `run_item_boundary` under CARD_BOUNDARY_BOUND, once per process: its file is kept for every later write.
+# A read killed at that bound writes its why as `the position read did not answer within <n>s
+# (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, since the read's cost is the driver's
+# `--plan`, which `position.py`'s `read_handover` runs (KICK-dReboundCard-4).
 # `card.pointers` decides what a crossing publishes: `every-item` the build card, `at-transitions`
 # nothing, a follow re-rendering the section under both. WHAT THIS DOES NOT CHECK: that a record's text or
 # a fork is current between two boundaries; the section is as fresh as its last write.
@@ -3115,12 +3223,12 @@ run_item_boundary() { # slug · pointer · file -> 0 with the boundary's two lin
   py=$(resolve_python 2>/dev/null) || { printf 'no Python resolves on this node\n' > "$3"; return 1; }
   timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
     || { printf 'this node has no working timeout -k, so the read would be unbounded and none ran\n' > "$3"; return 1; }
-  timeout -k 2 "$CARD_POSITION_BOUND" "$py" "$pos" "$1" --boundary "$2" </dev/null > "$3.raw" 2>&1; rc=$?
+  timeout -k 2 "$CARD_BOUNDARY_BOUND" "$py" "$pos" "$1" --boundary "$2" </dev/null > "$3.raw" 2>&1; rc=$?
   if { [ "$rc" = 0 ] || [ "$rc" = 2 ]; } && tr -d '\r' < "$3.raw" | head -n 1 | grep -q '^boundary — '; then
     tr -d '\r' < "$3.raw" > "$3"; rm -f "$3.raw"; return 0
   fi
   case "$rc" in
-    124|137) printf 'the position read did not answer within %ss\n' "$CARD_POSITION_BOUND" > "$3" ;;
+    124|137) printf "the position read did not answer within %ss (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan\n" "$CARD_BOUNDARY_BOUND" > "$3" ;;
     *) LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
          NF && f == "" { f = $0 }
          END { if (f == "") f = "position.py --boundary exited " rc " and printed nothing"
@@ -3620,7 +3728,7 @@ run_mail_interrupts() { # slug · [--local] -> the interrupt — mailbox lines o
 
 if [ -n "$CARD" ]; then
   case "$CARD_VERB" in
-    write|replay|publish|follow|lookup|pointers|boundary)
+    write|replay|publish|follow|lookup|pointers|boundary|rebind)
       CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
       trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT ;;
   esac
@@ -3630,6 +3738,7 @@ if [ -n "$CARD" ]; then
   case "$CARD_VERB" in
     write)  write_card write; print_card_said ;;
     replay) print_replay; write_session_card - render; print_card_said ;;
+    rebind) write_card_rebind; print_card_said ;;
     append|check)
       CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
       trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT
