@@ -2054,11 +2054,13 @@ The return is the roles kit's refusal shape plus two fields, `breaker` and `coun
 From then on the `breaker` pack, on `PreToolUse` over the gated tools, <!-- usage: hook:breaker c04c26b8 --> refuses
 every call of that act, `BLOCKED by breaker: act <act id> ended by rule <pack>/<rule>`, with the return in its
 reason and the instruction to give it as the act's final answer. Its own refusals are journaled under
-`breaker/breaker-open` and never counted. The driver routes the return to the remedy's actor, and dispatching the
-unit again draws `re-dispatch` on the build's rework budget. The pack reads one file and starts no process. It
-ships with the runtime kit and is wired like any pack: `python <prefix>/settings-merge.py --fragment
-<prefix>/runtime/breaker-gate.fragment.json`. The dispatcher runs packs in fragment-path order, so a pack that sorts
-before it may answer an ended act's call first; that call is refused all the same.
+`breaker/breaker-open` and never counted. The driver routes the return to the remedy's actor with the roles kit's
+`handoff.py route-refusal --return <file>`, which draws one `re-dispatch` on the build's rework budget and ends its
+line `draw none · budget drawn`. It reads the build from the work order the return's `answers` names. The file the
+breaker writes has no `answers`, so over that file, or any return without one, it exits 2 and draws nothing. The
+pack reads one file and starts no process. It ships with the runtime kit and is wired like any pack:
+`python <prefix>/settings-merge.py --fragment <prefix>/runtime/breaker-gate.fragment.json`. The dispatcher runs
+packs in fragment-path order, so a pack that sorts before it may answer an ended act's call first; that call is refused all the same.
 
 **`remedy-call`: a remedy another guard refuses is refused at registration.** Every refusal row whose actor is
 `self` declares the tool call its remedy makes, or `none` where the remedy is to refrain or is no tool call. A row

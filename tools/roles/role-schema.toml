@@ -156,8 +156,11 @@ required = "optional"
 # every role's `return` carries beside its own template, declared once here and rendered under each
 # role's `## Return`. `actors` names who can perform the remedy, `build:<slug>` another build by its slug,
 # and roles_lib.REFUSAL_ROUTES routes each; a role whose own `outcome` set holds the arm's `outcome` value
-# is refused by check_roles.py's R2, so the arm cannot drift per role.
+# is refused by check_roles.py's R2, so the arm cannot drift per role. `optional`, in the grammar of a
+# role's own `return`, is what the runtime kit's refusal breaker adds to the refusal it writes
+# (TOOL-dWellOiledMachine-1006 S1): no role writes it, so no agent file names it.
 [return.refusal]
 outcome = "refused"
 fields = ["rule", "remedy", "actor"]
+optional = "breaker:open?, count:int?"
 actors = ["self", "producer", "driver", "owner", "build:<slug>"]

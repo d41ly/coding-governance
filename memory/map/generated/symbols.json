@@ -49413,6 +49413,11 @@
       "file": "tools/runtime/selftest.py"
     },
     {
+      "id": "run_breaker_draw",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "run_breakpoint_plant",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"

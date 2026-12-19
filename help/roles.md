@@ -470,7 +470,8 @@ agent itself; `producer`, the item whose output it was handed; `driver`; `owner`
 another build. The shape is declared once, in the roles kit's `role-schema.toml`, and every agent file
 shows it at the end of `## Return`. A role file whose own `outcome` set holds `refused` is refused by
 the catalogue checker. The return check refuses a refusal whose actor is none of the five, whose
-`build:` slug is not letters alone, or whose rule or remedy is empty, naming the field.
+`build:` slug is not letters alone, or whose rule or remedy is empty, naming the field. Two more fields,
+`breaker` and `count`, are optional: the refusal breaker writes them and no role does.
 
 `handoff.py route-refusal --return <file>` reads such a return and prints one `refusal —` line saying
 where it goes:
@@ -489,9 +490,20 @@ where it goes:
 - `build:<slug>`: `route ask build:<slug> · re-offer never`. The main loop files an ask for that build.
 
 Only a `self` refusal ever goes back to the agent that refused. Each line ends with the build and the
-rework draw. Record the refusal with the unattended driver's `--refused` and its `--rule`, `--remedy`
+rework draw you are to make.
+
+A return whose `breaker` reads `open` comes from an act the refusal breaker ended, and the verb makes that
+draw itself: one `re-dispatch` on the rework budget of the build its work order names, before it prints the
+route. The line then ends `draw none · budget drawn`, so draw nothing more. Once the budget is spent it ends
+`draw none · budget exhausted`, and the route is the one `--budget-spent` gives. Run the verb once per
+return, since each run draws. Where it cannot draw it exits 2 and prints no route: the return answers no
+work order, the work order names no build or no item, no loop kit is installed, or the budget refuses the
+draw. If the draw ran out of time it may have landed, and the message names the `budget.py state` command
+to read first.
+
+Record the refusal with the unattended driver's `--refused` and its `--rule`, `--remedy`
 and `--actor` flags, as the loop page says. The verb exits 0 printing the line, 1 naming each defect
-of a return that is no valid refusal, and 2 when a reader it asks refuses.
+of a return that is no valid refusal, and 2 when a reader it asks refuses or a breaker's draw is not made.
 
 ## How work passes to another session
 

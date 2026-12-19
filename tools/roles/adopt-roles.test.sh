@@ -2678,10 +2678,18 @@ check_arm "arm 42 AC2 the diff case over a gov-skeptic that reads no input:spec 
 # ---- pass that wrote this: `resolve_refusal_route` answering `bounded` for every actor, under which every route
 # ---- but `self` reds. WHAT IT DOES NOT CHECK: the driver's `--refused` record, which the unattended suite holds, or
 # ---- an attended owner.
+# ---- The breaker's draw (TOOL-dWellOiledMachine-1006 AC1 AC3 AC4 AC5 AC6), over the same fixture given the whole
+# ---- loop and memory-tree kits, which `budget.py` imports, and a run-state file for build tFix frozen at a budget of
+# ---- one lap. `check_return` passes `breaker` and `count` and refuses `shut` and any other field. A return without
+# ---- `breaker` adds no row; a breaker's return answering no work order, and one with `budget.py` moved aside, each
+# ---- exit 2 with no route and no row; the breaker's return then adds one `re-dispatch` row and closes `draw none ·
+# ---- budget drawn`; the next, the budget spent, adds none and answers `choose-ending`. The failing cases, owed at the
+# ---- close: `print_refusal_route` running no draw, under which the drawn line reds, and drawing for every refusal,
+# ---- under which the undrawn line does. WHAT IT DOES NOT CHECK: a draw past its bound, or one that is a git commit.
 build_fixture; _rc43=$?
 _pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
 mkdir -p "$FX/$_pk" && cp -R "$HERE/../policy"/. "$FX/$_pk"/ || _rc43=2
-A43=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
+A43=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
 fx, kit = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
 sys.path.insert(0, str(kit))
 import roles_lib as lib
@@ -2722,7 +2730,7 @@ def route(actor, *flags, **f):
     plant.write_text(ret(actor=actor, **f), encoding="utf-8")
     p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "route-refusal", "--return", plant.name, *flags],
                        cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return p.stdout.strip() if p.returncode == 0 else "exit %d %s" % (p.returncode, p.stderr.strip())
+    return p.stdout.strip() if p.returncode == 0 else "exit %d %s" % (p.returncode, (p.stdout + p.stderr).strip())
 print("self %d" % int("refusal — self · route retry · re-offer bounded" in route("self")))
 got = route("producer", answers="%s task-sha=%s" % (rel, sha))
 print("producer %d" % int("refusal — producer · route route-back · re-offer never · item item.design.unit-spec" in got))
@@ -2732,7 +2740,31 @@ print("owner %d" % int("refusal — owner · route owner · re-offer never · an
 print("build %d" % int("refusal — build:dPlanted · route ask build:dPlanted · re-offer never" in route("build:dPlanted")))
 got = route("owner", "--budget-spent")
 print("spent %d" % int("answer choose-ending · endings park-item > park-build > stop-run" in got and "resolve" not in got))
-' "$FX" "$FX/$KREL" 2>&1)
+trip = dict(breaker="open", count=3)
+print("fields %d" % int(said(actor="self", **trip) == [] and [d.split(" — ")[0] for d in said(
+    actor="self", breaker="shut", count="3", other=1)] == ["breaker", "count", "other"]))
+for home, src in zip(("loop", "memory-tree"), sys.argv[3:5]):
+    shutil.copytree(src, kit.parent / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+run, budget = fx / "mem/builds/tFix/RUN.md", kit.parent / "loop" / "budget.py"
+run.write_text("# tFix\n\n2026-11-23T10:00:00Z budget · frozen · 1 unit(s) · 1\n", encoding="utf-8")
+rows = lambda: run.read_text(encoding="utf-8").count("Z draw · re-dispatch · item.build.unit-pass · 1/1 · ")
+trip["answers"] = "%s task-sha=%s" % (rel, sha)
+got = route("self", answers=trip["answers"])
+print("undrawn %d" % int(got.endswith(" · build tFix · draw re-dispatch") and rows() == 0))
+got = route("self", breaker="open", count=3)
+print("unanswered %d" % int(got.startswith("exit 2 handoff: route-refusal: ") and "names no work order it answers" in got
+                            and rows() == 0))
+budget.rename(budget.with_suffix(".aside"))
+got = route("self", **trip)
+budget.with_suffix(".aside").rename(budget)
+print("nokit %d" % int(got.startswith("exit 2 handoff: route-refusal: ") and "no loop kit" in got and rows() == 0))
+got = route("self", **trip)
+print("drawn %d" % int(got.startswith("refusal — self · route retry") and got.endswith(" · draw none · budget drawn")
+                       and rows() == 1))
+got = route("owner", **trip)
+print("exhausted %d" % int("answer choose-ending" in got and got.endswith(" · draw none · budget exhausted")
+                           and run.read_text(encoding="utf-8").count("Z draw · ") == 1))
+' "$FX" "$FX/$KREL" "$LOOP_SRC" "$MT_SRC" 2>&1)
 A43=${A43//$'\r'/}
 check_arm "arm 43 AC3 every scaffolded agent file counts one outcome: refused" \
    "$([ "$_rc43" = 0 ] && [[ $A43 == *'rendered 1'* ]] && echo 1 || echo 0)"
@@ -2756,7 +2788,19 @@ check_arm "arm 43 AC1 a build:dPlanted refusal routes to an ask for that build, 
    "$([[ $A43 == *'build 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 43 AC5 under --budget-spent the owner refusal answers choose-ending among the three endings" \
    "$([[ $A43 == *'spent 1'* ]] && echo 1 || echo 0)"
-[ "$A43" = $'rendered 1\nredeclared 1\nnobody 1\nempty 1\nplanted 1\nself 1\nproducer 1\ndriver 1\nowner 1\nbuild 1\nspent 1' ] \
+check_arm "arm 43 1006 AC1 the refusal arm admits the breaker's two fields, and refuses another value or field" \
+   "$([[ $A43 == *'fields 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC4 a refusal without breaker draws nothing and names the draw its caller makes" \
+   "$([[ $A43 == *'undrawn 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC5 a breaker's return answering no work order exits 2, no route printed and nothing drawn" \
+   "$([[ $A43 == *'unanswered 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC5 ...and so does one with no loop kit to draw through, naming it" \
+   "$([[ $A43 == *'nokit 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC3 a breaker's return draws one re-dispatch on the marker's build and item" \
+   "$([[ $A43 == *$'\ndrawn 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC6 over a spent budget it draws nothing and the owner route answers choose-ending" \
+   "$([[ $A43 == *'exhausted 1'* ]] && echo 1 || echo 0)"
+[ "$A43" = $'rendered 1\nredeclared 1\nnobody 1\nempty 1\nplanted 1\nself 1\nproducer 1\ndriver 1\nowner 1\nbuild 1\nspent 1\nfields 1\nundrawn 1\nunanswered 1\nnokit 1\ndrawn 1\nexhausted 1' ] \
    || printf '    %s\n' "${A43//$'\n'/$'\n'    }"
 
 # ---- arm 44 (TOOL-dBoundRoles-59 AC1 AC2): `check_role_reads` folds each `reads` entry through the installed kit's

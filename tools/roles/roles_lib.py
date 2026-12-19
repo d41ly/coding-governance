@@ -278,10 +278,12 @@ REFUSAL_ROUTES = {"self": ("retry", "bounded", "re-dispatch"),
 
 def load_refusal_arm():
     """The `[return.refusal]` table of `role-schema.toml` beside this file (TOOL-dBoundRoles-26 S1), the arm
-    every role's `return` carries, as `{"outcome", "fields", "actors"}`: `outcome` one closed-set value,
-    `fields` its named fields, `actor` among them, and `actors` each actor form, a `<kind>:<slug>` form
-    naming its slug by the placeholder `<slug>`. RolesError, R2, naming the file where the table is absent
-    or breaks one of those shapes, or where the actor kinds are not `REFUSAL_ROUTES`' keys, both ways."""
+    every role's `return` carries, as `{"outcome", "fields", "optional", "actors"}`: `outcome` one closed-set
+    value, `fields` its named fields, `actor` among them, `optional` the `(name, type, True)` triples of the
+    fields the refusal breaker adds, read by `parse_return_template` (TOOL-dWellOiledMachine-1006 S1), and
+    `actors` each actor form, a `<kind>:<slug>` form naming its slug by the placeholder `<slug>`. RolesError,
+    R2, naming the file where the table is absent or breaks one of those shapes, or where the actor kinds are
+    not `REFUSAL_ROUTES`' keys, both ways."""
     path = pathlib.Path(__file__).absolute().parent / ROLE_SCHEMA
     where = path.as_posix()
     try:
@@ -297,6 +299,14 @@ def load_refusal_arm():
     if not isinstance(fields, list) or "actor" not in fields or not all(
             isinstance(f, str) and RETURN_NAME_RE.match(f) and f != "outcome" for f in fields):
         raise RolesError("%s: R2 — [return.refusal] fields %r is no list of field names holding actor" % (where, fields))
+    try:   # the template grammar wants an `outcome`, so the arm's own leads and is dropped
+        optional = parse_return_template("outcome:%s, %s" % (outcome, arm.get("optional")))[1:]
+    except RolesError as e:
+        raise RolesError("%s: %s, in [return.refusal] optional" % (where, e))
+    bad = [name for name, _kind, spare in optional if not spare or name in fields or name == "answers"]
+    if bad:
+        raise RolesError("%s: R2 — [return.refusal] optional names %s, which is no `<name>:<type>?` entry of a "
+                         "field the arm does not already hold" % (where, ", ".join(bad)))
     if not isinstance(actors, list) or not actors or not all(
             isinstance(a, str) and re.fullmatch(r"[a-z]+(:<slug>)?", a) for a in actors):
         raise RolesError("%s: R2 — [return.refusal] actors %r is no list of <kind> or <kind>:<slug> forms"
@@ -305,7 +315,7 @@ def load_refusal_arm():
     if sorted(kinds) != sorted(REFUSAL_ROUTES):
         raise RolesError("%s: R2 — [return.refusal] actors name the kinds %s, and REFUSAL_ROUTES routes %s"
                          % (where, ", ".join(kinds), ", ".join(REFUSAL_ROUTES)))
-    return {"outcome": outcome, "fields": list(fields), "actors": list(actors)}
+    return {"outcome": outcome, "fields": list(fields), "optional": optional, "actors": list(actors)}
 #: Where each writer class's output lives, spelled as `output` must carry it (R14) and as a rendered
 #: role's ceiling names it. The product class has no single folder, so its spelling is the conf key
 #: that declares its paths.
@@ -445,7 +455,8 @@ def parse_return_template(value):
 
 def render_refusal_arm(arm):
     """The one line naming the refusal arm `arm`, `load_refusal_arm`'s, that `## Return` closes with
-    (TOOL-dBoundRoles-26 S1): its `outcome: <value>`, then each field, `actor` as one of its forms."""
+    (TOOL-dBoundRoles-26 S1): its `outcome: <value>`, then each field, `actor` as one of its forms. The
+    `optional` fields are not named: the refusal breaker writes them and no role does."""
     fields = ["%s (%s)" % (f, "one of " + ", ".join(arm["actors"]) if f == "actor" else "text") for f in arm["fields"]]
     return "Or refuse, returning outcome: %s; %s." % (arm["outcome"], "; ".join(fields))
 
@@ -453,8 +464,9 @@ def render_refusal_arm(arm):
 def check_refusal_arm(obj, arm=None):
     """The defect lines of a refused return object `obj` read against the refusal arm (TOOL-dBoundRoles-26 S2),
     `arm` `load_refusal_arm`'s when None; `[]` for a valid refusal. Each arm field absent or not a non-empty
-    string, a `remedy` spelling the record's separator ` · ` or a line break, and an `actor` none of the arm's
-    forms, a `<kind>:<slug>` form's slug off `SLUG_RE` included, is one line naming the field."""
+    string, a `remedy` spelling the record's separator ` · ` or a line break, an `actor` none of the arm's
+    forms, a `<kind>:<slug>` form's slug off `SLUG_RE` included, and an `optional` field that is present and
+    `check_return_value` refuses, is one line naming the field; an absent optional field is no defect."""
     arm = arm or load_refusal_arm()
     defects = []
     for name in arm["fields"]:
@@ -467,6 +479,9 @@ def check_refusal_arm(obj, arm=None):
     actor = obj.get("actor")
     if isinstance(actor, str) and actor.strip() and derive_refusal_kind(actor, arm) is None:
         defects.append("actor — %s is none of %s" % (json.dumps(actor, ensure_ascii=False)[:80], ", ".join(arm["actors"])))
+    for name, kind, _optional in arm["optional"]:
+        if name in obj:
+            defects += check_return_value(name, kind, obj[name], ".")
     return defects
 
 
@@ -1925,9 +1940,10 @@ def check_return(role, text, root=None, work_order=None):
     bound (TOOL-dBoundRoles-23 S3).
 
     A return whose `outcome` is the refusal arm's, `load_refusal_arm`'s `refused`, is read against that arm
-    rather than the role's template, the role's own `answers` field kept beside it: each arm field is graded
-    by `check_refusal_arm`, an `actor` outside the arm's five forms and an empty `rule` or `remedy` each a line
-    naming the field, and a field neither names is a defect as above (TOOL-dBoundRoles-26 S2).
+    rather than the role's template, the role's own `answers` field kept beside it: each arm field, its
+    `optional` ones included, is graded by `check_refusal_arm`, an `actor` outside the arm's five forms and an
+    empty `rule` or `remedy` each a line naming the field, and a field neither names is a defect as above
+    (TOOL-dBoundRoles-26 S2).
 
     WHAT THIS DOES NOT CHECK: that an `answers` is present where the work order is given, the field's
     presence being TOOL-dBoundRoles-17's; what a `text` value says; nor which commit a `sha` names; nor a
@@ -1952,7 +1968,7 @@ def check_return(role, text, root=None, work_order=None):
     refusing = False
     if obj is None or obj.get("outcome") == arm["outcome"]:
         shape = [("outcome", (arm["outcome"],), False)] + [(f, "text", False) for f in arm["fields"]] \
-            + [t for t in template if t[0] == "answers"]
+            + arm["optional"] + [t for t in template if t[0] == "answers"]
         refused, _why = extract_return_object(text, shape + ([] if any(t[0] == "answers" for t in shape)
                                                              else [("answers", "text", True)]))
         if isinstance(refused, dict) and refused.get("outcome") == arm["outcome"]:
@@ -1961,8 +1977,9 @@ def check_return(role, text, root=None, work_order=None):
         return ["return object — %s" % why]
     kinds = {name: kind for name, kind, _optional in template}
     defects = check_refusal_arm(obj, arm) if refusing else []
+    graded = arm["fields"] + [t[0] for t in arm["optional"]] if refusing else []
     for name, kind, optional in template:
-        if refusing and name in arm["fields"]:
+        if name in graded:
             continue
         if name in obj:
             defects += check_return_value(name, kind, obj[name], root)

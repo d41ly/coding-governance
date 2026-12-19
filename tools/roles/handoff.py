@@ -294,9 +294,15 @@ owner` with the owner-question reader's answer for the kind `refusal`, the owner
 `--budget-spent`, the build's rework budget spent as the loop kit's `budget.py` states it, an answer of
 `best-effort-recorded` is `choose-ending · endings park-item > park-build > stop-run`; `build:<slug>` is `route
 ask build:<slug>`. Every route but `retry` re-offers `never`, and each line closes with `build <slug>`, the
-answered marker's or `-`, and the rework draw. It performs no remedy and writes nothing. Exit 0 printing the
-line, 1 with one line per defect for a return that does not read or is no valid refusal, and 2 where the arm
-or a reader the route asks refuses, naming it.
+answered marker's or `-`, and the rework draw the caller is to make. It performs no remedy, and its one write is
+the draw of a return the refusal breaker ended (TOOL-dWellOiledMachine-1006): where the return's `breaker` reads
+`open`, it runs the loop kit's `budget.py draw --build <build> --cause re-dispatch --item <item>` once, the build
+and item the answered marker's, `run_breaker_draw`, and its line then closes `draw none · budget drawn`, or over a
+spent budget, the route resolved as under `--budget-spent`, `draw none · budget exhausted`. What `budget.py` prints
+goes to stderr. A second run over one such return draws a second time. Exit 0 printing the line, 1 with one line per
+defect for a return that does not read or is no valid refusal, and 2, naming it and printing no route, where the arm
+or a reader the route asks refuses, or a breaker's return answers no work order, its marker names no build or no
+item, no loop kit resolves, or the draw is refused or does not answer.
 
 Sources, by key family: `task:` the card's `## task` field, read by the kickoff checker's grammar
 (stated above its `check_card_task`, and ported here because that one is shell) under the labels
@@ -469,6 +475,8 @@ MAIL_HOME, MAIL_SCRIPT, INTAKE_KIND = "unattended", "unattended.sh", "intake"
 SEND_INPUTS = ("question", "goal", "todo", "route")
 SEND_RECIPIENTS = ("build:", "unit:")
 MAIL_BOUND_S = 300
+#: How long `route-refusal`'s draw may take: on a build with a transition log it is a git commit, hooks and all.
+DRAW_BOUND_S = 300
 ROLE_SLOT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 SLUG_RE = lib.SLUG_RE
 UNIT_RE = lib.load_slug_pattern(lambda g: r"^[A-Z]+-((?:" + g.slug_class + r"))-[0-9]+$")
@@ -2508,13 +2516,47 @@ def check_return_file(root, slot, path):
     return defects, text
 
 
+def run_breaker_draw(root, marker):
+    """`drawn` or `exhausted`: one `re-dispatch` drawn on the build and item of the work order marker `marker`, for
+    an act the refusal breaker ended (TOOL-dWellOiledMachine-1006 S2), by the loop kit's `budget.py draw` run once
+    in `root` under `DRAW_BOUND_S`, its output relayed to stderr. RolesError where no loop kit resolves and where
+    the draw is refused, exits any other way or does not answer. Its output goes to a file and no pipe, since a
+    commit hook it started would hold a pipe open past the bound."""
+    build, item = marker.group("build"), marker.group("item")
+    try:
+        script = lib.resolve_kit_dir("loop", "budget.py", KIT_DIR) / "budget.py"
+    except LookupError as e:
+        raise lib.RolesError("the breaker's draw on %s has no loop kit to run it — %s" % (build, e))
+    with tempfile.TemporaryFile() as out:
+        try:
+            code = subprocess.run([sys.executable, str(script), "draw", "--build", build, "--cause", "re-dispatch",
+                                   "--item", item], cwd=str(root), stdin=subprocess.DEVNULL, stdout=out,
+                                  stderr=subprocess.STDOUT, timeout=DRAW_BOUND_S,
+                                  env=dict(os.environ, PYTHONIOENCODING="utf-8")).returncode
+        except subprocess.TimeoutExpired:
+            raise lib.RolesError("the breaker's draw on %s did not return within %d s and may have landed: read "
+                                 "`budget.py state --build %s` before running this again" % (build, DRAW_BOUND_S, build))
+        except OSError as e:
+            raise lib.RolesError("the breaker's draw on %s did not start: %s" % (build, e))
+        out.seek(0)
+        said = out.read().decode("utf-8", "replace").replace("\r\n", "\n").strip()
+    if code not in (0, 3):
+        raise lib.RolesError("the breaker's draw on %s exited %d: %s"
+                             % (build, code, said.split("\n")[-1] or "nothing printed"))
+    sys.stderr.buffer.write((said + "\n").encode("utf-8"))
+    return "exhausted" if code == 3 else "drawn"
+
+
 def print_refusal_route(root, path, budget_spent=False):
     """`route-refusal`'s exit status (TOOL-dBoundRoles-26 S4), as the module doc states: the refused return in
     the file `path`, read from `root` when relative, routed by `lib.resolve_refusal_route` and printed as one
     `refusal — <actor> · route <route> · re-offer <bounded|never>` line and its trailing fields; its role and
     build the marker's of the work order its `answers` names, `lib.read_answered_work_order`'s, else `-`. A
     return that does not read, is no refusal or fails `lib.check_refusal_arm` prints one line per defect and
-    exits 1; a refusal of the reader the route asks, the owner-question reader's, raises RolesError."""
+    exits 1; a refusal of the reader the route asks, the owner-question reader's, raises RolesError. A return
+    whose `breaker` reads `open` is drawn for, `run_breaker_draw`'s, after its route resolves, since a lap drawn
+    before a reader refused would be drawn again by the next run; RolesError where it answers no work order, or
+    one whose marker names no build or item (TOOL-dWellOiledMachine-1006 S2, S3)."""
     arm = lib.load_refusal_arm()
     p = pathlib.Path(path)
     p = p if p.is_absolute() else root / p
@@ -2524,7 +2566,7 @@ def print_refusal_route(root, path, budget_spent=False):
         print("return object — %s cannot be read as UTF-8: %s" % (p.as_posix(), getattr(e, "strerror", None) or e))
         return 1
     obj, why = lib.extract_return_object(text, [("outcome", (arm["outcome"],), False), ("answers", "text", True)]
-                                         + [(f, "text", False) for f in arm["fields"]])
+                                         + [(f, "text", False) for f in arm["fields"]] + arm["optional"])
     if obj is None or obj.get("outcome") != arm["outcome"]:
         print("outcome — %s" % (why if obj is None else "%s is not %s, so the return is no refusal to route"
                                 % (json.dumps(obj.get("outcome"), ensure_ascii=False)[:80], arm["outcome"])))
@@ -2533,9 +2575,21 @@ def print_refusal_route(root, path, budget_spent=False):
     if defects:
         sys.stdout.buffer.write(("\n".join(defects) + "\n").encode("utf-8"))
         return 1
-    marker = lib.read_answered_work_order(root, obj["answers"])[2] if obj.get("answers") is not None else None
-    route = lib.resolve_refusal_route(obj, marker.group("role") if marker else "-",
-                                      marker.group("build") if marker else "-", root, budget_spent)
+    rel, _text, marker, why = (None, None, None, "the return names no work order it answers") \
+        if obj.get("answers") is None else lib.read_answered_work_order(root, obj["answers"])
+    opened = obj.get("breaker") == "open"
+    if opened and not marker:
+        raise lib.RolesError("the breaker's draw has no build to land on: %s" % why)
+    if opened and "-" in (marker.group("build"), marker.group("item") or "-"):
+        raise lib.RolesError("the breaker's draw needs a build and an item, and the marker of %s names build=%s "
+                             "item=%s" % (rel, marker.group("build"), marker.group("item") or "-"))
+    who = (marker.group("role"), marker.group("build")) if marker else ("-", "-")
+    route = lib.resolve_refusal_route(obj, *who, root, budget_spent)
+    if opened:
+        answer = run_breaker_draw(root, marker)
+        if answer == "exhausted":
+            route = lib.resolve_refusal_route(obj, *who, root, True)
+        route["fields"][-1] = "draw none · budget %s" % answer   # the route's last field is its draw
     line = "refusal — %s · route %s · re-offer %s" % (route["actor"], route["route"], route["reoffer"])
     sys.stdout.buffer.write(("".join([line] + [" · " + f for f in route["fields"]]) + "\n").encode("utf-8"))
     return 0

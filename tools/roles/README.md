@@ -834,6 +834,13 @@ place --request <content key> --return <file>`, then `placement.py check --reque
 return goes through `handoff.py route-refusal --return <file>`, and the scout is spawned again only on a `self`
 route, a malformed return or a refusal of either command.
 
+`route-refusal` writes one thing. A return whose `breaker` reads `open`, the field the runtime kit's refusal breaker
+adds to the refusal it writes, ended its act, so the door draws one `re-dispatch` on the rework budget of the build
+the answered work order's marker names, through the loop kit's `budget.py draw`, and its line closes
+`draw none · budget drawn`, or `draw none · budget exhausted` once that budget is spent
+(TOOL-dWellOiledMachine-1006). Run it once per return: each run draws. A draw it cannot make exits 2 and prints no
+route.
+
 The render substitutes three tokens literally: `{{KIT_DIR}}` and `{{TOOL_ROOT}}`, derived by the
 same `.git` walk the unattended adopter uses, and `{{MEMORY_ROOT}}`, read from `.memory-tree.conf`.
 An empty derivation, an absent conf or a blank key exits 2; a `{{` surviving the render exits 1
