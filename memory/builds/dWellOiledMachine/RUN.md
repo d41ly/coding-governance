@@ -1478,3 +1478,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-19T19:54:08Z fix-pass · item TOOL-dWellOiledMachine-1000 · reason reds 0 · CONVERGED
 
 2026-12-19T19:54:15Z fix-pass · item TOOL-dWellOiledMachine-1002 · reason reds 0 · CONVERGED
+
+2026-12-19T20:11:43Z dispatch · item 68954234 TOOL-dWellOiledMachine-1008 · reason help/runtime.md memory/map/generated/symbols.json tools/playbook/README.md tools/playbook/render_playbook.py tools/run-gates/selftest-budgets.txt tools/runtime/workspace.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1008-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-1008.md memory/map/generated/symbols.json
+
+2026-12-19T20:11:49Z brief · item TOOL-dWellOiledMachine-1008 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-19T20:28:45Z fix-pass · item TOOL-dWellOiledMachine-1008 · reason reds 0 · CONVERGED

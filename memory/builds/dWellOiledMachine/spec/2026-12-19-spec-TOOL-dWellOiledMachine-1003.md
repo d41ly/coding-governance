@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1003 — `budget.py disposition --build <slug> --item <tag>`: one read-only verb prints the path of the disposition record that releases an item, and Plan's ratification reads its fallback through it
 
-**Status:** SPECCED · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 96 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dDeclaredLoop-122
+**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base ce47cf6a0 · streams tooling · order 96 · advances TOOL-dWellOiledMachine-62 · closes TOOL-dDeclaredLoop-122
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
