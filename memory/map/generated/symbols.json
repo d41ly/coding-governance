@@ -1268,6 +1268,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "add_leg_reader",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "add_local_scope",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -7678,6 +7683,21 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "check_descriptor_catalog_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_descriptor_key_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_descriptor_keys",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_design_blank",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -11353,6 +11373,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "check_selftest_guard_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_serves_aliases",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -14928,6 +14953,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_catalog_gaps",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_catalogue_rel",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -16008,6 +16038,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "derive_guard_misses",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_guardable_reads",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -16796,6 +16831,11 @@
       "id": "derive_load_set",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "derive_loaded_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "derive_location",
@@ -21596,6 +21636,11 @@
       "id": "load_baseline",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "load_catalog_module",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "load_catalogue",
@@ -27851,6 +27896,11 @@
       "id": "read_cases",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "read_catalog_keys",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "read_catalogue_row",
@@ -48696,6 +48746,11 @@
       "id": "scan_legacy_records",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "scan_literal_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "scan_live_packets",
