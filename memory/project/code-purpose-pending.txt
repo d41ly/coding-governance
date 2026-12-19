@@ -2135,6 +2135,13 @@ tools/memory-tree/build_records.py::check_door_header_plant.check_case	none	1	a0
 tools/memory-tree/build_records.py::check_door_header_plant.read_header	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_door_header_plant.run_door	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_door_header_plant.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/build_records.py::check_fold_plant.derive_outside_region	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.derive_record_id	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.read_specs	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.run_case	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.run_fold	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.run_git	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::check_fold_plant.write_deviation	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
 tools/memory-tree/build_records.py::check_red_fix_rerun_plant.write_commit	none	1	d5d557a749d2909025379b67452ce5a8a5e8b7c9	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_after	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_ancestor	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
@@ -2150,6 +2157,8 @@ tools/memory-tree/build_records.py::read_transition.check_fields	none	1	a052fc6b
 tools/memory-tree/build_records.py::run_fixture.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::run_fixture.run_join	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::run_fixture.write_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/build_records.py::write_spec_fold.derive_other	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
+tools/memory-tree/build_records.py::write_spec_fold.derive_refusal	none	1	9644d5af79cc9835e8418941d4a20b3ea8dc3f2f	seeded
 tools/memory-tree/check-arms.py::_w	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-arms.py::check_refusal_sites.render_unpinned	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-arms.py::classify	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
