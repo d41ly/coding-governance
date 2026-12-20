@@ -1210,7 +1210,7 @@ def test_conformance():
               bad[0] == 1 and "tools/fx/kit.toml · ships a.fragment.json run by node" in bad[1]
               and ".governance/deploy.toml · toolchain_notes names no node" in bad[1] and "2 refused" in bad[1]
               and fixed[0] == 0 and ", 0 refused" in fixed[1], (bad, fixed))
-        (troot / "runtime" / "a.fragment.json").write_text("{}\n", encoding="utf-8", newline="\n")
+        (troot / HERE.name / "a.fragment.json").write_text("{}\n", encoding="utf-8", newline="\n")
         held = run_conf("--check-toolchain", str(troot))
         check("36 AC9 the runtime kit's floor table declares node for the node fragment it ships",
               held[0] == 0 and ", 0 refused" in held[1], held)
