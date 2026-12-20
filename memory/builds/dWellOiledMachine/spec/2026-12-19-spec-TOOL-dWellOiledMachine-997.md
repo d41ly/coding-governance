@@ -201,21 +201,21 @@ each with exactly one DEFERRED row and no other status row (PINNED 2026-12-19). 
 one. Ask 62 is the fourteenth, and S6 links it, so it derives SPECCED or INPROGRESS while this unit
 is open and CLOSED after. The other thirteen are S8's:
 
-| Ask | Its DEFERRED row | `until` |
+| Its DEFERRED row | Ask | `until` |
 |---|---|---|
-| `TOOL-dBoundRoles-28` | `memory/builds/dBoundRoles/BACKLOG.md:59` | `TOOL-dBoundRoles-17` |
-| `TOOL-dBoundRoles-29` | `memory/builds/dBoundRoles/BACKLOG.md:60` | `TOOL-dBoundRoles-20` |
-| `TOOL-dBoundRoles-30` | `memory/builds/dBoundRoles/BACKLOG.md:61` | `TOOL-dBoundRoles-15` |
-| `TOOL-dBoundRoles-31` | `memory/builds/dBoundRoles/BACKLOG.md:62` | `TOOL-dBoundRoles-15` |
-| `TOOL-dBoundRoles-32` | `memory/builds/dBoundRoles/BACKLOG.md:63` | `TOOL-dBoundRoles-22` |
-| `TOOL-dBoundRoles-33` | `memory/builds/dBoundRoles/BACKLOG.md:64` | `TOOL-dBoundRoles-20` |
-| `TOOL-dBoundRoles-34` | `memory/builds/dBoundRoles/BACKLOG.md:65` | `TOOL-dBoundRoles-26` |
-| `TOOL-dBoundRoles-35` | `memory/builds/dBoundRoles/BACKLOG.md:66` | `TOOL-dBoundRoles-12` |
-| `TOOL-dBoundRoles-36` | `memory/builds/dBoundRoles/BACKLOG.md:67` | `TOOL-dBoundRoles-2` |
-| `TOOL-dBoundRoles-75` | `memory/builds/dBoundRoles/BACKLOG.md:84` | `TOOL-dWellOiledMachine-49` |
-| `TOOL-dGroundRules-13` | `memory/builds/dGroundRules/BACKLOG.md:26` | `TOOL-dGroundRules-6` |
-| `KICK-dKeptSession-29` | `memory/builds/dKeptSession/BACKLOG.md:32` | `KICK-dKeptSession-65` |
-| `TOOL-dPlacedRequest-22` | `memory/builds/dPlacedRequest/BACKLOG.md:52` | `TOOL-dPlacedRequest-64` |
+| `memory/builds/dBoundRoles/BACKLOG.md:59` | `TOOL-dBoundRoles-28` | `TOOL-dBoundRoles-17` |
+| `memory/builds/dBoundRoles/BACKLOG.md:60` | `TOOL-dBoundRoles-29` | `TOOL-dBoundRoles-20` |
+| `memory/builds/dBoundRoles/BACKLOG.md:61` | `TOOL-dBoundRoles-30` | `TOOL-dBoundRoles-15` |
+| `memory/builds/dBoundRoles/BACKLOG.md:62` | `TOOL-dBoundRoles-31` | `TOOL-dBoundRoles-15` |
+| `memory/builds/dBoundRoles/BACKLOG.md:63` | `TOOL-dBoundRoles-32` | `TOOL-dBoundRoles-22` |
+| `memory/builds/dBoundRoles/BACKLOG.md:64` | `TOOL-dBoundRoles-33` | `TOOL-dBoundRoles-20` |
+| `memory/builds/dBoundRoles/BACKLOG.md:65` | `TOOL-dBoundRoles-34` | `TOOL-dBoundRoles-26` |
+| `memory/builds/dBoundRoles/BACKLOG.md:66` | `TOOL-dBoundRoles-35` | `TOOL-dBoundRoles-12` |
+| `memory/builds/dBoundRoles/BACKLOG.md:67` | `TOOL-dBoundRoles-36` | `TOOL-dBoundRoles-2` |
+| `memory/builds/dBoundRoles/BACKLOG.md:84` | `TOOL-dBoundRoles-75` | `TOOL-dWellOiledMachine-49` |
+| `memory/builds/dGroundRules/BACKLOG.md:26` | `TOOL-dGroundRules-13` | `TOOL-dGroundRules-6` |
+| `memory/builds/dKeptSession/BACKLOG.md:32` | `KICK-dKeptSession-29` | `KICK-dKeptSession-65` |
+| `memory/builds/dPlacedRequest/BACKLOG.md:52` | `TOOL-dPlacedRequest-22` | `TOOL-dPlacedRequest-64` |
 
 The rows land in the pass commit with S7. V10 reds hygiene check 9 through `gen_build_index.py
 --check`, so S7 alone refuses its own commit, as unit 973's pass met at 7554681c2. A cross-file

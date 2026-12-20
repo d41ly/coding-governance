@@ -319,11 +319,11 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1010 — sixteen declaration legs green: registries, catalogues, ledgers and one charter render that did not say what the tree holds](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1010.md) | 103 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1011 — the gate sweep's suite reds: expectations left stale, one real defect in the spec-audit pack, two merged texts in the region, and one merge arm](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md) | 104 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1013 — the last reds of the gate sweep over all 170 built units, and one mirror read that drops a key](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md) | 105 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
+| [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | INPROGRESS | rev-2 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1002 bound to this build, across 4 record folder(s).
+Records: 1005 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -522,7 +522,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1015-adopt-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md` and 439 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1015-table-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1015-adopt-brief.md` and 442 more under prompts/ |
 | reviews | `2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md`, `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md` and 211 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

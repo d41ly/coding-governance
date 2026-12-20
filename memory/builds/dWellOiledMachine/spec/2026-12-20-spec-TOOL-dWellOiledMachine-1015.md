@@ -1,13 +1,16 @@
 # TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-2 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-1-prompt-writer.md) | log | — |
+| [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-2-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-2-spec-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-adopt-brief.md) | journal | — |
+| [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-table-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-table-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
@@ -23,7 +26,9 @@ build's own are left, and no converged unit's fix pass may take them. This unit 
 - **S2** — In spec TOOL-dWellOiledMachine-997, the table of thirteen asks under §4 "M2: V10 sees a released
   hold" puts the column `Its DEFERRED row` first and the column `Ask` second. `until` stays third. The
   header and the thirteen rows swap their first two cells, and no word changes. That spec is CLOSED, so the
-  edit is this unit's: its status, its rev and its revision log stay as they are. Observed by AC2 and AC3.
+  edit is this unit's: its status, its rev and its revision log stay as they are. The spec writer makes
+  this edit, not the builder, since the write guard gives the spec class to the role `gov-spec-writer`
+  alone. Observed by AC2 and AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -101,6 +106,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1015-adopt-brief.
+- rev-2 · 2026-12-20 · S2 · the spec writer makes the edit, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1015-table-brief.
 
 ## 10. Reuse audit
 
