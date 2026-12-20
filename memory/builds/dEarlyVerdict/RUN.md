@@ -12,9 +12,9 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 asks-at-landing: TOOL-dEarlyVerdict-9=OPEN TOOL-dEarlyVerdict-11=OPEN TOOL-dEarlyVerdict-12=OPEN TOOL-dEarlyVerdict-13=OPEN
 units-at-landing: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-10
 hold-run: 
-hold-streak: 1 · at 0d8862cf
+hold-streak: 1 · at 8bc0e029
 resume-owed: none · owner
-held-at: 2026-12-20T14:55:40Z
+held-at: 2026-12-20T16:00:07Z
 hold-reason: the owner answered on 2026-12-20: land without slow suites; red fixes 3 and 5 name the routed-commits selftest, a held leg with no green in the ledger, so the close cannot meet gates-green; the owner's answer approves the landing with that leg owed
 hold-until: owner
 hold-code: owner-decision
@@ -23,8 +23,8 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 4ee3c011313a5d2ecc30ecb106e1b287dec77e24 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 9616e17e4e6a33d390f798ec658fd90e1d3126d4
-phase: VERIFYING
+witness: 8bc0e0292a35b63e2fc0debcbfbd7b5ac42dc140
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-bouman-d3ec49
@@ -153,3 +153,7 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-20T14:55:43Z hold · item owner-decision · reason until owner · reaped 55d84144 · resume none(owner)
 
 2026-12-20T15:44:43Z resume · item dEarlyVerdict · reason held · keepalive 91fbafd9 · manual
+
+2026-12-20T16:00:09Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dEarlyVerdict && bash tools/push-main.sh --land --slug dEarlyVerdict && bash tools/unattended/unattended.sh --settle dEarlyVerdict
+
+2026-12-20T16:00:09Z hold · item owner-decision · reason until owner · reaped 91fbafd9 · resume none(owner)
