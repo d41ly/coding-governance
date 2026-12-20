@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them
 
-**Status:** OPEN · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
+**Status:** INPROGRESS · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
