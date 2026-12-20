@@ -2617,7 +2617,7 @@ for sgib_i in 1 2 3 4 5 6 7 8; do [ -f "$sgib/done-stale" ] && [ -f "$sgib/done-
 # WHAT THIS DOES NOT CHECK: the real policy reader, the real kickoff checker, or a card file the card
 # engine wrote; rule 9's spawn rows are the spawn guard's own suite's.
 sgaf="$TMP/sgaf"; mkdir -p "$sgaf"
-for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable; do
+for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable lane-open lane-shut records-write records-commit commit-stages routes-values; do
   bash "$HERE/actions-free.fixture.sh" --plant "$sgaf_p" > "$sgaf/$sgaf_p" 2>&1
 done
 # check_free_line <name> <case> <value> <call> <what follows the call: exit <code>, or the log's count> [needle ...]:
@@ -2686,6 +2686,47 @@ check_free_line "KICK-aKeptRoute-2 AC2 a write refused at item none carries no l
 check_free_line "KICK-aKeptRoute-2 AC3 a commit from another tree lists the tree and the item together" commit-tree read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'the card was written in another tree' "$sgaf_h" ' ¶   tree — ' ' ¶   item — ' '! ¶   ready — ' '! ¶   route — '
 check_free_line "KICK-aKeptRoute-2 AC4 an un-oriented card in another tree lists READY, the tree and the route" commit-unoriented read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'this session has not kicked off' "$sgaf_h" ' ¶   ready — ' ' ¶   tree — ' ' ¶   route — ' 'under ## route: /session-kickoff' '! ¶   item — '
 check_free_line "KICK-aKeptRoute-2 AC5 a card file that does not read leaves the refusal standing, the item unjudged" commit-unreadable read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' ' ¶   ready — ' ' ¶   route — ' '! ¶   item — ' '! ¶   tree — '
+# TOOL-dSettledFork-3 AC1-AC6: at item none the default admits a red fix and the routed build's records, every
+# path the act names covered, and refuses the rest with two more lines. Staged against the base hook
+# every row admitted under the default exits 2 and reds, and every commit or write it refuses lacks the
+# two added lines and reds; the push row and the five AC6 rows hold what the base answers.
+# WHAT THIS DOES NOT CHECK: the real ledger, descriptor or lane key, or a card the real engine wrote.
+# These 37 rows raise FLOOR_ASSERTIONS from 889 to 926: 4 for AC1, 6 each for AC2, AC3 and AC4, 10 for
+# AC5 and 5 for AC6, counted by hand under the pin's rule.
+sgaf_two='Two acts are admitted at item — none: a red fix, while a leg is recorded red on this branch, and the records of tFix, below memory/builds/tFix/.'
+sgaf_stage='stage first, then commit in a call of its own'
+check_free_line "TOOL-dSettledFork-3 AC1 an Edit of a product path passes while a leg is red" lane-open read-only-probes 'Edit src/a.js' "exit 0" 'open red leg(s): tFix leg'
+check_free_line "TOOL-dSettledFork-3 AC1 a commit staging it alone passes" lane-open read-only-probes 'commit src/a.js' "exit 0" 'open red leg(s): tFix leg'
+check_free_line "TOOL-dSettledFork-3 AC1 another build's record beside the fix refuses" lane-open read-only-probes 'commit src/a.js and tOther' "exit 2" "$sgaf_two" 'neither: memory/builds/tOther/build/r.md'
+check_free_line "TOOL-dSettledFork-3 AC1 an Edit of another build's record refuses" lane-open read-only-probes 'Edit tOther' "exit 2" "$sgaf_two" 'outside the records of tFix'
+for sgaf_v in absent ok off; do
+  for sgaf_c in 'Edit src/a.js' 'commit src/a.js'; do
+    check_free_line "TOOL-dSettledFork-3 AC2 $sgaf_c refuses, the red row or the lane key reading $sgaf_v" lane-shut read-only-probes "$sgaf_c, $sgaf_v" "exit 2" "$sgaf_two" 'the red-fix lane is shut'
+  done
+done
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of the routed build's record passes" records-write read-only-probes 'Write tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC3 a redirect into its folder passes" records-write read-only-probes 'echo > tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of another build's record refuses" records-write read-only-probes 'Write tOther' "exit 2" "$sgaf_two" 'outside the records of tFix'
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of a generated index refuses" records-write read-only-probes 'Write LIVE.md' "exit 2" "$sgaf_two" 'memory/LIVE.md'
+check_free_line "TOOL-dSettledFork-3 AC3 a redirect to a computed path refuses" records-write read-only-probes 'echo > $X' "exit 2" "$sgaf_two" 'cannot be placed'
+check_free_line "TOOL-dSettledFork-3 AC3 one command writing a record and a product path refuses" records-write read-only-probes 'echo > tFix and src' "exit 2" "$sgaf_two" 'neither: src/a.js'
+check_free_line "TOOL-dSettledFork-3 AC4 a commit staging a record alone passes" records-commit read-only-probes 'commit tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC4 a declared generated index beside it passes" records-commit read-only-probes 'commit tFix and LIVE.md' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC4 another build's record beside it refuses" records-commit read-only-probes 'commit tOther' "exit 2" "$sgaf_two" 'neither: memory/builds/tOther/build/r.md'
+check_free_line "TOOL-dSettledFork-3 AC4 a product path beside it refuses" records-commit read-only-probes 'commit tFix and src' "exit 2" "$sgaf_two" 'neither: src/a.js'
+check_free_line "TOOL-dSettledFork-3 AC4 a commit with nothing staged refuses" records-commit read-only-probes 'commit nothing' "exit 2" "$sgaf_two" 'nothing is staged'
+check_free_line "TOOL-dSettledFork-3 AC4 an index no descriptor declares refuses" records-commit read-only-probes 'commit LIVE.md undeclared' "exit 2" "$sgaf_two" 'neither: memory/LIVE.md'
+for sgaf_c in 'git commit -am x' 'git commit -m x -- src/a.js' 'git commit --amend -m x' 'git -c core.hooksPath=/x commit -m x' 'git add src/a.js && git commit -m x' 'GIT_INDEX_FILE=.git/other git commit -m x' 'cd src && cd .. && git commit -m x'; do
+  check_free_line "TOOL-dSettledFork-3 AC5 $sgaf_c refuses with the remedy" commit-stages read-only-probes "$sgaf_c" "exit 2" "$sgaf_two" "$sgaf_stage"
+done
+check_free_line "TOOL-dSettledFork-3 AC5 a commit and a push in one command refuse as a push" commit-stages read-only-probes 'git commit -m x && git push' "exit 2" 'this Bash push' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC5 a read beside the commit and a message naming git add pass" commit-stages read-only-probes 'git status && git commit -q -m "x; git add y" 2>&1 | tail -n 3' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC5 a commit behind one cd inside the tree passes" commit-stages read-only-probes 'cd src && git commit --message=x' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 Write tFix refuses under item-reads-only with the base text" routes-values item-reads-only 'Write tFix' "exit 2" 'actions.free (item-reads-only) refuses' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 Write tFix passes under recorded-anything" routes-values recorded-anything 'Write tFix' "exit 0" '(empty stderr)'
+check_free_line "TOOL-dSettledFork-3 AC6 commit tFix refuses under item-reads-only with the base text" routes-values item-reads-only 'commit tFix' "exit 2" 'actions.free (item-reads-only) refuses' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 commit tFix passes under recorded-anything" routes-values recorded-anything 'commit tFix' "exit 0" '(empty stderr)'
+check_free_line "TOOL-dSettledFork-3 AC6 the log holds both acts" routes-values recorded-anything 'log' "2 line(s)" ' · write · Write · ' ' · commit · Bash · '
 
 # ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
 # Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
@@ -3219,7 +3260,7 @@ n=$((pass+fail))
 # 889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6, the 5 check_free_line rows over the four commit- cases (2 for
 # commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=889
+FLOOR_ASSERTIONS=926
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

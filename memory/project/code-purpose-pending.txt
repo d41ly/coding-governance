@@ -1666,6 +1666,10 @@ tools/hooks/scratch-guard.js::checkAuthorizedReadme.readPaths	none	1	a052fc6b1c3
 tools/hooks/scratch-guard.js::checkAuthorizedReadme.runGit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::checkBuildable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::checkCommand	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::checkFreeRoutes.buildRefusal	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
+tools/hooks/scratch-guard.js::checkFreeRoutes.checkGit	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
+tools/hooks/scratch-guard.js::checkFreeRoutes.derivePathRoute	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
+tools/hooks/scratch-guard.js::checkFreeRoutes.deriveTargetRoute	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
 tools/hooks/scratch-guard.js::loadRoleIndex.checkPlain	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readCard	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1677,6 +1681,7 @@ tools/hooks/scratch-guard.js::readCardPreconditions.route	none	1	a052fc6b1c3de8f
 tools/hooks/scratch-guard.js::readCardPreconditions.tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readDispatchedUnits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readDispatchedUnits.scanSpecs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::readGeneratedIndexes.checkWhen	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
 tools/hooks/scratch-guard.js::readOpenReds.runGit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStatusCells	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStdin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1698,6 +1703,7 @@ tools/hooks/scratch-guard.js::resolveKitDir.checkFile	none	1	a052fc6b1c3de8f630a
 tools/hooks/scratch-guard.js::resolveKitDir.renderPosix	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::resolveToplevel	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommandHeads.buildBlank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::scanCommitShape.buildTreeKey	none	1	7b465cabdd7c39e80fb8ada0bfab6a09bcc7b38d	seeded
 tools/hooks/scratch-guard.js::scanRedirects	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanWriteTargets.addTarget	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::check_grant_suite	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

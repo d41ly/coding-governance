@@ -971,7 +971,8 @@ admitted. With `item — none` the policy key `actions.free` decides, read in pr
 |---|---|---|---|---|
 | an item | any | admit | admit | admit |
 | `none` | `read` | admit | refuse, unless a boundary command | admit |
-| `none` | `write`, `commit`, `push`, `spawn` | refuse | refuse | admit, one log line |
+| `none` | `write`, `commit` | refuse, unless a route below covers it | refuse | admit, one log line |
+| `none` | `push`, `spawn` | refuse | refuse | admit, one log line |
 
 A boundary command is a call each of whose simple commands has the head `position.py`, the loop
 kit's position engine, or `manifest-check.sh`, the kickoff checker (`BOUNDARY_HEADS`), so a strict
@@ -979,6 +980,38 @@ session can always move to its next item. The log is `gov-free-actions.log` unde
 dir, one line per recorded act: `<iso> · <session> · <class> · <tool> · item none`. A value outside
 the three refuses, naming it. An absent policy kit, or a key read that refuses, reads the default
 `read-only-probes` and prints one `NOTE —` line saying which.
+
+**The two routes at `item — none`** (`TOOL-dSettledFork-3`). Under `read-only-probes` a `write` or a
+`commit` is admitted where every path it names is covered, by `checkFreeRoutes`:
+
+- the records of the routed build: a path below `<MEMORY_ROOT>/builds/<build>/`, and, in a commit's
+  staged set alone, an index the memory-tree kit's `kit.toml` declares for `gen_build_index.py`
+  (`readGeneratedIndexes`);
+- a red fix: any other path of this tree outside `<MEMORY_ROOT>/builds/`, or a file in no repository,
+  while the red-fix lane is open to the writer. `readRedLane` is the lane's one reading, the write
+  gate's too, so the two checks cannot disagree.
+
+Another build's folder, another repository or worktree, and a path that cannot be placed, one
+holding a `$` or a backtick, or a relative one in a command that changes directory, are covered by nothing.
+
+A commit is judged by its staged paths, and only where the index answers for it (`scanCommitShape`):
+one plain `git commit` in the card's tree, `-C` its only option before the verb, after it only
+`-m`, `-F`, `--trailer`, `--author`, `--date`, `--cleanup`, `-q`, `-v`, `-s`, their long forms and
+`--no-edit`, and beside it only `git status`, `diff`, `log`, `show` and `rev-parse`. So `-a`,
+`--amend`, `--no-verify`, a pathspec, a `git add` on the same line, a second `cd` and a word naming a
+`GIT_` variable are each refused. Stage first, in a call of its own, then commit.
+
+An admitted act prints one line naming its route, and a refused one adds two lines to the refusal:
+
+```
+scratch-guard: actions.free admits this Bash commit at item — none — the records of tFix
+Two acts are admitted at item — none: a red fix, while a leg is recorded red on this branch, and the records of tFix, below memory/builds/tFix/.
+This one is neither: git add runs beside the commit; stage first, then commit in a call of its own.
+```
+
+What the routes do not check: that a write fixes the red, that its commit carries the `Red-fix:`
+trailer, which the commit grader asks, that a record is true, or what a script the command runs writes
+or stages.
 
 The refusal, from scratch-guard; rule 9 prints the same two lines with
 `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — ` in place of
@@ -989,13 +1022,12 @@ BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read 
 Run the act inside the item that owns it, or file it as an intake.
 ```
 
-scratch-guard's refusal of a `commit` ends with the list of the second check, after those two lines
+scratch-guard's refusal of a `commit` ends with the list of the second check, after those lines
 and the `NOTE —` line where there is one (`KICK-aKeptRoute-2`): the heading
 `Card preconditions this commit does not meet, each with the command that meets it:` and one line
 per unmet row of `readCardPreconditions`, the `item` row among them with
 `bash <checker> --card --boundary --build <build> --session <sid>`. The refusal of a write, a push or
-a read carries no list, rule 9 prints none for a spawn, and `checkFreeAction`'s own two lines are
-unchanged.
+a read carries no list, and rule 9 prints none for a spawn.
 
 No card file, or one with no `## pointers`, adds no check and prints nothing. A card that carries
 pointers and does not arm, owned by another session or routing no build, admits with one line:

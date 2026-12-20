@@ -1,11 +1,14 @@
 # TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-3-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-3-spec-brief.md) | research | — |
 

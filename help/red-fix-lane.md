@@ -46,6 +46,13 @@ role index closes it, and so does a missing one where `.claude/agents/` still ho
 the roles kit rendered; a missing index in a repository that never adopted the roles kit leaves the
 lane open.
 
+The lane also opens with no item in flight. While your session's card reads `item — none`, the
+`actions.free` key refuses most writes and commits, and an open red admits the fix and its commit there
+too, by the same three tests. Stage the fix in one call and commit it in the next. That check covers any
+file of the tree outside the builds' records, such as a page or a test, where the write gate asks the
+lane for product paths alone.
+[The orientation card](orientation-card.md) says what else it admits.
+
 ## What the commit owes
 
 A `Red-fix:` trailer naming the leg, one leg name per trailer line, in the final trailer block
