@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+gates-run: unattended-17978028614268844533-1055240 46c57604
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: b5157aa181135ec68cdcd69957bf2c8fe3dc46ba
 phase: VERIFYING
