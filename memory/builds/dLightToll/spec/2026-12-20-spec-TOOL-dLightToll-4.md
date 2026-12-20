@@ -1,12 +1,15 @@
 # TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-20-build-TOOL-dLightToll-1-baseline.md](../build/2026-12-20-build-TOOL-dLightToll-1-baseline.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-build-TOOL-dLightToll-4-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLightToll-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dLightToll-4-deviation-1.md](../build/2026-12-20-build-TOOL-dLightToll-4-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dLightToll-4-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-4-deviation-2.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
