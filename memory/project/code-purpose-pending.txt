@@ -4686,6 +4686,7 @@ tools/unattended/unattended.test.sh::read_roster_family	none	1	2c97cf8dc77e74b56
 tools/unattended/unattended.test.sh::read_rr_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_run_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_rx_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_sf4_picks	none	1	c23d7aa0442c3282232722311b8f78711377eaa3	seeded
 tools/unattended/unattended.test.sh::read_sr_close	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_claim	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4760,6 +4761,7 @@ tools/unattended/unattended.test.sh::run_rv	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/unattended.test.sh::run_rv_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_rx	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_rx_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_sf4_steps	none	1	c23d7aa0442c3282232722311b8f78711377eaa3	seeded
 tools/unattended/unattended.test.sh::run_sr	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_sr_add	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_sr_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4818,6 +4820,8 @@ tools/unattended/unattended.test.sh::write_pg6_pid	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.test.sh::write_published_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_rq_checker	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_rq_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_sf4_case	none	1	c23d7aa0442c3282232722311b8f78711377eaa3	seeded
+tools/unattended/unattended.test.sh::write_sf4_ledger	none	1	c23d7aa0442c3282232722311b8f78711377eaa3	seeded
 tools/unattended/unattended.test.sh::write_sr_backlog	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

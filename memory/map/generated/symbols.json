@@ -34138,6 +34138,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "read_sf4_picks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_sg_tip",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -47663,6 +47668,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "run_sf4_steps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_sg_signal",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -56528,6 +56538,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_red_fix_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_red_ref",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
@@ -56931,6 +56946,16 @@
       "id": "write_settle_claim",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_sf4_case",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sf4_ledger",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_sgib_card",

@@ -17380,6 +17380,125 @@ unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows re
 rm -rf "$ff3_dir" "$TMP/ff3-first.md"
 . "$SCRIPT"
 
+# TOOL-dSettledFork-4 AC1 AC2 AC3 - A HELD LEG A RED FIX NAMES LANDS OWED. One scratch repository a case,
+# its leg manifest holding a `selftests` leg and a `records` one, one fix commit a leg with its red-fix
+# record written by hand, and the run-state file of build tFix; `check_red_fixes_seen` runs in a subshell
+# that ran `load_driver_conf` there, over the real memory-tree kit's `seen red-fix`. RED on the held case
+# against the driver before this unit, which returned 1 with `--handoff tFix --code owner-decision` in
+# DOD_OUT; the RED, bar, mixed, damaged-record and no-base cases return 1 on both, and write no row.
+# WHAT IT DOES NOT CHECK: that `verb_close` calls the writer, which AC6 reads in the source.
+sf4_dir=$(mktemp -d)
+write_sf4_case() { # case · Commit field or - · base or nobase · leg... -> a repository at $sf4_dir/<case>
+  local d="$sf4_dir/$1" c="$2" b="$3" i=0 sha leg
+  shift 3
+  mkdir -p "$d/memory/builds/tFix/build"
+  ( cd "$d" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+      && git config core.autocrlf false \
+      && printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nLEG_MANIFEST="legs.json"\n' > .memory-tree.conf \
+      && printf 'RUN_CLAIMS="off"\n' > .unattended.conf \
+      && printf '[{"name": "slow suite", "chunk": "selftests"}, {"name": "plain leg", "chunk": "records"}]\n' > legs.json \
+      && git add -A && git commit -q -m base --no-verify ) >/dev/null 2>&1
+  for leg in "$@"; do
+    i=$((i + 1))
+    ( cd "$d" && printf '%s\n' "$leg" > "fix-$i.txt" && git add -A \
+        && git commit -q -m "fix $leg" -m "Red-fix: $leg" --no-verify ) >/dev/null 2>&1
+    sha=$(git -C "$d" rev-parse HEAD); [ "$c" = - ] || sha=$c
+    printf '# TOOL-tFix-1 red-fix %s — %s fixed\n\n**Serves:** red-fix TOOL-tFix-1\n\n- **Leg:** %s\n- **Red line:** FAIL %s\n- **Commit:** %s\n- **Files:** fix-%s.txt\n- **Rerun:** owed\n- **Caused-by:** TOOL-tFix-1\n' \
+      "$i" "$leg" "$leg" "$leg" "$sha" "$i" > "$d/memory/builds/tFix/build/2026-12-20-build-TOOL-tFix-1-red-fix-$i.md"
+  done
+  { printf '# tFix run\n\n## Run facts\n\nphase: VERIFYING\n'
+    [ "$b" = nobase ] || printf 'base: %s\n' "$(git -C "$d" rev-list --max-parents=0 HEAD)"
+    printf '\n## Parked\n'; } > "$d/memory/builds/tFix/RUN.md"
+  ( cd "$d" && git add -A && git commit -q -m records --no-verify ) >/dev/null 2>&1
+}
+write_sf4_ledger() { # case · status, or nothing for an empty ledger -> the `slow suite` row at HEAD
+  local gd
+  gd=$(git -C "$sf4_dir/$1" rev-parse --absolute-git-dir)
+  if [ -n "${2:-}" ]; then
+    printf 'slow suite\t1.0\t%s\tk\t1\trun-sf4\t\tb\t%s\n' "$2" "$(git -C "$sf4_dir/$1" rev-parse HEAD)" > "$gd/gate-ledger.tsv"
+  else
+    : > "$gd/gate-ledger.tsv"
+  fi
+}
+run_sf4_steps() { # case · step... -> each step's output over the case, its conf loaded: check, both or print
+  local d="$sf4_dir/$1" s; shift
+  ( cd "$d" || exit 2
+    load_driver_conf >/dev/null 2>&1 || { echo "sf4: the conf was refused"; exit 2; }
+    for s in "$@"; do
+      case "$s" in
+        check) DOD_OUT=""; check_red_fixes_seen tFix memory/builds/tFix/RUN.md; echo "sf4-rc=$?"
+               printf 'sf4-dod: %s\nsf4-rows: %s\n' "$DOD_OUT" "$GG_FIX_ROWS" ;;
+        both)  DOD_OUT=""; check_red_fixes_seen tFix memory/builds/tFix/RUN.md >/dev/null \
+                 && write_red_fix_rows memory/builds/tFix/RUN.md >/dev/null ;;
+        print) print_red_fixes_seen memory/builds/tFix/RUN.md ;;
+      esac
+    done ) 2>&1
+}
+read_sf4_picks() { # case -> the pick of each decision row of its run-state file, in file order, joined by |
+  grep ' decision · ' "$sf4_dir/$1/memory/builds/tFix/RUN.md" | sed 's/.* · pick //' | tr '\n' '|'
+}
+sf4_held="unattended: red-fix seen — a held OWED leg can be paid by its own granted suite run before the close; unpaid, the close lands it OWED, with one decision row naming it"
+sf4_fix="unattended: red-fix seen — a RED leg, or an OWED leg the bar runs, is this run's to fix"
+write_sf4_case held - base "slow suite"
+out=$(run_sf4_steps held check)
+hit  "$out" "sf4-rc=0"
+hit  "$out" "red-fix seen · 2026-12-20-build-TOOL-tFix-1-red-fix-1 · slow suite · OWED · held · "
+hit  "$out" "$sf4_held"
+miss "$out" "--handoff"
+hit  "$out" "sf4-rows: OWED"$'\t'"2026-12-20-build-TOOL-tFix-1-red-fix-1 leg slow suite"
+run_sf4_steps held both >/dev/null
+same "SF4 AC1 the held case writes one row landing the leg OWED" "$(read_sf4_picks held)" "land with the leg OWED|"
+write_sf4_case red - base "slow suite"; write_sf4_ledger red fail
+write_sf4_case bar - base "plain leg"
+for sf4_c in red bar; do
+  out=$(run_sf4_steps "$sf4_c" check both)
+  hit  "$out" "sf4-rc=1"
+  hit  "$out" "$sf4_fix"
+  same "SF4 AC2 the $sf4_c case leaves GG_FIX_ROWS empty" "$(printf '%s\n' "$out" | grep '^sf4-rows:')" "sf4-rows: "
+  same "SF4 AC2 the $sf4_c case writes no row" "$(read_sf4_picks "$sf4_c")" ""
+done
+write_sf4_case mixed - base "slow suite" "plain leg"
+out=$(run_sf4_steps mixed check both)
+hit  "$out" "sf4-rc=1"
+hit  "$out" "$sf4_held"
+hit  "$out" "$sf4_fix"
+same "SF4 AC2 the mixed case leaves GG_FIX_ROWS empty" "$(printf '%s\n' "$out" | grep '^sf4-rows:')" "sf4-rows: "
+same "SF4 AC2 the mixed case writes no row" "$(read_sf4_picks mixed)" ""
+write_sf4_case damaged not-a-sha base "slow suite"
+write_sf4_case nobase - nobase "slow suite"
+for sf4_c in damaged nobase; do
+  out=$(run_sf4_steps "$sf4_c" check)
+  hit  "$out" "sf4-rc=1"
+  hit  "$out" "is owed is unknown, not no"
+done
+
+# TOOL-dSettledFork-4 AC4 AC5 - THE ROW SEQUENCE AND THE REPORT, over the same fixtures. A held case read
+# OWED twice, then SEEN twice under an `ok` row at HEAD, then OWED once over an emptied ledger, holds the
+# OWED row, the paid row and the OWED row, in that order and no more; a leg SEEN from the start holds none;
+# the VERIFYING report prints the held line and leaves the run-state file unchanged. RED with the writer's
+# last-row compare replaced by `check_row_recorded`, which finds the first row on the third reading and
+# drops the last one.
+write_sf4_case seq - base "slow suite"
+run_sf4_steps seq both both >/dev/null
+write_sf4_ledger seq ok
+run_sf4_steps seq both both >/dev/null
+write_sf4_ledger seq
+run_sf4_steps seq both >/dev/null
+same "SF4 AC4 owed, paid and owed again, in that order and no more" "$(read_sf4_picks seq)" \
+  "land with the leg OWED|land with the leg seen green|land with the leg OWED|"
+write_sf4_case seen - base "slow suite"; write_sf4_ledger seen ok
+run_sf4_steps seen both both >/dev/null
+same "SF4 AC4 a leg SEEN from the start writes no row" "$(read_sf4_picks seen)" ""
+write_sf4_case report - base "slow suite"
+out=$(run_sf4_steps report print)
+hit  "$out" "$sf4_held"
+miss "$out" "--handoff"
+same "SF4 AC5 the report leaves the run-state file unchanged" \
+  "$(git -C "$sf4_dir/report" diff --quiet -- memory/builds/tFix/RUN.md; echo $?)" "0"
+unset -f write_sf4_case write_sf4_ledger run_sf4_steps read_sf4_picks
+rm -rf "$sf4_dir"
+. "$SCRIPT"
+
 # TOOL-aMendedFleet-9: THE DAILY HELD JOB'S REDS. SLICED, with the reader shadowed and ASKS_CMD blank,
 # so the writer only PRINTS what it would file. The key is read at R: blank is DARK and a bad shape is
 # refused, and neither reaches the reader. Over an armed key, a red row prints in the ask grammar, a
@@ -26147,7 +26266,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4394 -> 4395 by TOOL-dEarlyRed-12: its 1 region-one `same` beside the close arm's `the landed run reached
 # LANDING`, reading the grant authority's phase under the fixture's common dir. Counted by reading; no suite ran,
 # and its RED-first observation, with verb_close's call removed as a staged break, is the close's.
-FLOOR_ASSERTIONS=4395
+# RAISED 4395 -> 4423 by TOOL-dSettledFork-4: its 28 region-eight `SF4` assertions, 22 sites of which two loops run
+# 6 twice - AC1 AC2 AC3's 23 over the held, RED, bar, mixed, damaged and no-base cases and AC4 AC5's 5 over the
+# row sequence and the report. Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
+FLOOR_ASSERTIONS=4423
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26468,7 +26590,8 @@ FLOOR_SHARD_7=311
 # RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
 # RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
 # RAISED 1473 -> 1481 by TOOL-dEarlyRed-7: the same 8 region-eight replay-fixture assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1481
+# RAISED 1481 -> 1509 by TOOL-dSettledFork-4: the same 28 region-eight held-leg assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1509
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

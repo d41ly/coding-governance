@@ -347,7 +347,7 @@ something no machine could have checked:
 
 | Item | Checked by | Asserts |
 |---|---|---|
-| `gates-green` | machine | the project's full merge bar ran on the tip being landed — under a declared post-merge bar (§6), the bar the push boundary decides for it, which a recorded green covering that tip meets — and its verdict is one the inherited-red policy of `UNATTENDED-STOPS.md` §13 lands |
+| `gates-green` | machine | the project's full merge bar ran on the tip being landed — under a declared post-merge bar (§6), the bar the push boundary decides for it, which a recorded green covering that tip meets — and its verdict is one the inherited-red policy of `UNATTENDED-STOPS.md` §13 lands; a held leg a red fix names, with no green run since, lands OWED and is named in the record as the run's own pick |
 | `records-current` | machine | the run-state file's GENERATED region is EMPTY — the unit list is derived from the build README on every read, so "current" is the absence of a second copy rather than a comparison between two — AND both marker pairs are well-formed, the run-state file's own and the build README's. Well-formedness is read from the region reader's EXIT STATUS, not from empty output: a malformed pair prints nothing and exits non-zero |
 | `authorization-reachable` | machine | the build README is reachable from the pinned BASE, parses as build front matter, and names this build |
 | `landed-via-lander` | machine, PRE-LANDING | a lander is DECLARED, and that is the whole predicate. It runs inside `--close`, BEFORE the landing it names, so it cannot observe the push nor fail for anything the run did. The observation lives in `--landed`, the only verb after it |
