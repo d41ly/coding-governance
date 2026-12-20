@@ -1,6 +1,6 @@
 # TOOL-dLightToll-3 — the index writer computes each conf, module, import walk and region answer once per run
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dLightToll-3-deviation-5.md](../build/2026-12-20-build-TOOL-dLightToll-3-deviation-5.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-3-widen-4.md](../build/2026-12-20-build-TOOL-dLightToll-3-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
 
@@ -48,6 +49,9 @@ side, with the same artifacts, the same stderr and the same refusals.
 - No change to `scan_imports` or `derive_import_closure`. `tools/playbook/check_layers.py` and
   `tools/run-gates/py_reads.py` need the line numbers and the dynamic rows.
 - No edit to `tools/policy/`, to `read_policy_value`, or to the other callers of `_marker_index`.
+  So the last sentence of `read_policy_value`'s docstring, that each caller passes the key as a
+  literal first argument, no longer holds for `tools/memory-tree/id_grammar.py`, whose S2 call passes
+  a loop name. A comment at that call says how the policy kit's scan finds the three keys.
 - No batching of the spec ids into one `git grep -e`: §4 says why.
 - The roster scan is TOOL-dLightToll-2's, and the chain history read is TOOL-dLightToll-1's.
 
@@ -254,6 +258,9 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-20 · initial draft.
+- rev-2 · 2026-12-20 · §3 · folds `2026-12-20-build-TOOL-dLightToll-3-deviation-5`: with
+  `read_policy_value` untouched, its docstring's literal-key sentence no longer holds for
+  `id_grammar.py`, and a comment at the S2 call says how the scan finds the keys.
 
 ## 9. Reuse audit
 

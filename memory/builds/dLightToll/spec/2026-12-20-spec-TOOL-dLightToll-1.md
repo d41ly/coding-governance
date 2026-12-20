@@ -1,6 +1,6 @@
 # TOOL-dLightToll-1 — the carries join reads each chain spec's revision history from a stored tally, extended by the revisions made since
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
 
 <!-- gen:spec-records -->
 
@@ -10,7 +10,10 @@
 | [2026-12-20-build-TOOL-dLightToll-1-baseline.md](../build/2026-12-20-build-TOOL-dLightToll-1-baseline.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 | [2026-12-20-build-TOOL-dLightToll-1-deviation-1.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-1-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-2.md) | deviation | — |
+| [2026-12-20-prompt-TOOL-dLightToll-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-1-prompt-writer.md) | log | — |
+| [2026-12-20-prompt-TOOL-dLightToll-1-2-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-2-spec-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
 
@@ -191,6 +194,12 @@ over a spec blob: the log reads none today, and a stored item is of the blob ids
 - `tools/memory-tree/README.md`
 - `tools/check-spec-tokens.py`
 - `tools/check-spec-tokens.test.sh`
+- `memory/map/generated/symbols.json`, re-rendered by the codebase map's `--write` in the same
+  commit, with the rows of the eight functions the Inventory names and of the suite's
+  `read_tally_key`
+
+The codebase-map coverage and freshness leg has a precommit form that compares the rendered map with
+the tracked one, so a commit that adds a function to a mapped module moves the map with it.
 
 In `gen_build_index.py` only the suite's `probes23` table moves: its `design_lib.read_spec_revisions`
 row becomes `design_lib.resolve_revision_paths`, the function that now holds the pathspec.
@@ -248,11 +257,15 @@ emptied, by removing R's `.git/history-verdicts`, before each criterion that say
   child process started, and a path R never held answers `{}` for that path.
   Red when: a deletion or a merge is counted, or a count is taken per commit and not per path.
 - **AC2** — When a probe in this repository loads the checker of `git archive 5de5f342 tools`,
-  unpacked under `%TEMP%/dlt1b`, and the built one, `json.dumps` of `derive_carries_coverage` over this
-  worktree is the same string from the base's, from a cold built run and from a warm built run. For
-  every path `scan_chain_specs` keeps, `read_carried_tallies` equals `whole`.
+  unpacked under `%TEMP%/dlt1b` with that commit's `.memory-tree.conf` and `.governance` unpacked
+  beside it and `git init` run in the folder, and the built one, `json.dumps` of
+  `derive_carries_coverage` over this worktree is the same string from the base's, from a cold built
+  run and from a warm built run. For every path `scan_chain_specs` keeps, `read_carried_tallies` equals `whole`.
   Red when: one row, one finding or one order differs.
   cost: about two minutes on node d, the base's run and the cold run among it.
+  fixture: the conf and the `git init` are what let the base code load, since `repo_root` in
+  `tools/memory-tree/id_grammar.py` anchors on its own file and raises `ConfError` outside a git
+  repository.
 - **AC3** — When `subprocess.run` is wrapped to record argv over a warm call on R after one further
   commit to `s1`, exactly one `log` is recorded, its range holds `...`, and at most one
   `cat-file --batch` whose input names one blob. No item is written. With `TALLY_STEP` set to 0 in the
@@ -312,7 +325,7 @@ emptied, by removing R's `.git/history-verdicts`, before each criterion that say
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `build-index selftest` · `memory-hygiene self-test` · `policy fixtures` · `govkit selftest` · `tier2-review self-test` · `spec-tokens self-test`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `build-index selftest` · `memory-hygiene self-test` · `policy fixtures` · `govkit selftest` · `tier2-review self-test` · `spec-tokens self-test` · `recall floor` · `recall floor arms`
 
 New arm: `tools/check-spec-tokens.test.sh` · covers AC1 AC3 AC4 · over the `carries-revs` fixture, cold, warm, reset and amended answers each equal `derive_whole_tallies`; its failing case is the `<` side added · none
 New arm: `tools/check-spec-tokens.test.sh` · covers AC5 AC6 AC7 · the planted stale, torn, malformed, unreachable-tip and shallow items; its failing case is `parse_item` returning the body unread, and the history state left out of the key · none
@@ -331,6 +344,11 @@ none
 
 - rev-1 · 2026-12-20 · initial draft, from the brief's item 1 and the prototype in
   `2026-12-20-build-TOOL-dLightToll-1-baseline`, grounded at `5de5f342`.
+- rev-2 · 2026-12-20 · §4 · §6 · §7 · AC2 · folds `2026-12-20-build-TOOL-dLightToll-1-deviation-1`,
+  Files touched gains the re-rendered `memory/map/generated/symbols.json` and the leg line the two
+  recall floor legs whose guard that path trips, and
+  `2026-12-20-build-TOOL-dLightToll-1-deviation-2`, AC2's base archive gains its commit's conf and a
+  `git init` so the base code loads.
 
 ## 10. Reuse audit
 

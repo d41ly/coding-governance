@@ -1,6 +1,6 @@
 # TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-20-build-TOOL-dLightToll-4-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-4-deviation-2.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-4-widen-1.md](../build/2026-12-20-build-TOOL-dLightToll-4-widen-1.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
 
@@ -106,7 +107,7 @@ every row holds.
 | Part | Admitted |
 |---|---|
 | Positional arguments | one, a `list`; a tuple is handed over |
-| Show form | `["git", "-C", <dir>, "show", "<40 hex>:<path>"]`, the path not opening with `./` or `../` and holding no line break |
+| Show form | `["git", "-C", <dir>, "show", "<40 hex>:<path>"]`, the path not opening with `./` or `../` and holding no line break and no NUL |
 | Commit form | `["git", "-C", <dir>, "rev-parse", "--verify", "--quiet", "<40 hex>^{commit}"]` |
 | Directory | `os.path.samefile(<dir>, <the reader's directory>)` |
 | Keywords | none outside `capture_output`, `text`, `encoding`, `errors`, `env` and `timeout`; `capture_output` is True and `env` is absent or None |
@@ -115,7 +116,8 @@ every row holds.
 | Object | the reader answers, with type `blob` for the show form and `commit` for the commit form |
 
 A call in neither mode is handed over, since an `encoding` with no `text` also switches the real call
-to text.
+to text. A path holding a NUL is handed over because `git cat-file --batch` cuts its question at the
+NUL and answers the shorter path, where the real call raises `ValueError`.
 
 The answer is `subprocess.CompletedProcess(args, 0, out, err)`:
 
@@ -135,10 +137,13 @@ are handed over and never loop.
 
 ### The asks child
 
-The command is `[sys.executable, "tools/memory-tree/gen_build_index.py", "--asks", "--build",
-"dClosedLoop", "--json"]`, started with both streams piped, `text=True`, `encoding="utf-8"` and
+The command is `read_asks`'s own: the running Python, the path of `gen_build_index.py`, then
+`--asks --build dClosedLoop --json`. `set_reads` derives that path from where `tree_lib.py` was
+loaded, relative to the folder holding the tool root, and never spells it. The
+`install-prefix (shipped surface)` gate bans a spelled kit path in any file under the tool root, the
+door included. The child is started with both streams piped, `text=True`, `encoding="utf-8"` and
 `env=packet.UTF8`, as `read_asks` runs it. The comment beside the packet role in `INSTRUMENT_BLOBS`
-gains this command and its keywords as a reliance point.
+gains this command, its path written with the `<prefix>` token, and its keywords as a reliance point.
 
 The child's answer is given when the argument list equals that command and the keywords equal
 `read_asks`'s own four. It is given once. A second such call, a call that differs in anything, and a
@@ -290,6 +295,10 @@ none
 
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLightToll-1-brief` item 4 and the
   prototype in `2026-12-20-build-TOOL-dLightToll-1-baseline`, grounded at `5de5f342`.
+- rev-2 · 2026-12-20 · §4 · folds `2026-12-20-build-TOOL-dLightToll-4-deviation-1`, the answer rule's
+  show form also hands over a path holding a NUL, and `2026-12-20-build-TOOL-dLightToll-4-deviation-2`,
+  the asks child's path is derived from where `tree_lib.py` was loaded, and the comment writes it with
+  the `<prefix>` token.
 
 ## 10. Reuse audit
 

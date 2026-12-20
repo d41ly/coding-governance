@@ -1,6 +1,6 @@
 # TOOL-dLightToll-2 — a record's roster ids are a blob-keyed leg row, parsed once per blob
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dLightToll-2-deviation-3.md](../build/2026-12-20-build-TOOL-dLightToll-2-deviation-3.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-2-deviation-4.md](../build/2026-12-20-build-TOOL-dLightToll-2-deviation-4.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
 
@@ -74,7 +75,7 @@ only the records whose bytes moved and every roster stays the one it is today.
 | The policy checker reads both functions off `gen_build_index` and catches its `Problem` | `tools/policy/check_policy.py@67d42e06:834`, `tools/policy/check_policy.py@67d42e06:867` |
 | A row is served only at the reader's current version: its module closure's bytes, then its params' key | `tools/memory-tree/tree_lib.py#load_leg_reader` |
 | A path that differs from HEAD, or that git's index does not hold, is parsed from the working tree | `tools/memory-tree/tree_lib.py#read_rows_at` |
-| A stored payload goes straight to `json.loads`, so a torn one raises | `tools/memory-tree/tree_lib.py@960458c6:1432` |
+| A stored payload goes straight to `json.loads`, so a torn one raises | `tools/memory-tree/tree_lib.py@960458c6:1435` |
 | The slug class is read from the repository the kit sits in, not from `root` | `tools/memory-tree/tree_lib.py#read_slug_class` |
 
 Measured on node d over this tree's 18775 tracked memory files, one run each:
@@ -238,8 +239,12 @@ passes the filters, built in the probe.
 `memory hygiene` · `build-index selftest` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `govkit selftest` · `tier2-review self-test` · `policy fixtures`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC2 AC3 · `test_leg_rows` gains a roster read over its fixture with a stale row, a torn row and an uncommitted edit; staged by leaving the version out of the row query, then by removing the payload guard · none
-New arm: tools/memory-tree/gen_build_index.py · covers AC4 AC5 · the roster arms gain the second-family call, the widened conf, the conf-less root and the refusal's text; staged by serving the row with no pattern compare · none
+New arm: tools/memory-tree/gen_build_index.py · covers AC4 AC5 · `test_leg_rows` gains one arm of the second-family call, the widened conf and the conf-less root, and the refusal's text alone stands beside the roster arms; staged by serving the row with no pattern compare, then by the refusal no longer raised as a `Problem` · none
 New arm: tools/memory-tree/gen_build_index.py · covers AC6 · the existing `TOOL-dTotalRecall-23` AC6 and AC4 arms gain the `roster-ids` line and reader in their expected text; staged by dropping the counts · none
+
+The second-family call, the widened conf and the conf-less root stand in `test_leg_rows` because its
+fixture has a tag index. The roster arms run over a fixture with none, where every read parses, so an
+index count of 0 after a widened conf would hold whatever the key.
 
 No pass runs a self-test suite of this list. The main loop sees each arm red and then green by a direct
 call of its function, and a held suite waits for the owner's typed `slow suites:` line, its run named
@@ -253,6 +258,10 @@ none
 
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLightToll-1-brief` item 2 and the
   prototype in `2026-12-20-build-TOOL-dLightToll-1-baseline`, grounded at `5de5f342`.
+- rev-2 · 2026-12-20 · §4 · §7 · folds `2026-12-20-build-TOOL-dLightToll-2-deviation-3`, the
+  unguarded parse's pin names the `json.loads` call and not the loop head above it, and
+  `2026-12-20-build-TOOL-dLightToll-2-deviation-4`, the AC4 arm stands in `test_leg_rows`, where a
+  tag index exists, and the refusal arms alone stand beside the roster arms.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dLightToll-5 — a dispatch checks its own build's packet alone, and the whole-tree check runs the packets side by side
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 5 · closes TOOL-dLinkedLibrary-125
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 5 · closes TOOL-dLinkedLibrary-125
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-20-build-TOOL-dLightToll-5-widen-2.md](../build/2026-12-20-build-TOOL-dLightToll-5-widen-2.md) | widen | — |
 | [2026-12-20-build-TOOL-dLightToll-5-widen-5.md](../build/2026-12-20-build-TOOL-dLightToll-5-widen-5.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-6 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
 
@@ -149,8 +150,11 @@ whole-tree run's" gains "but for that packet scope". Both copies move together, 
 |---|---|---|
 | `SPEC_TOKENS_PACKETS_OF` | environment variable | none |
 | `packet` | input record line kind | `derive_input_digest`, which refuses it |
+| `PACKET_WORKERS` | constant in the checker, 4, the pool's width | none, no cell is declared |
+| `run_packet_checker` | function in `tools/check-spec-tokens.test.sh`, the one body the fixture's runs share | the lexicon's `sh.function` cell (`--suggest`: OK) |
 
-No function is added.
+The checker and the driver gain no function. `PACKET_WORKERS` is the one named place the New arm's
+one-worker staged break changes.
 
 ### What it does not check
 
@@ -165,6 +169,13 @@ leg refuses it. A dispatch no longer mentions another build's red packet; the ba
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/VERBS.template.md`
 - `memory/guides/UNATTENDED-VERBS.md`
+- `memory/map/generated/symbols.json`, with the row of the suite's new `run_packet_checker`, since
+  the codebase-map leg compares the rendered map at the commit
+- this unit's acceptance ledger under `memory/builds/dLightToll/build/`, which AC8 asks for
+
+The two suites' rows in `memory/project/shell-role.txt` and their budgets in
+`tools/run-gates/selftest-budgets.txt` are left to the close. They are shared rows another pass of
+the build may write, so widening them is the main loop's.
 
 ### Alternatives rejected
 
@@ -294,6 +305,10 @@ none
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLightToll-1-brief` item 5 and the
   prototype in `2026-12-20-build-TOOL-dLightToll-1-baseline`, grounded at `5de5f342`. Two steps the
   prototype lacks are S3 and S4.
+- rev-2 · 2026-12-20 · §4 · folds `2026-12-20-build-TOOL-dLightToll-5-deviation-3`, Files touched
+  gains the symbol map and the acceptance ledger and leaves the two shared suite rows to the close,
+  and `2026-12-20-build-TOOL-dLightToll-5-deviation-4`, the Inventory gains `PACKET_WORKERS` and the
+  suite's `run_packet_checker`.
 
 ## 10. Reuse audit
 

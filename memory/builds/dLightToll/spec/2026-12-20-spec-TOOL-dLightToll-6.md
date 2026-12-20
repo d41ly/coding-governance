@@ -1,6 +1,6 @@
 # TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-20-build-TOOL-dLightToll-6-widen-3.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-3.md) | widen | — |
 | [2026-12-20-build-TOOL-dLightToll-6-widen-6.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-6.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
+| [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 
 <!-- /gen:spec-records -->
 
@@ -147,8 +148,9 @@ still silence and exit 0.
 
 ### What the key does not see
 
-- A system config file, or the target of an include, that did not exist at the read and appears later.
-  It is seen when any other input moves.
+- A system config file, or the target of an include, that did not exist at the read and appears later,
+  or that existed and held no key at the read. `git config --list` names a file once per key it
+  holds, so a file holding none is never in `files`. Either is seen when any other input moves.
 - `PATH`. A different git, bash or python on it could be refused where the kept one answered. The push
   itself still needs a bash, so a machine that lost its bash prints nothing, as today.
 - An object deleted from the repository while the ref naming it stays.
@@ -186,6 +188,13 @@ inputs.
 - `tools/hooks/annotations-read.test.sh`
 - `help/annotations.md`
 - `memory/map/generated/symbols.json`, re-rendered because the hook gains functions
+- this unit's acceptance ledger under `memory/builds/dLightToll/build/`, which holds the AC7 timings
+
+Two shared rows are left to the close: the suite's row in `memory/project/shell-role.txt`, whose
+code-line count the new arms pass, and its row in `tools/run-gates/selftest-budgets.txt`, whose
+estimate predates them. AC8 admits no other file under `tools/`, and other passes of the build may
+run beside this one, so a shared ledger is the main loop's to widen. The figures are in
+`2026-12-20-build-TOOL-dLightToll-6-deviation-2`.
 
 ### Alternatives rejected
 
@@ -289,6 +298,10 @@ none
 
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLightToll-1-brief` item 6 and the
   prototype in `2026-12-20-build-TOOL-dLightToll-1-baseline`, grounded at `5de5f342`.
+- rev-2 · 2026-12-20 · §4 · folds `2026-12-20-build-TOOL-dLightToll-6-deviation-1`, the key also
+  does not see a config file that exists and holds no key, and
+  `2026-12-20-build-TOOL-dLightToll-6-deviation-2`, Files touched gains the acceptance ledger and
+  leaves the suite's shell-role and budget rows to the close.
 
 ## 10. Reuse audit
 
