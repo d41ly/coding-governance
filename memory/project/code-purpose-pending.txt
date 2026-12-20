@@ -1071,7 +1071,6 @@ tools/drift-audit/drift_report.py::run_gate_health_fixture.write_flake	none	1	a0
 tools/drift-audit/drift_report.py::signal_handkept	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/drift_report.py::signal_ledger	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/drift_report.py::signal_shrink_only	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/drift-audit/drift_report.py::signal_spec_status	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::_build_aborted_fixture.run_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::_build_aborted_fixture.write_aborted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::_measure_git_calls.run_counted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1118,6 +1117,7 @@ tools/drift-audit/selftest.py::test_ratchet_message_states_its_window._Git	none	
 tools/drift-audit/selftest.py::test_ratchet_message_states_its_window._Git.run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_report_only_signal_is_judged_against_its_pin.read_human_table	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_signals_can_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/drift-audit/selftest.py::test_spec_greps_in_spec_order.run_held	none	1	426c5bbd2c05b9196bc53d04ac521c4b51e231c7	seeded
 tools/gate-lint/coverage_join.py::Coverage	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/coverage_join.py::Coverage.clean	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/coverage_join.py::resolve_compare_base.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2432,6 +2432,7 @@ tools/memory-tree/gen_build_index.py::test_leg_rows.run_leg_child	none	1	a052fc6
 tools/memory-tree/gen_build_index.py::test_leg_rows.scan_direct	none	1	ec141638a617f5acbc705e93ec2e27161db47b61	seeded
 tools/memory-tree/gen_build_index.py::test_leg_rows.write_leg_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_leg_rows.write_roster_row	none	1	ec141638a617f5acbc705e93ec2e27161db47b61	seeded
+tools/memory-tree/gen_build_index.py::test_process_answers.read_refused	none	1	426c5bbd2c05b9196bc53d04ac521c4b51e231c7	seeded
 tools/memory-tree/gen_build_index.py::test_relations.write_lease	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_relations.write_relation_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_render_stamp.check_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
