@@ -320,7 +320,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1011 — the gate sweep's suite reds: expectations left stale, one real defect in the spec-audit pack, two merged texts in the region, and one merge arm](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md) | 104 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1013 — the last reds of the gate sweep over all 170 built units, and one mirror read that drops a key](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md) | 105 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md) | 107 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md) | 107 | 2 | SPECCED | rev-2 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
+**Status:** SPECCED · rev-2 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -15,7 +15,9 @@
 
 The gate-guard suite and the roles adopter suite ran at VERIFYING, and each check named here fails on this
 build and passes on main at `4ee3c0113`. This unit closes one gap in the shipped guard, cuts one charter line
-that pushed roles over their ceilings, and repairs the tests that could never have passed as written.
+that pushed roles over their ceilings, and repairs the tests that could never have passed as written. It also
+ends a false refusal of the runtime kit by the toolchain check, a check main does not hold, which reds the runtime
+suite.
 
 ## 2. Scope (IN)
 
@@ -35,6 +37,11 @@ that pushed roles over their ceilings, and repairs the tests that could never ha
   check looks for the bare fact key, which is how the rendered text prints it. Observed by AC6.
 - **S6** — The `toolchain_notes` answer in `.governance/deploy.toml` is cut to the text in §4. The charter and
   the twelve agent types are rendered again by their own writers. Observed by AC7 and AC8.
+- **S7** — `check_toolchain` in `tools/runtime/conformance.py` reads the runtime kit's floor table,
+  `[toolchain] node`, as that kit's declaration of node, whether or not the kit ships a fragment node runs. Every
+  other kit is graded as today. The file's header and the function's docstring, the floor comment in
+  `tools/runtime/kit.toml` and the paragraph on this check in `help/runtime.md` say so. One planted arm joins the
+  two `36 AC9` arms of `tools/runtime/selftest.py`. Observed by AC9 and AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -42,12 +49,14 @@ that pushed roles over their ceilings, and repairs the tests that could never ha
 - No raised ceiling, no new exemption, and no change to a role's source file.
 - No change to the bar join of `tools/check-spec-tokens.py`. It still reads direct-check forms alone, and the
   guard's header and the README name that difference.
+- No new key in any kit descriptor, and no `toolchain` list in the runtime kit's, where TOML admits one form of the key.
 - No wider launcher grammar. A bare script behind `"$PY"`, `python -u -B` or an `if` still walks past, as a
   row D4 suite does, and the header names the gap.
 
 ### Edges
 
-- **consumes-from** external — the two suites' printed reds, taken by the main loop on 2026-12-20
+- **consumes-from** external — the two suites' printed reds and the toolchain check's refusal, taken by the main loop
+  on 2026-12-20
 
 ## 4. Design
 
@@ -61,6 +70,7 @@ Every cause below was reproduced, and every fix tried, in scratch copies on node
 | S4 | arm 43, `drawn` and `exhausted` | the arm writes `mem/builds/tFix/RUN.md`, while the fixture's conf names `$MR`, so the draw says the build has no run-state file | the arm hands `$MR` to its script, which writes there |
 | S5 | arm 50, the refusal after a spec append | the pack lacks both files the text renders from, and the check greps `fact: record:`, where the rendered text prints the key alone on its line | copy both, grep `record:$A50S@` |
 | S6 | arm 32, `ac3a` and `ac3b` | the answer's node clause took it from 151 to 265 bytes (PINNED 2026-12-20), and each static block carries that line | the shorter answer |
+| S7 | `36 AC9 --check-toolchain over the tree exits 0` | the check takes only a `toolchain` list as a declaration, the runtime kit holds the floor as a table, and unit 28 moved node-run fragments into it | the floor table counts as that kit's declaration |
 
 **S1.** Two places change.
 
@@ -102,9 +112,29 @@ python tools/playbook/render_playbook.py --render-scope charter
 bash tools/roles/adopt-roles.sh --scaffold
 ```
 
+**S7.** Two lines of the loop in `check_toolchain` change. The floor is already read above it, by `read_node_floor`.
+
+```python
+holds = floor is not None and desc_path.parent.name == HERE.name
+says = holds or (isinstance(desc.get("toolchain"), list) and "node" in desc["toolchain"])
+```
+
+The refusal for a declaration with no fragment gains `and not holds`, since the suite's planted runtime kit ships
+none. The runtime kit now joins `declared`, so an answer that names node is never refused as a fact no kit declares.
+
+| planted kit | today | after |
+|---|---|---|
+| runtime, floor table, a node-run fragment | refused | passes |
+| runtime, floor table, no fragment | passes | passes |
+| another kit, a node-run fragment, no `toolchain` | refused, named | refused, named |
+| another kit, a node-run fragment, a floor table of its own | refused, named | refused, named |
+
+The last row keeps the floor declared once. The table speaks of the kit's own line, and not of the deploy answer's.
+
 ### Inventory
 
-`SCRIPT_FILE_RE`, a constant in `tools/runtime/gate-guard.js`, and the field `head` on a row D6 candidate.
+`SCRIPT_FILE_RE`, a constant in `tools/runtime/gate-guard.js`, and the field `head` on a row D6 candidate. S7 adds
+the local name `holds` and no other.
 
 ### Files touched (estimate)
 
@@ -117,6 +147,7 @@ bash tools/roles/adopt-roles.sh --scaffold
   `.claude/agents/gov-prompt-writer.md`, `.claude/agents/gov-researcher.md`, `.claude/agents/gov-reuse-scout.md`,
   `.claude/agents/gov-reviewer.md`, `.claude/agents/gov-skeptic.md`, `.claude/agents/gov-spec-writer.md`,
   `.claude/agents/gov-synthesizer.md`, `.claude/agents/gov-tester.md`
+- S7: `tools/runtime/conformance.py`, `tools/runtime/kit.toml`, `tools/runtime/selftest.py`, `help/runtime.md`
 
 ### Alternatives rejected
 
@@ -124,6 +155,8 @@ bash tools/roles/adopt-roles.sh --scaffold
   `cat tools/runtime/waits_fixture.py`, `git add` of it and `grep -n x tools/check-wiring.test.sh`, so a builder
   could neither read nor stage a suite.
 - A direct-check word added to each fixture's argv. It moves seven manifest rows and leaves the next bare script open.
+- For S7, any kit's `[toolchain]` table read as a declaration. A second floor could then stand in another kit, where
+  nothing reads it.
 
 ## 5. Production-readiness checklist
 
@@ -132,10 +165,11 @@ bash tools/roles/adopt-roles.sh --scaffold
   manifest, 1.2 ms, only where a live run is found (both PINNED 2026-12-20).
 - error / empty / loading states — an absent or unreadable manifest still leaves row D6 unarmed.
 - observability — the deny names the leg and its ceiling, as today.
-- risks — a false deny on a command that only names a suite, which AC1 and a planted arm hold.
+- risks — a false deny on a command that only names a suite, which AC1 and a planted arm hold. S7 could
+  hide a kit that declares nothing, which AC10 holds.
 - testing — the criteria in §6 and the arms in §7.
 - migration — N/A — no data or installed file changes shape.
-- user docs — the row D6 paragraph of `tools/unattended/README.md`.
+- user docs — the row D6 paragraph of `tools/unattended/README.md`, and the toolchain lines of `help/runtime.md`.
 
 ## 6. Acceptance criteria
 
@@ -165,23 +199,35 @@ bash tools/roles/adopt-roles.sh --scaffold
 - **AC7** — When a probe reads `toolchain_notes` from `.governance/deploy.toml`, it is at most 151 bytes, and
   `python tools/runtime/conformance.py --check-toolchain` prints no line naming `toolchain_notes`.
   Red when: the node clause or its floor is dropped, or the answer outgrows main's.
-  figure: 151 is PINNED 2026-12-20, main's answer at `4ee3c0113`. The command exits 1 today on another line,
-  which says `tools/runtime/kit.toml` declares no node toolchain.
+  figure: 151 is PINNED 2026-12-20, main's answer at `4ee3c0113`. The command exits 0 once S7 lands; before
+  it, its one refusal names `tools/runtime/kit.toml` and not this answer.
 - **AC8** — When `grep -c 'node 22 or newer, per' AGENTS.md .claude/agents/*.md` runs, each
   of the thirteen files counts 1. Arm 32's block, cut and run as in AC5, prints `ac3a 1` and `ac3b 1`.
   Red when: a render was skipped, or the longer answer stands, under which both print 0.
   figure: thirteen is PINNED 2026-12-20, the charter and twelve agent types.
+- **AC9** — When `python tools/runtime/conformance.py --check-toolchain` runs on the tree, it exits 0 and its one line
+  ends `0 refused`.
+  Red when: the floor table is not read as a declaration; the command then exits 1 and names
+  `tools/runtime/kit.toml` with its node-run fragments.
+- **AC10** — When `python tools/runtime/conformance.py --check-toolchain <tool root>` runs over a planted root for each
+  row of S7's table, with an answer that names node 22, the first two rows exit 0. The last two exit 1 on one line,
+  which names the descriptor of the other kit, `fx`.
+  Red when: the base check is read, which refuses the first row, or any kit's table counts, which passes the last.
+  fixture: four small tool roots the probe writes in the run's scratchpad, each with its own deploy answer.
 
 ## 7. Gates
 
-`roles adopter self-test` · `roles catalogue` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `instruction render (one renderer of record)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`roles adopter self-test` · `roles catalogue` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `runtime selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `docs` · `help page commands` · `instruction render (one renderer of record)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 New arm: tools/runtime/gate-guard.test.sh · covers AC1 · the three planted bare-script arms, the deny red against the base hook and the `cat` allow red against a match at any word · FLOOR_ASSERTIONS 259 to 262
 New arm: tools/runtime/gate-guard.test.sh · covers AC2 AC3 · the parity rule's failing case moves to `planted_bare.js`, red when row D6 reads it or names the bare `.py` · none
+New arm: tools/runtime/selftest.py · covers AC10 · the planted runtime kit of the `36 AC9` arms gains a node-run fragment and is not refused, red when the floor table is not read as a declaration · none
 
 What these gates do not check: the gate-guard suite has no leg in the manifest, so no bar runs it. Its parity arm
 hands the hook the literal `{prefix}`, whose brace cuts the launcher off, so it does not grade a leg's launcher.
 It no longer grades a leg at or under the bound, one in a row D4 shape included.
+The new runtime arm plants the first row of S7's table alone. The suite's older arms hold the second and the third,
+and only AC10 observes the last.
 
 ## 8. Open questions
 
@@ -190,6 +236,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.
+- rev-2 · 2026-12-20 · S7 · §1, §3, §4, §5, §6 AC7 AC9 AC10, §7, §10 · the toolchain check's refusal of the kit that
+  holds the floor joins the unit, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief. AC7's
+  note said the command exits 1, which S7 ends.
 
 ## 10. Reuse audit
 
@@ -198,8 +247,16 @@ The seam is row D6 itself, `tools/runtime/gate-guard.js#checkSuiteLeg`, with the
 spawn-guard copies earlier in `tools/roles/adopt-roles.test.sh`, which already carry both files. The build's reuse
 scout is `memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md`.
 
+S7 extends `tools/runtime/conformance.py#check_toolchain`, its `declared` list and the floor
+`tools/runtime/conformance.py#read_node_floor` already reads, and the two `36 AC9` arms of the runtime suite.
+
 Recall terms used: `python tools/memory-recall/query.py "a suite leg the gate manifest runs as a bare script is let through by the gate guard" --terms "gate-guard row D6 checkSuiteLeg direct-check ceiling manifest parity selftests messages.json render-message role-ceiling toolchain_notes"`
 
 It answered spec TOOL-aClearedLedger-3, which wrote row D6 and its parity arm, and spec TOOL-aClearedLedger-11,
 which moved the row's match from the command's head to any word so a launcher hides nothing. A bare script takes
 the head again, because its mention and its run spell the same words, which a direct-check word tells apart.
+
+For S7: `python tools/memory-recall/query.py "the toolchain check refuses the runtime kit that declares the node floor as a table" --terms "check-toolchain toolchain node floor kit.toml descriptor fragment interpreter declared conformance toolchain_notes runtime"`
+
+It answered spec TOOL-dWellOiledMachine-36, whose S8 wrote the check, and spec TOOL-dWellOiledMachine-28, which moved
+the fragments.
