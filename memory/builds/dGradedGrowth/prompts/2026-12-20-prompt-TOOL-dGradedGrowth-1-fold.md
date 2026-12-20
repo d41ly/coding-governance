@@ -3,6 +3,11 @@
 **Serves:** research TOOL-dGradedGrowth-1
 **Caused-by:** TOOL-dGradedGrowth-1
 
+## The prompt
+
+The gov-builder pass of TOOL-dGradedGrowth-1 minted the deviation record the Goal names against its rev-1 spec, and the
+fold verb refused a section rewrite. Fold into the unit's spec and return.
+
 ## The brief
 
 ### Goal
