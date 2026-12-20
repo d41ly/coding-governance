@@ -2460,7 +2460,7 @@ argv = ["python", "{prefix}/loop/budget.py", "--selftest"]
 unguarded_why = "a guard naming the loop kit would make every live spec whose Files touched trips it name this leg, so it runs whole whenever GATE_SELFTESTS asks"
 chunk = "selftests"
 subject = "kit"
-ceiling = 300
+ceiling = 2007
 enforces = ["principle.p39"]
 stage = ["step.test"]
 

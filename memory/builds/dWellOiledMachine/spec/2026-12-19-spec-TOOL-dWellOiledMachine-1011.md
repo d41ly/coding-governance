@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1011 — the gate sweep's suite reds: expectations left stale, one real defect in the spec-audit pack, two merged texts in the region, and one merge arm
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 104 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-20 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 104 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1011-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1011-acceptance-ledger.md) | journal | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1011-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1011-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

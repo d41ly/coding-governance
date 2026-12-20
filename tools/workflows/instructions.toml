@@ -4409,6 +4409,39 @@ help = "A builder who edits the spec to fit the code is marking its own work, so
 owner = "dWellOiledMachine"
 
 [[unit]]
+tag = "unit.harness.unattended-unit.craft-recorded.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.craft-recorded"]
+budget = "block"
+text = "\nThe spec is the design and you edit it only in its status header. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "Under proceed-recorded a builder builds past a mismatch, so it is told to record each one, and through which verb."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.craft-recorded.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.craft-recorded"]
+budget = "block"
+text = "with one `--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status header carries, backticked, as `{unit-id}@rev-N`, with an optional ` [<section>]` tail; `Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; `Approver`, `author, the {role} pass of {slug} under build.divergence proceed-recorded`;"
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A deviation record is refused without its fields, so the builder is told each field and the value it takes."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.craft-recorded.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.craft-recorded"]
+budget = "block"
+text = "and `Follow-through`, `usage spec-revised`. Commit each record in the pass commit: these records are admitted outside the declared write set and need no `--dispatch`. Return committed:true and list every record path in `deviations`, or an empty list when the spec and the code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can satisfy the goal and the acceptance criteria together, return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The records travel in the pass commit and in the return, and a spec no build can satisfy still goes back to its writer."
+owner = "dWellOiledMachine"
+
+[[unit]]
 tag = "unit.harness.unattended-unit.craft-untyped.p1"
 level = 6
 type = "constraint"
@@ -4438,6 +4471,28 @@ budget = "block"
 text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The run file is shared by every pass, so one written from two worktrees ends in a conflict that nobody can resolve."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own-recorded.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A pass in its own worktree learns that its declaration and brief are already recorded, so it writes no run-state file another pass shares."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own-recorded.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "Write no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A pass under proceed-recorded may write its own deviation records beside its declared paths, and hands back any other path it turns out to need."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4618,7 +4673,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.orient-counterfactual.kickoff-probes"]
 budget = "block"
-text = "\nProbe set for this arm: the memory-recall probe is {recall}; the reuse-lookup probe is {reuse}.\n\nRules: never mint a session slug; write NO file and run NO command that mutates the tree; every question the engine would put to a user becomes a line under `open` in the card instead of an ask. Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n"
+text = "\nProbe set for this arm: the memory-recall probe is {recall}; the reuse probe, the house index house_index.py writes, is {reuse}.\n\nRules: never mint a session slug; write NO file and run NO command that mutates the tree; every question the engine would put to a user becomes a line under `open` in the card instead of an ask. Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Both arms use one tree, so a file written in the first would change what the second one finds."
 owner = "dWellOiledMachine"

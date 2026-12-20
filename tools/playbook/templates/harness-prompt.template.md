@@ -1756,6 +1756,12 @@
 ## harness.unattended-unit.craft-typed
 <!-- units: message.harness.unattended-unit.craft-typed -->
 
+## harness.unattended-unit.craft-recorded
+<!-- units: message.harness.unattended-unit.craft-recorded -->
+<!-- slot: slug -->
+<!-- slot: unit-id -->
+<!-- slot: role -->
+
 ## harness.unattended-unit.craft-untyped
 <!-- units: message.harness.unattended-unit.craft-untyped -->
 
@@ -1766,6 +1772,13 @@
 <!-- units: message.harness.unattended-unit.steps-own -->
 <!-- slot: pass-base -->
 <!-- slot: writes -->
+
+## harness.unattended-unit.steps-own-recorded
+<!-- units: message.harness.unattended-unit.steps-own-recorded -->
+<!-- slot: pass-base -->
+<!-- slot: writes -->
+<!-- slot: record-prefix -->
+<!-- slot: unit-id -->
 
 ## harness.unattended-unit.steps-recorded
 <!-- units: message.harness.unattended-unit.steps-recorded -->

@@ -391,6 +391,8 @@ check_spec_audit "rule0: declared reviewDir, every subject under the SAME build 
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\",\"subjects\":[{\"path\":\"memory/builds/tSA/spec/s.md\",\"blob\":\"abc1234\"},{\"path\":\"memory/builds/tSA/spec/t.md\",\"blob\":\"abc1235\"}]}"
 check_spec_audit "rule0: declared reviewDir, a subject with NO builds/<slug> segment → deny naming subjects" 2 '`subjects`' \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\",\"subjects\":[{\"path\":\"docs/s.md\",\"blob\":\"abc1234\"}]}"
+check_spec_audit "rule0: declared reviewDir, a subject with NO path → deny naming subjects" 2 '`subjects`;;null' \
+  "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\",\"subjects\":[{\"blob\":\"abc1234\"}]}"
 check_spec_audit "rule0: declared reviewDir, a subject re-routed through .. → deny naming subjects" 2 '`subjects`' \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\",\"subjects\":[{\"path\":\"memory/builds/tSA/../tOther/spec/s.md\",\"blob\":\"abc1234\"}]}"
 check_spec_audit "rule0: reviewDir climbing through .. into a declared build → deny naming reviewDir" 2 '`reviewDir`;;..' \
@@ -533,6 +535,8 @@ printf '# run\n\n## Run facts\n\nphase: BUILDING\nspec-audit: 2026-09-01\n' > "$
 check_spec_audit "rule0/aWardedAudit: harness specAudit differing from the pinned fact → deny" 2 "pins a \`spec-audit:\` date;;2026-09-01;;the pinned date or nothing" "$SAH"
 check_spec_audit "rule0/aWardedAudit: harness specAudit with an unplaceable slug → deny" 2 "is not one path segment" \
   "{\"repo\":\"$SAJ\",\"slug\":\"../x\",\"specAudit\":\"2026-10-05\"}"
+check_spec_audit "rule0/aWardedAudit: harness specAudit with no slug → deny naming slug" 2 "is not one path segment;;\`slug\`;;null" \
+  "{\"repo\":\"$SAJ\",\"specAudit\":\"2026-10-05\"}"
 check_spec_audit "rule0/aWardedAudit: harness call with no specAudit → not this rule's business" 0 "" \
   "{\"repo\":\"$SAJ\",\"slug\":\"tSA\"}"
 rm -f "$SARUN"
@@ -655,12 +659,13 @@ rm -rf "$RH/x"
 check_copy "FH43 AC4 the receipt's row names no file and no hooks kit is beside the copy: denied, naming the receipt" 2 '.governance/install.json' "$RHQ"
 
 # ---- verdict -------------------------------------------------------------------------------------
-# FLOOR_ASSERTIONS is the count every host runs: 53 rule-0 calls of check_spec_audit, two forms each,
+# FLOOR_ASSERTIONS is the count every host runs: 55 rule-0 calls of check_spec_audit, two forms each,
 # 3 check arms, 6 pair and 4 fold arms, and the 6 above; on win32 the MSYS-mount arm adds 2 more.
 # RAISED 123 -> 125 by TOOL-dFairHearing-43: the two `FH43 AC4` receipt arms. Counted by hand, not by a
 # run: the pass runs no suite. RAISED 125 -> 128 by TOOL-dWellOiledMachine-967: the three `DW967` table arms,
-# counted the same way.
-FLOOR_ASSERTIONS=128
+# counted the same way. RAISED 128 -> 132 by TOOL-dWellOiledMachine-1011: two denials over an absent field,
+# two forms each.
+FLOOR_ASSERTIONS=132
 echo "---- $pass passed, $fail failed ----"
 if [ "$pass" -lt "$FLOOR_ASSERTIONS" ]; then
   echo "FAIL executed $pass passing assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE or failing rather than absent"

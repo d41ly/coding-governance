@@ -197,7 +197,7 @@ function checkSpecAuditDeclared(data) {
     if (harness && !rdir) {
       if (typeof a.slug !== 'string' || !/^[A-Za-z0-9_-]+$/.test(a.slug)) {
         return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.slug',
-          { slug: JSON.stringify(a.slug), explain: renderExplain() }, __dirname)
+          { slug: JSON.stringify(a.slug === undefined ? null : a.slug), explain: renderExplain() }, __dirname)
       }
       rdir = 'memory/builds/' + a.slug + '/reviews'
     }
@@ -206,7 +206,7 @@ function checkSpecAuditDeclared(data) {
     const dir = parts.slice(0, -1) // reviewDir's parent: the build folder
     if (dir.length < 2 || dir[dir.length - 2] !== 'builds' || dir[dir.length - 1] === '' || parts.indexOf('..') !== -1) {
       return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.review-dir',
-        { dir: JSON.stringify(rdir), explain: renderExplain() }, __dirname)
+        { dir: JSON.stringify(rdir === undefined ? null : rdir), explain: renderExplain() }, __dirname)
     }
     // TOOL-aWardedAudit-6 S1 — A HARNESS CALL IS PLACED IN ITS OWN SLUG'S BUILD. Its nested audit reads
     // `units[].specPath` and writes to `reviewDir`, and nothing in the harness compares either with
@@ -228,8 +228,9 @@ function checkSpecAuditDeclared(data) {
     if (Array.isArray(a.subjects)) {
       const stray = a.subjects.find((s) => extractBuildSlug(s && s.path) !== dir[dir.length - 1])
       if (stray !== undefined) {
+        const at = stray && stray.path
         return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.subjects',
-          { build: dir[dir.length - 1], subject: JSON.stringify(stray && stray.path), explain: renderExplain() }, __dirname)
+          { build: dir[dir.length - 1], subject: JSON.stringify(at === undefined ? null : at), explain: renderExplain() }, __dirname)
       }
     }
     const path = require('path')

@@ -74,7 +74,7 @@ the hook-destinations gate expand them identically, and the gate refuses when th
 `check-wiring.sh`'s whitespace-stripped view — space-free, therefore — and it may lead with a dash:
 the card fragments use `--write` and `--replay` — and BOTH readers join on the marker AND the hook's
 basename, so an adopter's own hook carrying `--write-log` is never taken for the card writer. A
-SessionStart fragment ALWAYS declares a matcher from `startup|resume|clear|compact`; the merger
+SessionStart fragment ALWAYS declares a matcher from `startup|resume|clear|compact|fork`; the merger
 re-matches an entry it finds under the wrong one, and `check-wiring.sh`'s card arm reds on a CARD
 entry under a matcher that is not its fragment's, because a SessionStart hook that never fires looks
 exactly like one that is wired. The `check-wiring.sh --session` and process-monitor session entries

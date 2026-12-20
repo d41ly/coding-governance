@@ -788,6 +788,12 @@ def test_hosts():
             check(f"13 AC3 a stub {probe} {arm}", rc == want_rc and want in out, (rc, out))
 
 
+def set_session_node(clone, sid, tag, env):
+    """Bind session `sid` in `clone` to the fleet tag `tag`, the writer the record door asks of a governed write."""
+    subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", sid, "node", tag], cwd=clone, env=env,
+                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+
+
 def test_cadence():
     """TOOL-dWellOiledMachine-1000 AC1: `cadence.py period every-session` keys the session at any instant and is
     refused with none. TOOL-dWellOiledMachine-13 AC4-AC7: `cadence.py period` at three instants; then `cadence.py
@@ -838,6 +844,8 @@ def test_cadence():
         def derive_env(c):
             return {**SCRATCH_ENV, "USERNAME": "daily-agent", "USER": "daily-agent", "GOV_RUNLOG": "0",
                     "CLAUDE_CODE_SESSION_ID": f"s{c}"}
+        for c in ("a", "b"):   # both run as the user of fleet tag `a`
+            set_session_node(root / c, f"s{c}", "a", derive_env(c))
         def derive_argv(period, code="0", patched=False):
             stub = [sys.executable, str(root / "stub.py"), str(marker), code]
             if not patched:
@@ -863,7 +871,7 @@ def test_cadence():
         check("13 AC6 a read before A's release and a take after it, from B and from A, print witnessed, run once",
               "· witnessed by" in rb[1] and "· witnessed by" in ra[1] and measure_runs() == 1
               and read_status("2026-W44") == "landed", (rb, ra, measure_runs()))
-        marker.unlink()
+        marker.unlink(missing_ok=True)
         both = [subprocess.Popen(derive_argv("2026-W46"), cwd=root / c, env=derive_env(c), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
                 for c in ("a", "b")]
@@ -872,7 +880,7 @@ def test_cadence():
                          "--").stdout.count("status: landed")
         check("13 AC6 two clones started together: one run, one landed record", measure_runs() == 1 and landed == 1
               and sum("· ran ·" in o for o in outs) == 1, (outs, measure_runs(), landed))
-        marker.unlink()
+        marker.unlink(missing_ok=True)
         r1 = run_wake("a", "2026-W45", code="1")
         st = read_status("2026-W45")
         r2 = run_wake("b", "2026-W45")
@@ -982,6 +990,7 @@ def test_facts():
         bash = hosts.resolve_bash(str(tick))
         drv_env = {**env, "USERNAME": "daily-agent", "USER": "daily-agent", "GOV_RUNLOG": "0",
                    "CLAUDE_CODE_SESSION_ID": "sfacts"}
+        set_session_node(repo, "sfacts", "a", drv_env)
 
         def run_driver(*args):
             p = subprocess.run([bash, str(tick), *args], cwd=repo, env=drv_env, capture_output=True, text=True,
@@ -1847,7 +1856,7 @@ def test_lease_store():
     one, one whose `pre-receive` refuses every `refs/gov/` ref, one with `receive.advertiseAtomic false`, one whose
     `post-receive` prunes a `landed` tombstone, and one whose `pre-receive` refuses a mail ref. AC5: `--host fx-host`
     against the refusing remote, the host rows stubbed; then the driver of a scratch repository holding copies of
-    the unattended, policy, runtime and playbook kits, `run.host`'s default host planted `custom-refs = false` with
+    the unattended, policy, runtime, playbook and memory-tree kits, `run.host`'s default host planted `custom-refs = false` with
     `fallback = "branch"`, then `"none"`. Red against a `check_host_row` that reads no transport field, where the
     planted row registers; and against a `derive_store_ref` mapping nothing, where the branch host's lease lands
     under `refs/gov/`."""
@@ -1916,7 +1925,7 @@ def test_lease_store():
               rc == 1 and "host — fail · fx-host declares custom-refs and the remote refused refs/gov/conform/" in out,
               (rc, out))
 
-        # AC5's fallback: the driver of a scratch repository carrying copies of the three kits, the default host's
+        # AC5's fallback: the driver of a scratch repository carrying copies of those kits, the default host's
         # row planted without custom refs. Each kit's place is read from this file's, never spelled.
         repo, origin = top / "a", remotes["plain"]
         run_git("init", "-q", "-b", "main", "a")
@@ -1924,7 +1933,8 @@ def test_lease_store():
             run_git("config", *kv, cwd=repo)
         unatt = launch.resolve_kit_dir("unattended", "unattended.sh", HERE)
         play = launch.resolve_kit_dir("playbook", "render_playbook.py", HERE)   # its fleet.toml names this node
-        for kit in (HERE, POLICY, unatt, play):
+        tree = launch.resolve_kit_dir("memory-tree", "gen_build_index.py", HERE)   # the record door
+        for kit in (HERE, POLICY, unatt, play, tree):
             shutil.copytree(kit, repo / HERE.parent.name / kit.name,
                             ignore=shutil.ignore_patterns("__pycache__", "fixtures", "*.test.sh"))
         (repo / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8", newline="\n")
@@ -1938,6 +1948,7 @@ def test_lease_store():
         host = 'name = "requesting-node"\ntick = "gov-resume-tick"\nremote-time = "http-date"\ncustom-refs = true\n'
         drv_env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
                    "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "slease"}
+        set_session_node(repo, "slease", "a", drv_env)
         drv = repo / HERE.parent.name / unatt.name / "unattended.sh"
         bash = hosts.resolve_bash(str(drv))
 
@@ -2011,8 +2022,7 @@ def test_queue_fence():
         env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
                "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "sq", "PYTHONIOENCODING": "utf-8"}
         for clone, tag in ((na, "a"), (nb, "b")):   # the record door's writer, bound in each clone (WOM58 §8 F7)
-            subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", "sq", "node", tag], cwd=clone,
-                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            set_session_node(clone, "sq", tag, env)
         bash = hosts.resolve_bash(str(na / HERE.parent.name / unatt.name / "unattended.sh"))
 
         def run_driver(clone, *args, user="daily-agent"):

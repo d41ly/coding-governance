@@ -971,7 +971,7 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
   python <prefix>/settings-merge.py --fragment <prefix>/check-wiring.fragment.json          # startup|resume|clear
   python <prefix>/settings-merge.py --fragment <prefix>/process-monitor/procmon-session.fragment.json   # same, if adopted
   python <prefix>/settings-merge.py --fragment <prefix>/orientation-card.fragment.json      # startup|clear — writes the card
-  python <prefix>/settings-merge.py --fragment <prefix>/orientation-replay.fragment.json    # resume|compact — replays it
+  python <prefix>/settings-merge.py --fragment <prefix>/orientation-replay.fragment.json    # resume|compact|fork — replays it
   bash <prefix>/check-wiring.sh --check                                                   # `ok card`, or which half is missing
   ```
 

@@ -1033,7 +1033,7 @@ if [ -f "$SMERGE" ] && [ -n "$CARDFRAG" ] && [ -f "$REPLAYFRAG" ]; then
 JSON
   out=$(chk --check); rc=$?
   { [ "$rc" = 1 ] && printf '%s' "$out" | grep -q 'UNWIRED  card' \
-      && printf '%s' "$out" | grep -q "wired under matcher 'resume', not 'resume|compact'"; } \
+      && printf '%s' "$out" | grep -q "wired under matcher 'resume', not 'resume|compact|fork'"; } \
     && ck "AC14 a replay matcher lacking compact -> UNWIRED naming compact" 1 \
     || ck "AC14 a replay matcher lacking compact -> UNWIRED naming compact" 0
   ck "AC14 ...and the correctly wired writer does not print ok on its own" \
@@ -1046,7 +1046,7 @@ JSON
   "$py" $KIT_REL/settings-merge.py --fragment $KIT_REL/orientation-replay.fragment.json >/dev/null 2>&1
   out=$(chk --check); rc=$?
   { [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'ok       card' \
-      && printf '%s' "$out" | grep -q -- "--write at 'startup|clear', --replay at 'resume|compact'"; } \
+      && printf '%s' "$out" | grep -q -- "--write at 'startup|clear', --replay at 'resume|compact|fork'"; } \
     && ck "AC14 both merged -> ok naming both matchers, exit 0" 1 || ck "AC14 both merged -> ok naming both matchers, exit 0" 0
 
   # state 6 — the writer alone merged: half a wiring is UNWIRED naming the half that is missing.

@@ -5019,7 +5019,8 @@ run_lookup_case() { # case -> a fresh fixture staged as the case states, and the
           write_lookup_spec 2026-09-02 64 'The seam is in `2026-09-02-build-ARCH-tFixture-64-reuse-scout-a.md`.'
           git add -A
           run_dated_commit 2026-09-02T00:00:00 spec
-          git checkout -q side; git merge -q --no-ff --no-commit main ;;
+          git checkout -q side; git merge -q --no-ff --no-commit main
+          write_lookup_spec 2026-09-02 70 "$_lsl"; git add -A ;;
         held) write_lookup_spec 2026-09-02 65 'The seam is in `2026-09-02-build-ARCH-tFixture-65-reuse-scout-a.md`.'; git add -A ;;
         indel) git rm -q "$_lk"
           run_dated_commit 2026-09-01T00:00:00 deleted
@@ -5054,6 +5055,9 @@ out=$(run_lookup_case merge)
 hit  'lookup fixture merge: setup ok'
 hit  '2026-09-02-spec-tFixture-64.md is staged as A'
 miss 'tFixture-64.md (§10 Reuse audit'          # D8: the merge is graded as the tree it creates
+# TOOL-dWellOiledMachine-1011 S13: a spec staged beside the merge, citing only the lookup. Both reverse with the
+# engine's MERGE_HEAD line deleted: 64 is named and 70 is silent.
+hit  'tFixture-70.md (§10 Reuse audit does not record the probe result (a reuse scout record citation'
 out=$(run_lookup_case held)
 hit  'lookup fixture held: setup ok'
 hit  'tFixture-65.md (§10 Reuse audit does not record the probe result (a reuse_lookup citation'
@@ -6207,7 +6211,9 @@ done
 # each top-level and never skipped. Counted by reading; OWED: observed at the close.
 # RAISED 919 -> 926 by TOOL-dWellOiledMachine-1005 on 2026-12-19: the made-by-bound plant's three and the
 # made-by-not-local plant's four, each top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=926
+# RAISED 926 -> 927 by TOOL-dWellOiledMachine-1011 on 2026-12-20: the lookup cutoff's merge case names the spec
+# staged beside the merge, one top-level hit, never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=927
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

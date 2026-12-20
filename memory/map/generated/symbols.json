@@ -59003,6 +59003,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "set_session_node",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "set_share_rule",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"

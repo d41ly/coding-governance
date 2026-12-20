@@ -1581,7 +1581,7 @@ check_recall_opened() {
 
 # --- Check C: the orientation card's two SessionStart entries (kickoff-manifest kit) --------------
 # TOOL-aReplayedCard-2. Two fragments beside the kickoff engine, each one verb of `manifest-check.sh
-# --card`: the WRITER at `startup|clear`, the REPLAY at `resume|compact`. Their matchers are the
+# --card`: the WRITER at `startup|clear`, the REPLAY at `resume|compact|fork`. Their matchers are the
 # whole point — a SessionStart entry with no matcher runs on every compaction, and a matcher that
 # is misspelled or narrowed never fires at all while looking exactly like one that is wired. So
 # this arm asserts the LITERAL matcher each fragment declares, the way the scratch arm does, and

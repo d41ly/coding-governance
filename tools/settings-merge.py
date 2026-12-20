@@ -1213,8 +1213,8 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
         # PINNED AS LITERALS: the arms that must fail when a shipped matcher narrows or an argument is dropped.
         assert {r["name"]: (r["matcher"], r["command"]) for r in t13["events"]["SessionStart"]} == {
             "orientation-card": ("startup|clear", f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --write'),
-            "orientation-replay": ("resume|compact", f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --replay')}, t13
-        assert read_entries(sf13, "SessionStart") == [("startup|clear|resume|compact", [disp("SessionStart")])]
+            "orientation-replay": ("resume|compact|fork", f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --replay')}, t13
+        assert read_entries(sf13, "SessionStart") == [("startup|clear|resume|compact|fork",[disp("SessionStart")])]
         # 14) a stale pre-dispatcher entry, wrong path AND another argument list, same marker and basename, is
         #     taken out in one run; its spelling survives nowhere.
         sf14 = root / "k" / "settings.json"
@@ -1252,7 +1252,7 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
             return rows, frozenset(ss[0][0].split("|"))
         o1, o2, o3 = run_order(four, "a"), run_order(four[::-1], "b"), run_order(four, "c")
         assert o1 == o2 == o3, (o1, o2, o3)
-        assert o1[1] == {"startup", "clear", "resume", "compact"} and len(o1[0]) == 4, o1
+        assert o1[1] == {"startup", "clear", "resume", "compact", "fork"} and len(o1[0]) == 4, o1
         # 16) a MATCHER-LESS group holding the check-wiring entry, the shape every tree had before the
         #     dispatcher, is emptied and dropped; a group it did NOT empty keeps its foreign command.
         cwp = resolve_hook_path("{here}/check-wiring.sh", str(cw))

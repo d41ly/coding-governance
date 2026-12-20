@@ -201,6 +201,14 @@ const PROMPTS = {
     "text": "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason.",
     "slots": []
   },
+  "harness.unattended-unit.craft-recorded": {
+    "text": "\nThe spec is the design and you edit it only in its status header. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,\nwith one `--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status header carries, backticked, as `{unit-id}@rev-N`, with an optional ` [<section>]` tail; `Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; `Approver`, `author, the {role} pass of {slug} under build.divergence proceed-recorded`;\nand `Follow-through`, `usage spec-revised`. Commit each record in the pass commit: these records are admitted outside the declared write set and need no `--dispatch`. Return committed:true and list every record path in `deviations`, or an empty list when the spec and the code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can satisfy the goal and the acceptance criteria together, return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say.\n{slug}\n{unit-id}\n{role}",
+    "slots": [
+      "slug",
+      "unit-id",
+      "role"
+    ]
+  },
   "harness.unattended-unit.craft-typed": {
     "text": "\n`The` spec is the design and you do not edit it. Where the code you are about to write would diverge from it, stop before writing that code, restore every path you changed, commit nothing, and return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say. The caller has the spec revised by the spec-writer role and dispatches this unit again.",
     "slots": []
@@ -284,6 +292,15 @@ const PROMPTS = {
     "slots": [
       "pass-base",
       "writes"
+    ]
+  },
+  "harness.unattended-unit.steps-own-recorded": {
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nWrite no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}\n{record-prefix}\n{unit-id}",
+    "slots": [
+      "pass-base",
+      "writes",
+      "record-prefix",
+      "unit-id"
     ]
   },
   "harness.unattended-unit.steps-recorded": {
@@ -629,18 +646,11 @@ const DRIVER_STEPS =
     ? renderHarnessPrompt('harness.unattended-unit.steps-attended', {})
     : cfg.passBase !== undefined
     ? (divergence === 'proceed-recorded'
-      ? 'The main loop declared this pass\'s write set with --dispatch and recorded this brief with ' +
-      '--brief, on the run\'s branch at `' + cfg.passBase + '`, the commit you reset to, so you call ' +
-      'neither: both write the run-state file, which a pass running beside another must not touch. The ' +
-      'declared write set is `' + cfg.writes + '`. ' +
       // TOOL-dFreeFlow-2 - under `proceed-recorded` the unit's own deviation records lie outside it,
       // named by the shape the return's `deviations` is graded by; under `hand-back` the section below.
-      'Write no path outside it but this unit\'s own deviation records, `' + recordPrefix + 'build/<date>-build-' +
-          cfg.unitId + '-deviation-<n>.md`. ' +
-      'Where you need one, stop, ' +
-      'restore every path you changed, commit nothing, and return committed:false with a why naming each ' +
-      'such path: a declaration widens only before its pass commits, and only the main loop may widen ' +
-      'this one.'
+      ? renderHarnessPrompt('harness.unattended-unit.steps-own-recorded', {
+        'pass-base': cfg.passBase, writes: cfg.writes, 'record-prefix': recordPrefix, 'unit-id': cfg.unitId,
+      })
       : renderHarnessPrompt('harness.unattended-unit.steps-own', { 'pass-base': cfg.passBase, writes: cfg.writes }))
     : renderHarnessPrompt('harness.unattended-unit.steps-recorded', {
       driver: cfg.driver, slug: cfg.slug, 'unit-id': cfg.unitId, brief: cfg.briefPath,
@@ -675,23 +685,9 @@ const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
         })) + '\n' + HANDED + '\n' +
         // TOOL-dFreeFlow-2 S2 - under `proceed-recorded` the typed hand-back becomes the record-and-build rule.
         (builder && divergence === 'proceed-recorded'
-          ? 'The spec is the design and you edit it only in its status header. Where the spec and the code ' +
-      'disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, ' +
-      'build what the spec\'s goal and acceptance criteria require, and record each mismatch as one ' +
-      'deviation record through the memory-tree kit\'s record door, `gov_record.py new deviation --build ' +
-      cfg.slug + ' --unit ' + cfg.unitId + ' --title <text> --caused-by ' + cfg.unitId + '`, with one ' +
-      '`--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status ' +
-      'header carries, backticked, as `' + cfg.unitId + '@rev-N`, with an optional ` [<section>]` tail; ' +
-      '`Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on ' +
-      'one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a ' +
-      'blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; ' +
-      '`Approver`, `author, the ' + builder + ' pass of ' + cfg.slug + ' under build.divergence ' +
-      'proceed-recorded`; and `Follow-through`, `usage spec-revised`. Commit each record in the pass ' +
-      'commit: these records are admitted outside the declared write set and need no `--dispatch`. Return ' +
-      'committed:true and list every record path in `deviations`, or an empty list when the spec and the ' +
-      'code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can ' +
-      'satisfy the goal and the acceptance criteria together, return committed:false with a why that ' +
-      'opens DIVERGENCE: and names the spec section and what it would have to say.'
+          ? renderHarnessPrompt('harness.unattended-unit.craft-recorded', {
+            slug: cfg.slug, 'unit-id': cfg.unitId, role: builder,
+          })
           : builder
           ? renderHarnessPrompt('harness.unattended-unit.craft-typed', {})
           : renderHarnessPrompt('harness.unattended-unit.craft-untyped', {}))),

@@ -547,11 +547,7 @@ def read_launcher_exports(script) -> dict:
 
 def check_plant_resume_tick_env() -> tuple[bool, str]:
     """TOOL-dWellOiledMachine-77 AC1, AC2: the tick's launcher environment binds `machine`; neither marker, `yes`."""
-    try:
-        tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
-    except LookupError:
-        return True, "skipped — no unattended kit's resume-tick.sh beside this kit"
-    exports = read_launcher_exports(tick)
+    exports = read_launcher_exports(HERE / "resume-tick.sh")
     repo, env = build_scratch_repo(), derive_fixture_env()
     seen = {}
     for sid, add in (("s-tick", exports), ("s-hand", {}),

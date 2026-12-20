@@ -800,6 +800,10 @@ def run_request_draw_plant(case):
         env = read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID="s-fx", GOV_RUNLOG="0",
                              PYTHONIOENCODING="utf-8")
         root = write_placement_fixture(top, 'placement = "declared-checked"\n', driver=True, remote=True)
+        binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
+        for field, value in (("node", "a"), ("owner", "machine")):   # the record door's writer; a machine's text is never published
+            subprocess.run([sys.executable, str(binder), "set", "s-fx", field, value], cwd=str(root), env=env, check=True,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         origin = top / "origin.git"
         store = pathlib.Path(run_fixture_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "requests"
         text = "Keep the lander's push bounded, zq-budget-marker-14\n"
@@ -888,10 +892,11 @@ def run_request_draw_plant(case):
                                               ': > "%s"; n=0; while [ ! -e "%s" ] && [ $n -lt 1500 ]; do sleep 0.2; '
                                               'n=$((n+1)); done; : > "%s.done"; fi ;; esac\nexec "%s" "$@"\n'
                                               % (at, at, go, at, pathlib.Path(shutil.which("git")).as_posix())})
-            held = subprocess.Popen([bash, driver.as_posix(), "--request-draw", key, "--cause", "route-back", "--item",
+            # The shim goes first INSIDE bash: Git's `bin` launcher puts its own git folder ahead of a caller's PATH.
+            held = subprocess.Popen([bash, "-c", 'PATH="$(cd "$0" && pwd):$PATH" exec bash "$@"', shim.as_posix(),
+                                     driver.as_posix(), "--request-draw", key, "--cause", "route-back", "--item",
                                      PLACE_ITEM], cwd=str(top / "c2"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, encoding="utf-8", errors="replace",
-                                    env=dict(env, PATH=shim.as_posix() + os.pathsep + env.get("PATH", "")))
+                                    text=True, encoding="utf-8", errors="replace", env=env)
             for _n in range(1500):
                 if os.path.exists(at) or held.poll() is not None:
                     break
