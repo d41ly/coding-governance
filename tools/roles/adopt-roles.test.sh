@@ -3419,11 +3419,11 @@ for case, path, old, new, want in (
     finally:
         path.write_bytes(before)
     say(case, ok and len(got) == len(want) and all(w in ln for ln, ws in zip(got, want) for w in ws), got)
-(tools / "policy").rename(tools / "policy-aside")
+aside = (shelf := next(tools.glob("*/catalogue.toml")).parent).rename(shelf.with_name(shelf.name + "-aside"))
 try:
     got, summary, notes = grade()
 finally:
-    (tools / "policy-aside").rename(tools / "policy")
+    aside.rename(shelf)
 say("unarmed", not got and len(notes) == 1 and notes[0].startswith("roles: note: R17 unarmed") and "; R17 unarmed;" in summary,
     got, notes, summary)
 for home in ("loop", "playbook", "memory-tree", "lib"):
