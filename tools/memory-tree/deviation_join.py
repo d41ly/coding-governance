@@ -45,6 +45,19 @@ generated region are stripped, the strip being the unattended kit's `GEN_REGION_
 caller injects (`read_gen_region_awk`, TOOL-dTrueNorth-12). The strip resolves as the population's
 first act, once per process, so a kit that does not resolve is nothing measured whatever the history
 holds: a population read without it would count a status-only revision as a member.
+Both revision arms, and the staged verb, compare the two stripped texts in their citation form, the
+normalisation `derive_cited_form` (TOOL-dEarlyVerdict-3): it drops a `(PINNED …)` or `(DERIVED …)`
+parenthesis, a parenthesis holding one backticked `path:n`, `path@oid:n` or `path#symbol`, the `@oid` and
+`:n` of a backticked `path:n` or `path@oid:n`, whose path it keeps (TOOL-dEarlyVerdict-10 S2), a sha of 7
+to 40 lowercase hex holding a letter and a digit that is not a figure of digits, one `e` and digits, and
+the bare marks, each with the whitespace before it, then squeezes whitespace, so a re-pin moving no value
+is no revision. In the citation form a changed figure stays material, and so does every other changed
+word: a digit run outside a dropped form is kept. It does not see a word changed inside a dropped
+parenthesis; a sha written as a design value; a whitespace-only change; a port alone changed in a
+backticked `host:port`, which reads as a re-pin; and a `host:port` alone in a parenthesis, dropped whole.
+A digits-only sha, a sha whose one letter is a lone `e` between digit runs, an extensionless path, a bare
+`path#symbol` and the path text of a backticked cite stay material. `CITED_PAIRS` is the table of pairs
+`check_cited_pairs` grades, one per alternation, lookahead and exception.
 Both revision arms also exempt an audit's own fold, asked of `design_lib.check_audit_fold` once per
 material revision before either arm appends a member, so a fold joins neither (TOOL-dFoldedAudit-6
 S2): a commit moving the header, every revision it moved holding a §9 entry citing, by file stem, a
@@ -91,11 +104,26 @@ a cutoff build whose unit's spec header has not moved past the revision the reco
 `FAILED` line each, `read_unfolded_records`, and folds their count into the same exit, so a pass's
 records the fold order never reached red the leg at the close.
 
+THE FROZEN SPEC AT THE COMMIT (TOOL-dEarlyVerdict-2). `--staged`, which the `pre-commit` hook runs only
+when a staged name lies under a build's `spec/` folder, asks the cutoff arm's question of the index the
+hook was handed, `GIT_INDEX_FILE`: `check_staged_specs` refuses an edit to a spec CLOSED or WONTDO at
+its base that moves no header revision, is material by `check_material`, lies in a cutoff build that is
+no chain build, and has no record of the push's own population, `read_records`, departing from
+`<unit>@rev-<N>` by `derive_joins`, N the base's header revision. The base is HEAD for a spec the index
+modifies, and HEAD's first parent for a spec HEAD's own change modified, read by
+`routed_commits.read_head_change`, because neither hook is told an amend (TOOL-dEarlyVerdict-10 S1,
+S5). Exit 0 admitted, 1 refused, 2 nothing measured, which the hook prints and lets through. It reads
+the unit from the spec's H1 and a record's address from its first `**Departs from:**` field,
+`read_record_address`, without binding the slug grammar, whose three policy reads are past the commit's
+cost rule. The frozen status stands in for "after its first pass", so a frozen spec with no pass commit
+is refused here where the push is silent; a moved header with no record is the push's to grade.
+
 Usage (from the worktree root):
   python deviation_join.py [--policy report|refuse] [--approval author-recorded|by-risk] [--range A..B]
   python deviation_join.py --fixture [--plant <case>] [--policy ...] [--approval ...]
   python deviation_join.py [--fixture [--plant <case>]] --host routed-commits
   python deviation_join.py --selftest
+  python deviation_join.py --staged
 With no `--range` the commit join reads every commit. `--host routed-commits` calls
 `routed_commits.check_routed_commits` in-process and prints the host's lines, over the fixture with
 `GATE_PUSH_BASE` set to its base, over the tree with the process environment. `--fixture` builds a
@@ -157,11 +185,11 @@ if str(KIT) not in sys.path:
 import row_grammar  # noqa: E402  the kit's decision-row grammar
 import routed_commits  # noqa: E402  the host: its log pass, its routed-path test and its pinned git runner
 from design_lib import (  # noqa: E402  the one parser of the design, and its clause-id grammar
-    _CL, DESIGN_KEYS, DesignRefusal, check_audit_fold, read_chain_clauses, read_design_keys, read_design_view,
-    read_spec_revisions, read_tracked_builds, scan_chain_specs, write_design_fixture)
+    _CL, DESIGN_KEYS, DesignRefusal, build_spec_file_re, check_audit_fold, read_chain_clauses, read_design_keys,
+    read_design_view, read_spec_revisions, read_tracked_builds, scan_chain_specs, write_design_fixture)
 from tree_lib import (  # noqa: E402
     GIT_ENV_LEAKS, HDR_RE, parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at,
-    read_evidence_lines, resolve_kind)
+    read_evidence_lines, resolve_kind, unfenced_lines)
 from build_records import (  # noqa: E402  the typed record factory: FIELD, the grammar of deviations.py:123
     FIELD, derive_stem, read_record as read_typed_record, read_records as read_typed_records)
 
@@ -310,6 +338,12 @@ def check_deviation_fields(fields):
     return bad
 
 
+def derive_record_address(departs):
+    """A record's join address, its `**Departs from:**` value with the bracketed sections and the backticks
+    cut: the one rule `read_record` and the staged verb's record read both apply (TOOL-dEarlyVerdict-2)."""
+    return departs.split(" [")[0].strip("` ")
+
+
 def read_record(path, text):
     """One record: its fields, keyed for the join, and `malformed`, `[(field, why)]` naming each field
     the grammar refuses. The fields are returned whatever that list holds. The grammar, its name rule,
@@ -326,7 +360,7 @@ def read_record(path, text):
     return {"id": pathlib.PurePosixPath(path).stem, "path": path,
             "build": name.group("build") if name else None, "n": int(name.group("n")) if name else None,
             "departs": fields.get("Departs from", ""),
-            "address": fields.get("Departs from", "").split(" [")[0].strip("` "),
+            "address": derive_record_address(fields.get("Departs from", "")),
             "hand": fields.get("Hand-off", ""), "before": fields.get("Before"), "after": fields.get("After"),
             "cause": fields.get("Cause", ""), "reason": fields.get("Reason"), "evidence": fields.get("Evidence"),
             "risk": fields.get("Risk", ""), "approver": fields.get("Approver"),
@@ -335,17 +369,28 @@ def read_record(path, text):
             "supersedes": named.group(2) if named else supersedes, "malformed": bad}
 
 
-def read_records(root, conf):
+def read_record_address(path, text):
+    """One record read for the join alone (TOOL-dEarlyVerdict-10 S1): `id`, `path`, `address`, an empty
+    `follow`, `build` and `n` None and an empty `malformed`. The address is `derive_record_address` over
+    the first `**Departs from:**` field, read with `build_records.FIELD` and no grade, so it binds no slug
+    grammar and a malformed record still joins, as the push joins it."""
+    departs = next((m.group(2).strip() for m in map(FIELD.match, text.replace("\r\n", "\n").split("\n"))
+                    if m and m.group(1) == "Departs from"), "")
+    return {"id": pathlib.PurePosixPath(path).stem, "path": path, "address": derive_record_address(departs),
+            "follow": "", "build": None, "n": None, "malformed": []}
+
+
+def read_records(root, conf, reader=read_record):
     """Every TRACKED path the instrument's glob names, `<MEMORY_ROOT>/builds/*/build/*-deviation-*.md`,
-    sorted by path and each read by `read_record` from its working copy; two files of one build at one
-    `<n>` are each malformed, naming the other.
+    sorted by path and each read by `reader`, `read_record` unless a caller names another, from its
+    working copy; two files of one build at one `<n>` are each malformed, naming the other.
 
     The population is `design_lib.read_tracked_builds`', the one the records tables read through
     `gen_build_index.plan()`, so an untracked draft moves neither the view nor the join, and a record
     staged and not committed is read (TOOL-dTrueNorth-26 S7). A tracked path absent from the working
     tree is read as absent. A failed `ls-files` is its `DesignRefusal`, which each caller maps. The
     population and the `<n>` collision are `build_records.read_records`'."""
-    return read_typed_records(root, conf, "deviation", read_record)
+    return read_typed_records(root, conf, "deviation", reader)
 
 
 # ------------------------------------------------------------------------------------ the history
@@ -565,9 +610,41 @@ def extract_authored_set(texts):
         extract_authored(t)
 
 
+# THE CITATION FORM (TOOL-dEarlyVerdict-3 S1): what a re-pin moves and no figure is. `_PATH` is the pinned-facts
+# arm's path shape (`writing_practice.derive_facts`), `_HEX` an abbreviated or full object id. The forms, tried
+# in this order: a `(PINNED …)` or `(DERIVED …)` parenthesis holding no other parenthesis and no blank line; a
+# parenthesis holding one backticked `path:n`, `path@oid:n` or `path#symbol` and nothing else; a backticked
+# `path:n` or `path@oid:n` anywhere, of which only the `@oid` and the `:n` are dropped and the path kept, its
+# group `cite` (TOOL-dEarlyVerdict-10 S2); a sha of 7 to 40 lowercase hex holding a letter and a digit, bare or
+# backticked, that is not a figure of digits, one `e` and digits; and the marks `PINNED` and `DERIVED` alone.
+# Each is taken with the whitespace run before it, the group `ws`.
+_PATH = r"[A-Za-z0-9_./-]+\.[A-Za-z0-9]+"
+_HEX = r"[0-9a-f]{7,40}"
+CITATION_FORM = re.compile(r"(?P<ws>\s*)(?:" + "|".join((
+    r"\((?:PINNED|DERIVED)\b(?:[^()\n]|\n(?![ \t]*\n))*\)",
+    r"\([ \t]*`" + _PATH + r"(?:(?:@" + _HEX + r")?:\d+(?:-\d+)?|#[A-Za-z_][A-Za-z0-9_.]*)`[ \t]*\)",
+    r"(?P<cite>`" + _PATH + r")(?:@" + _HEX + r")?:\d+(?:-\d+)?`",
+    r"(?P<tick>`?)(?<![A-Za-z0-9_])(?![0-9]+e[0-9]+(?![A-Za-z0-9_]))(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])" + _HEX
+    + r"(?![A-Za-z0-9_])(?P=tick)",
+    r"\b(?:PINNED|DERIVED)\b")) + r")")
+
+
+def derive_cited_form(text):
+    """`text`, `extract_authored`'s bytes or a string, as a string less every `CITATION_FORM` match and the
+    whitespace run before it, every remaining whitespace run squeezed to one space and both ends stripped. A
+    backticked `path:n` or `path@oid:n` keeps its whitespace, its path and a closing backtick, so a changed
+    path stays material and only the moving part is dropped. A digit run outside a dropped form is kept, and
+    so is every word, so a changed figure still differs."""
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", "replace")
+    return " ".join(CITATION_FORM.sub(lambda m: m.group("ws") + m.group("cite") + "`" if m.group("cite") else "",
+                                      text).split())
+
+
 def check_material(before, after):
-    """True when a revision changes text outside its `**Status:**` line and every generated region."""
-    return extract_authored(before) != extract_authored(after)
+    """True when a revision changes text outside its `**Status:**` line, every generated region and
+    every citation form `derive_cited_form` drops."""
+    return derive_cited_form(extract_authored(before)) != derive_cited_form(extract_authored(after))
 
 
 def read_header_rev(text, hdr):
@@ -1082,6 +1159,121 @@ def read_host_lines(repo, conf, populations):
     return lines, len(unrecorded) + len(unfolded)
 
 
+# --------------------------------------------------------------------------------- the staged verb
+def check_staged_specs(root, conf, index):
+    """`(exit, lines)`: the cutoff arm's question asked of the commit that stages a frozen spec's edit
+    (TOOL-dEarlyVerdict-2 S1, S2), over the index named by `index`, None for the default one. It grades
+    `(base, path)` pairs: each spec the index modifies against HEAD, by `build_spec_file_re`, paired with
+    HEAD, and each spec `routed_commits.read_head_change` lists as modified, paired with HEAD's first
+    parent, since no hook is told an amend (TOOL-dEarlyVerdict-10 S5); a path in both is graded against
+    both and refused where either refuses. A pair is refused when every test holds, asked in this order
+    and each read at its base: CLOSED or WONTDO at the base; its header revision unmoved in the index; the
+    edit material by `check_material`; its build a cutoff build, `read_cutoff_builds` naming it and
+    `DESIGN_VIEW` not; and no record of the push's population, `read_records` with `read_record_address`,
+    joining `<unit>@rev-<N>` by `derive_joins`, N the base's header revision. Exit 0 admitted, 1 refused,
+    2 nothing measured, a `Refusal` or `Unmeasured` printed on its line.
+    WHAT IT DOES NOT CHECK: a chain build, a build opened before the cutoff, an added or deleted spec, and a
+    moved header with no record, which the push grades. A frozen spec with no pass commit is refused here
+    where the push is silent, because the frozen status stands in for "after its first pass". The records
+    are the push's, so two things differ from the hook's index: the tracked list is read from the default
+    index, `design_lib.run_git` dropping `GIT_INDEX_FILE`, so under `git commit <path>` a record staged and
+    not named is read though the commit leaves it out; and a record's text is its working copy, so one
+    whose staged copy differs is read as the working copy. A fresh commit over a HEAD that made an
+    unrecorded material edit to a frozen spec is refused too, as the push refuses HEAD."""
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").strip().strip("/")
+    lines, frozen, admitted, refused, off = [], 0, 0, 0, ""
+    try:
+        spec_re = build_spec_file_re(memory_root)
+        raw = routed_commits.run_git(root, "diff", "--cached", "--name-only", "--no-renames", "-z", "--diff-filter=M",
+                                     index=index)
+        paths = [p for p in raw.decode("utf-8", "replace").split("\0") if p and spec_re.fullmatch(p)]
+        # TOOL-dEarlyVerdict-10 S5: no hook is told an amend, so each spec HEAD's own change modified is graded
+        # against HEAD's first parent beside each spec the index modifies against HEAD; a path in both is
+        # graded against both bases and refused where either refuses.
+        parent, change = routed_commits.read_head_change(root)
+        amended = [p for p, st in sorted(change.items()) if st == "M" and spec_re.fullmatch(p)] if parent else []
+        pairs = [("HEAD", p) for p in paths] + [(parent, p) for p in amended]
+        blobs = routed_commits.read_blob_batch(root, [n for b, p in pairs for n in (f"{b}:{p}", f":{p}")], index=index)
+        texts = {n: (b or b"").decode("utf-8", "replace").replace("\r\n", "\n") for n, b in blobs.items()}
+        candidates = []
+        for base, p in pairs:
+            head, staged = texts[f"{base}:{p}"], texts[f":{p}"]
+            at = "HEAD" if base == "HEAD" else f"HEAD's first parent {base[:8]}"
+            token = read_header_token(head, HDR_RE)
+            if token not in ("CLOSED", "WONTDO"):
+                continue
+            frozen += 1
+            rev, now = read_header_rev(head, HDR_RE), read_header_rev(staged, HDR_RE)
+            if now != rev:
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and its header moves from rev-{rev} to "
+                             f"rev-{now if now is not None else '?'}, a revision the push grades")
+            elif not check_material(head, staged):
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and the edit changes only its status line, "
+                             "a generated region or a citation form, which is not material")
+            else:
+                candidates.append((p, token, rev, head, at))
+        admitted = frozen - len(candidates)
+        if candidates:
+            armed, why = read_join_state(root, conf)
+            if not armed:
+                off = f" · join off — {why}"
+                admitted += len(candidates)
+                candidates = []
+        chain, cutoff, h1, records = None, {}, None, None
+        for p, token, rev, head, at in candidates:
+            build = p[len(memory_root) + len("/builds/"):].split("/", 1)[0]
+            if build not in cutoff:
+                cutoff[build] = bool(read_cutoff_builds(root, conf, [f"{memory_root}/builds/{build}/README.md"],
+                                                        memory_root))
+            if not cutoff[build]:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and its build {build} is no cutoff build, "
+                             "which the push never refuses")
+                continue
+            if chain is None:
+                chain = {r[0] for r in read_design_view(str(conf.get("DESIGN_VIEW") or "").strip(), root)}
+            if build in chain:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and its build {build} is a chain build, "
+                             "whose members the push reports and never refuses")
+                continue
+            if h1 is None:
+                # The H1 defining the unit, found as `tree_lib.parse_spec_h1` finds it, the first unfenced H1
+                # whose first token is an id, its slug read as letters and digits: the slug grammar's own class
+                # costs three policy reads, past the cost rule, so this reader binds no grammar.
+                alt = "|".join(sorted(set(routed_commits.extract_families(conf)))) or "(?!)"
+                h1 = re.compile(r"^#\s+[`*]*(?P<id>(?:" + alt + r")-[A-Za-z0-9]+-\d+)\b")
+            unit = next((m.group("id") for _n, ln in unfenced_lines(head, by_length=True)
+                         if ln is not None and (m := h1.match(ln))), None)
+            if not unit:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and defines no unit id, so the join reads "
+                             "no member of it")
+                continue
+            address = f"{unit}@rev-{rev}"
+            # TOOL-dEarlyVerdict-10 S1: the push's records, its reader and its join, read once per run and only
+            # here; `read_record_address` keys each record's address and binds no slug grammar.
+            if records is None:
+                records = read_records(root, conf, reader=read_record_address)
+            joined = derive_joins([{"kind": "revision", "address": address}], records)[0][1]
+            if joined:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at {at} and the tracked record {joined['path']} "
+                             f"departs from {address}")
+                continue
+            refused += 1
+            lines.append(f"{SAY}: REFUSED — {p} is {token} at {at}, rev-{rev}, and this commit changes it materially "
+                         f"with its header revision unmoved and no tracked deviation record departing from "
+                         f"{address}: move the header to rev-{rev + 1} with its revision-log line, or add the record")
+    except routed_commits.Refusal as exc:
+        return 2, [f"{routed_commits.SAY} REFUSED — {exc}"]
+    except (DesignRefusal, Unmeasured) as exc:
+        return 2, [f"{SAY}: staged · nothing measured — {exc}"]
+    lines.append(f"{SAY}: staged · {len(paths)} spec(s) · {frozen} frozen · {admitted} admitted · {refused} "
+                 f"refused · {len(amended)} spec(s) in HEAD's own change{off}")
+    return (1 if refused else 0), lines
+
+
 # ------------------------------------------------------------------------------------ the fixture
 FIXTURE_FAMILY = "FIX"     # declared only in the fixture repository's own conf
 FIXTURE_BUILDS = ("dFixA", "dFixB")     # the fixture design's chain builds; the first holds every folder
@@ -1112,7 +1304,8 @@ PLANTS = ("baseline", "clause", "subject-pass", "pass-none", "status-flip", "two
           "audit-fold-norev",                                # TOOL-dFoldedAudit-6's
           "audit-fold-closed",                               # TOOL-dFoldedAudit-15's
           "cutoff-unrecorded", "cutoff-recorded", "cutoff-before",   # TOOL-dFreeFlow-2's
-          "cutoff-unfolded", "cutoff-nofm") + UNMEASURED_PLANTS      # with `cutoff-stale`, TOOL-dFreeFlow-14's
+          "cutoff-unfolded", "cutoff-nofm",                  # with `cutoff-stale`, TOOL-dFreeFlow-14's
+          "cite-only", "cite-figure") + UNMEASURED_PLANTS    # TOOL-dEarlyVerdict-3's
 # TOOL-dFreeFlow-2 S6: the fixture conf's DEVIATION_BUILDS_CUTOFF, and each cutoff plant's non-chain build,
 # the `opened:` its README carries and the unit it specs, passes and revises after the pass. `cutoff-recorded`
 # writes its record in the revising commit; `cutoff-before`'s build opened the day before the cutoff.
@@ -1159,7 +1352,12 @@ PLANT_UNITS = {p: f"FIX-dTrueNorth-{n}" for n, p in enumerate(
      "fix-record", "audit-nopin", "record-late", "pass-revision", "status-only", "malformed-field",
      "malformed-risk", "malformed-follow", "duplicate-n", "malformed-supersedes", "subject-trailer",
      "pipe-after", "rotated", "spec-notes", "audit-fold", "audit-fold-pass", "audit-fold-stranger",
-     "audit-fold-foreign", "audit-fold-norev", "audit-fold-closed"), 10)}
+     "audit-fold-foreign", "audit-fold-norev", "audit-fold-closed", "cite-only", "cite-figure"), 10)}
+# TOOL-dEarlyVerdict-3 S3: the section 5 line a cite plant's spec holds at its pass, and each plant's revision of
+# it: `cite-only` re-pins the figure's citation, wrapped onto a second line, and `cite-figure` changes the figure.
+CITE_SECTION = "\n## 5. Production-readiness checklist\n\n- **risks** — the table is {}"
+CITE_LINES = {None: "12 rows (PINNED, measured).", "cite-only": "12 rows\n  (PINNED: memory/x.md@0123abc:9).",
+              "cite-figure": "13 rows (PINNED, measured)."}
 DECISIONS_TEXT = "\n".join([
     "# Decisions", "",
     "- FIX-dClosedLoop-2 · the spec-run close by carry-forward, and dTrueNorth's extra unit FIX-dTrueNorth-99 approved "
@@ -1533,6 +1731,12 @@ def add_plant(fx, plant):
         fx.write_spec(u, 2, line="the fixture line, folded", extra=log)
         if plant == "audit-fold-norev":
             fx.write_spec(u, 2, line="the fixture line, edited in place", extra=log)
+    elif plant in ("cite-only", "cite-figure"):
+        # TOOL-dEarlyVerdict-3 S3: the spec passed, then revised in place, its header unmoved as a re-pin
+        # leaves it. Only the citation form moves in `cite-only`, so it is no member; `cite-figure`'s is one.
+        fx.write_spec(u, 1, extra=CITE_SECTION.format(CITE_LINES[None]))
+        fx.write_pass(u)
+        fx.write_spec(u, 1, extra=CITE_SECTION.format(CITE_LINES[plant]))
     elif plant in CUTOFF_PLANTS:
         # TOOL-dFreeFlow-2 S6: a build of no chain, its README opened on or before the cutoff, whose unit's
         # spec is revised after its first pass. Both dFixC plants write one README text, so they compose.
@@ -1671,12 +1875,12 @@ PLANT_EXITS = dict({p: 1 for p in ("baseline", "clause", "subject-pass", "two-br
                                    "malformed-field", "malformed-risk", "malformed-follow",
                                    "malformed-supersedes", "duplicate-n", "record-late", "pipe-after",
                                    "audit-fold-stranger", "audit-fold-foreign", "audit-fold-norev",
-                                   "audit-fold-closed", "cutoff-unrecorded")},
+                                   "audit-fold-closed", "cutoff-unrecorded", "cite-figure")},
                    **{p: 0 for p in ("pass-none", "status-flip", "header-rev", "gen", "status-gen", "quote",
                                      "amended-joined", "approver", "defer", "fix-record", "audit-nopin",
                                      "below-risk", "owner-cause", "status-only", "subject-trailer", "rotated",
                                      "spec-notes", "audit-fold", "audit-fold-pass", "cutoff-recorded",
-                                     "cutoff-before", "cutoff-nofm",
+                                     "cutoff-before", "cutoff-nofm", "cite-only",
                                      # the join alone renders no unfolded record: its host exits 1, the
                                      # cutoff host arm's (TOOL-dFreeFlow-14 S3)
                                      "cutoff-unfolded")},
@@ -1716,6 +1920,7 @@ def derive_plant_needle(plant):
             "rotated": f"at {u}@rev-1 (spec-revised): joins ",
             "cutoff-unrecorded": f"at {CUTOFF_PLANTS['cutoff-unrecorded'][2]}@rev-1 (spec-revised): {nobody}",
             "cutoff-recorded": f"at {CUTOFF_PLANTS['cutoff-recorded'][2]}@rev-1 (spec-revised): joins ",
+            "cite-figure": f"at {u}@rev-1 (spec-revised): {nobody}",
             "below-risk": "below owner, the least approver its risk loosening requires",
             "owner-cause": "below owner, the least approver its cause owner ruling requires"}.get(plant)
 
@@ -1906,6 +2111,181 @@ def check_composed_run(counts):
         remove_tree(root)
 
 
+# TOOL-dEarlyVerdict-10 S10: `(what, before, after, equal)` per row, `equal` True where the two texts have one
+# cited form. One row per `CITATION_FORM` alternation, each lookahead of the sha arm, the `e` exclusion, and
+# each exception the module docstring lists; the M2 rows are the ones BASE's pattern read the other way.
+CITED_PAIRS = (
+    ("path cite :n and @oid:n", "x `a/b.md:12`", "x `a/b.md@0123abc:40`", True),
+    ("a line number added to a path cite", "x `a/b.md`", "x `a/b.md:12`", True),
+    ("a real re-pin", "x `a/b.md@0123abc:12`", "x `a/b.md:14`", True),
+    ("parenthesised path#symbol", "see (`a/b.md#sym`)", "see", True),
+    ("parenthesised path:n", "see (`a/b.md:9`)", "see", True),
+    ("backticked sha", "at `71ac11eeb`", "at `0a1b2c3d4`", True),
+    ("bare sha", "at 71ac11eeb", "at 0a1b2c3d4", True),
+    ("PINNED parenthesis", "x (PINNED, a)", "x (PINNED: a.md@0123abc:9)", True),
+    ("bare mark", "9 PINNED", "9", True),
+    ("[a-f] lookahead", "12345678", "12345679", False),
+    ("[0-9] lookahead", "defaced", "effaced", False),
+    ("extensionless path", "(`Makefile:3`)", "(`Makefile:4`)", False),
+    ("bare path#symbol", "a/b.md#x", "a/b.md#y", False),
+    ("a figure", "of 8660", "of 8661", False),
+    ("a word", "was trimmed", "was cut", False),
+    ("the word boundary after a sha", "id abc1234x", "id abc1235x", False),
+    ("host before the colon (M2)", "binds `example.com:8080`", "binds `example.org:8080`", False),
+    ("address before the colon (M2)", "binds `127.0.0.1:8080` only.", "binds `0.0.0.0:8080` only.", False),
+    ("a d+e+d figure, bare (M2)", "retry limit 1e10000", "retry limit 9e10000", False),
+    ("a d+e+d figure, backticked (M2)", "retry `1e10000`", "retry `9e10000`", False),
+    ("a sha holding one e alone stays", "at 1234e567", "at 2345e678", False),
+    ("exception: a word in a PINNED paren", "x (PINNED, measured)", "x (PINNED, guessed)", True),
+    ("exception: a sha as a design value", "key 0a1b2c3d", "key 0a1b2c3e", True),
+    ("exception: whitespace only", "a  b", "a b", True),
+    ("exception: a port alone", "x `example.com:8080`", "x `example.com:9090`", True),
+    ("exception: host:port in a parenthesis", "(`127.0.0.1:8080`)", "(`0.0.0.0:8080`)", True),
+)
+
+
+def check_cited_pairs():
+    """`[(held, what, detail)]`, one per `CITED_PAIRS` row (TOOL-dEarlyVerdict-10 S10): held when the two texts'
+    `derive_cited_form` are equal exactly where the row says they are. It reads no strip and no fixture."""
+    arms = []
+    for what, before, after, equal in CITED_PAIRS:
+        a, b = derive_cited_form(before), derive_cited_form(after)
+        arms.append(((a == b) == equal, f"TOOL-dEarlyVerdict-10 AC12 citation form, {what}: "
+                                        f"{'one cited form' if equal else 'two cited forms'}",
+                     f"before {before!r} -> {a!r}\nafter {after!r} -> {b!r}"))
+    return arms
+
+
+def check_staged_arms(skip):
+    """`[(held, what, detail)]` of the staged verb (TOOL-dEarlyVerdict-2 AC1-AC5), each case its own temporary
+    index over one fixture: the base with the `cutoff-unrecorded`, `cutoff-recorded` and `cutoff-before`
+    plants, then a commit closing a spec in a chain build, in a cutoff build and in a build opened before the
+    cutoff, so a CLOSED spec sits in each. Each case runs `main(["--staged"])` in the fixture with
+    `GIT_INDEX_FILE` naming its index, so the arms red with the flag absent. Under `skip`, the identity strip,
+    the generated-region case is not run: that strip leaves a region in place."""
+    arms = []
+    root = tempfile.mkdtemp(prefix="dj-")
+    try:
+        fx = build_fixture(root, ["cutoff-unrecorded", "cutoff-recorded", "cutoff-before"])
+        cu, ou = CUTOFF_PLANTS["cutoff-unrecorded"][2], CUTOFF_PLANTS["cutoff-recorded"][2]
+        cut_build, old_build = CUTOFF_PLANTS["cutoff-unrecorded"][0], CUTOFF_PLANTS["cutoff-before"][0]
+        paths = {"chain": fx.derive_spec_path("FIX-dTrueNorth-1"),
+                 "cutoff": f"memory/builds/{cut_build}/spec/2026-10-21-spec-{cu}.md",
+                 "before": f"memory/builds/{old_build}/spec/2026-10-21-spec-{CUTOFF_PLANTS['cutoff-before'][2]}.md",
+                 "open": f"memory/builds/{cut_build}/spec/2026-10-21-spec-{ou}.md"}
+        files = fx.branches[fx.branch]["files"]
+        text = {k: files[p].decode("utf-8") for k, p in paths.items()}
+        for k in ("chain", "cutoff", "before"):
+            text[k] = text[k].replace("**Status:** OPEN · ", "**Status:** CLOSED · ")
+        # The chain build opens on the cutoff too, so only its chain membership admits its spec (S2).
+        chain_readme = (f"---\nslug: {FIXTURE_BUILDS[0]}\nopened: {FIXTURE_CUTOFF}\nids: FIX-dTrueNorth-1\n---\n\n"
+                        f"# {FIXTURE_BUILDS[0]} — a chain build opened on the cutoff\n")
+        fx.write_commit({**{paths[k]: text[k] for k in ("chain", "cutoff", "before")}, TN + "README.md": chain_readme},
+                        "three specs close", ["Pass: none"])
+        # TOOL-dEarlyVerdict-10 S5: a commit changing no spec, so HEAD's own change adds no pair to the cases
+        # below and each reads the index alone; the amend cases last commit on top of it.
+        fx.write_commit({"notes.txt": "n\n"}, "a note", ["Pass: none"])
+        fx.set_branch("amend", new=True)
+        fx.set_branch("run")
+        fx.write_tree()
+
+        def write_staged_case(case, staged):
+            """`(exit, output)` of `--staged` over a fresh index of HEAD holding each of `staged`'s texts. A
+            record path is also written to the work tree and the default index for the case alone, because
+            the verb reads the push's population, tracked records read from their working copies (S1)."""
+            idx = fx.root / ".git" / f"idx-{case}"
+            routed_commits.run_git(fx.root, "read-tree", "HEAD", index=idx)
+            recs = [p for p in staged if "/build/" in p or "/reviews/" in p]
+            for p, t in staged.items():
+                blob = routed_commits.run_git(fx.root, "hash-object", "-w", "--stdin", stdin=t.encode("utf-8"))
+                cache = f"100644,{blob.decode('ascii').strip()},{p}"
+                routed_commits.run_git(fx.root, "update-index", "--add", "--cacheinfo", cache, index=idx)
+                if p in recs:
+                    routed_commits.run_git(fx.root, "update-index", "--add", "--cacheinfo", cache)
+                    (fx.root / p).parent.mkdir(parents=True, exist_ok=True)
+                    (fx.root / p).write_bytes(t.encode("utf-8"))
+            said = io.StringIO()
+            try:
+                with set_env_aside(GIT_INDEX_FILE=str(idx)), contextlib.chdir(fx.root), \
+                        contextlib.redirect_stdout(said):
+                    try:
+                        rc = main(["--staged"])
+                    except SystemExit as exc:
+                        rc = exc.code
+            finally:
+                for p in recs:
+                    routed_commits.run_git(fx.root, "update-index", "--force-remove", "--", p)
+                    (fx.root / p).unlink()
+            return rc, said.getvalue()
+
+        def run_staged_verb(case, staged, want, needles, what, unit="TOOL-dEarlyVerdict-2"):
+            rc, out = write_staged_case(case, staged)
+            arms.append((rc == want and all(n in out for n in needles), f"{unit} {what}: exit {want}",
+                         f"exit {rc}\n{out}"))
+
+        edit = text["cutoff"].replace("- AC1: ", "- AC1: changed, ")
+        rec_path, rec = fx.render_record(cu, f"`{cu}@rev-2` [§5]", "author", hand="spec-to-code",
+                                         follow="usage spec-revised", n=99)
+        rec_path = f"memory/builds/{cut_build}/" + rec_path[len(TN):]
+        run_staged_verb("ac1", {paths["cutoff"]: edit}, 1, [f"REFUSED — {paths['cutoff']}", f"{cu}@rev-2"],
+                        "AC1 a cutoff build's CLOSED spec changed materially, its header unmoved and no record, is refused")
+        run_staged_verb("ac2", {paths["cutoff"]: edit.replace("· rev-2 ·", "· rev-3 ·")}, 0,
+                        ["moves from rev-2 to rev-3", "0 refused"], "AC2 the same edit moving its header is admitted")
+        run_staged_verb("ac3", {paths["cutoff"]: edit, rec_path: rec}, 0,
+                        [f"the tracked record {rec_path} departs from {cu}@rev-2"],
+                        "AC3 the same edit with a tracked record departing from its revision is admitted")
+        run_staged_verb("ac3-other", {paths["cutoff"]: edit, rec_path: rec.replace(f"{cu}@rev-2", f"{cu}@rev-1")}, 1,
+                        [f"REFUSED — {paths['cutoff']}"], "AC3 a record departing from another revision admits nothing")
+        run_staged_verb("ac4", {paths["cutoff"]: text["cutoff"].replace("· 2026-10-21 · node d", "· 2026-10-22 · node d")},
+                        0, ["not material"], "AC4 a status-line edit is admitted")
+        if not skip:
+            run_staged_verb("ac4-gen", {paths["cutoff"]: text["cutoff"].replace("| Record | Kind |",
+                                                                                "| Record | Kind | Also serves |")},
+                            0, ["not material"], "AC4 a generated region's render is admitted")
+        run_staged_verb("ac5", {paths["before"]: text["before"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        [f"its build {old_build} is no cutoff build"], "AC5 a build opened before the cutoff is admitted")
+        run_staged_verb("ac5-add", {f"memory/builds/{cut_build}/spec/2026-10-21-spec-FIX-{cut_build}-9.md": edit}, 0,
+                        ["staged · 0 spec(s)"], "AC5 an added spec path is no edit of a frozen spec")
+        run_staged_verb("chain", {paths["chain"]: text["chain"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        ["is a chain build"], "S2 a chain build's CLOSED spec is admitted")
+        run_staged_verb("open", {paths["open"]: text["open"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        ["1 spec(s) · 0 frozen"], "S1 a spec OPEN at HEAD is admitted unread")
+        # TOOL-dEarlyVerdict-10 AC1: the push's population, so a record filed under another build and unit stem
+        # admits the edit, and a copy outside any `build/` folder does not. BASE's step 7 listed only the
+        # spec's own build and unit stem, and refused the first.
+        ten = "TOOL-dEarlyVerdict-10"
+        stem = rec_path.rsplit("/", 1)[1].replace(cu, "FIX-dTrueNorth-1")
+        other = f"{TN}build/{stem}"
+        run_staged_verb("other-stem", {paths["cutoff"]: edit, other: rec}, 0,
+                        [f"the tracked record {other} departs from {cu}@rev-2"],
+                        "AC1 a record under another build and unit stem departing from the revision admits the edit",
+                        unit=ten)
+        run_staged_verb("outside-build", {paths["cutoff"]: edit,
+                                          f"memory/builds/{cut_build}/reviews/" + rec_path.rsplit("/", 1)[1]: rec},
+                        1, [f"REFUSED — {paths['cutoff']}"], "AC1 a record outside any build/ folder admits nothing",
+                        unit=ten)
+        # TOOL-dEarlyVerdict-10 AC6: a message-only amend, the index equal to HEAD, of a commit that made the frozen
+        # edit is graded against HEAD's first parent; with the record in the amended commit it is admitted. BASE
+        # read the index against HEAD alone, `0 spec(s)`, and admitted the first.
+        fx.write_commit({paths["cutoff"]: edit}, "edit a closed spec", ["Pass: none"])
+        fx.write_tree()
+        run_staged_verb("amend", {}, 1, [f"REFUSED — {paths['cutoff']}", f"{cu}@rev-2", "HEAD's first parent",
+                                         "1 spec(s) in HEAD's own change"],
+                        "AC6 a message-only amend of an unrecorded frozen edit is refused against HEAD's first parent",
+                        unit=ten)
+        fx.set_branch("amend")
+        fx.write_commit({paths["cutoff"]: edit, rec_path: rec}, "edit a closed spec, with its record", ["Pass: none"])
+        fx.write_tree()
+        run_staged_verb("amend-record", {}, 0, [f"the tracked record {rec_path} departs from {cu}@rev-2",
+                                                "HEAD's first parent"],
+                        "AC6 the amend carrying the record is admitted", unit=ten)
+    except (Unmeasured, routed_commits.Refusal, RuntimeError) as exc:
+        arms.append((False, "TOOL-dEarlyVerdict-2 the staged verb's fixture builds", str(exc)))
+    finally:
+        remove_tree(root)
+    return arms
+
+
 @set_env_aside(("GOV_REMOTE", "GOV_DEFAULT_BRANCH"))
 def run_plant_arms(resolve=None):
     """Every arm of the join over its fixture: `[(held, what, detail)]`. Each plant is built once with the
@@ -2072,6 +2452,14 @@ def run_plant_arms(resolve=None):
                                  f"and of no {x}", "\n".join(lines)))
                 if plant == "rotated":
                     arms.append(check_rotated_dates(fx, result))
+                if plant in ("cite-only", "cite-figure"):
+                    # TOOL-dEarlyVerdict-3 AC3: the re-pinned citation is no member of its unit, the changed
+                    # figure exactly one. Red against `check_material` without `derive_cited_form`.
+                    u = PLANT_UNITS[plant]
+                    own = [m["address"] for m in result["members"] if m["address"].startswith(f"{u}@")]
+                    want_own = [] if plant == "cite-only" else [f"{u}@rev-1"]
+                    arms.append((own == want_own, f"TOOL-dEarlyVerdict-3 AC3 plant {plant}: its unit's members are "
+                                 f"{want_own}", f"members {own}"))
                 if plant == "owner-unknown-id":
                     # TOOL-dTrueNorth-31 S8 (AC8): with the same remote, a row of the cited id committed on
                     # the run branch alone is on no mainline, so the report render still refuses the
@@ -2150,6 +2538,8 @@ def run_plant_arms(resolve=None):
             arms.append(check_strip_parity())
         arms.append(check_pickaxe_parity())
         arms.append(check_composed_run(counts))
+        arms += check_staged_arms(skip)
+        arms += check_cited_pairs()
         # TOOL-dTrueNorth-31 S9 (AC9): the `--fixture` entry point holds the ladder's keys too, last here
         # because its `finally` clears the strip. With GOV_DEFAULT_BRANCH=trunk exported around it, the
         # rotated plant exits 0 under refuse with no `unread at trunk` line, and the export holds after the
@@ -2190,9 +2580,27 @@ def main(argv):
     ap.add_argument("--plant", choices=PLANTS)
     ap.add_argument("--host", choices=("routed-commits",))
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--staged", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
         return run_selftest()
+    if a.staged and (a.fixture or a.host or a.span or a.plant):
+        ap.error("--staged reads the index and HEAD, so it takes none of --fixture, --plant, --range or --host")
+    if a.staged:
+        # TOOL-dEarlyVerdict-2 S1: the index the pre-commit hook was handed, relative to the repository top.
+        try:
+            root = pathlib.Path(routed_commits.run_git(os.getcwd(), "rev-parse", "--show-toplevel")
+                                .decode("utf-8").strip())
+            conf = routed_commits.load_conf(root)
+        except routed_commits.Refusal as exc:
+            print(f"{routed_commits.SAY} REFUSED — {exc}")
+            return 2
+        index = os.environ.get("GIT_INDEX_FILE") or None
+        if index and not os.path.isabs(index):
+            index = str(root / index)
+        rc, lines = check_staged_specs(root, conf, index)
+        print("\n".join(lines))
+        return rc
     if a.plant and not a.fixture:
         ap.error("--plant takes --fixture")
     if a.span and (a.fixture or a.host):
