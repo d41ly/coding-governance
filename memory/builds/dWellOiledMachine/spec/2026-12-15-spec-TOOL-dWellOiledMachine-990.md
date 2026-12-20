@@ -10,6 +10,7 @@
 | [2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md) | journal | — |
 | [2026-12-16-build-TOOL-dWellOiledMachine-990-widen-49.md](../build/2026-12-16-build-TOOL-dWellOiledMachine-990-widen-49.md) | widen | — |
 | [2026-12-16-build-TOOL-dWellOiledMachine-990-widen-50.md](../build/2026-12-16-build-TOOL-dWellOiledMachine-990-widen-50.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-990-deviation-1627.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-990-deviation-1627.md) | deviation | — |
 | [2026-12-15-prompt-TOOL-dWellOiledMachine-990-1-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-990-1-prompt-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-dWellOiledMachine-990-2-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-990-2-spec-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-dWellOiledMachine-990-adopt-brief.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-990-adopt-brief.md) | journal | — |

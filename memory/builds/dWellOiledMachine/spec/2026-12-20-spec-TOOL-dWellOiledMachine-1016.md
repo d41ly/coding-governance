@@ -8,6 +8,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1016-deviation-1652.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-deviation-1652.md) | deviation | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-red-fix-54.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-red-fix-54.md) | red-fix | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md) | widen | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-102.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-102.md) | widen | — |

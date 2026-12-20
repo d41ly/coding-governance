@@ -8,6 +8,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-1005-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1005-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1005-deviation-1642.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1005-deviation-1642.md) | deviation | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1005-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1005-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

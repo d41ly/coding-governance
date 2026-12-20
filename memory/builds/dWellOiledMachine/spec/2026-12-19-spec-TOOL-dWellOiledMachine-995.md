@@ -11,6 +11,7 @@
 | [2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-995-widen-82.md) | widen | — |
 | [2026-12-19-build-TOOL-dWellOiledMachine-995-widen-83.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-995-widen-83.md) | widen | — |
 | [2026-12-19-build-TOOL-dWellOiledMachine-995-widen-84.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-995-widen-84.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-995-deviation-1632.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-995-deviation-1632.md) | deviation | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-995-3-prompt-writer.md) | log | — |

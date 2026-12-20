@@ -13,6 +13,7 @@
 | [2026-12-06-build-TOOL-dWellOiledMachine-87-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-87-acceptance-ledger.md) | journal | — |
 | [2026-12-08-build-TOOL-dWellOiledMachine-87-widen-33.md](../build/2026-12-08-build-TOOL-dWellOiledMachine-87-widen-33.md) | widen | — |
 | [2026-12-08-build-TOOL-dWellOiledMachine-87-widen-34.md](../build/2026-12-08-build-TOOL-dWellOiledMachine-87-widen-34.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-87-deviation-1588.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-87-deviation-1588.md) | deviation | — |
 | [2026-12-08-prompt-TOOL-dWellOiledMachine-87-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-87-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dWellOiledMachine-87-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-87-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dWellOiledMachine-87-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-87-alignment-brief.md) | journal | — |

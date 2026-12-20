@@ -7,6 +7,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dWellOiledMachine-976-deviation-1619.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-976-deviation-1619.md) | deviation | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-976-2-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-976-2-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-976-3-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-976-3-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-976-handback-brief.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-976-handback-brief.md) | journal | — |
