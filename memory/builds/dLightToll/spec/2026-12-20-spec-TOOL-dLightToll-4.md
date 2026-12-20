@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-20-build-TOOL-dLightToll-1-baseline.md](../build/2026-12-20-build-TOOL-dLightToll-1-baseline.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-build-TOOL-dLightToll-1-timings.md](../build/2026-12-20-build-TOOL-dLightToll-1-timings.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 | [2026-12-20-build-TOOL-dLightToll-4-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLightToll-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dLightToll-4-deviation-1.md](../build/2026-12-20-build-TOOL-dLightToll-4-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-4-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-4-deviation-2.md) | deviation | — |
