@@ -1,11 +1,17 @@
 # TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-1 · base 4ee3c011 · streams tooling · records-only · order 3
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-1 · base 4ee3c011 · streams tooling · records-only · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-4.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-4.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-5.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-5.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md) | log | TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 |
 

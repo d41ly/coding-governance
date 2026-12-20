@@ -597,6 +597,10 @@ Cite ids, never line numbers.
 | [TOOL-dGatedProse-10](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | memory/map/features/memory-tree-hygiene.md line 54 names… |
 | [TOOL-dGatedProse-11](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/check-spec-tokens.py grades a LIVE spec by a whitelist, OPEN,… |
 | [TOOL-dGatedProse-12](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | FIVE KIT SELF-TESTS ARE RED ON MAIN and no row records them: measured… |
+| [TOOL-dGradedGrowth-6](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ARMS OF dFreeFlow UNITS 13 TO 15 STILL NEVER SEEN RED IN THEIR OWN… |
+| [TOOL-dGradedGrowth-7](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSE SHOULD REFUSE A UNIT WHOSE LEDGER SAYS owed at the close… |
+| [TOOL-dGradedGrowth-8](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE LOOP'S POSITION NEVER READS A UNIT BUILT IN A PARALLEL PASS TREE AS… |
+| [TOOL-dGradedGrowth-9](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | FIVE OTHER READERS SPLIT JSON OR TOOL OUTPUT WITH str.splitlines, WHICH… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |
