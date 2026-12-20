@@ -40,7 +40,8 @@ The hook appends one line to `<git common dir>/suite-grants/<session id>.tsv`:
 A grant covers runs of the named suites, or every suite for `all`, that start in the same session
 within 12 hours of the prompt. The lifetime is `_csg_life` in `check_suite_grant`, in seconds. A
 session's subagents carry the session's id and share the git common dir, so a grant covers them
-and every worktree of the repository. A later phrase adds a grant and never revokes an earlier one.
+and every worktree of the repository. A later phrase adds a grant to the earlier ones; only a typed
+refusal, below, withdraws them.
 
 Only a hook writes a grant: this one, or the unattended kit's `gate-guard.js` for a touched kit's
 suite at `VERIFYING` (below). `scratch-guard.js` refuses an agent's write to a `suite-grants/` path.
@@ -84,10 +85,59 @@ whose file name another kit's tracked file shares, such as `selftest.py`. The gr
 name only, so granting a shared name would let the other kit's suite run too. Before `VERIFYING`
 the hook refuses every suite, and grants nothing.
 
+**A held leg a red fix names.** At the same phases the hook grants the suite the driver's `--pay-leg`
+verb runs, on the same conditions. It reads the leg the command's `--leg` names from `gate-legs.json`
+beside the driver's kit, so the agent need not spell the suite: <!-- usage: verb:unattended.sh:--pay-leg b1489d28 -->
+
+<!-- run: no — runs the driver against a live run's state, and carries placeholders -->
+```bash
+bash tools/unattended/unattended.sh --pay-leg <slug> --leg "<leg name>"
+```
+
+The verb runs that one leg and writes its row to the gate ledger, and the leg's red-fix record then
+reads `SEEN` or `RED`. [The red-fix lane](red-fix-lane.md) says when it refuses.
+
 It does not check that the session it grants is the one that will run the suite, that the kit's
 diff came from the run rather than a merge, or that the session holds the run's lease. It does not
 see a suite launched through a path built at run time. A session that runs the driver itself can
 still move its own run to `VERIFYING` with `--phase`.
+
+## Refusing slow suites
+
+To stop agents running slow suites, type a refusal in chat on a line of its own, in any case:
+
+```text
+no slow suites
+```
+
+The hook reads these wordings: `no`, `no more`, `no further` or `without`, then an optional `any`, then
+`slow suite` or `slow suites`; `do not`, `don't` or `never`, then `run` or `start`, an optional `any`,
+`the` or `more`, then `slow suite(s)`; and a phrase line whose whole list is `none` or `no`, such as
+`slow suites: none`. A line quoted with `>` refuses nothing. Matching too much only withholds a grant,
+so `no slow suites were run` refuses too.
+
+A refusal voids two things. The hook empties the session's grant file, so every suite it granted
+refuses again. It also appends a row to `<git common dir>/suite-grants/refusals.log`:
+
+```text
+<epoch seconds> TAB refuse TAB <session id> TAB <branch ref>
+```
+
+There is one row for each branch checked out where the session works. While the latest row for the
+session or for the branch is a refusal, `gate-guard.js` grants nothing, neither a touched kit's suite
+nor a held leg's, and says so:
+
+```text
+gate-guard: no grant — the owner refused slow suites for this session; the owner's own slow suites: line lifts it
+```
+
+A new session on the same branch is refused too. If `refusals.log` exists but cannot be read, the
+hook grants nothing. If the refusal cannot be recorded, the prompt hook prints a line saying so.
+
+**Lifting it.** Type a phrase line again, such as `slow suites: all`. It grants as before and, where
+`refusals.log` exists, appends a `lift` row for the session and its branch. In one prompt the last
+line decides: a refusal after a phrase line refuses, and a phrase line after a refusal grants. Agents
+cannot write `refusals.log`, since it lives under `suite-grants/`.
 
 ## Your own terminal
 

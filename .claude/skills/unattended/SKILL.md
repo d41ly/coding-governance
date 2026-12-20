@@ -135,6 +135,7 @@ unattended.sh --review <slug> --subject <id-or-slug> --verdict <verdict> --block
 unattended.sh --trigger <slug> --subject <s> --cause <cause> --pin <path>
 unattended.sh --recommend <slug> --stage <s>
 unattended.sh --fix-pass <slug> --unit <unit-id> --reds <N>
+unattended.sh --pay-leg <slug> --leg "<leg name>"
 unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>

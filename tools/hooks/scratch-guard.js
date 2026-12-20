@@ -265,7 +265,11 @@
  * `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the prompt the owner typed and, on a
  * line `slow suites: <name>[, <name>…]` or `slow suites: all` (`SUITE_PHRASE`), appends one grant
  * line to `<common dir>/suite-grants/<session id>.tsv`, which `check_suite_grant` reads. It never
- * blocks a prompt, prints nothing and exits 0 on a throw. `checkGrantWrite` refuses a Bash,
+ * blocks a prompt, prints nothing and exits 0 on a throw. A typed refusal of slow suites, `no slow
+ * suites` and the wordings `SUITE_REFUSALS` lists, on a line that is no `>` quotation, is recorded by
+ * `writeSuiteRefusal` in `<common dir>/suite-grants/refusals.log` for the session and its branch, and the
+ * session's grant file is emptied; a later phrase line lifts it, the prompt's last line deciding
+ * (TOOL-dSettledFork-5). gate-guard.js grants nothing while it stands. `checkGrantWrite` refuses a Bash,
  * PowerShell or write-tool write to a `suite-grants/` path, FIRST on each path, because a fixture
  * under the temp root is a sanctioned scratch root. It stops forgetting, not evasion: a grant
  * written by an interpreter, a heredoc or a path assembled at run time, a launch with `CLAUDECODE`
@@ -3050,23 +3054,108 @@ const SUITE_GRANT_DIR = 'suite-grants'
 /** One phrase line: `slow suites: all` or `slow suites: <name>[, <name>…]`, the prefix matched ignoring case. */
 const SUITE_PHRASE = /^[ \t]*slow suites:[ \t]*([A-Za-z0-9][A-Za-z0-9._-]*(?:[ \t]*,[ \t]*[A-Za-z0-9][A-Za-z0-9._-]*)*)[ \t]*$/i
 
-/** The names the prompt's phrase lines grant, their union in first-seen order, `['all']` when any is `all`, or null. */
+/** TOOL-dSettledFork-5: the owner's refusal log under SUITE_GRANT_DIR; gate-guard.js spells the same name, pinned equal by its suite. */
+const SUITE_REFUSAL_LOG = 'refusals.log'
+/**
+ * A typed refusal of slow suites (TOOL-dSettledFork-5 S6), on a line that is no `>` quotation, in any
+ * case: `no`, `without`, `no more` or `no further`, an optional `any`, then `slow suite(s)`; `do not`,
+ * `don't` or `never`, then `run` or `start`, an optional `any`, `the` or `more`, then `slow suite(s)`;
+ * and `slow suites:` whose whole list is `none` or `no`. Matching too much only withholds a grant, so
+ * `no slow suites were run` refuses too. NOT READ: a refusal in other words or another language.
+ */
+const SUITE_REFUSALS = [
+  /(?:^|[^A-Za-z0-9_])(?:no(?:[ \t]+(?:more|further))?|without)[ \t]+(?:any[ \t]+)?slow[ \t]+suites?(?![A-Za-z0-9_])/i,
+  /(?:^|[^A-Za-z0-9_])(?:do[ \t]+not|don['\u2019]t|never)[ \t]+(?:run|start)[ \t]+(?:(?:any|the|more)[ \t]+)?slow[ \t]+suites?(?![A-Za-z0-9_])/i,
+  /^[ \t]*slow suites:[ \t]*(?:none|no)[ \t]*$/i,
+]
+
+/**
+ * The prompt's lines read in order (TOOL-dSettledFork-5 S6): `{ names, refused }`. A phrase line adds its
+ * names, `all` folding them to `['all']`, and lifts a refusal above it; a refusal line empties the names
+ * collected so far and stands until a later phrase line, so the last line decides. `names` is null when
+ * none stands; a line quoted with `>` is neither.
+ */
 function extractSuiteGrant(prompt) {
-  const names = new Set()
+  let names = new Set()
+  let refused = false
   for (const line of String(prompt || '').replace(/\r/g, '').split('\n')) {
+    if (/^[ \t]*>/.test(line)) continue
+    if (SUITE_REFUSALS.some((re) => re.test(line))) { names = new Set(); refused = true; continue }
     const m = SUITE_PHRASE.exec(line)
     if (!m) continue
+    refused = false
     for (const n of m[1].split(',')) names.add(n.trim().toLowerCase() === 'all' ? 'all' : n.trim())
   }
-  if (names.size === 0) return null
-  return names.has('all') ? ['all'] : [...names]
+  return { names: names.size === 0 ? null : names.has('all') ? ['all'] : [...names], refused }
 }
 
-/** Appends `<epoch>\t<session id>\t<names>` to `<common>/suite-grants/<session id>.tsv` when the prompt holds a phrase line. */
+/** `ref: refs/heads/x` in `<gitDir>/HEAD` -> the ref; a detached HEAD or an unreadable file -> null. */
+function readHeadRef(gitDir) {
+  const fs = require('fs')
+  const path = require('path')
+  try {
+    const m = /^ref:\s*(\S+)/.exec(fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim())
+    return m ? m[1] : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The owner's refusal recorded (TOOL-dSettledFork-5 S6): one `<epoch> TAB refuse TAB <session id> TAB
+ * <branch>` row of `<common>/suite-grants/SUITE_REFUSAL_LOG` per distinct branch among the project
+ * directory's worktree and the payload directory's, each whose common dir is `at.common`, read by
+ * readHeadRef, a detached HEAD and a session id of the wrong shape each written `-`; THEN the session's
+ * `<id>.tsv` emptied where it exists, so a failure between the two leaves the refusal standing. `kind`
+ * `lift` appends the same rows as `lift` and empties nothing. gate-guard.js's readSuiteRefusal reads it.
+ */
+function writeSuiteRefusal(data, env, at, kind) {
+  const fs = require('fs')
+  const path = require('path')
+  const sid = typeof data.session_id === 'string' && SESSION_ID_SHAPE.test(data.session_id) ? data.session_id : '-'
+  const dir = path.join(at.common, SUITE_GRANT_DIR)
+  const now = Math.floor(Date.now() / 1000)
+  const refs = []
+  for (const start of [env.CLAUDE_PROJECT_DIR, typeof data.cwd === 'string' ? data.cwd : '']) {
+    if (!start) continue
+    const hit = resolveToplevel(path.resolve(buildNativePath(start)))
+    if (!hit || resolveCommonDir(hit) !== at.common) continue
+    let gitDir = hit.gitPath
+    if (hit.isFile) {
+      const m = /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))
+      if (!m) continue
+      gitDir = path.resolve(hit.toplevel, m[1].trim())
+    }
+    const ref = readHeadRef(gitDir) || '-'
+    if (!refs.includes(ref)) refs.push(ref)
+  }
+  const rows = (refs.length ? refs : ['-']).map((ref) => `${now}\t${kind}\t${sid}\t${ref}\n`).join('')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.appendFileSync(path.join(dir, SUITE_REFUSAL_LOG), rows, 'utf8')
+  if (kind !== 'refuse' || sid === '-') return
+  const own = path.join(dir, sid + '.tsv')
+  if (fs.existsSync(own)) fs.writeFileSync(own, '', 'utf8')
+}
+
+/**
+ * The prompt branch: on a standing phrase line appends `<epoch>\t<session id>\t<names>` to
+ * `<common>/suite-grants/<session id>.tsv`, and only where SUITE_REFUSAL_LOG exists a `lift` row for the
+ * session and its branches; on a standing refusal records it through writeSuiteRefusal. A refusal that
+ * could not be recorded prints one line on stdout saying so; nothing else is printed.
+ */
 function writeSuiteGrant(data, env) {
   const fs = require('fs')
   const path = require('path')
-  const names = extractSuiteGrant(data.prompt)
+  const { names, refused } = extractSuiteGrant(data.prompt)
+  if (refused) {
+    let done = false
+    try {
+      const at = resolveSessionCommon(data, env)
+      if (at) { writeSuiteRefusal(data, env, at, 'refuse'); done = true }
+    } catch { done = false }
+    if (!done) process.stdout.write('scratch-guard: the refusal of slow suites typed here could not be recorded, so a hook may still grant one; type it again from inside the repository\n')
+    return
+  }
   if (!names) return
   const sid = typeof data.session_id === 'string' ? data.session_id : ''
   if (!SESSION_ID_SHAPE.test(sid)) return
@@ -3075,6 +3164,7 @@ function writeSuiteGrant(data, env) {
   const dir = path.join(at.common, SUITE_GRANT_DIR)
   fs.mkdirSync(dir, { recursive: true })
   fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`, 'utf8')
+  if (fs.existsSync(path.join(dir, SUITE_REFUSAL_LOG))) writeSuiteRefusal(data, env, at, 'lift')
 }
 
 /** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */

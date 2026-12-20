@@ -25983,6 +25983,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_call_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_canon_posture",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -27000,6 +27005,11 @@
     {
       "id": "readHeadRef",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readHeadRef",
+      "kind": "function",
       "file": "tools/unattended/gate-guard.js"
     },
     {
@@ -27249,6 +27259,11 @@
     },
     {
       "id": "readSuiteLegs",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "readSuiteRefusal",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
     },
@@ -32028,6 +32043,11 @@
       "file": "tools/govkit/docs_leg.py"
     },
     {
+      "id": "read_paid_leg",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_pairs",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
@@ -33061,6 +33081,11 @@
       "id": "read_red_fix",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_red_fixes_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_red_route",
@@ -34139,6 +34164,21 @@
     },
     {
       "id": "read_sf4_picks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_reds",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_state",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -40083,6 +40123,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "resolvePaidLeg",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "resolvePolicyHelper",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -45718,6 +45763,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_leg_payment",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "run_leg_reap",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -47669,6 +47719,11 @@
     },
     {
       "id": "run_sf4_steps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_sf5_verb",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -54093,6 +54148,11 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
+      "id": "writeSuiteRefusal",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "writeTouchedSuiteGrants",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -55773,6 +55833,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "write_ledger_row",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_leg_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -56954,6 +57019,11 @@
     },
     {
       "id": "write_sf4_ledger",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sf5_case",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },

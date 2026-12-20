@@ -3174,6 +3174,36 @@ run_grant_tool "a Bash append to a grant file -> deny naming suite-grants" 2 Bas
 run_grant_tool "a Write under the fixture's suite-grants -> deny naming suite-grants" 2 Write \
   "$("$TESTPY" -c 'import json,sys; print(json.dumps({"file_path":sys.argv[1]+"/.git/suite-grants/s","content":"x"}))' "$SGG")"
 run_grant_tool "  near-miss: cat of a grant file is a read -> allow" 0 Bash '{"command":"cat .git/suite-grants/s"}'
+# ---- TOOL-dSettledFork-5 AC7 AC8: the owner's typed refusal of slow suites ---------------------------
+# Each wording, alone in a prompt, appends a refuse row naming the session and the fixture's branch to
+# refusals.log and prints nothing; a `>` quotation of one does not; the prompt's last line decides
+# between a refusal and a phrase line; a refusal after a grant empties the session's grant file, so the
+# block refuses with 77; a plain phrase line creates no log, and one after a refusal appends a lift row.
+# RED on the hook at 21816741, which reads no refusal: no log is written and the grant stands. What
+# these do not check: a refusal in other words, and the stdout line a failed record prints.
+SGR_SID=7e7e7e7e-0000-0000-0000-000000000003
+SGR_L="$SGG/.git/suite-grants/refusals.log"; SGR_GF="$SGG/.git/suite-grants/$SGR_SID.tsv"
+SGR_REF=$(git -C "$SGG" symbolic-ref -q HEAD)
+for sgr_w in 'no slow suites' 'Without any slow suite' 'no further slow suites' "don't run any slow suites" \
+             'don’t start the slow suites' 'never run more slow suites' 'do not start slow suite' 'slow suites: none'; do
+  rm -f "$SGR_L"; sgg_out=$(run_grant_hook "$SGR_SID" "$SGG" "$sgr_w")
+  [ "$sgg_rc" = 0 ] && [ -z "$sgg_out" ] && [ -n "$SGR_REF" ] && grep -qx "[0-9]*"$'\t'"refuse"$'\t'"$SGR_SID"$'\t'"$SGR_REF" "$SGR_L" 2>/dev/null
+  check_grant_suite "SGR AC8 '$sgr_w' records a refuse row for the session and its branch, printing nothing" $?
+done
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" '> no slow suites' >/dev/null
+[ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a quoted refusal records nothing" $?
+rm -f "$SGR_L" "$SGR_GF"; run_grant_hook "$SGR_SID" "$SGG" $'no slow suites\nslow suites: fxsuite.sh' >/dev/null
+[ -s "$SGR_GF" ] && [ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a refusal then a phrase line grants, the last line deciding" $?
+rm -f "$SGR_L" "$SGR_GF"; run_grant_hook "$SGR_SID" "$SGG" $'slow suites: fxsuite.sh\nno slow suites' >/dev/null
+[ ! -s "$SGR_GF" ] && [ -s "$SGR_L" ]; check_grant_suite "SGR AC8 a phrase line then a refusal refuses, the last line deciding" $?
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" 'slow suites: all' >/dev/null
+run_grant_hook "$SGR_SID" "$SGG" 'no slow suites' >/dev/null
+sgg_out=$(cd "$SGG" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SGR_SID bash fxsuite.sh 2>&1); sgg_rc=$?
+[ -f "$SGR_GF" ] && [ ! -s "$SGR_GF" ] && [ "$sgg_rc" = 77 ]; check_grant_suite "SGR AC7 a refusal empties the session's grant file, so the block refuses with 77" $?
+run_grant_hook "$SGR_SID" "$SGG" 'slow suites: fxsuite.sh' >/dev/null
+[ "$(tail -n 1 "$SGR_L" | cut -f 2-3)" = "lift"$'\t'"$SGR_SID" ]; check_grant_suite "SGR AC7 a phrase line after a refusal appends a lift row" $?
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" 'slow suites: fxsuite.sh' >/dev/null
+[ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a phrase line with no log creates none" $?
 
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
@@ -3259,8 +3289,10 @@ n=$((pass+fail))
 # and 3 for AC9), counted by hand under the same rule, at aWarnedSuite's reconcile of origin/main.
 # 889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6, the 5 check_free_line rows over the four commit- cases (2 for
 # commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
+# 940 = 926 + 14: RAISED by TOOL-dSettledFork-5, the 14 SGR rows of the owner's refusal (8 wordings, the quoted
+# line, the last line both ways, the emptied grant file, the lift row and no log after a plain grant), counted by hand.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=926
+FLOOR_ASSERTIONS=940
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

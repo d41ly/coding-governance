@@ -451,6 +451,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `fix-pass` row is terminal takes no further `--fix-pass` and no `--dispatch`. It refuses a unit that
   is not id-shaped or a reds count off the canonical decimal, and relays a review bound or budget
   target that does not read. Check 2 reds a unit whose passes stay flat with no exit token.
+- `--pay-leg` — `--pay-leg <slug> --leg "<leg name>"` runs ONE held leg a red-fix record of the run's
+  range names `OWED` or `RED`, at `VERIFYING` or `LANDING` only (TOOL-dSettledFork-5). It runs the leg's
+  manifest argv under the leg's ceiling, else `GATE_BOUND`, and writes one row to the worktree's gate
+  ledger in the bar's own nine-field form, so `seen red-fix` then reads the record `SEEN` or `RED`. It
+  exits 0 on a green run and when every record naming the leg already reads `SEEN`, which runs nothing,
+  and 1 on a red one. It refuses, writing nothing, at another phase, a leg no record names, a leg the
+  plain bar runs, and a tracked tree that differs from `HEAD` before the run or after it; a suite that
+  exits 77 writes no row, the verb exits 77 and the leg stays `OWED`. gate-guard.js grants the leg's
+  suite for this command on its touched-kit conditions, and an owner's typed refusal withholds it.
 - `--exhausted` — `--exhausted <slug>` ends a build whose rework budget is spent (TOOL-dDeclaredLoop-31).
   It reads `budget.py ending`, whose ending `flow.on-exhausted` names: `best-effort-ending`, the
   default, reads `land-green` where every unit not `WONTDO` is `CLOSED`, `descope` where some unit is,
@@ -1539,8 +1548,8 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    `VERIFYING` on. Under `in-place` the close adds `GATE_FULL=1` to its own bar; under `primary` it
    does not, and `GATE_SELFTESTS=1` alone leaves every guarded self-test leg the branch did not touch
    skipped. A notice saying the range cannot be read is not a no: read the range yourself. A held leg
-   a red fix names is the same debt, listed at `VERIFYING`: its own granted suite run pays it before
-   the close, and unpaid the close lands it OWED, writing one picked `decision` row that names the
+   a red fix names is the same debt, listed at `VERIFYING` with the `--pay-leg` command that pays it:
+   that granted suite run pays it before the close, and unpaid the close lands it OWED, writing one picked `decision` row that names the
    red-fix record and the leg, so no hand-off follows. A RED leg, or an OWED leg the plain bar runs,
    still blocks.
 4. **The bar is BOUNDED** by the `gate-backstop` fact `--preflight` pinned from `GATE_PROFILE_CMD`,

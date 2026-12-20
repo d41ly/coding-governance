@@ -282,6 +282,36 @@ and write nothing, so the run can pay a held leg with its own granted suite run 
 verb that cannot run prints that the answer is unknown, and the item is then unmet. Where no
 memory-tree kit resolves, the close stays met and says that no red-fix record can exist.
 
+### Paying a held OWED leg
+
+Those lines end with one more line for each distinct held leg that reads `OWED` or `RED`, naming the
+command that pays it:
+
+```text
+unattended: red-fix seen — <leg> is payable here: bash <driver> --pay-leg <slug> --leg "<leg>"
+```
+
+The driver's `--pay-leg` verb runs that one leg, as the gate manifest spells it and under the leg's
+own ceiling, and writes its row to the worktree's gate ledger in the bar's own form: <!-- usage: verb:unattended.sh:--pay-leg b1489d28 -->
+
+<!-- run: no — runs the driver against a live run's state, and carries placeholders -->
+```bash
+bash tools/unattended/unattended.sh --pay-leg <slug> --leg "<leg name>"
+```
+
+After a green run the record reads `SEEN`; after a red one it reads `RED`, and the leg is the run's to
+fix. The verb exits 0 when the leg ran green or every record naming it already reads `SEEN`, and 1
+when it ran red or refused. It refuses, and writes nothing, before `VERIFYING` or after `LANDING`, for
+a leg no red-fix record of the run's range names, for a leg the plain bar runs, and while the tracked
+tree differs from `HEAD`. A suite that refuses to start, with exit 77, writes no row: the verb exits
+77 and the leg stays `OWED`, so the close lands it named. A run that moves `HEAD` or leaves the tracked
+tree dirty writes no row either.
+
+At `VERIFYING` and `LANDING` the unattended kit's `gate-guard.js` grants the leg's suite to the
+session for this command, on the conditions it grants a touched kit's suite on;
+[slow suites](slow-suites.md) says which. An owner's typed refusal of slow suites withholds that grant too, and the leg then lands
+`OWED`.
+
 The verb runs no leg. It reads the worktree's own ledger, so a green from an earlier bar in this
 worktree counts. It does not check that a `SEEN` leg is still green at `HEAD`, and it does not see a
 fix commit that has no record: the join's `J1` covers that.

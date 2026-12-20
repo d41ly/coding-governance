@@ -1,12 +1,15 @@
 # TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-6 |
+| [2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dSettledFork-5-deviation-10.md](../build/2026-12-20-build-TOOL-dSettledFork-5-deviation-10.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md](../build/2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md) | research | — |
 
