@@ -1,7 +1,7 @@
 ---
 slug: dGradedGrowth
 opened: 2026-12-20
-ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9
+ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13 TOOL-dGradedGrowth-14
 authorized-by: prompt
 ---
 
@@ -57,11 +57,15 @@ none
 | 3 | `TOOL-dGradedGrowth-3` | the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the missing-roles-kit refusal has an arm (M3, L2, M7) |
 | 4 | `TOOL-dGradedGrowth-4` | the fork scanner tracks quotes, so a `$(` inside single quotes is no site, and the spawn-idiom registry is re-measured (L3) |
 | 5 | `TOOL-dGradedGrowth-5` | the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each one still owed (M8) |
+| 6 | `TOOL-dGradedGrowth-10` | closing review H1, M2, L1: a source the quote reader does not model counts whole, every rule it keeps has a row that can fail, and a trap handler is code |
+| 7 | `TOOL-dGradedGrowth-11` | closing review M1: a role file an adopter owns or never took from gov has its growth graded, and the base read drops git's leaked environment |
+| 8 | `TOOL-dGradedGrowth-12` | closing review M3, M4, M5: the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
-ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9
+ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13
+ids TOOL-dGradedGrowth-14
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -73,7 +77,7 @@ ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedG
 | [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 3 record folder(s).
+Records: 35 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,13 +108,14 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-scout.md` and 7 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md` and 8 more under prompts/ |
+| reviews | `2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md` and 8 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` and 1 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
 | widen | `2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md` |
 | research | `2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md` and 5 more under build/ |
-| open asks | `BACKLOG.md`, 4 open |
+| open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dGradedGrowth/card` |
 <!-- /gen:build-routes -->

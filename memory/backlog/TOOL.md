@@ -604,6 +604,8 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-7](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSE SHOULD REFUSE A UNIT WHOSE LEDGER SAYS owed at the close… |
 | [TOOL-dGradedGrowth-8](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE LOOP'S POSITION NEVER READS A UNIT BUILT IN A PARALLEL PASS TREE AS… |
 | [TOOL-dGradedGrowth-9](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | FIVE OTHER READERS SPLIT JSON OR TOOL OUTPUT WITH str.splitlines, WHICH… |
+| [TOOL-dGradedGrowth-13](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | SEEN_RED JOINS A RECORD TO A GATE BY LEG NAME ALONE, SO ONE ARM'S… |
+| [TOOL-dGradedGrowth-14](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | FIVE READERS ASK WHETHER A PATH IS GOV'S OR THE ADOPTER'S FROM THE… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |

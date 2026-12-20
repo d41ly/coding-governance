@@ -65,3 +65,11 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T16:56:16Z draw · re-dispatch · TOOL-dGradedGrowth-5 · 5/14 · 20261220T165616Z-5c1072
 
 2026-12-20T16:56:16Z dispatch · item 1df6eca1 TOOL-dGradedGrowth-5 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dGradedGrowth/BACKLOG.md memory/builds/dGradedGrowth/README.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md
+
+2026-12-20T17:21:27Z review · item dGradedGrowth · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 10
+
+2026-12-20T17:22:04Z rescope · item add TOOL-dGradedGrowth-10 · reason closing review round 1 H1 (ids 1, 5, 10), with M2 (8, 12) and L1 (2), which sit in the same reader: the quoting reader can hide a live fork and report a clean reading
+
+2026-12-20T17:22:05Z rescope · item add TOOL-dGradedGrowth-11 · reason closing review round 1 M1 (id 4): the role growth rule reads an adopter's own file as gov's; the reuse scout's leaked git environment in the same function
+
+2026-12-20T17:22:07Z rescope · item add TOOL-dGradedGrowth-12 · reason closing review round 1 M3, M4, M5 (ids 6, 7, 9, 11): the positional reader's untested line count and refusal, and unit 3's unrecorded arms

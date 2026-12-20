@@ -20,6 +20,7 @@
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-scout.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-scout.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md](../reviews/2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md) | diff-review | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
 
