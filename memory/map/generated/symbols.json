@@ -42883,6 +42883,11 @@
       "file": "tools/govkit/shims.py"
     },
     {
+      "id": "resolve_sibling_file",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "resolve_sidecar_dir",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"

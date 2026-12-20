@@ -57,11 +57,13 @@ import time
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(os.path.abspath(__file__)).parent))
 
-from commit_trailers import build_scratch_dir, run_git  # noqa: E402 - the kit's pinned runner and scratch
+from commit_trailers import build_scratch_dir, resolve_kit_dir, run_git  # noqa: E402 - runner, scratch, sibling
 from fix_keeps import scan_bash  # noqa: E402 - the resolve_bash_py block that kit file carries inline
 
 
 SAY = "landing-run"
+#: This kit's own directory name, read from where this file sits, so no kit path is spelled.
+OWN_KIT = pathlib.Path(os.path.abspath(__file__)).parent.name
 #: The kits a run needs, each a directory under the tool root: a run over these eight resolved every
 #: sibling the verbs asked for (PINNED, 2026-12-20, node d, TOOL-dSettledFork-6 section 4).
 KIT_HOMES = ("unattended", "loop", "memory-tree", "policy", "hooks", "run-gates", "runlog", "playbook")
@@ -342,17 +344,22 @@ def write_fixture_commit(fx, message) -> str:
     return run_fixture_git(fx, "rev-parse", "HEAD")
 
 
+def resolve_sibling_file(fx, home, anchor):
+    """The fixture's `<anchor>` in the kit `<home>`, found from this kit's copy as `resolve_kit_dir` finds a sibling."""
+    return resolve_kit_dir(home, anchor, fx["kits"] / OWN_KIT) / anchor
+
+
 def run_driver_verb(fx, *argv):
     """`(rc, output)` of one call of the fixture's unattended driver, counted."""
     fx["driver_calls"] += 1
-    return run_child(fx, [fx["bash"], fx["kits"] / "unattended" / "unattended.sh", *argv])
+    return run_child(fx, [fx["bash"], fx["kits"] / OWN_KIT / "unattended.sh", *argv])
 
 
 def run_hook_call(fx, tool, tool_input):
     """`(rc, output)` of the fixture's scratch-guard hook fed one PreToolUse payload."""
     payload = json.dumps({"session_id": FX_SESSION, "tool_name": tool, "cwd": str(fx["repo"]),
                           "hook_event_name": "PreToolUse", "tool_input": tool_input})
-    return run_child(fx, [fx["node"], fx["kits"] / "hooks" / "scratch-guard.js"], stdin=payload.encode("utf-8"))
+    return run_child(fx, [fx["node"], resolve_sibling_file(fx, "hooks", "scratch-guard.js")], stdin=payload.encode("utf-8"))
 
 
 def read_last_line(out) -> str:
@@ -432,7 +439,7 @@ def run_landing(fx) -> list:
             raise LandingRefused(f"--park with no --pick exited {rc}: {read_last_line(out)}")
     write_fixture_commit(fx, "records(tRun): park\n\nPass: none")
 
-    rc, out = run_child(fx, [sys.executable, fx["kits"] / "loop" / "position.py", FX_BUILD])
+    rc, out = run_child(fx, [sys.executable, resolve_sibling_file(fx, "loop", "position.py"), FX_BUILD])
     line = next((ln for ln in out.splitlines() if ln.startswith("position — ")), read_last_line(out))
     ok = rc == 0 and re.search(r"· answer act(?: |$)", line) is not None
     add_step("position", ok, line if not ok else "answer act")
@@ -462,7 +469,7 @@ def run_landing(fx) -> list:
     add_step("fix-commit", rc == 0, read_verb(rc, out, rc == 0, "exit 0"))
 
     run_fixture_git(fx, "commit", "-q", "-m", message)
-    rc, out = run_child(fx, [sys.executable, fx["kits"] / "memory-tree" / "build_records.py", "new", "red-fix",
+    rc, out = run_child(fx, [sys.executable, resolve_sibling_file(fx, "memory-tree", "build_records.py"), "new", "red-fix",
                              "--build", FX_BUILD, "--unit", FX_UNIT, "--leg", FX_LEG,
                              "--red-line", f"FAIL {FX_LEG}", "--commit", "HEAD"])
     add_step("fix-record", rc == 0, read_verb(rc, out, rc == 0, "exit 0"))
