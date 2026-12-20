@@ -49,7 +49,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   --resume <slug> --keepalive-id <id>`. The hold `--until owner` is a condition the driver reads as met, so the
   session that will drive the run releases it. The pause-ceiling case first observed this as a FAIL: `UNATTENDED
   check 59 FAILED — a take-over is a change of driver …`.
-- KICK-dKeptSession-92: `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`. The fixture sets a
+- Ask KICK-dKeptSession-92: `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`. The fixture sets a
   session id on each node, as `owner_fixture.py` and `waits_fixture.py` do.
 
 Found, and not this unit's to change:

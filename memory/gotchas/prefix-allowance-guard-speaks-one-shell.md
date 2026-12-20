@@ -3,6 +3,10 @@ name: prefix-allowance-guard-speaks-one-shell
 description: a guard on an allow path refuses a command by one shell's operators and is applied to another shell's calls, or its prefix rule ends inside a word, so a command the rule never named is allowed with no person asked
 kind: class
 universal: false
+cause: shell
+language: javascript
+platform: any
+from: 2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1#H1
 ---
 
 # A prefix allowance whose guard speaks one shell

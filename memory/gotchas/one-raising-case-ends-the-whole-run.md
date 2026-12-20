@@ -3,6 +3,10 @@ name: one-raising-case-ends-the-whole-run
 description: a run-all loop names the exception types it survives, so the first case to raise any other type ends the run in a traceback, and the cases after it and the count line never print
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: 2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2#L1
 ---
 
 # One raising case ends the whole run

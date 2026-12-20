@@ -28,7 +28,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 - S10: the builds are `fxWait`, `fxFree` and `fxHeld`, because the slug grammar refuses `fx`. Each `waits.py` verb
   runs as a child process through the fixture's `--child` form. That way two nodes can sweep at once, each under its
   own environment, and a plant reaches the verb.
-- KICK-dKeptSession-92: `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`. At a real tick, a wait
+- Ask KICK-dKeptSession-92: `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`. At a real tick, a wait
   raised under `owner-item` is written `raised`, and its item's post prints that refusal. The fixture sets a session
   id on each node, as `owner_fixture.py` does.
 

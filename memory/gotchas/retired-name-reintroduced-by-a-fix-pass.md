@@ -3,6 +3,10 @@ name: retired-name-reintroduced-by-a-fix-pass
 description: a unit takes a name out of the tree and shows its absence, then a later fix pass of the same unit writes the name back, in a comment or a message, and nothing runs the absence probe again
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1#L2
 ---
 
 # A fix pass writes a retired name back
