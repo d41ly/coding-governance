@@ -13,6 +13,7 @@
 | [2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-4.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-4.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md) | research | — |
+| [2026-12-20-build-TOOL-dEarlyVerdict-1-runlog-306138f5.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-1-runlog-306138f5.md) | log | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-10 |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-2-fold.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-2-fold.md) | research | — |
 | [2026-12-19-prompt-TOOL-dEarlyVerdict-2-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyVerdict-2-1-prompt-writer.md) | log | — |

@@ -12,6 +12,7 @@
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md) | disposition | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md) | widen | — |
+| [2026-12-20-build-TOOL-dEarlyVerdict-1-runlog-306138f5.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-1-runlog-306138f5.md) | log | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 | [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-3.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-3.md) | disposition | — |
 | [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-4.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-4.md) | disposition | — |
 | [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-5.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-5.md) | disposition | — |
