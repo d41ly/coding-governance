@@ -163,16 +163,17 @@ run_fixture_acts() {
 }
 REC=memory/builds/tFix/build/r.md
 OTHER=memory/builds/tOther/build/r.md
+MEMORY_KIT="$R/${PARENT}memory-tree"
 # write_fixture_routes: one record of each build, the lane key on, the leg manifest, and the memory-tree kit's descriptor
 write_fixture_routes() {
   write_fixture_card "$SID" none; write_fixture_value read-only-probes
-  mkdir -p "$R/${REC%/*}" "$R/${OTHER%/*}" "$R/${PARENT}memory-tree"
+  mkdir -p "$R/${REC%/*}" "$R/${OTHER%/*}" "$MEMORY_KIT"
   printf 'r\n' | tee "$R/$REC" "$R/$OTHER" "$R/memory/LIVE.md" > "$R/src/a.js"
   printf 'on\n' > "$POLICY_DIR/lane.txt"
   printf 'LEG_MANIFEST="legs.json"\n' >> "$R/.memory-tree.conf"
   printf '[{"name":"tFix leg"}]\n' > "$R/legs.json"
-  : > "$R/${PARENT}memory-tree/gen_build_index.py"
-  printf '[[generated]]\npath = "{memory_root}/LIVE.md"\ngenerator = "gen_build_index.py"\n' > "$R/${PARENT}memory-tree/kit.toml"
+  : > "$MEMORY_KIT/gen_build_index.py"
+  printf '[[generated]]\npath = "{memory_root}/LIVE.md"\ngenerator = "gen_build_index.py"\n' > "$MEMORY_KIT/kit.toml"
 }
 # write_fixture_leg <status>: the gate ledger's one row, at HEAD
 write_fixture_leg() { printf 'tFix leg\t1\t%s\t-\t-\t-\t-\t-\t%s\n' "$1" "$(git -C "$R" rev-parse HEAD | tr -d '\r')" > "$R/.git/gate-ledger.tsv"; }
@@ -289,7 +290,7 @@ case $PLANT in
     run_fixture_staged read-only-probes 'commit tOther' "$REC" "$OTHER"
     run_fixture_staged read-only-probes 'commit tFix and src' "$REC" src/a.js
     run_fixture_staged read-only-probes 'commit nothing'
-    rm -f "$R/${PARENT}memory-tree/kit.toml"
+    rm -f "$MEMORY_KIT/kit.toml"
     run_fixture_staged read-only-probes 'commit LIVE.md undeclared' "$REC" memory/LIVE.md ;;
   commit-stages)
     write_fixture_routes; git -C "$R" add -- "$REC" 2>/dev/null
