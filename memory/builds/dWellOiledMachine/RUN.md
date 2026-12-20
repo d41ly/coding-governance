@@ -22,8 +22,8 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: e399842dab51c51ca50ab19c21f88fdd286d1b14
-phase: VERIFYING
+witness: ac570e79bcfcc50c8215715bb2ec7df3c830353b
+phase: BUILDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
@@ -1554,3 +1554,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T06:35:02Z dispatch · item d5445bd3 TOOL-dWellOiledMachine-1015 · reason memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1015-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md
 
 2026-12-20T07:00:13Z fix-pass · item TOOL-dWellOiledMachine-1015 · reason reds 0 · CONVERGED
+
+2026-12-20T08:45:18Z rescope · item add TOOL-dWellOiledMachine-1016 · reason the gate-guard and roles suites, run at VERIFYING over the merge of main, red on five causes of this build's own: a guard that lets a bare-script suite through, three test fixtures that could never pass, and a charter fact over the role ceilings
