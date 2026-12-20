@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.39
+gov:kit drift-audit@1.40
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -310,7 +310,7 @@ def scan_family(text, families):
 # <<< region_py
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.39"
+KIT_DRIFT_AUDIT_VERSION = "1.40"
 
 CONF_NAME = ".memory-tree.conf"
 
@@ -409,6 +409,10 @@ def parse_conf_text(text: str) -> dict[str, str]:
 # kit declares for a population no drift signal reads, which is the ratchet pack's to grade.
 PINS_POPULATION = "drift-pins"
 BASELINES_POPULATION = "drift-baselines"
+# TOOL-dEarlyVerdict-5: the one signal whose pin is DERIVED where `drift-pins` holds no row for it, from
+# the armed rows of the memory-tree kit's `date-cutoffs` ledger, so a new key costs one widen and not two.
+CUTOFFS_POPULATION = "date-cutoffs"
+CUTOFF_SIGNAL = "cutoff_keys_armed"
 
 
 def load_memory_tree(anchor: str, what: str, why: str):
@@ -431,10 +435,44 @@ def load_ledger():
                             "drift reads its shrink-only lists, pins and baselines through it")
 
 
+def read_blank_cutoff(here) -> int:
+    """The memory-tree ratchet pack's blank cutoff sentinel, the integer its module-level
+    `BLANK_CUTOFF = <int>` holds, read by `ast` from the source and never by import: importing
+    `ratchet.py` would pull its whole import closure into every drift run (TOOL-dEarlyVerdict-5 S2).
+    A ratchet file that does not resolve or parse, or holds no such literal, is a DriftError."""
+    try:
+        kit = resolve_kit_dir(TREE_KIT, "ratchet.py", here)
+    except LookupError as exc:
+        raise DriftError(f"BLANK_CUTOFF is not read, so the {CUTOFF_SIGNAL} pin cannot be derived "
+                         f"from {CUTOFFS_POPULATION}: {exc}") from None
+    path = kit / "ratchet.py"
+    try:
+        tree = ast.parse(path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, SyntaxError) as exc:
+        raise DriftError(f"{path.as_posix()} does not read, so BLANK_CUTOFF is not read: "
+                         f"{type(exc).__name__}: {exc}") from None
+    for stmt in tree.body:
+        if (isinstance(stmt, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "BLANK_CUTOFF" for t in stmt.targets)
+                and isinstance(stmt.value, ast.Constant) and type(stmt.value.value) is int):
+            return stmt.value.value
+    raise DriftError(f"{path.as_posix()} holds no module-level `BLANK_CUTOFF = <int>`, so the "
+                     f"{CUTOFF_SIGNAL} pin cannot be derived from {CUTOFFS_POPULATION}")
+
+
+def derive_cutoff_pin(rows, blank):
+    """The armed rows of the date-cutoffs ledger: those whose value is not the blank sentinel."""
+    return sum(1 for count, *_rest in rows.values() if count != blank)
+
+
 def read_drift_populations(root: pathlib.Path):
     """-> (the factory, every registration, {signal: pin}, {signal: [id, ...]}) at `root`; where no
     memory-tree factory resolves, (None, [], {}, {}) with one stderr line saying so: no list is read
-    as shrinking, every gateable signal grades at its own tolerance, and that tree is not refused."""
+    as shrinking, every gateable signal grades at its own tolerance, and that tree is not refused.
+
+    `cutoff_keys_armed` with no `drift-pins` row takes its pin from the `date-cutoffs` ledger where
+    that population's home is a file: the count of its rows the blank sentinel does not fill
+    (TOOL-dEarlyVerdict-5). A `drift-pins` row for the signal still decides where one exists."""
     try:
         ledger = load_ledger()
     except DriftError as exc:
@@ -457,6 +495,10 @@ def read_drift_populations(root: pathlib.Path):
         return got
 
     pins = {key[0]: row[0] for key, row in read_population(PINS_POPULATION).items()}
+    cutoffs = named.get(CUTOFFS_POPULATION)
+    if CUTOFF_SIGNAL not in pins and cutoffs is not None and (root / cutoffs.home).is_file():
+        blank = read_blank_cutoff(pathlib.Path(__file__).resolve().parent)
+        pins[CUTOFF_SIGNAL] = derive_cutoff_pin(read_population(CUTOFFS_POPULATION), blank)
     baselines: dict = {}
     for sig, ident in read_population(BASELINES_POPULATION):
         baselines.setdefault(sig, []).append(ident)
@@ -2429,8 +2471,16 @@ def build_open_asks_cited_by_source(ctx) -> dict:
 # it is in `of` and not in `value`. Spellings in tool source are NOT counted: a comment edit must not
 # move a budget.
 #
-# GATEABLE ONLY WHERE PINS DECLARES IT. The shipped example confs arm a key, so a default tolerance
+# GATEABLE ONLY WHERE A PIN EXISTS. The shipped example confs arm a key, so a default tolerance
 # of 0 would red every adopter's first `--check`; a guessed shipped pin is what PINS forbids.
+#
+# WHERE THE PIN COMES FROM (TOOL-dEarlyVerdict-5). A `drift-pins` row decides where one exists. With
+# none, `read_drift_populations` derives it from the memory-tree kit's `date-cutoffs` ledger, where
+# that home is a file: its rows whose value is not the ratchet pack's `BLANK_CUTOFF`. A new key
+# admitted by its one date-cutoffs widen leaves this green; a key armed with no date-cutoffs row, or
+# whose row reads blank, still reds, and so does a value the seed reads as blank (no real day).
+# What it no longer prices: arming a key seeded blank, since lowering its row to the date is a fall
+# in a `ceiling` population the ratchet admits with no record, and that edit clears the red.
 #
 # What it cannot see: a key BLANKED to meet the pin disarms its rule exactly as making the rule
 # unconditional does, and both read as one fewer. The README says so; the diff shows which.
@@ -2438,7 +2488,7 @@ def build_open_asks_cited_by_source(ctx) -> dict:
 
 
 def build_cutoff_keys_armed(ctx) -> dict:
-    name = "cutoff_keys_armed"
+    name = CUTOFF_SIGNAL
     tracked = ctx.git.run("ls-files").stdout.splitlines()
     confs = sorted(f for f in tracked if re.fullmatch(r"\.[^/]+\.conf", f))
     armed, skipped, of = [], [], 0
@@ -2454,7 +2504,8 @@ def build_cutoff_keys_armed(ctx) -> dict:
                 if v.strip():
                     armed.append({"file": f, "key": k, "value": v})
     gateable = name in ctx.pins
-    note = [] if gateable else [{"note": f"no budget declared: add a {PINS_POPULATION} row"}]
+    note = [] if gateable else [{"note": f"no budget declared: add a {PINS_POPULATION} row, "
+                                         f"or register and seed {CUTOFFS_POPULATION}"}]
     return {"signal": name, "value": len(armed), "of": of,
             "tolerance": ctx.pins.get(name, 0), "gateable": gateable,
             "live": of > 0, "detail": note + armed + skipped}
