@@ -70,7 +70,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 32 bound to this build, across 3 record folder(s).
+Records: 33 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,6 +101,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-dLeanLanding-4-fold.md`, `2026-12-21-prompt-TOOL-dLeanLanding-4-fold-spec-writer.md` and 10 more under prompts/ |
+| reviews | `2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md`, `2026-12-21-build-TOOL-dLeanLanding-4-deviation-7.md` and 8 more under build/ |
 | widen | `2026-12-21-build-TOOL-dLeanLanding-4-widen-5.md`, `2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md` and 3 more under build/ |
 | research | `2026-12-21-build-TOOL-dLeanLanding-3-reuse-scout.md` |

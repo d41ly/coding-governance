@@ -16,6 +16,7 @@
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-2-reuse-scout.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-2-reuse-scout.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md) | research | — |
+| [2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md](../reviews/2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md) | diff-review | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 
 <!-- /gen:spec-records -->
 
