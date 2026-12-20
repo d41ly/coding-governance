@@ -4336,6 +4336,10 @@ tools/unattended/history_store.py::test_resolved.measure_run	none	1	a052fc6b1c3d
 tools/unattended/history_store.py::test_store	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/history_store.py::test_switch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/history_store.py::test_worktree_tips	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/landing_run.py::main	none	1	5dd24471117730af30819fd1a346166fcc6d9592	seeded
+tools/unattended/landing_run.py::parse_args	none	1	5dd24471117730af30819fd1a346166fcc6d9592	seeded
+tools/unattended/landing_run.py::run_landing.add_step	none	1	5dd24471117730af30819fd1a346166fcc6d9592	seeded
+tools/unattended/landing_run.py::run_landing.read_verb	none	1	5dd24471117730af30819fd1a346166fcc6d9592	seeded
 tools/unattended/lib-unattended.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::baseline_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::check_gate_wall	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
