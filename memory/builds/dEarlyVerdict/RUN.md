@@ -9,12 +9,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dEarlyVerdict-9=OPEN TOOL-dEarlyVerdict-11=OPEN TOOL-dEarlyVerdict-12=OPEN TOOL-dEarlyVerdict-13=OPEN
+units-at-landing: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-10
+hold-run: 
+hold-streak: 1 · at dafcad5b
+resume-owed: none · owner
+held-at: 2026-12-20T14:48:08Z
+hold-reason: the owner answered on 2026-12-20: land without slow suites; red fixes 3 and 5 name the routed-commits selftest, a held leg with no green in the ledger, so the close cannot meet gates-green; the owner's answer approves the landing with that leg owed
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · park · 0 touching
+refreshed-at: 4ee3c011313a5d2ecc30ecb106e1b287dec77e24 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 881af61bd8e11a3144ef18296ac621ed720a77e6
-phase: VERIFYING
+witness: dafcad5bdcc4d6bab3a1639221aa6e6c12ae92fd
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-bouman-d3ec49
@@ -131,3 +141,7 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-19T12:08:29Z decision · item run the close's bar with the held self-tests on, so the fixed routed-commits selftest has its green? · reason red-fix 3 repaired the routed-commits selftest, a held leg with no green in the bar's ledger at or after the fix, and the close's red-fix-seen item reads it OWED until the flagged bar runs it. Only the owner's typed opt-in allows that bar. The arms the fix touched pass when called directly, 40 of 40, 4 of 4 and 10 of 10, but that writes no ledger row. Options: the owner types the opt-in for all suites and the close runs the flagged bar, about an hour and a half on node d; or the build is handed off with owner-decision. Recommendation: the opt-in.
 
 2026-12-19T12:47:08Z decision · item what happens to the retired codebase-map lookup log in the shared git directory, which reds record-kinds? · reason record-kinds reds here and on main 16191ff7 on one entry, the codebase-map folder in the shared git directory, left by the lookup dLinkedLibrary retired; dQuickFold parked its landing on the same red. No commit of this build touches it. The folder is shared by every session on this machine, so moving it is the owner's. Options: move it aside, kept as a backup; or wait until main registers or retires it. Recommendation: move it aside.
+
+2026-12-20T14:48:10Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dEarlyVerdict && bash tools/push-main.sh --land --slug dEarlyVerdict && bash tools/unattended/unattended.sh --settle dEarlyVerdict
+
+2026-12-20T14:48:10Z hold · item owner-decision · reason until owner · reaped 25a28d86 · resume none(owner)
