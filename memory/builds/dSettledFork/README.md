@@ -63,15 +63,15 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build](spec/2026-12-20-spec-TOOL-dSettledFork-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records](spec/2026-12-20-spec-TOOL-dSettledFork-3.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them](spec/2026-12-20-spec-TOOL-dSettledFork-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-21 |
+| [TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build](spec/2026-12-20-spec-TOOL-dSettledFork-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-20 |
+| [TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records](spec/2026-12-20-spec-TOOL-dSettledFork-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-20 |
+| [TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them](spec/2026-12-20-spec-TOOL-dSettledFork-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-20 |
+| [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-20 |
+| [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
+| [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 59 bound to this build, across 3 record folder(s).
+Records: 61 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,7 +104,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-21-prompt-TOOL-dSettledFork-6-fold.md`, `2026-12-21-prompt-TOOL-dSettledFork-5-fold.md` and 17 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dSettledFork-6-fold.md`, `2026-12-21-prompt-TOOL-dSettledFork-5-fold.md` and 19 more under prompts/ |
 | deviation | `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md` and 11 more under build/ |
 | red-fix | `2026-12-21-build-TOOL-dSettledFork-5-red-fix-7.md`, `2026-12-21-build-TOOL-dSettledFork-5-red-fix-6.md` and 5 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |

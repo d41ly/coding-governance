@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build
 
-**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
+**Status:** CLOSED · rev-3 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
 
 <!-- gen:spec-records -->
 
@@ -23,6 +23,8 @@
 | [2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md) | research | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-1-7-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-1-7-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-1-8-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-1-8-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-1-fold.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-1-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -112,18 +114,23 @@ its own.
 The arguments are read in this order, each refusal writing nothing:
 
 1. `--item` and `--reason` are required, as now.
-2. The newline, separator and bypass-flag screens, now over the pick too. The item, the reason and the
-   pick are each padded with a space at both ends and refused where they spell ` · pick ` or
-   ` · withheld `. So no typed text can make its own tail, a reason that ends in `· pick` included.
-3. Both flags given is refused. `--withheld` with a class outside the five a run types is refused, and
+2. The newline screen and then the bypass-flag screen, now over the pick too, each refusing with its own
+   existing `fail 43` message. The bypass screen runs above the separator test, so no refused value
+   reaches the read of the key.
+3. The separator screens. The item, the reason and the pick are each padded with a space at both ends and
+   refused where they spell ` · pick ` or ` · withheld `. So no typed text can make its own tail, a reason
+   that ends in `· pick` included.
+4. Both flags given is refused. `--withheld` with a class outside the five a run types is refused, and
    `policy` is told that the driver alone writes it.
-4. The owner's key, below.
+5. The owner's key, below.
 
-Steps 2 and 3 and the key's refusals are values of one message at an existing `fail 43` site, the one
-that refuses an item spelling the separator, in the `_tw` shape `#write_refusal` uses. The message opens
-`the parked row is malformed, so nothing is recorded` and names both flags and the five classes. The
-driver's count of `fail` call sites sits at its shrink-only ceiling, so a new site is not available
-(`python tools/memory-tree/check-arms.py --report`, read at BASE).
+The newline and bypass screens keep their own two messages: both sites stand at BASE, and the suite matches
+their words. Steps 3 and 4 and the key's refusals are values of one message at the existing `fail 43` site
+that refuses an item spelling the separator, in the `_tw` shape `#write_refusal` uses, and it runs after
+the two screens. The message opens `the parked row is malformed, so nothing is recorded` and names both
+flags and the five classes. The driver's count of `fail` call sites sits at its shrink-only ceiling, so a
+new site is not available (`python tools/memory-tree/check-arms.py --report`, read at BASE); the three sites
+are all in `tools/unattended/unattended.sh#verb_park`.
 
 A re-park of the same item, reason and tail writes nothing and says so, by the exact-line compare the verb
 already makes, its `want` ending in the tail. The same item and reason under another tail is a new row.
@@ -200,6 +207,12 @@ leave no such unit:
 The test for "every unit is deployed", behind the answer `terminal`, reads the units not set aside and is
 false where there are none. So a landed build that carried a unit forward still reads `terminal`.
 
+Two lines name a unit from the unit lines alone, the lowest step over every one, and so follow the pick
+too. The `next` field of `--status` takes the unit of the engine's own `next —` line where one prints, so
+the status and checkpoint lines never name a held unit as next. `tools/loop/position.py#render_next_line`
+never offers a set-aside unit for building, so a build whose every unit is deferred prints no
+`READY - build it` line for one of them.
+
 `#derive_answer` then reads, in order: `stale-remote`; `terminal`; `awaiting` on a live hold; `blocked`
 on a dependency that holds; `act` with a next item; `awaiting` on an open decision row; `awaiting` on the
 undecided ask; `stuck`. The hold and the row share the interrupt kind `owner-decision` and are told apart
@@ -263,6 +276,8 @@ A park command the tools print must be one the verb admits:
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/runlog-writer.test.sh`
 - `tools/unattended/gate-guard.js`
+- `tools/unattended/gate-guard.test.sh`: its Q1 token list, the one arm that reads the question refusal's
+  text, gains `--pick` and `--withheld`
 - `tools/loop/position.py`
 - `tools/loop/README.md`
 - `help/loop.md`
@@ -402,6 +417,11 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 AC8 · `--status` and
   unit is deferred and the rest lands, in place of the hand-off, and a row holds a unit only while its spec is
   non-terminal, so the deferral leaves the build acting, from
   `2026-12-20-prompt-TOOL-dSettledFork-1-4-spec-writer`.
+- rev-3 · 2026-12-21 · §4 What `--park` admits, What an open row holds, Files touched · folds
+  `2026-12-20-build-TOOL-dSettledFork-1-deviation-1`, `2026-12-20-build-TOOL-dSettledFork-1-deviation-2` and
+  `2026-12-20-build-TOOL-dSettledFork-1-deviation-3`: the hook's suite reads the two flags, the status and next
+  lines follow a held or set-aside unit, and the newline and bypass screens keep their own messages. No status,
+  criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

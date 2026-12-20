@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record
 
-**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 3 · ratified 2026-12-20
+**Status:** CLOSED · rev-3 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 3 · ratified 2026-12-20
 
 <!-- gen:spec-records -->
 
@@ -170,8 +170,10 @@ One scratch script, under the run's scratchpad, with its fixture repository at a
 `%TEMP%`. The arms repeat it inside the suite. It does this:
 
 - It makes a repository whose `.memory-tree.conf` sets `MEMORY_ROOT`, `FAMILIES` and `LEG_MANIFEST`. The
-  manifest holds one leg whose `chunk` is `selftests` and one with another chunk. It commits that as the
-  base.
+  manifest holds one leg whose `chunk` is `selftests` and one with another chunk. It also writes a
+  `.unattended.conf` reading `RUN_CLAIMS="off"` at the fixture root, since `load_driver_conf` exits naming
+  the missing file where there is none, and the check would never be reached. It commits both as the base.
+  The suite arms make the same two files.
 - It makes one fix commit per case, with its `Red-fix:` trailer, and writes that fix's red-fix record by
   hand with the fields `Leg`, `Red line`, `Commit`, `Files`, `Rerun` and `Caused-by`.
 - It writes the run-state file of build `tFix`, with `phase` and `base` under `## Run facts` and an empty
@@ -340,6 +342,9 @@ the main loop observes each arm RED and then GREEN through the section 4 probe.
   2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief, read at `21816741`.
 - rev-2 · 2026-12-20 · §3 Edges · the two hands-off edges TOOL-dSettledFork-5 and TOOL-dSettledFork-6
   consume, from `2026-12-20-prompt-TOOL-dSettledFork-1-4-spec-writer`.
+- rev-3 · 2026-12-21 · §4 The probe · folds `2026-12-20-build-TOOL-dSettledFork-4-deviation-8`: the probe's
+  repository, and the suite arms', also carries a `.unattended.conf` reading `RUN_CLAIMS="off"`. No status,
+  criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

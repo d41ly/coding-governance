@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -127,18 +127,27 @@ library makes, narrowed to one generator.
 `scanCommitShape` reads the command's simple commands through `#scanCommandHeads`, and the index answers for the
 commit only where all of these hold:
 
-- exactly one simple command has the head `git` and the verb `commit`, and the tree it resolves to, by
-  `#extractCommitTarget` as `#checkOriented` reads it, is the card's tree;
+- exactly one simple command has the head `git` and the verb `commit`, behind no prefix but `time` or
+  `timeout`, so `env -C`, `HOME=` and the like are not judged;
+- the tree it resolves to is the card's tree. The directories `#extractCommitTarget` gives are resolved
+  against the payload's `cwd` through `buildNativePath`, their case kept, and only the two toplevels are
+  compared folded. `#checkOriented` folds every path first and admits with a witness where the folded path
+  does not exist, which here would refuse every commit on a case-sensitive host;
+- the line holds at most one `cd` and no `pushd` or other directory move beside it;
 - `-C` is its only option before the verb, so a `-c` setting that would switch off a hook is not judged;
 - after the verb stand only options that choose no path: `-m`, `--message`, `-F`, `--file`, `-q`, `--quiet`,
   `-v`, `--verbose`, `-s`, `--signoff`, `--no-edit`, `--trailer`, `--author`, `--date` and `--cleanup`, with their
-  values. Any other word, `-a`, `--all`, `-am`, `--amend`, `--no-verify` and a pathspec among them, is not judged;
+  values. Any other word, `-a`, `--all`, `-am`, `--amend`, `--no-verify` and a pathspec among them, is not judged,
+  nor is an option's value that opens an unquoted expansion, which may split into more words;
 - every other `git` command on the line has the verb `status`, `diff`, `log`, `show` or `rev-parse`;
-- the command assigns no variable whose name opens `GIT_`.
+- no word outside the commit's own arguments names a `GIT_` variable at all, assigned or read.
+
+Each of these is a way the commit could carry a path the index read does not show, or land in another tree or
+under another git configuration, and §5 holds that an unread input refuses.
 
 Otherwise it is refused with `stage first, then commit in a call of its own`. `git add` alone is class `read`, so
 the staging call is admitted as it is today. Where it holds, `readStagedPaths` runs
-`git diff --cached --name-only --no-renames -z` in the tree, under the time bound `#readOpenReds` gives its own
+`git diff --cached --name-only --no-renames --ignore-submodules=none -z` in the tree, under the time bound `#readOpenReds` gives its own
 git calls, and each path is judged by the table. Both sides of a rename are listed. A failed read or an empty
 list refuses.
 
@@ -311,6 +320,10 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC3 AC4 AC5 AC6 · the rows
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dSettledFork-3-spec-brief`, read against the code
   at `21816741`.
+- rev-2 · 2026-12-21 · §4 Judging a commit · folds `2026-12-20-build-TOOL-dSettledFork-3-deviation-1` and
+  `2026-12-20-build-TOOL-dSettledFork-3-deviation-2`: the commit shape also refuses a prefix, a second directory
+  move, an unquoted expansion as a value and any `GIT_` word, the staged read keeps submodules, and the commit's
+  tree is read with its case kept. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

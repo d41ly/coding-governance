@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them
 
-**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
+**Status:** CLOSED · rev-3 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -212,8 +212,10 @@ The exhaustion row of `park-for-owner` ends ` · withheld policy`, so that hand-
 
 ### The mandated-ask hold (S6)
 
-`check_hold_decision <the decision rows> <ask id>` takes the rows `id_rows` matches to the ask, in file
-order, and returns 0 at the first one that may hold a READY ask:
+`check_hold_decision <every decision row> <ask id>` takes every decision row of the record and the ask id,
+calls `id_rows` inside to find the rows naming the ask, and returns 0 at the first of those, in file order,
+that may hold a READY ask. It reads every row, not the matched ones alone, because the pick that settles a
+legacy row need not name the ask where the legacy row names it in its reason alone:
 
 - a row with the withheld tail, of any class, admits it;
 - a row with a pick tail never does, whatever veto its text names;
@@ -223,11 +225,13 @@ order, and returns 0 at the first one that may hold a READY ask:
 The F3 test calls it instead of its grep, and its message says no decision "names the withheld class that
 stopped it, or, on a row written before picks, the M3 veto". `_ad_dec` stays as it is for the two other
 readers, the `stale:` write-off and the scope term: each asks that the decision was recorded, and a pick is
-a record the wrap-up shows. The asks guide states this, and three more edits follow from it:
+a record the wrap-up shows. The asks guide states this, and four more edits follow from it:
 
-- a stale or duplicate ask's park is a `--pick` row;
+- a stale or duplicate ask's park is a `--pick` row, and so is the record of a reopened ask, written with
+  `--park --pick`;
 - an ask not ready is held on the filed owner-call ask by
-  `--park --item <id> --pick "hold it on <own>" --reason "not ready: <rules>"`, and the run goes on;
+  `--park --item <id> --pick "hold it on <own>" --reason "not ready: <rules>"`, and the run goes on; the
+  guide's fourth heading, "Owner-call parking" at BASE, reads "The owner-call hold";
 - the "Parked" discovery becomes "Withheld", a `--withheld` row beside the same ask rows, and one that only
   trips a veto is "Declined".
 
@@ -253,7 +257,8 @@ or defer its consumer with it, recorded with --park --pick" in place of the hand
   `--chain-verdict` entries, the "Park what you refuse to decide" and "STRICTLY BENEFICIAL" bullets, the
   carry-forward step and "Hand it off" follow. The wrap-up step names the `pick —` lines.
   The breakpoint, authorization and chain recipes spell `--withheld permission`, as the driver prints them
-  once `TOOL-dSettledFork-1` lands.
+  once `TOOL-dSettledFork-1` lands. The pre-flip BASE of the guide's list is parked `--withheld permission`
+  too, since a relocation is the owner's merge, an approval only the owner gives.
 - **Kit README.** Its question-deny paragraph names the two flags.
 - **`renderAskDeny`.** Round the two commands `TOOL-dSettledFork-1` prints, the route reads: the question is
   yours to decide, so pick and go on; only an act of the protocol's "What still waits for the owner" is
@@ -322,9 +327,6 @@ the hand-off refusal acts on records written after the unit, and a legacy row ke
 - `tools/memory-tree/README.md`
 - `help/loop.md`
 - `help/spec-audit.md`
-- `memory/project/shell-role.txt`, the rows of the driver and its two suites where the pass grows them; a
-  raise is a widen the main loop records at the close
-- `memory/DECISIONS.md`, one row for this unit, since it supersedes two owner-ruled rows of the table
 - `memory/map/generated/symbols.json`
 - `memory/guides/UNATTENDED-PROTOCOL.md`
 - `memory/guides/UNATTENDED-STOPS.md`
@@ -334,6 +336,10 @@ the hand-off refusal acts on records written after the unit, and a legacy row ke
 - `memory/guides/BUILD-METHOD.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` stamp, because its `watch:` line names the rendered
   build method
+
+The pass writes neither `memory/DECISIONS.md` nor `memory/project/shell-role.txt`: both are shared records
+the main loop writes, and no criterion reads either. The main loop owes the row superseding the two
+owner-ruled rows of the close-decision table, and the widened rows of the driver and its suites.
 
 ### Alternatives rejected
 
@@ -362,8 +368,11 @@ the hand-off refusal acts on records written after the unit, and a legacy row ke
 
 ## 6. Acceptance criteria
 
-The commands run from the worktree root. `$BASE_KIT` is a scratch directory holding
-`git archive 21816741 tools | tar -x`, and `$KIT` is `tools` or `$BASE_KIT/tools`. The fixture repository is
+The commands run from the worktree root. `$BASE_KIT` is a directory under `%TEMP%` holding
+`git archive 21816741 tools | tar -x` and given `git init`, and `$KIT` is `tools` or `$BASE_KIT/tools`. A
+kit copy outside any repository cannot resolve the slug grammar
+(`tools/unattended/lib-unattended.sh#load_slug_class`), so check 1 would refuse the fixture slug before the
+hand-off is reached. The fixture repository is
 `%TEMP%/sf2`: `git init`, this tree's `.unattended.conf` and `.memory-tree.conf`, and a build `tPickFork`
 whose `RUN.md` holds `phase: BUILDING`, `keepalive: k1` and one decision row, committed. Each reading starts
 from that commit, restored, since an admitted hand-off writes the record. The direct check, run in that
@@ -387,7 +396,7 @@ bash -c '. "$1" || exit 2; load_driver_conf && run_handoff tPickFork owner-decis
   Red when: the unit's driver admits the hand-off, or writes before refusing it.
 - **AC3** — When the direct check runs over a row ending ` · withheld permission`, and again over a row with
   no tail, the unit's driver prints `phase HELD · code owner-decision` both times. Over a copy of `$KIT` with
-  no `loop` directory it admits both, refuses the picked row, and prints the NOTE.
+  no `loop` directory, made under `%TEMP%` and given `git init` as `$BASE_KIT` is, it admits both, refuses the picked row, and prints the NOTE.
   Red when: an open row is refused, or the missing loop kit refuses every hand-off.
 - **AC4** — When `python tools/loop/position.py --fixture --plant parked-decisions` runs, it exits 0 and every
   variant's `--open-decisions` lines hold exactly the tags that variant owes open. When
@@ -493,6 +502,12 @@ OWED: their arms are observed through the direct checks of AC2, AC3, AC9, AC10 a
 - rev-2 · 2026-12-20 · §2 S8 · §4 the protocol's list, its byte note, the stop contract, the Skill, the verbs
   guide and the build method · §5 risks · §6 AC1 AC8 AC12 · one rule throughout: an open row that holds a unit
   never ends the build in a hand-off, from `2026-12-20-prompt-TOOL-dSettledFork-1-4-spec-writer`.
+- rev-3 · 2026-12-21 · §4 The mandated-ask hold, The Skill, the verbs guide, the README and the hook, Files
+  touched · §6 the preamble, AC3 · folds `2026-12-20-build-TOOL-dSettledFork-2-deviation-4`,
+  `2026-12-20-build-TOOL-dSettledFork-2-deviation-5`, `2026-12-20-build-TOOL-dSettledFork-2-deviation-6` and
+  `2026-12-20-build-TOOL-dSettledFork-2-deviation-7`: the two shared records are the main loop's, the hold test
+  reads every decision row, the kit copies are repositories of their own, and two more passages name the
+  flag. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 
