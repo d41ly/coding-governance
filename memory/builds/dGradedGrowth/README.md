@@ -1,0 +1,97 @@
+---
+slug: dGradedGrowth
+opened: 2026-12-20
+ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
+authorized-by: prompt
+status: OPEN
+---
+
+# dGradedGrowth — the twelve findings of dFreeFlow's owed follow-up review, fixed at their class
+
+## The problem this build exists to solve
+
+Build dFreeFlow landed without the follow-up review its policy required after a high finding. The
+owner had that review run on 2026-12-20, and it confirmed 12 items in code already on main. The high
+one breaks adopters: installing or updating the roles kit can turn an over-budget role from a warning
+into a red on their branch, with a remedy that edits a vendored file. The mediums are a citation
+check and a render that disagree, a crash on one Unicode character, test arms that cannot fail, and
+red-first observations nobody recorded. The owner answered "Yes, fix all". The prompt and the brief
+are recorded under `prompts/`.
+
+## Expected improvements
+
+- An adopter's install or update of the roles kit prints `BUDGET WARN` and passes, while a role gov
+  itself grows past its budget still fails.
+- The checker and the render agree on what a policy-key citation is, and an overlay's citation is
+  reported against the overlay.
+- Every positional and fork-scan verdict rests on text the scan read correctly.
+- Every arm units 13 to 15 of dFreeFlow added has been seen red, or one ask names it.
+
+## Detriments if this is not built
+
+- An adopter already over a budget cannot install or update the roles kit on a green bar.
+- Arms that cannot fail keep reading as coverage.
+
+## Build-level rules
+
+- This build edits only `tools/roles/`, `tools/playbook/positional.py`, `gov_tag.py` and `tag_index.py`,
+  `tools/gate-lint/sh_hygiene.py`, their tests, READMEs and `help/` pages, `memory/project/` registry
+  rows, `memory/gotchas/` classes with their map claims, and the kit versions and generated renders
+  its changes owe.
+- Never edited here, because dEarlyVerdict lands them: `.githooks/`, `tools/drift-audit/`,
+  `tools/govkit/`, `tools/lexicon/`, `tools/memory-tree/`, `tools/workflows/`, `tools/gate-legs.json`,
+  `tools/gate-lint/kit.toml` and `tools/playbook/edges.toml`. A need there is filed as an ask.
+- Each arm is seen red on main's code first, then green.
+- Classification at BASE (M2): units 1 to 5 MISSING. Units 1 and 2 share the roles checker and its
+  suite, so they sequence; 3 and 4 are disjoint from both and from each other; 5 runs last.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-dGradedGrowth-1` | the role growth rule grades only a source the repository owns and the base holds, measures the body whole, and every branch of it has an arm that can fail (H1, L1, M4, M5) |
+| 2 | `TOOL-dGradedGrowth-2` | one citation test in `roles_lib` that the checker and the render both call, an overlay's citation noted against the overlay, and arms for every R17 outcome (M1, M2, M6) |
+| 3 | `TOOL-dGradedGrowth-3` | the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the missing-roles-kit refusal has an arm (M3, L2, M7) |
+| 4 | `TOOL-dGradedGrowth-4` | the fork scanner tracks quotes, so a `$(` inside single quotes is no site, and the spawn-idiom registry is re-measured (L3) |
+| 5 | `TOOL-dGradedGrowth-5` | the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each one still owed (M8) |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-20 · streams tooling
+ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 5 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md` and 2 more under prompts/ |
+| disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
+| card ref | `refs/gov/builds/dGradedGrowth/card` |
+<!-- /gen:build-routes -->
