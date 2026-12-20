@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one
 
-**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,7 @@
 | [2026-12-21-build-TOOL-dLeanLanding-4-widen-5.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-widen-5.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 |
+| [2026-12-21-prompt-TOOL-dLeanLanding-4-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-4-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-4-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-4-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -49,7 +50,11 @@ owner approved on 2026-12-20.
   refuses with check 105 as today. Observed by AC4 and AC6.
 - **S5** — The docs: the `--close` entry of `tools/unattended/VERBS.template.md` and its render
   `memory/guides/UNATTENDED-VERBS.md`, and the section "The bar `--close` runs" of
-  `tools/unattended/README.md`, state the order, the early refusal and its line. Observed by AC7.
+  `tools/unattended/README.md`, state the order, the early refusal and its line. Two more sentences
+  of the same template and its render are rewritten, because each said the close reads
+  `authorization-reachable` after its bar: the `--authorization` entry says the close reads that item
+  before its bar but only at the close, and the landing path's merge paragraph says nothing else
+  reads it until the close, before its bar. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -170,8 +175,14 @@ print_drift_delta "$rel"
 ```
 
 The early pass prints an unmet item exactly as the walk prints it today, `UNATTENDED check 13 FAILED`
-line, indented detail and remedy, so a refusal names every unmet item at once. It prints nothing for a
-met item, so a close whose items are all met prints what it prints today. Each `fail 13` sets `status`,
+line, indented detail and remedy, so a refusal names every unmet item at once. It announces nothing
+for a met item through `DOD_OUT`. One line is printed outside `DOD_OUT`: `check_authorization`, a
+helper of `authorization-reachable`, echoes `unattended: spec-audit — admitted under prompt mode ...`
+on stdout (`tools/unattended/unattended.sh#check_authorization`). Under a prompt-mode README whose
+spec-audit opt-in is admitted, that line prints once per pass, so twice on a met close. The pass
+argument cannot silence it without a stdout capture this design does not have, and the line is
+report-only: it moves no verdict and no exit. Every other met close prints what it printed at the
+base. Each `fail 13` sets `status`,
 so the exit is today's. The refusal line opens `unattended:` and names no leg, no verdict and no bar
 run id, so nothing reads it as a bar's result. `GG_HARD` is set only inside `gates-green`, which the
 early pass skips, and the early pass keeps the branch so the body stays one.
@@ -197,16 +208,30 @@ early pass skips, and the early pass keeps the branch so the body stays one.
 ### Files touched (estimate)
 
 - `tools/unattended/unattended.sh` — `check_dod_items`, and `verb_close`'s two calls and line.
-- `tools/unattended/unattended.test.sh` — the fixture arms of §7, and `FLOOR_ASSERTIONS`.
+- `tools/unattended/unattended.test.sh` — the fixture arms of §7, built over `build_ll_fixture`, and
+  `FLOOR_ASSERTIONS`. Eight existing arms over the tRun and pl fixtures, the probe-gate, passing-bar,
+  gate-bar-green, slow-bar, two-stream and orphan-reap arms among them, now pass `BAR_OVR`: overrides
+  of `closing-review-recorded`, `build-complete`, `keepalive-reaped` and `parked-decisions-surfaced`,
+  so each still reaches its bar (`tools/unattended/unattended.test.sh#BAR_OVR`). No assertion of
+  theirs changes. Without them each refuses before its bar under the early pass: the probe-gate arm
+  loses its `GATEPROBE` line, the slow-bar, two-stream and orphan-reap arms read a bar that never
+  ran, and the passing-bar arms pass over nothing.
 - `tools/unattended/README.md` — the section "The bar `--close` runs".
-- `tools/unattended/VERBS.template.md` — the `--close` entry.
+- `tools/unattended/VERBS.template.md` — the `--close` entry, and the two sentences of S5 that named
+  `authorization-reachable`.
 - `memory/guides/UNATTENDED-VERBS.md` — its render, written by `bash tools/unattended/adopt-unattended.sh`.
+- `memory/map/generated/symbols.json` — `check_dod_items` is a new shell function, so the codebase
+  map moves, and the pre-commit map freshness leg refuses the pass commit without it. The pass renders
+  it from its own tree with the codebase map generator's `--write`, and the main loop
+  re-renders the map files when the passes merge.
+- The generated regions of the build README and of this spec, which the pre-commit hook renders.
 - `memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md` — the
   unit's acceptance ledger.
 
 This unit and `TOOL-dLeanLanding-1` both write `tools/unattended/unattended.sh`, its suite and its
 README. The two are of different orders, so they never run at once. `TOOL-dLeanLanding-3` shares no
-file with this unit.
+hand-written file with this unit; both move the generated map files, which the main loop re-renders
+when the passes merge.
 
 ### Alternatives rejected
 
@@ -236,9 +261,12 @@ file with this unit.
 
 ## 6. Acceptance criteria
 
-The fixture is the driver suite's close fixture: a scratch repository with a live run-state file, a
-`DOD_EXTRA` of `demo-item:agent`, and `GATE_CMD` a counting stub that appends one line to a `starts` file
-and exits 0. The item is met when the run-state file carries `demo-item: yes`.
+The fixture is `build_ll_fixture`, built over region eight's tLn fixture
+(`tools/unattended/unattended.test.sh#build_ln_fixture`): a CLOSED unit whose every core item
+`write_ln_dod_records` meets, with a `DOD_EXTRA` of `demo-item:agent`, and its `bar.sh` made a counting
+stub that appends one line to a `starts` file outside the repository. The item is met when the
+run-state file carries `demo-item: yes`. No arm of the suite at the base names `demo-item`, and the tRun
+close fixture leaves four items unmet, so a close over it never reaches the bar under the early pass.
 
 - **AC1** — When `--close` runs with `demo-item` unattested, it exits 1, prints the
   `UNATTENDED check 13 FAILED` line naming `demo-item`, then one line opening
@@ -248,8 +276,11 @@ and exits 0. The item is met when the run-state file carries `demo-item: yes`.
 - **AC2** — When a second unmet item is added beside `demo-item`, one early refusal names both, and
   `starts` still holds no line.
   Red when: the close stops at the first unmet item.
-- **AC3** — When `demo-item` is attested, `--close` runs the stub once, so `starts` holds one line, and
-  the close's stdout is identical to the base's for the same fixture once the run id is masked.
+- **AC3** — When `demo-item` is attested, `--close` runs the stub once, so `starts` holds one line,
+  prints `close OK`, and prints each met item's announcement once. The close's stdout is identical to
+  the base's for the same fixture once the run id is masked: a direct probe of both drivers observes
+  that, since the suite cannot run the base driver; the suite arm asserts the one start, `close OK`
+  and one announcement per met item.
   Red when: a met early pass prints, or the bar runs twice.
 - **AC4** — When the stub also rewrites `demo-item: yes` to `demo-item: no`, `--close` exits 1 with
   `starts` holding one line and the `UNATTENDED check 13 FAILED` line naming `demo-item` after the bar.
@@ -261,7 +292,8 @@ and exits 0. The item is met when the run-state file carries `demo-item: yes`.
   close refuses early with no `gates-run` fact and no `UNATTENDED check 105` line; with it attested,
   the close prints check 105 and writes the `gates-run` fact, as at the base.
   Red when: a hand-off node runs the bar over an unmet item, or loses its check 105 exit.
-  fixture: the suite's hand-off close fixture, with `demo-item` added.
+  fixture: `build_ll_fixture` with the tLn fixture's `LANDING_NODES` declared at the base, so node b
+  is a hand-off node.
 - **AC7** — When `git grep -n "refused before the merge bar" -- tools/unattended/VERBS.template.md
   memory/guides/UNATTENDED-VERBS.md tools/unattended/README.md` runs, each file is named.
   Red when: a doc still says the close evaluates the set in one pass after the bar.
@@ -274,10 +306,15 @@ and exits 0. The item is met when the run-state file carries `demo-item: yes`.
 The legs before `memory hygiene` are owed because their guards name a file this unit edits.
 The driver suite is not a bar leg: the kit's self-tests left the bar by the owner's ruling of
 2026-08-23 (`tools/unattended/README.md`), and `run-unattended-gates.sh --serial` runs them only on the
-owner's typed opt-in. Each new arm is observed RED by its criterion's direct check at the base, where
-every item is judged after the bar.
+owner's typed opt-in. The base judges every item once, after the bar, so it never trusts an early
+answer, never announces a met item twice and never judges an overridden item early. At the base,
+AC1, AC2 and AC6's unattested half are red: the stub starts once over the unmet item and no refusal
+line prints. AC3, AC4, AC5 and AC6's met half are green at the base, where a direct probe of the base
+driver over the same fixture reads one start and the same exits, and are red only on the staged break:
+the early pass made to trust its answers after the bar, to print a met item, or to judge an overridden
+one.
 
-New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · the early pass removed, so the bar runs before an unmet item is judged, and the early pass made to trust its answers after the bar; red on the base · its `FLOOR_ASSERTIONS` rises by the assertions added
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · red on the base for AC1, AC2 and AC6's unattested half, the bar running before an unmet item is judged; AC3, AC4, AC5 and AC6's met half red only on the staged break, the early pass made to trust its answers after the bar, to print a met item, or to judge an overridden one · its `FLOOR_ASSERTIONS` rises by the assertions added
 
 ## 8. Open questions
 
@@ -287,6 +324,14 @@ none
 
 - rev-1 · 2026-12-20 · initial draft from the brief
   `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief`, grounded at `8350e9ec`.
+- rev-2 · 2026-12-21 · §2 · §4 · §6 · §7 · S5 · AC3 · AC6 · folded the six deviation records of the
+  gov-builder pass: `2026-12-21-build-TOOL-dLeanLanding-4-deviation-3` (the spec-audit admission line
+  echoed outside `DOD_OUT`, twice on a met close), `2026-12-21-build-TOOL-dLeanLanding-4-deviation-4`
+  (the arms built over `build_ll_fixture`), `2026-12-21-build-TOOL-dLeanLanding-4-deviation-5` (eight
+  existing arms pass `BAR_OVR`), `2026-12-21-build-TOOL-dLeanLanding-4-deviation-6` (the map render
+  and the hook's generated regions), `2026-12-21-build-TOOL-dLeanLanding-4-deviation-7` (two more
+  sentences of the verbs template) and `2026-12-21-build-TOOL-dLeanLanding-4-deviation-8` (which
+  criteria are red at the base and which only on the staged break).
 
 ## 10. Reuse audit
 

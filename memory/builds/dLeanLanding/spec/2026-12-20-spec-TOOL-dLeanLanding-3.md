@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width
 
-**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
+| [2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -178,8 +179,10 @@ today.
 |---|---|---|
 | `exclusive` | leg-row key | `LEG_KEYS`, `KEY_ORDER`, `LEG_RENDERED_KEYS` |
 | `exclusives`, `EXCL_FROM`, `ex_` | shell variables | none declared |
+| `measure_ex_overlaps` | shell function in the suite | the lexicon's `sh.function` cell |
 
-No function is minted.
+The runner mints no function. The suite mints one fixture helper, `measure_ex_overlaps`
+(`tools/run-gates/run-gates.test.sh#measure_ex_overlaps`), so the codebase map moves with this unit.
 
 ### Files touched (estimate)
 
@@ -194,12 +197,19 @@ No function is minted.
 - `tools/gate-legs.json` — rendered by `python tools/run-gates/leg_factory.py --write`.
 - `memory/guides/MERGE-BAR.md` — the "How the bar behaves" paragraph. It has no template: no kit
   descriptor names it (`git grep -n guides/MERGE-BAR -- 'tools/**/kit.toml'` prints nothing).
+- `memory/guides/SESSION-KICKOFF.md` — the `last-audit` re-stamp of its manifest-audit block, whose
+  watch list names `tools/run-gates/run-gates.sh` and `tools/gate-legs.json`: the pre-commit hook
+  refuses a commit touching either without it.
+- `memory/map/generated/symbols.json` — re-rendered by the codebase-map kit's `gen_map.py --write`,
+  because the suite's new function leaves it stale to `gen_map.py --check`.
 - `memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md` — the
   unit's acceptance ledger.
 
-This unit and `TOOL-dLeanLanding-2` both write `tools/run-gates/run-gates.sh`, its suite and its
-README. The two are of different orders, so they never run at once. `TOOL-dLeanLanding-4` shares no
-file with this unit.
+This unit and `TOOL-dLeanLanding-2` both write `tools/run-gates/run-gates.sh`, its suite, its README,
+the `last-audit` stamp of `memory/guides/SESSION-KICKOFF.md` and `memory/map/generated/symbols.json`.
+The two are of different orders, so they never run at once. `TOOL-dLeanLanding-4` shares one file with
+this unit, the generated `memory/map/generated/symbols.json`: each pass renders it from its own tree,
+and the main loop re-renders it when the passes merge.
 
 ### Alternatives rejected
 
@@ -301,6 +311,9 @@ New arm: tools/run-gates/leg_factory.py · covers AC5 · a declaration carrying 
 
 - rev-1 · 2026-12-20 · initial draft from the brief
   `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief`, grounded at `8350e9ec`.
+- rev-2 · 2026-12-21 · §4 · folds `2026-12-21-build-TOOL-dLeanLanding-3-deviation-3`: Files touched
+  names the kickoff guide's `last-audit` re-stamp and the codebase map's re-render, and the inventory
+  names the suite's one new function.
 
 ## 10. Reuse audit
 
