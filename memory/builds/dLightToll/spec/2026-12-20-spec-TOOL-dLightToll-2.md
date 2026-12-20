@@ -1,6 +1,6 @@
 # TOOL-dLightToll-2 — a record's roster ids are a blob-keyed leg row, parsed once per blob
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

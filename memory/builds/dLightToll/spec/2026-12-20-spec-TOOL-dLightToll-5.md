@@ -1,6 +1,6 @@
 # TOOL-dLightToll-5 — a dispatch checks its own build's packet alone, and the whole-tree check runs the packets side by side
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 5 · closes TOOL-dLinkedLibrary-125
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 5 · closes TOOL-dLinkedLibrary-125
 
 <!-- gen:spec-records -->
 
