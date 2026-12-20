@@ -3328,6 +3328,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_batched_run",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
+    },
+    {
       "id": "build_bd_record",
       "kind": "function",
       "file": "tools/workflows/tier2-review.test.sh"
@@ -27708,6 +27713,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "read_batched_answer",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
+    },
+    {
       "id": "read_bg_key",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -36598,6 +36608,11 @@
       "file": "tools/govkit/fixtures/release-0/arms/arm_step.py"
     },
     {
+      "id": "remove_asks_child",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
+    },
+    {
       "id": "remove_bg_key",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -44151,6 +44166,11 @@
       "id": "run_cov29_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_cp11",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
     },
     {
       "id": "run_cutoff_dates",
