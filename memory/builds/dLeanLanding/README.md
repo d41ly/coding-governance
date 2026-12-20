@@ -66,7 +66,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 2 bound to this build, across 1 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,6 +89,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-20-prompt-TOOL-dLeanLanding-1-request.md` |
+| run state | `RUN.md` |
+| briefs | `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dLeanLanding-1-request.md` |
 | card ref | `refs/gov/builds/dLeanLanding/card` |
 <!-- /gen:build-routes -->
