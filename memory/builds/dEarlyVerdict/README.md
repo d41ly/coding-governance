@@ -1,7 +1,7 @@
 ---
 slug: dEarlyVerdict
 opened: 2026-12-14
-ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11
+ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11 TOOL-dEarlyVerdict-12 TOOL-dEarlyVerdict-13
 authorized-by: prompt
 ---
 
@@ -62,7 +62,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 9 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11
+ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-11 TOOL-dEarlyVerdict-12 TOOL-dEarlyVerdict-13
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -123,6 +123,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, `2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9.md` and 7 more under build/ |
 | research | `2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md` |
 | logs | `2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md` and 8 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->
