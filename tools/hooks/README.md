@@ -1050,6 +1050,23 @@ finished, so acts pass under it; a role agent still running when the pointer mov
 refused under the default. A skipped `item —` line disarms the check for as long as the engine
 prints it, saying so on every call. It stops forgetting, not evasion.
 
+## scratch-guard's prompt branch: the owner's slow-suite grant and refusal
+
+On `UserPromptSubmit`, wired by `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the
+prompt the owner typed line by line, skipping a line quoted with `>`. A `slow suites: <names>` line
+appends a grant to `<git common dir>/suite-grants/<session id>.tsv`, the file `check_suite_grant`
+reads. A refusal line, `no slow suites` and the wordings `SUITE_REFUSALS` lists, empties the names
+collected so far, and the prompt's last line decides (`TOOL-dSettledFork-5`). A standing refusal is
+recorded by `writeSuiteRefusal`: one `<epoch> TAB refuse TAB <session id> TAB <branch ref>` row in
+`<git common dir>/suite-grants/refusals.log` for each distinct branch of the project directory's and
+the payload directory's worktrees, then the session's `.tsv` emptied. A later phrase line grants as
+before and, where `refusals.log` exists, appends `lift` rows. The unattended kit's `gate-guard.js`
+reads the log through its own `readSuiteRefusal` and grants nothing while the last row for the
+session or the branch refuses; the two spell `SUITE_REFUSAL_LOG` apart and its suite pins them equal.
+`checkGrantWrite` refuses an agent's write to any `suite-grants/` path, the log included. The branch
+never blocks a prompt; it prints one line only when a refusal could not be recorded. It does not read
+a refusal in other words, and `help/slow-suites.md` is the page.
+
 ## The authoring rule for kit files
 
 *Here because the charter template had no room for it: it sits within a few hundred bytes of its

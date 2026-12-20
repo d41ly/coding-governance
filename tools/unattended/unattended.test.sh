@@ -2557,6 +2557,7 @@ path-tokens | : | --path-tokens --files-touched HEAD memory/builds/tRun/README.m
 trigger | : | --trigger tRun --subject s --cause owed
 recommend | : | --recommend tRun --stage build
 fix-pass | : | --fix-pass tRun --unit ARCH-tRun-1 --reds 1
+pay-leg | : | --pay-leg tRun --leg l
 exhausted | : | --exhausted tRun
 register | : | --register decision tRun i F1 x.md
 mail | : | --mail post tRun --to tRun --kind note --subject s x.md
@@ -17499,6 +17500,132 @@ unset -f write_sf4_case write_sf4_ledger run_sf4_steps read_sf4_picks
 rm -rf "$sf4_dir"
 . "$SCRIPT"
 
+fi   # ---- region 8 continues below, past a seam of its own for the block above
+if in_shard 8; then
+
+# TOOL-dSettledFork-5 AC1 to AC5 - `--pay-leg` PAYS A HELD LEG A RED FIX NAMES. One scratch repository a
+# case: a `.memory-tree.conf` naming `kits/gate-legs.json`, whose held leg runs `kits/ka/ka-suite.sh` and
+# whose `records` leg is the plain bar's, one fix commit per leg with its red-fix record written by hand,
+# and the run-state file of build tFix at the phase the case names. The suite reads its mode from
+# `pay-mode` in the git dir, `fail`, `refuse` (77), `commit` or green, and marks each run in `pay-ran`
+# there. The verb runs through `main` in a subshell that loaded the conf; the record is read back through
+# the real memory-tree kit's `seen red-fix`, the row through `read_ledger_row` and scratch-guard's
+# `readOpenReds`. RED on the driver at 21816741, which answers `unknown argument`, leaves the record OWED
+# and prints no paying command. WHAT IT DOES NOT CHECK: a timeout row, which needs a suite outliving its
+# ceiling; and a leg whose argv carries the tool-root token, which resolves against this kit's install.
+sf5_dir=$(mktemp -d)
+sf5_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
+sf5_rg=$(resolve_kit_dir "$_rkd_py" run-gates run-gates.sh "$HERE" 2>/dev/null) || sf5_rg=""
+sf5_hk=$(resolve_kit_dir "$_rkd_py" hooks scratch-guard.js "$HERE" 2>/dev/null) || sf5_hk=""
+write_sf5_case() { # case · phase · leg... -> a repository at $sf5_dir/<case>
+  local d="$sf5_dir/$1" ph="$2" i=0 sha leg
+  shift 2
+  mkdir -p "$d/memory/builds/tFix/build" "$d/kits/ka"
+  ( cd "$d" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+      && git config core.autocrlf false \
+      && printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nLEG_MANIFEST="kits/gate-legs.json"\n' > .memory-tree.conf \
+      && printf 'RUN_CLAIMS="off"\n' > .unattended.conf \
+      && printf '%s\n' '[{"name": "held-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "kits/ka/ka-suite.sh"]},' \
+           ' {"name": "bar-leg", "chunk": "records", "ceiling": 60, "argv": ["bash", "kits/ka/bar.sh"]}]' > kits/gate-legs.json \
+      && printf '%s\n' '#!/usr/bin/env bash' 'gd=$(git rev-parse --git-dir); echo ran >> "$gd/pay-ran"' \
+           'case "$(cat "$gd/pay-mode" 2>/dev/null)" in' '  fail) echo "suite says boom"; exit 1 ;;' \
+           '  refuse) echo "skipped - ka-suite.sh"; exit 77 ;;' '  commit) git commit -q --allow-empty -m moved; exit 0 ;;' \
+           '  *) echo "suite says fine" ;;' 'esac' > kits/ka/ka-suite.sh \
+      && git add -A && git commit -q -m base --no-verify ) >/dev/null 2>&1
+  for leg in "$@"; do
+    i=$((i + 1))
+    ( cd "$d" && printf '%s\n' "$leg" > "fix-$i.txt" && git add -A \
+        && git commit -q -m "fix $leg" -m "Red-fix: $leg" --no-verify ) >/dev/null 2>&1
+    sha=$(git -C "$d" rev-parse HEAD)
+    printf '# TOOL-tFix-1 red-fix %s — %s fixed\n\n**Serves:** red-fix TOOL-tFix-1\n\n- **Leg:** %s\n- **Red line:** FAIL %s\n- **Commit:** %s\n- **Files:** fix-%s.txt\n- **Rerun:** owed\n- **Caused-by:** TOOL-tFix-1\n' \
+      "$i" "$leg" "$leg" "$leg" "$sha" "$i" > "$d/memory/builds/tFix/build/2026-12-20-build-TOOL-tFix-1-red-fix-$i.md"
+  done
+  printf '# tFix run\n\n## Run facts\n\nphase: %s\nbase: %s\n\n## Parked\n' "$ph" "$(git -C "$d" rev-list --max-parents=0 HEAD)" \
+    > "$d/memory/builds/tFix/RUN.md"
+  ( cd "$d" && git add -A && git commit -q -m records --no-verify ) >/dev/null 2>&1
+}
+run_sf5_verb() { # case · argv... -> the driver's output, its exit in sf5_rc
+  local d="$sf5_dir/$1"; shift
+  sf5_out=$( ( cd "$d" || exit 2; load_driver_conf >/dev/null 2>&1 || exit 2; main "$@" ) 2>/dev/null ); sf5_rc=$?
+}
+read_sf5_seen() { # case -> the memory-tree kit's red-fix reading of the case
+  ( cd "$sf5_dir/$1" && "$_rkd_py" -B "$sf5_top/$MT_KIT_DIR/build_records.py" seen red-fix --root . --build tFix \
+      --base "$(git rev-list --max-parents=0 HEAD)" ) 2>&1
+}
+read_sf5_state() { # case -> the ledger's bytes and whether the suite ran, one token
+  local gd; gd=$(git -C "$sf5_dir/$1" rev-parse --absolute-git-dir)
+  printf '%s|%s' "$(cat "$gd/gate-ledger.tsv" 2>/dev/null)" "$([ -e "$gd/pay-ran" ] && echo ran)"
+}
+sf5_refused="--pay-leg refuses this call and writes no record"
+# AC1 and AC4: a green run turns the record SEEN; a red one RED, beside another leg's row, which stays.
+write_sf5_case pay VERIFYING held-leg
+sf5_gd=$(git -C "$sf5_dir/pay" rev-parse --absolute-git-dir)
+sf5_other=$(printf 'other-leg\t3.0\tok\tk\t1\trun-x\t1\tb\t%s' "$(git -C "$sf5_dir/pay" rev-parse HEAD)")
+printf '%s\n' "$sf5_other" > "$sf5_gd/gate-ledger.tsv"; echo fail > "$sf5_gd/pay-mode"
+run_sf5_verb pay --pay-leg tFix --leg held-leg
+same "SF5 AC1 a failing suite exits 1" "$sf5_rc" "1"
+hit  "$(read_sf5_seen pay)" "· held-leg · RED · held · "
+hit  "$(cat "$sf5_gd/gate-ledger.tsv")" "$sf5_other"
+same "SF5 AC4 read_ledger_row reads the row's status and head" \
+  "$("$_rkd_py" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import build_records as b; r = b.read_ledger_row(sys.argv[2], "held-leg"); print(r and r["status"], r and r["head"])' \
+     "$sf5_top/$MT_KIT_DIR" "$sf5_dir/pay" 2>&1)" "fail $(git -C "$sf5_dir/pay" rev-parse HEAD)"
+read_sf5_reds() { node -e 'const s = require(process.argv[1]); console.log(JSON.stringify(s.readOpenReds(process.argv[2], process.argv[3])))' \
+  "$sf5_top/$sf5_hk/scratch-guard.js" "$sf5_gd" "$sf5_dir/pay" 2>&1; }
+same "SF5 AC4 readOpenReds lists the leg after a failing run" "$(read_sf5_reds)" '["held-leg"]'
+# THE RUNNER'S FIELD COUNT, read from the text of its ledger writer and never by running it.
+sf5_want=$(grep -F "printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' \"\${names[\$i]}\"" "$sf5_top/$sf5_rg/run-gates.sh" | head -1 | grep -o '%s' | wc -l)
+same "SF5 AC4 the written row holds the runner's field count" \
+  "$(awk -F'\t' '$1 == "held-leg" { print NF }' "$sf5_gd/gate-ledger.tsv")" "$(( sf5_want + 0 ))"
+rm -f "$sf5_gd/pay-mode"
+run_sf5_verb pay --pay-leg tFix --leg held-leg
+same "SF5 AC1 a green suite exits 0" "$sf5_rc" "0"
+hit  "$(read_sf5_seen pay)" "· held-leg · SEEN · held · ledger run pay-"
+same "SF5 AC4 readOpenReds lists nothing after a green run" "$(read_sf5_reds)" '[]'
+# AC2: each refusal names the verb, exits 1 and leaves the ledger and the suite's marker as they were.
+write_sf5_case build BUILDING held-leg
+write_sf5_case legs VERIFYING held-leg bar-leg
+for sf5_c in "build held-leg" "legs bar-leg" "legs nobody-leg" "dirty held-leg"; do
+  read -r sf5_case sf5_leg <<<"$sf5_c"
+  [ "$sf5_case" != dirty ] || { sf5_case=legs; echo x >> "$sf5_dir/legs/fix-1.txt"; }
+  sf5_before=$(read_sf5_state "$sf5_case")
+  run_sf5_verb "$sf5_case" --pay-leg tFix --leg "$sf5_leg"
+  same "SF5 AC2 $sf5_c exits 1" "$sf5_rc" "1"
+  hit  "$sf5_out" "$sf5_refused"
+  same "SF5 AC2 $sf5_c leaves the ledger and the marker" "$(read_sf5_state "$sf5_case")" "$sf5_before"
+done
+git -C "$sf5_dir/legs" checkout -q -- fix-1.txt
+run_sf5_verb legs --pay-leg tFix --leg held-leg
+rm -f "$(git -C "$sf5_dir/legs" rev-parse --absolute-git-dir)/pay-ran"; sf5_before=$(read_sf5_state legs)
+run_sf5_verb legs --pay-leg tFix --leg held-leg
+same "SF5 AC2 a leg already SEEN exits 0" "$sf5_rc" "0"
+same "SF5 AC2 a leg already SEEN runs nothing" "$(read_sf5_state legs)" "$sf5_before"
+# AC3: a suite that refuses to start, and one that commits while it runs, each leave the ledger alone.
+write_sf5_case moved VERIFYING held-leg
+sf5_gd=$(git -C "$sf5_dir/moved" rev-parse --absolute-git-dir)
+echo fail > "$sf5_gd/pay-mode"; run_sf5_verb moved --pay-leg tFix --leg held-leg
+sf5_before=$(cat "$sf5_gd/gate-ledger.tsv")
+echo refuse > "$sf5_gd/pay-mode"; run_sf5_verb moved --pay-leg tFix --leg held-leg
+same "SF5 AC3 exit 77 is the verb's exit" "$sf5_rc" "77"
+hit  "$sf5_out" "the leg stays OWED, and the close lands it named"
+same "SF5 AC3 exit 77 writes no row" "$(cat "$sf5_gd/gate-ledger.tsv")" "$sf5_before"
+echo commit > "$sf5_gd/pay-mode"; run_sf5_verb moved --pay-leg tFix --leg held-leg
+same "SF5 AC3 a commit during the run exits 1" "$sf5_rc" "1"
+same "SF5 AC3 a commit during the run writes no row" "$(cat "$sf5_gd/gate-ledger.tsv")" "$sf5_before"
+# AC5: the move into VERIFYING names the paying command once for two records of one leg, and none once SEEN.
+write_sf5_case msg BUILDING held-leg held-leg
+run_sf5_verb msg --phase tFix VERIFYING --witness "$(git -C "$sf5_dir/msg" rev-parse HEAD)"
+same "SF5 AC5 one paying command for two records naming the leg" \
+  "$(printf '%s\n' "$sf5_out" | grep -c 'held-leg is payable here: bash .*unattended.sh --pay-leg tFix --leg "held-leg"')" "1"
+write_sf5_case paid BUILDING held-leg
+printf 'held-leg\t1.000\tok\t-\t1\tpay-x\t\tb\t%s\n' "$(git -C "$sf5_dir/paid" rev-parse HEAD)" \
+  > "$(git -C "$sf5_dir/paid" rev-parse --absolute-git-dir)/gate-ledger.tsv"
+run_sf5_verb paid --phase tFix VERIFYING --witness "$(git -C "$sf5_dir/paid" rev-parse HEAD)"
+hit  "$sf5_out" "· held-leg · SEEN · held · "
+miss "$sf5_out" "is payable here"
+unset -f write_sf5_case run_sf5_verb read_sf5_seen read_sf5_state read_sf5_reds
+rm -rf "$sf5_dir"
+. "$SCRIPT"
+
 # TOOL-aMendedFleet-9: THE DAILY HELD JOB'S REDS. SLICED, with the reader shadowed and ASKS_CMD blank,
 # so the writer only PRINTS what it would file. The key is read at R: blank is DARK and a bad shape is
 # refused, and neither reaches the reader. Over an armed key, a red row prints in the ask grammar, a
@@ -26269,7 +26396,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4395 -> 4423 by TOOL-dSettledFork-4: its 28 region-eight `SF4` assertions, 22 sites of which two loops run
 # 6 twice - AC1 AC2 AC3's 23 over the held, RED, bar, mixed, damaged and no-base cases and AC4 AC5's 5 over the
 # row sequence and the report. Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
-FLOOR_ASSERTIONS=4423
+# RAISED 4423 -> 4457 by TOOL-dSettledFork-5: its 3 region-one `--pay-leg` parity assertions and its 31 region-eight
+# `SF5` assertions, 22 sites of which one loop runs 3 four times - AC1 AC4's 9, AC2's 14, AC3's 5 and AC5's 3. Counted
+# by reading; no suite ran, and the arms' RED-first observation is the close's.
+FLOOR_ASSERTIONS=4457
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26422,7 +26552,8 @@ PROLOGUE_ARMS=20
 # RAISED 742 -> 754 by TOOL-dPlacedRequest-8: the same 12 region-one `--path-tokens` assertions, see FLOOR_ASSERTIONS.
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=739
+# RAISED 739 -> 742 by TOOL-dSettledFork-5: the same 3 region-one `--pay-leg` parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=742
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -26591,7 +26722,8 @@ FLOOR_SHARD_7=311
 # RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
 # RAISED 1473 -> 1481 by TOOL-dEarlyRed-7: the same 8 region-eight replay-fixture assertions, see FLOOR_ASSERTIONS.
 # RAISED 1481 -> 1509 by TOOL-dSettledFork-4: the same 28 region-eight held-leg assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1509
+# RAISED 1509 -> 1540 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1540
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

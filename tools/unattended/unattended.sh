@@ -26,6 +26,7 @@
 #   unattended.sh --trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...   # fire a review: print its call's pin, trigger and review policy
 #   unattended.sh --recommend <slug> --stage <s> [--reason <text> --verdict review|no-review]   # score a stage exit's review, or record its role's reason
 #   unattended.sh --fix-pass <slug> --unit <id> --reds <N>   # record one fix pass against a unit's acceptance, N its criteria still red
+#   unattended.sh --pay-leg <slug> --leg "<leg name>"     # at VERIFYING or LANDING, run the one held leg a red-fix record names and write its ledger row
 #   unattended.sh --exhausted <slug>                       # end a build whose rework budget is spent: park its ending, print its act
 #   unattended.sh --abort <slug> --reason <text>           # end it, with the reason on the record
 #   unattended.sh --hold <slug> --code <c> --until <cond> --reason <text> --reaped <id>|--keepalive-unreachable <node> [--pending-run <runId>]
@@ -143,7 +144,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
+VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
 VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-draw --entry-claim --request-consent --feed --overlaps --path-tokens --version"
@@ -1007,6 +1008,7 @@ VERB_REQUIRES="--abort --reason --code
 --trigger --subject --cause
 --recommend --stage
 --fix-pass --unit --reds
+--pay-leg --leg
 --park --item --reason
 --propose --item --step --reason
 --refused --item --key --reason
@@ -15127,6 +15129,35 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
   echo "unattended: the run's range ${_b:0:8}..HEAD touches a declared self-test surface (${_hit# }), so the kit Definition of Done owes the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this run's one --close, whose bar inherits both, only on the owner's typed opt-in (slow suites: all); without it, warn the owner it is owed and close with the plain bar; this driver never sets GATE_SELFTESTS"
 }
 
+# TOOL-dSettledFork-5 S3 - THE ONE READING of the range's red-fix records, the resolver and the call that
+# `check_red_fixes_seen` made inline, so it and `--pay-leg` read one answer. 0 with RF_RC the verb's exit and
+# RF_OUT its lines, each prefixed `unattended: `, blank lines dropped; 2 where no memory-tree kit resolves,
+# so no record can exist, and 1 where the record pins no base, RF_OUT naming either. It decides nothing.
+RF_OUT=""; RF_RC=""
+read_red_fixes_seen() { # slug · run-state file -> 0 with RF_RC and RF_OUT; 1 no base, 2 no kit, RF_OUT naming which
+  local _py _d _kr _b _out
+  RF_OUT=""; RF_RC=""
+  _kr=$KIT_DIR
+  while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    RF_OUT="unattended: red-fix seen — no memory-tree kit's build_records.py resolves beside this kit, so no red-fix record can exist and none is owed"
+    return 2
+  fi
+  fact "$2" base >/dev/null; _b=$_fact
+  if [ -z "$_b" ]; then
+    RF_OUT="unattended: red-fix seen — the record pins no base, so the range's red-fix records cannot be read; whether a red fix's leg is owed is unknown, not no"
+    return 1
+  fi
+  RB_BOUND=120 run_bounded "$_py" -B "${_kr:-.}/$_d/build_records.py" seen red-fix --root . --build "$1" --base "$_b"; RF_RC=$?
+  _out=${RB_OUT//$'\r'/}
+  while [[ $_out == *$'\n\n'* ]]; do _out=${_out//$'\n\n'/$'\n'}; done
+  _out=${_out#$'\n'}; _out=${_out%$'\n'}
+  [ -z "$_out" ] || _out="unattended: ${_out//$'\n'/$'\n'unattended: }"
+  RF_OUT=$_out
+  return 0
+}
+
 # TOOL-dLinkedLibrary-114 S3 - A RED FIX'S LEG MUST BE SEEN GREEN WHOLE AT OR AFTER ITS FIX. The memory-tree
 # kit's `build_records.py seen red-fix` grades every red-fix record of the run's range, the pinned base fact
 # to HEAD, SEEN, RED or OWED against its Rerun and the gate ledger. Called at each MET return of the
@@ -15140,26 +15171,15 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
 # OWED record, the item `<record id> leg <leg>` with ` · ` in the leg written ` - `, for the close's
 # `write_red_fix_rows`. Where no memory-tree kit resolves, no red-fix record can exist, and it is met.
 check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record of the range is seen green or held OWED
-  local _py _d _kr _b _rc _out _ln _st _rest _rows="" _held=0 _sum="" _owed="" _red=""
+  local _rc _out _ln _st _rest _rows="" _held=0 _sum="" _owed="" _red=""
   local _hl="unattended: red-fix seen — a held OWED leg can be paid by its own granted suite run before the close; unpaid, the close lands it OWED, with one decision row naming it"
   GG_FIX_ROWS=""
-  _kr=$KIT_DIR
-  while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
-  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
-     || ! _d=$(resolve_kit_dir "$_py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
-    echo "unattended: red-fix seen — no memory-tree kit's build_records.py resolves beside this kit, so no red-fix record can exist and none is owed"
-    return 0
-  fi
-  fact "$2" base >/dev/null; _b=$_fact
-  if [ -z "$_b" ]; then
-    DOD_OUT="unattended: red-fix seen — the record pins no base, so the range's red-fix records cannot be read; whether a red fix's leg is owed is unknown, not no"
-    return 1
-  fi
-  RB_BOUND=120 run_bounded "$_py" -B "${_kr:-.}/$_d/build_records.py" seen red-fix --root . --build "$1" --base "$_b"; _rc=$?
-  _out=${RB_OUT//$'\r'/}
-  while [[ $_out == *$'\n\n'* ]]; do _out=${_out//$'\n\n'/$'\n'}; done
-  _out=${_out#$'\n'}; _out=${_out%$'\n'}
-  [ -z "$_out" ] || _out="unattended: ${_out//$'\n'/$'\n'unattended: }"
+  read_red_fixes_seen "$1" "$2"
+  case $? in
+    2) printf '%s\n' "$RF_OUT"; return 0 ;;
+    1) DOD_OUT=$RF_OUT; return 1 ;;
+  esac
+  _rc=$RF_RC; _out=$RF_OUT
   # THE WALK, once, in this shell: a held OWED line and a SEEN line each add an entry, and the summary is
   # the verb's last line. The leg ends where its first state field opens, so a reason cannot move it.
   while IFS= read -r _ln; do
@@ -15197,10 +15217,214 @@ check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record
 # held OWED leg with its own granted suite run sees it before the one --close (TOOL-dSettledFork-4 S4): the
 # close's lines, the held line included, and nothing written, since its own GG_FIX_ROWS is a local. A verb
 # that cannot run prints that the answer is unknown.
-print_red_fixes_seen() { # run-state file -> prints the range's red-fix records not seen green
-  local DOD_OUT="" GG_FIX_ROWS="" _s=${1%/*}
+# TOOL-dSettledFork-5 S4 - then, once per distinct held leg a line reads OWED or RED, the `--pay-leg` command
+# that pays it, read from the lines `read_red_fixes_seen` left and not from the verdict, so it prints for a
+# list that blocks and for one the close lands. A leg holding a `"`, `$`, backtick or backslash, which the
+# double quotes would not hold literally, prints no command.
+print_red_fixes_seen() { # run-state file -> prints the range's red-fix records not seen green, and each paying command
+  local DOD_OUT="" GG_FIX_ROWS="" RF_OUT="" RF_RC="" _s=${1%/*} _ln _rest _leg _done=$'\n' _drv
   check_red_fixes_seen "${_s##*/}" "$1" || printf '%s\n' "$DOD_OUT"
+  _drv=$(derive_self_rel "$KIT_DIR" 2>/dev/null) || _drv=""
+  while IFS= read -r _ln; do
+    case "$_ln" in *"red-fix seen · "*" · OWED · held · "*|*"red-fix seen · "*" · RED · held · "*) ;; *) continue ;; esac
+    _rest=${_ln#*"red-fix seen · "}; _rest=${_rest#*" · "}
+    case "$_rest" in
+      *" · OWED · held · "*) _leg=${_rest%%" · OWED · held · "*} ;;
+      *) _leg=${_rest%%" · RED · held · "*} ;;
+    esac
+    case "$_done" in *$'\n'"$_leg"$'\n'*) continue ;; esac
+    _done="$_done$_leg"$'\n'
+    case "$_leg" in ""|*[\"\$\`\\]*) continue ;; esac
+    printf 'unattended: red-fix seen — %s is payable here: bash %sunattended.sh --pay-leg %s --leg "%s"\n' \
+      "$_leg" "${_drv:+$_drv/}" "${_s##*/}" "$_leg"
+  done <<<"$RF_OUT"
   return 0
+}
+
+# TOOL-dSettledFork-5 S1 - THE PAID LEG'S MANIFEST ROW, read through the memory-tree kit's own readers:
+# `resolve_leg_manifest` for the manifest, `parse_leg_rows` for the row and `resolve_prefix_token` for each
+# argv word, the tool root the parent of the run-gates kit as the runner's is, else of this kit. A leading
+# `python` or `python3` becomes the interpreter `resolve_python` found, as the runner runs it. The name is
+# not `read_leg_argv`, which reads R's manifest for the inherited-red asks. 0 with PL_MANIFEST, the
+# manifest repo-relative, PL_CEILING, the leg's ceiling or empty, and PL_ARGV; 1 with PL_WHY.
+PL_MANIFEST=""; PL_CEILING=""; PL_ARGV=(); PL_WHY=""
+read_paid_leg() { # leg -> 0 with PL_MANIFEST, PL_CEILING and PL_ARGV; 1 with PL_WHY naming what did not read
+  local _py _d _kr _rg _troot _out _rc
+  local -a _pl_l=()
+  PL_MANIFEST=""; PL_CEILING=""; PL_ARGV=(); PL_WHY=""
+  _kr=$KIT_DIR
+  while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    PL_WHY="no memory-tree kit resolves beside this kit, so the leg manifest cannot be read"
+    return 1
+  fi
+  if _rg=$(resolve_kit_dir "$_py" run-gates run-gates.sh "$KIT_DIR" 2>/dev/null) && [ -n "$_rg" ]; then
+    _troot=${_rg%/*}; [ "$_troot" != "$_rg" ] || _troot=.
+  else
+    _troot=$(derive_self_rel "$KIT_DIR" 2>/dev/null) || _troot=""
+    case "$_troot" in */*) _troot=${_troot%/*} ;; *) _troot=. ;; esac
+  fi
+  _out=$(RPL_LEG="$1" "$_py" -B -c 'import os, pathlib, sys
+sys.path.insert(0, sys.argv[1])
+import coverage_join, design_lib, routed_commits
+from tree_lib import parse_leg_rows
+root, troot, leg = sys.argv[2], sys.argv[3], os.environ["RPL_LEG"]
+try:
+    rel = routed_commits.resolve_leg_manifest(root, design_lib.read_design_conf(root))
+    if not rel:
+        sys.exit("no leg manifest resolves for this repository")
+    row = parse_leg_rows(pathlib.Path(root, rel).read_text(encoding="utf-8")).get(leg)
+except (OSError, ValueError) as exc:
+    sys.exit("the leg manifest does not read: %s" % exc)
+if row is None:
+    sys.exit("%s is no leg of the manifest %s" % (leg, rel))
+argv = row.get("argv")
+if not isinstance(argv, list) or not argv or not all(isinstance(w, str) and w for w in argv):
+    sys.exit("the leg %s of %s carries no argv of words" % (leg, rel))
+words = [coverage_join.resolve_prefix_token(w, troot) for w in argv]
+if any("\n" in w or "\r" in w for w in words + [rel]):
+    sys.exit("the leg %s of %s spells a line end in its argv" % (leg, rel))
+c = row.get("ceiling")
+print(rel)
+print(c if isinstance(c, int) and not isinstance(c, bool) and c > 0 else "")
+print("\n".join(words))' "${_kr:-.}/$_d" "$ROOT" "$_troot" 2>&1); _rc=$?
+  _out=${_out//$'\r'/}
+  if [ "$_rc" != 0 ]; then PL_WHY=${_out:-the manifest reader exited $_rc}; PL_WHY=${PL_WHY//$'\n'/ }; return 1; fi
+  mapfile -t _pl_l <<<"$_out"
+  PL_MANIFEST=${_pl_l[0]:-}; PL_CEILING=${_pl_l[1]:-}; PL_ARGV=("${_pl_l[@]:2}")
+  case "${PL_ARGV[0]:-}" in python|python3) PL_ARGV[0]=$_py ;; esac
+  [ -n "$PL_MANIFEST" ] && [ "${#PL_ARGV[@]}" -gt 0 ] && return 0
+  PL_WHY="the manifest reader answered no manifest or no argv for $1"
+  return 1
+}
+
+# TOOL-dSettledFork-5 S2 - ONE LEG'S ROW IN THE WORKTREE'S GATE LEDGER, the runner's nine fields in its
+# order: name, `<seconds>.000`, status, `-` for no key, the end in epoch nanoseconds, a `pay-<utc>-<pid>`
+# run id, an empty `full`, the manifest blob and the head the run started at. With no key and no `full`,
+# no bar reuses it as a proven green. Every other row is copied to a name `derive_temp_path` gives beside
+# the ledger, the row appended and the file renamed over it, so the runner's merge rule holds: one row per
+# leg. A field holding a tab or a line end is refused, and a missing ledger is created. NOT CHECKED: a bar
+# writing the ledger at the same moment, whose later rename wins.
+write_ledger_row() { # name · seconds · status · manifest blob · head -> 0 when the row replaced the leg's
+  local _v _gd _l _t="" _ln _end _run
+  for _v in "$@"; do case "$_v" in *$'\t'*|*$'\n'*|*$'\r'*) return 1 ;; esac; done
+  _gd=$(GIT rev-parse --absolute-git-dir 2>/dev/null) && [ -n "$_gd" ] || return 1
+  _l="$_gd/gate-ledger.tsv"
+  if [ -n "${EPOCHREALTIME:-}" ]; then _end=${EPOCHREALTIME/[.,]/}000; else printf -v _end '%(%s)T000000000' -1; fi
+  TZ=UTC0 printf -v _run 'pay-%(%Y%m%dT%H%M%SZ)T-%s' -1 "$$"
+  derive_temp_path _t "$_l" || return 1
+  if {
+       if [ -f "$_l" ]; then
+         while IFS= read -r _ln || [ -n "$_ln" ]; do
+           [ "${_ln%%$'\t'*}" = "$1" ] || printf '%s\n' "$_ln"
+         done < "$_l"
+       fi
+       printf '%s\t%s.000\t%s\t-\t%s\t%s\t\t%s\t%s\n' "$1" "$2" "$3" "$_end" "$_run" "$4" "$5"
+     } > "$_t" 2>/dev/null && mv -f "$_t" "$_l" 2>/dev/null; then
+    return 0
+  fi
+  rm -f "$_t" 2>/dev/null
+  return 1
+}
+
+# TOOL-dSettledFork-5 S1 - `--pay-leg <slug> --leg "<leg>"`: THE ONE HELD LEG A RED FIX OF THE RANGE OWES,
+# run under the run's own grant and recorded as the bar would record it. In order, each refusal writing
+# nothing: the slug, the run-state file, a finished run and the flag; the derived phase VERIFYING or
+# LANDING; a tracked tree with nothing unstaged or staged, untracked files admitted; then the range's
+# red-fix records through `read_red_fixes_seen`, the leg compared whole with each line's leg field. No line
+# names it, refused; one reads `bar`, refused, since the plain bar runs it; every line SEEN, nothing is owed
+# and nothing runs; any OWED or RED, the leg is paid. Its argv comes from `read_paid_leg`, run by
+# `run_bounded` at the repository root under the leg's ceiling, or GATE_BOUND where it has none, with
+# GATE_LEGS unset, so the process ledger holds it. An exit 0 writes `ok`, a kill by the bound `timeout`,
+# any other exit `fail`; the suite block's 77 writes nothing and the leg stays OWED; a run whose HEAD or
+# tracked tree moved meanwhile writes nothing and is refused, and a run that never started exits 2. It sets
+# neither GATE_FULL nor GATE_SELFTESTS. NOT CHECKED: who holds the run's lease, since it writes no record
+# of the run, and a held leg with no opt-in block, which runs with no grant.
+run_leg_payment() { # slug · leg -> 0 a green row or nothing owed, 1 a refusal or a red row, 77 the suite refused to start
+  local slug="$1" leg="$2" rel _rc _ln _rest _n=0 _bar=0 _owe=0 _dirty _head _after _blob _bound _row
+  check_slug "$slug" || return 1
+  runmd_of "$slug" >/dev/null; rel=$_runmd
+  check_run_state "$rel" "run to pay a held leg for" || return 1
+  refuse_if_terminal "$rel" --pay-leg || return 1
+  check_verb_flag --pay-leg --leg "$leg" || return 1
+  read_derived_phase "$rel"
+  case "$DP_PHASE" in
+    VERIFYING|LANDING) ;;
+    *) print_call_refused --pay-leg "the run is at ${DP_PHASE:-no phase}, and a held leg is paid at VERIFYING or LANDING alone"; return 1 ;;
+  esac
+  GIT update-index -q --refresh >/dev/null 2>&1 || :
+  _dirty=$( { GIT diff --name-only; GIT diff --cached --name-only; } 2>/dev/null)
+  if [ -n "$_dirty" ]; then
+    print_call_refused --pay-leg "the tracked tree is not clean, so the run would measure a tree HEAD does not hold; commit or restore first: ${_dirty//$'\n'/ }"
+    return 1
+  fi
+  read_red_fixes_seen "$slug" "$rel"; _rc=$?
+  case "$_rc:$RF_RC:$RF_OUT" in
+    0:0:*" record(s) · "*|0:1:*" record(s) · "*) ;;
+    0:*) print_call_refused --pay-leg "the range's red-fix records could not be read, the reading exited $RF_RC: ${RF_OUT:-it printed nothing}"; return 1 ;;
+    *) print_call_refused --pay-leg "the range's red-fix records could not be read: ${RF_OUT#unattended: }"; return 1 ;;
+  esac
+  while IFS= read -r _ln; do
+    case "$_ln" in *"red-fix seen · "*) ;; *) continue ;; esac
+    _rest=${_ln#*"red-fix seen · "}; _rest=${_rest#*" · "}
+    case "$_rest" in
+      "$leg · SEEN · held · "*) _n=$((_n + 1)) ;;
+      "$leg · OWED · held · "*|"$leg · RED · held · "*) _n=$((_n + 1)); _owe=1 ;;
+      "$leg · SEEN · bar · "*|"$leg · OWED · bar · "*|"$leg · RED · bar · "*) _n=$((_n + 1)); _bar=1 ;;
+    esac
+  done <<<"$RF_OUT"
+  if [ "$_n" = 0 ]; then
+    print_call_refused --pay-leg "no red-fix record of the run's range names the leg $leg"
+    return 1
+  fi
+  if [ "$_bar" = 1 ]; then
+    print_call_refused --pay-leg "the plain bar runs the leg $leg, so a red fix of it is paid by the bar and never by this verb"
+    return 1
+  fi
+  if [ "$_owe" = 0 ]; then
+    echo "unattended: pay-leg — $leg · every red-fix record of the range naming it reads SEEN, so nothing is owed and nothing ran"
+    return 0
+  fi
+  if ! read_paid_leg "$leg"; then
+    print_call_refused --pay-leg "$PL_WHY"
+    return 1
+  fi
+  _head=$(GIT rev-parse -q --verify HEAD 2>/dev/null) || _head=""
+  _blob=$(GIT hash-object -- "$PL_MANIFEST" 2>/dev/null) || _blob=""
+  [ -n "$_head" ] && [ -n "$_blob" ] \
+    || print_env_failure 37 "--pay-leg cannot read HEAD or hash the leg manifest $PL_MANIFEST, so no run is measured"
+  _bound=${PL_CEILING:-0}
+  [ "$_bound" -gt 0 ] 2>/dev/null || _bound=${GATE_BOUND:-0}
+  unset GATE_LEGS
+  RB_HANDLE=""
+  RB_BOUND=$_bound run_bounded "${PL_ARGV[@]}"; _rc=$?
+  [ -n "$RB_HANDLE" ] || print_env_failure 37 "--pay-leg could not start the leg $leg, so nothing ran and no row is written: $RB_OUT"
+  if [ "$_rc" = 77 ]; then
+    [ -z "$RB_OUT" ] || printf '%s\n' "$RB_OUT"
+    echo "unattended: pay-leg — $leg · the suite refused to start, exit 77, so no row is written: the leg stays OWED, and the close lands it named"
+    return 77
+  fi
+  GIT update-index -q --refresh >/dev/null 2>&1 || :
+  _after=$(GIT rev-parse -q --verify HEAD 2>/dev/null) || _after=""
+  _dirty=$( { GIT diff --name-only; GIT diff --cached --name-only; } 2>/dev/null)
+  if [ "$_after" != "$_head" ] || [ -n "$_dirty" ]; then
+    [ -z "$RB_OUT" ] || printf '%s\n' "$RB_OUT"
+    print_call_refused --pay-leg "the run measured a tree HEAD does not hold: HEAD or a tracked file moved while $leg ran, so no row is written"
+    return 1
+  fi
+  if { [ "$_rc" = 124 ] || [ "$_rc" = 137 ]; } && [ "$GATE_BOUND_LIVE" = 1 ] && [ "$_bound" -gt 0 ]; then _row=timeout
+  elif [ "$_rc" = 0 ]; then _row=ok
+  else _row=fail; fi
+  write_ledger_row "$leg" "$RB_TOOK" "$_row" "$_blob" "$_head" \
+    || print_env_failure 37 "--pay-leg ran $leg, $_row, and could not write its row in the gate ledger, so the leg reads as it did"
+  if [ "$_row" = ok ]; then
+    echo "unattended: pay-leg — $leg · ok in ${RB_TOOK}s at ${_head:0:8} · its row is in the gate ledger, so its red-fix records read SEEN"
+    return 0
+  fi
+  [ -z "$RB_OUT" ] || printf '%s\n' "$RB_OUT"
+  echo "unattended: pay-leg — $leg · $_row after ${RB_TOOK}s at ${_head:0:8}, exit $_rc · its row is in the gate ledger, so its red-fix records read RED and its fix takes the red-fix lane again"
+  return 1
 }
 
 # TOOL-dSettledFork-4 S2 S3 - THE CLOSE'S RECORD OF A HELD LEG LANDED OWED. One `decision` row per entry of
@@ -17900,6 +18124,14 @@ run_trigger() { # slug · subject · cause · pin path...
 # record does. Where the deciding record reads `review` and binds, it prints the `--trigger` line. One `fail
 # 37` refuses every shape; a second relays the policy reader's or the factory's refusal, or names the kit
 # that did not resolve (§8 F7). It needs no run-state file and writes no row.
+# TOOL-dSettledFork-5 S1 - ONE SITE FOR A VERB'S REFUSED CALL, shared by `--recommend` and `--pay-leg`: the
+# driver's count of `fail` sites sits at its shrink-only ceiling, so a second verb's refusals take this one
+# rather than a site of their own, and `--recommend`'s printed text does not move.
+print_call_refused() { # verb · why -> check 37 naming the refused call; nothing is written
+  local verb="$1" why="$2"
+  fail 37 "$verb refuses this call and writes no record: $why"
+}
+
 run_recommend() { # slug · stage · reason · verdict
   local slug="$1" stage="$2" reason="$3" verdict="$4" py="" d="" kr _rc_rec="" _rc_src="" _rc_why="" _rc_shape=""
   local score binds="no" role=command rtext signals answers="" decides="" subj rel _rc_f _rc_n _rc_top=0 _rc_l _rc_st _rc_sg
@@ -17965,7 +18197,7 @@ run_recommend() { # slug · stage · reason · verdict
       fi
     fi
     if [ -n "$_rc_shape" ]; then
-      fail 37 "--recommend refuses this call and writes no record: $_rc_shape"
+      print_call_refused --recommend "$_rc_shape"
       return 1
     fi
   fi
@@ -21210,6 +21442,9 @@ case "$VERB" in
   --trigger)   run_trigger "$SLUG" "$RV_SUBJECT" "$TR_CAUSE" ${TR_PINS[@]+"${TR_PINS[@]}"} ;;
   --recommend) run_recommend "$SLUG" "$RC_STAGE" "$REASON" "$VERDICT" ;;
   --fix-pass)  run_fix_pass "$SLUG" "$BR_UNIT" "$FP_REDS" ;;
+  # TOOL-dSettledFork-5 S1 - the verb's return is its exit where no refusal set one: a red leg 1, a suite
+  # that refused to start 77.
+  --pay-leg)   run_leg_payment "$SLUG" "$RP_LEG"; _pl_rc=$?; [ "$status" != 0 ] || status=$_pl_rc ;;
   --exhausted) run_exhausted "$SLUG" ;;
   --attest)    verb_attest "$SLUG" "$PK_ITEM" "$AT_VALUE" ;;
   --record-piece) verb_record_piece "$SLUG" "$RP_PATH" "$RP_LEG" "$VERDICT" ;;

@@ -212,6 +212,19 @@ diff is the unit's rather than a merge's, a suite launched through a path assemb
 outside the payload's `cwd` tree, or that the session holds the run's lease. A grant lives the
 block's twelve hours in that session. `help/slow-suites.md` is the page.
 
+The driver's `--pay-leg <slug> --leg "<leg name>"` verb (`TOOL-dSettledFork-5`) pays a held leg a
+red-fix record of the run's range names `OWED` or `RED`: at `VERIFYING` or `LANDING`, on a tracked tree
+equal to `HEAD`, it runs the leg's manifest argv under its ceiling through `run_bounded` and writes one
+row to the worktree's gate ledger in the bar's nine-field form, so `seen red-fix` then reads it `SEEN`
+or `RED`. It refuses a leg no record names, a leg the plain bar runs, and a tree that moved during the
+run; a suite's exit 77 writes no row and the verb exits 77. The move into VERIFYING names the paying
+command once per held leg. `gate-guard.js` treats the verb's command as a suite command:
+`resolvePaidLeg` reads the `--leg` value from `gate-legs.json` beside the driver's kit and hands the
+suite's path to the grant above, on its conditions. Before any grant `readSuiteRefusal` reads the
+owner's `suite-grants/refusals.log`, which scratch-guard writes from a typed `no slow suites`; while
+the last row for the session or the branch refuses, the hook grants nothing and prints one
+`gate-guard: no grant` line, and a log that does not read refuses too.
+
 `govkit update` and `govkit apply` wire every fragment an install lands, before the kit's own
 `[check]` runs, through the target's `settings-merge.py` (a required kit since 1.33); a verify
 rollback unwires what that run added. `GOVKIT_RERENDER=0` declines the step and says so.
