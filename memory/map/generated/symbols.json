@@ -8243,6 +8243,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "check_cited_pairs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_claim_args",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -8536,6 +8541,11 @@
       "id": "check_cutoff_armed",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "check_cutoff_count",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "check_cutoff_relation",
@@ -8971,6 +8981,11 @@
       "id": "check_exit0_grandchild_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_exit_arm",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
     },
     {
       "id": "check_exit_fold",
@@ -10161,6 +10176,11 @@
       "id": "check_landed_facts_due",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "check_lander_mint",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_lander_mode",
@@ -12073,6 +12093,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_red_fix_legs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_red_fix_limits",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -13263,6 +13288,11 @@
       "file": "tools/loop/guard.py"
     },
     {
+      "id": "check_staged_arms",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_staged_backlog",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -13273,9 +13303,19 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_staged_names",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "check_staged_render",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_staged_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_staged_write",
@@ -14574,6 +14614,11 @@
     },
     {
       "id": "check_widen_rewrite",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "check_widened_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
@@ -17058,6 +17103,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "derive_cited_form",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "derive_claim_ago",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -17326,6 +17376,11 @@
       "id": "derive_crossed_exits",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "derive_cutoff_pin",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
     },
     {
       "id": "derive_dead_streaks",
@@ -20096,6 +20151,11 @@
       "id": "derive_receipt_schema",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "derive_record_cause",
@@ -27283,6 +27343,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "measure_widened_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "merge",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -28021,6 +28086,11 @@
       "id": "parse_cpu_clock",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
+    },
+    {
+      "id": "parse_cutoff_day",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "parse_dead_path",
@@ -31118,6 +31188,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "read_blank_cutoff",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
       "id": "read_blind_ab_arms",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -32361,6 +32436,11 @@
       "id": "read_count",
       "kind": "function",
       "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "read_count_kind",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "read_credential_manager",
@@ -33891,6 +33971,11 @@
       "id": "read_head_blob",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "read_head_change",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_head_comment",
@@ -37348,6 +37433,11 @@
       "file": "tools/run-gates/held_halves.py"
     },
     {
+      "id": "read_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_record_causes",
       "kind": "function",
       "file": "tools/runtime/trace.py"
@@ -37766,6 +37856,11 @@
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_rename_sources",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
     },
     {
       "id": "read_renames",
@@ -45388,6 +45483,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "render_unruled_tail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "render_utc",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -45411,6 +45511,11 @@
       "id": "render_value",
       "kind": "function",
       "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "render_verb_detail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
     },
     {
       "id": "render_verb_set",
@@ -46166,6 +46271,11 @@
       "id": "resolve_commit_build",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "resolve_commit_trailers",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "resolve_commits",
@@ -50963,6 +51073,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_cutoff_dates",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "run_cycle_items",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
@@ -53883,6 +53998,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_cutoff_row",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "run_plant_dead_head_ticket",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -54506,6 +54626,11 @@
       "id": "run_plant_void_exit",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_widen_measured",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "run_plant_workspace",

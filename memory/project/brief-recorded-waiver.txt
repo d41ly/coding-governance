@@ -125,3 +125,4 @@ TOOL-dEarlyRed-9	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-b
 TOOL-dEarlyRed-10	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
 TOOL-dEarlyRed-12	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
 TOOL-dEarlyRed-13	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyVerdict-1	1	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9

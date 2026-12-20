@@ -325,7 +325,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1020 bound to this build, across 4 record folder(s).
+Records: 1022 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -528,9 +528,10 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md` and 446 more under prompts/ |
 | reviews | `2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md`, `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md` and 211 more under build/ |
+| override | `2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md` |
 | red-fix | `2026-12-20-build-TOOL-dWellOiledMachine-1016-red-fix-54.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md` and 52 more under build/ |
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
-| widen | `2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-104.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103.md` and 101 more under build/ |
+| widen | `2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-104.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103.md` and 102 more under build/ |
 | research | `2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md`, `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md` and 12 more under build/ |
 | logs | `2026-12-20-build-TOOL-dWellOiledMachine-1015-seen-red.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1013-seen-red.md` and 173 more under build/ |
 | open asks | `BACKLOG.md`, 16 open |

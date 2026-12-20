@@ -260,12 +260,15 @@ print_kit_miss() { # <leg> <kit dir, or ""> <file> [home] -> the announced skip,
 # a temporary index the guard reads itself. Only a resolved launcher is kept, so a failed resolution
 # runs again at the next leg and prints its diagnosis there as it did.
 st_list=$(git diff --cached --name-status --no-renames)
-st_names="" st_memory=""
+st_names="" st_memory="" st_cutoffs=""
+st_instruments=()
 while IFS=$'\t' read -r st_status st_path; do
   [ -n "$st_path" ] || continue
   st_names+=$st_path$'\n'
   st_bare=$st_path; case $st_bare in \"*\") st_bare=${st_bare#\"}; st_bare=${st_bare%\"} ;; esac
   case $st_status:$st_bare in [AM]:memory/*) st_memory=1 ;; esac
+  case $st_status:$st_bare in [AM]:date-cutoffs.txt|[AM]:*/date-cutoffs.txt) st_cutoffs=1 ;; esac
+  case $st_status:$st_bare in [AM]:memory/builds/*/build/*.py|[AM]:memory/builds/*/build/*.sh) st_instruments+=("$st_bare") ;; esac
 done <<< "$st_list"
 read_hook_staged() { # the names staged in the index git handed this hook (TOOL-dGroundRules-72)
   if [ -z "$hook_index" ] || [ "$hook_index" -ef "${gd:-}/index" ]; then printf '%s' "$st_names"
@@ -366,6 +369,79 @@ else
     fi
   else
     print_kit_miss "red-fix join" memory-tree build_records.py
+  fi
+fi
+
+# THE FROZEN SPEC, at the commit that edits it (TOOL-dEarlyVerdict-2). The deviation join's cutoff
+# question over the index; a commit staging no spec starts no python. No hook is told an amend, so
+# the block also runs when HEAD's own change names a spec (TOOL-dEarlyVerdict-10 S6): a message-only
+# amend of a frozen edit reaches the verb, which grades it against HEAD's first parent. Every commit
+# pays that one `diff-tree`, which prints nothing for a merge, a root commit or an unborn HEAD.
+# WHAT IT DOES NOT CHECK: a chain build, a build opened before the cutoff, and a moved header with
+# no record; the push grades the last.
+fs_head=$(git diff-tree --no-commit-id -r --name-only HEAD 2>/dev/null || true)
+if { read_hook_staged; printf '%s\n' "$fs_head"; } | grep -qE '^memory/builds/[^/]+/spec/.+\.md$'; then
+  if g=$(resolve_kit_gate memory-tree deviation_join.py); then
+    if ! resolve_hook_python; then
+      echo "pre-commit: frozen-spec edit leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
+    else
+      with_hook_index "$py" "$g" --staged; fs_rc=$?
+      case $fs_rc in
+        0) ;;
+        2) echo "pre-commit: frozen-spec edit leg could not run (exit 2); the push still grades it" ;;
+        *) rc=1 ;;
+      esac
+    fi
+  else
+    print_kit_miss "frozen-spec edit" memory-tree deviation_join.py
+  fi
+fi
+
+# THE DATE-CUTOFFS ROW GRADE, at the commit that stages it (TOOL-dEarlyVerdict-4): each staged row's
+# value is a YYYYMMDD calendar day, read from the index git handed this hook. Selected by the staged
+# read above, so a commit staging no `date-cutoffs.txt` starts no python.
+# WHAT IT DOES NOT CHECK: a cutoff home under another file name, a path only a temporary index stages,
+# and whether the date is its conf's, which `ratchet (both ways)` grades at the bar. Its exit 2 is
+# nothing measured, a git read or a usage refusal, and passes with one line as the frozen-spec
+# block's does (TOOL-dEarlyVerdict-10 S7).
+if [ -n "$st_cutoffs" ]; then
+  if g=$(resolve_kit_gate memory-tree ratchet.py); then
+    if ! resolve_hook_python; then
+      echo "pre-commit: cutoff-dates leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
+    else
+      with_hook_index "$py" "$g" cutoff-dates --staged; cd_rc=$?
+      case $cd_rc in
+        0) ;;
+        2) echo "pre-commit: cutoff-dates leg could not run (exit 2); the bar still grades it" ;;
+        *) rc=1 ;;
+      esac
+    fi
+  else
+    print_kit_miss "cutoff-dates" memory-tree ratchet.py
+  fi
+fi
+
+# THE STAGED BUILD INSTRUMENTS' NAMES (TOOL-dEarlyVerdict-6): each added or modified `.py` or `.sh`
+# under a build's `build/` folder, selected by the staged read above, is graded by the lexicon kit's
+# `--staged` mode for the definitions its index blob adds over HEAD, by the bar's verb and suffix
+# predicates. A commit staging no such path starts no python. The paths follow `--`.
+# WHAT IT DOES NOT CHECK: a `.js` instrument, a path only a temporary index stages, a name git
+# C-quotes, and the pin's equality, which `lexicon naming predicates` grades at the bar. Its exit 2
+# passes with one line, as the frozen-spec block's does (TOOL-dEarlyVerdict-10 S8).
+if [ "${#st_instruments[@]}" -gt 0 ]; then
+  if g=$(resolve_kit_gate lexicon lexicon.py); then
+    if ! resolve_hook_python; then
+      echo "pre-commit: lexicon staged leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
+    else
+      with_hook_index "$py" "$g" --staged -- "${st_instruments[@]}"; lx_rc=$?
+      case $lx_rc in
+        0) ;;
+        2) echo "pre-commit: lexicon staged leg could not run (exit 2); the bar still grades it" ;;
+        *) rc=1 ;;
+      esac
+    fi
+  else
+    print_kit_miss "lexicon staged" lexicon lexicon.py
   fi
 fi
 

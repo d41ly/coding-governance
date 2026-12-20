@@ -19,7 +19,7 @@
 #
 # One [[trailer]] row per commit trailer key: `key` and the `type` it declares, so a key is registered
 # once and the commit adapter reads this table. A row with no `type` registers a key that carries a
-# value and no edge (`Gov-Transition`, `Gov-Policy`, `Red-fix`): the adapter passes over it, and the
+# value and no edge (`Gov-Transition`, `Gov-Policy`, `Red-fix`, `Gov-Mint`): the adapter passes over it, and the
 # one trailer reader, commit_trailers.read_commits, reads every row's key and refuses any other.
 #
 # One [[front-matter]] row per build README relation key (TOOL-dTotalRecall-6 S1): `key`, the `type` of
@@ -356,6 +356,9 @@ key = "Red-fix"            # value: one gate leg's name, read by the routed-comm
 
 [[trailer]]
 key = "Commit-Checked"     # value: unattended@<kit version>, written by the commit check, TOOL-dWitnessedBar-2
+
+[[trailer]]
+key = "Gov-Mint"           # value: the full sha of the tip a mint was minted onto, written by the lander, read by the routed-commit gate
 
 # The build README's relation keys, each with the type it declares and its targets' address form
 # (TOOL-dTotalRecall-6 S1, gap-mem-07). The rows' order is the order a README's relation lines render in.

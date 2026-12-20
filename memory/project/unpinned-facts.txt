@@ -10022,6 +10022,12 @@ memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writ
 memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md	4 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
 memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md	3 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
 memory/builds/dEarlyRed/prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md	4 specs	1	7a6518683087e68db17c1172c8f2e6f5bf0b5815	widened:2026-12-19-build-TOOL-dEarlyRed-1-widen-20
+memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-3-prompt-writer.md	32 commits	1	527e0c25c343d626cf793e5531dd115abfce5469	widened:2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1
+memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-4-prompt-writer.md	32 commits	1	527e0c25c343d626cf793e5531dd115abfce5469	widened:2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1
+memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-7-prompt-writer.md	32 commits	1	0070005c968395334b05302b39ddaec213798419	widened:2026-12-14-build-TOOL-dEarlyVerdict-1-widen-2
+memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-9-prompt-writer.md	32 commits	1	c97cc92d8860b210e8ddb806294be9c85403589e	widened:2026-12-14-build-TOOL-dEarlyVerdict-1-widen-3
+memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md	32 commits	1	527e0c25c343d626cf793e5531dd115abfce5469	widened:2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1
+memory/builds/dEarlyVerdict/prompts/2026-12-19-prompt-TOOL-dEarlyVerdict-1-1-prompt-writer.md	32 commits	1	77fa4524bda9f90147e4dd9e302155fbbbb56faf	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-5
 memory/builds/dEasedEffort/build/2026-11-02-build-TOOL-dEasedEffort-1-1-acceptance-ledger.md	4 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dEasedEffort/build/2026-11-02-build-TOOL-dEasedEffort-1-hand-attribution.md	144 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dEasedEffort/build/2026-11-02-build-TOOL-dEasedEffort-1-hand-attribution.md	580s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
