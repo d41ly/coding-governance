@@ -14,6 +14,7 @@
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md) | research | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-4-fold.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-4-fold.md) | research | — |
+| [2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md](../reviews/2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md) | diff-review | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 
 <!-- /gen:spec-records -->
 

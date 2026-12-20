@@ -53,3 +53,9 @@ base: 218167411ae7f78c0984db4c5eb56d0fda7bbd06
 2026-12-20T22:10:51Z dispatch · item 2b14126e TOOL-dSettledFork-6 · reason tools/unattended/landing_run.py tools/unattended/kit.toml tools/run-gates/selftest-budgets.txt tools/unattended/README.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-20-spec-TOOL-dSettledFork-6.md
 
 2026-12-20T22:10:53Z brief · item TOOL-dSettledFork-6 · reason 9362933fb136 memory/builds/dSettledFork/prompts/2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md
+
+2026-12-20T23:36:43Z review · item dSettledFork · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 8 · CONVERGED · highs 0 · minors 8 · to units · disposition promote
+
+2026-12-20T23:36:55Z rescope · item add TOOL-dSettledFork-7 · reason closing review exit, round 1 CONVERGED: M1 and L1, the scratch-guard mediums and low, batched by write set
+
+2026-12-20T23:36:57Z rescope · item add TOOL-dSettledFork-8 · reason closing review exit, round 1 CONVERGED: M2, M3, M4, L2, L3 and L4, the driver and its pages, batched by write set

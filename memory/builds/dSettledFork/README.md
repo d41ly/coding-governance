@@ -1,7 +1,7 @@
 ---
 slug: dSettledFork
 opened: 2026-12-20
-ids: TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
+ids: TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
 authorized-by: prompt
 ---
 
@@ -54,11 +54,13 @@ none
 | 4 | `TOOL-dSettledFork-4` | the close lands a held leg a red fix names as OWED, named in the record |
 | 5 | `TOOL-dSettledFork-5` | a granted suite run pays its held leg's debt, and a typed refusal of slow suites binds every grant a hook writes |
 | 6 | `TOOL-dSettledFork-6` | a fixture run that parks a delegated decision reaches landing with no owner turn |
+| 7 | `TOOL-dSettledFork-7` | the actions.free arm judges every write target it does not drop, and the card reader says what the arm admits |
+| 8 | `TOOL-dSettledFork-8` | the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
-ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
+ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -71,7 +73,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 64 bound to this build, across 3 record folder(s).
+Records: 67 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,7 +106,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-21-prompt-TOOL-dSettledFork-6-fold.md`, `2026-12-21-prompt-TOOL-dSettledFork-5-fold.md` and 19 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief.md`, `2026-12-21-prompt-TOOL-dSettledFork-7-spec-brief.md` and 21 more under prompts/ |
+| reviews | `2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md` |
 | deviation | `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md` and 11 more under build/ |
 | red-fix | `2026-12-21-build-TOOL-dSettledFork-6-red-fix-9.md`, `2026-12-21-build-TOOL-dSettledFork-6-red-fix-8.md` and 7 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
