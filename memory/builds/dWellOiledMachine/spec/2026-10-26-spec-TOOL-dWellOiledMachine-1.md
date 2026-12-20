@@ -57,8 +57,16 @@
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1303.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1303.md) | deviation | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1304.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1304.md) | deviation | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1305.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1305.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-flake-1.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-flake-1.md) | flake | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-1.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-2.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-3.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-4.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-5.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md) | override | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-widen-105.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-widen-105.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1-widen-106.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-widen-106.md) | widen | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |
