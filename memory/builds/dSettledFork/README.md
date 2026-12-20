@@ -57,14 +57,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build](spec/2026-12-20-spec-TOOL-dSettledFork-1.md) | 1 | 2 | OPEN | rev-2 | 2026-12-20 |
-| [TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records](spec/2026-12-20-spec-TOOL-dSettledFork-3.md) | 1 | 2 | OPEN | rev-1 | 2026-12-20 |
+| [TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build](spec/2026-12-20-spec-TOOL-dSettledFork-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-20 |
+| [TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records](spec/2026-12-20-spec-TOOL-dSettledFork-3.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 | [TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them](spec/2026-12-20-spec-TOOL-dSettledFork-2.md) | 2 | 2 | OPEN | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | OPEN | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | OPEN | rev-1 | 2026-12-20 |

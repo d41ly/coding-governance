@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records
 
-**Status:** OPEN · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: cc1e3ce73a87a638c12c49f2d5d0e1d4f069f3ca
-phase: SPECCING
+witness: 8c0d1521bede0a53e775feb9b9a71c4d718a282c
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/sad-bardeen-c36b89
@@ -29,3 +29,11 @@ anchor-ref: refs/heads/main
 base: 218167411ae7f78c0984db4c5eb56d0fda7bbd06
 
 ## Parked
+
+2026-12-20T18:52:49Z dispatch · item 8c0d1521 TOOL-dSettledFork-1 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/runlog-writer.test.sh tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/loop/position.py tools/loop/README.md help/loop.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-20-build-TOOL-dSettledFork-1-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-20-spec-TOOL-dSettledFork-1.md
+
+2026-12-20T18:52:52Z brief · item TOOL-dSettledFork-1 · reason ecc31b3dc795 memory/builds/dSettledFork/prompts/2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md
+
+2026-12-20T18:55:45Z dispatch · item 8c0d1521 TOOL-dSettledFork-3 · reason tools/hooks/scratch-guard.js tools/hooks/actions-free.fixture.sh tools/hooks/scratch-guard.test.sh tools/hooks/README.md help/orientation-card.md help/red-fix-lane.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-20-spec-TOOL-dSettledFork-3.md
+
+2026-12-20T18:55:49Z brief · item TOOL-dSettledFork-3 · reason 5d626a42163a memory/builds/dSettledFork/prompts/2026-12-20-prompt-TOOL-dSettledFork-3-spec-brief.md

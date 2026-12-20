@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build
 
-**Status:** OPEN · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
+**Status:** INPROGRESS · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
 
 <!-- gen:spec-records -->
 
