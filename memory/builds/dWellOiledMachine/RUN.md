@@ -1537,3 +1537,12 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T02:27:50Z fix-pass · item TOOL-dWellOiledMachine-1011 · reason reds 0 · CONVERGED
 
 2026-12-20T03:05:30Z rescope · item add TOOL-dWellOiledMachine-1013 · reason the reds the gate sweep found over all 170 built units, which no fix pass may take: the loops converged and one red keeps its own script
+
+2026-12-20T04:13:22Z dispatch · item c991a003 TOOL-dWellOiledMachine-1013 · reason help/concepts/instruction-layer.md help/runtime.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/project/landed-steps.txt memory/project/method-carriers.txt tools/check-wiring.sh tools/govkit/govkit.py tools/govkit/registry.toml tools/govkit/usage.toml tools/loop/budget.py tools/memory-tree/record_find.py tools/roles/adopt-roles.test.sh tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md memory/map/generated/symbols.json memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md
+
+2026-12-20T04:13:34Z brief · item TOOL-dWellOiledMachine-1013 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-20T04:28:03Z draw · re-dispatch · TOOL-dWellOiledMachine-1013 · 162/258 · 20261220T042803Z-cb0c43
+
+2026-12-20T04:28:03Z dispatch · item c991a003 TOOL-dWellOiledMachine-1013 · reason help/concepts/instruction-layer.md help/runtime.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/project/landed-steps.txt memory/project/method-carriers.txt tools/check-wiring.sh tools/govkit/govkit.py tools/govkit/registry.toml tools/govkit/usage.toml tools/loop/budget.py tools/memory-tree/record_find.py tools/roles/adopt-roles.test.sh tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md .memory-tree.conf memory/map/generated/symbols.json memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md
+
+2026-12-20T04:33:36Z fix-pass · item TOOL-dWellOiledMachine-1013 · reason reds 0 · CONVERGED

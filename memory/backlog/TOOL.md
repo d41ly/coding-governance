@@ -866,6 +866,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-987](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | NO MESSAGE COPIED AT CLOSE IS TITLED UNDISPOSED.… |
 | [TOOL-dWellOiledMachine-988](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A HELD UNIT'S LEASE IS NEVER RENEWED BY ITS PUSHES.… |
 | [TOOL-dWellOiledMachine-989](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A CLOSED SPEC NAMING THE FILE ITS UNIT DELETED REDS ONE SPEC-TOKEN JOIN… |
+| [TOOL-dWellOiledMachine-1014](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | THREE PUSHED COMMITS OF THIS RUN ARE REFUSED BY ROUTED-COMMITS AT THE… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |

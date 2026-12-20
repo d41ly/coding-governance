@@ -8,7 +8,12 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-seen-red.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-seen-red.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-93.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-93.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
