@@ -195,8 +195,9 @@ from tree_lib import (  # noqa: E402  the kit's shared helpers
     _expand_ids, _id_alternation, build_id_token_re, build_spec_path_re, check_marker_line,
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
-    read_reuse_scouts, read_text, record_paths, scan_missing_citations, unfenced, unfenced_lines,
+    read_reuse_scouts, read_text, record_paths, unfenced, unfenced_lines,
     add_leg_counts, read_rows_at, render_leg_line,
+    build_roster_re, derive_roster_params, extract_roster_ids, extract_roster_row,
 )
 import atexit
 import time
@@ -341,9 +342,9 @@ def init_owned_tempdir() -> str:
 # <<< owned_tempdir_py
 
 
-#: TOOL-dTotalRecall-23 S6: `{reader: counts}` summed over every leg read of this run, `read_bindings`' and
-#: `collect`'s spec heads, printed one line per reader on stderr by `print_leg_lines` at a `--check` or a
-#: `--print-bindings` exit.
+#: TOOL-dTotalRecall-23 S6: `{reader: counts}` summed over every leg read of this run, `read_bindings`',
+#: `rosters`' and `collect`'s spec heads, printed one line per reader on stderr by `print_leg_lines` at a
+#: `--check` or a `--print-bindings` exit.
 LEG_COUNTS: dict = {}
 
 
@@ -1181,9 +1182,13 @@ def rosters(root: str, tracked: list, m: str, families: set,
     value being derived. A derivation that reads its own output cannot correct a wrong value — it
     republishes it forever, and every gate agrees, because a fresh render reproduces it exactly. That
     is the defect this change exists to remove, so it must not be reintroduced by the fix.
+
+    Each file's ids are its `roster-ids` leg row where the index holds its unchanged blob
+    (TOOL-dLightToll-2 S3), only when `families` gives the pattern the rows are keyed on: a caller with
+    other families, or a `root` whose conf gives no pattern, is answered by a scan of each file.
     """
     id_re = build_roster_id_re(families)
-    out: dict = {}
+    paths = []
     for p in tracked:
         if p == f"{m}/LIVE.md" or p.startswith(f"{m}/ledger/"):
             continue
@@ -1194,42 +1199,38 @@ def rosters(root: str, tracked: list, m: str, families: set,
         # corpus when the unconditional form was tried: 31 of 107 rosters changed.
         if skip_backlog and p.startswith(f"{m}/backlog/"):
             continue
-        text, _why = read_text_or_none(os.path.join(root, p))
-        if text is None:
-            # A roster is built from ids in PROSE, so a file that is not text cannot contribute one
-            # and skipping it changes no output. Verified by artifact equality, not by assertion.
-            continue
-        for i, slug in extract_roster_ids(text, id_re):
-            if p == f"{m}/builds/{slug}/README.md":
-                continue
-            out.setdefault(slug, set()).add(i)
+        paths.append(p)
+    try:
+        stored = derive_roster_params(root)[0]
+    except (OSError, ValueError):
+        stored = None
+    if stored == id_re.pattern:
+        rows, got = read_rows_at(root, paths, "roster-ids")
+        add_leg_counts(LEG_COUNTS.setdefault("roster-ids", {}), got)
+    else:
+        rows = {p: extract_roster_row(read_text_or_none(os.path.join(root, p))[0], id_re) for p in paths}
+    out: dict = {}
+    for p in paths:
+        # A roster is built from ids in PROSE, so a file that is not text cannot contribute one: its
+        # product holds no `ids`, and neither does an unreadable file's.
+        for slug, ids in rows[p].get("ids", {}).items():
+            if p != f"{m}/builds/{slug}/README.md":
+                out.setdefault(slug, set()).update(ids)
     return {s: sorted(v, key=_roster_sort_key) for s, v in out.items()}
 
 
 def build_roster_id_re(families: set):
-    """The id pattern a roster is scanned with: `<FAMILY>-<slug>-<digits>` over the declared families.
+    """`tree_lib.build_roster_re` over the declared families, its refusal a Problem with the same words.
 
-    ONE builder for `rosters()` and `check_staged_render()` (TOOL-aTrimmedHook-1), so the classifier
-    that decides whether a staged edit can move a roster and the renderer that builds one cannot read
-    two grammars. The sequence must be all DIGITS, for the reason `rosters()` gives.
+    ONE builder for `rosters()`, its leg rows and `check_staged_render()` (TOOL-aTrimmedHook-1), so the
+    classifier that decides whether a staged edit can move a roster and the renderer that builds one
+    cannot read two grammars.
     """
-    fam = "|".join(sorted(re.escape(f) for f in families))
-    if not fam:
-        raise Problem("build-index: FAMILIES is empty, so no id can be recognised and every roster "
-                      "would render empty — which is also what a clean corpus looks like")
-    slug = read_slug_grammar(None).slug_class   # the slug grammar's class (TOOL-dTotalRecall-5 S7)
-    return re.compile(r"\b(?:" + fam + r")-((?:" + slug + r"))-\d+\b")
-
-
-def extract_roster_ids(text: str, id_re) -> list:
-    """`[(id, slug), ...]`: the ids one file's prose contributes to rosters, in text order.
-
-    A `missing:` id declares that it has no record (TOOL-aMendedFleet-26), so it is blanked first and
-    joins no roster. The per-file half of `rosters()`, factored out so `check_staged_render()` compares
-    exactly what the renderer would read (TOOL-aTrimmedHook-1).
-    """
-    _marked, text = scan_missing_citations(text, id_re)
-    return [(mm.group(0), mm.group(1)) for mm in id_re.finditer(text)]
+    import id_grammar  # noqa: PLC0415 — deferred exactly as read_slug_grammar's is
+    try:
+        return build_roster_re(families)
+    except (ValueError, id_grammar.ConfError) as exc:
+        raise Problem(str(exc)) from None
 
 
 def check_index_input(rel: str, m: str, kit: str | None, carries: str | None = None) -> bool:
@@ -5924,7 +5925,12 @@ def test_leg_rows(arm) -> None:
     by the playbook kit's `load_view`: the bindings and `--check` read alike from rows and from text, a
     changed path is parsed and an unchanged one served, a row of another reader version is never served, a
     failing reader fails no tag build, rows leave with their blobs, and an absent index is announced.
-    Staged red by `read_rows_at` serving a dirty path from its HEAD row, which AC2 and AC3 see."""
+    Staged red by `read_rows_at` serving a dirty path from its HEAD row, which AC2 and AC3 see.
+
+    TOOL-dLightToll-2's arms stand on the same tree: a roster read from rows equals the scan of each file,
+    over an uncommitted edit, a row of another version, two payloads that are no JSON object and families
+    other than the conf's. Staged red by leaving the version out of `read_leg_payloads`' query, by dropping
+    `read_rows_at`'s payload guard, and by `rosters` reading rows without comparing the two patterns."""
     import shutil
     import sqlite3
     import tree_lib as tl
@@ -6010,15 +6016,77 @@ def test_leg_rows(arm) -> None:
             printed = run_leg_child(t, "--print-bindings")
             os.replace(aside, db)
             seen["ac5"] = f"index={got['index']} parsed={got['parsed']} absent={got['absent']} {printed[3]}"
+
+            # TOOL-dLightToll-2: `scan_direct` reads every file itself, the answer each roster read must equal.
+            def scan_direct(families):
+                id_re, want = build_roster_id_re(families), {}
+                for p in read_tracked(t):
+                    text = None if p == "memory/LIVE.md" or p.startswith("memory/ledger/") else \
+                        read_text_or_none(os.path.join(t, p))[0]
+                    for i, s in extract_roster_ids(text or "", id_re):
+                        if p != f"memory/builds/{s}/README.md":
+                            want.setdefault(s, set()).add(i)
+                return {s: sorted(v, key=_roster_sort_key) for s, v in want.items()}
+
+            def read_fixture_rosters(families):
+                LEG_COUNTS.pop("roster-ids", None)
+                got = rosters(t, [p for p in read_tracked(t) if p.startswith("memory/")], "memory", families)
+                counts = LEG_COUNTS.pop("roster-ids", None)
+                return got, counts and f"{counts['index']}/{counts['parsed']}"
+
+            def write_roster_row(version, payload):
+                con = sqlite3.connect(str(db))
+                with con:
+                    con.execute("DELETE FROM leg_row WHERE blob = ? AND reader = 'roster-ids'", (blob,))
+                    if version:
+                        con.execute("INSERT INTO leg_row VALUES (?,?,?,?)", (blob, "roster-ids", version, payload))
+                con.close()
+
+            arch = {"ARCH"}
+            (clean, n_clean), want_clean = read_fixture_rosters(arch), scan_direct(arch)
+            with open(os.path.join(t, fx["cites"]), "rb") as fh:
+                cites = fh.read()
+            with open(os.path.join(t, fx["cites"]), "ab") as fh:
+                fh.write(b"\nand ARCH-tOne-30\n")
+            dirty, n_dirty = read_fixture_rosters(arch)
+            seen["r2"] = (f"clean={bool(clean) and clean == want_clean and 'ARCH-tOne-30' not in clean['tOne']} "
+                          f"{n_clean} dirty={dirty == scan_direct(arch)} {'ARCH-tOne-30' in dirty['tOne']} {n_dirty}")
+            with open(os.path.join(t, fx["cites"]), "wb") as fh:
+                fh.write(cites)
+            at, planted = tl.derive_leg_version("roster-ids", t), '{"ids": {"tOne": ["ARCH-tOne-77"]}}'
+            # An older kit leaves the stale row; no writer makes the next two, which stand for a damaged file.
+            said = []
+            for label, version, payload in (("stale", "0" * 12, planted), ("torn", at, '{"ids": {'),
+                                            ("number", at, "3"), ("control", at, planted)):
+                write_roster_row(version, payload)
+                try:
+                    got, n = read_fixture_rosters(arch)
+                    said.append(f"{label} same={got == clean} {n}")
+                except Exception as exc:  # noqa: BLE001 — the torn payload's own red, named
+                    said.append(f"{label} {type(exc).__name__}")
+            seen["r3"] = " ".join(said)
+            write_roster_row("", "")
+            write_leg_commit(t, fx["cites"], cites + b"\nand OTHR-tOne-5\n")
+            tl.build_fixture_index(t)
+            both = {"ARCH", "OTHR"}
+            keyed, other = read_fixture_rosters(arch), read_fixture_rosters({"OTHR"})
+            conf_at = os.path.join(t, ".memory-tree.conf")
+            write_text(conf_at, read_text(conf_at).replace("arch:ARCH", "arch:ARCH othr:OTHR"))
+            wide = read_fixture_rosters(both)
+            os.remove(conf_at)
+            bare = read_fixture_rosters(arch)
+            seen["r4"] = (f"keyed {keyed[1]} other={other} wide={wide[0] == scan_direct(both)} {wide[0]['tOne'][-1]} "
+                          f"{wide[1]} no conf={bool(bare[0]) and bare[0] == scan_direct(arch)} {bare[1]}")
         except Exception as exc:  # noqa: BLE001 — every arm below names it
             seen["error"] = f"UNEXPECTED {type(exc).__name__}: {exc}"
         finally:
             remove_tree(t)
     say = seen.get("error", "")
     arm("TOOL-dTotalRecall-23 AC6 — --check over the leg fixture reads alike with and without the index",
-        "rc=0 same=True with=['leg rows: spec-head 1 from the index, 0 parsed', 'leg rows: unfenced-head 3 from "
-        "the index, 1 parsed'] without=['leg rows: spec-head index absent, 1 parsed', 'leg rows: unfenced-head "
-        "index absent, 4 parsed']", lambda: seen.get("ac6", say))
+        "rc=0 same=True with=['leg rows: roster-ids 8 from the index, 1 parsed', 'leg rows: spec-head 1 from the "
+        "index, 0 parsed', 'leg rows: unfenced-head 3 from the index, 1 parsed'] without=['leg rows: roster-ids "
+        "index absent, 9 parsed', 'leg rows: spec-head index absent, 1 parsed', 'leg rows: unfenced-head index "
+        "absent, 4 parsed']", lambda: seen.get("ac6", say))
     arm("TOOL-dTotalRecall-23 AC1 — read_bindings from rows equals it from text, every committed unchanged "
         "record from the index", "equal=True index=3 parsed=1 fenced=['ARCH-tOne-1'] crlf=bound",
         lambda: seen.get("ac1", say))
@@ -6028,10 +6096,18 @@ def test_leg_rows(arm) -> None:
         "bound ['ARCH-tOne-1']", lambda: seen.get("ac3", say))
     arm("TOOL-dTotalRecall-23 AC4 — another version's row is parsed, a failing reader fails no build, rows "
         "leave with their blob", "other version parsed=1 served=False new blob readers=['id-harvest', "
-        "'unfenced-head'] versions=True old blob rows=0", lambda: seen.get("ac4", say))
+        "'roster-ids', 'unfenced-head'] versions=True old blob rows=0", lambda: seen.get("ac4", say))
     arm("TOOL-dTotalRecall-23 AC5 — an absent index parses every path and --print-bindings says so",
         "index=0 parsed=7 absent=True ['leg rows: unfenced-head index absent, 5 parsed']",
         lambda: seen.get("ac5", say))
+    arm("TOOL-dLightToll-2 AC2 — a roster from rows equals the scan of each file, and an uncommitted id is read "
+        "from the edit", "clean=True 9/1 dirty=True True 8/2", lambda: seen.get("r2", say))
+    arm("TOOL-dLightToll-2 AC3 — a roster row of another version, a torn one and one that is no object are each "
+        "parsed, the current one served", "stale same=True 8/2 torn same=True 8/2 number same=True 8/2 control "
+        "same=False 9/1", lambda: seen.get("r3", say))
+    arm("TOOL-dLightToll-2 AC4 — other families are scanned, a widened conf misses every row, and a root with no "
+        "conf still answers", "keyed 9/1 other=({'tOne': ['OTHR-tOne-5']}, None) wide=True OTHR-tOne-5 0/10 no "
+        "conf=True None", lambda: seen.get("r4", say))
 
 
 def test_relations(arm) -> None:
@@ -6382,6 +6458,18 @@ def test_staged_render(arm) -> None:
         arm("TOOL-aTrimmedHook-1 AC5 — rosters() is the per-file union of extract_roster_ids", "True",
             lambda: str(rosters(t, tracked, "memory", fam)
                         == {s: sorted(v, key=_roster_sort_key) for s, v in _union.items()}))
+        def _read_refusal(ask):
+            try:
+                return f"no refusal: {ask()}"
+            except Exception as exc:  # noqa: BLE001 — the type is what the arm reads
+                return f"{type(exc).__name__}: {exc}"
+
+        for _label, _ask in (("build_roster_id_re", lambda: build_roster_id_re(set())),
+                             ("rosters", lambda: rosters(t, tracked, "memory", set()))):
+            arm(f"TOOL-dLightToll-2 AC5 — {_label} refuses an empty family set as a Problem, in its own words",
+                "True", lambda ask=_ask: str(_read_refusal(ask) == (
+                    "Problem: build-index: FAMILIES is empty, so no id can be recognised and every roster would "
+                    "render empty — which is also what a clean corpus looks like")))
         arm("TOOL-aTrimmedHook-1 AC6 — every artifact plan() renders is a build-index input", "[]",
             lambda: str([p for p in plan(t, conf)[0] if not check_index_input(p, "memory", None)]))
         # TOOL-aLightenedLoop-1 AC5 AC6 — a modified record under a build's `build/` folder skips while

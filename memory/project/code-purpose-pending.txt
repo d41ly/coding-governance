@@ -801,6 +801,7 @@ tools/branch-reconcile/selftest.py::run_git	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/branch-reconcile/selftest.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::seed_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/chain-packet.py::build_batched_run.run_batched	none	1	c8ee220c642629c325e8cfae48429775a58c9797	seeded
 tools/chain-packet.py::check_parity.render_outcome_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/chain-packet.py::load_module	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/chain-packet.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -809,6 +810,7 @@ tools/chain-packet.py::set_reads.run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3
 tools/chain-packet.test.sh::print_fail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/chain-packet.test.sh::print_pass	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/chain-packet.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/chain-packet.test.sh::run_cp11	none	1	c8ee220c642629c325e8cfae48429775a58c9797	seeded
 tools/chain-packet.test.sh::run_in	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-agent-cap-restatement.test.sh::ck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-agent-cap-restatement.test.sh::mk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
