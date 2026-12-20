@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
