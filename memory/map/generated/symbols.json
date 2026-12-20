@@ -4298,6 +4298,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_ll_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_ll_ledger",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
@@ -7896,6 +7901,11 @@
       "id": "check_document",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_dod_items",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_door_header_plant",
@@ -31231,6 +31241,11 @@
       "id": "read_liveness",
       "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "read_ll_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_ln_fact",
@@ -55801,6 +55816,11 @@
       "id": "write_live_run",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "write_ll_attestation",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_ll_commit",

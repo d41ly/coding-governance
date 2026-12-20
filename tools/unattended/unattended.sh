@@ -15321,8 +15321,92 @@ print_authorization() { # slug -> 0 met · 1 refused · 2 not evaluated
   status=2; return 2
 }
 
+# TOOL-dLeanLanding-4 S1 - THE DEFINITION OF DONE IN ONE BODY, WALKED BY TWO PASSES. `early` runs
+# before the merge bar and skips `gates-green`, the one item whose arm reads the bar's result or its
+# writes (the spec's table of `dod_met`'s arms), and it announces nothing for a met item, so a close
+# whose items are all met prints what it printed before. `all` is the walk as it was, after the bar,
+# and judges every item again: nothing the early pass met is trusted after the bar. An overridden item
+# is skipped by both. The unmet count is DOD_UNMET; 1 is a numbered refusal, which printed itself.
+check_dod_items() { # slug · run-state file · early|all -> DOD_UNMET; 1 on a numbered refusal
+  local slug="$1" rel="$2" pass="$3" item ck
+  DOD_UNMET=0
+  for item in $(dod); do
+    item=${item%%:*}; ck=$(checker_of "$item")
+    is_overridden "$item" && continue
+    [ "$pass" = early ] && [ "$item" = gates-green ] && continue
+    # CLEARED BEFORE THE CALL, not only after a print. `dod_met` does not clear it on entry, so an
+    # item that says nothing would otherwise inherit whatever the previous item left behind and
+    # attribute one item's explanation to another.
+    DOD_OUT=""
+    GG_HARD=""
+    if ! dod_met "$slug" "$rel" "$item" "$ck"; then
+      # TOOL-dDerivedDocket-3 - A NUMBERED REFUSAL ENDS THE VERB, and is never counted as an unmet
+      # item. An unmet item invites `--override`, and the preconditions that set this flag are what
+      # keep an UNGRADED merge from landing: overriding one would land exactly that. The refusal has
+      # already printed itself; this says only that nothing was written.
+      if [ -n "$GG_HARD" ]; then
+        echo "unattended: --close refused; the run-state file is unchanged"
+        return 1
+      fi
+      DOD_UNMET=$((DOD_UNMET + 1))
+      if [ "$ck" = agent ]; then
+        # TOOL-aBoundedVerdict-12 S5 - the RECORD KEY, not only the item. `parked-decisions-surfaced`
+        # is read from a line spelled `parked-surfaced:`, so an operator obeying this refusal wrote a
+        # key nothing reads and re-ran forever. --abort already carries this mapping and says the key
+        # is not always the item name; this is that fix at the call site its author did not grep for.
+        local _akey
+        case "$item" in parked-decisions-surfaced) _akey=parked-surfaced ;; *) _akey="$item" ;; esac
+        fail 13 "an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: $item"
+        # The DETAIL, when the item computed one. An agent-attested item is not necessarily
+        # detail-free: the parked-decisions count is machine-COMPARABLE even though the surfacing
+        # itself is not observable, and this branch used to discard that text — a message written
+        # into a channel nobody reads, which is the class this kit refuses by name elsewhere. Printed
+        # BEFORE the record-key hint, which stays because it is the remedy for the ordinary case.
+        [ -n "${DOD_OUT:-}" ] && printf '%s
+' "$DOD_OUT" | sed 's/^/    /'
+        DOD_OUT=""
+        printf '    write the RECORD KEY, which is not always the item name: %s: yes
+' "$_akey"
+      else
+        fail 13 "a machine-checked DoD item is unmet, so --close blocks: $item"
+        # What the item had to SAY, indented under the refusal that is still the headline. The
+        # bar's own output for gates-green; the missing region for build-complete. Empty for an
+        # item with nothing to add, so this prints nothing rather than a blank indent block.
+        # FILTERED, not dumped. The first cut printed all 95 lines of a 69-leg bar under one refusal,
+        # 68 of them "GATE ok" -- which buries the one line the operator needs in the noise the
+        # unit exists to remove. Anything that is not an ok/skip line survives, so a FAIL, a
+        # summary and any stderr all reach the operator while the roll-call does not.
+        [ -n "${DOD_OUT:-}" ] && printf '%s\n' "$DOD_OUT" | grep -vE '^(GATE (ok|skip) )' | sed 's/^/    /'
+        DOD_OUT=""
+        # TOOL-aRepatriatedFork-6 S5 - THE REMEDY, which this branch did not print while
+        # `build-complete`'s comment claimed it did. A run whose one open unit was honestly BLOCKED
+        # read the bare refusal, concluded no exit existed, and stopped at a non-terminal phase. The
+        # override RECORDS the shortfall and surfaces it in the wrap-up. SUPPRESSED for gates-green
+        # and every DOD_NO_OVERRIDE member: a red bar is not a paperwork problem, and printing the
+        # flag there would make the one move that must never look routine look routine.
+        case " $DOD_NO_OVERRIDE gates-green " in
+          *" $item "*) ;;
+          *) printf '    if that is TRUE rather than merely inconvenient, say so ON THE RECORD instead of stopping:\n'
+             printf '      --close %s --override %s --reason "<why it is unmet, and what would meet it>"\n' "$slug" "$item" ;;
+        esac
+      fi
+    else
+      # the playbook-authoring unit - A MET ITEM WITH SOMETHING TO SAY SAYS IT. The piece-scoped items
+      # carry a term zero that is MET for every non-recipe run and sets DOD_OUT to announce the skip,
+      # under a comment reading "a silent pass is indistinguishable from coverage" - and the print
+      # above reached only the UNMET arm, so the announcement went nowhere and the skip was silent.
+      # The defect the announcing branch exists to prevent, one level up from where it was written,
+      # and found by an acceptance criterion asking to OBSERVE the announcement rather than the code.
+      # TOOL-dLeanLanding-4 S1 - under `all` only: the early pass would announce it a second time.
+      [ "$pass" = all ] && [ -n "${DOD_OUT:-}" ] && printf 'unattended: %s
+' "$DOD_OUT"
+      DOD_OUT=""
+    fi
+  done
+  return 0
+}
 verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
-  local slug="$1" rel item ck unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
+  local slug="$1" rel unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
   n=${#OV_ITEMS[@]}
   GG_RUN_FACT=""; GG_INH_FACT=""
   check_slug "$slug" || return 1
@@ -15460,77 +15544,19 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # because the agent-attested `keepalive-reaped` item is read back from the record and the list is
   # what the attestation is made over.
   print_reap_targets "$rel" "$slug"
-  for item in $(dod); do
-    item=${item%%:*}; ck=$(checker_of "$item")
-    is_overridden "$item" && continue
-    # CLEARED BEFORE THE CALL, not only after a print. `dod_met` does not clear it on entry, so an
-    # item that says nothing would otherwise inherit whatever the previous item left behind and
-    # attribute one item's explanation to another.
-    DOD_OUT=""
-    GG_HARD=""
-    if ! dod_met "$slug" "$rel" "$item" "$ck"; then
-      # TOOL-dDerivedDocket-3 - A NUMBERED REFUSAL ENDS THE VERB, and is never counted as an unmet
-      # item. An unmet item invites `--override`, and the preconditions that set this flag are what
-      # keep an UNGRADED merge from landing: overriding one would land exactly that. The refusal has
-      # already printed itself; this says only that nothing was written.
-      if [ -n "$GG_HARD" ]; then
-        echo "unattended: --close refused; the run-state file is unchanged"
-        return 1
-      fi
-      unmet=$((unmet + 1))
-      if [ "$ck" = agent ]; then
-        # TOOL-aBoundedVerdict-12 S5 - the RECORD KEY, not only the item. `parked-decisions-surfaced`
-        # is read from a line spelled `parked-surfaced:`, so an operator obeying this refusal wrote a
-        # key nothing reads and re-ran forever. --abort already carries this mapping and says the key
-        # is not always the item name; this is that fix at the call site its author did not grep for.
-        local _akey
-        case "$item" in parked-decisions-surfaced) _akey=parked-surfaced ;; *) _akey="$item" ;; esac
-        fail 13 "an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: $item"
-        # The DETAIL, when the item computed one. An agent-attested item is not necessarily
-        # detail-free: the parked-decisions count is machine-COMPARABLE even though the surfacing
-        # itself is not observable, and this branch used to discard that text — a message written
-        # into a channel nobody reads, which is the class this kit refuses by name elsewhere. Printed
-        # BEFORE the record-key hint, which stays because it is the remedy for the ordinary case.
-        [ -n "${DOD_OUT:-}" ] && printf '%s
-' "$DOD_OUT" | sed 's/^/    /'
-        DOD_OUT=""
-        printf '    write the RECORD KEY, which is not always the item name: %s: yes
-' "$_akey"
-      else
-        fail 13 "a machine-checked DoD item is unmet, so --close blocks: $item"
-        # What the item had to SAY, indented under the refusal that is still the headline. The
-        # bar's own output for gates-green; the missing region for build-complete. Empty for an
-        # item with nothing to add, so this prints nothing rather than a blank indent block.
-        # FILTERED, not dumped. The first cut printed all 95 lines of a 69-leg bar under one refusal,
-        # 68 of them "GATE ok" -- which buries the one line the operator needs in the noise the
-        # unit exists to remove. Anything that is not an ok/skip line survives, so a FAIL, a
-        # summary and any stderr all reach the operator while the roll-call does not.
-        [ -n "${DOD_OUT:-}" ] && printf '%s\n' "$DOD_OUT" | grep -vE '^(GATE (ok|skip) )' | sed 's/^/    /'
-        DOD_OUT=""
-        # TOOL-aRepatriatedFork-6 S5 - THE REMEDY, which this branch did not print while
-        # `build-complete`'s comment claimed it did. A run whose one open unit was honestly BLOCKED
-        # read the bare refusal, concluded no exit existed, and stopped at a non-terminal phase. The
-        # override RECORDS the shortfall and surfaces it in the wrap-up. SUPPRESSED for gates-green
-        # and every DOD_NO_OVERRIDE member: a red bar is not a paperwork problem, and printing the
-        # flag there would make the one move that must never look routine look routine.
-        case " $DOD_NO_OVERRIDE gates-green " in
-          *" $item "*) ;;
-          *) printf '    if that is TRUE rather than merely inconvenient, say so ON THE RECORD instead of stopping:\n'
-             printf '      --close %s --override %s --reason "<why it is unmet, and what would meet it>"\n' "$slug" "$item" ;;
-        esac
-      fi
-    else
-      # the playbook-authoring unit - A MET ITEM WITH SOMETHING TO SAY SAYS IT. The piece-scoped items
-      # carry a term zero that is MET for every non-recipe run and sets DOD_OUT to announce the skip,
-      # under a comment reading "a silent pass is indistinguishable from coverage" - and the print
-      # above reached only the UNMET arm, so the announcement went nowhere and the skip was silent.
-      # The defect the announcing branch exists to prevent, one level up from where it was written,
-      # and found by an acceptance criterion asking to OBSERVE the announcement rather than the code.
-      [ -n "${DOD_OUT:-}" ] && printf 'unattended: %s
-' "$DOD_OUT"
-      DOD_OUT=""
-    fi
-  done
+  # TOOL-dLeanLanding-4 S2 - EVERY ITEM BUT THE BAR IS JUDGED BEFORE THE BAR. An unmet one refuses
+  # here, all of them named at once with the text and remedy the walk prints, and the line after them
+  # says the bar did not run and why, so nothing reads it as a bar's verdict. The early pass writes
+  # nothing (S3). A close that overrides `gates-green` runs no bar, so it keeps its one pass (S4).
+  if ! is_overridden gates-green; then
+    check_dod_items "$slug" "$rel" early || return 1
+    unmet=$DOD_UNMET
+    [ "$unmet" = 0 ] || echo "unattended: --close refused before the merge bar — $unmet Definition-of-Done item(s) above are unmet, so the bar did not run and gates-green was not judged; nothing was written. Meet them, then close again"
+  fi
+  if [ "$unmet" = 0 ]; then
+    check_dod_items "$slug" "$rel" all || return 1
+    unmet=$DOD_UNMET
+  fi
   # TOOL-aMendedFleet-49 S6 - after the set is evaluated, so the bar's own reading is in the history,
   # and BEFORE the unmet return, so a refused close shows the delta too.
   print_drift_delta "$rel"

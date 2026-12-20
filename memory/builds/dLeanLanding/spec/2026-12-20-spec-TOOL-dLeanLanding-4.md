@@ -1,11 +1,18 @@
 # TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-3.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-3.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-4.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-4.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-5.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-5.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-6.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-6.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-7.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-7.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md](../build/2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 |
 

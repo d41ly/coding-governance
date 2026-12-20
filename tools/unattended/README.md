@@ -364,6 +364,19 @@ it, touched at its end, so the hook starts no fetch until it is twice `mailbox.f
 
 ## The bar `--close` runs
 
+The bar runs only over a Definition of Done whose other items are met (`TOOL-dLeanLanding-4`).
+`check_dod_items` judges every item but `gates-green`, the one item that reads the bar's result or its
+writes, before the bar. Where one is unmet the close prints each unmet item with the text and remedy
+it always printed, then one line, `unattended: --close refused before the merge bar — <n>
+Definition-of-Done item(s) above are unmet, so the bar did not run and gates-green was not judged;
+nothing was written. Meet them, then close again`, then the drift delta, and exits 1. It writes no
+`gates-run` fact, stages nothing and parks nothing. Where every one is met, the bar runs and every
+item is judged again after it, so nothing the early pass met is trusted after the bar; a met item
+announces itself in that second pass only. An overridden item is skipped by both passes and parked
+once, and a close that overrides `gates-green` runs one pass, as before. A met close judges the slow
+items twice: `asks-disposed` starts the ask generator once more, and `reuse-probed` runs
+`--graded-scouts` once more.
+
 `gates-green` runs `GATE_CMD` under a run id the driver pins, attributes a red against the tip the
 remote advertises, and hands the bar the inherited-red policy it read at that tip. It then reads that
 bar's own run record: an inherited-only red is met under `land`, the kit default, at any age; it
