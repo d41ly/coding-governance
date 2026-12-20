@@ -78,7 +78,7 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail](spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md) | 10 | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 65 bound to this build, across 4 record folder(s).
+Records: 68 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -119,7 +119,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-14-review-TOOL-dEarlyVerdict-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-16.md`, `2026-12-19-build-TOOL-dEarlyVerdict-10-deviation-15.md` and 14 more under build/ |
 | red-fix | `2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md` and 1 more under build/ |
-| disposition | `2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
+| disposition | `2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-5.md`, `2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-4.md` and 3 more under build/ |
 | widen | `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md`, `2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9.md` and 7 more under build/ |
 | research | `2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md` |
 | logs | `2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md` and 8 more under build/ |

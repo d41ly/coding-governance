@@ -12,6 +12,9 @@
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-disposition-2.md) | disposition | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-red-fix-3.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md](../build/2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md) | widen | — |
+| [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-3.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-3.md) | disposition | — |
+| [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-4.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-4.md) | disposition | — |
+| [2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-5.md](../build/2026-12-20-build-TOOL-dEarlyVerdict-10-disposition-5.md) | disposition | — |
 | [2026-12-19-prompt-TOOL-dEarlyVerdict-10-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyVerdict-10-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
