@@ -877,6 +877,7 @@ tools/check-spec-tokens.test.sh::check_one_probe	none	1	a052fc6b1c3de8f630a8aa83
 tools/check-spec-tokens.test.sh::check_overlap_pair	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::check_rev_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::derive_carries_pin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/check-spec-tokens.test.sh::read_tally_key	none	1	16232d6bfa1135318f9cdc7cb513f63077453f0e	seeded
 tools/check-spec-tokens.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::run_grade_checker	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::scratch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2362,6 +2363,7 @@ tools/memory-tree/gen_build_index.py::cmd_selftest._read_grades	none	1	a052fc6b1
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_pin_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_placed_fm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_refusal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gen_build_index.py::cmd_selftest._read_revisions23	none	1	16232d6bfa1135318f9cdc7cb513f63077453f0e	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_row_count	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_runner_env23	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest._read_runner_env23._run_captured23	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

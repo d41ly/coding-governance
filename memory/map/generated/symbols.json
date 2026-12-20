@@ -988,6 +988,16 @@
       "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
+      "id": "addFile",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "addFolder",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "addRequired",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -5963,6 +5973,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "checkAbsent",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "checkAgentLines",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -6456,6 +6471,11 @@
       "id": "checkUnwalkableTarget",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkValue",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "checkWalk",
@@ -14486,6 +14506,11 @@
       "id": "deriveFnv1a",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveGrammarKey",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "deriveLensYield",
@@ -26878,6 +26903,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "readConfigFiles",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readDigits",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
@@ -26906,6 +26936,11 @@
       "id": "readGateLegs",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readGrammar",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readGrantAuthority",
@@ -30565,6 +30600,11 @@
     {
       "id": "read_kept_path",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "read_kept_path",
+      "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
@@ -31746,6 +31786,11 @@
       "id": "read_note_refs",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_noted",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "read_now_ms",
@@ -50531,6 +50576,11 @@
       "id": "set_git_held",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "set_grammar",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "set_grant_authority",

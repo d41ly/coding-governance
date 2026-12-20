@@ -1,0 +1,30 @@
+# TOOL-dLightToll-6 — acceptance ledger, and the hook's timings
+
+**Serves:** log TOOL-dLightToll-6
+**Caused-by:** TOOL-dLightToll-6
+
+No merge bar, self-test suite or gate ran in the pass but the naming lexicon's `--suggest`, which
+answered OK for the name of each new top-level function. Every observation below is a throwaway probe of
+the hook on node d, 2026-12-20, over fixture repositories under `%TEMP%`. "The base's hook" is
+`annotations-read.js` at `5de5f342` beside that commit's kits. The three `New arm:` lines of section 7
+are owed their red and green observation at the close, and the suite itself was not run.
+
+## Timings
+
+One Read call under `voluntary`, ten rounds, the three commands run in turn:
+
+| Command | Median | The ten readings, ms |
+|---|---|---|
+| `node -e 0` | 31 ms | 29 28 28 29 36 43 34 30 37 31 |
+| the new hook, answer kept | 49 ms | 46 83 41 50 48 51 49 42 57 51 |
+| the base's hook | 1192 ms | 984 1163 1168 1161 1201 1369 1184 1216 1471 1417 |
+
+**Evidences:** TOOL-dLightToll-6
+- AC1 — `pushed-at-read` and `voluntary` — for a Read, a Grep, a Bash and a PowerShell payload over each, the output of the base's hook, the new hook with no kept file and the new hook with one was the same string; the `pushed-at-read` ones held the note row and the `voluntary` ones were empty. The probe compared strings in node, not with `cmp`.
+- AC2 — `spawnSync` — the spy logged processes on the first `voluntary` call and none on the second; a kept `pushed-at-read` value rewritten in place to `voluntary` made the next call silent.
+- AC3 — `grammar-<id>.json` — an item with another key, one with no key and the first half of a sound one each gave a push and left the sound item behind; so did `null`, an empty file, and a `files` that is a string or holds a number.
+- AC4 — `git update-ref` — for each of the nine moves, and for a remote ref moved as a fetch moves it, the new hook printed what the base's hook printed and the item's `key` differed. The answer itself changed in all but `git pack-refs --all` and the byte appended to `catalogue.toml`, which do not change the value.
+- AC5 — `ls .git/annotations` — no `grammar-` file in the `trunk` fixture, in the one whose `refs/heads/main` is a symbolic ref, or beside the kits with no policy kit; both hooks printed the same in each, a push in the second.
+- AC6 — `.git/annotations` — two linked worktrees called in turn twice left two `grammar-` files, and the spy logged no process in the second round.
+- AC7 — `node -e 0` — median 31 ms against 49 ms for a kept call, 18 ms above it and under the 100 ms limit; the base's hook read 1192 ms. The table above holds every reading.
+- AC8 — `annotations/grammar-` — `grep -n` prints a line of the read hook section of `help/annotations.md`; the staged diff names no file under `tools/` but the hook and its suite, and the `resolve_bash_js` block is byte-identical to the base's.
