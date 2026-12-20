@@ -71,8 +71,10 @@ The hook grants only when those three equal the record's own, the branch is the 
 the worktree, and the phase is `VERIFYING` or `LANDING`. The diff it reads starts at that file's
 `base:`. Agents cannot write under `suite-grants/`, so a record written by hand grants nothing. A
 run preflighted before this file existed has none until its next `--phase` move. If the driver
-cannot write it, the driver prints an `unattended: grant authority` line and goes on, and the close
-needs your line.
+cannot write it, the driver prints an `unattended: grant authority` line and goes on. A suite the run
+owes then runs only on your own line, and without it the suite is named OWED at the close. A held leg
+a red fix names, with no granted run since the fix, lands OWED and is recorded as the run's own pick:
+[the red-fix lane](red-fix-lane.md) says how.
 
 The grant is the same line the phrase writes, naming that one suite, and the hook prints a line
 such as `gate-guard: granted ka.test.sh to session <id> — kit tools/ka touched since 0ce348c9 at

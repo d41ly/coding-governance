@@ -1538,7 +1538,11 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    Its bar inherits both, and gate-guard.js admits the prefix from
    `VERIFYING` on. Under `in-place` the close adds `GATE_FULL=1` to its own bar; under `primary` it
    does not, and `GATE_SELFTESTS=1` alone leaves every guarded self-test leg the branch did not touch
-   skipped. A notice saying the range cannot be read is not a no: read the range yourself.
+   skipped. A notice saying the range cannot be read is not a no: read the range yourself. A held leg
+   a red fix names is the same debt, listed at `VERIFYING`: its own granted suite run pays it before
+   the close, and unpaid the close lands it OWED, writing one picked `decision` row that names the
+   red-fix record and the leg, so no hand-off follows. A RED leg, or an OWED leg the plain bar runs,
+   still blocks.
 4. **The bar is BOUNDED** by the `gate-backstop` fact `--preflight` pinned from `GATE_PROFILE_CMD`,
    or `GATE_BOUND` without a profile. A bar killed after it acquired the repository leaves
    `gates-green` unmet saying it never RETURNED, which is not a FAILED leg.

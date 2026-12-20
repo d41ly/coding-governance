@@ -2040,7 +2040,8 @@ read_landed_observation() { # slug · landing commit -> 0 with LO_SHA and LO_UTC
 # carry a forged fact. Its callers are the writers of the phases the hook grants at, `verb_phase`,
 # `verb_close` and `run_takeover`'s released hold, each after its last write of the record and before
 # its stage. A failure prints one `unattended: grant authority` line and the verb goes on: the only
-# cost is the owner's `slow suites:` line at the close.
+# cost is that a suite this run owes runs on the owner's own grant or is named OWED without it
+# (TOOL-dSettledFork-4 S4).
 write_grant_authority() { # slug · run-branch · phase · base -> 0 when the run's authority file was replaced
   local _ga_f _ga_t _ga_v _ga_why=""
   check_slug_shape "${1:-}" || _ga_why="the slug is not a build-folder name"
@@ -2060,7 +2061,7 @@ write_grant_authority() { # slug · run-branch · phase · base -> 0 when the ru
     fi
   fi
   [ -n "$_ga_why" ] || return 0
-  echo "unattended: grant authority not written for ${1:-} - $_ga_why, so a suite this run owes needs the owner's slow suites: line at the close" >&2
+  echo "unattended: grant authority not written for ${1:-} - $_ga_why, so a suite this run owes runs only on the owner's own grant, and without it the close names that suite OWED" >&2
   return 1
 }
 
@@ -6275,7 +6276,9 @@ GG_HARD=""
 # writes: `gates-run` names the bar and the HEAD it graded, `gates-inherited` the R and the legs a
 # landing over an inherited-only red rests on. Written after the carry check, so a refusal there
 # still writes nothing; `verb_close` clears both on entry.
-GG_RUN_FACT=""; GG_INH_FACT=""
+# TOOL-dSettledFork-4 S2 - AND THE RED-FIX READING, one `<state> TAB <item>` line per SEEN or held OWED
+# record, held from the item to the same write section, where `write_red_fix_rows` turns it into rows.
+GG_RUN_FACT=""; GG_INH_FACT=""; GG_FIX_ROWS=""
 # TOOL-dUnstuckLanding-27 S3 - THE PATHS THE BAR'S OWN CLOSE STEP STAGED beside the run-state file:
 # the build's BACKLOG.md `write_inherited_asks` or `write_held_asks` filed into and the views `write_ask_views` reported
 # staging. Written by `write_gates_staged` as `path@blob` lines into THE BAR'S OWN RUN RECORD,
@@ -15127,12 +15130,19 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
 # TOOL-dLinkedLibrary-114 S3 - A RED FIX'S LEG MUST BE SEEN GREEN WHOLE AT OR AFTER ITS FIX. The memory-tree
 # kit's `build_records.py seen red-fix` grades every red-fix record of the run's range, the pinned base fact
 # to HEAD, SEEN, RED or OWED against its Rerun and the gate ledger. Called at each MET return of the
-# gates-green arm, after the bar wrote the ledger: 0 every record SEEN, its lines printed; 1 otherwise, with
-# DOD_OUT holding the verb's lines and one remedy line per state, or naming what could not be read. It runs
-# no leg: a held OWED leg is the flagged bar's, on the owner's typed opt-in. Where no memory-tree kit
-# resolves, no red-fix record can exist, and it is met saying so.
-check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record of the range is seen green
-  local _py _d _kr _b _rc _out
+# gates-green arm, after the bar wrote the ledger, and by `print_red_fixes_seen` at VERIFYING. It runs no leg.
+# TOOL-dSettledFork-4 S1 - A HELD OWED LEG LANDS OWED: 0 where every record is SEEN, its lines printed, and 0
+# where every unseen one is a held OWED leg, the summary's owed count equal to those lines and its red count
+# zero, the lines and the held line printed; DOD_OUT is left alone on a 0, since the inherited-red MET
+# return sets it before the call. 1 for any RED record, any OWED leg the bar runs and any reading that
+# could not be made, with DOD_OUT holding the verb's lines and one line per state, or naming what could
+# not be read. GG_FIX_ROWS, emptied on entry, holds on a 0 one `<state> TAB <item>` line per SEEN or held
+# OWED record, the item `<record id> leg <leg>` with ` · ` in the leg written ` - `, for the close's
+# `write_red_fix_rows`. Where no memory-tree kit resolves, no red-fix record can exist, and it is met.
+check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record of the range is seen green or held OWED
+  local _py _d _kr _b _rc _out _ln _st _rest _rows="" _held=0 _sum="" _owed="" _red=""
+  local _hl="unattended: red-fix seen — a held OWED leg can be paid by its own granted suite run before the close; unpaid, the close lands it OWED, with one decision row naming it"
+  GG_FIX_ROWS=""
   _kr=$KIT_DIR
   while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
   if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
@@ -15150,13 +15160,31 @@ check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record
   while [[ $_out == *$'\n\n'* ]]; do _out=${_out//$'\n\n'/$'\n'}; done
   _out=${_out#$'\n'}; _out=${_out%$'\n'}
   [ -z "$_out" ] || _out="unattended: ${_out//$'\n'/$'\n'unattended: }"
+  # THE WALK, once, in this shell: a held OWED line and a SEEN line each add an entry, and the summary is
+  # the verb's last line. The leg ends where its first state field opens, so a reason cannot move it.
+  while IFS= read -r _ln; do
+    case "$_ln" in
+      *" · OWED · held · "*) _st=OWED; _rest=${_ln%%" · OWED · held · "*}; _held=$((_held + 1)) ;;
+      *" · SEEN · "*) _st=SEEN; _rest=${_ln%%" · SEEN · "*} ;;
+      *) _sum=$_ln; continue ;;
+    esac
+    _sum=""; _rest=${_rest#*" · "}
+    _rows="$_rows$_st"$'\t'"${_rest%%" · "*} leg ${_rest#*" · "}"$'\n'
+  done <<<"$_out"
+  _rows=${_rows//" · "/" - "}
+  case "$_sum" in
+    *" record(s) · "*" seen · "*" owed · "*" red")
+      _owed=${_sum##*" seen · "}; _red=${_owed##*" owed · "}; _red=${_red%" red"}; _owed=${_owed%%" owed · "*} ;;
+  esac
   # exit 1 counts only beside the verb's summary, since a capture run_bounded could not start exits 1 too
   case "$_rc:$_out" in
-    0:*) printf '%s\n' "$_out"; return 0 ;;
-    1:*" record(s) · "*) DOD_OUT=$_out
-       case "$_out" in *" · OWED · held · "*)
-         DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a held OWED leg is paid by the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this --close only on the owner's typed opt-in; without it, park the question and hand off: bash $DRIVER_ARGV0 --handoff $1 --code owner-decision" ;;
-       esac
+    0:*) GG_FIX_ROWS=$_rows; printf '%s\n' "$_out"; return 0 ;;
+    1:*" record(s) · "*)
+       if [ "$_held" -gt 0 ] && [ "$_owed" = "$_held" ] && [ "$_red" = 0 ]; then
+         GG_FIX_ROWS=$_rows; printf '%s\n%s\n' "$_out" "$_hl"; return 0
+       fi
+       DOD_OUT=$_out
+       [ "$_held" = 0 ] || DOD_OUT="$DOD_OUT"$'\n'"$_hl"
        case "$_out" in *" · RED · "*|*" · OWED · bar · "*)
          DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a RED leg, or an OWED leg the bar runs, is this run's to fix: its fix takes the red-fix lane again, and the next --close reads it" ;;
        esac ;;
@@ -15165,11 +15193,44 @@ check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record
   return 1
 }
 
-# TOOL-dLinkedLibrary-114 S4 - THE SAME LIST AT VERIFYING, report only, so a held OWED leg reaches the owner's
-# opt-in question before the one --close. A verb that cannot run prints that the answer is unknown.
+# TOOL-dLinkedLibrary-114 S4 - THE SAME LIST AT VERIFYING, report only, so the session that may still pay a
+# held OWED leg with its own granted suite run sees it before the one --close (TOOL-dSettledFork-4 S4): the
+# close's lines, the held line included, and nothing written, since its own GG_FIX_ROWS is a local. A verb
+# that cannot run prints that the answer is unknown.
 print_red_fixes_seen() { # run-state file -> prints the range's red-fix records not seen green
-  local DOD_OUT="" _s=${1%/*}
+  local DOD_OUT="" GG_FIX_ROWS="" _s=${1%/*}
   check_red_fixes_seen "${_s##*/}" "$1" || printf '%s\n' "$DOD_OUT"
+  return 0
+}
+
+# TOOL-dSettledFork-4 S2 S3 - THE CLOSE'S RECORD OF A HELD LEG LANDED OWED. One `decision` row per entry of
+# GG_FIX_ROWS whose reading differs from what the item's LAST row says: a held OWED leg whose last row is
+# not the OWED one gets the OWED row, and a SEEN leg whose last row is the OWED one gets the paid row, which
+# answers it. The last row stands, so a leg read OWED, then SEEN, then OWED again ends saying OWED, and a
+# close that repeats a reading writes nothing. Both reasons are fixed text ending in the picked tail
+# TOOL-dSettledFork-1 reads, so a picked row stops nothing; the verb's own reason is left out, because it
+# can quote a record's typed text. Called at both write sites of `verb_close`, never by a report.
+write_red_fix_rows() { # run-state file -> 0 when each held OWED leg's row, or its answer, stands
+  local _e _st _it _ln _last _want _pick
+  local _ow="no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED"
+  local _pd="a green run of this leg at or after its fix now stands, so the row above that names it OWED is answered · pick land with the leg seen green"
+  while IFS= read -r _e; do
+    [ -n "$_e" ] || continue
+    _st=${_e%%$'\t'*}; _it=${_e#*$'\t'}; _last=""
+    while IFS= read -r _ln || [ -n "$_ln" ]; do
+      _ln=${_ln%$'\r'}; _ln=${_ln#* }
+      case "$_ln" in "decision · item $_it · reason "*) _last=${_ln#"decision · item $_it · reason "} ;; esac
+    done < "$1"
+    case "$_st:$_last" in
+      "OWED:$_ow"|SEEN:) continue ;;
+      OWED:*) _want=$_ow ;;
+      "SEEN:$_ow") _want=$_pd ;;
+      *) continue ;;
+    esac
+    park "$1" decision "$_it" "$_want" || return 1
+    _pick=${_want##*" · pick "}
+    echo "unattended: red-fix seen — recorded $_it · pick $_pick"
+  done <<<"$GG_FIX_ROWS"
   return 0
 }
 
@@ -15269,7 +15330,7 @@ print_authorization() { # slug -> 0 met · 1 refused · 2 not evaluated
 verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   local slug="$1" rel item ck unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
   n=${#OV_ITEMS[@]}
-  GG_RUN_FACT=""; GG_INH_FACT=""
+  GG_RUN_FACT=""; GG_INH_FACT=""; GG_FIX_ROWS=""
   check_slug "$slug" || return 1
   # THE FREE REFUSALS COME FIRST, and the ordering is the point rather than tidiness. This function
   # used to open with a network round-trip and only then discover that the record was already
@@ -15490,6 +15551,8 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
       set_fact "$rel" gates-run "$GG_RUN_FACT" || return 1
     fi
     if [ -n "$GG_INH_FACT" ]; then set_fact "$rel" gates-inherited "$GG_INH_FACT" || return 1; fi
+    # TOOL-dSettledFork-4 S2 - the held OWED legs' rows, beside the bar's facts on this node too.
+    write_red_fix_rows "$rel" || return 1
     stage_or_fail "$rel" || return 1
     fail 105 "every declared Definition-of-Done item is met and this node may not land, so the bar's facts are written and staged and no phase is; commit the record, reap the keepalive, and end the run with --handoff $slug --code owner-landing --reason <text> --reaped <id>: $LN_WHY"
     return 1
@@ -15515,6 +15578,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   fi
   if [ -n "$GG_INH_FACT" ]; then set_fact "$rel" gates-inherited "$GG_INH_FACT" || return 1; fi
   if [ -n "$RF_FACT" ]; then set_fact "$rel" refreshed-at "$RF_FACT" || return 1; fi
+  # TOOL-dSettledFork-4 S2 - THE HELD OWED LEGS' ROWS, with the bar's facts and whether or not a bar ran,
+  # since a close a recorded green covers may still read one; each is the run's own pick, so none stops it.
+  write_red_fix_rows "$rel" || return 1
   # TOOL-dFreeFlow-3 S2 - the deviation asks, filed on a landing node once every item is met. They
   # never refuse the close: the owner approves or reverts after the landing.
   write_deviation_asks "$slug" || :
