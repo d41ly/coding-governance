@@ -90,3 +90,7 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T18:41:30Z draw · review-round · dGradedGrowth · 6/14 · 20261220T184130Z-106811
 
 2026-12-20T18:41:31Z review · item dGradedGrowth · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 9 · NON-CONVERGENT · highs 2 · minors 19 · to units · disposition promote
+
+2026-12-20T19:24:42Z brief · item TOOL-dGradedGrowth-17 · reason 4fafdff64f9c memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md
+
+2026-12-20T19:29:34Z dispatch · item 9aa02e9f TOOL-dGradedGrowth-17 · reason tools/gate-lint/sh_hygiene.py tools/gate-lint/README.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-10-1-acceptance-ledger.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-17-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-17.md memory/builds/dGradedGrowth/README.md memory/LIVE.md memory/gotchas/INDEX.md
