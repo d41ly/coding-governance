@@ -12,6 +12,7 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md) | research | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md) | widen | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-11-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-11-seen-red.md) | log | TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-5 |
+| [2026-12-21-build-TOOL-dGradedGrowth-1-disposition-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-disposition-2.md) | disposition | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-flake-1.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-flake-1.md) | flake | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-1.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md) | leg-tail | — |

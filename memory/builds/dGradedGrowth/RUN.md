@@ -9,22 +9,30 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+hold-run: 
+hold-streak: 1 · at 09d6cbc3
+resume-owed: none · owner
+held-at: 2026-12-20T23:02:37Z
+hold-reason: record-kinds reds on .git/annotations/grammar-86dab4fa5240a505.json, a cache another worktree's session wrote into the shared common dir; auto mode refused moving it, so the owner moves it out of .git, then --resume reruns the close
+hold-until: owner
+hold-code: host-owner-action
+held-from: VERIFYING
 refreshed-at: 5de5f342fef17ab851b9e309c4eb4b304af725ad · park · 0 touching
 gates-run: unattended-17978028614268844533-1055240 46c57604
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: b5157aa181135ec68cdcd69957bf2c8fe3dc46ba
+witness: 09d6cbc39ad3b0582c6216e96e29e6ac2dc726b0
 phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/adoring-poincare-531d9e
 anchor-kind: local
 cli-version: 2.1.352
-lease-utc: 2026-12-20T14:21:49Z
+lease-utc: 2026-12-20T23:12:30Z
 pid-image: claude.exe
 host: compeeto
 pid: 22096
 session: 7be623bd-53f2-496c-8b2b-7b8089a35350
-keepalive: e2585859
+keepalive: 840fbffb
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: 4ee3c011313a5d2ecc30ecb106e1b287dec77e24
 anchor-ref: refs/heads/main
@@ -98,3 +106,7 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T19:29:34Z dispatch · item 9aa02e9f TOOL-dGradedGrowth-17 · reason tools/gate-lint/sh_hygiene.py tools/gate-lint/README.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-10-1-acceptance-ledger.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-17-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-17.md memory/builds/dGradedGrowth/README.md memory/LIVE.md memory/gotchas/INDEX.md
 
 2026-12-20T23:01:12Z decision · item record-kinds reds on C:/projects/coding-governance/.git/annotations/grammar-86dab4fa5240a505.json, a cache another worktree's session wrote into the shared common dir; options: move the file out of .git (the owner, or the owner's approval), or register its family as a witness row · reason auto mode refused moving a file this run did not create, and registering a family no tracked writer owns would launder the gate; only the owner can clear it
+
+2026-12-20T23:02:39Z hold · item host-owner-action · reason until owner · reaped e2585859 · resume none(owner)
+
+2026-12-20T23:12:37Z resume · item dGradedGrowth · reason held · keepalive 840fbffb · manual
