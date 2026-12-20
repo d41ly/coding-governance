@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

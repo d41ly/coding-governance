@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

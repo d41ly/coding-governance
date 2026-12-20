@@ -47,3 +47,15 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-20T22:01:43Z draw · fix-pass · TOOL-dLeanLanding-2 · 3/12 · 20261220T220143Z-85732f
 
 2026-12-20T22:01:43Z dispatch · item b032e050 TOOL-dLeanLanding-2 · reason tools/run-gates/run-gates.test.sh memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-2-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-2.md memory/builds/dLeanLanding/README.md memory/LIVE.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt
+
+2026-12-20T22:24:40Z fix-pass · item TOOL-dLeanLanding-1 · reason reds 0 · CONVERGED
+
+2026-12-20T22:24:43Z fix-pass · item TOOL-dLeanLanding-2 · reason reds 0 · CONVERGED
+
+2026-12-20T22:25:09Z brief · item TOOL-dLeanLanding-3 · reason 4bfbe682b686 memory/builds/dLeanLanding/prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md
+
+2026-12-20T22:25:11Z brief · item TOOL-dLeanLanding-4 · reason 4bfbe682b686 memory/builds/dLeanLanding/prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md
+
+2026-12-20T22:29:47Z dispatch · item daf2d179 TOOL-dLeanLanding-3 · reason tools/run-gates/run-gates.sh tools/run-gates/run-gates.test.sh tools/run-gates/leg_factory.py tools/run-gates/README.md tools/govkit/govkit.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/MERGE-BAR.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/builds/dLeanLanding/README.md memory/LIVE.md memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-3.md
+
+2026-12-20T22:31:19Z dispatch · item daf2d179 TOOL-dLeanLanding-4 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-4.md
