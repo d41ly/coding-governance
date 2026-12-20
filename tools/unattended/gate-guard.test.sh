@@ -1039,7 +1039,7 @@ gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_GRANT_
 if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_GRANT_DIR equals scratch-guard's: $gr_got"; pass=$((pass+1))
 else echo "FAIL SUITE_GRANT_DIR [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
 # ---- TOOL-dSettledFork-5: the driver's `--pay-leg` verb, and the owner's refusal --------------------
-# GR9 (AC6): a stub driver at tools/unattended/unattended.sh and a manifest beside the kits, whose
+# GR9 (AC6): a stub driver at the unattended kit's driver path and a manifest beside the kits, whose
 # `held-leg` runs ka's suite through the tool-root token and whose `shared-leg` runs the decoy GR7
 # committed under ka. The verb's command at VERIFYING grants ka.test.sh; at BUILDING it writes nothing
 # and is not denied; the decoy, a name kb's tracked suite shares, is granted nothing. GR10 (AC7 AC8):
