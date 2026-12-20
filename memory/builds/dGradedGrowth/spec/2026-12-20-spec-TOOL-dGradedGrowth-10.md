@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-10 — where the quote reader meets a shape it cannot read with certainty it counts the whole source, every rule it keeps has a row that can fail, and a trap handler is code
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md) | research | — |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-spec-writer.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md) | research | TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 |
 
@@ -37,9 +38,10 @@ H1, M2 and L1 all hold in the code at `63f84844`. §4 gives the evidence.
   each gains a row that reds with it cut. Observed by AC2.
 - **S5** — The first quoted argument of a command-position `trap` is code for the `$(` classes and for
   `var-pipe`. Observed by AC4.
-- **S6** — `quoting_cases` gains every row of §4 and `FLOOR_ASSERTIONS` rises from 209 to 240, with a
-  comment line naming this unit. NOT OBSERVED by a criterion as a suite: the main loop observes the rows
-  at the close. AC1 to AC4 call the same function on the same texts.
+- **S6** — `quoting_cases` gains the rows of §4 (DERIVED: 44 in its list) and `FLOOR_ASSERTIONS` rises
+  from 209 to 253, with a comment line naming this unit. NOT OBSERVED by a criterion as a
+  suite: the main loop observes the rows at the close. AC1 to AC4 call the same function on the texts of
+  the first 31, and AC6 runs bash on the 13 the build added.
 - **S7** — No row of `memory/project/spawn-idiom-sites.txt` moves. Observed by AC5.
 - **S8** — The docs: the `--spawn-idioms` section of `tools/gate-lint/README.md`, and the docstrings of
   `derive_literal_map` and `run_spawn_scan`. No page under `help/` describes this scan. Observed by AC7.
@@ -67,7 +69,8 @@ Probed with `scan_spawn_file` and with bash 5.3.9, 2026-12-20. Each source of H1
 eleven rows of `quoting_cases` still pass, as M2 says.
 
 H1 is wider than its four shapes. 212 short sources were run by bash and read by the walk (PINNED,
-2026-12-20). The shapes marked "new" below are the ones that list added.
+2026-12-20). The shapes marked "new" below are the ones that list added. Those marked "build" came from
+the pass, which compared random short sources with bash 5.3.
 
 ### What it refuses
 
@@ -85,8 +88,13 @@ Each is one `return marks, False` in the walk, at the token named.
 | a line ending in a backslash inside an unquoted heredoc, which joins the next line to it | new | 0 |
 | a heredoc body line that opens with the tag and later holds a `)`, which ends it inside a `$(` | new | 0 |
 | a heredoc operator whose word the walk cannot read whole, such as one on the next line | new | 0 |
-| the bare word `case` or `esac` where no command can start | new | 0 |
+| the bare word `case` or `esac` where `CASE_LEAD` does not show it is surely the keyword | new, stricter in the build | 0 |
+| a `case` with no blank after it, or an `esac` with no open `case` | build | 0 |
 | a `trap` handler whose word goes on after its closing quote | new | 0 |
+| a heredoc tag written in `$'…'`, or with a backslash inside its quotes | build | 0 |
+| a line continuation that joins two characters that are not blanks; inside double quotes, only one behind a `$` | build | 0 |
+| a `$$` glued to a `(` or a `{` | build | 0 |
+| a `$'…'` in a `${…}` whose operator takes no pattern | build | 0 |
 
 The counts are PINNED, 2026-12-20, over the 200 tracked shell sources. The one source is
 `tools/memory-tree/check-memory-hygiene.sh`, whose regex opens `((` at a group. Counted whole, it moves
@@ -105,34 +113,43 @@ A `${…}` inside arithmetic counts as double-quoted too, so a quote in its defa
 
 The rest is read as before, and bash agreed on every source of the list:
 
-- single, double and `$'…'` quotes, and a backslash, in code and in `${…}`
+- single, double and `$'…'` quotes, and a backslash, in code and in `${…}`, but for the `$'…'` and the
+  line continuation the table refuses
 - a `$(…)` nested in any of them, with its comments, its `case` patterns and its heredocs
 - a comment at the start of a line or after a blank, `;`, `&`, `|` or `(`
-- a heredoc with a plain, quoted, escaped or `<<-` tag, two on one line, or one opened before a
-  many-line argument
+- a heredoc with a plain, escaped or `<<-` tag or one in plain quotes, two on one line, or one opened
+  before a many-line argument
 - a here-string, an extglob, a regex group, an array and a process substitution
 
 One source in the list still hides a call: `a['$(f)']=5`, which "What this does not check" names.
 
 ### The walk's changes
 
-- `QUOTE_CODE`'s lookbehind before `#` admits `)`, and the `#` branch decides. `$[` joins the one
-  fragment for `$` openings that the three token sets share.
+- `QUOTE_CODE`'s lookbehind before `#` admits `)`, and the `#` branch decides. `$[` and `$$` join the
+  one fragment for `$` openings that the three token sets share.
 - `BACKTICK_REST` matches from an opening backtick to the next one over anything but a quote, a
   backslash or a `#`. No match is the refusal, and a match is stepped over with its marks left at 0. The
   `backtick` kind leaves `QUOTE_TOKENS` and the branches that test it.
 - An arithmetic frame opens at depth 1. Its closing `)` takes the next character too, which must be `)`.
 - `read_lead(stop)` is a nested helper: the text of the logical line before an offset, with line
-  continuations joined. The `case` test and the `trap` test both read it. It carries a docstring, so it
-  owes no row in the pending-purpose list.
-- `HEREDOC_WORD` must end at a blank, an operator or the end of the text.
+  continuations joined. The `case` test and the `trap` test both read it, each with its own pattern. It
+  carries a docstring, so it owes no row in the pending-purpose list.
+- `CASE_LEAD` says where a `case` or an `esac` is surely the keyword. It admits the start of the line, an
+  operator that no escape or redirection holds, and a run of keywords behind one. The operators are `;`,
+  `&`, `||`, an opening `(` and the `()` of a function, and the `)` that ends a `case` pattern starts a
+  line. `in`, any other `)` and an argument that spells a keyword do not count. A doubt here refuses the
+  source.
+- `COMMAND_LEAD` is the looser test and serves `trap` alone, where a doubt counts a site.
+- `HEREDOC_WORD` must end at a blank, an operator or the end of the text, and takes no `$'…'` and no
+  backslash inside quotes.
 
 ### The trap handler
 
-`TRAP_LEAD` is `COMMAND_LEAD` followed by `trap` and an optional `--`. Where the logical line before an
-opening quote matches it, in code or in a `$(…)`, the marks of that whole quoted text are 0 once it
-closes. One mark then serves both tests: a `$(` counts unless its mark is 1, and a pipe counts only at 0.
-An escaped `\$(` in a double-quoted handler counts too, because the shell runs it when the trap fires.
+`TRAP_LEAD` is `COMMAND_LEAD` followed by `trap`, an optional `--` and any unquoted start of the
+handler's word. Where the logical line before an opening quote matches it, in code or in a `$(…)`, the
+marks of that whole quoted text are 0 once it closes. One mark then serves both tests: a `$(` counts
+unless its mark is 1, and a pipe counts only at 0. An escaped `\$(` in a double-quoted handler counts too,
+because the shell runs it when the trap fires.
 
 Where the character after the closing quote is none of a blank, a newline, `;`, `&`, `|`, `)` or the end,
 the handler goes on in another piece, as in `'…'\''…'`, and the source is refused.
@@ -140,7 +157,9 @@ the handler goes on in another piece, as in `'…'\''…'`, and the source is re
 ### The rows
 
 Added to `quoting_cases`, whose loop puts the definition of `pure` before each. The main loop runs them
-at the close, and the builder's probe reads the same list.
+at the close, and the builder's probe reads the same list. The last 13 are the build's. Two hold
+rules of the `trap` reading that had no row, and the others hold the shapes it added. One refusal has no
+row that reds with it cut: an `esac` with no open `case`.
 
 ```python
 # the report's sources
@@ -178,6 +197,20 @@ at the close, and the builder's probe reads the same list.
 ("in a trap handler whose quoting goes on", "trap 'echo \"it'\\''s\"; x=$(pure a)' EXIT", "pure-fn-subst", True),
 ("in the second piece of a trap handler", "trap \"echo a;\"'x=$(pure a)' EXIT", "pure-fn-subst", True),
 ("in quotes behind the word trap", "echo trap '$(pure a)'", "pure-fn-subst", False),
+# a word, a tag or a token that only looks whole
+("after `case` in a `for` list", "x=\"$(for i in case b; do :; done) it's $(pure a) isn't; esac) \"", "pure-fn-subst", True),
+("after `case` behind a keyword that is an argument", "x=\"$(echo then case b) it's $(pure a) isn't; esac) \"", "pure-fn-subst", True),
+("after `case` behind a `$(…)`", "x=\"$(echo $(true) case b) it's $(pure a) isn't; esac) \"", "pure-fn-subst", True),
+("after `case` behind an escaped `;`", "x=\"$(echo \\; case b) it's $(pure a) isn't; esac) \"", "pure-fn-subst", True),
+("after `case` in an array", "x=\"$(a=(case b); echo c) it's $(pure a) isn't; esac)) \"", "pure-fn-subst", True),
+("after `case` as a pattern", "x=\"$(case z in\ncase) :;; esac) it's $(pure a) isn't; esac) \"", "pure-fn-subst", True),
+("after a heredoc whose tag is in `$'…'`", "cat <<$'EOT'\na\nEOT\nx=$(pure a)\n$EOT", "pure-fn-subst", True),
+("after a heredoc whose quoted tag holds a backslash", "cat <<'a\\b'\nq\na\\b\nx=$(pure a)\nab", "pure-fn-subst", True),
+("after a `$(` a line continuation splits", "x=\"$\\\n(echo \"it's $(pure a), isn't it\")\"", "pure-fn-subst", True),
+("after a `$$` glued to a bracket", "x=\"$$(echo \"it's $(pure a), isn't it\")\"", "pure-fn-subst", True),
+("in `$'…'` in a default in a `\"$(…)\"`", "x=\"$(echo ${y:-$'$(pure a)'})\"", "pure-fn-subst", True),
+("in a trap handler on a continued line", "trap \\\n  'x=$(pure a)' EXIT", "pure-fn-subst", True),
+("in a trap handler that opens unquoted", "trap echo' $(pure a)' EXIT", "pure-fn-subst", True),
 ```
 
 ### What this does not check
@@ -198,7 +231,7 @@ at the close, and the builder's probe reads the same list.
 | Identifier | Kind | Graded by |
 |---|---|---|
 | `read_lead` | nested Python function | `lexicon naming predicates` |
-| `BACKTICK_REST`, `TRAP_LEAD`, `HANDLER_END` | module constants | none |
+| `BACKTICK_REST`, `TRAP_LEAD`, `HANDLER_END`, `CASE_LEAD` | module constants | none |
 
 `python tools/lexicon/lexicon.py --suggest read_lead --as py.function` printed `OK`.
 
@@ -221,8 +254,8 @@ No top-level function is added or renamed, so no map file and no pending-purpose
 
 ### Alternatives rejected
 
-- Teaching the walk each shape. Four shapes became twelve in one sitting, and a rule with no source behind
-  it has nothing to keep it right.
+- Teaching the walk each shape. Four shapes became twelve in one sitting and more in the build, and
+  a rule with no source behind it has nothing to keep it right.
 - `)` in the lookbehind with no refusal. It hides the call in `x=$(true)#$(pure a)`, which bash runs.
 - Refusing every `#` after an escape. It also refuses `tools/unattended/unattended.test.sh`, the largest
   suite, for one comment under a continued line.
@@ -237,10 +270,10 @@ No top-level function is added or renamed, so no map file and no pending-purpose
 - **error / empty / loading states** — A refused source is counted whole and named. An empty source maps
   to nothing.
 - **observability** — One note per refused source, in the words it has today.
-- **risks** — A thirteenth shape may exist. The list above is in this spec so that a reviewer can add to
+- **risks** — A further shape may exist. The list above is in this spec so that a reviewer can add to
   it, and the answer to one is another refusal.
-- **testing** — The rows of §4 (DERIVED: 31 in its list), 23 red on the code as it stands and 8 red with
-  their own rule cut.
+- **testing** — The rows of §4 (DERIVED: 44 in its list), 36 red on the code before this unit and 8 red
+  with their own rule cut.
 - **migration** — See §4 Migration. No row of this repository moves.
 - **user docs** — `tools/gate-lint/README.md`; no `help/` page covers the scan.
 
@@ -273,7 +306,8 @@ selftest puts before each case.
   row whose call runs prints `False` under `python -B -c`.
   Red when: the reader and bash disagree on a row, so the row pins a wrong answer.
   fixture: a scratch file for each source, with `y` unset; bash 5.3 or later, since `${ …; }` is new
-  there. The row with a quote in backticks prints `True` though nothing runs, since a refusal counts all.
+  there. The row with a quote in backticks and the one with a `$$` print `True` though nothing runs,
+  since a refusal counts all.
 - **AC7** — When `git grep -n 'counted whole' -- tools/gate-lint/README.md` runs, the `--spawn-idioms`
   section lists the refused shapes, says a `trap` handler is code, and no longer says that no row rises.
   Red when: an adopter whose file is counted whole cannot find which shape to respell.
@@ -288,6 +322,7 @@ New arm: tools/gate-lint/sh_hygiene.py · covers AC1 · the seven rows of the re
 New arm: tools/gate-lint/sh_hygiene.py · covers AC2 · the seven rows of the rules kept; green on the code as it stands, each red with its own rule cut · FLOOR_ASSERTIONS +7
 New arm: tools/gate-lint/sh_hygiene.py · covers AC3 · the eleven rows found while specifying; each red on the code as it stands · FLOOR_ASSERTIONS +11
 New arm: tools/gate-lint/sh_hygiene.py · covers AC4 · five handler rows, each red on the code as it stands, and one near miss, red with the command lead cut from `TRAP_LEAD` · FLOOR_ASSERTIONS +6
+New arm: tools/gate-lint/sh_hygiene.py · covers AC6 · the rows the build added; each red on the code before this unit · FLOOR_ASSERTIONS +13
 
 ## 8. Open questions
 
@@ -305,6 +340,13 @@ New arm: tools/gate-lint/sh_hygiene.py · covers AC4 · five handler rows, each 
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief`, unit 10.
+- rev-2 · 2026-12-20 · S6 · §4 · §5 · AC6 · §7 · folds
+  `2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8` (stricter): `CASE_LEAD` decides where a `case` or
+  an `esac` is the keyword, and `COMMAND_LEAD` serves `trap` alone. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9` (stricter): the table refuses four more shapes.
+  Folds `2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10` (additive): the rows and the floor rise by
+  13, with a fifth `New arm:` line. AC6's fixture names one more row that counts though nothing runs. No
+  criterion's observation moves.
 
 ## 10. Reuse audit
 

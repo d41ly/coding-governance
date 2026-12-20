@@ -19,7 +19,7 @@ the builder's probe of this unit's own code on 2026-12-20, from base `3d4fc859`.
 - AC6 — `bash` — version 5.3 ran every row that calls `pure`, and no row whose call ran gave `False`. Three rows gave `True` though nothing ran: the quote that never closes, the quote in backticks, and the `$$` glued to a bracket. A source counted whole counts all.
 - AC7 — `git grep -n 'counted whole'` — the `--spawn-idioms` section of `tools/gate-lint/README.md` lists the refused shapes with a respelling, says a `trap` handler is code, and says a row may rise.
 
-Beyond the criteria, the pass holds 13 rows the spec does not list, each red on the base code; the deviation
+Beyond the criteria, the pass holds thirteen rows the spec does not list, each red on the base code; the deviation
 records of this unit give the reason. Each rule of the walk named in section 4 was cut from a copy of the
 file, and at least one row turned for each. The 34 older rows of `spawn_cases` held (PINNED, 2026-12-20).
 

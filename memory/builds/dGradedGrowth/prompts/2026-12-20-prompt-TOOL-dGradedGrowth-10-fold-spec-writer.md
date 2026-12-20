@@ -1,4 +1,4 @@
-**Serves:** log TOOL-dGradedGrowth-1
+**Serves:** research TOOL-dGradedGrowth-10
 **Caused-by:** TOOL-dGradedGrowth-1
 
 # gov-spec-writer handoff — TOOL-dGradedGrowth-1
