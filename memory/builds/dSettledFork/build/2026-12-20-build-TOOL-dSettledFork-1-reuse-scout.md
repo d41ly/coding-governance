@@ -3,7 +3,7 @@
 **Serves:** research TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
 **Caused-by:** TOOL-dSettledFork-1
 
-The scout's return over the specs' reuse audits, extracted from its transcript by script.
+The scout's return over the specs' reuse audits, extracted from its transcript by script; one phrase naming a spec by its id, not its number.
 
 outcome: seam
 
@@ -39,7 +39,7 @@ evidence:
 - These planned names do not exist yet: `check_open_decision`, `check_hold_decision`, `--open-decisions`, `write_red_fix_rows`, `read_red_fixes_seen`, `run_leg_payment`, `write_ledger_row`, `landing_run.py`. For units 2, 4, 5 and 6 the lines above say what should be extended, not what was.
 
 ### Section 10 audits against the code
-- **Unit 1: agrees.** It reads the row's tail in two languages: `AWK_DECISION_TAIL` in the driver and `#parse_decision_tail` in `position.py`. Spec 1 records the driver reading the run-state file alone, so a pick the owner overruled still counts as settled there. Two other row readers were left alone on purpose (spec 1, section 3): `tools/drift-audit/drift_report.py#_derive_run_subclass` and `tools/runlog/model.py#derive_merged_subclass` still label a last `decision` row `surfaced-park`, picked or not.
+- **Unit 1: agrees.** It reads the row's tail in two languages: `AWK_DECISION_TAIL` in the driver and `#parse_decision_tail` in `position.py`. The spec of TOOL-dSettledFork-1 records the driver reading the run-state file alone, so a pick the owner overruled still counts as settled there. Two other row readers were left alone on purpose (spec 1, section 3): `tools/drift-audit/drift_report.py#_derive_run_subclass` and `tools/runlog/model.py#derive_merged_subclass` still label a last `decision` row `surfaced-park`, picked or not.
 - **Unit 2: agrees.** Check 91 in `#run_handoff` is still a bare grep for any `decision` row, so today it also admits a picked one. A fix that parses the tail in shell instead of calling the engine would be a copy.
 - **Unit 3: agrees.** `#readGeneratedIndexes` is new. It re-reads in JavaScript the `[[generated]]` rows that `tools/unattended/lib-unattended.sh#resolve_generated_indexes` reads in shell. Its comment names that twin. This is a parallel reader, not a call.
 - **Unit 4: agrees.** It rejects `#check_row_recorded` for a stated reason: that function matches any standing row, and the unit needs the last one.
