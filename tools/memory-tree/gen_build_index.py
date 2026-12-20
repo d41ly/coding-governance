@@ -2905,10 +2905,19 @@ def apply_region(readme_text: str, region: str, readme: str,
     A THIN CALLER of the kit's `set_region` (TOOL-dLinkedLibrary-18 S6): column 0, exact equality
     after ONE trailing CR, a marker-prefixed line refused, exactly one pair, close after open — the
     contract the awk readers in the unattended kit hold. `region` is rendered with its own two marker
-    lines, so the body written is the lines between them."""
-    rendered = region.split("\n")
+    lines, so the body written is the lines between them.
+
+    A document holding each marker once, both whole lines and in order, and a body holding neither, is
+    spliced here without a walk over its lines: none of `set_region`'s refusals is possible there, and its
+    answer is these bytes. Anything else is `set_region`'s to write or refuse (TOOL-dLightToll-3 S4)."""
+    body = "".join(l + "\n" for l in region.split("\n")[1:-1])
+    if readme_text.count(mark_open) == 1 == readme_text.count(mark_close) \
+            and mark_open not in body and mark_close not in body:
+        o, c = f"\n{readme_text}".find(f"\n{mark_open}\n"), readme_text.find(f"\n{mark_close}\n")
+        if 0 <= o < c:
+            return readme_text[:o + len(mark_open) + 1] + body + readme_text[c + 1:]
     try:
-        return set_region(readme_text, mark_open, mark_close, "".join(l + "\n" for l in rendered[1:-1]))
+        return set_region(readme_text, mark_open, mark_close, body)
     except RegionError as e:
         # NAMES THE PAIR IT WAS CALLED WITH, not the module constants. "Preserved verbatim per named
         # pair" is impossible for a message built from the constants: it would be both unchanged and
@@ -6110,6 +6119,78 @@ def test_leg_rows(arm) -> None:
         "conf=True None", lambda: seen.get("r4", say))
 
 
+def test_process_answers(arm) -> None:
+    """TOOL-dLightToll-3's arms (section 7): `_slug_cache.clear()` reaches every grammar kept under a root, as
+    asked and as resolved; the three policy reads run side by side and the refusal named is the first in key
+    order, though the third key's read ends first; and `scan_static_names` finds the import under each
+    statement field, a closure following a module edited while the process runs. The policy reader is a stub,
+    so no child starts. Staged red by keeping the asked key in a dict of its own, by reading the policy answers
+    as they end, and by leaving `handlers` out of the fields."""
+    import threading
+    import id_grammar  # noqa: PLC0415 — deferred exactly as read_slug_grammar's is
+    import import_walk
+    import tree_lib as tl
+
+    fields = ("import a_top\n"
+              "def f():\n    import b_body\n"
+              "try:\n    pass\nexcept ValueError:\n    import c_handlers\nelse:\n    import d_orelse\n"
+              "finally:\n    from e_finalbody.sub import x\n"
+              "match 1:\n    case 1:\n        import f_cases\n"
+              "from . import g_relative\n__import__('h_dynamic')\n")
+    seen: dict = {}
+    real, kept = tl.read_policy_value, dict(id_grammar._slug_cache)
+    last_ended = threading.Event()
+
+    def read_refused(key, _root):
+        if key == "builds.slug-date":
+            last_ended.set()
+            raise ValueError(f"{key} did not read: third")
+        met = last_ended.wait(5)   # unmet where the reads run in turn
+        time.sleep(0.05)           # the third read's answer is in before this one's
+        if key == "builds.slug-style":
+            raise ValueError(f"{key} did not read: second, beside the third {met}")
+        return "2-3"
+
+    with tempfile.TemporaryDirectory() as base:
+        try:
+            conf_at = os.path.join(base, ".memory-tree.conf")
+            tl.read_policy_value = lambda key, _root: id_grammar.SLUG_DEFAULTS[key]
+            nodes = []
+            for node in ("a-c", "d-f"):
+                write_text(conf_at, f"MEMORY_ROOT=memory\nRECALL_NODE_TAG_CLASS={node}\n")
+                id_grammar._slug_cache.clear()
+                nodes.append(id_grammar.derive_slug_grammar(base).node)
+            same = id_grammar.derive_slug_grammar(pathlib.Path(base)) is id_grammar.derive_slug_grammar(base)
+            seen["cleared"] = f"{nodes} one object={same}"
+            tl.read_policy_value = read_refused
+            seen["refused"] = " · ".join(id_grammar.read_slug_policy(pathlib.Path(base)))
+            mod, sib = os.path.join(base, "planted.py"), os.path.join(base, "sib.py")
+            write_text(mod, fields)
+            write_text(sib, "")
+            static = {n.split(".")[0] for n, _line, kind in import_walk.scan_imports(mod) if kind != "dynamic"}
+            names = import_walk.scan_static_names(fields, mod)
+            before = import_walk.derive_module_closure(mod, [base])
+            write_text(mod, fields + "import sib\n")
+            after = import_walk.derive_module_closure(mod, [base])
+            seen["names"] = (f"{' '.join(sorted(names))} as scan_imports={set(names) == static} "
+                             f"closure {len(before)} then {len(after)}")
+        except Exception as exc:  # noqa: BLE001 — every arm below names it
+            seen["error"] = f"UNEXPECTED {type(exc).__name__}: {exc}"
+        finally:
+            tl.read_policy_value = real
+            id_grammar._slug_cache.clear()
+            id_grammar._slug_cache.update(kept)
+    say = seen.get("error", "")
+    arm("TOOL-dLightToll-3 AC2 — a cleared slug cache derives the grammar of a conf that moved, by every key",
+        "['a-c', 'd-f'] one object=True", lambda: seen.get("cleared", say))
+    arm("TOOL-dLightToll-3 AC3 — the refusal named is the first in key order, not the first to end",
+        "words=1-3 style=humorous date=none · slug grammar: the policy reader refused builds.slug-style, the "
+        "defaults apply: second, beside the third True", lambda: seen.get("refused", say))
+    arm("TOOL-dLightToll-3 AC5 — the import under each statement field is found, and an edited module walked again",
+        "a_top b_body c_handlers d_orelse e_finalbody f_cases as scan_imports=True closure 1 then 2",
+        lambda: seen.get("names", say))
+
+
 def test_relations(arm) -> None:
     """TOOL-dTotalRecall-6's arms (section 7): the two-build cycle, the pending ref, the withdrawn lease,
     the landed build missing a unit, the inverse render and its hand edit, and the alias pair, each over
@@ -8420,6 +8501,7 @@ def cmd_selftest() -> int:
             lambda: _read_mode(cmd_print_relations, t15, conf15)[1])
         test_relations(arm)
         test_leg_rows(arm)
+        test_process_answers(arm)
         # ---- the record->spec binding parser.
         # Every arm is a POSITIVE assertion on a classification, because the failure mode of a
         # head-scan is silence: a boundary set one line short reports "absent" for a conformant

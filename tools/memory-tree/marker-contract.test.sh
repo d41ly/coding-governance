@@ -299,6 +299,49 @@ if said != ["body"] * 4:
     sys.exit("set_region said %r" % said)' "$KIT_MT" "$O" "$C" || {
   echo "FAIL [marker-bearing body] set_region wrote a body holding a marker or malformed marker line, or refused it without naming the body line"; st=1; }
 
+# ---- THE DIRECT SPLICE (TOOL-dLightToll-3 AC6). `apply_region` writes a document holding each marker once, both
+# ---- whole lines, without walking it, and calls `set_region` for anything else. Each row must give the bytes
+# ---- `set_region` gives, or its refusal, and the four rows that can be spliced must not reach it, so this is
+# ---- no comparison of `set_region` with itself. RED with the single-occurrence test dropped, which splices the
+# ---- second pair and the second, malformed marker past. WHAT THIS DOES NOT CHECK: a marker family but this one.
+ncase=$((ncase+1))
+"$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import gen_build_index as G, tree_lib as L
+o, c, n, r = sys.argv[2], sys.argv[3], chr(10), chr(13)
+rows = (("plain pair", n.join(["head", o, "old", c, "tail", ""]), "new" + n, "splice"),
+        ("pair at the first line", n.join([o, "old", c, "tail"]), "new" + n, "splice"),
+        ("empty region", n.join(["head", o, c, "tail", ""]), "new" + n, "splice"),
+        ("empty body", n.join(["head", o, "old", c, ""]), "", "splice"),
+        ("CR pair", (r + n).join(["head", o, "old", c, "tail", ""]), "new" + n, "write"),
+        ("close on the last line", n.join(["head", o, "old", c]), "new" + n, "write"),
+        ("marker in prose", n.join(["the " + o + " line", o, "old", c, ""]), "new" + n, "write"),
+        ("body quoting a marker", n.join(["head", o, "old", c, ""]), "the " + o + " line" + n, "write"),
+        ("body opening on a marker", n.join(["head", o, "old", c, ""]), o + " x" + n, "refuse"),
+        ("second pair", n.join([o, "old", c, o, "old", c, ""]), "new" + n, "refuse"),
+        ("second malformed marker", n.join([o, "old", c, o + " x", ""]), "new" + n, "refuse"),
+        ("reversed pair", n.join([c, "old", o, ""]), "new" + n, "refuse"),
+        ("no pair", n.join(["head", "tail", ""]), "new" + n, "refuse"))
+bad, calls = [], []
+real = G.set_region
+def record_set_region(*args, **kw):
+    calls.append(1)
+    return real(*args, **kw)
+G.set_region = record_set_region
+for name, text, body, want in rows:
+    calls.clear()
+    try:
+        wrote = G.apply_region(text, o + n + body + c, "case")
+    except G.Problem:
+        wrote = None
+    try:
+        held = L.set_region(text, o, c, body)
+    except L.RegionError:
+        held = None
+    said = "splice" if not calls else "refuse" if wrote is None else "write"
+    if wrote != held or said != want:
+        bad.append("%s: %s, wanted %s, bytes %s" % (name, said, want, "equal" if wrote == held else "differ"))
+sys.exit("; ".join(bad) or 0)' "$KIT_MT" "$O" "$C" || {
+  echo "FAIL [direct splice] apply_region wrote other bytes than set_region, accepted what it refuses, or took the other path"; st=1; }
+
 # ---- NO MUTATION. Counting markers cannot see a rewrite — a permissive reader re-emits exactly one
 # ---- bare marker, so the count is identical whether the author's line survived or not. Compare the
 # ---- rendered marker LINES against the input, on the documents a permissive reader would rewrite.
