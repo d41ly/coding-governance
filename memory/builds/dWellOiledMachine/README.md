@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 173 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** SPECCED · 174 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -321,6 +321,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1013 — the last reds of the gate sweep over all 170 built units, and one mirror read that drops a key](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md) | 105 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md) | 107 | 2 | CLOSED | rev-3 | 2026-12-20 |
+| [TOOL-dWellOiledMachine-1019 — the two upgrade steps that stop this build's own landing](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md) | 107 | 2 | SPECCED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
@@ -333,7 +334,7 @@ TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968
 TOOL-dWellOiledMachine-977 TOOL-dWellOiledMachine-978 TOOL-dWellOiledMachine-979 TOOL-dWellOiledMachine-980 TOOL-dWellOiledMachine-981 TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-984 TOOL-dWellOiledMachine-990 TOOL-dWellOiledMachine-991 TOOL-dWellOiledMachine-992 TOOL-dWellOiledMachine-993
 TOOL-dWellOiledMachine-1000 TOOL-dWellOiledMachine-1001 TOOL-dWellOiledMachine-1002 TOOL-dWellOiledMachine-1003 TOOL-dWellOiledMachine-1004 TOOL-dWellOiledMachine-1005 TOOL-dWellOiledMachine-1006 TOOL-dWellOiledMachine-1007 TOOL-dWellOiledMachine-1008 TOOL-dWellOiledMachine-1009
 TOOL-dWellOiledMachine-1010 TOOL-dWellOiledMachine-1011 TOOL-dWellOiledMachine-1012 TOOL-dWellOiledMachine-994 TOOL-dWellOiledMachine-995 TOOL-dWellOiledMachine-996 TOOL-dWellOiledMachine-997 TOOL-dWellOiledMachine-998 TOOL-dWellOiledMachine-999 TOOL-dWellOiledMachine-1013
-TOOL-dWellOiledMachine-1015 TOOL-dWellOiledMachine-1016.
+TOOL-dWellOiledMachine-1015 TOOL-dWellOiledMachine-1016 TOOL-dWellOiledMachine-1019.
 
 Ids whose spec moved past its audited revision: TOOL-dWellOiledMachine-1@rev-1 TOOL-dWellOiledMachine-10@rev-1 TOOL-dWellOiledMachine-11@rev-1 TOOL-dWellOiledMachine-12@rev-1 TOOL-dWellOiledMachine-13@rev-1 TOOL-dWellOiledMachine-14@rev-1 TOOL-dWellOiledMachine-15@rev-1
 TOOL-dWellOiledMachine-16@rev-1 TOOL-dWellOiledMachine-17@rev-1 TOOL-dWellOiledMachine-18@rev-1 TOOL-dWellOiledMachine-19@rev-1 TOOL-dWellOiledMachine-2@rev-1 TOOL-dWellOiledMachine-20@rev-1 TOOL-dWellOiledMachine-21@rev-1 TOOL-dWellOiledMachine-22@rev-1 TOOL-dWellOiledMachine-23@rev-1
@@ -353,7 +354,7 @@ TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledM
 
 <!-- gen:build-coverage -->
 
-Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 171 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 172 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 61
 - carried in parts: 0 (none)
@@ -395,7 +396,7 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 171 spec
   `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-1012.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-994.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-19-spec-TOOL-dWellOiledMachine-995.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-996.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md` (PLAY-dClosedLoop-2),
   `spec/2026-12-19-spec-TOOL-dWellOiledMachine-998.md` (PLAY-dClosedLoop-2), `spec/2026-12-19-spec-TOOL-dWellOiledMachine-999.md` (PLAY-dClosedLoop-2), `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md` (PLAY-dClosedLoop-2),
-  `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md` (PLAY-dClosedLoop-2), `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md` (PLAY-dClosedLoop-2)
+  `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md` (PLAY-dClosedLoop-2), `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md` (PLAY-dClosedLoop-2), `spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0283, cl-dClosedLoop-0285, cl-dClosedLoop-0286, cl-dClosedLoop-0290, cl-dClosedLoop-0291, cl-dClosedLoop-0292, cl-dClosedLoop-0296, cl-dClosedLoop-0299, cl-dClosedLoop-0300, cl-dClosedLoop-0302, cl-dClosedLoop-0308, cl-dClosedLoop-0309,
   cl-dClosedLoop-0330, cl-dClosedLoop-0335, cl-dClosedLoop-0337, cl-dClosedLoop-0338
 <!-- /gen:build-coverage -->
@@ -505,7 +506,7 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 171 spec
 | 104 | `TOOL-dWellOiledMachine-1011` | no |
 | 105 | `TOOL-dWellOiledMachine-1013` | no |
 | 106 | `TOOL-dWellOiledMachine-1015` | no |
-| 107 | `TOOL-dWellOiledMachine-1016` | no |
+| 107 | `TOOL-dWellOiledMachine-1016`, `TOOL-dWellOiledMachine-1019` | yes |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 
