@@ -9053,7 +9053,7 @@ scan_landed_carry() { # slug · unit · commit -> 0 and the first LANDED archive
 #      this build's slug, and the ask witness reads that ask neither CLOSED nor WONTDO - the join
 #      `asks-disposed` already reads, and no second one;
 #   5. no CLOSED unit's spec declares a `consumes-from` edge onto it, because a closed half that needs
-#      the open half is not landable and is a HAND OFF instead.
+#      the open half is not landable: the run builds or retires that half, or defers its consumer with it.
 # Checked per unit in that order, each returning early with its own message. ONE witness call at HEAD
 # per close: conditions 1-3 and the filing half of 4 run for every unit first, then the status half of
 # 4 and condition 5. The spec-run test makes the one other call, at `base:`, at most once per close and
@@ -9171,7 +9171,7 @@ check_carry_forward() { # slug · run-state file · unit rows · non-terminal ro
         return 1
       fi
       if read_consumes_from "$_cf_csp" | grep -qxF -- "$_cf_id"; then
-        DOD_OUT="a CLOSED unit declares a consumes-from edge onto a DEFERRED unit, so the closed half needs the half that is not landing and the build cannot land partial; that is a HAND OFF under owner-decision: $_cf_c consumes-from $_cf_id"
+        DOD_OUT="a CLOSED unit declares a consumes-from edge onto a DEFERRED unit, so the closed half needs the half that is not landing and the build cannot land partial, so build or retire the open half, or defer its consumer with it, recorded with --park --pick: $_cf_c consumes-from $_cf_id"
         return 1
       fi
     done
@@ -11153,7 +11153,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
 # holds here unchanged - a finished or already-HELD record, a dirty tree, an unpublished tip under
 # `ANCHOR_SCOPE=published`, an unreaped keepalive, a live process. The release condition is fixed at
 # `owner`, so a hand-off owes no durable restart by construction. What it adds, each refused before
-# any write: the attribution guard on `owner-landing`, a parked decision under `owner-decision`, and
+# any write: the attribution guard on `owner-landing`, an OPEN decision under `owner-decision`, and
 # the roster, the ask freeze and the recipe, derived here and written inside `run_hold`'s one write
 # block through the HO_ globals, which are set for that one call and cleared on every return.
 HO_ACTIVE=""; HO_UNITS=""; HO_ASKS=""; HO_RECIPE=""
@@ -11186,6 +11186,26 @@ render_handoff_recipe() { # slug · run-state file -> the recipe on stdout; 1 wh
   printf 'in the primary tree: git merge --no-ff %s && %s && %s' "$br" "$LANDER" "$(read_settle_command "$slug")"
 }
 
+# TOOL-dSettledFork-2 - DOES ANY DECISION STILL WAIT. The position engine's `--open-decisions` is the one reader
+# of an open row, tails and disposition records both, so this reads its count and grades no record. Where the
+# loop kit does not resolve or does not answer, the tails alone are read, said on stderr: a pick the owner
+# overruled then reads settled, and an answered row open. It never reads that the landing needs the act.
+check_open_decision() { # slug · run-state file -> 0 where an open decision row stands; 1 with the reason in _od_note
+  local _od_n=""
+  _od_note="the record holds no decision row"
+  grep -qE '^[0-9][0-9-]*T[0-9:]*Z decision · item ' "$2" 2>/dev/null || return 1
+  _od_note="every decision row is picked or answered"
+  if run_loop_verb position.py --open-decisions "$1" && [ "$_bd_rc" = 0 ]; then
+    _od_n=${_bd_out##*$'\n'}; _od_n=${_od_n%$'\r'}
+    case "$_od_n" in "loop: open decisions · "*) _od_n=${_od_n##* · } ;; *) _od_n="" ;; esac
+    case "$_od_n" in 0) return 1 ;; ""|*[!0-9]*) ;; *) return 0 ;; esac
+  fi
+  echo "unattended: NOTE - the open decisions could not be read through the loop kit, so the tail of each decision row was read alone and no disposition record: $_bd_why" >&2
+  awk "$AWK_DECISION_TAIL"'
+    /^[0-9][0-9-]*T[0-9:]*Z decision · item / { parse_row($0); if (kind != "pick") n++ }
+    END { exit !n }' "$2"
+}
+
 run_handoff() { # slug · code · reason · reaped · unreachable
   local slug="$1" code="$2" reason="$3" reaped="$4" unreach="$5" rel units recipe rc
   check_slug "$slug" || return 1
@@ -11196,12 +11216,13 @@ run_handoff() { # slug · code · reason · reaped · unreachable
     fail 90 "--handoff takes --code owner-landing or --code owner-decision and no other: owner-landing when only the landing remains, owner-decision when a parked decision stands first, and any other stop is a --hold or an --abort: ${code:-none}"
     return 1
   fi
-  # S5 - a decision hand-off hands the owner a QUESTION, and the question is a parked decision row.
-  if [ "$code" = owner-decision ] && ! grep -qE '^[0-9][0-9-]*T[0-9:]*Z decision · item ' "$rel" 2>/dev/null; then
-    fail 91 "--handoff --code owner-decision requires a parked decision row in the record, because that row is the question the owner is handed, and a decision hand-off with none is a stop with no question in it; park it first with --park: $rel"
+  # S5 - a decision hand-off hands the owner a QUESTION, and the question is a decision row still OPEN: a fork
+  # the run picked is settled, and a run does not stop on it (TOOL-dSettledFork-2).
+  if [ "$code" = owner-decision ] && ! check_open_decision "$slug" "$rel"; then
+    fail 91 "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: pick the fork, record it with --park --pick, and go on to land; what still waits for the owner is the protocol's section of that name: $_od_note"
     return 1
   fi
-  # S3 - owner-decision is NOT guarded: it is the exit for an OWN red that needs a decision.
+  # S3 - owner-decision is NOT guarded: it waits on an open decision and claims nothing about the bar.
   if [ "$code" = owner-landing ]; then
     check_handoff_bar "$rel" || return 1
   fi
@@ -14847,8 +14868,7 @@ write_gates_staged() { # the bar's run record dir · paths staged beside the rec
 # is a claim about the bar, so it is backed by the bar's own record: a GREEN verdict tied to this
 # tree is admitted here, and anything else - a red, an untied or dirty bar, no bar at all - goes to
 # `check_inherited_override`, whose fail 83 admits only an all-INHERITED red. An OWN red is the
-# run's to fix, or to hand off as `owner-decision` with the decision parked, never a finished
-# landing waiting for an owner. WHAT IT DOES NOT BUY is what that function's header states: the run
+# run's to fix, never a finished landing waiting for an owner. WHAT IT DOES NOT BUY is what that function's header states: the run
 # writes both records under its own uid.
 check_handoff_bar() { # run-state file -> 0 when owner-landing is admitted; 1 after fail 83
   local rel=$1 f id gd d head v hh htc tm
@@ -16635,7 +16655,7 @@ $_bcopen"
       DOD_OUT=""
       local _ad_m _ad_f _ad_rev _ad_mb _ad_now _ad_was _ad_n _ad_rn _ad_id _ad_st _ad_row _ad_verb
       local _ad_slot _ad_by _ad_full _ad_isha _ad_grade _ad_closes _ad_adv _ad_sp _ad_u _ad_c
-      local _ad_own="" _ad_bc="" _ad_walked=0 _ad_dec _ad_resc _ad_wasrow _ad_specs
+      local _ad_own="" _ad_bc="" _ad_walked=0 _ad_decs _ad_dec _ad_resc _ad_wasrow _ad_specs
       _ad_rev=$(GIT rev-parse HEAD 2>/dev/null)
       _ad_m=$(mandate_of "$slug")
       _ad_now=$(backlog_blob_of "$slug" "$_ad_rev")
@@ -16727,18 +16747,19 @@ $_bcopen"
         fact "$rel" asks-ready >/dev/null
         _ad_grade=$(printf '%s\n' $_fact \
                     | ADG_ID="$_ad_id" awk -F= 'BEGIN { i = ENVIRON["ADG_ID"] } $1 == i { print $2; exit }')
-        _ad_dec=$(id_rows "$(grep -E '^[0-9][0-9-]*T[0-9:]*Z decision · ' "$rel" 2>/dev/null || true)" "$_ad_id" | head -1)
+        _ad_decs=$(grep -E '^[0-9][0-9-]*T[0-9:]*Z decision · ' "$rel" 2>/dev/null || true)
+        _ad_dec=$(id_rows "$_ad_decs" "$_ad_id" | head -1)
         _ad_resc=$(id_rows "$(grep -E "^[0-9][0-9-]*T[0-9:]*Z rescope · item ($(kinds_re "$PARK_ACTS_OWED")) " "$rel" 2>/dev/null || true)" "$_ad_id" | head -1)
         case "$_ad_st" in
           CLOSED|WONTDO) ;;
           *)
             case "$_ad_verb" in
               BLOCKED|DEFERRED)
-                # F3's first restriction: a READY ask held anyway owes the veto that stopped it.
-                # `--park`'s own M3 vocabulary is `veto 2` and `veto 3`; a hold with no veto named
-                # is a run choosing not to do work it had every input for.
-                if [ "$_ad_grade" = yes ] && ! printf '%s\n' "$_ad_dec" | grep -qE 'veto (2|3)'; then
-                  DOD_OUT="a mandated ask this run graded READY is held rather than answered, and no parked decision names the M3 veto that stopped it, so the hold is a choice nobody recorded: $_ad_id held by '$_ad_verb' on '${_ad_slot:-?}'"
+                # F3's first restriction: a READY ask held anyway owes the class that withholds it, or
+                # a row from before the tails its veto; a hold naming neither is a run choosing not to
+                # do work it had every input for.
+                if [ "$_ad_grade" = yes ] && ! check_hold_decision "$_ad_decs" "$_ad_id"; then
+                  DOD_OUT="a mandated ask this run graded READY is held rather than answered, and no parked decision names the withheld class that stopped it, or, on a row written before picks, the M3 veto, so the hold is a choice nobody recorded: $_ad_id held by '$_ad_verb' on '${_ad_slot:-?}'"
                   return 1
                 fi
                 # F3's second: a READY ask held on something THIS RUN filed is a run holding itself
@@ -17082,6 +17103,21 @@ measure_owed_parked() { # run-state path -> OP_OWED and OP_SETTLED, called direc
     END { print n - settled, settled + 0 }' "$1" 2>/dev/null)
   OP_OWED=${_op%% *}; OP_SETTLED=${_op##* }
   OP_OWED=${OP_OWED:-0}; OP_SETTLED=${OP_SETTLED:-0}
+}
+# WHICH ROW MAY HOLD A READY ASK (TOOL-dSettledFork-2). A withheld row naming the ask does, of any class. A row of
+# no tail does where its reason names veto 2 or veto 3 and no later pick of the same whole item settled it. A
+# picked row never does, whatever its text names. Every decision row is handed over, the ask's own found by
+# `id_rows`, because a settling pick need not name the ask. No disposition record is read here.
+check_hold_decision() { # every decision row · ask id -> 0 where one of them may hold the ask
+  HD_NAMED=$(id_rows "$1" "$2") awk "$AWK_DECISION_TAIL"'
+    BEGIN { n = split(ENVIRON["HD_NAMED"], a, "\n"); for (i = 1; i <= n; i++) { sub(/\r$/, "", a[i]); named[a[i]] = 1 } }
+    !/ · item / { next }
+    { sub(/\r$/, ""); parse_row($0) }
+    kind == "pick" { delete held[item]; next }
+    !($0 in named) { next }
+    kind == "withheld" { ok = 1 }
+    kind == "legacy" && why ~ /veto [23]/ { held[item] = 1 }
+    END { for (i in held) ok = 1; exit !ok }' <<<"$1"
 }
 # WHAT THE RUN DECIDED, one line per picked row, on the status and at the landing (TOOL-dSettledFork-1).
 print_pick_lines() { # run-state path -> the `pick — ` lines, or nothing

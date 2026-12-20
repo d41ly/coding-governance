@@ -167,9 +167,11 @@ What to do on each word:
   unit after `override specs-audited` is built from its spec as written and closes under a
   recorded `--override specs-audited`. On an `owner-stop` the dispatch line names the cited record
   as well, and an audit round recorded after the row takes the verdict back.
-- **`HOLD`:** a second line prints the recipe: `--park <slug> --item spec-audit-chain-ceiling`,
-  reap the keepalive, then `--handoff <slug> --code owner-decision --reaped <id>`, because `--hold`
-  refuses that code. An attended run asks the owner. A HOLD stays the answer until the owner moves
+- **`HOLD`:** a second line prints the recipe: `--park <slug> --item spec-audit-chain-ceiling
+  --reason <what stands> --withheld permission`, reap the keepalive, then
+  `--handoff <slug> --code owner-decision --reaped <id>`, because `--hold` refuses that code. Going past the
+  ceiling is an approval only you give, one of the few things under "What still waits for the owner" in
+  `memory/guides/UNATTENDED-PROTOCOL.md`. An attended run asks the owner. A HOLD stays the answer until the owner moves
   the ceiling or rules. A ruling to stop is recorded with `--record-round <slug> --owner-stop <path>`,
   and the verdict then reads `STOP`.
 

@@ -1,11 +1,16 @@
 # TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them
 
-**Status:** INPROGRESS · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-2-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-deviation-4.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-4.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-deviation-5.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-5.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-deviation-6.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-6.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-deviation-7.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-7.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-2-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-2-spec-brief.md) | research | — |
 

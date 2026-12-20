@@ -109,7 +109,7 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 
 ```bash
 unattended.sh --phase <slug> BUILDING --witness $(git rev-parse HEAD)
-unattended.sh --park <slug> --item "<the question>" --reason "<options; why refused>"
+unattended.sh --park <slug> --item "<the question>" --reason "<why>" --pick "<resolution>"|--withheld <class>
 unattended.sh --propose <slug> --item "<amendment>" --step "<step>" --reason "<why>"
 unattended.sh --refused <slug> --item <item tag> --key <instance key> --reason "<why>"
 unattended.sh --brief <slug> --unit <unit-id> --path <the brief file>
@@ -156,11 +156,7 @@ reaps with `CronDelete` before scheduling, and runs `delete_scheduled_task` only
 under `in-place` after `bash tools/push-main.sh --prepare --slug <slug>` and
 `unattended.sh --authorization <slug>`. Attest with `unattended.sh --attest <slug> --item keepalive-reaped|parked-decisions-surfaced`.
 
-**TWO items have NO override: `authorization-reachable` and
-`pieces-complete`.** An override on the
-authorization check IS the authorization check, so the verb refuses the pair rather than recording
-it; and one on `pieces-complete`, a recipe-mode run's claim it produced what was asked, is the
-run certifying its own output.
+**TWO items have NO override: `authorization-reachable` and `pieces-complete`**: protocol §1.
 
 **A `hold ·` line from `gates-green` is your next step, whatever its code.** The item prints one
 when the bar ended for a reason that is not this run's to fix: `host-degraded` until `probe gate`
@@ -200,7 +196,8 @@ the restart it prints: `delete_scheduled_task`, then `create_scheduled_task`.
 
 ## Hand it off
 
-Sound work the owner lands or decides:
+Every fork outside the protocol's "What still waits for the owner" is yours to pick and list in the
+wrap-up. Sound work whose landing is the owner's, or itself waits on that list:
 `unattended.sh --handoff <slug> --code owner-landing|owner-decision --reason "<why>" --reaped <id>`,
 never `--abort` (DISCARD). Once landed: `unattended.sh --settle <slug>`.
 

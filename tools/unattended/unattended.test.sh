@@ -13348,12 +13348,20 @@ hit  "$out" "--close --override gates-green is refused unless the attribution re
 out=$(run --abort tRun --code gate-red-out-of-scope --reason r)
 hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 
-# ---- AC6 and AC8: owner-decision needs a parked decision and is NOT guarded, so it is admitted over
-# ---- an OWN red once one is parked; under primary the recipe merges the run branch and names LANDER.
+# ---- AC6 and AC8: owner-decision needs an OPEN decision and is NOT guarded, so it is admitted over
+# ---- an OWN red once one stands; under primary the recipe merges the run branch and names LANDER.
+# ---- TOOL-dSettledFork-2 AC2 AC3: a record whose one decision is the run's own pick is refused writing
+# ---- nothing, and the withheld row beside it is admitted. Against a driver reading any decision row the
+# ---- picked record goes HELD.
 build_hold_fixture; seed_handoff_bar RED OWN; before=$(sum)
 out=$(run --handoff tRun --code owner-decision --reason r --reaped k1)
-hit  "$out" "--handoff --code owner-decision requires a parked decision row in the record, because that row is the question the owner is handed, and a decision hand-off with none is a stop with no question in it; park it first with --park"
+hit  "$out" "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: pick the fork, record it with --park --pick, and go on to land; what still waits for the owner is the protocol's section of that name: the record holds no decision row"
 same "AC6 a decision hand-off with no decision wrote nothing" "$(sum)" "$before"
+run --park tRun --item "which port" --reason "two fit" --pick "the lower one" >/dev/null; fixture; before=$(sum)
+out=$(run --handoff tRun --code owner-decision --reason r --reaped k1)
+hit  "$out" "what still waits for the owner is the protocol's section of that name: every decision row is picked or answered"
+miss "$out" "phase HELD"
+same "dSettledFork-2 AC2 a hand-off over a picked decision alone wrote nothing" "$(sum)" "$before"
 run --park tRun --item "which order lands it" --reason "options seen: a first or b first; refused: the order is the owner's" --withheld safety >/dev/null; fixture
 out=$(run --handoff tRun --code owner-decision --reason r --reaped k1)
 hit  "$out" "phase HELD · code owner-decision · until owner"
@@ -15962,16 +15970,20 @@ printf '# aFoo — asks\n\n## Asks\n- EXMP-aFoo-3 · filed 2026-09-01 · the fir
   > memory/builds/aFoo/BACKLOG.md
 git add -A >/dev/null; git commit -q -m foreignhold --no-verify
 hit "$(run --close tDisp)" "a mandated ask ended in none of the states this item admits"
-# ---- AC4 and AC20, the F3 hardening on a READY ask: a hold, then a hold with the veto named.
+# ---- AC4 and AC20, the F3 hardening on a READY ask: a hold, then a hold with the withheld class named.
 dispreset
 dispbacklog tDisp '- BLOCKED · EXMP-aFoo-3 · on EXMP-aFoo-4 · waiting\n'
 git add -A >/dev/null; git commit -q -m hold --no-verify
 run --preflight tDisp --keepalive-id KD-1 >/dev/null; git add -A >/dev/null; git commit -q -m pf --no-verify
 out=$(run --close tDisp)
-hit "$out" "a mandated ask this run graded READY is held rather than answered, and no parked decision names the M3 veto that stopped it, so the hold is a choice nobody recorded"
-run --park tDisp --item "EXMP-aFoo-3 cannot be answered here" --reason "veto 2: it changes a carrier no unit of this build scopes" --withheld safety >/dev/null
+hit "$out" "a mandated ask this run graded READY is held rather than answered, and no parked decision names the withheld class that stopped it, or, on a row written before picks, the M3 veto, so the hold is a choice nobody recorded"
+# ---- TOOL-dSettledFork-2 AC9: a pick naming a veto is the run's own choice and holds no READY ask; the
+# ---- withheld row after it does. The base grep of `veto 2` over the first row admitted the pick.
+run --park tDisp --item "EXMP-aFoo-3 cannot be answered here" --reason "veto 2: it changes a carrier no unit of this build scopes" --pick "leave it held" >/dev/null
+hit "$(run --close tDisp)" "and no parked decision names the withheld class that stopped it"
+run --park tDisp --item "EXMP-aFoo-3 cannot be answered here" --reason "it weakens a gate that grades this run" --withheld safety >/dev/null
 out=$(run --close tDisp)
-miss "$out" "no parked decision names the M3 veto"
+miss "$out" "no parked decision names the withheld class"
 miss "$out" "a mandated ask was neither delivered by a CLOSED unit"
 # ---- AC20: the same READY ask held on something THIS RUN filed under its own slug.
 dispreset
@@ -24623,7 +24635,7 @@ write_cf_closed_spec '- **consumes-from** `ARCH-tCarry-2` — the half it needs.
 write_cf_commit
 out=$(run --close tCarry)
 hit  "$out" "$CF_UNMET"
-hit  "$out" "a CLOSED unit declares a consumes-from edge onto a DEFERRED unit, so the closed half needs the half that is not landing and the build cannot land partial; that is a HAND OFF under owner-decision: ARCH-tCarry-1 consumes-from ARCH-tCarry-2"
+hit  "$out" "a CLOSED unit declares a consumes-from edge onto a DEFERRED unit, so the closed half needs the half that is not landing and the build cannot land partial, so build or retire the open half, or defer its consumer with it, recorded with --park --pick: ARCH-tCarry-1 consumes-from ARCH-tCarry-2"
 miss "$out" "carried forward —"
 
 # ---- AC3 — the ask, three ways and the missing contract: absent from this build's BACKLOG.md,

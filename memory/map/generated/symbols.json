@@ -8773,6 +8773,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_hold_decision",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_hold_live",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -9871,6 +9876,11 @@
       "id": "check_one_variable",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_open_decision",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_open_fence",
@@ -38881,6 +38891,11 @@
       "id": "render_offender_keys",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "render_open_decisions",
+      "kind": "function",
+      "file": "tools/loop/position.py"
     },
     {
       "id": "render_order",
