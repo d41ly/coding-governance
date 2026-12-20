@@ -551,6 +551,8 @@ def main(argv=None) -> int:
               + " ".join(step for step, _ok, _read in done))
         return 2
     red = [step for step, ok, _read in done if not ok]
+    # The pooled runner's trailer, printed red or green, so a completed run is a reading.
+    print(f"{SAY}: ({len(done)} assertions executed)", flush=True)
     print(f"{SAY}: {'STOPPED' if red else 'LANDED'} · {len(done) - len(red)} of {len(STEPS)} steps · first red "
           f"{red[0] if red else 'none'} · {fx['driver_calls']} driver calls · {time.monotonic() - began:.0f} s · "
           f"kits {kits[2] or 'the tree'}")
