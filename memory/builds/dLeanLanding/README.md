@@ -64,7 +64,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing](spec/2026-12-20-spec-TOOL-dLeanLanding-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
+| [TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing](spec/2026-12-20-spec-TOOL-dLeanLanding-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-21 |
 | [TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk](spec/2026-12-20-spec-TOOL-dLeanLanding-2.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width](spec/2026-12-20-spec-TOOL-dLeanLanding-3.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-20 |
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-20 |
