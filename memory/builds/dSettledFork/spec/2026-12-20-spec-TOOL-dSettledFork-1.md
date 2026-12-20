@@ -23,6 +23,7 @@
 | [2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md) | research | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-1-fold.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-1-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
