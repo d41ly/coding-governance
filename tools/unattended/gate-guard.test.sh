@@ -1047,11 +1047,11 @@ else echo "FAIL SUITE_GRANT_DIR [$gr_got] != scratch-guard's [$gr_want]"; fail=$
 # print the no-grant line; a later lift row grants again; a directory in the log's place grants nothing.
 # RED on the hook at 21816741: GR9's verb is no candidate there, and no refusal is read. What these do
 # not check: a manifest the conf places away from the kits, and a driver outside the repository.
-mkdir -p "$GR/tools/unattended"
-printf '#!/usr/bin/env bash\necho stub\n' > "$GR/tools/unattended/unattended.sh"
+mkdir -p "$GR/$KIT_REL"
+printf '#!/usr/bin/env bash\necho stub\n' > "$GR/$KIT_REL/unattended.sh"
 printf '%s\n' '[{"name": "held-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/ka.test.sh"]},' \
-  ' {"name": "shared-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/kb.test.sh"]}]' > "$GR/tools/gate-legs.json"
-GR_PAY='bash tools/unattended/unattended.sh --pay-leg x --leg "held-leg"'
+  ' {"name": "shared-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/kb.test.sh"]}]' > "$GR/${PFX}gate-legs.json"
+GR_PAY="bash $KIT_REL/unattended.sh --pay-leg x --leg \"held-leg\""
 GR_L="$GR/.git/suite-grants/refusals.log"
 set_grant_phase VERIFYING
 run_grant "GR9 the verb's command at VERIFYING -> allow" 0 s1 "$GR_PAY"
@@ -1062,7 +1062,7 @@ run_grant "GR9 the verb's command at BUILDING -> allow" 0 s1 "$GR_PAY"
 if check_grant_absent; then echo "ok   GR9 nothing is granted at BUILDING"; pass=$((pass+1))
 else echo "FAIL GR9 the verb's leg was granted at BUILDING"; fail=$((fail+1)); fi
 set_grant_phase VERIFYING
-run_grant "GR9 the verb naming the shared decoy -> allow" 0 s1 'bash tools/unattended/unattended.sh --pay-leg x --leg shared-leg'
+run_grant "GR9 the verb naming the shared decoy -> allow" 0 s1 "bash $KIT_REL/unattended.sh --pay-leg x --leg shared-leg"
 if check_grant_absent; then echo "ok   GR9 a leg whose suite name kb's tracked suite shares grants nothing"; pass=$((pass+1))
 else echo "FAIL GR9 a shared suite name was granted through the verb"; fail=$((fail+1)); fi
 for gr_case in "s1|-|this session" "s9|refs/heads/b|this branch"; do
