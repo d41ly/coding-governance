@@ -11708,6 +11708,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_source_owned",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "check_source_rows",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -16228,9 +16233,24 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_handed_block",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "derive_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "derive_handoff_files",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_handoff_head",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "derive_harness_kind",
@@ -16996,6 +17016,11 @@
       "id": "derive_literal",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "derive_literal_map",
+      "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
       "id": "derive_liveness",
@@ -24263,6 +24288,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "measure_role_growth",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "measure_round_count",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -27621,6 +27651,11 @@
       "id": "read_base_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "read_base_source",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "read_base_version",
@@ -33498,6 +33533,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_role_parts",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_role_reads",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -35071,6 +35111,11 @@
       "id": "read_tracked_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tracked_text",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_tracked_views",
@@ -48711,6 +48756,11 @@
       "id": "scan_chain_specs",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "scan_cited_keys",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "scan_claimed_paths",

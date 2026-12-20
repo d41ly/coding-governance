@@ -1085,7 +1085,7 @@ tools/drift-audit/selftest.py::test_aborted_work_landed.write_record	none	1	a052
 tools/drift-audit/selftest.py::test_base_is_remote_tracking.read_signal_values	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_baselines.run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_conf_parser_matches_bash	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/drift-audit/selftest.py::test_cutoff_keys_armed.write_cutoffs	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/drift-audit/selftest.py::test_cutoff_keys_armed.write_cutoffs	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/drift-audit/selftest.py::test_dead_streaks.write_hist	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_drift_delta.build_group	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_drift_delta.measure_delta	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1144,6 +1144,7 @@ tools/gate-lint/ps-hygiene.py::_selftest.run_quiet	none	1	a052fc6b1c3de8f630a8aa
 tools/gate-lint/ps-hygiene.py::case_collisions	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/ps-hygiene.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/ps-hygiene.py::missing_bom	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/gate-lint/sh_hygiene.py::derive_literal_map.build_frame	none	1	aadd5f11b0d73df0180b47238c5419fb50b5b345	seeded
 tools/gate-lint/sh_hygiene.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::print_populations	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::print_probe_populations	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1724,7 +1725,7 @@ tools/lexicon/scaffold_lexicon.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/lexicon/selftest.py::build_ts_reader.read_defs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/lexicon/selftest.py::run_staged	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/lexicon/selftest.py::run_staged	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/lexicon/selftest.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/auto_memory.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2314,7 +2315,7 @@ tools/memory-tree/deviation_join.py::Fixture.set_branch	none	1	a052fc6b1c3de8f63
 tools/memory-tree/deviation_join.py::Fixture.set_moved_clause	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::Fixture.write_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::check_blob_reader.read_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/deviation_join.py::check_staged_arms.run_staged_verb	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/memory-tree/deviation_join.py::check_staged_arms.run_staged_verb	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/deviation_join.py::check_tracked_population.read_ids	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::extract_authored_set.write_bodies	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2622,7 +2623,7 @@ tools/memory-tree/ratchet.py::run_plant_ceiling_raised	none	1	a052fc6b1c3de8f630
 tools/memory-tree/ratchet.py::run_plant_ceiling_widened	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_cutoff_blank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_cutoff_later	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/ratchet.py::run_plant_cutoff_row.write_row	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/memory-tree/ratchet.py::run_plant_cutoff_row.write_row	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/ratchet.py::run_plant_gain	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_gain_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_gain_widened	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2690,7 +2691,7 @@ tools/memory-tree/routed_commits.py::run_selftest.run40	none	1	a052fc6b1c3de8f63
 tools/memory-tree/routed_commits.py::run_selftest.run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_limits_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_log_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/routed_commits.py::run_selftest.run_message_verb	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/memory-tree/routed_commits.py::run_selftest.run_message_verb	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/row_grammar.py::ParsedRow.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/row_grammar.py::build_rotated_re	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/row_grammar.py::cmd_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2922,7 +2923,6 @@ tools/playbook/gov_tag.py::run_plant.run_collect	none	1	a052fc6b1c3de8f630a8aa83
 tools/playbook/gov_tag.py::run_plant.run_lock_save	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.write_commit_texts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/gov_tag.py::run_positional_plant.derive_block	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/playbook/gov_tag.py::run_positional_plant.read_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::write_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::write_files	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3499,6 +3499,7 @@ tools/roles/adopt-roles.test.sh::write_fixture_policy	none	1	2c97cf8dc77e74b5666
 tools/roles/check_roles.py::check_roles.add_defect	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::check_roles.check_twin_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/check_roles.py::read_base_source.run_git	none	1	aadd5f11b0d73df0180b47238c5419fb50b5b345	seeded
 tools/roles/handoff.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_agent_lines.load_resolved	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_agent_lines.resolve_repo_path	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

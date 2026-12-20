@@ -30,17 +30,35 @@ in one place.
   whose commits touched the file, which may not be the one that grew it.
 
 - **A role body that grew still refuses under `warn`.** The `roles catalogue` leg's R5 measures each
-  role's static block against its `budget`. Under `warn`, a role over its budget whose source grew
-  since the compare base, its `budget:` line left out and carriage returns removed, is a defect:
+  role's static block against its `budget`. Under `warn`, a role over its budget whose source your
+  repository owns and grew since the compare base is a defect:
 
   ```text
   roles: tools/roles/agents/gov-x.agent.md: R5 — static block is 9400 bytes, over its 9306-byte ceiling, and its source grew from 8100 to 8194 bytes since 1a2b3c4d (merge-base of HEAD and origin/main): trim it or raise its budget
   ```
 
-  Trim the role or raise its `budget:` in the same diff; raising it is never read as growth. A role
-  over its budget whose source did not grow keeps the `BUDGET WARN` line. Where the compare base does
-  not resolve, no remote or no fetched default branch, the warn line adds `; growth not graded:` and
-  the reason. Growth through the charter excerpt or a rules line is not graded.
+  Trim the role or raise its `budget:` in the same diff; raising it is never read as growth, since
+  the front matter's `budget` key is left out of both sizes, as carriage returns are. A body line
+  opening `budget:` counts. A role over its budget whose source did not grow keeps the `BUDGET WARN`
+  line. Growth through the charter excerpt or a rules line is not graded.
+
+  The install receipt, `.governance/install.json`, decides who owns a role file. You own it where its
+  row has the role `adopter-owned` or the evidence `unattributed`, since that row records your own
+  bytes, and otherwise once its bytes differ from the ones its row records, line endings apart. So an
+  install or update of the roles kit is never a growth defect, however much longer the new role is.
+  The warning stays and says why:
+
+  ```text
+  BUDGET WARN — role-body · tools/roles/agents/gov-x.agent.md · 9400 bytes over 9306 · budgets.enforce is warn; growth not graded: kit-owned source, its bytes the ones .governance/install.json records
+  ```
+
+  The same `; growth not graded:` names the reason where the receipt is missing or has no row for the
+  file, the compare base does not resolve (no remote, or no fetched default branch), the base holds
+  no roles kit, or a git read of the base fails.
+
+  Two files you edited still read as kit-owned, so their growth is not graded until you edit them
+  again: one an update merged gov's changes into, and one whose edit the adoption recorded as gov's,
+  because you adopted it with `--pin` or while the edit was unstaged.
 
 - **Make every cap refuse:**
 

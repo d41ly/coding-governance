@@ -18,6 +18,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-fold.md) | research | — |
+| [2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md](../reviews/2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md) | diff-review | TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md](../../dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md) | log | TOOL-dGradedGrowth-5 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 |
 
 <!-- /gen:spec-records -->
 

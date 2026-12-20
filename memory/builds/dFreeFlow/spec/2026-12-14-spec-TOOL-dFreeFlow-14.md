@@ -25,6 +25,9 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
+| [2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md](../reviews/2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md) | diff-review | TOOL-dFreeFlow-13 TOOL-dFreeFlow-15 |
+| [2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md](../../dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md) | log | TOOL-dGradedGrowth-4 |
+| [2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md](../../dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md) | log | TOOL-dGradedGrowth-5 TOOL-dFreeFlow-13 TOOL-dFreeFlow-15 |
 
 <!-- /gen:spec-records -->
 
