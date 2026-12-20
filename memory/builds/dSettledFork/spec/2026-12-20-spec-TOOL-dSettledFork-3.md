@@ -9,6 +9,7 @@
 | [2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md](../build/2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md) | red-fix | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-widen-1.md](../build/2026-12-20-build-TOOL-dSettledFork-3-widen-1.md) | widen | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-widen-2.md](../build/2026-12-20-build-TOOL-dSettledFork-3-widen-2.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |

@@ -71,7 +71,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | OPEN | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 3 record folder(s).
+Records: 24 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -106,8 +106,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md`, `2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md` and 9 more under prompts/ |
 | deviation | `2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md` and 3 more under build/ |
+| red-fix | `2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md` |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
-| widen | `2026-12-20-build-TOOL-dSettledFork-3-widen-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-widen-1.md` |
+| widen | `2026-12-20-build-TOOL-dSettledFork-3-widen-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-widen-1.md` and 2 more under build/ |
 | logs | `2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->

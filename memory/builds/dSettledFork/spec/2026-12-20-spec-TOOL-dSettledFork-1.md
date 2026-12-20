@@ -11,6 +11,8 @@
 | [2026-12-20-build-TOOL-dSettledFork-1-deviation-2.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-2.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md](../build/2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md) | disposition | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-widen-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-3.md) | widen | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-widen-4.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md) | log | — |

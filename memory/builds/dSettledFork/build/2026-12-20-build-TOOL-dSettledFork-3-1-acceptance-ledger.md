@@ -7,7 +7,7 @@ No merge bar or whole self-test suite ran in the pass, and no gate leg but the n
 answered OK for the five new hook functions and the four new fixture functions. Every observation below
 is the builder's pass-time probe on 2026-12-20, node d, from base `f65d57729da0`. `AF` is
 `bash tools/hooks/actions-free.fixture.sh --plant`, run once with the base hook copied into place and
-again with the changed one; the base reading is the red. Over the 36 calls of the
+again with the changed one; the base reading is the red. over the 36 calls (PINNED) of the
 six new cases, 8 went from exit 2 to exit 0, 26 stayed at 2 and 2 at 0. The rows these cases feed in
 `tools/hooks/scratch-guard.test.sh` are the spec's two `New arm:` lines: their RED-first observation and
 the suite's run are owed at the close. One check went past the pass's bound: the builder ran the suite's
