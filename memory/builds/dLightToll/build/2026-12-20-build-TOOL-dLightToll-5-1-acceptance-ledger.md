@@ -30,3 +30,5 @@ same packet door, so the two differ in this unit alone; it and the new one ran i
 - AC7 — `cmp` — the base's stdout, from the archive and from `tools/`, and the new one's were the same 3688 bytes, exit 0.
 - AC8 — `0 packet(s) checked · only dLightToll's, by SPEC_TOKENS_PACKETS_OF` — the one line `diff` named against AC7's output, over 2 live runs. The table above holds the times.
 - AC9 — `grep -c` — 1 in each copy of the verbs guide, and `cmp` found them identical.
+- seen-red — `spec-tokens self-test` — red `7e4a6e2c26` — green `7e4a6e2c26` — the seven packet-scope arms, by direct check over copies of `tools/`: all passed clean; a pool of one worker failed the side-by-side arm, the scope test dropped failed five, the unchecked slugs kept out of `seen_waived` failed the waiver arm, and the `packet` line dropped failed the keying arm
+- seen-red — `unattended driver selftest shard 3/8` — red `7e4a6e2c26` — green `7e4a6e2c26` — the two packet-scope arms, by direct check in a scratch repository with the driver sourced: both passed clean; the variable cut from either call failed the first, and a checker that ignores the scope failed the verdict pair
