@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk
 
-**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-20-build-TOOL-dLeanLanding-2-widen-3.md](../build/2026-12-20-build-TOOL-dLeanLanding-2-widen-3.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
+| [2026-12-21-prompt-TOOL-dLeanLanding-2-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-2-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-2-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-2-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -76,6 +77,8 @@ Every citation was read at BASE `8350e9ec`.
 | The spec map is one batched blob read | `tools/memory-tree/routed_commits.py#load_spec_paths` |
 | Every git call is counted under a lock, so threads may share the runner | `tools/memory-tree/routed_commits.py#run_git` |
 | The deviation join walks git logs under `min(PICKAXE_JOBS_MAX, CPUs)` threads | `tools/memory-tree/deviation_join.py#read_row_commits` |
+| The deviation join is imported lazily, at call time, inside the function that uses it | `tools/memory-tree/routed_commits.py#check_deviation_join` |
+| The memory-tree kit refuses at import where its directory is not inside a git repository | `tools/memory-tree/id_grammar.py#repo_root` |
 | The suite slices the function alone, with the resolver beside it | `tools/run-gates/run-gates.test.sh`, block 9e3 |
 
 ### The many-path form (S1, S2)
@@ -100,9 +103,10 @@ same answers, the same Refusals and the same git calls as today. Where `load_uni
 None, every path of the many-path form answers `''`, as each single call does today.
 
 Each path is walked by its own `git log --no-merges <range> -- :(literal)<path>`, today's argv, in a
-thread pool of `min(deviation_join.PICKAXE_JOBS_MAX, os.cpu_count() or 1)` workers. The bound is
-imported from the deviation join at call time, as `main` already imports that module lazily, so the
-kit's most concurrent git logs stay one fact. Every leg has ended when the scan runs, so the bound
+thread pool of `min(deviation_join.PICKAXE_JOBS_MAX, os.cpu_count() or 1)` workers.
+`read_newest_units` imports the deviation join at call time, as `check_deviation_join` and
+`run_selftest` already import it lazily, so the kit's most concurrent git logs stay one fact.
+`main` holds no import of that module. Every leg has ended when the scan runs, so the bound
 does not read `GATE_JOBS`. The watchers that still run are sleeping loops. The design record's probe
 answered 126 subjects in 4.5 s at a bound of 8 (DERIVED,
 `2026-12-20-build-TOOL-aDietedBar-2-warn-walk.py`).
@@ -228,7 +232,11 @@ SCRATCH=<the run's scratch directory, outside the repository>
 R=<a short path under %TEMP%, such as %TEMP%/ll2>
 git show 8350e9ec:tools/run-gates/run-gates.sh > "$SCRATCH/base-run-gates.sh"
 mkdir -p "$R/base" && git archive 8350e9ec tools | tar -x -C "$R/base"
+git init -q "$R/base"
 ```
+
+`$R/base` is a git repository so that BASE's memory-tree kit imports there: outside one, it refuses
+at import, and every subject would read `the attribution failed` under either runner.
 
 **Fixture X** is a repository at `$R/x` built by `routed_commits.build_fixture` with
 `set_fixture_conf`: `init`; the two specs `SPEC1` and `SPEC2`; `TOOL-tFix-1: grows the guide`
@@ -320,6 +328,9 @@ section 6 over the staged break, and runs a suite itself only on the owner's typ
 
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief`'s
   unit 2 and the design record's U2, grounded at `8350e9ec`.
+- rev-2 · 2026-12-21 · §4 · §6 · folded `2026-12-20-build-TOOL-dLeanLanding-2-deviation-1` (AC4's BASE
+  tree is a git repository) and `2026-12-20-build-TOOL-dLeanLanding-2-deviation-2` (the lazy import's
+  precedent is `check_deviation_join`, not `main`).
 
 ## 10. Reuse audit
 

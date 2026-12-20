@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing
 
-**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dLeanLanding-1-widen-1.md](../build/2026-12-20-build-TOOL-dLeanLanding-1-widen-1.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
+| [2026-12-21-prompt-TOOL-dLeanLanding-1-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-1-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-1-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-1-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -360,6 +361,15 @@ New arm: `tools/unattended/unattended.test.sh` · covers AC1 AC2 AC3 AC4 · an h
 The suite is slow, so the main loop observes this arm RED and GREEN at the close by the probe in
 section 6 over the staged break, and runs the suite itself only on the owner's typed opt-in.
 
+The suite changes one existing block besides, and adds no arm for it. In the inherited-red block of
+`TOOL-dDerivedDocket-24`, the stub generator `bin/asks.sh` that
+`tools/unattended/unattended.test.sh#write_ih_asks` declares as `ASKS_CMD` also lists every filed id
+of the fixture's backlogs when no `--ready` is passed, then an `examined` line counting them, so the
+block's reuse arms read the listing the close now reads once. Those arms, `TOOL-dUnstuckLanding-16`'s
+AC6 and AC23, reach `write_inherited_asks`, whose lookup now reads `$ASKS_CMD --tsv`; a stub that
+answered that form with no rows would file a second ask where each arm asserts a reuse. Their own
+assertions are the check of this change.
+
 ## 8. Open questions
 
 - **F1** — Where does the one read live, and when is it dropped?
@@ -387,6 +397,8 @@ section 6 over the staged break, and runs the suite itself only on the owner's t
 
 - rev-1 · 2026-12-20 · initial draft, from `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief`'s
   unit 1 and the design record's U1, grounded at `8350e9ec`.
+- rev-2 · 2026-12-21 · folds `2026-12-20-build-TOOL-dLeanLanding-1-deviation-1`: section 7 says
+  the inherited-red block's stub generator lists every filed id when no `--ready` is passed.
 
 ## 10. Reuse audit
 
