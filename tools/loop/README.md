@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.18 -->
+<!-- gov:kit loop@1.19 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -94,9 +94,9 @@ after the probe lines. `read_attendance` returns `{value: adds}` once the rows h
 `confirm-before-act` one before each item whose actor is a role, cause `attendance`, a position
 `autonomy` already gates keeping its gate, and a value no row declares refuses the list. Each gate is
 held until the owner's disposition record of its tag, as every owner gate is. Under an attended value
-`list` ends with `breakpoints: attendance · <value> · adds <members>`, naming `announce` a stand-in for
-dWellOiledMachine and `ask-live` one for dFurnishedOrders, whose builds change their entries in
-`ATTENDANCE_INTERACTIONS` when they land the mechanism. The plants `attendance-actor`,
+`list` ends with `breakpoints: attendance · <value> · adds <members>`, naming `ask-live` a stand-in for
+dFurnishedOrders, whose build changes its entry in `ATTENDANCE_INTERACTIONS` when it lands the
+mechanism; `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
 `attendance-member` and `attendance-twice` of `loop_lib.py`, and `attendance-values`,
 `attendance-missing` and `attendance-plan` of `breakpoints.py`, hold both halves.
 
@@ -118,6 +118,15 @@ table above, transcribed from the flow-steps record's five step tables.
 | `witness` | `{ class, by }`, as a step's |
 | `owner` | the build that owns it |
 | `routes` | an inline table, one target per outcome: a declared item, `transition`, or `stand-in:{prefix}/<home>/<file>` |
+| `script` | optional, the harness script the item's act calls, a path from the repository top |
+| `allow` | optional, the shell commands that act may run from its main loop, a list of permission-rule entries |
+
+**The launch keys** (TOOL-dWellOiledMachine-1001). `script` and `allow` travel two routes from the one composed
+row. `derive_composed_declaration` passes both to the roles kit, whose work order shows them as `### script` and
+`### allow`; `position.py`'s `derive_frontier` puts each on the item's entry where the row declares it, `next`
+included, which the runtime kit hands the act's named call, the one place they are enforced. No gov row carries
+either, so every act's shell list is empty. `check_item_declarations` grades their shape alone: that a script
+exists is the named call's, and how far a rule reaches is nobody's.
 
 **The actor and the role defaults** (TOOL-dDeclaredLoop-9). `check_item_declarations(items, roles,
 why)` grades each row's actor: one string fullmatching `ACTOR_FORM`, `<kind>:<name>`, its kind in
@@ -643,12 +652,16 @@ refusing the draw where another live run is a patch of the same origin. The plan
 `patch-concurrent` observe both. `count --build <slug> --item <item>` prints `count_returns`' answer for
 one item, `<n> converging|non-converging`, its draws against `flow.route-backs`: the adopt program's
 decisions verb draws one `re-dispatch` per below-floor round and reads it, so its round bound is the
-budget's and never a caller's flag (TOOL-dLinkedLibrary-8 S6).
+budget's and never a caller's flag (TOOL-dLinkedLibrary-8 S6). `disposition --build <slug> --item <tag>`
+prints `loop: budget · disposition · <tag> · <word> · <path>`, exit 0, for the newest disposition record of
+that item, its path last, or `… · <tag> · unrecorded`, exit 1; the runtime kit's `ratify.py` finds the
+commit of the owner's plan-gate record through it (TOOL-dWellOiledMachine-1003).
 
 ```bash
 python <prefix>/loop/budget.py draw --build <slug> --cause <cause> --item <item>
 python <prefix>/loop/budget.py origin --build <slug>
 python <prefix>/loop/budget.py count --build <slug> --item <item>
+python <prefix>/loop/budget.py disposition --build <slug> --item <tag>
 python <prefix>/loop/budget.py --fixture --plant attr-missing
 ```
 
@@ -852,8 +865,8 @@ The items are a registered kind (TOOL-dDeclaredLoop-24): the kinds register's `k
 overlay, `.governance/instructions.toml`, as it does any registered kind's row; its own item's tag holds
 `adopter` at the schema's owner seat, segment 2. The schema declares each key of a gov item but `tag` as
 a field: `needs` an open set widened by removing a need, `inputs` and `routes` open sets widened by
-adding, `routes` patched whole; `step`, `witness` and `outcomes` fixed by a principle, and `actor`,
-`allowance`, `returns` and `owner` fixed by their undeclared class. Its `[[fixed-row]]` set is each
+adding, `routes` patched whole, and `allow`, which no gov item carries, widened by adding;
+`step`, `witness` and `outcomes` fixed by a principle, and `actor`, `allowance`, `returns`, `owner` and `script` fixed by their undeclared class. Its `[[fixed-row]]` set is each
 step's exit item and the floor item `item.test.verdict`, which no repository row amends, supersedes or
 excludes.
 
@@ -1113,7 +1126,7 @@ python <prefix>/loop/factories.py --selftest
 | `read_role_defaults(kit_dir, root=None)` | `(roles, "")`, the roles kit's catalogue as its `load_roles` reads it, or, with `root`, the roles composed in the repository there, or `(None, why)` where that kit does not resolve or read; `LoopError` where that composition refuses |
 | `derive_composed_declaration(row, roles, members, where)` | the object the `declaration` verb prints for one composed item row, its role actor read at the slot it names; `LoopError` for an `adopter.` actor at a slot another tag holds |
 | `resolve_item_declaration(item, roles)` | `{inputs, allowance, returns, source}` of one item row, a role item's absent fields its role's, `source` per field `item`, `role:<slot>`, `pending` or `unarmed` |
-| `check_item_declarations(items, roles, why)` | `(lines, refusals)`: one `loop: item` line per item and the count line, and a refusal per actor, missing field, copy or widened allowance |
+| `check_item_declarations(items, roles, why)` | `(lines, refusals)`: one `loop: item` line per item and the count line, and a refusal per actor, missing field, copy, widened allowance or malformed `script` or `allow` |
 | `derive_item_scope(kit_dir, root, tags, units=None)` | one `loop: scope` line per item, its load set as `load_sets.py derive` lists it, or `unarmed` |
 | `check_attendance_rows(rows)` | `(lines, refusals)`: one `loop: attendance` line per `[[attendance]]` row, and a refusal per row shape that does not hold, a member outside `ATTENDANCE_INTERACTIONS` included |
 | `read_attendance(kit_dir)` | `{value: adds}` of the `[[attendance]]` rows once they hold; `LoopError` naming the first refusal, or a definition declaring no row |
@@ -1195,7 +1208,8 @@ drive rows by `order` and pick each role's practices by its reach word.
   `actor-two` (item.build.unit-pass given a list of two actors), `actor-bad-kind` (its actor
   `agent:x`), `witness-missing` (its witness taken off), `allowance-missing` (item.plan.place's
   allowance taken off), `role-copy` (item.build.unit-pass given its role's `writes`, `product`),
-  `role-widen` (item.design.seams, a `role:gov-reuse-scout` item, given `product`), each exiting 1;
+  `role-widen` (item.design.seams, a `role:gov-reuse-scout` item, given `product`), `allow-not-list`
+  (item.build.unit-pass given the string `x` as `allow`) and `script-empty` (its `script` empty), each exiting 1;
   `role-pending` (item.build.unit-pass's actor `role:gov-no-such-role`, printed `pending`) and
   `roles-no-kit` (the roles kit resolved from an empty scratch directory under the host temp
   directory, every role item printed `unarmed`), each exiting 0. `scope-selected` and
@@ -1235,7 +1249,7 @@ drive rows by `order` and pick each role's practices by its reach word.
   declaration as one line of sorted JSON (TOOL-dBoundRoles-3 §8 F5, F6; TOOL-dBoundRoles-91):
   `resolve_item_declaration`'s `inputs`, `allowance`, `returns` and `source` for the row, a role item's absent
   fields its role's through `read_role_defaults`, beside the row's `tag`, `actor`, `step`, `outcomes` as
-  `derive_outcome_set` derives them, and `witness`. Gov's definition is checked through `read_items` first; the
+  `derive_outcome_set` derives them, `witness`, `script` and `allow`, null where the row has none. Gov's definition is checked through `read_items` first; the
   row is then the composed one `read_composed_items` answers for the git work tree holding `--root`, the working
   directory where absent, at its HEAD, so an item, a patch or a role of the repository's overlay counts, and gov's
   row where the composition is unarmed. An actor `role:adopter.<name>` takes the fields of the composed role whose

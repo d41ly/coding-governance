@@ -29,8 +29,8 @@ grammar is implementation detail and does not belong in a ruleset every session 
 The spawn guard's matcher is the exact pair `Workflow|Agent`. `Workflow` alone leaves direct spawns
 unguarded. `settings-merge.py` with no `--fragment` wires it from the roles kit's
 `spawn-guard.fragment.json`, and an install whose wired command still names the retired hook moves through the
-upgrade step `agent-cap/spawn-guard-to-roles-pack`, which wires the pack FIRST and unwires the old command
-SECOND, for the reason below, and restores the settings file byte-identical on its down.
+upgrade step `agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack FIRST and unwires the old command
+SECOND, for the reason below, and restores the settings file and the pack table byte-identical on its down.
 
 **ONE COPY SHIPS, and the wired command names it.** Until `TOOL-dRetiredFork-14` this hook was
 installed to `{prefix}/hooks/` AND `.claude/hooks/`, byte-identical, and the wired command named the
@@ -74,7 +74,7 @@ the hook-destinations gate expand them identically, and the gate refuses when th
 `check-wiring.sh`'s whitespace-stripped view — space-free, therefore — and it may lead with a dash:
 the card fragments use `--write` and `--replay` — and BOTH readers join on the marker AND the hook's
 basename, so an adopter's own hook carrying `--write-log` is never taken for the card writer. A
-SessionStart fragment ALWAYS declares a matcher from `startup|resume|clear|compact`; the merger
+SessionStart fragment ALWAYS declares a matcher from `startup|resume|clear|compact|fork`; the merger
 re-matches an entry it finds under the wrong one, and `check-wiring.sh`'s card arm reds on a CARD
 entry under a matcher that is not its fragment's, because a SessionStart hook that never fires looks
 exactly like one that is wired. The `check-wiring.sh --session` and process-monitor session entries
@@ -389,7 +389,7 @@ runtime call no hook sees.
 every level resolved; an index without it adds no rule and prints nothing, and one whose `effort` is
 not the renderer's shape is a broken index. The hook spawns no interpreter and reads no policy file.
 
-On a call rule 6 admitted, the model is an `Agent` call's own `model`, else the `message.model` of the
+On a call rule 6 admitted, the model is an `Agent` call's own `model`, else the `model` of the `message` of the
 last main-chain assistant entry of the payload's `transcript_path`, read whole, `<synthetic>`
 skipped. Its profile is the one whose `match` holds a word of the id, else the default tables.
 
@@ -452,8 +452,9 @@ gone) or `down`. What a step is: gov's help page `help/upgrade-steps.md`.
 `Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob` matcher, and for a shell call, after its
 scratch verdict it runs ONE more check, `checkOriented` (`TOOL-aReplayedCard-1`). A `git commit`
 issued by the main loop is refused, exit 2, while the session's orientation card — the file the
-kickoff kit's `manifest-check.sh --card --write` writes at session start under
-`<git-common-dir>/orientation/<session_id>.md` — still holds the writer's sentinel `READY — none yet`,
+kickoff kit's `manifest-check.sh --card --write` writes at session start into the session binding
+`<git-common-dir>/gov/session-bindings/<session_id>.md`, after its `<!-- card -->` line
+(`TOOL-dWellOiledMachine-38`) — still holds the writer's sentinel `READY — none yet`,
 or names a different tree than the commit targets. The deny names the card path, the condition and
 the remedy: `/session-kickoff`, or `cd <target-tree> && /session-kickoff` when the trees differ,
 because the kickoff's `--card --append` rewrites the card's `tree —` cell to the tree it runs in.
@@ -618,8 +619,9 @@ stay the spec-writer's.
 **The renders are out of every writer's reach** (TOOL-dBoundRoles-6 S1). Step 5a of `checkRouted`,
 after the conf's arming and before the class step, refuses a tool write to the role index
 `.claude/roles.json`, and to `.claude/agents/<name>.md` where the index names the role `<name>`, for
-every writer, a role agent and the main loop alike, with `BLOCKED by scratch-guard: <target> is
-rendered by render_agents.py --write, and no writer edits it by hand`. An adopter's own file under
+every writer, a role agent and the main loop alike, with `BLOCKED by scratch-guard: the target below is
+rendered by render_agents.py --write, and no writer edits it by hand`, the tool and the target on the lines
+below it. An adopter's own file under
 `.claude/agents/`, named by no index row, keeps the verdict it had. The policy kit's
 `guarded-paths.txt` names the same renders, so its commit guard holds a shell write's commit.
 
@@ -706,8 +708,8 @@ since its previous stop unreported, or leaves out the `agent` or `returned` line
 dispatched or received. The reason reaches the model as `Stop hook feedback:`, names each
 defect and quotes the charter definition it breaks.
 
-**When it arms.** All three, or it exits 0 and prints nothing: the session's orientation card under
-`<git-common-dir>/orientation/<session_id>.md` exists; its `## route` carries a `- build: <slug>` line;
+**When it arms.** All three, or it exits 0 and prints nothing: the session's orientation card, the card
+view of `<git-common-dir>/gov/session-bindings/<session_id>.md`, exists; its `## route` carries a `- build: <slug>` line;
 and `<MEMORY_ROOT>/LIVE.md` at the payload cwd's toplevel lists `<slug>`, `MEMORY_ROOT` read from the
 toplevel's `.memory-tree.conf` with no default. LIVE.md is the generated non-terminal set, so a build
 leaves the hook's reach when its last unit reaches a terminal status. The card and route readers are
@@ -980,13 +982,16 @@ dir, one line per recorded act: `<iso> · <session> · <class> · <tool> · item
 the three refuses, naming it. An absent policy kit, or a key read that refuses, reads the default
 `read-only-probes` and prints one `NOTE —` line saying which.
 
-The refusal, from scratch-guard; rule 9 prints the same two lines with
-`BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — ` in place of
-`BLOCKED by scratch-guard: `:
+The refusal, from scratch-guard, its head line rendered from this kit's `messages.json`; rule 9 prints
+`checkFreeAction`'s same two lines under the roles kit's own head line, `hooks.spawn-guard.free-action.deny` in that
+kit's `messages.json`, `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this call: …`, and the tool's
+name:
 
 ```
-BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
+BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet.
+actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
 Run the act inside the item that owns it, or file it as an intake.
+rule — free-action
 ```
 
 scratch-guard's refusal of a `commit` ends with the list of the second check, after those two lines

@@ -55,7 +55,7 @@
 # unarmed (arm 31); and the work order's `item=` written by `--item`, a malformed tag refused, and R16 over
 # a return's `**Answers:**` line, a work order planted after the seed with no `item=` or no marker, and no
 # legacy home (arm 33); and the spec writer's handoff handing its spec as content under a `record:` fact line,
-# and `handoff.py facts` cutting it to the same key (arm 34); and the work order rendered per item, its five blocks,
+# and `handoff.py facts` cutting it to the same key (arm 34); and the work order rendered per item, its seven blocks,
 # its allowance by class, a wrong role, no allowance, an unrouted one, an undeclared item, no loop kit and a missing
 # block refused (arm 35); and a house text file moved by the house step into the overlay, rendered between the
 # marked pair, and R10 over a level-5 unit selecting no role file and over one carrying a heading (arm 47); and a
@@ -110,6 +110,14 @@ CH=$("$PY" -B -c "$CONF_READ" "$HERE" "$REPO/.memory-tree.conf" CHARTER); CH=${C
 [ -f "$ADOPTER" ] || { echo "adopt-roles.test: no adopter at $ADOPTER"; exit 2; }
 TMP_ROOT=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP_ROOT"' EXIT
+# TOOL-dWellOiledMachine-42 S2: gov's catalogue holds no `agent: false` role once gov-session retired, so an arm
+# whose subject is one plants this fixture-only role, `gov-fx-off`, for the one case that reads it and no other.
+OFF_ROLE="$TMP_ROOT/gov-fx-off.agent.md"
+printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent type renders.' 'workflow: handoff' \
+  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'rules: ids, memory' \
+  'mandatory: no — when a fixture plants it' 'output: nothing' \
+  'never: acts on a task it was not handed — unenforced — a fixture role' 'return: outcome:sent' 'agent: false' \
+  'budget: 4954' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
 # 10, then +3 for arm 7 (TOOL-aOrientedCast-15). The floor is the EXECUTED count, read from source
 # (TOOL-dBoundRoles-64): a call site counts once per execution, so one in a loop over a literal list counts
 # once per item, and a loop over a computed list counts the fewest items its own arm admits: arm 42's typed
@@ -166,10 +174,13 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +7 for the arms of units TOOL-aOrientedCast-15, TOOL-aGuardedEffort-1 and TOOL-aGuardedEffort-2, five in
 # arm 6, and of PLAY-dOrderedCharter-21, two in arm 10, whose arm lines moved no floor (TOOL-dBoundRoles-64).
 # +2 for arm 46's declaration of its patched item, for the repository role and for gov's (TOOL-dBoundRoles-91).
+# +1 for arm 9's --json case and +1 for arm 30's stage-rows case (TOOL-dWellOiledMachine-975).
+# +1 for arm 30's shape-digest case (TOOL-dWellOiledMachine-19).
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
 # +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
-FLOOR_ASSERTIONS=265
+# +3 for arm 35's two spec items without the launch keys and its work order without the launch blocks (1001).
+FLOOR_ASSERTIONS=271
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -372,8 +383,11 @@ sys.stdout.buffer.write(json.dumps(name, ensure_ascii=False).encode("utf-8"))' \
   # TOOL-dGroundRules-10: the pack's rule 7 refuses a spawn in a checkout whose settings do not hold
   # the landed agent limit, and this fixture carries no policy. The agreement this arm holds is rule
   # 6's, so it runs a copy of the pack beside scratch-guard.js and no policy kit, where rule 7 adds no rule.
-  RKN=${HERE##*/}; HKC="$TMP_ROOT/hooks-copy/hooks"; mkdir -p "$HKC" "$TMP_ROOT/hooks-copy/$RKN" && cp "$HK/scratch-guard.js" "$HKC/" \
-    && cp "$HERE/spawn-guard.js" "$TMP_ROOT/hooks-copy/$RKN/"
+  # TOOL-dWellOiledMachine-965: each kit's messages.json and the hooks kit's render-message.js ride beside the copies,
+  # since the pack renders every refusal from them.
+  RKN=${HERE##*/}; HKC="$TMP_ROOT/hooks-copy/hooks"; mkdir -p "$HKC" "$TMP_ROOT/hooks-copy/$RKN" \
+    && cp "$HK/scratch-guard.js" "$HK/render-message.js" "$HK/messages.json" "$HKC/" \
+    && cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/hooks-copy/$RKN/"
   HK=$HKC; PK="$TMP_ROOT/hooks-copy/$RKN/spawn-guard.js"
   # TOOL-aGuardedEffort-1: the payload names no transcript, so rule 8 reads no model and the admitted
   # spawn's stderr is exactly its not-checked line. Against a main() with rule 8 cut out, it is empty.
@@ -393,8 +407,10 @@ d["transcript_path"] = sys.argv[2]
 with open(sys.argv[3], "w", encoding="utf-8") as fh:
     json.dump(d, fh)' "$TMP_ROOT/a6.json" "$TRN/a6.tfam.jsonl" "$TMP_ROOT/a6e.json"
   (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$PK" < "$TMP_ROOT/a6e.json" >/dev/null 2>"$TMP_ROOT/a6e.hook"); hrc=$?
+  # The refusal renders its text and then one value per line: the role, its level, where it was read, the level
+  # the profile gives, the profile, the model and where that was read, read here joined by ` ¶ `.
   _a6e=0; [ "$hrc" = 2 ] && grep -qF 'BLOCKED by spawn-guard: rule 8' "$TMP_ROOT/a6e.hook" \
-     && grep -qF 'the tfam profile gives it max on the model "vendor-tfam-9"' "$TMP_ROOT/a6e.hook" && _a6e=1
+     && awk '{ gsub(/\r/, "") } { printf "%s%s", (NR > 1 ? " ¶ " : ""), $0 }' "$TMP_ROOT/a6e.hook" | grep -qF '¶ max ¶ tfam ¶ "vendor-tfam-9" ¶' && _a6e=1
   check_arm "arm 6 ...and on a profiled model's transcript with no effort it is refused over the rendered index, naming the profile's level" "$_a6e"
   [ "$_a6e" = 1 ] || sed 's/^/    /' "$TMP_ROOT/a6e.hook"
   (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR node "$PK" < "$TMP_ROOT/a6s.json" >/dev/null 2>"$TMP_ROOT/a6s.hook"); hrc=$?
@@ -423,7 +439,7 @@ for name, tp, efforts in (("w1", tfam, verb("stage-efforts", "build", "--model",
     with open("%s.%s.json" % (out, name), "w", encoding="utf-8") as fh:
         json.dump({"tool_name": "Workflow", "cwd": fx.as_posix(), "transcript_path": tp,
                    "tool_input": {"scriptPath": (fx / harness).as_posix(), "args": args}}, fh)
-sys.stdout.buffer.write(("build: stage %s would run at " % sorted(roles)[0]).encode("utf-8"))
+sys.stdout.buffer.write(("build · %s · " % sorted(roles)[0]).encode("utf-8"))
 (pathlib.Path(out).parent / "a6.harness").write_text(harness, encoding="utf-8")' \
     "$FXN" "$KREL" "$TMP_ROOT/a6" "$TRN/a6.tfam.jsonl" "$TRN/a6.other.jsonl" > "$TMP_ROOT/a6.stage" 2>"$TMP_ROOT/a6w.err"; _a6w=$?
   # TOOL-dBoundRoles-20: the index lists only a harness the tree holds, so it is rendered again now it does.
@@ -433,7 +449,8 @@ sys.stdout.buffer.write(("build: stage %s would run at " % sorted(roles)[0]).enc
   # fixture's harness is committed on its branch, which GOV_DEFAULT_BRANCH names as landed since it has no
   # remote, and its local settings hold the agent limit at one, so rule 7 admits.
   PKL="$TMP_ROOT/pack-landed/$RKN/spawn-guard.js"; mkdir -p "$TMP_ROOT/pack-landed/$RKN" "$TMP_ROOT/pack-landed/hooks" "$TMP_ROOT/pack-landed/policy"
-  cp "$HERE/spawn-guard.js" "$TMP_ROOT/pack-landed/$RKN/"; cp "$HKC/scratch-guard.js" "$TMP_ROOT/pack-landed/hooks/"
+  cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/pack-landed/$RKN/"
+  cp "$HKC/scratch-guard.js" "$HKC/render-message.js" "$HKC/messages.json" "$TMP_ROOT/pack-landed/hooks/"
   A6PK=$("$PY" -B -c 'import sys
 sys.path.insert(0, sys.argv[1])
 import roles_lib
@@ -601,6 +618,17 @@ for _l in "$_ll1" "$A9L2" "${A9L3/"($A9H)"/"(../prompts/${A9H##*/})"}" "$A9L4" "
 done
 check_arm "arm 9 ...and the ledger gains exactly those three" \
    "$([ "$(tr -d '\r' < "$_lg" | grep -c '^- ')" = 5 ] && [ "$_r" = 5 ] && echo 1 || echo 0)"
+# TOOL-dWellOiledMachine-975 S4: the same run as objects, tokens the integer and never `1.5k`; with --write
+# it refuses, exit 2 naming the flag, and the ledger is unchanged.
+A9J1='{"effort":"xhigh","id":"a0000000000000002","label":"unit:TOOL-tFix-1","tokens":1500,"type":"gov-builder"}'
+A9J2='{"effort":"high","id":"a0000000000000003","label":"commit:specs:tFix","tokens":10,"type":"workflow-subagent"}'
+_h1=$(git hash-object "$_lg")
+out=$(cd "$FX" && "$PY" -B "$KREL/handoff.py" agents --run wf_00000001-aaa --session "$A9S" --json 2>"$TMP_ROOT/a9j.err"); rc=$?
+(cd "$FX" && "$PY" -B "$KREL/handoff.py" agents --run wf_00000001-aaa --session "$A9S" --json --write >/dev/null 2>"$TMP_ROOT/a9jw.err"); _rcw=$?
+check_arm "arm 9 agents --run --json prints one object per started agent, its tokens the integer, and refuses --write" \
+   "$([ "$rc" = 0 ] && [ "${out//$'\r'/}" = "$A9J1"$'\n'"$A9J2" ] && [ "$_rcw" = 2 ] && grep -q -e '--write' "$TMP_ROOT/a9jw.err" \
+      && [ "$(git hash-object "$_lg")" = "$_h1" ] && echo 1 || echo 0)"
+[ "$rc" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a9j.err"
 # TOOL-aOrientedCast-25 S2: the spawn guard admits a prompt opening with a blank line, so the verb
 # matches it too.
 "$PY" -B -c 'import json, sys
@@ -669,19 +697,21 @@ mv "$TMP_ROOT/a10.waiver" "$A10W"; mv "$FX/$A10D" "$TMP_ROOT/a10.decl"
 check_arm "arm 10 a row covering no declaration is one R15 line, stale" \
    "$([ "$rc" = 1 ] && [ "$(grep -c ': R15 — ' "$A10R")" = 1 ] && grep ': R15 — ' "$A10R" | grep -qF 'stale' && echo 1 || echo 0)"
 # The eight bad rows of TOOL-aOrientedCast-19's AC1, each otherwise the good row: four fields, a
-# date that is no calendar date, an attribution that is not the owner's, a role with no file, the
-# catalogue's one agent: false role, a build that is not a slug, an empty reason after a fifth TAB,
-# and a second copy of the good row. They are registry lines 2 to 9.
+# date that is no calendar date, an attribution that is not the owner's, a role with no file, an
+# agent: false role, the fixture's planted `gov-fx-off`, a build that is not a slug, an empty reason
+# after a fifth TAB, and a second copy of the good row. They are registry lines 2 to 9.
 mv "$TMP_ROOT/a10.decl" "$FX/$A10D"
+cp "$OFF_ROLE" "$FX/$KREL/agents/gov-fx-off.agent.md"
 printf '%s\n' "2026-10-13${_t}owner a${_t}gov-researcher${_t}tFix" \
   "2026-13-01${A10G#2026-10-13}" \
   "2026-10-13${_t}agent a${A10G#*owner a}" \
   "${A10G/gov-researcher/gov-ghost}" \
-  "${A10G/gov-researcher/gov-session}" \
+  "${A10G/gov-researcher/gov-fx-off}" \
   "${A10G/tFix/t-Fix}" \
   "2026-10-13${_t}owner a${_t}gov-researcher${_t}tFix${_t}" \
   "$A10G" >> "$A10W"
 (cd "$FX" && "$PY" -B "$KREL/check_roles.py" > "$A10R" 2>&1); rc=$?
+rm -f "$FX/$KREL/agents/gov-fx-off.agent.md"
 _r=0
 for _i in 2 3 4 5 6 7 8 9; do
   [ "$(grep -cF "role-stand-in-waiver.txt:$_i: R15 — " "$A10R")" = 1 ] && _r=$((_r+1))
@@ -1613,9 +1643,10 @@ for kind in ("seam", "criterion", "interface", "fork", "finding", "repair"):
 table = kit / "workflows.toml"
 held = table.read_text(encoding="utf-8")
 def plant(fan=1, cap=1, effort="medium", returns=("finding",)):
-    table.write_text(held + ENTRY + ROW % ("scout", "gov-reuse-scout", "", 1, 1, "medium", "[]", json.dumps(["seam"]))
-                     + ROW % ("judge", "gov-skeptic", "kind = \"panel\"\n", fan, cap, effort, json.dumps(["seam"]),
-                              json.dumps(list(returns))),
+    # a fan or cap of None plants the judge row without that line, for its kind to give
+    table.write_text((held + ENTRY + ROW % ("scout", "gov-reuse-scout", "", 1, 1, "medium", "[]", json.dumps(["seam"]))
+                      + ROW % ("judge", "gov-skeptic", "kind = \"panel\"\n", fan, cap, effort, json.dumps(["seam"]),
+                               json.dumps(list(returns)))).replace("fan = None\n", "").replace("cap = None\n", ""),
                      encoding="utf-8")
 def commit(n):
     (fx / ".governance").mkdir(exist_ok=True)
@@ -1630,6 +1661,25 @@ rc, out, r9 = check()
 args = run("handoff.py", "harness-args", "scratch")[1]
 print("ac2 %d" % int(ok and rc == 0 and not r9
                      and args == json.dumps({"judge": "gov-skeptic", "scout": "gov-reuse-scout"}, separators=(",", ":"))))
+# TOOL-dWellOiledMachine-975 S2: stage-rows over `judge` planted with no fan or cap, so its kind `panel`
+# gives both; the expected pair is read from the [[kind]] row of the fixture table, never through the kit.
+# The miss prints nothing and exits 1, as the harness-args miss does.
+plant(fan=None, cap=None)
+panel = next(k for k in tomllib.loads(table.read_text(encoding="utf-8"))["kind"] if k.get("kind") == "panel")
+want = {"scratch": {"driver": "workflow", "order": 0, "keys": {
+    "scout": {"role": "gov-reuse-scout", "fan": 1, "cap": 1},
+    "judge": {"role": "gov-skeptic", "fan": panel.get("fan"), "cap": panel.get("cap")}}}}
+srows = run("handoff.py", "stage-rows", "scratch")
+print("acsr %d" % int(isinstance(panel.get("fan"), int) and isinstance(panel.get("cap"), int)
+                      and srows == (0, json.dumps(want, sort_keys=True, separators=(",", ":")))
+                      and run("handoff.py", "stage-rows", "nosuch") == (1, "")))
+# TOOL-dWellOiledMachine-19 S1: shape-digest over `scratch` prints one 12 hex twice, and the judge row planted
+# with a fan of 3 prints another, so a digest over roles and efforts alone reds here.
+d1, d2 = (run("handoff.py", "shape-digest", "scratch", "scratch") for _ in range(2))
+plant(fan=3, cap=3)
+d3 = run("handoff.py", "shape-digest", "scratch", "scratch")
+print("acsd %d" % int(d1[0] == 0 and d1 == d2 and re.fullmatch(r"[0-9a-f]{12}", d1[1]) is not None
+                      and d3[0] == 0 and d3[1] != d1[1]))
 plant(fan=0, effort="huge", returns=("bug",))
 rc, out, r9 = check()
 print("ac4a %d" % int(rc == 1 and len(r9) == 2 and all("stage judge" in ln for ln in r9)
@@ -1666,6 +1716,10 @@ print("ac3 %d" % int(got == {r["key"]: r["effort"] for r in rows}
 A30=${A30//$'\r'/}
 check_arm "arm 30 a two-stage mixed-role entry grades no R9 line, and harness-args maps both keys to their roles" \
    "$([ "$_rc30" = 0 ] && [[ $A30 == *'ac2 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 30 stage-rows prints the entry's own driver, order and rows, a kind's fan and cap filling a bare row, and a miss exits 1" \
+   "$([[ $A30 == *'acsr 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 30 shape-digest prints one 12 hex twice, and a stage's fan changed prints another" \
+   "$([[ $A30 == *'acsd 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 a zero fan and an unknown effort are two R9 lines naming the stage, and the seg-shape note, with no kinds verb" \
    "$([[ $A30 == *'ac4a 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 ...and beside a loop kit answering kinds, the unknown row kind is the third" \
@@ -1680,7 +1734,7 @@ check_arm "arm 30 ...and the limit lowered to 5 reds the cap of 6" \
    "$([[ $A30 == *'ac5d 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 with the house file deleted and no key set, stage-efforts prints the rows' declared levels, one differing from its role's" \
    "$([[ $A30 == *'ac3 1'* ]] && echo 1 || echo 0)"
-[ "$A30" = $'ac2 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
+[ "$A30" = $'ac2 1\nacsr 1\nacsd 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
 
 # ---- arm 31 (TOOL-dBoundRoles-16 AC2 AC3 AC4 AC6): the workflow shapes graded as R9. The fixture gains the
 # ---- playbook kit whole over its layer register, so the unit join reads this kit's instructions.toml through
@@ -1801,7 +1855,8 @@ check_arm "arm 31 with no unit reader the join prints unarmed and grades no tag"
 # ---- committed `instructions.task-charter = "always"` the direct render of gov-researcher exits 1 naming the
 # ---- key, the value and the role, writing nothing (ac1); unset, its task holds no `### Charter rules` while its
 # ---- agent type holds one (ac2a), a `--stand-in` render under the owner's waiver row holds none (ac2b) and
-# ---- under `always` refuses naming the charter file (ac2c), and gov-session, an `agent: false` role rendered in
+# ---- under `always` refuses naming the charter file (ac2c), and gov-fx-off, the fixture's `agent: false` role
+# ---- planted for that case alone (TOOL-dWellOiledMachine-42 S2) and rendered in
 # ---- process with its reads cut to the families a roles-kit fixture answers, does both (ac2d). With the
 # ---- policy kit moved away the render exits 0 with the note naming the key and `when-not-static` (ac7), and
 # ---- a practice of 1100 bytes, or one byte past gov-reuse-scout's headroom where that is larger, cited by its
@@ -1864,18 +1919,21 @@ rc, out, err = run(kit, *render, "--stand-in")
 print("ac2c %d" % int(rc == 1 and "instructions.task-charter" in err and ch in err and not made()))
 session = "\n".join(["import pathlib, sys", "import roles_lib as lib, handoff",
     "fx, mr = pathlib.Path(sys.argv[1]), sys.argv[2]",
-    "keys = dict(lib.load_roles(handoff.KIT_DIR)[\"gov-session\"][\"keys\"], reads=\"field.input.question\")",
+    "keys = dict(lib.load_roles(handoff.KIT_DIR)[\"gov-fx-off\"][\"keys\"], reads=\"field.input.question\")",
     "try:",
-    "    task = handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), \"gov-session\", keys, \"tFix\",",
+    "    task = handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), \"gov-fx-off\", keys, \"tFix\",",
     "                                  \"TOOL-tFix-1\", None, {\"question\": \"q\"}, None, [])[2]",
     "    print(\"rendered\", \"### Charter rules\" in task)",
     "except lib.RolesError as e:",
     "    print(\"refused\", e)"])
+off = kit / "agents" / "gov-fx-off.agent.md"
+shutil.copyfile(sys.argv[6], off)
 _rc, refused, _err = run(kit, "-c", session, str(fx), mr)
 commit()
 _rc, rendered, _err = run(kit, "-c", session, str(fx), mr)
+off.unlink()
 print("ac2d %d" % int(rendered.strip() == "rendered False" and refused.startswith("refused")
-                      and "gov-session" in refused and ch in refused))
+                      and "gov-fx-off" in refused and ch in refused))
 waiver.unlink()
 commit()
 shutil.move(str(fx / pk), str(fx / "policy.away"))
@@ -1903,7 +1961,7 @@ role.write_bytes(scout)
 rc, out, err = run(kit, "check_roles.py", "--root", str(fx))
 print("ac3b %d" % int(rc == 0))
 shutil.move(str(fx / "policy.away"), str(fx / pk))
-' "$FX" "$FX/$FXK" "$_pk" "$MR" "$CH" 2>&1)
+' "$FX" "$FX/$FXK" "$_pk" "$MR" "$CH" "$OFF_ROLE" 2>&1)
 A32=${A32//$'\r'/}
 check_arm "arm 32 under a committed instructions.task-charter always the direct render exits 1 naming the key, the value and the role" \
    "$([ "$_rc32" = 0 ] && [[ $A32 == *'ac1 1'* ]] && echo 1 || echo 0)"
@@ -2053,18 +2111,20 @@ check_arm "arm 34 handoff.py facts cuts the same spec to the same key, beside it
 # ---- paths, and `item.design.tspec` and `item.design.tnone` for gov-spec-writer, the second narrowed to `none`;
 # ---- the fixture's gov-spec-writer reads `field.input.spec?` alone, since `task:` needs the kickoff checker and
 # ---- `brief:` a brief record, which a roles-kit fixture lacks. Its conf routes the kit's own folder. The builder's
-# ---- render through the CLI writes the five blocks inside `## Task`, its allowance the one granted path, its marker
+# ---- render through the CLI writes the seven blocks inside `## Task`, its allowance the one granted path, its marker
 # ---- `item=item.build.unit`, and `handoff.py check` passes it; the same render naming gov-spec-writer, granting no
 # ---- path, granting one beside the memory root's README, naming an undeclared item, or with the loop kit taken
 # ---- away each exits 1 naming the actor, the class and the flag, the path, the tag or the loop kit, and writes
 # ---- nothing; the spec item's allowance is the build's `spec/` folder and the narrowed one reads `none`; the
-# ---- work order without its `### witness` block, its marker re-hashed, fails `check` naming the block. The failing
+# ---- work order without its `### witness` block, its marker re-hashed, fails `check` naming the block. The builder's
+# ---- item declares `script` and `allow` (TOOL-dWellOiledMachine-1001 AC3 AC4 AC5): its `### script` and `### allow`
+# ---- blocks hold them, the spec items' read `none`, and the work order without the two still passes `check`. The failing
 # ---- cases, owed at the close and not observed by the pass that wrote this: `render_handoff` with its item
 # ---- step cut out, which renders the work order with no block and passes every refusal, and `derive_allowance`
 # ---- admitting every granted path. WHAT IT DOES NOT CHECK: a work order spawned, which the hooks kit's
 # ---- spawn-guard.test.sh binds to the session's card.
 build_fixture; _rc35=$?
-printf '\n[[item]]\ntag = "item.build.unit"\nstep = "step.build"\nactor = "role:gov-builder"\nneeds = []\noutcomes = ["committed", "diverged"]\nwitness = { class = "history", by = "the unit'"'"'s commit, its Pass: trailer naming the unit" }\nowner = "tFix"\nroutes = { committed = "transition", diverged = "transition" }\n' >> "$FX/$FXL/loop.toml"
+printf '\n[[item]]\ntag = "item.build.unit"\nstep = "step.build"\nactor = "role:gov-builder"\nneeds = []\noutcomes = ["committed", "diverged"]\nwitness = { class = "history", by = "the unit'"'"'s commit, its Pass: trailer naming the unit" }\nowner = "tFix"\nroutes = { committed = "transition", diverged = "transition" }\nscript = "fx-harness.js"\nallow = ["Bash(git status:*)", "Bash(git log:*)"]\n' >> "$FX/$FXL/loop.toml"
 for _t in tspec tnone; do
   _al=""; [ "$_t" = tnone ] && _al='allowance = "none"'$'\n'
   printf '\n[[item]]\ntag = "item.design.%s"\nstep = "step.design"\nactor = "role:gov-spec-writer"\nneeds = []\n%soutcomes = ["done"]\nwitness = { class = "history", by = "the spec" }\nowner = "tFix"\nroutes = { done = "transition" }\n' \
@@ -2081,17 +2141,20 @@ A35W=${A35W%$'\r'}
 A35=$("$PY" -B -c 'import pathlib, re, sys
 text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 task = text[text.index("\n## Task\n"):]
-heads = ["### item", "### inputs", "### allowance", "### return", "### witness"]
+heads = ["### item", "### inputs", "### allowance", "### script", "### allow", "### return", "### witness"]
 at = [task.find("\n%s\n" % h) for h in heads]
 print("blocks %d" % (all(a > 0 for a in at) and at == sorted(at)))
 print("allow %s" % task.split("\n### allowance\n\n", 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))
+for h in ("script", "allow"):
+    print("launch %s" % task.split("\n### %s\n\n" % h, 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))
 print("item %d" % bool(re.search(r"^<!-- gov:handoff .* item=item\.build\.unit path=", text, re.M)))
 ' "$FX/$A35W" 2>&1); A35=${A35//$'\r'/}
 (cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$A35W") >/dev/null 2>&1; _ck=$?
-check_arm "arm 35 AC1 the builder's item work order holds the five blocks in ## Task, its allowance the granted path, and check passes" \
-   "$([ "$_rc35" = 0 ] && [ "$_rc" = 0 ] && [ "$_ck" = 0 ] && [ "$A35" = "blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n'"item 1" ] && echo 1 || echo 0)"
+A35X="blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n''launch fx-harness.js'$'\n''launch - Bash(git status:*)|- Bash(git log:*)'$'\n'"item 1"
+check_arm "arm 35 AC1 the builder's item work order holds the seven blocks in ## Task, its allowance the granted path, its script and allow the item's, and check passes" \
+   "$([ "$_rc35" = 0 ] && [ "$_rc" = 0 ] && [ "$_ck" = 0 ] && [ "$A35" = "$A35X" ] && echo 1 || echo 0)"
 [ "$_rc" = 0 ] && [ "$_ck" = 0 ] || { printf '    exit %s check %s\n' "$_rc" "$_ck"; sed 's/^/    /' "$A35E"; }
-[ "$A35" = "blocks 1"$'\n'"allow - $FXK/handoff.py"$'\n'"item 1" ] || printf '    %s\n' "${A35//$'\n'/$'\n'    }"
+[ "$A35" = "$A35X" ] || printf '    %s\n' "${A35//$'\n'/$'\n'    }"
 _ls=$(ls -A "$A35P")
 check_refused35() { # name needle render-args...: exit 1, the needle on stderr, nothing written
   local name=$1 needle=$2; shift 2
@@ -2114,16 +2177,27 @@ t = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 print(t.split("\n### allowance\n\n", 1)[-1].split("\n\n", 1)[0].replace("\n", "|"))' "$FX/$_w"); _a=${_a%$'\r'}
   [ "$_t" = tspec ] && _want="- $MR/builds/tFix/spec/" || _want=none
   check_arm "arm 35 AC3 the $_t item's allowance block reads $_want" "$([ "$_a" = "$_want" ] && echo 1 || { printf '    %s\n' "$_a" >&2; echo 0; })"
+  _a=$([ -n "$_w" ] && "$PY" -B -c 'import pathlib, sys
+print("\n### script\n\nnone\n\n### allow\n\nnone\n\n### return\n" in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))' "$FX/$_w")
+  check_arm "arm 35 1001 AC4 the $_t item, declaring neither, reads none under ### script and ### allow" "$([ "${_a%$'\r'}" = True ] && echo 1 || echo 0)"
   rm -f "$FX/$_w"
 done
 A35K="$A35P/2026-11-22-prompt-TOOL-tFix-1-9-builder.md"
-"$PY" -B -c 'import pathlib, re, sys, hashlib
+write_cut35() { # from-head [to-head]: $A35K, the builder's work order without its task from one heading to the other or the end, re-hashed
+  "$PY" -B -c 'import pathlib, re, sys, hashlib
 src, dst, rel = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
-text = src.read_text(encoding="utf-8").split("\n### witness\n", 1)[0] + "\n"
+text, rest = src.read_text(encoding="utf-8").split("\n%s\n" % sys.argv[4], 1)
+text += "\n" + (sys.argv[5] + "\n" + rest.split("\n%s\n" % sys.argv[5], 1)[1] if len(sys.argv) > 5 else "")
 m = re.search(r"^<!-- gov:handoff .* path=(\S+) role-sha=\S+ task-sha=([0-9a-f]{12}) -->$", text, re.M)
 sha = hashlib.sha256(text[text.index("\n## Task\n") + 1:].encode("utf-8")).hexdigest()[:12]
 line = m.group(0).replace("path=" + m.group(1), "path=" + rel).replace("task-sha=" + m.group(2), "task-sha=" + sha)
-dst.write_text(text.replace(m.group(0), line), encoding="utf-8", newline="\n")' "$FX/$A35W" "$A35K" "$MR/builds/tFix/prompts/${A35K##*/}"
+dst.write_text(text.replace(m.group(0), line), encoding="utf-8", newline="\n")' "$FX/$A35W" "$A35K" "$MR/builds/tFix/prompts/${A35K##*/}" "$@"
+}
+write_cut35 '### script' '### return'
+(cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$MR/builds/tFix/prompts/${A35K##*/}") >/dev/null 2>&1; _rc=$?
+check_arm "arm 35 1001 AC5 the work order without its ### script and ### allow blocks, re-hashed, passes check" \
+   "$([ "$_rc" = 0 ] && ! grep -qxE '### (script|allow)' "$A35K" && echo 1 || echo 0)"
+write_cut35 '### witness'
 _ck=$(cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$MR/builds/tFix/prompts/${A35K##*/}" 2>&1); _rc=$?
 check_arm "arm 35 AC7 the work order without its ### witness block, re-hashed, fails check naming the block" \
    "$([ "$_rc" = 1 ] && [[ $_ck == *"lacks its '### witness' block"* ]] && echo 1 || echo 0)"
@@ -2607,10 +2681,18 @@ check_arm "arm 42 AC2 the diff case over a gov-skeptic that reads no input:spec 
 # ---- pass that wrote this: `resolve_refusal_route` answering `bounded` for every actor, under which every route
 # ---- but `self` reds. WHAT IT DOES NOT CHECK: the driver's `--refused` record, which the unattended suite holds, or
 # ---- an attended owner.
+# ---- The breaker's draw (TOOL-dWellOiledMachine-1006 AC1 AC3 AC4 AC5 AC6), over the same fixture given the whole
+# ---- loop and memory-tree kits, which `budget.py` imports, and a run-state file for build tFix frozen at a budget of
+# ---- one lap. `check_return` passes `breaker` and `count` and refuses `shut` and any other field. A return without
+# ---- `breaker` adds no row; a breaker's return answering no work order, and one with `budget.py` moved aside, each
+# ---- exit 2 with no route and no row; the breaker's return then adds one `re-dispatch` row and closes `draw none ·
+# ---- budget drawn`; the next, the budget spent, adds none and answers `choose-ending`. The failing cases, owed at the
+# ---- close: `print_refusal_route` running no draw, under which the drawn line reds, and drawing for every refusal,
+# ---- under which the undrawn line does. WHAT IT DOES NOT CHECK: a draw past its bound, or one that is a git commit.
 build_fixture; _rc43=$?
 _pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
 mkdir -p "$FX/$_pk" && cp -R "$HERE/../policy"/. "$FX/$_pk"/ || _rc43=2
-A43=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
+A43=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
 fx, kit = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
 sys.path.insert(0, str(kit))
 import roles_lib as lib
@@ -2651,7 +2733,7 @@ def route(actor, *flags, **f):
     plant.write_text(ret(actor=actor, **f), encoding="utf-8")
     p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "route-refusal", "--return", plant.name, *flags],
                        cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return p.stdout.strip() if p.returncode == 0 else "exit %d %s" % (p.returncode, p.stderr.strip())
+    return p.stdout.strip() if p.returncode == 0 else "exit %d %s" % (p.returncode, (p.stdout + p.stderr).strip())
 print("self %d" % int("refusal — self · route retry · re-offer bounded" in route("self")))
 got = route("producer", answers="%s task-sha=%s" % (rel, sha))
 print("producer %d" % int("refusal — producer · route route-back · re-offer never · item item.design.unit-spec" in got))
@@ -2661,7 +2743,33 @@ print("owner %d" % int("refusal — owner · route owner · re-offer never · an
 print("build %d" % int("refusal — build:dPlanted · route ask build:dPlanted · re-offer never" in route("build:dPlanted")))
 got = route("owner", "--budget-spent")
 print("spent %d" % int("answer choose-ending · endings park-item > park-build > stop-run" in got and "resolve" not in got))
-' "$FX" "$FX/$KREL" 2>&1)
+trip = dict(breaker="open", count=3)
+print("fields %d" % int(said(actor="self", **trip) == [] and [d.split(" — ")[0] for d in said(
+    actor="self", breaker="shut", count="3", other=1)] == ["breaker", "count", "other"]))
+homes = ("loop", "memory-tree")
+for home, src in zip(homes, sys.argv[3:5]):
+    shutil.copytree(src, kit.parent / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+run, budget = fx / sys.argv[5] / "builds/tFix/RUN.md", kit.parent / homes[0] / "budget.py"
+run.parent.mkdir(parents=True, exist_ok=True)
+run.write_text("# tFix\n\n2026-11-23T10:00:00Z budget · frozen · 1 unit(s) · 1\n", encoding="utf-8")
+rows = lambda: run.read_text(encoding="utf-8").count("Z draw · re-dispatch · item.build.unit-pass · 1/1 · ")
+trip["answers"] = "%s task-sha=%s" % (rel, sha)
+got = route("self", answers=trip["answers"])
+print("undrawn %d" % int(got.endswith(" · build tFix · draw re-dispatch") and rows() == 0))
+got = route("self", breaker="open", count=3)
+print("unanswered %d" % int(got.startswith("exit 2 handoff: route-refusal: ") and "names no work order it answers" in got
+                            and rows() == 0))
+budget.rename(budget.with_suffix(".aside"))
+got = route("self", **trip)
+budget.with_suffix(".aside").rename(budget)
+print("nokit %d" % int(got.startswith("exit 2 handoff: route-refusal: ") and "no loop kit" in got and rows() == 0))
+got = route("self", **trip)
+print("drawn %d" % int(got.startswith("refusal — self · route retry") and got.endswith(" · draw none · budget drawn")
+                       and rows() == 1))
+got = route("owner", **trip)
+print("exhausted %d" % int("answer choose-ending" in got and got.endswith(" · draw none · budget exhausted")
+                           and run.read_text(encoding="utf-8").count("Z draw · ") == 1))
+' "$FX" "$FX/$KREL" "$LOOP_SRC" "$MT_SRC" "$MR" 2>&1)
 A43=${A43//$'\r'/}
 check_arm "arm 43 AC3 every scaffolded agent file counts one outcome: refused" \
    "$([ "$_rc43" = 0 ] && [[ $A43 == *'rendered 1'* ]] && echo 1 || echo 0)"
@@ -2685,7 +2793,19 @@ check_arm "arm 43 AC1 a build:dPlanted refusal routes to an ask for that build, 
    "$([[ $A43 == *'build 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 43 AC5 under --budget-spent the owner refusal answers choose-ending among the three endings" \
    "$([[ $A43 == *'spent 1'* ]] && echo 1 || echo 0)"
-[ "$A43" = $'rendered 1\nredeclared 1\nnobody 1\nempty 1\nplanted 1\nself 1\nproducer 1\ndriver 1\nowner 1\nbuild 1\nspent 1' ] \
+check_arm "arm 43 1006 AC1 the refusal arm admits the breaker's two fields, and refuses another value or field" \
+   "$([[ $A43 == *'fields 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC4 a refusal without breaker draws nothing and names the draw its caller makes" \
+   "$([[ $A43 == *'undrawn 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC5 a breaker's return answering no work order exits 2, no route printed and nothing drawn" \
+   "$([[ $A43 == *'unanswered 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC5 ...and so does one with no loop kit to draw through, naming it" \
+   "$([[ $A43 == *'nokit 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC3 a breaker's return draws one re-dispatch on the marker's build and item" \
+   "$([[ $A43 == *$'\ndrawn 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 43 1006 AC6 over a spent budget it draws nothing and the owner route answers choose-ending" \
+   "$([[ $A43 == *'exhausted 1'* ]] && echo 1 || echo 0)"
+[ "$A43" = $'rendered 1\nredeclared 1\nnobody 1\nempty 1\nplanted 1\nself 1\nproducer 1\ndriver 1\nowner 1\nbuild 1\nspent 1\nfields 1\nundrawn 1\nunanswered 1\nnokit 1\ndrawn 1\nexhausted 1' ] \
    || printf '    %s\n' "${A43//$'\n'/$'\n'    }"
 
 # ---- arm 44 (TOOL-dBoundRoles-59 AC1 AC2): `check_role_reads` folds each `reads` entry through the installed kit's
@@ -2889,8 +3009,8 @@ for name, (row, needle) in cases.items():
     say(name, rc == 1 and needle in out, out)
     reset()
 # the second fixture: gov's pack holds a cycle row named `driver`, and a row replaces it
-src = (RK / "agents" / "gov-session.agent.md").read_text(encoding="utf-8")
-plant({"%s/roles/agents/driver.agent.md" % tool_rel.as_posix(): src.replace("name: gov-session", "name: driver")},
+src = (RK / "agents" / "gov-prompt-writer.agent.md").read_text(encoding="utf-8")
+plant({"%s/roles/agents/driver.agent.md" % tool_rel.as_posix(): src.replace("name: gov-prompt-writer", "name: driver")},
       "a cycle row named driver")
 _rc, got = composed("role")
 pins = got["pins"] if isinstance(got, dict) else {}
@@ -3161,7 +3281,7 @@ check_arm "arm 49 AC11 ...and that R15 line names the declaration's file" \
 # ---- fence holding exactly the reference line, no line of the spec; its `### card:route` block as the derived route
 # ---- line; and no `## Card` line and no key cut from the card. Its task part, sent to a copy of the spawn guard as an
 # ---- `Agent` payload named as the render printed, is admitted; after a line is appended to the card it is still
-# ---- admitted; after one is appended to the spec it is refused naming `fact: record:<spec>@`. The failing case, owed
+# ---- admitted; after one is appended to the spec it is refused naming `record:<spec>@`. The failing case, owed
 # ---- at the close and not observed by the pass that wrote this: the same fixture with `roles.handoff-inputs =
 # ---- "content"` committed, under which the task copies the spec and keys the card, so the card append is refused
 # ---- naming `record:<card>@`. It SKIPs out loud, as arm 6 does, with no hooks kit or no node. WHAT IT DOES NOT CHECK:
@@ -3214,8 +3334,8 @@ with open(sys.argv[4], "w", encoding="utf-8") as fh:
                               "prompt": open(sys.argv[2], newline="", encoding="utf-8").read()}}, fh)' \
     "$FXN" "$TMP_ROOT/a50.task" "$TMP_ROOT/a50.err" "$TMP_ROOT/a50.json"
   # As arm 6 runs it: a copy of the pack beside scratch-guard.js and no policy kit, where rule 7 adds no rule.
-  A50R=${HERE##*/}; mkdir -p "$TMP_ROOT/a50-pack/hooks" "$TMP_ROOT/a50-pack/$A50R" && cp "$A50K/scratch-guard.js" "$TMP_ROOT/a50-pack/hooks/" \
-    && cp "$HERE/spawn-guard.js" "$TMP_ROOT/a50-pack/$A50R/"
+  A50R=${HERE##*/}; mkdir -p "$TMP_ROOT/a50-pack/hooks" "$TMP_ROOT/a50-pack/$A50R" && cp "$A50K/scratch-guard.js" "$A50K/render-message.js" "$A50K/messages.json" "$TMP_ROOT/a50-pack/hooks/" \
+    && cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/a50-pack/$A50R/"
   run_spawn_guard50() { (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$TMP_ROOT/a50-pack/$A50R/spawn-guard.js" \
      < "$TMP_ROOT/a50.json" >/dev/null 2>"$TMP_ROOT/a50.hook"); }
   run_spawn_guard50; _h0=$?
@@ -3228,7 +3348,7 @@ with open(sys.argv[4], "w", encoding="utf-8") as fh:
   printf '%s\n' 'A line the spec gained after the render.' >> "$FX/$A50S"
   run_spawn_guard50; _h2=$?
   check_arm "arm 50 AC6 ...and refused once a line is appended to the spec, naming the spec's fact key" \
-     "$([ "$_h2" = 2 ] && grep -qF -- "fact: record:$A50S@" "$TMP_ROOT/a50.hook" && echo 1 || echo 0)"
+     "$([ "$_h2" = 2 ] && grep -qF -- "record:$A50S@" "$TMP_ROOT/a50.hook" && echo 1 || echo 0)"
   [ "$_h2" = 2 ] || sed 's/^/    /' "$TMP_ROOT/a50.hook"
 fi
 

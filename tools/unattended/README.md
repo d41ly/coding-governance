@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.150 -->
+<!-- gov:kit unattended@1.151 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -128,33 +128,38 @@ file before anything runs `--check`.
 ## The act is refused at the tool call, not only forbidden
 
 `gate-guard.js` is a `PreToolUse` hook on
-`Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up`, wired by `gate-guard.fragment.json`
-through the settings merger the hooks kit ships, and `--check` reports it UNWIRED with the merge
-command as the remedy. While the run-state record on the CURRENT branch
+`Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up`, the runtime kit's since
+`TOOL-dWellOiledMachine-28` with `stop-guard.js`, `stall-recorder.js` and `mail-notice.js` (see
+`help/runtime.md`), wired by `gate-guard.fragment.json` through the settings merger as a pack that
+`check-wiring.sh` grades. While the run-state record on the CURRENT branch
 is in any phase before `VERIFYING`, it exits 2 on a command that would run the flagged bar
 (`GATE_FULL=` or `GATE_SELFTESTS=` with a non-empty value) or a self-test suite (a word ending
 `run-selftests.sh`, `run-unattended-gates.sh`, `.test.sh` or `selftest.py` at command position,
 `bash -c` bodies included). It also refuses a script the gate manifest declares a suite by cost:
 a `chunk = selftests` leg of the `gate-legs.json` in the directory above the kit, run in a
 direct-check form (`--selftest`, `--fixture` or a bare `fixture` word) and with a `ceiling`
-above the direct-check bound the hook exports. Any word of a simple command may name the leg's
+above the direct-check bound the hook exports. A leg above the bound with no such word in its argv,
+a bare `python <script>`, is refused too, where its script is the word the command runs and the words
+from there on are the leg's whole argv, so `cat` or `git add` of that script passes. For a
+direct-check form, any word of a simple command may name the leg's
 script, whatever launcher stands in front of it, with `\` folded to `/`, case ignored and leading
 `./` taken off, by a trailing path in either direction: the script under a longer path and its
 bare file name after a `cd` both do. A shorter spelling that still reaches that word is refused,
 and so is one whose option value differs from the leg's; a longer one, or one with another option
-name, a single fixture case say, is the direct check and passes, as does every direct-check form
+name, a single fixture case say, is the direct check and passes, as does every leg
 at or under the bound and every such script the manifest does not declare. A word ends at a glued
 `>` or `<`, so a redirection hides neither this form nor a suite word. The gaps this row keeps:
 two files that share a file name, or a trailing path, read alike; an unquoted mention of a script
-and its direct-check word at an argument position reads as a run; a path assembled at run time, a
+and its direct-check word at an argument position reads as a run; a bare script behind a launcher
+the hook does not skip (`"$PY"`, `python -u -B`, an `if`) walks past; a path assembled at run time, a
 module name after `-m` with no path, and a python heredoc walk past it; a spelling whose option
 name differs from the leg's is read as scoped, whatever the script does with it; a redirection
 carrying `&` ahead of the direct-check word cuts the command there (`<script> 2>&1 --selftest`),
 so the script and its word fall into two commands though bash runs the suite; a suite the
 manifest does not declare, or declares in another chunk, is not seen, and the manifest is read
-uncommitted. The spec lint's bar join holds the same rule, and reads these spellings the hook does
-not: a redirection carrying `&` ahead of the direct-check word, a glued variable prefix
-(`${DIR}<script>`), a quoted mention, a quoted operator character before a redirection
+uncommitted. The spec lint's bar join holds the same rule for the direct-check forms alone, so it
+reads no bare script, and it reads these spellings the hook does not: a redirection carrying `&`
+ahead of the direct-check word, a glued variable prefix (`${DIR}<script>`), a quoted mention, a quoted operator character before a redirection
 (`'&'>x.log`, `'>'>x.log`), which this row keeps as an argument, and a `bash -c` body inside
 another. The
 read-only verbs — `--list`, `--check`, `--rank`, `--help`, `--render` — pass, the
@@ -282,78 +287,30 @@ no commit here does not count (`TOOL-dLinkedLibrary-116`); where it is blank the
 skip. The stale-dossier list reads `map_diff.py` as the file beside it. `reuse-probed` reads no query
 log, so no Definition-of-Done item reads `RECALL_CLI` any more (`TOOL-dLinkedLibrary-3`).
 
-## The resume tick — registration is the owner's
+## The resume tick — the runtime kit's
 
-`resume-tick.sh` is the one keepalive actor that does not share the session's process: an
-OS-scheduled task that walks every worktree, asks the driver `--liveness` about every run whose
-lease names a session, and on a verdict the protocol's section 5 names as acting appends an attempt
-line under `<git-dir>/unattended/resume.<slug>.log` and launches `claude -p --resume <session>`
-detached, with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` so the resumed session's background
-Workflows outlive its turn ends. It kills only what it launched: a recorded pid that is alive with
-no live launch of the tick's own is reported as `STALE OVER A LIVE PID`, and nothing is killed or
-launched (`TOOL-aSparedHolder-1`). It reads the lease from the INDEX, never the working copy
-— an untracked run-state file is announced and skipped, and so is a tracked one whose working copy
-differs from its index blob, because a file write must buy neither a skip-permissions session nor
-a kill aimed by hand — stands off a lease another node took, kills only a pid whose recorded image
-still holds it and whose holder started before the lease, and treats the pid it launched as in
-flight until the tree moves or the stale bound passes, after which it is killed as hung and the
-run is launched again. The kit never registers it — `schtasks /create` and
-`crontab` are the owner's acts, once per node, under the login whose CLI is authenticated — and
-until it is registered the tick is inert; `--preflight` and the adopter's `--check` both say which,
-through the library's one probe, `read_tick_registration`, with a `WARNING` line when it is not
-registered or cannot be asked, and neither refuses on any answer.
-
-Windows, from cmd or PowerShell (Git-Bash needs every `/` option doubled, `//create`, `//sc`, …):
-
-```
-schtasks /create /sc minute /mo 10 /tn gov-resume-tick /tr "\"<bash.exe>\" -lc \"<kit-dir>/resume-tick.sh --repo <root>\""
-```
-
-POSIX, one crontab line (the trailing comment names it the way the Windows task is named, and
-`--check` finds either spelling in the listing):
-
-```
-*/10 * * * * <kit-dir>/resume-tick.sh --repo <root>  # gov-resume-tick
-```
-
-`<kit-dir>/resume-tick.sh --repo <root> --dry-run` prints the decision a tick would take for every
-bound run and does nothing else — no kill, no launch, no attempt line, no login probe. The two knobs
-it reads, `RESUME_ATTEMPTS` and `RESUME_TURNS`, are the root `.unattended.conf`'s and are announced
-on stderr when absent.
-
-The tick launches its session from the PATH CLI, which may be older than the one that launched the
-run. So `--preflight` pins `cli-version` ONCE, read from `AI_AGENT` in its `claude-code_` shape
-(`absent` when it carries none), beside the lease and never inside it; every resume that proceeds
-compares the running session's version against it as integers and prints one line — the same, a
-`WARNING` when this CLI is older, a `NOTE` when it is newer, or `UNKNOWN` naming the missing side.
-It is a warning and never a refusal, and so is the tick line beside it.
-
-A relaunch appends one `run-resumed` line, a launch that failed one `resume-failed` line, and a
-live pid the tick spared one `stale-live-pid` line per tick, to the
-health log under the git common dir that the orientation card counts; the driver appends
-`claim-taken-over` when it takes over a stale claim (`TOOL-aGraftedHelix-8`), and
-`spec-tokens-lock-broken` when it breaks a stale `spec-tokens.<slug>.lock` a dispatch took, under that
-lock's guard, or `spec-tokens-guard-cleared` when it removes a guard a crashed writer left
-(`TOOL-aGraftedHelix-37`, `TOOL-aPiecewiseGrade-6`); the node locks, `gov-feed.lock`,
-`gov-queue.lock` and `--request`'s `requests.lock` in the common dir, append `node-lock-broken` and
-`node-guard-cleared` on the same terms (`TOOL-dPlacedRequest-24`, `TOOL-dPlacedRequest-43`); and a flush of
-the offline queue appends `lease-yielded` for each queued write it yields because the remote moved
-first (`TOOL-dPlacedRequest-41`). The line format is the
-header of the `health_log_sh` block in `lib-unattended.sh`.
+The tick and its suite moved to the runtime kit (`TOOL-dWellOiledMachine-28` S4); its registration
+lines, its HELD restart and the forwarder this kit keeps at `resume-tick.sh` are in the runtime kit's
+README and on the help page `help/runtime.md`, section "The unattended kit dissolved". The forwarder
+runs the runtime kit's tick with every argument, so a task registered at this path keeps ticking
+until `install.deprecation-window` closes over the upgrade step `runtime/resume-tick-to-runtime`.
 
 ## The sidecar
 
 `<git-dir>/unattended/` is where the keepalive actors write, and it is the WORKTREE's git dir,
-never the common dir, because a run lives in one worktree. Five kinds, one file per run each:
-`stop.<slug>.log`, one JSON line per stop the stop-guard decided (unit 3); `stall.<slug>.log`, one
-line per API-error end the stall-recorder saw (unit 4); `resume.<slug>.log`, one attempt line per
-tick, with the launcher `resume.<slug>.<utc>.sh` and its `.out` beside it (unit 5). The first three
-are append-only and never tracked; read by `--liveness`, `--status`, `--landed` and the tick.
-The fourth, `liveness.<slug>.json`, is the stop-guard's cache of the driver's `--liveness` stdout
+never the common dir, because a run lives in one worktree. Four kinds, one file per run each:
+`stop.<slug>.log`, one JSON line per stop the stop-guard decided (unit 3); `resume.<slug>.log`, one
+attempt line per tick, with the launcher `resume.<slug>.<utc>.sh` and its `.out` beside it (unit 5).
+Those two are append-only and never tracked; read by `--liveness`, `--status`, `--landed` and the tick.
+The stall-recorder no longer writes `stall.<slug>.log` here: each API-error end it sees is one
+`class=stall` line keyed `session=`, `slug=` and `error=` in the runtime kit's journal
+(`runlog/runtime.log`), and `--liveness` prints the slug's newest as `last-stall:`
+(`TOOL-dWellOiledMachine-34` S7). An old `stall.<slug>.log` is read by nothing and may be deleted.
+The third, `liveness.<slug>.json`, is the stop-guard's cache of the driver's `--liveness` stdout
 (`TOOL-aLightenedLoop-5`): one entry, rewritten whole, keyed on a hash of every input that verdict
 reads, a LIVE entry expiring before a fresh read could say STALE. Only the stop-guard reads it, and
 `STOP_GUARD_LIVENESS_CACHE=off` in the hook's environment stops it being read or written.
-The fifth, `mail-notice.<slug>.log`, is the notice stamp (`KICK-dKeptSession-21`): rewritten whole by
+The fourth, `mail-notice.<slug>.log`, is the notice stamp (`KICK-dKeptSession-21`): rewritten whole by
 `--mail notice` after every notice that fetched, its first line the `mailbox.notice` and
 `mailbox.fetch-seconds` values that notice read and the bash that ran it, then one line per unread
 message; its mtime is the age of the build's local mail copy. Only the `mail-notice.js` hook reads it,

@@ -127,7 +127,7 @@ write_hooks() { # $1 = repo dir — the POST-flip hook files, outside the tree, 
      "$HOOKDIR/straggler-guard.sh" "$1/hk/"
   chmod +x "$1/hk/pre-commit" "$1/hk/pre-push" "$1/hk/pre-rebase"
   # A pre-flip branch's OWN hook files carry no straggler rule. This is what a linked worktree runs
-  # under the relative value `check-wiring.sh --fix` writes, and it is the inert case AC12 measures.
+  # where its own config names its own hooks, and it is the inert case AC12 measures.
   printf '#!/usr/bin/env bash\nexit 0\n' > "$1/.githooks/pre-commit"
   chmod +x "$1/.githooks/pre-commit"
   # THE KIT ROOT, DECLARED where the hook's ladder reads it (TOOL-aRepatriatedFork-24): no receipt and
@@ -370,17 +370,19 @@ cp "$TMP/ta.orig" "$F1/$FX_MT/transition_audit.py"
   || print_failure "AC5: a dead audit printed no DEAD PROBE line naming the ref: $out"; add_arm
 
 # ============================================== AC12 — the two hooks-path values, one topology -----
-# Under the RELATIVE value `check-wiring.sh --fix` writes, the linked worktree runs its OWN pre-flip
-# hook files and the commit is not refused. That is the documented inert case, and the session step
-# is what names it.
+# Where a linked worktree's OWN config names its own `.githooks`, it runs its pre-flip hook files and
+# the commit is not refused. That is the inert case left: the session step moves a SHARED value inside
+# a checkout to the trusted copy (TOOL-dWellOiledMachine-10), and names the straggler that overrides it.
 git -C "$F1" config core.hooksPath .githooks
+git -C "$F1" config extensions.worktreeConfig true
 # Its OWN branch: `strag` concluded a relocation merge above and is no longer pre-flip.
 git -C "$F1" branch -q wt12 "$F1_STRAG"
 WT4=$(add_topology_worktree "$F1" wt12)
-printf -- '- TOOL-aSeed-8 \xc2\xb7 filed 2026-07-01 \xc2\xb7 an ask under the relative value\n' >> "$WT4/memory/backlog/TOOL.md"
+git -C "$WT4" config --worktree core.hooksPath .githooks
+printf -- '- TOOL-aSeed-8 \xc2\xb7 filed 2026-07-01 \xc2\xb7 an ask under its own hooks\n' >> "$WT4/memory/backlog/TOOL.md"
 git -C "$WT4" add memory/backlog/TOOL.md
-out=$(run_in "$WT4" git commit -m "a shard edit under the relative hooks path"); rc=$?
-[ "$rc" = 0 ] || print_failure "AC12: under the relative core.hooksPath the worktree's own pre-flip hooks did not run, so the arm measured the primary tree's (rc=$rc): $out"; add_arm
+out=$(run_in "$WT4" git commit -m "a shard edit under the worktree's own hooks path"); rc=$?
+[ "$rc" = 0 ] || print_failure "AC12: under the worktree's own core.hooksPath its own pre-flip hooks did not run, so the arm measured the primary tree's (rc=$rc): $out"; add_arm
 check_contains "$out" "REFUSING" && print_failure "AC12: the documented inert case was refused"; add_arm
 sess=$(run_in "$F1" bash "$FX_ROOT/check-wiring.sh" --session); rc=$?
 [ "$rc" = 0 ] || print_failure "AC12: check-wiring --session exited $rc on a tree holding a straggler"; add_arm
@@ -394,7 +396,9 @@ check_contains "$line" "hooks own-tree" || print_failure "AC12: the session note
 gsess=$( export GIT_GRAFT_FILE=/dev/null; run_in "$F1" bash "$FX_ROOT/check-wiring.sh" --session )
 gline=$(printf '%s\n' "$gsess" | grep '^note     straggler')
 check_contains "$gline" "refs/heads/wt12" || print_failure "AC12: under GIT_GRAFT_FILE=/dev/null the session note does not name the local straggler: $gline"; add_arm
-# And under an ABSOLUTE value naming the primary tree's post-flip hooks, the same worktree IS refused.
+# And under an ABSOLUTE shared value naming the primary tree's post-flip hooks, the same worktree, its
+# own value unset, IS refused.
+git -C "$WT4" config --worktree --unset core.hooksPath
 git -C "$F1" config core.hooksPath "$F1/hk"
 printf -- '- TOOL-aSeed-9 \xc2\xb7 filed 2026-07-02 \xc2\xb7 an ask under the absolute value\n' >> "$WT4/memory/backlog/TOOL.md"
 git -C "$WT4" add memory/backlog/TOOL.md
@@ -484,8 +488,12 @@ printf -- '- TOOL-xFix-9 - a feature row\n' >> "$N/memory/backlog/TOOL.md"
 git -C "$N" commit -q --no-verify -am "a feature commit"
 out=$(run_in "$N" git push origin featn); rc=$?
 [ "$rc" = 0 ] || print_failure "AC7: with no straggler-guard.sh beside it the shipped pre-push refused a feature push — every push-main adopter (rc=$rc): $out"; add_arm
-printf '%s' "$out" | grep -q 'pre-push:' \
+# The one line allowed is the secret scan's, which says aloud that no runtime kit is installed here
+# (TOOL-dWellOiledMachine-17): every `pre-push:` line of this push is that one, and one is there.
+printf '%s\n' "$out" | grep 'pre-push:' | grep -vq 'the secret scan did NOT run' \
   && print_failure "AC7: the library-absent block printed a line: $out"; add_arm
+check_contains "$out" "the secret scan did NOT run" \
+  || print_failure "AC7: the library-absent push did not say that no secret scan ran: $out"; add_arm
 git -C "$N.git" rev-parse --verify --quiet refs/heads/featn >/dev/null \
   || print_failure "AC7: the library-absent feature push did not reach the remote"; add_arm
 

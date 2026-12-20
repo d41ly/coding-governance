@@ -10,6 +10,7 @@
     python <prefix>/memory-tree/gen_build_index.py --survey        # the canon over every README, never fails
     python <prefix>/memory-tree/gen_build_index.py --doctor <slug> # every failing rule for one build folder
     python <prefix>/memory-tree/gen_build_index.py --latest-records <slug>  # the newest bound record of each base kind
+    python <prefix>/memory-tree/gen_build_index.py --units         # every build's units, status and order, read-only
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
@@ -397,6 +398,7 @@ FRONT_MATTER_KEYS = {
     "node":           ("derived",              "word",      False),
     "roster":         ("derived",              "families",  False),
     "streams":        ("derived",              "streams",   False),
+    "caused-by":      ("authored",             "word",      False),   # TOOL-dWellOiledMachine-27 S5, F4
 }
 REQUIRED_KEYS = tuple(k for k, (role, _type, required) in FRONT_MATTER_KEYS.items()
                       if role == "authored" and required)
@@ -802,10 +804,12 @@ def parse_spec_text(text: str, path: str, alt: str = "(?!)") -> dict | None:
     if unit is None:
         return None
     # The build-order render's two inputs (TOOL-dGroundRules-25 S37, S38): the Files touched
-    # words, None where the sub-head is absent, an unknown write set (TOOL-dGroundRules-32 S13), and
-    # the `consumes-from` targets, read through the one edge read (S17).
-    unit["writes"] = design_lib.read_spec_writes(text)
-    unit["consumes"] = [t for t, _b in design_lib.read_spec_edges(text, "consumes-from")]
+    # words and each `New arm:` suite path (TOOL-dWellOiledMachine-93 S3), None where the sub-head is
+    # absent, an unknown write set (TOOL-dGroundRules-32 S13), and the `consumes-from` targets, read
+    # through the one edge read (S17). The `spec-head` leg reader is the one join, so a leg row and this
+    # text read one write set.
+    head = design_lib.extract_spec_head(text)
+    unit["writes"], unit["consumes"] = head["writes"], head["consumes"]
     return unit
 
 
@@ -1023,6 +1027,37 @@ def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
             newest[kind] = rel
     for kind in sorted(newest):
         print(f"{kind} {newest[kind]}")
+    return 0
+
+
+def cmd_units(root: str, conf: dict) -> int:
+    """READ-ONLY (TOOL-dWellOiledMachine-54 §8 F5): over `collect`, one `<slug> · <unit id> · <status> · <order>`
+    line per unit, its derived status and its header `order` (`-` where it carries none), and per build one
+    `<slug> · opened · <date>` line, its README's `opened:`, and one `<slug> · stream · <name> · <unit id> ·
+    <order>` line per unit of its newest stream-plan record (TOOL-dTotalRecall-25) that `check_stream_plan`
+    finds no red in, so the runtime kit's discovery reads every build from one process. A build whose
+    README is a filing home is not a build and prints nothing. WHAT THIS DOES NOT CHECK: a plan's units
+    against the build's `ids:`, the stream-plan grade's own job."""
+    import tomllib  # noqa: PLC0415 — read only where a plan is parsed
+    import contextlib  # noqa: PLC0415
+    import record_kinds   # the kind grader beside this file; it imports this module, so never at the top
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    with contextlib.redirect_stdout(sys.stderr):   # collect's own notes are no unit line
+        builds = collect(root, conf)
+    for b in builds:
+        slug = b["slug"]
+        print(f"{slug} · opened · {b['fm'].get('opened') or '-'}")
+        for u in b["units"]:
+            print(f"{slug} · {u['id']} · {u.get('status') or '-'} · {u.get('order') or '-'}")
+        plans = sorted((p for p in b["docs"] if re.search(r"/build/[^/]*-stream-plan-[0-9]+\.md$", p)),
+                       key=os.path.basename)
+        text = read_text_or_none(os.path.join(root, plans[-1]))[0] if plans else None
+        fence = record_kinds.TOML_FENCE_RE.search(text) if text else None
+        if fence is None or record_kinds.check_stream_plan(text):
+            continue
+        for stream in tomllib.loads(fence.group(1))["stream"]:
+            for unit in stream["units"]:
+                print(f"{slug} · stream · {stream['name']} · {unit['id']} · {unit['order']}")
     return 0
 
 
@@ -5299,7 +5334,15 @@ def check_slug_claimed(root: str, conf: dict, slug: str) -> str:
     return ""
 
 
-def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar: str) -> str:
+def derive_readme_cause(root: str, slug: str) -> str | None:
+    """The `caused-by:` a new build's README carries (TOOL-dWellOiledMachine-27 S5): the `content-key:` its claim
+    carries in this node's cache where it carries one, else the writing session's id, else None."""
+    cause = next((ln[len("content-key: "):].strip() for ln in read_claim_lines(root, slug) or ()
+                  if ln.startswith("content-key: ")), "") or os.environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
+    return cause if re.fullmatch(r"[A-Za-z0-9._-]+", cause) else None
+
+
+def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar: str, caused_by=None) -> str:
     """The scaffolded README: front matter, a title, five GENERATED slot bodies, and the pairs.
 
     NO AUTHORED PROSE ANYWHERE. Every line below is derived from the mandate, the conf and the
@@ -5329,6 +5372,7 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
         "status: OPEN",
         f"authorized-by: {AUTHORIZED_BY_SLUG}",
         f"{ASKS_KEY}: {_render_id_ranges(ids)}",
+        *([f"caused-by: {caused_by}"] if caused_by else []),
         "---",
         "",
         f"# {slug} — the {len(ids)} filed ask(s) this build carries",
@@ -5524,7 +5568,8 @@ def cmd_new_build(root: str, conf: dict, args: dict) -> int:
     print(f"build-index: {write_slug_claim(root, slug, key)}")
     rel = f"{m}/builds/{slug}/README.md"
     opened = datetime.date.today().isoformat()
-    write_text(os.path.join(root, rel), render_new_build_readme(slug, ids, opened, "", grammar.record))
+    write_text(os.path.join(root, rel), render_new_build_readme(slug, ids, opened, "", grammar.record,
+                                                                derive_readme_cause(root, slug)))
     registry = os.path.join(m, CONTRACT_REGISTRY).replace(os.sep, "/")
     add_contract_row(root, conf, rel)
     run("git", "add", "--", rel, registry, cwd=root)
@@ -5586,7 +5631,8 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
     types no derived key (TOOL-dTotalRecall-4 S3): a patch's roster derives from its `parents:`, a
     repeat's from the conf's first `FAMILIES` pair."""
     key = args["request"]
-    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN"]
+    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN",
+            f"caused-by: {key}"]   # TOOL-dWellOiledMachine-27 S5: the claim's content key, its request
     if args["origin"]:
         head.append(f"parents: {args['origin']}")
         what = f"a patch of `{args['origin']}`"
@@ -9304,15 +9350,16 @@ def cmd_selftest() -> int:
 
         # TOOL-dGroundRules-25 S37, S38 — a step's Parallel column, from two parsed fixture specs at
         # one order: `yes` only where their Files touched are disjoint and neither consumes the other.
-        def _render_step(writes_b, edge_b=""):
-            def spec(uid, writes, edge):
+        def _render_step(writes_b, edge_b="", writes_a=("tools/x/a.py",), arm_b=""):
+            def spec(uid, writes, edge, arm=""):
                 return (f"# {uid} — a fixture unit\n\n**Status:** SPECCED · rev-1 · 2026-09-14 · node d · "
                         f"Tier-2 · base abc12345 · order 1\n\n## 3. Non-goals (OUT)\n\n- none\n\n### Edges\n\n"
                         f"{edge or 'none'}\n\n## 4. Design\n\n"
                         + ("" if writes is None else "### Files touched (estimate)\n\n"
-                           + "".join(f"- `{w}`\n" for w in writes)) + "\n## 5. Next\n")
-            units = [parse_spec_text(spec("EXMP-aFoo-1", ["tools/x/a.py"], ""), "a.md", "EXMP"),
-                     parse_spec_text(spec("EXMP-aFoo-2", writes_b, edge_b), "b.md", "EXMP")]
+                           + "".join(f"- `{w}`\n" for w in writes)) + "\n## 5. Next\n"
+                        + (f"\n## 7. Gates\n\n{arm}\n" if arm else ""))
+            units = [parse_spec_text(spec("EXMP-aFoo-1", list(writes_a), ""), "a.md", "EXMP"),
+                     parse_spec_text(spec("EXMP-aFoo-2", writes_b, edge_b, arm_b), "b.md", "EXMP")]
             return render_order({"units": units}).split("\n")[4]
         arm("two units whose Files touched name one path render `no`", "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | no |",
             lambda: _render_step(["tools/x/a.py"]))
@@ -9325,6 +9372,14 @@ def cmd_selftest() -> int:
         # TOOL-dGroundRules-32 S13: a unit with no Files touched sub-head declared no write set.
         arm("a unit with no Files touched sub-head renders its step `unknown`",
             "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | unknown |", lambda: _render_step(None))
+        # TOOL-dWellOiledMachine-96 S3: an annotated arm line's suite path is its first path-shaped token,
+        # so it meets the sibling's Files touched path. The two paths are this kit's own two files, each
+        # spelled from its module's location (install-prefix leg).
+        dl_rel, gbi_rel = ("/".join(pathlib.Path(m).resolve().parts[-3:]) for m in (design_lib.__file__, __file__))
+        arm("an annotated `New arm:` line's suite path joins its unit's write set, so the step renders `no`",
+            "| 1 | `EXMP-aFoo-1`, `EXMP-aFoo-2` | no |",
+            lambda: _render_step([gbi_rel], writes_a=(dl_rel,),
+                                 arm_b=f"New arm: {dl_rel} (its selftest) · covers AC1 · s · none"))
 
         # ------------------------------------------- TOOL-dDerivedDocket-7 — the family view
         # ONE fixture repo for every arm below. `_build_backlog_fixture` wipes and restages its memory
@@ -11587,14 +11642,14 @@ def main(argv: list) -> int:
                     "--check-asbuilt",
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
-                    "--print-front-matter-findings", "--latest-records", "--reuse-scouts"):
+                    "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--reuse-scouts <slug>|"
+              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|--reuse-scouts <slug>|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -11650,6 +11705,17 @@ def main(argv: list) -> int:
             return 2
         try:
             return cmd_latest_records(root, conf, argv[2])
+        except Problem as exc:
+            print(f"build-index: {exc}", file=sys.stderr)
+            return 2
+    # `--units` (TOOL-dWellOiledMachine-54 §8 F5): its stdout is a value the runtime kit's discovery parses, so a
+    # refusal goes to stderr, exit 2.
+    if mode == "--units":
+        if len(argv) != 2:
+            print("usage: gen_build_index.py --units", file=sys.stderr)
+            return 2
+        try:
+            return cmd_units(root, conf)
         except Problem as exc:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2

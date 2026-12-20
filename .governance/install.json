@@ -395,6 +395,12 @@
       "source": "tools/memory-tree/deviation_join.py"
     },
     {
+      "path": "tools/memory-tree/door_fixture.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "path": "tools/memory-tree/extract_code.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -857,6 +863,24 @@
       "source": "tools/hooks/leak-rows.js"
     },
     {
+      "path": "tools/hooks/render-message.js",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/render-message.js"
+    },
+    {
+      "path": "tools/hooks/messages.json",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/messages.json"
+    },
+    {
+      "path": "tools/hooks/instructions.toml",
+      "kit": "agent-cap",
+      "role": "engine",
+      "source": "tools/hooks/instructions.toml"
+    },
+    {
       "path": "tools/hooks/scratch-guard.fragment.json",
       "kit": "agent-cap",
       "role": "engine",
@@ -1307,6 +1331,18 @@
       "source": "tools/playbook/tag_index.py"
     },
     {
+      "path": "tools/playbook/templates/harness-prompt.template.md",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/templates/harness-prompt.template.md"
+    },
+    {
+      "path": "tools/playbook/templates/hook-message.template.md",
+      "kit": "playbook-render",
+      "role": "engine",
+      "source": "tools/playbook/templates/hook-message.template.md"
+    },
+    {
       "path": "tools/playbook/writing_practice.py",
       "kit": "playbook-render",
       "role": "engine",
@@ -1529,6 +1565,12 @@
       "source": "tools/workflows/drift-audit-state.template.js"
     },
     {
+      "path": "tools/review-harness/instructions.toml",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/instructions.toml"
+    },
+    {
       "path": "tools/review-harness/kit.toml",
       "kit": "review-harness",
       "role": "engine",
@@ -1539,6 +1581,12 @@
       "kit": "review-harness",
       "role": "engine",
       "source": "tools/workflows/lenses.toml"
+    },
+    {
+      "path": "tools/review-harness/messages.json",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/messages.json"
     },
     {
       "path": "tools/review-harness/orient-counterfactual.js",
@@ -1685,12 +1733,6 @@
       "source": "tools/roles/agents/gov-reviewer.agent.md"
     },
     {
-      "path": "tools/roles/agents/gov-session.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-session.agent.md"
-    },
-    {
       "path": "tools/roles/agents/gov-skeptic.agent.md",
       "kit": "roles",
       "role": "engine",
@@ -1737,6 +1779,12 @@
       "kit": "roles",
       "role": "engine",
       "source": "tools/roles/kit.toml"
+    },
+    {
+      "path": "tools/roles/messages.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/messages.json"
     },
     {
       "path": "tools/roles/render_agents.py",
@@ -1967,18 +2015,6 @@
       "source": "tools/unattended/fixture-records/set-dScriptedRepeat.md"
     },
     {
-      "path": "tools/unattended/gate-guard.fragment.json",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/gate-guard.fragment.json"
-    },
-    {
-      "path": "tools/unattended/gate-guard.js",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/gate-guard.js"
-    },
-    {
       "path": "tools/unattended/history_store.py",
       "kit": "unattended",
       "role": "engine",
@@ -1995,18 +2031,6 @@
       "kit": "unattended",
       "role": "engine",
       "source": "tools/unattended/lib-unattended.sh"
-    },
-    {
-      "path": "tools/unattended/mail-notice.fragment.json",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/mail-notice.fragment.json"
-    },
-    {
-      "path": "tools/unattended/mail-notice.js",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/mail-notice.js"
     },
     {
       "path": "tools/unattended/pass-tree.sh",
@@ -2033,40 +2057,10 @@
       "source": "tools/unattended/resume-tick.sh"
     },
     {
-      "path": "tools/unattended/run-lease.js",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/run-lease.js"
-    },
-    {
       "path": "tools/unattended/run-unattended-gates.sh",
       "kit": "unattended",
       "role": "engine",
       "source": "tools/unattended/run-unattended-gates.sh"
-    },
-    {
-      "path": "tools/unattended/stall-recorder.fragment.json",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/stall-recorder.fragment.json"
-    },
-    {
-      "path": "tools/unattended/stall-recorder.js",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/stall-recorder.js"
-    },
-    {
-      "path": "tools/unattended/stop-guard.fragment.json",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/stop-guard.fragment.json"
-    },
-    {
-      "path": "tools/unattended/stop-guard.js",
-      "kit": "unattended",
-      "role": "engine",
-      "source": "tools/unattended/stop-guard.js"
     },
     {
       "path": "tools/unattended/unarmed-branches.txt",
@@ -2296,6 +2290,48 @@
     },
     {
       "id": "codebase-map/retire-reuse-lookup",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "runtime/unattended-hooks-to-packs",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "runtime/resume-tick-to-runtime",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "runtime/node-salt-to-secret-ref",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "roles/gov-session-to-intake",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "unattended/resume-schedule-retired",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "agent-cap/spawn-guard-to-roles-pack-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "kickoff-manifest/card-into-binding",
       "introduced": null,
       "state": "applied",
       "via": "witness"

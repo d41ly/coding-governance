@@ -2,7 +2,7 @@
 
 **What it is.** A tag names one thing in the repository: `doc.build-method` is the build method
 guide, `doc.build-method#m5-recall-and-reuse` its `## M5` section. A tag is `<ns>.<seg>(.<seg>)*`,
-lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-six
+lower-case, at most 64 bytes, and its namespace is a row of `tools/playbook/namespaces.toml`. Twenty-eight
 namespaces are registered today, each read from the file that declares its members:
 
 | Namespace | Its members come from |
@@ -31,6 +31,8 @@ namespaces are registered today, each read from the file that declares its membe
 | `feature` | each feature-tag anchor in tracked code outside Markdown, as `feature.<seg>`, and each map dossier's header under `memory/map/features/`, as `feature.<stem>`; a selector, so a unit's `scope` may name a `feature` tag, an `instructs` edge to it |
 | `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
 | `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>`; the words that exist, each with the check that reads it, are the rows of `tools/memory-tree/marker-words.toml`, and `python tools/memory-tree/annotations.py check --only markers` refuses a word outside the memory tree that no row declares, and a row whose word no file carries | <!-- usage: script:tools/memory-tree/annotations.py#check 1cb96e96 --> <!-- usage: script:tools/memory-tree/annotations.py c05705a3 -->
+| `hook` | each tracked `*.fragment.json`, as `hook.<name>` at its `name` line; any kit's fragment mints its own, so no layer owns the namespace |
+| `point` | each `[[point]]` row of the point registry, `tools/runtime/points.toml`, as its `name`: every extension point registers there once, with its purpose, its contract and its adapters. Each `declares` word of `tools/playbook/layers.toml` is read as a citation of a row, so a layer declaring a point with no row is red |
 
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
@@ -98,7 +100,8 @@ Every command takes `--json` for machine output, the index's only JSON.
 
 A citation is the whole text of a backticked span, or of a bracketed span, in a tracked Markdown
 file, outside code fences, that is a tag of a registered namespace: `` `doc.build-method` `` or
-`[doc.hygiene#rules]`. Nothing in a `.py`, `.sh`, `.js`, `.toml` or `.json` file is one. To write a
+`[doc.hygiene#rules]`. Nothing in a `.py`, `.sh`, `.js`, `.toml` or `.json` file is one, save a
+`declares` word of the layer register, which the `point` namespace reads as a citation. To write a
 tag-shaped word that is not a citation, quote it another way, with doubled backticks for example.
 
 ## What `check` reds
@@ -182,6 +185,17 @@ A source not in the tree yet, or a `#<field>` namespace with no member, prints a
 `tags: purpose · pending <ns> · <source>` and is counted, never graded. Once the file lands, its row is
 graded with no edit to the registry, and a member lacking the field is red. Either field left empty
 stops `check` at once, exit 2, naming the row.
+
+**A hook's and a point's purpose.** A point's is the `purpose` string on its `[[point]]` row of
+`tools/runtime/points.toml`, written with the row by the unit that adds the point; `points.py check`
+refuses one that is not a string of one line and at most 120 bytes. A hook's is the optional `purpose`
+of its `*.fragment.json`: that same string, or `{"pending": "<ask id>"}` while the owner answers an
+ask. `settings-merge.py` refuses any other shape and never writes it into `.claude/settings.json`.
+`python tools/runtime/purposes.py review` <!-- usage: script:tools/runtime/purposes.py#review 53e2aa03 --> prints, for each
+fragment with no `purpose`,
+`derived hook.<name> · <sentence> · <script>:<line>` where its script is its own and the script's
+header opens `<name> — <sentence>` within 120 bytes, else `none hook.<name> · <what was found>`;
+`--write --ask <id>` writes the derived sentences and the pending form on each `none` fragment.
 
 **The chain registry**, `memory/project/chain.toml`, holds one `[[build]]` row per chain build, a
 `slug` and a `purpose`:
@@ -306,7 +320,7 @@ message with no such line is admitted. A charter with no fact line is admitted t
 prints `unattended: --check-commit did not check attribution:` with the reason, since no attribution
 was checked.
 Where no `edges.toml` is installed, or it holds no `[[trailer]]` row, the reader reads a closed floor of
-keys, `Pass`, `Decided`, `Gov-Transition`, `Gov-Policy`, `Red-fix` and `Commit-Checked`, refuses any other by name, and
+keys, `Pass`, `Decided`, `Gov-Transition`, `Gov-Policy`, `Red-fix`, `Commit-Checked` and `Gov-Act`, refuses any other by name, and
 says once on stderr that the check was skipped; a table with rows decides alone. A `serves` trailer is read as edges only when every comma-separated target is a well-formed address; a
 value of prose, or `none`, is counted unread and is neither an edge nor a red, and `--check` prints the
 count. A spec's `### Edges` block declares `consumes-from` and `hands-off` between unit ids, whose

@@ -7,6 +7,9 @@ scope = "repo"
 # The TEMPLATE, since TOOL-aRepatriatedFork-7: `tier2-review.js` is a render now, and a version constant
 # the [[files]] rules do not land is one an adopter cannot pin against. Both carry the same line.
 version_from = { file = "tier2-review.template.js", pattern = "version: " }
+# TOOL-dWellOiledMachine-36 S8: spec-audit-optin's fragment names no interpreter, so node runs it; the floor is
+# the runtime kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 # `policy` since TOOL-dGroundRules-10: the renderer reads the `{{FANOUT_CAP}}` width from its reader.
 requires = ["agent-cap", "policy"]
 requires_if = [{ kit = "memory-tree", why = "TOOL-dTotalRecall-5 S5: the renderer, check-protocol-parity.test.sh --render, answers the two harness templates' {{SLUG_CLASS}} from the memory-tree kit's hygiene script's --print-slug-class, beside the gotchas.py its MEMORY_TREE_DIR probe found. Where that probe found no memory-tree kit it substitutes its inline slug_legacy_sh block, the legacy shape, and says so, as it skips the MEMORY_TREE_DIR pairs out loud. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit, since a plain `requires` would add an install dependency to a kit an adopter may run alone (§8 F2 of that spec). TOOL-dLinkedLibrary-16 S3: replay_scorer.py's code-replay instance reads a unit's seed through check-spec-tokens.py's extract_files_touched, whose token read is this kit's design_lib.py read_spec_writes, loaded by path from the scorer's tool root, under the same declaration" }, { kit = "runlog", why = "TOOL-dTotalRecall-17 S1: replay_scorer.py's map-replay instance reads each lens transcript through the runlog kit's read_records and extract_segments, in process, found by its inline resolve_kit_dir and imported at use, under the owner's ruling for this module (TOOL-dLinkedLibrary-16 §8 F3). TOOL-dLinkedLibrary-16 S5: the code-replay instance reads each builder transcript through the same readers, its read_files and lookups. Where no runlog kit resolves, either instance refuses exit 2 `unarmed` and never reads a zero. Like the memory-tree row, a DECLARATION `govkit selfcheck` grades: it SELECTS no kit, so every other instance runs without runlog" }, { kit = "playbook-render", why = "TOOL-dLinkedLibrary-16 S2, S3 and section 8 F4 and F5: replay_scorer.py's code-replay instance reads the code record at a past tree in process, code_record.py's derive_code_record and its code_file rows for P, imported at use through the inline resolve_kit_dir, and renders the slot by running that module's neighbourhood verb in each clone. Where no playbook-render kit resolves, the instance refuses exit 2 `unarmed`. A DECLARATION `govkit selfcheck` grades, like the rows beside it: it SELECTS no kit, so every other instance runs without it" }]
@@ -40,7 +43,7 @@ role = "engine"
 # this file, so that runbook removes them separately. The suites remain in the public repository for
 # anyone who edits a kit.
 [[files]]
-include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh"]
+include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh", "unit-harness-probe.js"]
 role = "project-owned"
 
 # THE REUSE BENCH IS GOV'S OWN (TOOL-dLinkedLibrary-2 S11): it re-runs aScoutedSeam's benchmark, whose cases

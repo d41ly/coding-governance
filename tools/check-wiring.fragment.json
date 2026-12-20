@@ -1,9 +1,15 @@
 {
   "name": "check-wiring",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SessionStart",
   "matcher": "startup|resume|clear",
   "marker": "check-wiring.sh",
   "hook_path": "{here}/check-wiring.sh",
   "interpreter": "bash",
-  "args": ["--session"]
+  "args": ["--session"],
+  "owner": "check-wiring",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none"
 }

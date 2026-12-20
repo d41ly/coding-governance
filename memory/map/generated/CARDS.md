@@ -181,12 +181,12 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/memory-tree-hygiene.md`
 - decisions 3: `TOOL-aRelaxedShard-1`, `TOOL-aWidenedGuide-1`, `TOOL-dDerivedDocket-31`
-- gate-legs 28: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
+- gate-legs 29: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
 - kits 1
 - git-hooks 2
-- gotcha-classes 27
+- gotcha-classes 28
 - globs 11
-- cut 49 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 51 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -326,6 +326,20 @@ The line grammar the three run-log producers write, the one reader every consume
 - globs 3
 - cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
+## runtime
+
+The one act launcher, launch_act, which turns an act's work order into a claude -p argv under the backend runtime.spawn-backend names, and the platform spike...
+
+- status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
+- decisions 1: `TOOL-dWellOiledMachine-1`
+- gate-legs 15: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `runtime graph fixtures`, `runtime lifecycle fixtures`, `runtime limits fixtures`, `runtime owner fixtures`, `runtime progress fixtures`, `runtime waits fixtures`, `commit keys name their act`, `commit-keys selftest`
+- kits 1: `runtime`
+- git-hooks 1: `prepare-commit-msg`
+- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
+- gotcha-classes 1
+- globs 1: `tools/runtime/**`
+- cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+
 ## session-kickoff
 
 the /session-kickoff engine, its project manifest, and the ratchet that keeps the manifest true
@@ -366,14 +380,13 @@ Unattended runs — a mandate on disk, not a block of chat
 - decisions 1: `TOOL-aOrientedCast-22`
 - gate-legs 7: `unattended kit gate`, `unattended skill wiring`, `pass-order history`, `brief-recorded`, `unattended protocol size`, `unattended skill size`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 - kits 1: `unattended`
-- harness-hooks 4: `PostToolUse tools/unattended/mail-notice.js`, `PreToolUse tools/unattended/gate-guard.js`, `Stop tools/unattended/stop-guard.js`, `StopFailure tools/unattended/stall-recorder.js`
-- workflow-scripts 2: `unattended-build.js`, `unattended-unit.js`
+- workflow-scripts 3: `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
-- gotcha-classes 31: `reflowed-prompt-string-reads-as-a-deleted-stop.md`
+- gotcha-classes 32: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `assertion-between-two-derived-values.md`, `second-implementation-is-not-a-second-opinion.md`, `inputs-inside-the-subjects-reach.md`
 - guides 4
-- globs 3
-- cut 37 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 3: `tools/unattended/*`
+- cut 33 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

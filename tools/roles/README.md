@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.32 -->
+<!-- gov:kit roles@1.33 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -62,7 +62,7 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   prints a note where it does not; the summary counts the roles per layer and per `acts-as`. Every
   role carries both, so a role file of your own that lacks them is an R2 defect on update, and the
   role factory, `core.py new role`, writes them from its `--layer` and `--acts-as` flags. The twelve
-  core roles sit at `layer.roles`; `gov-session` sits at `layer.runtime`. The expansion roles, the
+  core roles sit at `layer.roles`. The expansion roles, the
   deployer and the maintainer, have no file here: the playbook kit's layer rows register them, and
   the loop kit refuses a core item naming one.
 - `shapes` is the workflow kinds the role runs in, comma-separated, each one of the five under "The
@@ -122,7 +122,7 @@ and args readers from the hooks kit's `scratch-guard.js` exports, found through 
 resolve it refuses every call, as it does where the policy kit cannot name the landed revision. Its suite,
 `spawn-guard.test.sh`, is withheld from adopters and runs as the leg `spawn-guard self-test`. An adopter's
 wiring moves from the retired hook to the pack through the hooks kit's upgrade step
-`agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
+`agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack before it unwires the old command.
 
 ## The handoff renderer
 
@@ -310,12 +310,16 @@ subprocess under a bound, the kit found by `resolve_kit_dir("loop", "loop_lib.py
 the repository's composed one, its overlay's items, patches and roles included (TOOL-dBoundRoles-91). It refuses
 with exit 1, writing nothing, a tag no composed row declares, a composition that refuses, an item whose actor names
 another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The
-task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS`: `### item`
+task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS` and the two of
+`roles_lib.WORK_ORDER_LAUNCH_BLOCKS`: `### item`
 (the tag, its step and its outcome set), `### inputs` (each of the item's inputs handed as content, one
 sub-block each on a level-3 `### <field tag>` heading with its fact line two lines below, an optional one
 the render cannot resolve named on the `Not supplied` line, and an input the role's `reads` blocks already
 handed left out, each named in the item's order on the one ``Handed above: `<key>`.`` line the block then
-opens with, TOOL-dFreeFlow-4), `### allowance`, `### return` (the item's
+opens with, TOOL-dFreeFlow-4), `### allowance`, `### script` and `### allow` (the item's `script` and `allow`,
+the harness script its act calls and the shell commands that act may run, one `- <entry>` line each, `none`
+where the item declares none; they show the two values, and the runtime kit's named call, never this text, is
+what enforces them, TOOL-dWellOiledMachine-1001), `### return` (the item's
 resolved `returns`) and `### witness` (its witness class and `by`). They sit inside `## Task`, so the
 marker's `task-sha` covers them. THE ALLOWANCE RULE: `roles_lib.derive_allowance` turns the item's write
 class into repo-relative path prefixes, read from `WRITE_FOLDERS` with `{{MEMORY_ROOT}}` and `<slug>`
@@ -328,7 +332,8 @@ a path granted to any other class and `--allowance` without `--item` each refuse
 can tell. THE BINDING: this kit's spawn guard admits a work order whose marker's `item=` is a tag only
 in a session whose orientation card routes the marker's `unit=`, the stand-in binding record until
 dWellOiledMachine's. `python handoff.py check <file>` refuses a work order with `item=` set that lacks
-any of the five blocks, naming it. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
+any of the five blocks of `WORK_ORDER_BLOCKS`, naming it; one lacking `### script` or `### allow`, as every work
+order rendered before them does, passes. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
 grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
 THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): three calls, render the prompt writer with `--for`, spawn it,
 render the destination with `--framed-by`. `render --role gov-prompt-writer --for <role>` fills the `reads` key
@@ -364,8 +369,8 @@ THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one f
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
-`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance` in
-`boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
+`### allow` in `boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
@@ -449,7 +454,7 @@ of its return.
 |---|---|---|
 | role | the agent's meta `agentType`; for a direct spawn, else the marker's `role` | `unknown` |
 | effort | the agent transcript's last `effort` | `unknown` |
-| model | the transcript's last `message.model`; for a direct spawn, else the call's `resolvedModel` | `unknown` |
+| model | the `model` of the transcript's last `message`; for a direct spawn, else the call's `resolvedModel` | `unknown` |
 | unit or label | the marker's `unit`, else the meta's `description`; for a harness agent, the one unit id its journal label names, else the label | `unknown` |
 | prompt | the handoff and its marker's `path`; for a harness agent, the call's `briefPath`, else its `scriptPath` | `unknown` |
 | writes, gates | the role index's `writes` and `gates` for the role | `none` |
@@ -829,6 +834,13 @@ place --request <content key> --return <file>`, then `placement.py check --reque
 return goes through `handoff.py route-refusal --return <file>`, and the scout is spawned again only on a `self`
 route, a malformed return or a refusal of either command.
 
+`route-refusal` writes one thing. A return whose `breaker` reads `open`, the field the runtime kit's refusal breaker
+adds to the refusal it writes, ended its act, so the door draws one `re-dispatch` on the rework budget of the build
+the answered work order's marker names, through the loop kit's `budget.py draw`, and its line closes
+`draw none · budget drawn`, or `draw none · budget exhausted` once that budget is spent
+(TOOL-dWellOiledMachine-1006). Run it once per return: each run draws. A draw it cannot make exits 2 and prints no
+route.
+
 The render substitutes three tokens literally: `{{KIT_DIR}}` and `{{TOOL_ROOT}}`, derived by the
 same `.git` walk the unattended adopter uses, and `{{MEMORY_ROOT}}`, read from `.memory-tree.conf`.
 An empty derivation, an absent conf or a blank key exits 2; a `{{` surviving the render exits 1
@@ -979,7 +991,7 @@ key holds.
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
-| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer, gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
+| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
 | plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
@@ -996,7 +1008,6 @@ key holds.
 | `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, matches:text, index:text, seam:path?, evidence:text |
 | `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |
-| `gov-session` | handoff | none | field.input.question, field.brief.goal?, field.task.todo?, field.card.route? | ids, memory | false | outcome:sent |
 | `gov-skeptic` | closing-review | none | field.input.diff?, field.input.spec? | verify, class, risk | true | outcome:judged, verdicts:list |
 | `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
 | `gov-synthesizer` | closing-review | review | field.input.diff?, field.input.spec? | left-shift, risk, signal | true | outcome:reported, report:path, items:list |

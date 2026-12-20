@@ -36,15 +36,20 @@ The file written is the manifest beside the tool root, never one `$GATE_LEGS` na
 WHERE GOVKIT IS ABSENT, as in every adopter (TOOL-dWitnessedBar-45): the module still loads, since it
 imports govkit only inside the verbs that render. `--write`, `--check`, `--list` and `new` exit 2 with
 the lookup's line naming the places looked. `--conform` reads the tree's descriptors through
-`regen.py`'s reader and grades every field arm over their `[[gate_leg]]` rows, and prints `fresh` and
-`enforces` as not graded here: the render and the registries both arms read are gov's.
+`regen.py`'s reader and grades every field arm over their `[[gate_leg]]` rows, and prints `fresh`,
+`enforces` and `fixture population` as not graded here: the render and the registries those arms read
+are gov's.
 
 EXIT 0 clean · 1 a finding (`--check`, `--conform`, a failed selftest) · 2 a refusal: a declaration
 that does not parse, a token left unresolved, an empty population, or a sibling kit not found.
 
 WHAT IT DOES NOT CHECK. Whether a leg's `enforces` names the rule the leg actually enforces: the
 tags are read against their cites by a person. Whether gov's `[gate_leg.gov]` value is RIGHT: the
-sub-table states the difference where a reviewer reads it, and nothing compares it with a run.
+sub-table states the difference where a reviewer reads it, and nothing compares it with a run. The
+`fixture population` arm proves that a leg's argv names each tracked fixture, never that the leg runs
+every case, since an argv of `--case <one>` names the file too, nor that the leg passes. A fixture not
+spelled `*_fixture.py`, or outside the tool root, is outside its population, and a suite that runs a
+fixture from its body does not count as naming it.
 """
 import argparse
 import json
@@ -702,6 +707,31 @@ def check_enforces(root, tool_rel, rows):
     return found
 
 
+def check_fixture_population(root, tool_rel, rows):
+    """([(arm, path, message)], tracked, named) for the `fixture population` arm, gov's
+    (TOOL-dWellOiledMachine-995 S3): every tracked `*_fixture.py` under the tool root against every
+    rendered row's argv, `{prefix}` resolved to the tool root. A git pathspec `*` crosses `/`, so the
+    population is every depth; an unreadable index is a refusal, never an empty population."""
+    tool_rel = "" if tool_rel == "." else tool_rel
+    spec = f"{tool_rel}/*_fixture.py" if tool_rel else "*_fixture.py"
+    cmd = ["git", "-C", str(root), "ls-files", "-z", "--", spec]
+    # A hook's GIT_DIR would answer for another repository than `root`.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        got = subprocess.run(cmd, capture_output=True, env=env, stdin=subprocess.DEVNULL, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Refusal(f"`{' '.join(cmd)}` did not run: {e}") from None
+    if got.returncode:
+        raise Refusal(f"`{' '.join(cmd)}` exited {got.returncode}, so the tracked fixtures are unread: "
+                      f"{got.stderr.decode('utf-8', 'replace').strip()}")
+    tracked = [p for p in got.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
+    argvs = {a.replace("{prefix}/", f"{tool_rel}/" if tool_rel else "") for r in rows
+             for a in r.get("argv") or [] if isinstance(a, str)}
+    found = [("fixture population", p, f"{p} is a tracked fixture no leg's argv names: declare a leg that runs it")
+             for p in tracked if p not in argvs]
+    return found, len(tracked), len(tracked) - len(found)
+
+
 def render_toml_value(v):
     """`v` spelled as a TOML value: strings JSON-escaped, which TOML's basic strings read alike."""
     if isinstance(v, bool):
@@ -780,7 +810,8 @@ def run_check(root):
 
 def run_conform_adopter(root):
     """`--conform` in a tree with no govkit (TOOL-dWitnessedBar-45 S3, §8 F4): every field arm over the
-    `[[gate_leg]]` rows of this tree's descriptors; `fresh` and `enforces` are gov's and named ungraded."""
+    `[[gate_leg]]` rows of this tree's descriptors; `fresh`, `enforces` and `fixture population` are
+    gov's and named ungraded."""
     tool_rel = pathlib.Path(os.path.relpath(HERE.parent, root)).as_posix()
     tool_rel = "" if tool_rel == "." else tool_rel
     decls, found = read_adopter_declarations(root, tool_rel)
@@ -789,6 +820,7 @@ def run_conform_adopter(root):
     held, unguarded = measure_held(rows)
     lines = [f"{SAY}: {arm} · {m}" for arm, _n, m in found]
     lines += [f"{SAY}: fresh: not graded here — no govkit", f"{SAY}: enforces: not graded here — no govkit",
+              f"{SAY}: fixture population: not graded here — no govkit",
               f"legs: {len(decls)} declared · {len(decls)} claimed · the registry's exempt rows are not "
               f"read here — no govkit · {held} held · {unguarded} unguarded"]
     rc = 1 if found else 0
@@ -807,7 +839,8 @@ def run_conform(root):
     tool_rel, _mem = read_layout(root, G)
     cur_text, cur_rows = read_manifest(pathlib.Path(root, tool_rel, "gate-legs.json"))
     lines = [f"{SAY}: fresh · {d}" for d in derive_drift(cur_text, cur_rows, render_manifest(rows))]
-    found += check_declarations(decls, rows) + check_enforces(root, tool_rel, rows)
+    unrun, tracked, named = check_fixture_population(root, tool_rel, rows)
+    found += check_declarations(decls, rows) + check_enforces(root, tool_rel, rows) + unrun
     lines += [f"{SAY}: {arm} · {m}" for arm, _n, m in found]
     pop = read_enforce_population(root, tool_rel)
     pend = len(pop[1]) if pop else 0
@@ -816,7 +849,8 @@ def run_conform(root):
     claimed = sum(1 for d in decls if d["kind"] == "claimed")
     held, unguarded = measure_held(rows)
     lines.append(f"legs: {len(decls)} declared · {claimed} claimed · {len(decls) - claimed} exempt · "
-                 f"{pend} enforces-pending · {held} held · {unguarded} unguarded")
+                 f"{pend} enforces-pending · {held} held · {unguarded} unguarded · "
+                 f"{tracked} fixture(s) tracked · {named} named")
     rc = 1 if len(lines) > 1 + (pop is None) else 0
     lines.append(f"{SAY}: conform · {'red' if rc else 'green'}")
     return rc, lines
@@ -946,11 +980,27 @@ FIXTURE = {
 
 
 def write_fixture(top):
-    """FIXTURE at `top`: two descriptors, a registry and the playbook rows the `enforces` arm reads."""
+    """FIXTURE at `top`, a git repository with an empty index: two descriptors, a registry and the
+    playbook rows the `enforces` arm reads."""
     for rel, text in FIXTURE.items():
         p = pathlib.Path(top, rel)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(text.encode("utf-8"))
+    run_fixture_git(top, "init", "-q", "--template=")
+
+
+def run_fixture_git(top, *args):
+    """git in the fixture repository at `top`, a caller's GIT_DIR dropped; a failure raises."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    subprocess.run(["git", "-C", str(top), *args], capture_output=True, env=env, stdin=subprocess.DEVNULL,
+                   timeout=60, check=True)
+
+
+def write_tracked_fixture(top, rel, tracked=True):
+    """An empty fixture script at `rel`, added to the index unless `tracked` is False."""
+    pathlib.Path(top, rel).write_bytes(b"")
+    if tracked:
+        run_fixture_git(top, "add", "--", rel)
 
 
 def write_planted(top, rel, old, new):
@@ -1060,8 +1110,20 @@ def run_selftest():
     cases = [
         # (case, plant, verb, rc, needles that one output line holds, needles no line holds)
         ("control: the fixture conforms", None, run_conform, 0, ("legs: 4 declared · 2 claimed · 2 exempt · 1 "
-                                                                 "enforces-pending · 1 held · 1 unguarded",),
+                                                                 "enforces-pending · 1 held · 1 unguarded · "
+                                                                 "0 fixture(s) tracked · 0 named",),
          ("fresh ·",)),
+        # TOOL-dWellOiledMachine-995 S4: the population is the index, and a registry row's argv names it.
+        ("fixture population: a tracked fixture no leg names", lambda t: write_tracked_fixture(
+            t, "kits/alpha/alpha_fixture.py"), run_conform, 1,
+         ("fixture population ·", "kits/alpha/alpha_fixture.py"), ()),
+        ("fixture population, control: an untracked fixture is silent", lambda t: write_tracked_fixture(
+            t, "kits/alpha/alpha_fixture.py", tracked=False), run_conform, 0, ("0 fixture(s) tracked · 0 named",),
+         ("fixture population ·",)),
+        ("fixture population, control: a registry row's argv names it", lambda t: (
+            write_tracked_fixture(t, "kits/gov_fixture.py"), write_planted(
+                t, reg, '["bash", "{prefix}/gov-only.sh"]', '["python3", "{prefix}/gov_fixture.py"]'), run_write(t)),
+         run_conform, 0, ("1 fixture(s) tracked · 1 named",), ("fixture population ·",)),
         # TOOL-dWitnessedBar-5 AC7: the held leg `beta selftest` declares its reason; each plant moves it.
         ("held guard: neither a guard nor a reason", lambda t: write_planted(
             t, be, 'unguarded_why = "a fixture suite with no path to guard"\n', ""), run_conform, 1,

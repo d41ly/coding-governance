@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adopt-drift-audit.sh — wire the drift-audit kit into a project.
 #
-# gov:kit drift-audit@1.40
+# gov:kit drift-audit@1.41
 #
 # Run from anywhere INSIDE the target repo AFTER copying this kit dir in as `<prefix>/drift-audit/`.
 # The kit dir's NAME is load-bearing; the one-segment prefix is free and every path below is derived
@@ -63,7 +63,8 @@ fi
 MEMORY_ROOT="$(tr -d '\r' < "$CONF" | sed -n 's/^MEMORY_ROOT=//p' | head -1)"
 MEMORY_ROOT="${MEMORY_ROOT:-memory}"
 
-SKILL_DIR="$ROOT/.claude/skills/drift-audit"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL_DIR="$ROOT/${GOV_SKILL_HOME:-.claude/skills}/drift-audit"
 SKILL_OUT="$SKILL_DIR/SKILL.md"
 TEMPLATE="$KIT_DIR/SKILL.template.md"
 [ -f "$TEMPLATE" ] || { echo "drift-audit: SKILL.template.md missing from the kit"; exit 1; }

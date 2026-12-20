@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-20T16:52:43+02:00 @ 544e4b9cc5000cb2a3f9fd338ec18f6d4ad9194a
+last-audit: 2026-12-20T19:56:20+02:00 @ 907037074f13fb44635bec10031b2c7517723c49
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 25394f5ebf7b2b445cb90bd5ff62f12b92ea0694
+last-body-change: 104fd438d001ff7ab68669a5b603073440bde64d
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -135,6 +135,11 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   (`help/slow-suites.md`); without it an agent warns that the run is owed (TOOL-aWarnedSuite-3). The
   cost is process creation, not logic: `memory/gotchas/process-creation-is-the-suite-cost.md` · prune
   when the owner rescinds that ruling.
+- 2026-12-07 · a spec whose unit declares a new leg · the spec-token checker reds a §7 leg line naming a leg
+  not yet in `tools/gate-legs.json`, and reds the spec for leaving it off once the pass renders it; so the
+  leg sits in a sentence under the line until the pass commits, then moves onto the line, and the builder
+  never re-runs `--dispatch` mid-pass (dWellOiledMachine units 11, 33) · prune when the checker reads a
+  leg the spec itself declares.
 
 
 ### Environment traps worth front-loading
@@ -181,7 +186,7 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - The memory-hygiene gate grades TRACKED files only, so running it on a new build folder BEFORE
   `git add` returns a clean exit that proves nothing. Stage first, then run it: checks
   5, 9 and 21 all fired only once the folder was staged.
-- `gate-guard` is a `Bash|PowerShell` hook from the unattended kit: while this branch's
+- `gate-guard` is a `Bash|PowerShell` hook pack of the runtime kit: while this branch's
   run-state record is before `VERIFYING` it DENIES a `GATE_FULL=`/`GATE_SELFTESTS=` bar and any
   `*.test.sh` or self-test runner, naming the record. Not a glitch: feed the hook the payload, or
   wait for the main loop's `VERIFYING`.
@@ -216,5 +221,11 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A spent budget blocks RECORDING work, not doing it. The read-path ceiling that did that is
   RETIRED (`TOOL-dSpentCeiling-1`). Lesson: measure with the checker before and after, never
   estimate, and record every movement beside the number.
+- A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
+  default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
+  made in one. `TOOL-dWellOiledMachine-1010`.
+- A pass built beside another works in a clone under `%TEMP%/<short>` and hands back a patch: the harness refuses its
+  Edit and Write in a sibling worktree of the same session. The main loop then dispatches and lands the patches in the
+  specs' declared `order`, which `--dispatch` check 49 enforces. `TOOL-dWellOiledMachine-1009`.
 - Every gate, hook and the lander resolve python through `tools/lib/resolve-python.sh`, which refuses a launcher below the floor `tools/lib/python-floor.txt` declares; `bash tools/lib/python-floor.sh preflight` names each candidate and the install command (`help/python-floor.md`, `TOOL-dSafePassage-11`).
 [/memory/guides/SESSION-KICKOFF.md]

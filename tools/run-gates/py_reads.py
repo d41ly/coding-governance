@@ -230,7 +230,8 @@ def derive_closure(entry, tool_root, read):
     """-> the sorted files `entry` imports, itself included, by the search of one process: the
     importer's directory, then the entry's, then each kit a walked file resolves, since `sys.path`
     is one per process and a kit found late serves a file walked early. The walk repeats until no
-    directory is added. `read` caches each file's scan across legs. A package directory is no
+    directory is added, and takes each file's names in sorted order, so one tree has one closure
+    whatever the hash seed. `read` caches each file's scan across legs. A package directory is no
     `<name>.py`, so it is not walked either."""
     _, import_walk = load_readers()
     dirs = [entry.parent]
@@ -247,7 +248,7 @@ def derive_closure(entry, tool_root, read):
                     raise Refused(f"{path.as_posix()} does not parse, so its imports were not read: {e}") from e
             names, homes = read[path]
             dirs += [d for d in sorted(tool_root / h for h in homes) if d.is_dir() and d not in dirs]
-            for name in names:
+            for name in sorted(names):
                 hit = next((d / f"{name}.py" for d in (path.parent, *dirs) if (d / f"{name}.py").is_file()), None)
                 if hit and hit not in seen:
                     seen.add(hit)
@@ -889,7 +890,7 @@ def run_selftest():
               ([], [("read", "HEAD")]))
         check("a read under a git dir outside the root is the same gap", derive_read_gaps(outer / "HEAD"),
               ([], [("read", "HEAD")]))
-        # S4: a child loaded with the hook raises both fork events; the selftest's only spawn.
+        # S4: a child loaded with the hook raises both fork events.
         (scratch / "hook").mkdir()
         (scratch / "hook" / "sitecustomize.py").write_text(render_trace_hook(), encoding="utf-8")
         trace = scratch / "trace"
@@ -904,6 +905,28 @@ def run_selftest():
         check("a forked child is a spawn gap naming its event",
               sorted(g for g in scan_trace_gaps(rows, [], len(blocks), []) if g[0] == "spawn"),
               [("spawn", "os.fork"), ("spawn", "os.forkpty")])
+        # TOOL-dWellOiledMachine-998 S7: eight sibling kits each holding a `shared.py`, so the module walked
+        # first picks the one the closure holds; only a child has a hash seed of its own.
+        seeded = {"kit-s/suite.py": "".join(f"import m{i}\n" for i in range(8)) + "import shared\n"}
+        for i in range(8):
+            seeded[f"kit-s/m{i}.py"] = f'resolve_kit_dir("kit-s{i}", "shared.py", ".")\n'
+            seeded[f"kit-s{i}/shared.py"] = "x = 1\n"
+        for rel, text in seeded.items():
+            (tools / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tools / rel).write_text(text, encoding="utf-8")
+        walk = ("import pathlib, sys; sys.path.insert(0, sys.argv[1]); import py_reads; "
+                "root = pathlib.Path(sys.argv[2]); print(*(p.relative_to(root).as_posix() "
+                "for p in py_reads.derive_closure(root / 'kit-s' / 'suite.py', root, {})))")
+        walks = []
+        for seed in "0123":
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                p = subprocess.run([sys.executable, "-c", walk, str(HERE), str(tools)], capture_output=True,
+                                   text=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=60,
+                                   env=dict(os.environ, PYTHONHASHSEED=seed, PYTHONDONTWRITEBYTECODE="1"))
+                walks.append((p.returncode, p.stdout))
+        check("four hash seeds walk one closure", len({out for _rc, out in walks}), 1)
+        check("each seeded walk exits 0 and reaches a shared.py",
+              [rc == 0 and "/shared.py" in out for rc, out in walks], [True] * 4)
     # TOOL-aLoweredFloor-10 S5: every reason literal the sibling runner prints is a word of its tuple, and
     # so is every one of `derive_key_fields`, which writes the words that moved out of it (TOOL-aLoweredFloor-12 S6).
     from pass_legs import SCOPE_REASONS, derive_key_fields  # noqa: PLC0415 - the scope words' one owner

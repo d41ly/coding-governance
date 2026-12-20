@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # adopt-branch-reconcile.sh — render the /cleanup Skill, and check the rendered copy has not drifted.
-# gov:kit branch-reconcile@1.9
+# gov:kit branch-reconcile@1.10
 #
 #   bash <this kit>/adopt-branch-reconcile.sh --scaffold    # render .claude/skills/cleanup/SKILL.md
 #   bash <this kit>/adopt-branch-reconcile.sh --check       # the gate leg: is the rendered Skill a fresh render?
@@ -42,7 +42,8 @@ done
 [ -n "$MODE" ] || { echo "$USAGE"; exit 2; }
 
 TEMPLATE="$HERE/SKILL.template.md"
-SKILL_REL=".claude/skills/cleanup/SKILL.md"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL_REL="${GOV_SKILL_HOME:-.claude/skills}/cleanup/SKILL.md"
 SKILL="$ROOT/$SKILL_REL"
 
 if [ ! -f "$TEMPLATE" ]; then

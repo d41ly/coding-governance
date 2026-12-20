@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py — the runlog kit's arms. gov:kit runlog@1.23
+"""selftest.py — the runlog kit's arms. gov:kit runlog@1.24
 
     python <this kit>/selftest.py
 
@@ -1237,8 +1237,10 @@ def test_kit_declarations():
     marker = re.search(r"gov:kit runlog@([0-9.]+)", rows[0]) if rows else None
     check("...and its gov:kit marker agrees with the constant",
           marker.group(1) if marker else None, rl.KIT_RUNLOG_VERSION)
-    check("the location contract: one file per producer",
-          rl.PRODUCER_FILES, {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log"})
+    check("the location contract: one file per producer, the runtime's (TOOL-dWellOiledMachine-16 S3) and the "
+          "health log's (TOOL-dWellOiledMachine-34 S8) included",
+          rl.PRODUCER_FILES, {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log",
+                              "runtime": "runtime.log", "health": "health.log"})
     # AC1's third red condition, at the declaration. A list include claims LITERAL paths only, so a
     # fixture the list does not name falls to the `**` engine rule and ships. The population is read
     # off the filesystem, never off the list it is compared against.
@@ -6192,6 +6194,188 @@ def test_record_ac5_verify():
           (r.returncode, "no journal" in r.stderr), (2, True))
 
 
+def test_record_pruned_verify():
+    """TOOL-dWellOiledMachine-72 AC1, AC2: a record whose journal `write_retained_lines` cut at a cutoff
+    after the run's last line verifies `pruned` naming both instants and exits 0; an edit of one byte
+    of a hashed line in the uncut journal stays `mismatch` and exits 1."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    raw = log.read_bytes()
+    # AC2: every line kept, one byte of a hashed line edited.
+    log.write_bytes(raw.replace(b"\trc=0", b"\trc=7", 1))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("pruned AC2: an edit among the remaining lines reads mismatch, exit 1, never pruned",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+    # AC1: a later line kept, then the prune cuts every line of the run.
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(raw, late))
+    got = journal.write_retained_lines(log, MODEL_T0 + 35 * 60)
+    check("pruned AC1 liveness: the prune cut the run's six lines and kept the late two", got, (6, 8))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("pruned AC1: the aged record reads pruned naming both instants, exit 0",
+          (r.returncode, "pruned — the journal's oldest line (" in r.stdout,
+           "is newer than this run's start (" in r.stdout), (0, True, True))
+
+
+def test_record_crlf_hashed_lines():
+    """TOOL-dWellOiledMachine-94 AC17, `crlf-hashed-lines`: only the run's hashed lines in `driver.log` rewritten with
+    CRLF, older parseable lines still at its head. An unparseable line is read as deleted, so the head rule reads
+    the older head, no later than the run's start, and `verify` reads `mismatch`, exit 1, never `pruned`; only a
+    file left with no parseable line older than the run falls under the stated head-deletion limit."""
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    log = j / rl.PRODUCER_FILES["driver"]
+    hashed = log.read_bytes()
+    older = render_driver_lines(6, "--dispatch", phase_from="RUNNING", phase_to="RUNNING", unit=FX_UNIT1)
+    MODEL_LINES.extend(older)
+    log.write_bytes(render_journal_bytes(hashed, older))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    check_true("crlf-hashed-lines liveness: the record commits the run's six lines with the older two beside them",
+               re.search(r"^- commitment: sha256 [0-9a-f]{64} · lines 6$", p2.read_bytes().decode("utf-8"), re.M)
+               is not None)
+    crlf = log.read_bytes()
+    for line in hashed.split(b"\n"):
+        if line:
+            crlf = crlf.replace(line + b"\n", line + b"\r\n", 1)
+    check("crlf-hashed-lines liveness: exactly the six hashed lines took a CR and the older two kept LF",
+          (crlf.count(b"\r\n"), crlf.count(b"\n")), (6, 8))
+    log.write_bytes(crlf)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("crlf-hashed-lines: a CRLF rewrite of the hashed lines reads mismatch, exit 1, never pruned",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+
+
+def test_record_pruned_idle_producer():
+    """TOOL-dWellOiledMachine-86 AC1, AC2: the `idle-producer` case renders a record over driver and
+    pushes lines, then retention empties `pushes.log`: with `driver.log` cut to lines newer than the
+    run's start it verifies `pruned` naming the empty producer, exit 0, and with `driver.log` whole and
+    one byte of a hashed line edited it stays `mismatch`, exit 1. The `all-empty` case empties every
+    producer file and verifies `pruned`, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    pushes = j / rl.PRODUCER_FILES["pushes"]
+    pushed = render_push_lines(24, next(iter(fx["shas"].values())))
+    MODEL_LINES.extend(pushed)
+    pushes.write_bytes(render_journal_bytes(b"", pushed))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    raw = log.read_bytes()
+    cutoff = MODEL_T0 + 35 * 60
+    journal.write_retained_lines(pushes, cutoff)
+    check("idle-producer liveness: retention emptied pushes.log, which held the push's lines",
+          (len(pushed), pushes.read_bytes()), (2, b""))
+    # AC2: the emptied pushes.log beside an edit of one byte of a hashed driver line.
+    log.write_bytes(raw.replace(b"\trc=0", b"\trc=7", 1))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-producer AC2: an emptied file never masks an edit in another, mismatch, exit 1",
+          (r.returncode, "mismatch" in r.stdout, "pruned" in r.stdout), (1, True, False))
+    # AC1: driver.log cut to its lines newer than the run's start.
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(raw, late))
+    journal.write_retained_lines(log, cutoff)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-producer AC1: the idle producer's empty file reads pruned naming it, exit 0",
+          (r.returncode, "pruned — the journal's oldest line (" in r.stdout,
+           r.stdout.rstrip().endswith("pushes empty")), (0, True, True))
+    # AC2: every producer file emptied.
+    log.write_bytes(b"")
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("all-empty AC2: a journal retention emptied whole reads pruned, exit 0",
+          (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
+
+
+def test_record_pruned_head():
+    """TOOL-dWellOiledMachine-88 AC1, AC2: with `driver.log` pruned to lines newer than the run's start,
+    the `foreign-producer` case adds a `runtime.log` holding only older lines, which no commitment
+    hashes, and verifies `pruned`, exit 0; the `unparseable-head` case puts a line with no `t` at the
+    head of `driver.log` and verifies `pruned` naming the first parseable line's instant, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(log.read_bytes(), late))
+    journal.write_retained_lines(log, MODEL_T0 + 35 * 60)
+    pruned = log.read_bytes()
+    head = rl_model.derive_iso(float(late[0]["t"]))
+    # foreign-producer: runtime.log is outside mdl.JOURNALS, so its older head decides nothing.
+    old = [dict(f, p="runtime") for f in render_driver_lines(1, "--status")]
+    runtime = j / rl.PRODUCER_FILES["runtime"]
+    runtime.write_bytes("".join(rl.render_line(f) + "\n" for f in old).encode("utf-8"))
+    check_true("foreign-producer liveness: runtime.log's head is older than run two's preflight",
+               float(rl.parse_line(runtime.read_bytes().split(b"\n")[0].decode("utf-8")).fields["t"])
+               < MODEL_T0 + 20 * 60)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("foreign-producer AC1: a producer outside mdl.JOURNALS decides nothing, pruned, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout), (0, True))
+    runtime.unlink()
+    # unparseable-head: retention keeps a line that does not parse, so it can sit at the head.
+    log.write_bytes(b"v=1\tp=driver\tev=start\n" + pruned)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("unparseable-head AC2: the head is the first parseable line, pruned naming its instant, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout), (0, True))
+    # A file holding no parseable line reads as empty (S2), beside the unparseable head above.
+    log.write_bytes(b"v=1\tp=driver\tev=start\n")
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("unparseable-head: a journal with no parseable line reads the all-empty pruned, exit 0",
+          (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
+
+
+def test_record_pruned_idle_and_unparseable():
+    """TOOL-dWellOiledMachine-90 AC16, the `idle-and-unparseable` case: in ONE journal retention empties
+    `pushes.log`, an idle producer (TOOL-dWellOiledMachine-86), and leaves `driver.log` cut to lines newer
+    than the run's start behind a line that does not parse (TOOL-dWellOiledMachine-88): `verify` reads
+    `pruned` naming the first parseable line's instant and the empty producer, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    pushes = j / rl.PRODUCER_FILES["pushes"]
+    pushed = render_push_lines(24, next(iter(fx["shas"].values())))
+    MODEL_LINES.extend(pushed)
+    pushes.write_bytes(render_journal_bytes(b"", pushed))
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    cutoff = MODEL_T0 + 35 * 60
+    journal.write_retained_lines(pushes, cutoff)
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(log.read_bytes(), late))
+    journal.write_retained_lines(log, cutoff)
+    log.write_bytes(b"v=1\tp=driver\tev=start\n" + log.read_bytes())
+    head = rl_model.derive_iso(float(late[0]["t"]))
+    check("idle-and-unparseable liveness: pushes.log emptied, driver.log headed by a line that does not parse",
+          (pushes.read_bytes(), log.read_bytes().startswith(b"v=1\tp=driver\tev=start\n")), (b"", True))
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("idle-and-unparseable AC16: both cuts in one journal read pruned, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout,
+           r.stdout.rstrip().endswith("pushes empty")), (0, True, True))
+
+
 def test_record_ac7_cli():
     """AC7: `record --write` writes the record and prints, on stdout, the index re-render command and a
     commit subject naming the slug and no unit id; without `--write` it prints the record and writes
@@ -8734,6 +8918,114 @@ def test_schema_ac3_liveness():
     check("schema AC3: a glob the renderer does not write empties the population and reds by `glob`",
           (len(res["records"]), [rule for rule, _why in res["liveness"]], rl_record.render_check_report(res)[1]),
           (0, ["glob"], 1))
+
+
+def test_schema_acts_act_key():
+    """TOOL-dWellOiledMachine-32 AC7, AC11, AC12: the class model's record rendered with one act row, its
+    `acts` fact after `units` and its `acts` table after the units table, with their Data twin, graded by
+    `check_record` under each `trace.identity` value. Red on a session id the key forbids admitted, one it
+    allows refused, a UUID outside the `session` cell passing, an 11-digit act id passing, the fact passing
+    under `## Coverage`, or the heading list moving."""
+    fx = build_schema_fixture()
+    if fx is None:
+        return
+    m, rel = fx["m"], fx["rel"]
+    own = [u["id"] for u in m["units"] if u.get("id")]
+    act = "act-0123456789ab"
+    acts = {"total": 1, "capped": False, "rows": [[act, FX_SID, "512", "7m47s"]], "identity": "session"}
+    text = rl_record.render_record(m, "memory", acts=acts)
+    lines = text.split("\n")
+
+    def check_record_findings(body, identity):
+        return [(ln, rule) for ln, rule, _why in rl_record.check_record(rel, body.encode("utf-8"), FX_SLUG, own,
+                                                                       "memory", identity)]
+
+    def read_line_at(body, needle):
+        return next((n for n, ln in enumerate(body.split("\n"), 1) if needle in ln), 0)
+
+    units = read_line_at(text, "- units: ")
+    check("32 AC12: the acts fact renders right after the units fact",
+          lines[units] if units else None, "- acts: 1 · shown 1")
+    check_true("32 AC12: ...and the acts table under ## Units, its one row carrying the session id",
+               f"| {act} | {FX_SID} | 512 | 7m47s |" in text
+               and text.index("## Units") < text.index("| act | session | tokens | wall |") < text.index("## Decisions"),
+               text[text.index("## Units"):text.index("## Decisions")][:600])
+    check("32 AC11: under trace.identity session the record grades clean", check_record_findings(text, "session"), [])
+    row_ln, twin_ln = read_line_at(text, f"| {act} |"), read_line_at(text, f'["{act}"')
+    for identity in ("act-only", "salted", None):
+        got = check_record_findings(text, identity)
+        check(f"32 AC7 AC11: under {identity} the session cell is refused by its class and the uuid rule, in "
+              "the row and its twin", sorted(set(got)), sorted({(row_ln, "cell"), (row_ln, "uuid"),
+                                                                (twin_ln, "cell"), (twin_ln, "uuid")}))
+    withheld = rl_record.render_record(m, "memory", acts=dict(acts, identity="act-only"))
+    check_true("32 AC11: under act-only the renderer withholds the session id itself",
+               FX_SID not in withheld and f"| {act} | - | 512 | 7m47s |" in withheld, withheld[-400:])
+    check("32 AC11: ...and that record grades clean under act-only", check_record_findings(withheld, "act-only"), [])
+    other = FX_SID_B
+    for case, body in (
+            ("in the row's tokens cell", text.replace(f"| {FX_SID} | 512 |", f"| {FX_SID} | {other} |")),
+            ("in the units fact", text.replace(lines[units - 1], lines[units - 1] + " " + other))):
+        at = read_line_at(body, other)
+        check_true(f"32 AC11: a UUID {case} is refused by the uuid rule at its line under session",
+                   (at, "uuid") in check_record_findings(body, "session"), check_record_findings(body, "session"))
+    short = text.replace(act, act[:-1])
+    check_true("32 AC7: an act id of 11 hex digits is refused naming its class under session and act-only",
+               (row_ln, "cell") in check_record_findings(short, "session") and (row_ln, "cell") in check_record_findings(short, "act-only"),
+               (check_record_findings(short, "session"), check_record_findings(short, "act-only")))
+    moved = text.replace("- acts: 1 · shown 1\n", "").replace("## Coverage\n\n", "## Coverage\n\n- acts: 1 · shown 1\n")
+    check_true("32 AC12: the acts fact under ## Coverage is refused",
+               (read_line_at(moved, "- acts: "), "cell") in check_record_findings(moved, "session"), check_record_findings(moved, "session"))
+    capped = rl_record.render_record(m, "memory", acts={"total": 57, "capped": True, "rows": [],
+                                                        "identity": "session"})
+    check_true("32 S10: past the find cap the fact names the total and no table renders, grading clean",
+               "- acts: 57 · not rendered past the find cap" in capped and "| act | session |" not in capped
+               and check_record_findings(capped, "session") == [], check_record_findings(capped, "session"))
+    check("32 AC12: the heading list is the base's eight, Data last", rl_record.RECORD_SCHEMA["headings"],
+          ("Summary", "Timeline", "Units", "Decisions", "Conformance", "Anomalies", "Coverage", "Data"))
+
+
+def test_run_acts_uncapped():
+    """TOOL-dWellOiledMachine-1004 AC4: `read_run_acts` over 41 act records committed inside the window, the
+    record door stubbed: 41 rows where `find --all` prints every row, and no row where it still ends in its
+    total line. Red on `--all` dropped from the read, and on a total line read as a whole population."""
+    total, slug, at = 41, "dFix", 1790000000
+    folder = f"memory/builds/{slug}/build"
+    recs = {f"2026-09-21-build-TOOL-{slug}-{n}-act-1": f"act-{n:012x}" for n in range(1, total + 1)}
+
+    def run_stub(cap_under_all):
+        def run_door(_home, anchor, args, _repo):
+            if anchor == "policy.py":
+                return 0, "session\n", ""
+            if args[0] == "show":
+                return 0, f"- **Act:** {recs[args[1]]}\n- **Session:** {FX_SID}\n- **Tokens-out:** 5\n- **Wall:** 1m00s\n", ""
+            lines = [f"{key} · act · {slug} · written · 100 · {folder}/{key}.md:1" for key in sorted(recs)]
+            if cap_under_all or "--all" not in args:
+                lines[40:] = [f"{total} rows match; narrow with --kind, --build or --paths"]
+            return 0, "\n".join(lines) + "\n", ""
+        return run_door
+
+    keep = rl_record.ex.run_kit_verb
+    with build_scratch_dir("runlog-acts-") as base:
+        repo = pathlib.Path(base) / "repo"
+        (repo / folder).mkdir(parents=True)
+        for key, act in recs.items():
+            (repo / folder / f"{key}.md").write_bytes(f"- **Act:** {act}\n".encode("utf-8"))
+        run_git(["init", "-q"], repo)
+        run_git(["-c", "core.autocrlf=false", "add", "-A"], repo)
+        date = f"@{at} +0000"
+        subprocess.run(["git", "-c", "user.name=runlog selftest", "-c", "user.email=selftest@runlog.invalid",
+                        "-c", "commit.gpgsign=false", "-c", f"core.hooksPath={pathlib.Path(base).as_posix()}/none",
+                        "commit", "-q", "-m", "acts"], cwd=str(repo), capture_output=True,
+                       env={**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date})
+        model = {"slug": slug, "window": {"start": at, "end": at + 1}}
+        try:
+            for label, cap_under_all, want in (("every row under --all reads whole", False, (total, False, total)),
+                                               ("a total line under --all is capped, no row", True, (total, True, 0))):
+                rl_record.ex.run_kit_verb = run_stub(cap_under_all)
+                got = rl_record.read_run_acts(repo, model)
+                check(f"1004 AC4: {label}", (got["total"], got["capped"], len(got["rows"])), want)
+        finally:
+            rl_record.ex.run_kit_verb = keep
 
 
 def test_schema_ac4_cost_and_index():

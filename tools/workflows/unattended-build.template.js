@@ -161,6 +161,538 @@ function chunk(a, n) {
   return out
 }
 
+// --- TOOL-dWellOiledMachine-969 — every text this script hands an agent, as `PROMPTS` ------------------------
+// One `harness.unattended-build.<name>` section of the playbook kit's harness-prompt template per text and per
+// fragment a text composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6), by the
+// migration rule of TOOL-dWellOiledMachine-968. Edit a unit or a section, then re-render: never edit the region.
+// A helper below chooses a section and fills its slots; it holds no prompt prose (spec 968 R6). A value carried
+// inside a line renders once more on its own line at its section's end (R3), a line over a unit's cap is cut at
+// a sentence, `; ` or `, ` boundary (R4), and a fixed line no value or definition types carries one code span
+// around one of its words (R4, F3). `GROUND` and a typed stage's stamp open each text on lines of their own.
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.unattended-build.batch-all": {
+    "text": "PROMOTE every MEDIUM and every LOW too, each into a unit of its own (`review.findings all-own`), never batched: each unit's spec names its finding by report id in its §1. Add each such unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.batch-all-nature": {
+    "text": "PROMOTE every NEW MECHANISM MEDIUM and LOW too, each into a unit of its own (`review.findings all-own`), never batched: each unit's spec names its finding by report id in its §1. Add each such unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.batch-blocker": {
+    "text": "PROMOTE every HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.batch-blocker-nature": {
+    "text": "PROMOTE every NEW MECHANISM HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.batch-high": {
+    "text": "PROMOTE every MEDIUM and every LOW too, BATCHED: all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.batch-high-nature": {
+    "text": "PROMOTE every NEW MECHANISM MEDIUM and LOW too, BATCHED: all of them go into ONE unit whose spec names every finding by report id in its §1 and gives each its own §2 item. Use TWO units only when the minors split into two disjoint write sets by BUILD-METHOD M6's clauses, so the halves build concurrently — never one unit per minor. Add each batch unit by the same",
+    "slots": []
+  },
+  "harness.unattended-build.closes-line": {
+    "text": "  {id}: `this` unit closes {asks}\n{id}\n{asks}",
+    "slots": [
+      "id",
+      "asks"
+    ]
+  },
+  "harness.unattended-build.commit": {
+    "text": "{ground}\n`COMMIT` the specs this build's SPEC writers just authored, in ONE commit: {authored}. Every writer has returned, so you are the only writer. Do not edit any spec. In {repo}, in this order:\n1. Find each id's spec: the file under `{spec-folder}` whose H1 line opens `# <id> —`, which is the key `gen_build_index.py` reads the id from; its basename ends `-spec-<id>.md`, and the status header carries no id. Return them as `specs`, one `{id, path}` per id, repo-relative and forward-slashed. Then run `{driver} --check-specs {slug} {ids}` in {repo}; when it exits non-zero, run nothing further and return `committed: false` with its stdout in `why`.\n2. Run the block below in {repo} exactly as written, except that every `<spec paths>` becomes those paths, space-separated, and `<attribution trailer>` becomes the attribution trailer the charter mandates. It is the only copy of this stage's git sequence: add no step to it. Run it as ONE Bash invocation: its record of the tree is a shell variable, and your Bash tool keeps no shell state between calls, so a block split across calls loses the record and refuses.\n`Its` lines, in order: record the tree before anything is staged, every untracked file listed singly, and every path that record lists other than those specs is FOREIGN, and is never staged by this stage; refuse, with nothing staged or rendered, when that record is missing;\n`refuse`, with nothing staged or rendered, when an input of the build-index generator carries a change the index does not hold, the inputs being the memory root the specs sit under, the memory-tree conf and the generator's own directory, because the generator reads tracked bytes off the disk and would render views the commit does not hold; stage the specs, because the generator renders over tracked specs only; render the generated views without writing bytecode caches; stage the specs AGAIN, because the render rewrote their records region after they were staged;\nrefuse when the record is missing there, naming the cleanup the staged specs and rendered views leave owed; stage each path the render changed whose PATH the record does not list, listed the same way and compared by path alone, which are the generator's outputs; commit ONCE on the checked-out branch, naming only the specs and the paths that loop staged, so an entry already staged before the block stays staged and out of the commit, the message closing on one trailer block of `Pass: none` and the attribution trailer; and list the specs' own status, which must be empty.\nNever `git add -A` or `git add -u`, never --no-verify, never amend, never push or merge.\n```sh\nset -e\nrec=$(git status --porcelain --untracked-files=all)\nif [ -z \"${rec+x}\" ]; then echo \"refused, nothing staged or rendered: the record of step 1, rec, is unset, so this block was split across Bash calls; run it as ONE invocation\" >&2; exit 1; fi\nroot=$(set -- <spec paths>; printf '%s' \"${1%%/builds/*}\")\nchanged=$(git diff --name-only -- \"$root\" .memory-tree.conf {{MEMORY_TREE_DIR}})\ndirty=''\nfor f in $changed; do case \" <spec paths> \" in *\" $f \"*) ;; *) dirty=\"$dirty $f\" ;; esac; done\nif [ -n \"$(git ls-files --others -- .memory-tree.conf)\" ]; then dirty=\"$dirty .memory-tree.conf\"; fi\nif [ -n \"$dirty\" ]; then echo \"refused, nothing staged or rendered: an input of the build-index generator carries a change the index does not hold:$dirty\" >&2; exit 1; fi\ngit add -- <spec paths>\npython -B {{MEMORY_TREE_DIR}}/gen_build_index.py --write\ngit add -- <spec paths>\nif [ -z \"${rec+x}\" ]; then echo \"refused before the commit: the record of step 1, rec, is unset, so this block was split across Bash calls; the specs are staged and the views rendered, so restore every unstaged path under the memory root other than <spec paths>, then run git reset -q -- <spec paths>, then run the block again as ONE invocation\" >&2; exit 1; fi\ndelta=()\nwhile IFS= read -r line; do\n  if printf '%s\\n' \"$rec\" | cut -c4- | grep -xF -- \"${line#???}\" >/dev/null; then :; else git add -- \"${line#???}\"; delta+=(\"${line#???}\"); fi\ndone < <(git status --porcelain --untracked-files=all)\ngit commit --only -q -m 'spec({slug}): {ids}' -m 'Committed by the spec commit stage of the build harness.' --trailer 'Pass: none' --trailer '<attribution trailer>' -- <spec paths> \"${delta[@]}\"\ngit status --porcelain -- <spec paths>\n```\n3. A step that exits non-zero stops the block: return `committed: false` with that step's output in `why`. That is how a refusal from the input check, a hook, the generator or git reaches this program. Do not edit a spec to clear it, and do not retry around it.\n4. When the block's last line prints anything, a spec is left dirty after the commit: return `committed: false` and quote those porcelain lines in `why`.\n5. Return `sha` as the full 40-hex `git rev-parse HEAD`.\n6. Run `{checklist}` over the commit just made and return its stdout VERBATIM as `checklist`, whatever its exit status; an empty selection returns an empty string.\n{authored}\n{repo}\n{spec-folder}\n{driver}\n{slug}\n{ids}\n{checklist}",
+    "slots": [
+      "ground",
+      "authored",
+      "repo",
+      "spec-folder",
+      "driver",
+      "slug",
+      "ids",
+      "checklist"
+    ]
+  },
+  "harness.unattended-build.dispose-ask-nature-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares.\nAn UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity.\nA finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id.\nPROMOTE every NEW MECHANISM finding: add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{build-folder}\n{report-stem}\n{batch}\n{left-shift}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "build-folder",
+      "report-stem",
+      "batch",
+      "left-shift",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-ask-nature-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares.\nAn UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity.\nA finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id.\nPROMOTE every NEW MECHANISM finding: run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{build-folder}\n{slug}\n{report-stem}\n{driver}\n{batch}\n{left-shift}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "build-folder",
+      "slug",
+      "report-stem",
+      "driver",
+      "batch",
+      "left-shift",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-ask-sev-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares.\nAn UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`.\nBUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{build-folder}\n{report-stem}\n{promote}\n{batch}\n{left-shift}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "build-folder",
+      "report-stem",
+      "promote",
+      "batch",
+      "left-shift",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispose-ask-sev-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares.\nAn UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; FILE each one you do not refute as an ask in `{build-folder}BACKLOG.md`, one `- <ID> · filed <date> · <text>` line naming `{report-stem}` and the finding's evidence, and never promote or fold it (`review.unverified ask`). Return their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`.\nBUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{build-folder}\n{slug}\n{report-stem}\n{promote}\n{driver}\n{batch}\n{left-shift}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "build-folder",
+      "slug",
+      "report-stem",
+      "promote",
+      "driver",
+      "batch",
+      "left-shift",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispose-block-nature-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity.\nA finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id.\nPROMOTE every NEW MECHANISM finding: add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{report-stem}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "report-stem",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-block-nature-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity.\nA finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id.\nPROMOTE every NEW MECHANISM finding: run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{report-stem}\n{driver}\n{slug}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "report-stem",
+      "driver",
+      "slug",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-block-sev-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate.\nBUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{promote}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "promote",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispose-block-sev-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and take it at the severity you adjudicate.\nBUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{promote}\n{driver}\n{slug}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "promote",
+      "driver",
+      "slug",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispose-record-nature-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`).\nReturn their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix.\nFOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id. PROMOTE every NEW MECHANISM finding: add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{report-stem}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "report-stem",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-record-nature-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach NEW MECHANISM {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`).\nReturn their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that no unit's Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an edge mirror, a criterion's reach, any small fix.\nFOLD every LOCAL finding, a BLOCKER included, into the spec or specs it touches: bump each spec's rev and add a section 9 line naming `{report-stem}` and the finding id.\nPROMOTE every NEW MECHANISM finding: run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING'S TEXT ITSELF: bump that spec's rev and add a section 9 line naming the repair unit and `{report-stem}`.\nDo not state in the repair spec that the sibling's text stands overridden. Only an UNBUILT sibling: a spec at CLOSED or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 line this stage writes names `{report-stem}`.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.\nReturn in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry.\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{report-stem}\n{driver}\n{slug}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "report-stem",
+      "driver",
+      "slug",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why"
+    ]
+  },
+  "harness.unattended-build.dispose-record-sev-readme": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`).\nReturn their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} add its row to the build README's authored Units table, because the recording verbs are unavailable with no run-state file, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} README roster row a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{promote}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "promote",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispose-record-sev-rescope": {
+    "text": "{ground}\nBEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `{report}` — the audit exited {verdict} with {confirmed} confirmed, {blockers} at BLOCKER and {highs} at HIGH, and {unverified} unverified. Open the report and take each confirmed finding at the severity the report gives it. Every count above is of RAW findings by report id and never of the items a report may merge them into, so a finding merged into an item takes that item's severity and still counts once, by its own id.\nEach {own} id is its own unit even where the report merged several ids into one item, because the unit floor, the driver's owed count and check 2 all count raw ids: ids sharing an item each take a unit, and each unit's spec names its id and the item it shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, not cleared — read the code yourself and refute it where you find no defect; LIST each one you do not refute in `summary` and file nothing, and never promote or fold it (`review.unverified record`).\nReturn their count as `routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. BUILD-METHOD M4 disposes BY SEVERITY and admits no third route. {promote} run `{driver} --rescope {slug} --act add --item <id> --reason <text>`, the reason being the report id and severity of the finding it closes, then author its spec at its tier with a mechanism that CLOSES the finding — the change to the design and the artifact that proves it — so the next invocation of this harness audits it as a spec, under `auditIds`, before it is built like any other.\nGIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one above that unit's own order, so the defect is closed at the next step rather than after the whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY unit in this build — the honest append-past-the-end default, and the only case in which a promotion may land there.\nNever guess a position for one. {batch} `--rescope --act add` a promoted blocker takes, its reason naming every report id it closes. A finding is not an ask, so it is named in scope and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In `placements`, `repairs` names the one unit every minor in the batch lands on, or `none` when they land on several. Nothing is folded: return `folded` as 0.\nRUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record {report} --left-shift {left-shift}`, which counts the report's `class:` dispositions against every prior review record (`review.left-shift {left-shift}`), and FILE each `review-dispose: gate` line it prints as an ask in `{build-folder}BACKLOG.md` naming the slug, the records and `item.review.dispose`{owner-item}; it exits 2 only where it cannot read this report, which you name in `summary`.\nEVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in one spec is a **hands-off** back in X's own §3, amended there as a rev-N bump with its section 9 line. {edge-why}You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your own reading finds no defect, with a one-line reason per refuted finding in `summary`, and count it in `refuted`. Never parked, never waived, never retired, never re-reviewed.\nReturn `promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once across the three and `standing`; name every promoted unit id in `promotedIds` and in `summary`; and NAME in `standing` every finding you did NOT dispose. Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as `{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a unit id — the mirror is its own entry, so a correctly paired edge appears there twice.\nReturn in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the unit that promotion repairs, or the bare string `none`, and `order` is the integer you wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared absence rather than a missing key.{dispositions}\n{report}\n{verdict}\n{confirmed}\n{blockers}\n{highs}\n{unverified}\n{own}\n{promote}\n{driver}\n{slug}\n{batch}\n{left-shift}\n{build-folder}\n{owner-item}\n{edge-why}\n{dispositions}",
+    "slots": [
+      "ground",
+      "report",
+      "verdict",
+      "confirmed",
+      "blockers",
+      "highs",
+      "unverified",
+      "own",
+      "promote",
+      "driver",
+      "slug",
+      "batch",
+      "left-shift",
+      "build-folder",
+      "owner-item",
+      "edge-why",
+      "dispositions"
+    ]
+  },
+  "harness.unattended-build.dispositions-promote": {
+    "text": " Return in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: `id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the finding's `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, `unit` the spec folded into or the unit promoted to, and `rev` that spec's rev now. A refuted finding has no entry. Every entry's `nature` is `new-mechanism`, because nothing folds under this rule.",
+    "slots": []
+  },
+  "harness.unattended-build.edge-why": {
+    "text": "A bullet written at one end only reds the hygiene gate's §3 edge join and leaves the other author having never read the handoff, which is the whole reason that join exists. ",
+    "slots": []
+  },
+  "harness.unattended-build.ground": {
+    "text": "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in.\nThe build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository.\nThe ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's section 7 lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed.\n{mode}\n{repo}\n{slug}\n{build-folder}\n{scratch}\n{mode-line}",
+    "slots": [
+      "mode",
+      "repo",
+      "slug",
+      "build-folder",
+      "scratch",
+      "mode-line"
+    ]
+  },
+  "harness.unattended-build.ground-attended": {
+    "text": "`ATTENDED`",
+    "slots": []
+  },
+  "harness.unattended-build.ground-owner": {
+    "text": "`There` is an OWNER in the loop: this run holds no mandate, and the driver's recording verbs are unavailable because there is no run-state file to record against.",
+    "slots": []
+  },
+  "harness.unattended-build.ground-silent": {
+    "text": "`Speak` only in your return value: nobody reads a transcript under a mandate.",
+    "slots": []
+  },
+  "harness.unattended-build.ground-unattended": {
+    "text": "`unattended`",
+    "slots": []
+  },
+  "harness.unattended-build.own-all": {
+    "text": "`BLOCKER`, HIGH, MEDIUM or LOW",
+    "slots": []
+  },
+  "harness.unattended-build.own-blocker": {
+    "text": "`BLOCKER`",
+    "slots": []
+  },
+  "harness.unattended-build.own-high": {
+    "text": "`BLOCKER` or HIGH",
+    "slots": []
+  },
+  "harness.unattended-build.owner-item": {
+    "text": ", `each` an owner item",
+    "slots": []
+  },
+  "harness.unattended-build.promote-blocker": {
+    "text": "`PROMOTE` every BLOCKER:",
+    "slots": []
+  },
+  "harness.unattended-build.promote-high": {
+    "text": "`PROMOTE` every BLOCKER and every HIGH:",
+    "slots": []
+  },
+  "harness.unattended-build.record": {
+    "text": "{ground}\n`Record` AUDIT round {round} with the driver and return its convergence token.\n\nRun exactly:\n  {command}\n\n{token}\n{round}\n{command}",
+    "slots": [
+      "ground",
+      "token",
+      "round",
+      "command"
+    ]
+  },
+  "harness.unattended-build.record-token": {
+    "text": "Return the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES saying the subject already carries a terminal review round, return terminalSubject: true with its stderr and no token — do not retry under another subject. If the command fails for any other reason, return its stderr rather than a token.",
+    "slots": []
+  },
+  "harness.unattended-build.record-token-held": {
+    "text": "Return the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal exit and the disposal records it afterwards: do NOT retry. Return terminalExit: true and exitState, the state word of the refusal's `exits <state>` clause, with no token.\nIf the command REFUSES saying the subject already carries a terminal review round, return terminalSubject: true with its stderr and no token — do not retry under another subject. If the command fails for any other reason, return its stderr rather than a token.",
+    "slots": []
+  },
+  "harness.unattended-build.record-token-retry": {
+    "text": "`Return` the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, CEILING, BOUNDED — verbatim, and the command's exit code. Do not infer the token from the blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal exit: run the SAME command once more with{counts} --disposition promote appended, and return THAT run's token and exit code.\nIf the command REFUSES saying the subject already carries a terminal review round, return terminalSubject: true with its stderr and no token — do not retry under another subject. If the command fails for any other reason, return its stderr rather than a token.\n{counts}",
+    "slots": [
+      "counts"
+    ]
+  },
+  "harness.unattended-build.role-stamp": {
+    "text": "`This` stage runs as the {role} agent type: your role is your system prompt, and this message is your task.\n{role}",
+    "slots": [
+      "role"
+    ]
+  },
+  "harness.unattended-build.roster-oab": {
+    "text": "  `order` {order} | {id} | spec (to be authored under {build-folder}spec/) | brief {brief}\n{order}\n{id}\n{build-folder}\n{brief}",
+    "slots": [
+      "order",
+      "id",
+      "build-folder",
+      "brief"
+    ]
+  },
+  "harness.unattended-build.roster-oaw": {
+    "text": "  `order` {order} | {id} | spec (to be authored under {build-folder}spec/) | brief (to be written under {brief-root})\n{order}\n{id}\n{build-folder}\n{brief-root}",
+    "slots": [
+      "order",
+      "id",
+      "build-folder",
+      "brief-root"
+    ]
+  },
+  "harness.unattended-build.roster-opb": {
+    "text": "  `order` {order} | {id} | spec {spec} | brief {brief}\n{order}\n{id}\n{spec}\n{brief}",
+    "slots": [
+      "order",
+      "id",
+      "spec",
+      "brief"
+    ]
+  },
+  "harness.unattended-build.roster-opw": {
+    "text": "  `order` {order} | {id} | spec {spec} | brief (to be written under {brief-root})\n{order}\n{id}\n{spec}\n{brief-root}",
+    "slots": [
+      "order",
+      "id",
+      "spec",
+      "brief-root"
+    ]
+  },
+  "harness.unattended-build.roster-uab": {
+    "text": "  `unordered` | {id} | spec (to be authored under {build-folder}spec/) | brief {brief}\n{id}\n{build-folder}\n{brief}",
+    "slots": [
+      "id",
+      "build-folder",
+      "brief"
+    ]
+  },
+  "harness.unattended-build.roster-uaw": {
+    "text": "  `unordered` | {id} | spec (to be authored under {build-folder}spec/) | brief (to be written under {brief-root})\n{id}\n{build-folder}\n{brief-root}",
+    "slots": [
+      "id",
+      "build-folder",
+      "brief-root"
+    ]
+  },
+  "harness.unattended-build.roster-upb": {
+    "text": "  `unordered` | {id} | spec {spec} | brief {brief}\n{id}\n{spec}\n{brief}",
+    "slots": [
+      "id",
+      "spec",
+      "brief"
+    ]
+  },
+  "harness.unattended-build.roster-upw": {
+    "text": "  `unordered` | {id} | spec {spec} | brief (to be written under {brief-root})\n{id}\n{spec}\n{brief-root}",
+    "slots": [
+      "id",
+      "spec",
+      "brief-root"
+    ]
+  },
+  "harness.unattended-build.spec-briefs": {
+    "text": "`Read` the brief for each unit that names one, and no other brief:\n{briefs}",
+    "slots": [
+      "briefs"
+    ]
+  },
+  "harness.unattended-build.spec-closes": {
+    "text": "The asks each unit below answers. Write that unit's list into ITS spec header as the `closes` verb, and into no other unit's:\n{closes}",
+    "slots": [
+      "closes"
+    ]
+  },
+  "harness.unattended-build.spec-criteria": {
+    "text": "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section 7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage.\nIt authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. ",
+    "slots": []
+  },
+  "harness.unattended-build.spec-each": {
+    "text": "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`.\nA writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path.\n{template}\n{criteria}\n{driver}\n{slug}\n{ids}\n{repo}",
+    "slots": [
+      "template",
+      "criteria",
+      "driver",
+      "slug",
+      "ids",
+      "repo"
+    ]
+  },
+  "harness.unattended-build.spec-template": {
+    "text": " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather than a claim",
+    "slots": []
+  },
+  "harness.unattended-build.spec-write": {
+    "text": "{ground}\n`SPEC` every unit below, IN THIS ORDER. This is YOUR GROUP and it is all you are responsible for; other writers hold the rest of this build concurrently.\n{roster}\n{rest}",
+    "slots": [
+      "ground",
+      "roster",
+      "rest"
+    ]
+  },
+  "harness.unattended-build.subjects": {
+    "text": "{ground}\n`Resolve` the blob of every spec in this build so an audit can be pinned at immutable bytes.\n{roster}\n{rest}",
+    "slots": [
+      "ground",
+      "roster",
+      "rest"
+    ]
+  },
+  "harness.unattended-build.subjects-rest": {
+    "text": "For each unit above that HAS a spec path, run `git rev-parse HEAD:<specPath>` and `git hash-object <specPath>` in {repo} and return both as the full 40-character object names — `blob` and `tree` respectively, one entry per spec. Also read the first `**Status:**` line of `git show HEAD:<specPath>` and return the integer N of its `rev-N` field as `rev`. Return ONLY units whose spec exists and whose blob resolves; an unspecced unit is omitted rather than given an invented hash. Paths are repo-relative and forward-slashed.\nA spec path that EXISTS in the working tree and does NOT resolve at HEAD goes in `notAtHead` as `{path}`, and never in `subjects`: it is a spec nothing has committed, so no blob can pin it.\n\nThen the bug-class checklist: read each resolved spec's `### Files touched (estimate)` section, the sub-head spelled with or without ` (estimate)`, collect its backticked paths, union them, and run `{checklist} <paths>` in {repo} with a 120-second timeout. Return its stdout verbatim as `checklist` and the paths as `checklistPaths`. Return NO `checklist` and a `checklistError` naming why instead when no path was declared, the command exits non-zero (name the code), it times out, or its stdout carries no line starting `- ` (write `no bug class selected`).\n{repo}\n{checklist}",
+    "slots": [
+      "repo",
+      "checklist"
+    ]
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
+
 // --- inputs (via Workflow `args`) --------------------------------------------------------------
 // { repo: "/abs/path/to/worktree",                 // REQUIRED
 //   slug: "<build slug>",                           // REQUIRED
@@ -344,8 +876,11 @@ const a = cfg
 const repo = a.repo
 const slug = a.slug
 const base = a.base || ''
-const briefDir = a.briefDir || 'memory/builds/' + slug + '/prompts'
-const reviewDir = a.reviewDir || 'memory/builds/' + slug + '/reviews'
+// TOOL-dWellOiledMachine-969 - the build's record folder, composed here once and handed to each section that names
+// it as the `build-folder` slot, so no instruction unit spells the record path (writing practice, rationale apart).
+const buildFolder = 'memory/builds/' + slug + '/'
+const briefDir = a.briefDir || buildFolder + 'prompts'
+const reviewDir = a.reviewDir || buildFolder + 'reviews'
 const units = Array.isArray(a.units) ? a.units : []
 if (!units.length) {
   throw new Error(
@@ -581,7 +1116,10 @@ for (const k of ROLE_KEYS) {
       : 'is untyped: no role was passed, so this stage spawns untyped with its role prose inline')))
 }
 // S3 - the one sentence a typed stage's prompt gains, right after its grounding text.
-const ROLE_STAMP = ['This stage runs as the ', ' agent type: your role is your system prompt, and this message is your task. ']
+// TOOL-dWellOiledMachine-969 - the `role-stamp` section on a line of its own after the ground text, or nothing untyped.
+const ROLE_STAMP = function (role) {
+  return role ? '\n' + renderHarnessPrompt('harness.unattended-build.role-stamp', { role: role }) : ''
+}
 // S13 - the audit's three review keys, forwarded into the review harness's `roles`; null when none was given.
 let auditRoles = null
 for (const k of ['skeptic', 'specFinder', 'synthesis']) {
@@ -644,6 +1182,54 @@ if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || 
 log(a.retries === undefined
   ? 'retries: 0 — no retries was passed, so a subject resolver returning nothing is not spawned again'
   : 'retries: ' + retries + ' — the subject resolver, the one stage re-run here, is spawned again up to ' + retries + ' time(s) while it returns nothing')
+// TOOL-dWellOiledMachine-8 S5 - THE SHARED DEFERRAL BLOCK, byte for byte the runtime kit's canonical copy,
+// held by the `gov_returns_js` row of `PARITY_ROWS`, the resolve-python self-test's. `returns` IS OPTIONAL: the `{label: return}` map a fresh
+// relaunch hands back, asked before every spawn below, so a stage whose agent returned before its session
+// died is not spawned again. Absent, every spawn, log and return is unchanged.
+// >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
+// The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
+// relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+// TOOL-dWellOiledMachine-74 - THE KEY IS THE LABEL AND THE INPUT: every spawn passes `renderKeptLabel(label,
+// print)` as its label, the print being `deriveInputPrint` of the prompt and options it spawns with, so a
+// return kept for one input is never handed to a spawn of the same label whose input moved.
+function renderDeferral(key, pending, durable) {
+  return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
+}
+function readKeptReturn(a, label, inputPrint) {
+  const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
+  const site = renderKeptLabel(label, inputPrint)
+  return kept && Object.prototype.hasOwnProperty.call(kept, site) ? kept[site] : undefined
+}
+function renderKeptLabel(label, inputPrint) {
+  // TOOL-dWellOiledMachine-90 S17: the print is a segment before the stage, so the stage stays the last one.
+  const s = String(label).split(' · ')
+  return s.slice(0, -1).concat('#' + inputPrint, s.slice(-1)).join(' · ')
+}
+// The 8-hex print of one spawn's input: its prompt and every option but the label the print joins.
+function deriveInputPrint(prompt, opts) {
+  const rest = Object.assign({}, opts)
+  delete rest.label
+  return deriveFnv1a(renderCanonical([prompt, rest]))
+}
+// FNV-1a over UTF-16 code units, with `Math.imul` because the script runtime refuses the clock and
+// randomness and nothing else.
+function deriveFnv1a(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+// Canonical JSON: object keys sorted at every depth, so two callers handing the same values in a
+// different key order get one fingerprint.
+function renderCanonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(renderCanonical).join(',') + ']'
+  if (v && typeof v === 'object')
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + renderCanonical(v[k])).join(',') + '}'
+  return v === undefined ? 'null' : JSON.stringify(v)
+}
+// <<< gov_returns_js
 // THE ONE MARKED LOOP OF THIS FILE, and it is for a stage that READS: the subject resolver's spawn, run
 // once and re-run while it returns nothing. TOOL-dBoundRoles-90 - a stage whose effect may already have
 // landed when it returned nothing, the spec commit, the round record and the disposal, calls `agent()`
@@ -653,10 +1239,18 @@ log(a.retries === undefined
 // sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents, a total read off the stages
 // and not off the marker.
 async function runWithRetries(prompt, opts) {
+  // TOOL-dWellOiledMachine-74 S2/S3 - the stage's input joins its label, so a kept return answers only this input.
+  const print = deriveInputPrint(prompt, opts)
+  const keptReturn = readKeptReturn(a, opts && opts.label, print)
+  if (keptReturn !== undefined) {
+    log('kept return handed back under ' + opts.label + ' — not dispatched')
+    return keptReturn
+  }
+  const keyed = Object.assign({}, opts, { label: renderKeptLabel(opts && opts.label, print) })
   let r = null
   for (const n of ATTEMPTS) { // gov:sequential-agents(5)
     if (n > retries) break
-    r = await agent(prompt, opts)
+    r = await agent(prompt, keyed)
     if (r !== null && r !== undefined) break
     if (n < retries) log('re-run ' + (n + 1) + ' of ' + retries + ': ' + ((opts && opts.label) || 'a stage') + ' returned nothing')
   }
@@ -740,12 +1334,28 @@ const ordered = units.slice().sort(function (x, y) {
 // file yielding no top-level definition rather than indexing less of it, which is how that layer
 // once went 30-to-3 unseen. Named with `render` from the declared lexicon table; `produce` and
 // `format` are not in it.
-function renderRoster(list, buildSlug, briefRoot) {
+// TOOL-dWellOiledMachine-969 - each unit's line is one of the eight `roster-*` sections, one per combination of
+// its three value-holding branches (spec 968 R9): ordered or not, spec path or to be authored, brief or to be written.
+function renderRoster(list, folder, briefRoot) {
   return list
     .map(function (u) {
-      return '  ' + (Number.isInteger(u.order) ? 'order ' + u.order : 'unordered') + ' | ' + u.id +
-        ' | spec ' + (u.specPath || '(to be authored under memory/builds/' + buildSlug + '/spec/)') +
-        ' | brief ' + (u.briefPath || '(to be written under ' + briefRoot + ')')
+      const ordered = Number.isInteger(u.order)
+      const slots = { id: u.id }
+      if (ordered) slots.order = u.order
+      if (u.specPath) slots.spec = u.specPath
+      else slots['build-folder'] = folder
+      if (u.briefPath) slots.brief = u.briefPath
+      else slots['brief-root'] = briefRoot
+      if (ordered) {
+        if (u.specPath) return u.briefPath ? renderHarnessPrompt('harness.unattended-build.roster-opb', slots)
+          : renderHarnessPrompt('harness.unattended-build.roster-opw', slots)
+        return u.briefPath ? renderHarnessPrompt('harness.unattended-build.roster-oab', slots)
+          : renderHarnessPrompt('harness.unattended-build.roster-oaw', slots)
+      }
+      if (u.specPath) return u.briefPath ? renderHarnessPrompt('harness.unattended-build.roster-upb', slots)
+        : renderHarnessPrompt('harness.unattended-build.roster-upw', slots)
+      return u.briefPath ? renderHarnessPrompt('harness.unattended-build.roster-uab', slots)
+        : renderHarnessPrompt('harness.unattended-build.roster-uaw', slots)
     })
     .join('\n')
 }
@@ -756,7 +1366,7 @@ function renderRoster(list, buildSlug, briefRoot) {
 function renderCloses(list) {
   return list
     .filter(function (u) { return Array.isArray(u.closes) && u.closes.length })
-    .map(function (u) { return '  ' + u.id + ': this unit closes ' + u.closes.join(' ') })
+    .map(function (u) { return renderHarnessPrompt('harness.unattended-build.closes-line', { id: u.id, asks: u.closes.join(' ') }) })
     .join('\n')
 }
 // TOOL-aGraftedHelix-15 S10 - TWO CHECKER OUTPUTS BECOME ONE, never an append. The review harness reads
@@ -1069,35 +1679,23 @@ const DISPOSAL_SCHEMA = {
 // authority to merge and push with no owner turn, so a preamble telling an attended run's agents
 // they hold one is a falsehood this file would otherwise manufacture — and it prefixed EVERY agent
 // in both stages.
-const GROUND =
-  'You are one stage of a harnessed ' + (attended ? 'ATTENDED' : 'unattended') + ' build in the ' +
-  'repository at ' + repo + '. ' +
-  'Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. ' +
-  'No stage of this program runs the merge bar or a self-test suite, and neither does any agent it ' +
-  'spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A ' +
-  'unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after ' +
-  "the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in. " +
-  'The build is `' + slug + '` and its record is `memory/builds/' + slug + '/`. ' +
-  // TOOL-aProbedUnit-4 — ONE sentence, in GROUND so it reaches every agent this file spawns and
+const GROUND = renderHarnessPrompt('harness.unattended-build.ground', {
+  mode: attended ? renderHarnessPrompt('harness.unattended-build.ground-attended', {})
+    : renderHarnessPrompt('harness.unattended-build.ground-unattended', {}),
+  repo: repo,
+  slug: slug,
+  'build-folder': buildFolder,
+  // TOOL-aProbedUnit-4 — the scratch sentence is in GROUND so it reaches every agent this file spawns and
   // every child it dispatches through `cfg.ground`. OTHER is load-bearing: the scratchpad is itself
   // outside the repository, so without it the last clause forbids the destination the first names.
   // The exception is unit 3's discovery: a clone under a ~170-character scratchpad exceeds MAX_PATH
   // on Windows whatever git's long-path setting says, and the fallback it took was an untracked dir INSIDE
-  // the worktree, which a stray `git add -A` commits.
-  'Every temporary file, backup, probe or log this run makes goes under ' + scratch +
-  ', spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository. ' +
-  'The ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because ' +
-  'that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under ' +
-  '%TEMP%/<short-name>, never inside the worktree and never at a drive root. ' +
-  (attended
-    ? 'There is an OWNER in the loop: this run holds no mandate, and the driver\'s recording verbs ' +
-      'are unavailable because there is no run-state file to record against. '
-    : 'Speak only in your return value: nobody reads a transcript under a mandate. ') +
-  // TOOL-aProbedUnit-1 — mode-independent, and it reaches the SPEC writers, who write section 7 and
-  // are not children. No path: this travels in `dispatch.args`, which arm (v) scans.
-  'No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a ' +
-  'spec\'s section 7 lists what the close runs and declares each new arm on a `New arm:` line, and ' +
-  'a pass verifies with a fixture or a probe of the code it changed. '
+  // the worktree, which a stray `git add -A` commits. TOOL-aProbedUnit-1 — the closing sentence is
+  // mode-independent, and it reaches the SPEC writers, who write section 7 and are not children.
+  scratch: scratch,
+  'mode-line': attended ? renderHarnessPrompt('harness.unattended-build.ground-owner', {})
+    : renderHarnessPrompt('harness.unattended-build.ground-silent', {}),
+})
 
 // ============================================================== STAGE 1 — SPEC
 // TOOL-aStagedLane-3 — A FAN OVER GROUPS OF SLICES, not one agent holding every unit.
@@ -1155,60 +1753,43 @@ const specResults = await boundedParallel(
   specGroups.map(function (grp, gi) {
     return function () {
       const gUnits = [].concat.apply([], grp)
-      const gRoster = renderRoster(gUnits, slug, briefDir)
+      const gRoster = renderRoster(gUnits, buildFolder, briefDir)
       const briefs = gUnits
         .filter(function (u) { return u.specBriefPath })
         .map(function (u) { return u.id + ' -> ' + u.specBriefPath })
       const closing = renderCloses(gUnits)
+      // TOOL-dWellOiledMachine-8 S5 - a return kept under this group's label is its result, and spawns nothing.
+      const writerLabel = renderAgentLabel(gUnits.map(function (u) { return u.id }).join(' '), 'spec-write')
       // TOOL-aOrientedCast-4 S2/S3 - typed by `roles.specWriter`, which leaves out the three spans the
-      // spec-writer role carries; untyped, every byte below is as it was.
-      return agent(
-        GROUND +
-          (roles.specWriter ? ROLE_STAMP[0] + roles.specWriter + ROLE_STAMP[1] : '') +
-          'SPEC every unit below, IN THIS ORDER. This is YOUR GROUP and it is all you are ' +
-          'responsible for; other writers hold the rest of this build concurrently.\n' + gRoster +
-          '\n\n' +
-          (briefs.length
-            ? 'Read the brief for each unit that names one, and no other brief:\n  ' +
-              briefs.join('\n  ') + '\n\n'
-            : '') +
-          (closing
-            ? 'The asks each unit below answers. Write that unit\'s list into ITS spec header as the ' +
-              '`closes` verb, and into no other unit\'s:\n' + closing + '\n\n'
-            : '') +
-          'For each: if a conforming spec already carries that id, leave it alone and count it in ' +
-          'alreadyPresent. Otherwise author it' +
-          (roles.specWriter ? '' : ' against `memory/TEMPLATE-SPEC.md` at the tier the ' +
-            'kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather ' +
-            'than a claim') +
-          ', and give its status header the `order` verb this roster names. ' +
-          (roles.specWriter ? '' :
-            'Every acceptance criterion names an observation a pass can make without a gate, with its ' +
-            'command — a probe of the unit\'s own code, a fixture, a grep over a rendered file — never the ' +
-            'merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, ' +
-            'so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section ' +
-            "7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. " +
-            'DO NOT WRITE PRODUCT CODE in this stage. It authors designs and nothing else — a unit ' +
-            'built here would be the exact defect this harness exists to remove. ') +
-          'AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of ' +
-          'several writers running at once: one committer commits once after all of you return and ' +
-          'regenerates the index once: this program\'s commit stage, or the caller when it pinned ' +
-          '`subjects`. A writer that commits contends with its siblings on one git ' +
-          'index, which is the experiment this repository has NOT run. ' +
-          // TOOL-aTrimmedWait-1 S3 - outside every `roles.specWriter` conditional, so a typed writer gets it too.
-          'Before you return, run `' + DRIVER + ' --check-specs ' + slug + ' ' +
-            gUnits.map(function (u) { return u.id }).join(' ') + '` in ' + repo + '. It prints each ' +
-            'refusal `--dispatch` would make from your specs, in its own words; fix every one naming a ' +
-            'unit of yours, and name any other in your summary. ' +
-          'NAME every unit you could not spec, in `refused`, with the reason in your summary. ' +
-          'Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this ' +
-          'roster spells it, never by a path.',
-        renderStageOpts('specWriter', {
-          label: renderAgentLabel(gUnits.map(function (u) { return u.id }).join(' '), 'spec-write'),
-          phase: 'Spec',
-          schema: SPEC_SCHEMA,
-        }),
-      )
+      // spec-writer role carries. TOOL-dWellOiledMachine-969 - the text is the `spec-write` section, the briefs,
+      // the closes and the closing orders its `rest`, joined on line breaks so a block not taken adds no line.
+      const rest = ['']
+      if (briefs.length) {
+        rest.push(renderHarnessPrompt('harness.unattended-build.spec-briefs', { briefs: '  ' + briefs.join('\n  ') }), '')
+      }
+      if (closing) rest.push(renderHarnessPrompt('harness.unattended-build.spec-closes', { closes: closing }), '')
+      // TOOL-aTrimmedWait-1 S3 - the --check-specs sentence is outside every `roles.specWriter` branch, so a typed
+      // writer gets it too.
+      rest.push(renderHarnessPrompt('harness.unattended-build.spec-each', {
+        template: roles.specWriter ? '' : renderHarnessPrompt('harness.unattended-build.spec-template', {}),
+        criteria: roles.specWriter ? '' : renderHarnessPrompt('harness.unattended-build.spec-criteria', {}),
+        driver: DRIVER,
+        slug: slug,
+        ids: gUnits.map(function (u) { return u.id }).join(' '),
+        repo: repo,
+      }))
+      const writerPrompt = renderHarnessPrompt('harness.unattended-build.spec-write', {
+        ground: GROUND + ROLE_STAMP(roles.specWriter), roster: gRoster, rest: rest.join('\n') })
+      const writerOpts = renderStageOpts('specWriter', {
+        label: writerLabel,
+        phase: 'Spec',
+        schema: SPEC_SCHEMA,
+      })
+      // TOOL-dWellOiledMachine-74 S2/S3 - a return kept under this group's label AND this input is its result.
+      const writerPrint = deriveInputPrint(writerPrompt, writerOpts)
+      const keptWriter = readKeptReturn(a, writerLabel, writerPrint)
+      if (keptWriter !== undefined) return Promise.resolve(keptWriter)
+      return agent(writerPrompt, Object.assign({}, writerOpts, { label: renderKeptLabel(writerLabel, writerPrint) }))
     }
   }),
   SPEC_WRITERS,
@@ -1227,7 +1808,7 @@ const specResults = await boundedParallel(
 // committed one spec of four and handed out three empty `specPath`s with nothing refused.
 // `deriveRepoPath` is the ONE fold of a path an agent or the caller spelled, `repoFold` reused for the
 // prefix; it keeps case and every `..`, so the third arm can refuse a path that climbs.
-const specFolder = 'memory/builds/' + slug + '/spec/'
+const specFolder = buildFolder + 'spec/'
 function deriveRepoPath(p) {
   if (typeof p !== 'string') return ''
   let s = p.trim()
@@ -1363,73 +1944,27 @@ if (!authoredIds.length) {
   // A pathless commit took the WHOLE index, so an entry staged before the block, the run's own RUN.md
   // that the driver's verbs leave staged among them, rode a `Pass: none` commit no pass check grades.
   // The loop reads its listing through process substitution, never a pipe, so `delta` outlives it.
-  const commitBlock = [
-    'set -e',
-    'rec=$(git status --porcelain --untracked-files=all)',
-    'if [ -z "${rec+x}" ]; then echo "refused, nothing staged or rendered: the record of step 1, rec, is unset, so this block was split across Bash calls; run it as ONE invocation" >&2; exit 1; fi',
-    'root=$(set -- <spec paths>; printf \'%s\' "${1%%/builds/*}")',
-    'changed=$(git diff --name-only -- "$root" .memory-tree.conf {{MEMORY_TREE_DIR}})',
-    'dirty=\'\'',
-    'for f in $changed; do case " <spec paths> " in *" $f "*) ;; *) dirty="$dirty $f" ;; esac; done',
-    'if [ -n "$(git ls-files --others -- .memory-tree.conf)" ]; then dirty="$dirty .memory-tree.conf"; fi',
-    'if [ -n "$dirty" ]; then echo "refused, nothing staged or rendered: an input of the build-index generator carries a change the index does not hold:$dirty" >&2; exit 1; fi',
-    'git add -- <spec paths>',
-    'python -B {{MEMORY_TREE_DIR}}/gen_build_index.py --write',
-    'git add -- <spec paths>',
-    'if [ -z "${rec+x}" ]; then echo "refused before the commit: the record of step 1, rec, is unset, so this block was split across Bash calls; the specs are staged and the views rendered, so restore every unstaged path under the memory root other than <spec paths>, then run git reset -q -- <spec paths>, then run the block again as ONE invocation" >&2; exit 1; fi',
-    'delta=()',
-    'while IFS= read -r line; do',
-    '  if printf \'%s\\n\' "$rec" | cut -c4- | grep -xF -- "${line#???}" >/dev/null; then :; else git add -- "${line#???}"; delta+=("${line#???}"); fi',
-    'done < <(git status --porcelain --untracked-files=all)',
-    'git commit --only -q -m \'spec(' + slug + '): ' + authoredIds.join(' ') + '\' -m \'Committed by the spec commit stage of the build harness.\' --trailer \'Pass: none\' --trailer \'<attribution trailer>\' -- <spec paths> "${delta[@]}"',
-    'git status --porcelain -- <spec paths>',
-  ].join('\n')
-  const sc = await agent(
-    GROUND +
-      // TOOL-aOrientedCast-4 S3 - the committer has no role span: only the stamp moves.
-      (roles.committer ? ROLE_STAMP[0] + roles.committer + ROLE_STAMP[1] : '') +
-      'COMMIT the specs this build\'s SPEC writers just authored, in ONE commit: ' + authoredIds.join(', ') +
-      '. Every writer has returned, so you are the only writer. Do not edit any spec. In ' + repo +
-      ', in this order:\n' +
-      '1. Find each id\'s spec: the file under `' + specFolder + '` whose H1 line opens `# <id> —`, which is ' +
-      'the key `gen_build_index.py` reads the id from; its basename ends `-spec-<id>.md`, and the status ' +
-      'header carries no id. Return them as `specs`, one `{id, path}` per id, repo-relative and forward-slashed. ' +
-      // TOOL-aTrimmedWait-1 S3 - its own step before the block, which stays untouched: the block's
-      // real-git suite arm runs it in a fixture holding no driver.
-      'Then run `' + DRIVER + ' --check-specs ' + slug + ' ' + authoredIds.join(' ') + '` in ' + repo +
-      '; when it exits non-zero, run nothing further and return `committed: false` with its stdout in `why`.\n' +
-      '2. Run the block below in ' + repo + ' exactly as written, except that every `<spec paths>` becomes ' +
-      'those paths, space-separated, and `<attribution trailer>` becomes the attribution trailer the ' +
-      'charter mandates. It is the only copy of this stage\'s git sequence: add no step to it. Run it as ' +
-      'ONE Bash invocation: its record of the tree is a shell variable, and your Bash tool keeps no shell ' +
-      'state between calls, so a block split across calls loses the record and refuses. Its lines, ' +
-      'in order: record the tree before anything is staged, every untracked file listed singly, and every ' +
-      'path that record lists other than those specs is FOREIGN, and is never staged by this stage; ' +
-      'refuse, with nothing staged or rendered, when that record is missing; refuse, with nothing staged or rendered, ' +
-      'when an input of the build-index generator carries a change the index does not hold, the inputs ' +
-      'being the memory root the specs sit under, the memory-tree conf and the generator\'s own directory, ' +
-      'because the generator reads tracked bytes off the disk and would render views the commit does not ' +
-      'hold; stage the specs, because the generator renders over tracked specs only; render the generated ' +
-      'views without writing bytecode caches; stage the specs AGAIN, because the render rewrote their ' +
-      'records region after they were staged; refuse when the record is missing there, naming the cleanup ' +
-      'the staged specs and rendered views leave owed; stage each path the render changed whose PATH the ' +
-      'record does not list, listed the same way and compared by path alone, which are the generator\'s ' +
-      'outputs; commit ONCE on the checked-out branch, naming only the specs and the paths that loop ' +
-      'staged, so an entry already staged before the block stays staged and out of the commit, the message closing ' +
-      'on one trailer block of `Pass: none` and the attribution trailer; and list the specs\' own status, ' +
-      'which must be empty. Never `git add -A` or `git add -u`, never --no-verify, never amend, never push ' +
-      'or merge.\n' +
-      '```sh\n' + commitBlock + '\n```\n' +
-      '3. A step that exits non-zero stops the block: return `committed: false` with that step\'s output ' +
-      'in `why`. That is how a refusal from the input check, a hook, the generator or git reaches this ' +
-      'program. Do not edit a spec to clear it, and do not retry around it.\n' +
-      '4. When the block\'s last line prints anything, a spec is left dirty after the commit: return ' +
-      '`committed: false` and quote those porcelain lines in `why`.\n' +
-      '5. Return `sha` as the full 40-hex `git rev-parse HEAD`.\n' +
-      '6. Run `' + SPEC_COMMIT_CHECKLIST + '` over the commit just made and return its stdout VERBATIM as ' +
-      '`checklist`, whatever its exit status; an empty selection returns an empty string.',
-    renderStageOpts('committer', { label: renderAgentLabel('specs', 'commit'), phase: 'Spec', schema: SPEC_COMMIT_SCHEMA }),
-  )
+  // TOOL-dWellOiledMachine-969 - the block is the fenced run of the `commit` section, so its value lines land after
+  // the fence and never inside it (spec 968 R3). TOOL-aTrimmedWait-1 S3 - step 1's --check-specs sits before the
+  // block, which stays untouched: the block's real-git suite arm runs it in a fixture holding no driver.
+  // TOOL-aOrientedCast-4 S3 - the committer has no role span: only the stamp moves.
+  const commitPrompt = renderHarnessPrompt('harness.unattended-build.commit', {
+    ground: GROUND + ROLE_STAMP(roles.committer),
+    authored: authoredIds.join(', '),
+    repo: repo,
+    'spec-folder': specFolder,
+    driver: DRIVER,
+    slug: slug,
+    ids: authoredIds.join(' '),
+    checklist: SPEC_COMMIT_CHECKLIST,
+  })
+  const commitOpts = renderStageOpts('committer', { label: renderAgentLabel('specs', 'commit'), phase: 'Spec', schema: SPEC_COMMIT_SCHEMA })
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the committer's label is its result;
+  // TOOL-dWellOiledMachine-74 S2/S3 - and under this input's print.
+  const commitPrint = deriveInputPrint(commitPrompt, commitOpts)
+  const keptCommit = readKeptReturn(a, commitOpts.label, commitPrint)
+  const sc = keptCommit !== undefined ? keptCommit : await agent(
+    commitPrompt, Object.assign({}, commitOpts, { label: renderKeptLabel(commitOpts.label, commitPrint) }))
   // S3 — FIVE REFUSALS, in the order the spec's table states, each before the resolver can spawn and
   // each ending in the one remedy. Nothing past this line can verify the commit, so a return that
   // does not read as one is refused by name rather than trusted.
@@ -1620,26 +2155,9 @@ if (specAudit && !subjects) {
     )
   }
   const res = await runWithRetries(
-    GROUND +
-      'Resolve the blob of every spec in this build so an audit can be pinned at immutable bytes.\n' +
-      renderRoster(auditUnits, slug, briefDir) + '\n\n' +
-      'For each unit above that HAS a spec path, run `git rev-parse HEAD:<specPath>` and ' +
-      '`git hash-object <specPath>` in ' + repo + ' and return both as the full 40-character object ' +
-      'names — `blob` and `tree` respectively, one entry per spec. Also read the first `**Status:**` ' +
-      'line of `git show HEAD:<specPath>` and return the integer N of its `rev-N` field as `rev`. ' +
-      'Return ONLY units whose spec ' +
-      'exists and whose blob resolves; an unspecced unit is omitted rather than given an invented ' +
-      'hash. Paths are repo-relative and forward-slashed.\n' +
-      'A spec path that EXISTS in the working tree and does NOT resolve at HEAD goes in `notAtHead` as ' +
-      '`{path}`, and never in `subjects`: it is a spec nothing has committed, so no blob can pin it.\n\n' +
-      'Then the bug-class checklist: read each resolved spec\'s `### Files touched (estimate)` section, ' +
-      'the sub-head spelled with or without ` (estimate)`, ' +
-      'collect its backticked paths, union them, and run `' + AUDIT_CHECKLIST +
-      (auditBase ? ' --base ' + auditBase : '') + ' <paths>` in ' + repo +
-      ' with a 120-second timeout. Return its stdout verbatim as `checklist` and the paths as ' +
-      '`checklistPaths`. Return NO `checklist` and a `checklistError` naming why instead when no path ' +
-      'was declared, the command exits non-zero (name the code), it times out, or its stdout carries no ' +
-      'line starting `- ` (write `no bug class selected`).',
+    renderHarnessPrompt('harness.unattended-build.subjects', { ground: GROUND, roster: renderRoster(auditUnits, buildFolder, briefDir),
+      rest: ['', renderHarnessPrompt('harness.unattended-build.subjects-rest', { repo: repo,
+        checklist: AUDIT_CHECKLIST + (auditBase ? ' --base ' + auditBase : '') })].join('\n') }),
     { label: renderAgentLabel('audit round ' + roundNo, 'subjects'), phase: 'Audit', schema: SUBJECTS_SCHEMA },
   )
   subjects = (res && Array.isArray(res.subjects)) ? res.subjects : []
@@ -1941,10 +2459,8 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     mode: mode,
     base: base,
     stage: 'Audit',
-    exit: 'deferred-platform',
+    ...renderDeferral(typeof auRaw.key === 'string' ? auRaw.key : '', pending, auRaw.durable !== false),
     round: roundNo,
-    pending: pending,
-    key: typeof auRaw.key === 'string' ? auRaw.key : '',
     units: ordered.length,
     specced: speccedCount,
     specRefused: specRefused,
@@ -2111,32 +2627,29 @@ async function writeRound(disposition, adjudicated, tally) {
   const minorsCount = au.confirmed - au.blockers - au.highs + (adjudicated || 0)
   const counts = ' --highs ' + au.highs + ' --minors ' + minorsCount
   const roundMinors = au.confirmed - au.blockers - au.highs
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the recorder's label is its result.
+  const recordLabel = renderAgentLabel('audit round ' + roundNo, auTarget > 0 && tally ? 'record-exit' : 'record')
+  // TOOL-dWellOiledMachine-969 - the command is a value the driver reads, composed here; the token orders are one of
+  // three `record-token` host lines, by the branch the round takes (spec 968 R9).
+  const command = DRIVER + ' --review ' + slug + ' --round-highs ' + au.highs + ' --round-minors ' + roundMinors +
+    ' --subject ' + subject + ' --verdict ' + (au.blockers > 0 ? '"BLOCKED"' : '"CLEAN"') +
+    ' --blockers ' + au.blockers + (auTarget === 0 || tally ? counts : '') + (tally || '') + disposition
+  const recordPrompt = renderHarnessPrompt('harness.unattended-build.record', {
+    ground: GROUND,
+    token: auTarget === 0 || tally ? renderHarnessPrompt('harness.unattended-build.record-token', {})
+      : disposalDeclared ? renderHarnessPrompt('harness.unattended-build.record-token-held', {})
+        : renderHarnessPrompt('harness.unattended-build.record-token-retry', { counts: counts }),
+    round: roundNo,
+    command: command,
+  })
+  const recordOpts = { label: recordLabel, phase: 'Audit', schema: REVIEW_RECORD_SCHEMA }
+  // TOOL-dWellOiledMachine-74 S2/S3 - kept under the recorder's label and this input's print.
+  const recordPrint = deriveInputPrint(recordPrompt, recordOpts)
+  const keptRecord = readKeptReturn(a, recordLabel, recordPrint)
   const rv = attended
     ? { token: au.blockers === 0 ? 'CONVERGED' : 'CONVERGING', exitCode: 0 }
-    : await agent(
-    GROUND +
-      'Record AUDIT round ' + roundNo + ' with the driver and return its convergence token.\n\n' +
-      'Run exactly:\n  ' + DRIVER + ' --review ' + slug + ' --round-highs ' + au.highs + ' --round-minors ' + roundMinors +
-      ' --subject ' + subject +
-      ' --verdict ' + (au.blockers > 0 ? '"BLOCKED"' : '"CLEAN"') +
-      ' --blockers ' + au.blockers + (auTarget === 0 || tally ? counts : '') + (tally || '') + disposition + '\n\n' +
-      'Return the CONVERGENCE token it prints — one of CONVERGING, CONVERGED, NON-CONVERGENT, ' +
-      'CEILING, BOUNDED — verbatim, and the command\'s exit code. Do not infer the token from the ' +
-      'blocker count: it is a property of the SEQUENCE of rounds, which only the driver can see. ' +
-      (auTarget === 0 || tally
-        ? ''
-        : disposalDeclared
-          ? 'If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal ' +
-            'exit and the disposal records it afterwards: do NOT retry. Return terminalExit: true and ' +
-            'exitState, the state word of the refusal\'s `exits <state>` clause, with no token. '
-          : 'If the command REFUSES naming --disposition, --highs or --minors, this round is a terminal ' +
-            'exit: run the SAME command once more with' + counts + ' --disposition promote appended, ' +
-            'and return THAT run\'s token and exit code. ') +
-      'If the command REFUSES saying the subject already carries a terminal review ' +
-      'round, return terminalSubject: true with its stderr and no token — do not retry under another ' +
-      'subject. If the command fails for any other reason, return its stderr rather than a token.',
-    { label: renderAgentLabel('audit round ' + roundNo, auTarget > 0 && tally ? 'record-exit' : 'record'), phase: 'Audit', schema: REVIEW_RECORD_SCHEMA },
-  )
+    : keptRecord !== undefined ? keptRecord : await agent(
+    recordPrompt, Object.assign({}, recordOpts, { label: renderKeptLabel(recordLabel, recordPrint) }))
   if (attended) log('attended mode: verdict computed from the blocker count; no round was recorded')
   // THE TERMINAL-SUBJECT REFUSAL IS ITS OWN THROW. It used to surface as "the round was not
   // recorded", which names the symptom; the cause is a subject key that was not re-keyed after a
@@ -2624,118 +3137,56 @@ if (!specAudit) {
   // role carries; the rule itself and the `edges` contract stay in every case.
   // TOOL-dDeclaredLoop-20 S4 S5 S6 - the sentences `reviewPolicy` decides: which severities own a unit, the batch,
   // an UNVERIFIED finding's route, and the left-shift count over the report's classes.
-  const ownWord = reviewPolicy.findings === 'all-own' ? 'BLOCKER, HIGH, MEDIUM or LOW'
-    : reviewPolicy.findings === 'blocker-own' ? 'BLOCKER' : 'BLOCKER or HIGH'
-  const batchSentence = reviewPolicy.findings === 'all-own'
-    ? (byNature ? 'PROMOTE every NEW MECHANISM MEDIUM and LOW too, ' : 'PROMOTE every MEDIUM and every LOW too, ') +
-      'each into a unit of its own (`review.findings all-own`), never batched: each unit\'s spec names its finding by ' +
-      'report id in its §1. Add each such unit by the same '
-    : (reviewPolicy.findings === 'blocker-own'
-      ? (byNature ? 'PROMOTE every NEW MECHANISM HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): '
-        : 'PROMOTE every HIGH, MEDIUM and LOW too, BATCHED (`review.findings blocker-own`): ')
-      : (byNature ? 'PROMOTE every NEW MECHANISM MEDIUM and LOW too, BATCHED: ' : 'PROMOTE every MEDIUM and every LOW too, BATCHED: ')) +
-      'all of them go into ONE unit whose spec ' +
-      'names every finding by report id in its §1 and gives each its own §2 item. Use TWO units ' +
-      'only when the minors split into two disjoint write sets by BUILD-METHOD M6\'s clauses, so ' +
-      'the halves build concurrently — never one unit per minor. Add each batch unit by the same '
-  const unverifiedSentence = reviewPolicy.unverified === 'block'
-    ? 'read the code yourself and take it at the severity you adjudicate. '
-    : 'read the code yourself and refute it where you find no defect; ' +
-      (reviewPolicy.unverified === 'ask'
-        ? 'FILE each one you do not refute as an ask in `memory/builds/' + slug + '/BACKLOG.md`, one `- <ID> · filed ' +
-          '<date> · <text>` line naming `' + reportStem + '` and the finding\'s evidence, '
-        : 'LIST each one you do not refute in `summary` and file nothing, ') +
-      'and never promote or fold it (`review.unverified ' + reviewPolicy.unverified + '`). Return their count as ' +
-      '`routed`, each id counted once across `promoted`, `folded`, `refuted`, `routed` and `standing`. '
-  const leftShiftSentence = 'RUN `python {{KIT_DIR}}/review_dispose.py classes --builds memory/builds --record ' +
-    lastReport + ' --left-shift ' + reviewPolicy.leftShift + '`, which counts the report\'s `class:` dispositions ' +
-    'against every prior review record (`review.left-shift ' + reviewPolicy.leftShift + '`), and FILE each ' +
-    '`review-dispose: gate` line it prints as an ask in `memory/builds/' + slug + '/BACKLOG.md` naming the slug, the ' +
-    'records and `item.review.dispose`' + (reviewPolicy.leftShift === 'owner-selects' ? ', each an owner item' : '') +
-    '; it exits 2 only where it cannot read this report, which you name in `summary`. '
-  const d = await agent(
-    GROUND +
-      (roles.disposal ? ROLE_STAMP[0] + roles.disposal + ROLE_STAMP[1] : '') +
-      'BEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `' +
-      lastReport + '` — the audit exited ' + verdict + ' with ' + au.confirmed + ' confirmed, ' +
-      au.blockers + ' at BLOCKER and ' + au.highs + ' at HIGH, and ' + au.unverified +
-      ' unverified. Open the report and take each confirmed finding at the severity the report ' +
-      'gives it. Every count above is of RAW findings by report id and never of the items a report ' +
-      'may merge them into, so a finding merged into an item takes that item\'s severity and still ' +
-      'counts once, by its own id. Each ' + (byNature ? 'NEW MECHANISM ' : '') + ownWord + ' id is its own unit even where the report merged ' +
-      'several ids into one item, because the unit floor, the driver\'s owed count and check 2 all count ' +
-      'raw ids: ids sharing an item each take a unit, and each unit\'s spec names its id and the item it ' +
-      'shares. An UNVERIFIED finding came back with no usable skeptic verdict and is OUTSTANDING, ' +
-      'not cleared — ' + unverifiedSentence +
-      (byNature
-        ? 'BUILD-METHOD M4 disposes a spec audit BY NATURE, independent of severity. A finding NEEDS A NEW ' +
-          'MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path that ' +
-          'no unit\'s Scope names; every other finding is LOCAL: a wording or citation, a missing witness, an ' +
-          'edge mirror, a criterion\'s reach, any small fix. FOLD every LOCAL finding, a BLOCKER included, into ' +
-          'the spec or specs it touches: bump each spec\'s rev and add a section 9 line naming `' + reportStem +
-          '` and the finding id. PROMOTE every NEW MECHANISM finding: '
-        : 'BUILD-METHOD M4 disposes BY SEVERITY and admits no third ' +
-          'route. ' + (reviewPolicy.findings === 'blocker-own' ? 'PROMOTE every BLOCKER: ' : 'PROMOTE every BLOCKER and every HIGH: ')) +
-      (attended
-        ? 'add its row to the build README\'s authored Units table, because the recording verbs are ' +
-          'unavailable with no run-state file, '
-        : 'run `' + DRIVER + ' --rescope ' + slug + ' --act add --item <id> --reason <text>`, the ' +
-          'reason being the report id and severity of the finding it closes, ') +
-      'then author its spec at its tier with a mechanism that CLOSES the finding — the change to the ' +
-      'design and the artifact that proves it — so the next invocation of this harness audits it ' +
-      'as a spec, under `auditIds`, before it is built like any other. ' +
-      'GIVE THAT SPEC AN `order` VERB THAT PLACES IT IMMEDIATELY AFTER THE UNIT IT REPAIRS: one ' +
-      'above that unit\'s own order, so the defect is closed at the next step rather than after the ' +
-      'whole roster. Units sharing an order are candidates for one parallel group and do not block each other, so a ' +
-      'tie with whatever already sits at that number is the intended shape and NOTHING DOWNSTREAM ' +
-      'IS RENUMBERED. A promotion that repairs no unit in particular takes an order ABOVE EVERY ' +
-      'unit in this build — the honest append-past-the-end default, and the only case in which a ' +
-      'promotion may land there. Never guess a position for one. ' +
-      batchSentence +
-      (attended ? 'README roster row' : '`--rescope --act add`') + ' a promoted blocker takes, its ' +
-      'reason naming every report id it closes. A finding is not an ask, so it is named in scope ' +
-      'and never through the `closes` verb, which joins a spec to a `BACKLOG.md` ask. In ' +
-      '`placements`, `repairs` names the one unit every minor in the batch lands on, or `none` ' +
-      'when they land on several. ' +
-      (byNature
-        ? 'WHERE A PROMOTED UNIT CORRECTS TEXT IN A SIBLING SPEC, REWRITE THE SIBLING\'S TEXT ITSELF: bump that ' +
-          'spec\'s rev and add a section 9 line naming the repair unit and `' + reportStem + '`. Do not state in ' +
-          'the repair spec that the sibling\'s text stands overridden. Only an UNBUILT sibling: a spec at CLOSED ' +
-          'or WONTDO stays frozen, a finding whose fix would change one is never folded there, and it is PROMOTED ' +
-          'to a new unit built on top, its `dispositions` entry reading `new-mechanism`. Return every spec so ' +
-          'edited in `siblingEdits` as {unit, rev}, and `siblingEdits: []` when you edited none. Every section 9 ' +
-          'line this stage writes names `' + reportStem + '`. '
-        : 'Nothing is folded: return `folded` as 0. ') +
-      leftShiftSentence +
-      'EVERY §3 EDGE YOU WRITE GETS BOTH OF ITS ENDS, in the same pass: a **consumes-from** `X` in ' +
-      'one spec is a **hands-off** back in X\'s own §3, amended there as a rev-N bump with its ' +
-      'section 9 line. ' +
-      (roles.disposal ? '' : 'A bullet written at one end only reds the hygiene gate\'s §3 edge join and ' +
-        'leaves the other author having never read the handoff, which is the whole reason that join ' +
-        'exists. ') +
-      'You may REFUTE an UNVERIFIED finding — never a CONFIRMED one — where your ' +
-      'own reading finds no defect, with a one-line reason per refuted finding in `summary`, and ' +
-      'count it in `refuted`. Never parked, never waived, never retired, never re-reviewed. Return ' +
-      '`promoted`, `folded` and `refuted` as counts of FINDINGS by report id, each id counted exactly once ' +
-      'across the three and `standing`; name every promoted unit id in `promotedIds` and in ' +
-      '`summary`; and NAME in `standing` every finding you did NOT dispose. ' +
-      'Return in `edges` EVERY §3 edge bullet you wrote or amended, one entry per BULLET as ' +
-      '`{from, verb, to}`, `verb` spelled exactly `consumes-from` or `hands-off` and both ends a ' +
-      'unit id — the mirror is its own entry, so a correctly paired edge appears there twice. ' +
-      'Return in `placements` one `{unit, repairs, order}` per promoted unit: `repairs` names the ' +
-      'unit that promotion repairs, or the bare string `none`, and `order` is the integer you ' +
-      'wrote into its status header. Both fields are REQUIRED, and `edges: []` is a declared ' +
-      'absence rather than a missing key.' +
-      (disposalDeclared
-        ? ' Return in `dispositions` one entry per finding per spec as {id, severity, nature, specs, unit, rev}: ' +
-          '`id` the integer raw id, `nature` exactly `local` or `new-mechanism`, `specs` the unit ids on the ' +
-          'finding\'s `**Specs:**` line, or where none is printed the non-empty unit ids the fix would change, ' +
-          '`unit` the spec folded into or the unit promoted to, and `rev` that spec\'s rev now. A refuted finding ' +
-          'has no entry.' +
-          (byNature ? '' : ' Every entry\'s `nature` is `new-mechanism`, because nothing folds under this rule.')
-        : ''),
-    renderStageOpts('disposal', { label: renderAgentLabel('audit round ' + roundNo, 'dispose'), phase: 'Disposal', schema: DISPOSAL_SCHEMA }),
-  )
+  // TOOL-dWellOiledMachine-969 - the text is one host line, so it is one section per combination of its
+  // value-holding branches, the unverified route, the rule and the mode (spec 968 R9); the branches holding no value
+  // fill its in-line slots, '' where the base added nothing.
+  const findings = reviewPolicy.findings
+  const disposalSlots = {
+    ground: GROUND + ROLE_STAMP(roles.disposal),
+    report: lastReport, verdict: verdict, confirmed: au.confirmed, blockers: au.blockers, highs: au.highs,
+    unverified: au.unverified, slug: slug, 'build-folder': buildFolder, 'report-stem': reportStem, driver: DRIVER, 'left-shift': reviewPolicy.leftShift,
+    own: findings === 'all-own' ? renderHarnessPrompt('harness.unattended-build.own-all', {})
+      : findings === 'blocker-own' ? renderHarnessPrompt('harness.unattended-build.own-blocker', {})
+        : renderHarnessPrompt('harness.unattended-build.own-high', {}),
+    promote: findings === 'blocker-own' ? renderHarnessPrompt('harness.unattended-build.promote-blocker', {})
+      : renderHarnessPrompt('harness.unattended-build.promote-high', {}),
+    batch: findings === 'all-own'
+      ? (byNature ? renderHarnessPrompt('harness.unattended-build.batch-all-nature', {})
+        : renderHarnessPrompt('harness.unattended-build.batch-all', {}))
+      : findings === 'blocker-own'
+        ? (byNature ? renderHarnessPrompt('harness.unattended-build.batch-blocker-nature', {})
+          : renderHarnessPrompt('harness.unattended-build.batch-blocker', {}))
+        : (byNature ? renderHarnessPrompt('harness.unattended-build.batch-high-nature', {})
+          : renderHarnessPrompt('harness.unattended-build.batch-high', {})),
+    'owner-item': reviewPolicy.leftShift === 'owner-selects' ? renderHarnessPrompt('harness.unattended-build.owner-item', {}) : '',
+    'edge-why': roles.disposal ? '' : renderHarnessPrompt('harness.unattended-build.edge-why', {}),
+    dispositions: disposalDeclared ? renderHarnessPrompt('harness.unattended-build.dispositions-promote', {}) : '',
+  }
+  const route = reviewPolicy.unverified
+  const disposalPrompt = route === 'block'
+    ? (byNature
+      ? (attended ? renderHarnessPrompt('harness.unattended-build.dispose-block-nature-readme', disposalSlots)
+        : renderHarnessPrompt('harness.unattended-build.dispose-block-nature-rescope', disposalSlots))
+      : (attended ? renderHarnessPrompt('harness.unattended-build.dispose-block-sev-readme', disposalSlots)
+        : renderHarnessPrompt('harness.unattended-build.dispose-block-sev-rescope', disposalSlots)))
+    : route === 'ask'
+      ? (byNature
+        ? (attended ? renderHarnessPrompt('harness.unattended-build.dispose-ask-nature-readme', disposalSlots)
+          : renderHarnessPrompt('harness.unattended-build.dispose-ask-nature-rescope', disposalSlots))
+        : (attended ? renderHarnessPrompt('harness.unattended-build.dispose-ask-sev-readme', disposalSlots)
+          : renderHarnessPrompt('harness.unattended-build.dispose-ask-sev-rescope', disposalSlots)))
+      : (byNature
+        ? (attended ? renderHarnessPrompt('harness.unattended-build.dispose-record-nature-readme', disposalSlots)
+          : renderHarnessPrompt('harness.unattended-build.dispose-record-nature-rescope', disposalSlots))
+        : (attended ? renderHarnessPrompt('harness.unattended-build.dispose-record-sev-readme', disposalSlots)
+          : renderHarnessPrompt('harness.unattended-build.dispose-record-sev-rescope', disposalSlots)))
+  const disposalOpts = renderStageOpts('disposal', { label: renderAgentLabel('audit round ' + roundNo, 'dispose'), phase: 'Disposal', schema: DISPOSAL_SCHEMA })
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the disposal's label is its result;
+  // TOOL-dWellOiledMachine-74 S2/S3 - and under this input's print.
+  const disposalPrint = deriveInputPrint(disposalPrompt, disposalOpts)
+  const keptDisposal = readKeptReturn(a, disposalOpts.label, disposalPrint)
+  const d = keptDisposal !== undefined ? keptDisposal : await agent(
+    disposalPrompt, Object.assign({}, disposalOpts, { label: renderKeptLabel(disposalOpts.label, disposalPrint) }))
   // NO PARTIAL HAND-OUT. Deciding which units a standing finding touches needs the tree, which this
   // runtime does not have, so an empty roster is the honest refusal. `d.disposed !== true` covers a
   // dead stage and a negative answer alike.
@@ -3216,8 +3667,10 @@ const handOut = {
     // that does not name it, so a caller copying this object hands the pair the child joins.
     // TOOL-aOrientedCast-4 S5 - `roles.builder` travels to the child and nothing else of `roles` does;
     // with no builder role the object carries no `roles` key, as before.
+    // TOOL-dWellOiledMachine-969 - `ground` ends on a line break, where it ended on a space: GROUND now closes on its
+    // value lines (spec 968 R3), so the child's next sentence opens a line of its own rather than joining the last.
     args: {
-      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND, checklist: CHECKLIST,
+      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n', checklist: CHECKLIST,
       passLegs: PASS_LEGS,
       ...(roles.builder ? { roles: { builder: roles.builder } } : {}),
       // TOOL-aOrientedCast-10 S7 - `efforts.builder` travels the same way, and alone.

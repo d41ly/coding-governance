@@ -88,17 +88,21 @@ reference; this page is the short version.
    With `--item`, the render reads that item's row from the loop definition and cuts the work order
    for it. The item must be declared there and its actor must be the role you render, else it is
    refused and nothing is written; so is a render with no loop kit installed. The task then ends
-   with five blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
+   with seven blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
    item reads, handed under its own heading, but one the blocks above already handed, which the
    block names on one `Handed above:` line instead), `### allowance` (the paths the role may
-   write), `### return` (what to hand back) and `### witness` (what proves the work was done). The
+   write), `### script` and `### allow` (the item's `script` and `allow`: the harness script its act calls
+   and the shell commands that act may run, each `none` where the item names none), `### return` (what to
+   hand back) and `### witness` (what proves the work was done). The two launch blocks only show the
+   values: editing them in a work order grants nothing. The
    allowance follows the role's write class: a role writing specs gets the build's `spec/` folder,
    one writing reviews its `reviews/` folder, one writing records the memory root, and an item
    narrowed to `none` writes nothing. A builder's item writes product files, and you grant each
    path with `--allowance <path>`, repeated: pass the files the unit's dispatch declared, never a
    whole product folder. With no `--allowance`, or a path outside the conf's `ROUTED_PATHS`, the
-   render is refused. `handoff.py check <file>` refuses an item's work order missing any of the five
-   blocks. The spawn guard admits that work order only in a session whose orientation card routes
+   render is refused. `handoff.py check <file>` refuses an item's work order missing any of the other
+   five blocks; an older one without `### script` and `### allow` still passes. The
+   spawn guard admits that work order only in a session whose orientation card routes
    its unit; from any other session the `Agent` call is refused, naming the unit and the card.
 
    A research return records the work order it answers as `**Answers:** <work order path>
@@ -126,7 +130,7 @@ reference; this page is the short version.
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no
-   `--framed-by`. A handoff to another session, `gov-session`, takes no prompt writer.
+   `--framed-by`. Work handed to another session is framed there: see "How work passes to another session".
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
@@ -153,7 +157,9 @@ reference; this page is the short version.
    carries the practices its role cites and the charter's Protocols and Facts sections, first.
    The dispatcher passes the level for the model in use: a harness call carries `efforts`, the JSON
    `handoff.py stage-efforts <workflow> --model <id>` prints, where `<id>` is the session's own
-   model id as its environment states it. A harness call at another level is refused by the spawn
+   model id as its environment states it. `handoff.py stage-rows <harness>` prints, for every
+   workflow whose harness is that script, its driver, its build order and each stage's role, fan
+   and cap. A harness call at another level is refused by the spawn
    guard, which names the stage, both levels and that command; pass what it prints. A stage that
    neither `roles` nor `efforts` names is refused too. A build or review harness call also carries
    `retries`, what `policy.py get roles.retries` prints: a stage outside a fan that only reads and
@@ -266,6 +272,12 @@ refuses the render, naming the key.
   `roles.effort.default` for every role, or `roles.model.<role>.claude-code`. A set key wins over
   `<prefix>/roles/house/policy.toml`, whose `[effort]` tables set levels per role and per harness stage
   where no key is set; with neither, a role runs at the `effort` its role file declares.
+- **Change a role's harness or credential:** set `roles.harness.<role>`, the harnesses the role's acts
+  run on, first one first, or `roles.auth.<role>`, its credential order, in `.governance/policy.toml`
+  and commit it. Unset, a role reads `runtime.act-harness` and `runtime.act-auth`. A role that sets its
+  own `roles.auth.<role>` reads its own stored setup token, `act_setup_token_<role>`, so a judge or a
+  head can run on its own subscription; `api-key` must come last there too. The runtime kit's page,
+  `help/runtime.md`, says how to store the token and what refuses a launch.
 - **The effort floor is `medium`.** No role or stage runs below `medium` unless you, the owner, set a
   lower level as a `roles.effort.*` key in `.governance/policy.toml`, the file the policy guard
   keeps an agent's change out of. That key is the one exception, and it holds only while
@@ -331,6 +343,18 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
 - **`unknown`** means nothing has recorded that field yet: for example, a model the agent has not
   replied with and its call did not report. Such a line is not added to the ledger until a later
   run fills the field.
+- **`--json`.** A script reading a run's agents passes `--json` with `--run`, and gets one JSON
+  object per started agent with its id, label, type, effort and token count, `null` where nothing
+  recorded it. It writes nothing, so it refuses `--write`.
+- **`handoff.py run-state`.** A script watching its harness runs passes `--session <file>`, and gets one
+  JSON object per `Workflow` call of the session: its call id, its run id, whether its task
+  notification has arrived and its status. The last line is the byte offset it read to. Passing that
+  offset back as `--from` prints only the calls that moved since.
+- **`handoff.py shape-line <head> --doc <path> --field <name>=<value>`.** A script printing one of the
+  charter's shapes passes the shape's head keyword, the doc holding the micro-format fence, and one
+  `--field` per placeholder, its name spelled as between the angle brackets. It gets the filled line.
+  An optional `[ · …]` group prints only when every field in it is given. A missing doc, an
+  undefined head, an unknown field or a left-out one is refused, exit 2, naming it.
 - **The ledger.** A run with `--write` adds every complete line once to the build's agent ledger,
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-agent-ledger.md`. One ledger per build
   holds every agent of that build, in the order the lines were added. A run without it writes
@@ -446,7 +470,8 @@ agent itself; `producer`, the item whose output it was handed; `driver`; `owner`
 another build. The shape is declared once, in the roles kit's `role-schema.toml`, and every agent file
 shows it at the end of `## Return`. A role file whose own `outcome` set holds `refused` is refused by
 the catalogue checker. The return check refuses a refusal whose actor is none of the five, whose
-`build:` slug is not letters alone, or whose rule or remedy is empty, naming the field.
+`build:` slug is not letters alone, or whose rule or remedy is empty, naming the field. Two more fields,
+`breaker` and `count`, are optional: the refusal breaker writes them and no role does.
 
 `handoff.py route-refusal --return <file>` reads such a return and prints one `refusal —` line saying
 where it goes:
@@ -465,9 +490,52 @@ where it goes:
 - `build:<slug>`: `route ask build:<slug> · re-offer never`. The main loop files an ask for that build.
 
 Only a `self` refusal ever goes back to the agent that refused. Each line ends with the build and the
-rework draw. Record the refusal with the unattended driver's `--refused` and its `--rule`, `--remedy`
+rework draw you are to make.
+
+A return whose `breaker` reads `open` comes from an act the refusal breaker ended, and the verb makes that
+draw itself: one `re-dispatch` on the rework budget of the build its work order names, before it prints the
+route. The line then ends `draw none · budget drawn`, so draw nothing more. Once the budget is spent it ends
+`draw none · budget exhausted`, and the route is the one `--budget-spent` gives. Run the verb once per
+return, since each run draws. Where it cannot draw it exits 2 and prints no route: the return answers no
+work order, the work order names no build or no item, no loop kit is installed, or the budget refuses the
+draw. If the draw ran out of time it may have landed, and the message names the `budget.py state` command
+to read first.
+
+Record the refusal with the unattended driver's `--refused` and its `--rule`, `--remedy`
 and `--actor` flags, as the loop page says. The verb exits 0 printing the line, 1 naming each defect
-of a return that is no valid refusal, and 2 when a reader it asks refuses.
+of a return that is no valid refusal, and 2 when a reader it asks refuses or a breaker's draw is not made.
+
+## How work passes to another session
+
+No role writes a prose prompt for another session. Work leaves your session in one of two ways.
+
+- **A question, a review or any other piece of work** goes as one mailbox message of kind `intake`, sent
+  with the roles kit's `handoff.py`:
+  `handoff.py send --to build:<slug> --build <your slug> --for <role> --input question=<file>`,
+  adding `--input goal=<file>`, `todo=<file>` or `route=<file>` where you have them.
+  `--to` names the build whose driving session takes the work, or `unit:<id>` for one of its units;
+  that session's boundary read surfaces the message. `--build` is your own build, whose mail ref the
+  message is posted on. `--for` names the role the work is for. The message body is a `for: <role>`
+  line, then each input under its name. The question's first line is the subject. The mailbox needs
+  `RUN_CLAIMS` on. The verb prints `handoff — sent · intake · <message id> · <to>`. If the mailbox
+  refuses, you see its line instead, such as `mail — refused · recipient`, and the same exit. A `node:`
+  or `project` recipient is refused: no session's boundary read surfaces it.
+- **A unit's work** is offered at placement, with the runtime kit's
+  `unit_holder.py offer <slug> <unit> --to <fleet tag>[/<session>]`, as the runtime page says.
+  `handoff.py send --unit <id>` is refused, printing `handoff — refused · a unit is offered: unit_holder.py offer <slug> <id> --to <target>`.
+
+**The receiving session renders the work order.** When its driver reads an `intake` message at an item
+boundary, it frames the message through the prompt writer:
+`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
+`<role>` being the one its `for:` line names. It spawns
+the prompt writer with that task, then renders the role with `--framed-by <its agent id>`, as step 5 of
+"How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that
+render's `--for`, and nothing is spawned.
+
+Repositories that installed the kit before this change hold the retired role `gov-session`. The roles
+kit's upgrade step `roles/gov-session-to-intake` removes its file and its row of `.claude/roles.json` on
+your next `govkit update`. A house-rule unit for `gov-session` in your overlay is your own text: the step
+keeps it and names it.
 
 ## What the hooks refuse
 
@@ -644,7 +712,7 @@ See [overlay rows](overlay-rows.md) for the edge grammar, pins and exclusions ev
 Gov's own rows are the ones your rows compose beside: each role is `role.<name>` and each workflow
 entry `workflow.<name>`, the tags an `amends`, a `supersedes` or an `instructions.exclude` names.
 Run `python tools/roles/check_roles.py` to grade the composition. <!-- usage: script:tools/roles/check_roles.py 59023e37 -->
-<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-session --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
+<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
 <!-- usage: workflow:workflow.orient --> <!-- usage: workflow:workflow.reuse --> <!-- usage: workflow:workflow.spec-write --> <!-- usage: workflow:workflow.spec-review --> <!-- usage: workflow:workflow.build --> <!-- usage: workflow:workflow.closing-review --> <!-- usage: workflow:workflow.gate-bar --> <!-- usage: workflow:workflow.research --> <!-- usage: workflow:workflow.handoff --> <!-- usage: workflow:workflow.bookkeeping --> <!-- usage: workflow:workflow.plan --> <!-- usage: workflow:workflow.design -->
 
 - **Your own role** is a `[[role]]` row tagged `role.adopter.<name>`, its `name` that `<name>`. It

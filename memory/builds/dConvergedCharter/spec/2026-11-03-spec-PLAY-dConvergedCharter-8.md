@@ -48,7 +48,7 @@ renders is still on the legacy list. One renderer of record then holds every ins
   `tools/run-gates/ceiling-evidence.txt:74`, `tools/memory-tree/README.md`, `.gitattributes`,
   `.governance/install.json`, `skills/session-kickoff/manifest-check.sh`, `tools/check-playbook-parity.sh`,
   `tools/memory-tree/check-verdict-epoch.sh`, `tools/memory-tree/check-verdict-epoch.test.sh`,
-  `tools/memory-tree/hygiene-parity.test.sh`, `tools/unattended/gate-guard.test.sh` and
+  `tools/memory-tree/hygiene-parity.test.sh`, `tools/runtime/gate-guard.test.sh` and
   `tools/govkit/selftest.py` · by value: `tools/run-gates/ceiling-evidence.txt:74`, whose measured
   seconds the runner's ceiling reads, and `tools/govkit/subject-pins.tsv:63`, whose subject the
   acceptance matrix compares.
