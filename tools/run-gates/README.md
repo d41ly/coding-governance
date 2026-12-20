@@ -1100,9 +1100,16 @@ GATE warn  build-method size  (memory/guides/BUILD-METHOD.md: 28351 -> 29326 (+9
 gates GREEN — 141/141 legs passed (1 warned)
 ```
 
-`grown by` is `routed_commits.py --newest-unit HEAD <subject>` from the memory-tree kit, reached
-through `resolve_kit_dir`: the newest non-merge commit touching the subject whose unit a spec defines,
-one python spawn per distinct subject and none on a run with no warning. It names the newest unit that
+`grown by` is `routed_commits.read_newest_units` from the memory-tree kit, reached through
+`resolve_kit_dir`: the newest non-merge commit touching the subject whose unit a spec defines. A bar
+starts one python process for every distinct subject together, and none on a run with no warning
+(TOOL-dLeanLanding-2). The subjects travel to it on stdin, one per line, so a space in a path and the
+count of subjects cost no argument; it loads the spec map once, walks each subject's own `git log`, at
+most eight at once, the deviation join's bound, and writes one answer line per subject into
+`warn.units` in the work dir. One subject's failure is that subject's answer alone. Beside an older
+memory-tree kit whose module has no `read_newest_units`, the same one process asks
+`routed_commits.py --newest-unit HEAD <subject>` once per subject, so each answer is the older kit's.
+A subject the process gives no line reads `the attribution did not run`. It names the newest unit that
 CHANGED the file, which may have shrunk it, not a proven grower. It reads `-` and names why — no
 memory-tree kit, an attribution that failed, or no commit naming a specced unit (every subject that is
 not a path). The verdict gains `warned<TAB><n>` and one `warn.<k><TAB><leg name><TAB><class><TAB><subject><TAB><unit>`

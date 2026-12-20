@@ -22568,6 +22568,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "load_unit_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "load_units_module",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -31703,6 +31708,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "read_newest_units",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_next_action",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -32016,6 +32026,11 @@
       "id": "read_path_tokens",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_path_unit",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_paths_record",
@@ -48101,6 +48116,11 @@
       "id": "run_walk_fixture",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_warn_once",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "run_warn_slice",
