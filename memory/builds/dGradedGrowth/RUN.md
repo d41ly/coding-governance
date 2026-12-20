@@ -85,3 +85,8 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T17:52:03Z dispatch · item aa78e650 TOOL-dGradedGrowth-11 · reason tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/size-caps.md memory/project/shell-role.txt memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-11-widen-3.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-11-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-11.md
 
 2026-12-20T17:53:19Z dispatch · item aa78e650 TOOL-dGradedGrowth-12 · reason tools/playbook/gov_tag.py tools/playbook/positional.py memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-12-seen-red.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-12-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-12.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md
+
+2026-12-20T18:40:43Z rescope · item add TOOL-dGradedGrowth-17 · reason closing review round 2 H1 (id 3) with M1 to M4 (ids 1, 4 to 11), all in unit 10's reader: a word case can still hide a live fork, and a trap behind a prefix is read as text
+2026-12-20T18:41:30Z draw · review-round · dGradedGrowth · 6/14 · 20261220T184130Z-106811
+
+2026-12-20T18:41:31Z review · item dGradedGrowth · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 9 · NON-CONVERGENT · highs 2 · minors 19 · to units · disposition promote

@@ -1,7 +1,7 @@
 ---
 slug: dGradedGrowth
 opened: 2026-12-20
-ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13 TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16
+ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13 TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17
 authorized-by: prompt
 ---
 
@@ -60,12 +60,13 @@ none
 | 6 | `TOOL-dGradedGrowth-10` | closing review H1, M2, L1: a source the quote reader does not model counts whole, every rule it keeps has a row that can fail, and a trap handler is code |
 | 7 | `TOOL-dGradedGrowth-11` | closing review M1: a role file an adopter owns or never took from gov has its growth graded, and the base read drops git's leaked environment |
 | 8 | `TOOL-dGradedGrowth-12` | closing review M3, M4, M5: the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines |
+| 9 | `TOOL-dGradedGrowth-17` | closing review round 2: the quote reader carries what `case` and `trap` mean as it walks, in place of patterns over the text before them, and a table of cuts shows that each of its rules has a row that can fail |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 8 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13
-ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16
+ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -80,7 +81,7 @@ ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16
 | [TOOL-dGradedGrowth-12 — the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines](spec/2026-12-20-spec-TOOL-dGradedGrowth-12.md) | 6 | 1 | CLOSED | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 46 bound to this build, across 4 record folder(s).
+Records: 48 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,8 +115,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md` and 11 more under prompts/ |
-| reviews | `2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md` and 12 more under prompts/ |
+| reviews | `2026-12-20-review-TOOL-dGradedGrowth-10-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md` and 11 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` and 1 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |

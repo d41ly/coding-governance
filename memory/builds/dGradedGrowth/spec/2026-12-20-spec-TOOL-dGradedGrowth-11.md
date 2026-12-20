@@ -9,6 +9,7 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-11-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-11-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-11-widen-3.md](../build/2026-12-20-build-TOOL-dGradedGrowth-11-widen-3.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md) | research | TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-12 |
+| [2026-12-20-review-TOOL-dGradedGrowth-10-closing-diff-review-round2.md](../reviews/2026-12-20-review-TOOL-dGradedGrowth-10-closing-diff-review-round2.md) | diff-review | TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-12 |
 
 <!-- /gen:spec-records -->
 
