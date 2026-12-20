@@ -73,3 +73,15 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T17:22:05Z rescope · item add TOOL-dGradedGrowth-11 · reason closing review round 1 M1 (id 4): the role growth rule reads an adopter's own file as gov's; the reuse scout's leaked git environment in the same function
 
 2026-12-20T17:22:07Z rescope · item add TOOL-dGradedGrowth-12 · reason closing review round 1 M3, M4, M5 (ids 6, 7, 9, 11): the positional reader's untested line count and refusal, and unit 3's unrecorded arms
+
+2026-12-20T17:46:54Z brief · item TOOL-dGradedGrowth-10 · reason 387510c331d7 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md
+
+2026-12-20T17:46:55Z brief · item TOOL-dGradedGrowth-11 · reason 387510c331d7 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md
+
+2026-12-20T17:46:58Z brief · item TOOL-dGradedGrowth-12 · reason 387510c331d7 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md
+
+2026-12-20T17:50:45Z dispatch · item aa78e650 TOOL-dGradedGrowth-10 · reason tools/gate-lint/sh_hygiene.py tools/gate-lint/README.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-10-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-10.md
+
+2026-12-20T17:52:03Z dispatch · item aa78e650 TOOL-dGradedGrowth-11 · reason tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/size-caps.md memory/project/shell-role.txt memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-11-widen-3.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-11-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-11.md
+
+2026-12-20T17:53:19Z dispatch · item aa78e650 TOOL-dGradedGrowth-12 · reason tools/playbook/gov_tag.py tools/playbook/positional.py memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-12-seen-red.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-12-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-12.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md

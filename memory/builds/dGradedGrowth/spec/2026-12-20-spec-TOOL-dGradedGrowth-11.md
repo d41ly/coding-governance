@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-11 — a role file the receipt records as the adopter's has its growth graded, and the base is read from this repository whatever git environment is inherited
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
