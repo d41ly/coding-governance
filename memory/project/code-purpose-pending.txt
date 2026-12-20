@@ -1085,6 +1085,7 @@ tools/drift-audit/selftest.py::test_aborted_work_landed.write_record	none	1	a052
 tools/drift-audit/selftest.py::test_base_is_remote_tracking.read_signal_values	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_baselines.run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_conf_parser_matches_bash	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/drift-audit/selftest.py::test_cutoff_keys_armed.write_cutoffs	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/drift-audit/selftest.py::test_dead_streaks.write_hist	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_drift_delta.build_group	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/drift-audit/selftest.py::test_drift_delta.measure_delta	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1724,6 +1725,7 @@ tools/lexicon/scaffold_lexicon.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/lexicon/selftest.py::build_ts_reader.read_defs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/lexicon/selftest.py::run_staged	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/lexicon/selftest.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/selftest.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/auto_memory.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2313,6 +2315,7 @@ tools/memory-tree/deviation_join.py::Fixture.set_branch	none	1	a052fc6b1c3de8f63
 tools/memory-tree/deviation_join.py::Fixture.set_moved_clause	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::Fixture.write_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::check_blob_reader.read_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/deviation_join.py::check_staged_arms.run_staged_verb	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/deviation_join.py::check_tracked_population.read_ids	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::extract_authored_set.write_bodies	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2620,6 +2623,7 @@ tools/memory-tree/ratchet.py::run_plant_ceiling_raised	none	1	a052fc6b1c3de8f630
 tools/memory-tree/ratchet.py::run_plant_ceiling_widened	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_cutoff_blank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_cutoff_later	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/ratchet.py::run_plant_cutoff_row.write_row	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/ratchet.py::run_plant_gain	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_gain_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_gain_widened	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2687,6 +2691,7 @@ tools/memory-tree/routed_commits.py::run_selftest.run40	none	1	a052fc6b1c3de8f63
 tools/memory-tree/routed_commits.py::run_selftest.run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_limits_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_log_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/routed_commits.py::run_selftest.run_message_verb	none	1	5d6dbb08d00e50b8e61ca953991dcf0851029842	seeded
 tools/memory-tree/row_grammar.py::ParsedRow.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/row_grammar.py::build_rotated_re	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/row_grammar.py::cmd_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

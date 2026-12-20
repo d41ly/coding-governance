@@ -69,7 +69,7 @@ after another: all three carry a distinct order.
 ## Unit 12 — the reader nobody's plant reaches
 
 - **M3.** A plant, or an extension of `positional-forked-before`, whose pre-fork record holds a lone
-  carriage return above its `x.py:1` citation, asserting the grandfathered line at git's own number.
+  carriage return above its file:line citation, asserting the grandfathered line at git's own number.
 - **M4.** A `positional-grep-fails` plant asserting exit 2 and `git grep failed:`.
 - **M5.** Unit 3's three plants, `positional-line-break`, `positional-handed-listed` and
   `positional-no-roles`, seen red on their breaks and green restored, one seen-red line each naming the

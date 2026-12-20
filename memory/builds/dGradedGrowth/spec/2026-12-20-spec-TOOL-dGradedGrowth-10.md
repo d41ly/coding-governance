@@ -10,6 +10,8 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md) | deviation | — |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md) | research | — |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md) | research | TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 |
 
 <!-- /gen:spec-records -->
