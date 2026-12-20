@@ -1550,3 +1550,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T05:05:21Z rescope · item add TOOL-dWellOiledMachine-1015 · reason two faults the second gate sweep found over all 171 built units, one in a suite and one in a closed spec's table, which no converged unit's fix pass may take
 
 2026-12-20T05:20:30Z brief · item TOOL-dWellOiledMachine-1015 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-20T06:35:02Z dispatch · item d5445bd3 TOOL-dWellOiledMachine-1015 · reason memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-997.md tools/settings-merge.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1015-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md
+
+2026-12-20T07:00:13Z fix-pass · item TOOL-dWellOiledMachine-1015 · reason reds 0 · CONVERGED
