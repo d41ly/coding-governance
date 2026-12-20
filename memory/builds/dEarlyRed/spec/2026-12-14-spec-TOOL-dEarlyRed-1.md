@@ -24,6 +24,7 @@
 | [2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md) | widen | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-flake-2.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-flake-2.md) | flake | — |
+| [2026-12-20-build-TOOL-dEarlyRed-1-flake-3.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-flake-3.md) | flake | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-widen-21.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-widen-21.md) | widen | — |

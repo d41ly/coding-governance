@@ -9,10 +9,10 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17977215506185175212-2303 3d7ee27d
+gates-run: unattended-179772599831877330183-1458 d54cb6bf
 parked-surfaced: yes
 keepalive-reaped: yes
-asks-at-landing: TOOL-dEarlyRed-11=OPEN
+asks-at-landing: TOOL-dEarlyRed-11=OPEN TOOL-dEarlyRed-14=OPEN TOOL-dEarlyRed-15=OPEN
 units-at-landing: TOOL-dEarlyRed-1 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9
 hold-run: 
 hold-streak: 1 · at 942aec3b
@@ -25,7 +25,7 @@ held-from: VERIFYING
 refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 99 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: d17dfd585d59439ecf1c046a3fc9be87cab94efb
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/zealous-shannon-2de8ff
