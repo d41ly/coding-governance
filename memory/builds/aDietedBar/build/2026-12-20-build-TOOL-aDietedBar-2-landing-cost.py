@@ -1,3 +1,4 @@
+# **Serves:** research TOOL-aDietedBar-2
 """What one landing's bars cost, read from the records the runner already keeps. Read-only.
 
 Usage: python <this file> <git common dir> [bars|legs|model]
