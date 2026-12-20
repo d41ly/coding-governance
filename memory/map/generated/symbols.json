@@ -4918,6 +4918,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "build_roster_re",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "build_rotated_archive_re",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -18453,6 +18458,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_roster_params",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "derive_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -20700,7 +20710,12 @@
     {
       "id": "extract_roster_ids",
       "kind": "function",
-      "file": "tools/memory-tree/gen_build_index.py"
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "extract_roster_row",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "extract_row",
