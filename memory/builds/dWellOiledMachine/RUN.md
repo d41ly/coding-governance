@@ -22,8 +22,8 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 681446d96d863562940c027d0b7558d610022f41
-phase: VERIFYING
+witness: 6c44694b3b7e2f217cad8857bd5cebccb52b6491
+phase: BUILDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
@@ -1565,3 +1565,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T11:10:50Z dispatch · item d45cc7b6 TOOL-dWellOiledMachine-1016 · reason .claude/agents/gov-architect.md .claude/agents/gov-builder.md .claude/agents/gov-orienter.md .claude/agents/gov-planner.md .claude/agents/gov-prompt-writer.md .claude/agents/gov-researcher.md .claude/agents/gov-reuse-scout.md .claude/agents/gov-reviewer.md .claude/agents/gov-skeptic.md .claude/agents/gov-spec-writer.md .claude/agents/gov-synthesizer.md .claude/agents/gov-tester.md .governance/deploy.toml .governance/instructions.lock AGENTS.md help/runtime.md tools/check-spec-tokens.test.sh tools/roles/adopt-roles.test.sh tools/runtime/conformance.py tools/runtime/gate-guard.js tools/runtime/gate-guard.test.sh tools/runtime/kit.toml tools/runtime/selftest.py tools/unattended/README.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md memory/map/generated/symbols.json
 
 2026-12-20T11:59:43Z fix-pass · item TOOL-dWellOiledMachine-1016 · reason reds 0 · CONVERGED
+
+2026-12-20T13:27:48Z rescope · item add TOOL-dWellOiledMachine-1019 · reason push-main --prepare walks this build's upgrade steps over gov first, and two stop it: a witness that runs a whole resume tick over every worktree inside two minutes, and one that reads the spawn guard's wiring in the settings file alone

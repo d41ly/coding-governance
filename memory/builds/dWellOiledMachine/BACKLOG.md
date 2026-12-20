@@ -18,6 +18,7 @@
 - TOOL-dWellOiledMachine-1014 · filed 2026-12-20 · THREE PUSHED COMMITS OF THIS RUN ARE REFUSED BY ROUTED-COMMITS AT THE PUSH. `a398a9de9245` is a records commit that touched the HYGIENE template and names no unit; `955f0b1ba705` and `9ddbe4f73ed1` are red fixes over the lane's path and line bounds. ROUTED_COMMIT_WAIVED carries all three for the leg's whole-branch half (TOOL-dWellOiledMachine-1013 S10), but its pushed-range half reads no waiver, and a pushed commit is never rewritten. dLinkedLibrary met the same refusal and its owner overrode the leg in words · accept the owner overrides the routed-commits leg for this landing, recorded with `build_records.py new override`, or the range half reads the same waiver row
 - TOOL-dWellOiledMachine-1017 · filed 2026-12-20 · ARM 36 OF THE ROLES SUITE REDS ON MAIN. Run at `4ee3c0113` and on this build's branch, `tools/roles/adopt-roles.test.sh` fails `arm 36 AC1 ...the unfenced fact lines are one per handed block, none of them the spec's`: its probe prints `facts 0`, so either the count of handed blocks the arm types or the fact lines of a `content` render moved. No bar leg a landing runs holds the suite, so nothing reported it · accept the arm passes on the default branch, its count derived from the render and not typed
 - TOOL-dWellOiledMachine-1018 · filed 2026-12-20 · FOUR MAIL CASES OF THE POSITION SUITE RED ON MAIN. `tools/loop/position.py --fixture --plant <case>` at `4ee3c0113` misses `mail-open`, `mail-amendments`, `mail-refused` and `mail-forged` alike: `--mail-interrupts` prints no open message where each case owes two, and this build's branch prints the same. So a build's unread mail may not reach its interrupts, or the fixture's messages no longer read as open · accept the four cases hold on the default branch, and the cause is named as the reader's or the fixture's
+- TOOL-dWellOiledMachine-1020 · filed 2026-12-20 · ONE RESUME TICK OUTLASTS ITS OWN CADENCE. `resume-tick.sh --dry-run` over one worktree took 44 s on main at `4ee3c0113` and 68 s on this build's branch, on node a (PINNED 2026-12-20), and over this node's 29 worktrees (PINNED 2026-12-20) it was still walking after 27 minutes (PINNED 2026-12-20), against a schedule of one tick every ten. It grades every run record of every worktree, the landed ones too · accept a tick over this repository with its worktrees ends inside the cadence its scheduled task declares, measured
 
 ## Dispositions
 
@@ -38,6 +39,7 @@
 - SEV · TOOL-dWellOiledMachine-1014 · HIGH · the finished run cannot reach main until its owner overrides one leg
 - SEV · TOOL-dWellOiledMachine-1017 · MED · a suite nothing runs hides a red that may be the render's
 - SEV · TOOL-dWellOiledMachine-1018 · HIGH · an unread message may never interrupt the build it is for
+- SEV · TOOL-dWellOiledMachine-1020 · MED · a tick that never catches up beats and restarts nothing in time
 - KEEP · TOOL-dWellOiledMachine-128 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
 - KEEP · TOOL-dWellOiledMachine-129 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
 - KEEP · TOOL-dWellOiledMachine-130 · carried open past this build's close: no roster unit of dWellOiledMachine builds it, so it waits for a later build to take it
@@ -53,6 +55,7 @@
 - KEEP · TOOL-dWellOiledMachine-1014 · carried open past this build's close: the override is the owner's, given at the landing
 - KEEP · TOOL-dWellOiledMachine-1017 · carried open past this build's close: the default branch held the red before the build met it
 - KEEP · TOOL-dWellOiledMachine-1018 · carried open past this build's close: the default branch held the red before the build met it
+- KEEP · TOOL-dWellOiledMachine-1020 · carried open past this build's close: the default branch held the cost before the build met it
 - KEEP · TOOL-dBoundRoles-28 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-17 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
 - KEEP · TOOL-dBoundRoles-29 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-20 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
 - KEEP · TOOL-dBoundRoles-30 · carried open past its build's close: its DEFERRED hold on TOOL-dBoundRoles-15 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)

@@ -873,6 +873,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-1014](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | THREE PUSHED COMMITS OF THIS RUN ARE REFUSED BY ROUTED-COMMITS AT THE… |
 | [TOOL-dWellOiledMachine-1017](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ARM 36 OF THE ROLES SUITE REDS ON MAIN. Run at 4ee3c0113 and on this… |
 | [TOOL-dWellOiledMachine-1018](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | FOUR MAIL CASES OF THE POSITION SUITE RED ON MAIN.… |
+| [TOOL-dWellOiledMachine-1020](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ONE RESUME TICK OUTLASTS ITS OWN CADENCE. resume-tick.sh --dry-run over… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |
