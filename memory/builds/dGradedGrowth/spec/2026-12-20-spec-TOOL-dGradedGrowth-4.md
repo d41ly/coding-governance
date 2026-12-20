@@ -1,11 +1,15 @@
 # TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-4-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md) | log | TOOL-dFreeFlow-14 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
 

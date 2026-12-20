@@ -69,8 +69,9 @@ remedy, the list handed to awk as a file operand, costs the script nothing. Six 
 (path, class) in a shrink-only registry, the tracked `*.test.sh` included:
 `$(f …)` of a function whose body runs only builtins, `$(printf …)`, `$(cat <one word>)`,
 `$(basename`/`$(dirname`, `$(date +FMT)` that `printf %(…)T` spells, and a `printf`/`echo` of one
-expansion piped into a one-shot filter. A QUOTED heredoc's body is data and never graded. What it
-does not check is listed on `run_spawn_scan`, beside the mode it bounds.
+expansion piped into a one-shot filter. A QUOTED heredoc's body is data and never graded, and a `$(`
+the shell never expands, in single quotes or after a backslash, is a near miss. What it does not check is listed
+on `run_spawn_scan`, beside the mode it bounds.
 
 THE SECOND CLASS, `--location-probes`. With `GIT_DIR` set and no `GIT_WORK_TREE`, git takes the
 CURRENT directory for the top of the work tree. So `git -C <dir> rev-parse --show-prefix`, and the
@@ -293,7 +294,9 @@ PROBE_CLASSES = [
 #: RAISED 194 -> 197 by the TOOL-aNamedWedge-1 fourth fix pass: the `head --bytes -1` and
 #: `git log -n -1` site rows and the `head --lines 1` near-miss row of `spawn_cases`, 3 executed,
 #: every one unconditional.
-FLOOR_ASSERTIONS = 197
+#: RAISED 197 -> 209 by TOOL-dGradedGrowth-4: the eleven rows of `quoting_cases` and the run that names a
+#: source whose quoting does not close, 12 executed, every one unconditional.
+FLOOR_ASSERTIONS = 209
 
 
 def check_substitution(text: str) -> bool:
@@ -1089,13 +1092,134 @@ def read_awk_values(half: str, bindings: dict[str, bool]) -> list[bool]:
     return verdicts
 
 
-def scan_spawn_file(text: str, library: dict[str, str] | None = None) -> dict[str, list[tuple[int, bool, str]]]:
+# What can change a shell source's context: in code, in text that still expands, and in a `${…}`.
+QUOTE_CODE = re.compile(r"\\|'|\"|`|\$(?:\(\(?|[{'$])|\(\(?|\)|<<<|<<-?|\n|(?<![^ \t\n;&|(])#"
+                        r"|(?<![\w$./=-])(?:case|esac)(?![\w./=-])")
+QUOTE_TEXT = re.compile(r"\\|\"|`|\$(?:\(\(?|[{$])")
+QUOTE_PARAM = re.compile(r"\\|'|\"|`|\$(?:\(\(?|[{'$])|\}")
+QUOTE_TOKENS = {"code": QUOTE_CODE, "substitution": QUOTE_CODE, "arithmetic": QUOTE_CODE, "backtick": QUOTE_CODE,
+                "double": QUOTE_TEXT, "heredoc": QUOTE_TEXT, "parameter": QUOTE_PARAM}
+# The rest of a `'…'` and of a `$'…'` after its opening quote, and a heredoc's delimiter word.
+SINGLE_REST = re.compile(r"[^']*'")
+ANSI_REST = re.compile(r"[^'\\]*(?:\\.[^'\\]*)*'", re.S)
+HEREDOC_WORD = re.compile(r"[ \t]*((?:\\.|'[^'\n]*'|\"[^\"\n]*\"|[^\s;&|<>()'\"\\`])+)")
+# A `${NAME` whose operator takes a pattern: a single quote quotes there even inside double quotes.
+PATTERN_PARAM = re.compile(r"\$\{[!#]?(?:\w+|[-@*?$!#])(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?[#%/^,]")
+# What stands before a word the shell reads as a command, from the start of its line.
+COMMAND_LEAD = re.compile(r"(?:\A|[;&|(){!`]|(?<![\w-])(?:do|then|else|elif|if|while|until|in|time))[ \t]*\Z")
+
+
+def derive_literal_map(text: str) -> tuple[bytearray, bool]:
+    """One mark per character: 0 code the shell runs, 1 text it expands nothing in, 2 text it expands a
+    `$(` in but reads no command from; and whether every quote, substitution and heredoc closed by the end.
+
+    Quoting is carried from the first character to the last, so the middle of a many-line awk program is
+    text and the argument after its closing quote is code. The walk jumps between the characters that can
+    change the context and never visits the others. Where the second value is False the marks mean nothing:
+    the reading lost its place, or the source is not valid shell, and the caller counts everything.
+    """
+    marks = bytearray(len(text))
+
+    def build_frame(kind: str, end: int, depth: int = 1, quoted: bool = False) -> dict:
+        # `cases` holds the paren depth of each open `case`, `bodies` the heredocs the next newline starts.
+        return {"kind": kind, "end": end, "depth": depth, "quoted": quoted, "cases": [], "bodies": [],
+                "reading": False, "after": 0}
+
+    stack, at = [build_frame("code", len(text))], 0
+    while True:
+        top = stack[-1]
+        kind, end = top["kind"], top["end"]
+        if top["reading"]:
+            if not top["bodies"]:
+                top["reading"] = False
+                continue
+            dash, literal, tag = top["bodies"].pop(0)
+            close = re.compile(("^\t*" if dash else "^") + re.escape(tag) + r"\r?$", re.M).search(text, at, end)
+            if not close:
+                return marks, False
+            top["after"] = min(close.end() + 1, end)
+            if literal:
+                marks[at:close.start()] = b"\1" * (close.start() - at)
+                at = top["after"]
+            else:
+                stack.append(build_frame("heredoc", close.start()))
+            continue
+        hit = QUOTE_TOKENS[kind].search(text, at, end)
+        stop = hit.start() if hit else end
+        if kind in ("double", "heredoc", "parameter"):
+            marks[at:stop] = b"\2" * (stop - at)
+        if not hit:
+            if kind != "heredoc":
+                return marks, len(stack) == 1 and not top["bodies"]
+            stack.pop()
+            at = stack[-1]["after"]
+            continue
+        token, at = hit.group(), hit.end()
+        if token == "\\":
+            at = min(at + 1, end)
+            marks[stop:at] = b"\1" * (at - stop)
+        elif token in ("'", "$'"):
+            if kind == "parameter" and top["quoted"]:
+                continue
+            rest = (ANSI_REST if token == "$'" else SINGLE_REST).match(text, at, end)
+            stop, at = at, rest.end() if rest else end
+            marks[stop:at] = b"\1" * (at - stop)
+            if not rest:
+                return marks, False
+        elif token == '"' and kind != "double":
+            stack.append(build_frame("double", end))
+        elif token == "`" and kind != "backtick":
+            stack.append(build_frame("backtick", end))
+        elif token == "${":
+            inside = kind in ("double", "heredoc") or (kind == "parameter" and top["quoted"])
+            stack.append(build_frame("parameter", end, quoted=inside and not PATTERN_PARAM.match(text, stop, end)))
+        elif token == "$(":
+            stack.append(build_frame("substitution", end))
+        elif token == "$((" or (token == "((" and kind != "arithmetic"):
+            stack.append(build_frame("arithmetic", end, depth=2))
+        elif token in ("(", "(("):
+            top["depth"] += len(token)
+        elif token == ")" and top["cases"] and top["cases"][-1] == top["depth"]:
+            pass  # the `)` that ends a `case` pattern
+        elif token == ")" and (kind in ("code", "backtick") or top["depth"] > 1):
+            top["depth"] -= 1
+        elif token in (")", "}", '"', "`"):
+            if top["bodies"]:
+                return marks, False
+            stack.pop()
+        elif token == "#" and kind in ("code", "substitution"):
+            at = text.find("\n", at, end)
+            at = end if at < 0 else at
+            marks[stop:at] = b"\1" * (at - stop)
+        elif token == "\n":
+            top["reading"] = bool(top["bodies"])
+        elif token in ("<<", "<<-") and kind != "arithmetic":
+            word = HEREDOC_WORD.match(text, at, end)
+            if word:
+                tag = re.sub(r"\\(.)|['\"]", r"\1", word.group(1))
+                top["bodies"].append((token == "<<-", tag != word.group(1), tag))
+                at = word.end()
+        elif token in ("case", "esac") and COMMAND_LEAD.search(text[text.rfind("\n", 0, stop) + 1:stop]):
+            if token == "case":
+                top["cases"].append(top["depth"])
+            elif top["cases"]:
+                top["cases"].pop()
+
+
+def scan_spawn_file(text: str, library: dict[str, str] | None = None,
+                    quoting: tuple[bytearray, bool] | None = None) -> dict[str, list[tuple[int, bool, str]]]:
     """Classify every spawn idiom in one shell source: `{class: [(line, is-site, code), ...]}`.
 
     `library` is the functions of the libraries this file sources; the file's own definitions win.
-    A spelling in a comment is a near miss of its class and never a site.
+    `quoting` is `derive_literal_map` of the text, derived here when absent. A spelling in a comment, a
+    `$(` in text the shell expands nothing in and a pipe in any quoted text are near misses of their class
+    and never sites. Where the quoting did not close, every one on a code half counts.
     """
     code_lines = read_code_lines(text)
+    marks, closed = quoting or derive_literal_map(text)
+    starts = [0]
+    for line in text.split("\n"):
+        starts.append(starts[-1] + len(line) + 1)
     bodies = dict(library or {})
     bodies.update(read_function_bodies(code_lines))
     pure = {name for name, body in bodies.items() if check_pure_body(body)}
@@ -1103,15 +1227,18 @@ def scan_spawn_file(text: str, library: dict[str, str] | None = None) -> dict[st
     bindings = read_listing_bindings(code_lines)
     found: dict[str, list[tuple[int, bool, str]]] = {key: [] for key, _b, _l in SPAWN_CLASSES}
     for number, code, comment in code_lines:
+        at = starts[number - 1]
         for half, live in ((code, True), (comment, False)):
             for verdict in read_awk_values(half, bindings):
                 found["awk-listing"].append((number, verdict and live, code.strip()))
             for match in re.finditer(r"\$\((?!\()", half):
                 key, site = check_spawn_substitution(read_substitution(half, match.start()), pure, impure)
                 if key:
-                    found[key].append((number, site and live, code.strip()))
-            for _match in VAR_PIPE.finditer(half):
-                found["var-pipe"].append((number, live, code.strip()))
+                    expands = live and not (closed and marks[at + match.start()] == 1)
+                    found[key].append((number, site and expands, code.strip()))
+            for match in VAR_PIPE.finditer(half):
+                runs = live and not (closed and marks[at + match.start()])
+                found["var-pipe"].append((number, runs, code.strip()))
     return found
 
 
@@ -1138,9 +1265,10 @@ def read_shell_sources(root: pathlib.Path, pathspecs: list[str]) -> list[tuple[s
 
 
 def scan_spawn_tree(root: pathlib.Path, pathspecs: list[str]
-                    ) -> tuple[dict[str, list[tuple[str, int, bool, str]]], int, int]:
+                    ) -> tuple[dict[str, list[tuple[str, int, bool, str]]], int, int, list[str]]:
     """The product population under the pathspecs, plus every tracked `*.test.sh` for the registry
-    classes only. Returns (found, product files, suite files). A BANNED class is graded on product.
+    classes only. Returns (found, product files, suite files, the files whose quoting does not close).
+    A BANNED class is graded on product.
     """
     product = read_shell_sources(root, pathspecs)
     names = {rel for rel, _d in product}
@@ -1150,6 +1278,7 @@ def scan_spawn_tree(root: pathlib.Path, pathspecs: list[str]
     for rel in texts:
         by_name.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
     found: dict[str, list[tuple[str, int, bool, str]]] = {key: [] for key, _b, _l in SPAWN_CLASSES}
+    unclosed: list[str] = []
     for rel, text in sorted(texts.items()):
         library: dict[str, str] = {}
         folder = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
@@ -1159,11 +1288,14 @@ def scan_spawn_tree(root: pathlib.Path, pathspecs: list[str]
             if target and target != rel:
                 library.update(read_function_bodies(read_code_lines(texts[target])))
         suite = rel not in names
-        for key, sites in scan_spawn_file(text, library).items():
+        quoting = derive_literal_map(text)
+        if not quoting[1]:
+            unclosed.append(rel)
+        for key, sites in scan_spawn_file(text, library, quoting).items():
             if suite and key in SPAWN_BANNED:
                 continue
             found[key].extend((rel, line, site, code) for line, site, code in sites)
-    return found, len(product), len(suites)
+    return found, len(product), len(suites), unclosed
 
 
 def build_spawn_measured(found: dict[str, list[tuple[str, int, bool, str]]]) -> dict[tuple[str, str], int]:
@@ -1191,8 +1323,9 @@ def print_spawn_populations(found: dict[str, list[tuple[str, int, bool, str]]], 
 def run_spawn_scan(args: list[str]) -> int:
     """`--spawn-idioms [registry] [root] [pathspec ...]`: 0 clean, 1 findings, 2 refusal.
 
-    WHAT THIS DOES NOT CHECK, each a MISS and never a false red: how often a site executes; `eval` and
-    code built in variables; a substitution split across a line continuation; transitive purity — a
+    WHAT THIS DOES NOT CHECK, each a MISS and never a false red: how often a site executes; `eval`,
+    `bash -c` and code built in variables, since a `$(` or a pipe in single quotes is a near miss and one
+    handed to `eval` still runs; a substitution split across a line continuation; transitive purity — a
     callee calling another function grades impure; repeated identical `git` queries; cross-process
     probes; and the cost of fork-free work, such as a bash `read` loop over a 13k-line file. Those last
     three are why a fork COUNT per entrypoint exists beside this lint.
@@ -1222,7 +1355,7 @@ def run_spawn_scan(args: list[str]) -> int:
     try:
         declared, malformed = resolve_declaration(
             args[0] if args else derive_default_registry(root, "spawn-idiom-sites.txt"), SPAWN_KEY_SHAPE)
-        found, product, suites = scan_spawn_tree(root, args[2:])
+        found, product, suites, unclosed = scan_spawn_tree(root, args[2:])
     except OSError as exc:
         print(f"sh-hygiene: {exc}", file=sys.stderr)
         return 2
@@ -1232,6 +1365,8 @@ def run_spawn_scan(args: list[str]) -> int:
         return 2
     print_registry_posture(args, derive_default_registry(root, "spawn-idiom-sites.txt"))
     print_spawn_populations(found, product, suites)
+    for rel in unclosed:
+        print(f"sh-hygiene: quoting not read to the end of {rel}: every $( in it is counted")
     for key in [k for k in declared if k[1] in SPAWN_BANNED]:
         malformed.append(f"{key[0]}: the registry declares `{key[1]}`, a BANNED class no row can waive "
                          f"— drain the site: {SPAWN_REMEDY[key[1]]}")
@@ -2239,6 +2374,25 @@ def run_selftest() -> int:
         seen_spawn = scan_spawn_file(head + case + "\nEOF\n")
         test(f"spawn [{key} {'site' if site else 'near miss'}] {case}",
              [s[1] for s in seen_spawn[key] if s[0] == 3], [site], say=True)
+    # QUOTING, read across the whole source. Where a rule is what keeps a site, the text closes again
+    # under the reading without that rule, so the fallback for an unclosed source cannot hide the break.
+    quoting_cases = [
+        ("in single quotes", "x='$(pure a)'", "pure-fn-subst", False),
+        ("escaped in double quotes", 'x="\\$(pure a)"', "pure-fn-subst", False),
+        ("in the middle of a many-line single-quoted text", "x='one\n$(pure a)\ntwo'", "pure-fn-subst", False),
+        ("after an escaped quote in $'…'", "x=$'it\\'s $(pure a)'", "pure-fn-subst", False),
+        ("a BANNED class in single quotes", "echo '$(date +%s)'", "epoch-date", False),
+        ("a pipe in single quotes", "x='printf \"%s\" \"$v\" | grep -q y'", "var-pipe", False),
+        ("after an apostrophe in double quotes", "x=\"it's $(pure a)\"\ny=\"it's\"", "pure-fn-subst", True),
+        ("in a quoted default, single quotes around it", "x=\"${y:-'$(pure a)'}\"", "pure-fn-subst", True),
+        ("after a many-line program closes", "awk 'BEGIN {\n  print 1 }' \"$(pure a)\"", "pure-fn-subst", True),
+        ("in an unquoted heredoc, between apostrophes", "cat <<EOF\nit's $(pure a), isn't it\nEOF",
+         "pure-fn-subst", True),
+        ("after a quote that never closes", "x='$(pure a)", "pure-fn-subst", True),
+    ]
+    for where, case, key, site in quoting_cases:
+        test(f"spawn [{key} {'site' if site else 'near miss'}] {where}",
+             [s[1] for s in scan_spawn_file(head + case + "\n")[key]], [site], say=True)
     test("a specimen inside a QUOTED heredoc is data, so no class fires on it",
          sum(len(v) for v in scan_spawn_file("cat <<'DATA'\nx=$(date +%s)\ny=$(cat <<EOF\nDATA\n").values()), 0,
          say=True)
@@ -2284,6 +2438,7 @@ def run_selftest() -> int:
             test("a row naming a BANNED class is refused rather than honoured",
                  (outcomes[3][0], "a BANNED class no row can waive" in outcomes[3][1]), (1, True), say=True)
             (tree / "c.sh").write_bytes(b"t=$(date +%s)\n")
+            (tree / "d.sh").write_bytes(b"x='open\n")
             subprocess.run(["git", "add", "-A"], cwd=str(tree), capture_output=True, check=True)
             said = io.StringIO()
             reg.write_text("a.sh\tpure-fn-subst\t1\tabcdef12\tseeded\na.sh\tpath-subst\t1\tabcdef12\tseeded\n"
@@ -2293,6 +2448,9 @@ def run_selftest() -> int:
             test("a product epoch-date site reds naming the file, line, class and the remedy",
                  (code, "c.sh:1: [epoch-date] t=$(date +%s) — use $EPOCHSECONDS" in said.getvalue()),
                  (1, True), say=True)
+            test("the run names each source whose quoting does not close, and no other",
+                 [line for line in said.getvalue().splitlines() if "quoting not read" in line],
+                 ["sh-hygiene: quoting not read to the end of d.sh: every $( in it is counted"], say=True)
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 code = run_spawn_scan([str(reg), str(tree), "nosuch/"])
             test("an empty product population refuses with 2", code, 2, say=True)

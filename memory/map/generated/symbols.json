@@ -16948,6 +16948,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_literal_map",
+      "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
       "id": "derive_liveness",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
