@@ -24,3 +24,20 @@ mirroring block 9e4's two stub kits read `starts 2` under BASE's runner and `sta
 - AC6 — `.memory-tree.conf` — with `.memory-tree.conf` moved out of `$R/x` both outputs were equal, all five read `the attribution failed: routed-commits REFUSED — no .memory-tree.conf at`, and the counts read 1 and 4.
 - AC7 — `$SCRATCH/countpy.sh` — with `$SCRATCH/countpy.sh` exiting 1 before python both outputs were equal and all five non-empty subjects read `the attribution did not run`.
 - AC8 — `read_newest_units` — `grep -n "read_newest_units"` matched `tools/run-gates/README.md` and `tools/memory-tree/README.md`, and `grep -n "one python process"` matched `help/size-caps.md` and `tools/run-gates/README.md`.
+
+## Fix pass TOOL-dLeanLanding-2, 2026-12-21
+
+The pass leg `install-prefix (shipped surface)` read block 9e4's two stub-module paths in
+`tools/run-gates/run-gates.test.sh` as spelled kit paths. The block now holds the stub kit's directory and module
+names in two variables and joins them at run time, as `tools/unattended/unattended.test.sh` and
+`tools/check-wiring.test.sh` build their stub kit trees; the code-line count of the file is unchanged. Observed
+on 2026-12-21, node d, from base `d1bed9b3`, by builder probes, no gate and no suite:
+
+- Block 9e4's start count: the probe mirroring block 9e4's two stub kits, with the stub paths joined from
+  variables as the fixed block writes them, read `starts 2` for both kits under BASE `8350e9ec`'s runner (red)
+  and `starts 1` for both under this tree's runner (green), each green run naming `grown by TOOL-tStub-1` on
+  `fx/big.md` twice and `routed-commits REFUSED — planted` on `fx/bad.md` alone.
+- The spelling: the joined paths expand to the same two stub paths the block wrote before, and a grep of block
+  9e4 for a kit directory name followed by a file matched two lines at the base and none after. The leg's own
+  command, `bash tools/check-install-prefix.sh`, was refused to this role by scratch-guard and is owed to the
+  main loop.

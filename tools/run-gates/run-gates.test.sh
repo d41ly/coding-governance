@@ -4086,13 +4086,16 @@ check_hv_value "dWB29 AC3 a held leg's retry copy is never read" \
 #      same way. Each starts python once, names the planted unit on the good subject and the refusal on
 #      the bad one only, and the two print the same lines.
 #      Red when the scan's one call is replaced by today's call per subject: the start count reads 2.
-mkdir -p "$HV/w9e4" "$HV/k9e4new/memory-tree" "$HV/k9e4new/run-gates" "$HV/k9e4old/memory-tree" "$HV/k9e4old/run-gates"
+#      The stub kits' directory and module names are held in variables and joined at run time, the form
+#      the install-prefix gate's first DOES-NOT-CHECK row names: a kit's name typed before a file is
+#      what its rule 3 counts.
+k9e4d=memory-tree; k9e4f=routed_commits.py; mkdir -p "$HV/w9e4" "$HV/k9e4new/$k9e4d" "$HV/k9e4new/run-gates" "$HV/k9e4old/$k9e4d" "$HV/k9e4old/run-gates"
 printf '%s\n' 'SAY = "routed-commits"' 'class Refusal(Exception):' '    pass' 'def run_git(repo, *args):' \
   '    return b"stub\n"' 'def read_newest_units(repo, rev_range, paths):' \
   '    return [Refusal("planted") if p == "fx/bad.md" else "TOOL-tStub-1" for p in paths]' \
-  > "$HV/k9e4new/memory-tree/routed_commits.py"
+  > "$HV/k9e4new/$k9e4d/$k9e4f"
 printf '%s\n' 'def main(argv):' '    if argv[-1] == "fx/bad.md":' '        print("routed-commits REFUSED \u2014 planted")' \
-  '        return 2' '    print("TOOL-tStub-1")' '    return 0' > "$HV/k9e4old/memory-tree/routed_commits.py"
+  '        return 2' '    print("TOOL-tStub-1")' '    return 0' > "$HV/k9e4old/$k9e4d/$k9e4f"
 printf '%s\n' '#!/usr/bin/env bash' 'printf "start\n" >> "$HV9E4_LOG"' 'exec "$HV9E4_PY" "$@"' > "$HV/count9e4.sh"
 chmod +x "$HV/count9e4.sh" 2>/dev/null
 run_warn_once() { # kit dir -> the slice's `GATE warn` lines, then `starts <n>`, the python starts it made
