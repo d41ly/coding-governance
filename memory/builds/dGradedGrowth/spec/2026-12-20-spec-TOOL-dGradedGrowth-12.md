@@ -1,11 +1,13 @@
 # TOOL-dGradedGrowth-12 — the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-12-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-12-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-12-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-12-seen-red.md) | log | TOOL-dGradedGrowth-3 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md) | research | TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 |
 
 <!-- /gen:spec-records -->
