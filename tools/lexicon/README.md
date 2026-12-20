@@ -445,6 +445,31 @@ What it does NOT see: a body that lost lines under a surviving name, or any loss
 level; a language the declaration does not arm; a loss masked by a same-named definition at a new
 path; an octopus or base-less merge, each skipped by name.
 
+### `--staged -- <path>...` — the names a commit adds
+
+`python <kit>/lexicon.py --staged -- <path>...` grades, for each named path, the functions and types
+its INDEX blob holds that its HEAD blob does not, by the bar's P1 verb and P2 suffix predicates
+against this tree's `.lexicon.conf` and the kit's waiver files. Names are compared as a set per path,
+so an edit or a move inside a file adds nothing; a staged rename is graded against its source, read
+from one `git diff --cached -M`, so a moved file adds nothing either; an unborn HEAD holds nothing, so
+every definition is added. Each offender prints one `lexicon: staged · <path>:<line> · <name> ·
+<detail>` line, the detail the bar's own text with its DEBT rename, then one summary line of paths,
+definitions added and offenders. Exit 0 clean or not adopted, 1 an offender or a declaration that
+does not load, 2 a git read that failed or a usage error. The paths follow `--`, so a path opening
+with a dash is never an option.
+
+Its population is the paths it is given. The pre-commit hook passes it every added or modified `.py`
+and `.sh` under `memory/builds/*/build/`, a build's saved instruments, and runs nothing on a commit
+staging none (TOOL-dEarlyVerdict-6): a program saved there once added five verb offenders that only
+the bar saw, after it had run. The bar still counts every instrument offender in `VERB_OFFENDER_PIN`;
+this mode moves when that verdict lands, not what it accepts.
+
+What it does NOT check: a path it was not given, a `.js` instrument among them; the `conv` and
+`vocab` cells, the pin's equality and `lexicon.at-commit`; a definition the commit removes; and a blob
+its extractor cannot parse, which reads as holding no definition. An UNRULED offender's line carries
+no corpus-wide site count, since the mode reads no corpus. An author may still commit with
+`--no-verify`; the bar's pin counts what that keeps.
+
 ## Vacuity is armed on BOTH sides
 
 A predicate that selects an empty population passes green forever and tells you nothing. The

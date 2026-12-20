@@ -55,7 +55,8 @@ esac
 
 # RAISED 58 -> 62 with AC9b's four arms: the delta cache keyed by the declared inputs (review F10).
 # RAISED 62 -> 64 with F11's two checkout-landed assertions.
-FLOOR_ASSERTIONS=64
+# RAISED 64 -> 69 with F12's five red-fix block assertions (TOOL-dEarlyVerdict-1).
+FLOOR_ASSERTIONS=69
 
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP"' EXIT
@@ -571,6 +572,53 @@ else
   cout2=$( cd "$F10" && git commit -m "conclude the conflicted merge" 2>&1 ); crc=$?
   { [ "$crc" != 0 ] && has "$cout2" "refuses this merge"; } \
     || bad "AC8: the commit-msg hook did not refuse a conflicted merge concluded by git commit"; ok
+fi
+
+# ================================= F12 — the commit-msg red-fix block, at the commit that writes it
+# TOOL-dEarlyVerdict-1 AC7 AC8 AC9. A routed fixture whose conf names a one-leg manifest, this kit and
+# the lib copied in UNTRACKED, the hook copied beside it. A `Red-fix:` value with a parenthesised
+# detail is refused at the commit and leaves HEAD where it was; a bare leg name commits. A message with
+# no `Red-fix:` line starts no python, and a merge's message is not graded. Against the hook with the
+# block deleted, the first arm reads RED.
+if [ -f "$HOOK" ]; then
+  F12="$TMP/f12"; mkdir -p "$F12/src" "$F12/.ghooks" "$F12/$TOOL_ROOT"
+  git init -q -b main "$F12"
+  git -C "$F12" config user.email arms@example.invalid
+  git -C "$F12" config user.name arms
+  git -C "$F12" config commit.gpgsign false
+  git -C "$F12" config core.autocrlf false
+  git -C "$F12" config core.hooksPath "$F12/.nohooks"
+  printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2001-01-01"\nFAMILIES="tooling:TOOL"\nROUTED_COMMIT_WAIVED=""\nLEG_MANIFEST="legs.json"\n' \
+    > "$F12/.memory-tree.conf"
+  printf '[{"name": "leg one"}]\n' > "$F12/legs.json"
+  printf 'a\n' > "$F12/src/a.txt"
+  git -C "$F12" add -A >/dev/null 2>&1
+  git -C "$F12" commit -q --no-verify -m base
+  cp -r "$KIT_MT" "$F12/$KIT_MT"; cp -r "$KIT_LIB" "$F12/$KIT_LIB"; rm -rf "$F12/$KIT_MT/__pycache__"
+  cp "$HOOK" "$F12/.ghooks/commit-msg"; chmod +x "$F12/.ghooks/commit-msg"
+  git -C "$F12" config core.hooksPath "$F12/.ghooks"
+  printf 'fix: a\n' > "$TMP/f12-m0"
+  printf 'fix: a\n\nRed-fix: leg one (the detail)\n' > "$TMP/f12-m1"
+  printf 'fix: a\n\nRed-fix: leg one\n' > "$TMP/f12-m2"
+  printf 'b\n' > "$F12/src/a.txt"; git -C "$F12" add src/a.txt
+  was=$(git -C "$F12" rev-parse HEAD)
+  rout=$( cd "$F12" && git commit -F "$TMP/f12-m1" 2>&1 ); rrc=$?
+  { [ "$rrc" != 0 ] && has "$rout" "leg one (the detail)" && [ "$(git -C "$F12" rev-parse HEAD)" = "$was" ]; } \
+    || bad "TOOL-dEarlyVerdict-1 AC7: the hook did not refuse a Red-fix: value naming no leg (rc $rrc): $rout"; ok
+  gout=$( cd "$F12" && git commit -F "$TMP/f12-m2" 2>&1 ); grc=$?
+  { [ "$grc" = 0 ] && [ "$(git -C "$F12" rev-parse HEAD)" != "$was" ]; } \
+    || bad "TOOL-dEarlyVerdict-1 AC7: the hook did not admit a Red-fix: value naming a leg (rc $grc): $gout"; ok
+  printf 'c\n' > "$F12/src/a.txt"; git -C "$F12" add src/a.txt
+  tr0=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m0" 2>&1 ); trc=$?
+  { [ "$trc" = 0 ] && ! has "$tr0" "routed_commits" && ! has "$tr0" "resolve_python"; } \
+    || bad "TOOL-dEarlyVerdict-1 AC8: a message with no Red-fix: line started python (rc $trc)"; ok
+  tr2=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m2" 2>&1 )
+  has "$tr2" "--red-fix-message" || bad "TOOL-dEarlyVerdict-1 AC8: a Red-fix: line did not reach the verb: $tr2"; ok
+  f12_git=$(git -C "$F12" rev-parse --absolute-git-dir)
+  git -C "$F12" rev-parse HEAD > "$f12_git/MERGE_HEAD"
+  trm=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m1" 2>&1 )
+  rm -f "$f12_git/MERGE_HEAD"
+  ! has "$trm" "--red-fix-message" || bad "TOOL-dEarlyVerdict-1 AC9: a merge's message was graded"; ok
 fi
 
 # ==================================================== the REAL tree: this repo's own declarations

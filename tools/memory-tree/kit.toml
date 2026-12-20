@@ -985,6 +985,8 @@ fields = ["conf", "key"]
 drain = "none"
 direction = "ceiling"
 home = "memory/project/date-cutoffs.txt"
+# A row's count is a date, so `ratchet.py widen` writes the measured date, never `1` (TOOL-dEarlyVerdict-7).
+count = "measured"
 
 # THE ANNOTATION LEGACY (TOOL-dLinkedLibrary-11 S3): the resolve arm's dangling citations, keyed by path and
 # ref, and every comment block over the budget's line cap, keyed by path and block anchor, each measured by
