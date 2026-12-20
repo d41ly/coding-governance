@@ -1,6 +1,6 @@
 # TOOL-dLightToll-3 — the index writer computes each conf, module, import walk and region answer once per run
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-1 · base 5de5f342 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
