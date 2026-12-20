@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dSettledFork-5-deviation-10.md](../build/2026-12-20-build-TOOL-dSettledFork-5-deviation-10.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md](../build/2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md) | deviation | — |
 | [2026-12-21-build-TOOL-dSettledFork-5-red-fix-5.md](../build/2026-12-21-build-TOOL-dSettledFork-5-red-fix-5.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dSettledFork-5-red-fix-6.md](../build/2026-12-21-build-TOOL-dSettledFork-5-red-fix-6.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dSettledFork-5-widen-10.md](../build/2026-12-21-build-TOOL-dSettledFork-5-widen-10.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-5-widen-11.md](../build/2026-12-21-build-TOOL-dSettledFork-5-widen-11.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-5-widen-12.md](../build/2026-12-21-build-TOOL-dSettledFork-5-widen-12.md) | widen | — |
