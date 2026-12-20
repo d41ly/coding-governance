@@ -2918,7 +2918,6 @@ tools/playbook/gov_tag.py::run_plant.run_collect	none	1	a052fc6b1c3de8f630a8aa83
 tools/playbook/gov_tag.py::run_plant.run_lock_save	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.write_commit_texts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/gov_tag.py::run_positional_plant.derive_block	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/playbook/gov_tag.py::run_positional_plant.read_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::write_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::write_files	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

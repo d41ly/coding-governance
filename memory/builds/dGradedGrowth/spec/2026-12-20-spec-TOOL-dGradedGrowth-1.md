@@ -13,6 +13,7 @@
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
