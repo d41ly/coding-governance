@@ -23968,6 +23968,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "measure_ex_overlaps",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "measure_execs",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"

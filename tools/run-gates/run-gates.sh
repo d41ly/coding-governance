@@ -3068,7 +3068,16 @@ scale = statistics.median(ratios) if ratios else 1.0
 prior = [durs[data[i]["name"]] if data[i]["name"] in durs
          else evid[data[i]["name"]] if evid.get(data[i]["name"], 0.0) > 0
          else ceils[i] / scale for i in range(len(data))]
-order = sorted(range(len(data)), key=lambda i: -prior[i])
+# THE EXCLUSIVE KEY, READ ONCE (TOOL-dLeanLanding-3 S1). A row carrying `"exclusive": true` runs alone
+# after the pool drains, so it sorts after every row that does not, longest first within each group.
+# Any other value, false included, is refused by name before a leg runs: absence is the one way to say
+# no. Exit 3 reaches the cannot-parse line below and exit 2.
+for l in data:
+    if "exclusive" in l and l["exclusive"] is not True:
+        sys.stderr.write("run-gates: leg %r declares exclusive %r: the key is true or absent\n"
+                         % (l.get("name"), l["exclusive"]))
+        sys.exit(3)
+order = sorted(range(len(data)), key=lambda i: (data[i].get("exclusive") is True, -prior[i]))
 # Line 1 also carries, behind one RS, the python half of the reuse key digest (TOOL-aSparedSpawn-1
 # S4): this interpreter version and its utf8 mode, read here so the digest starts no python of its own.
 # The read classes per row, the fourth field below (TOOL-aSparedSpawn-13 S1).
@@ -3166,6 +3175,9 @@ rows += [l["name"] + "\x1e" + ",".join(resolve_prefix_token(g, troot) for g in l
          # field since `subject` was: the scope proof (TOOL-aLoweredFloor-6 S5), the path proof
          # (TOOL-aLoweredFloor-7 S5) and the key specs (TOOL-aLoweredFloor-12 S2).
          + "\x1e" + kf[0] + "\x1e" + kf[1] + "\x1e" + kf[2]
+         # THE FIFTEENTH FIELD, `exclusive` (TOOL-dLeanLanding-3 S1), appended for the same reason:
+         # `1` for a row the refusal above admitted as true, empty otherwise.
+         + "\x1e" + ("1" if l.get("exclusive") is True else "")
          for l, kf in zip(data, keyf)]
 if pm is not None:
     rows = [pm] + rows
@@ -3194,6 +3206,9 @@ rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
 # scope a run. THE KEY PATHS, the thirteenth field, are read by THIS LOOP ALONE: a proven set is checked
 # plain here, and an entry opening `!` is a declared set that is not used, under one stderr line naming why.
 keyspecs=()
+# THE EXCLUSIVE LEGS (TOOL-dLeanLanding-3 S1), the fifteenth field, one entry per row: `1` for a leg that
+# runs alone after the pool drains, empty otherwise. Read by the dispatch pass and the tail release.
+exclusives=()
 # THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass, `build_input_keys` and the
 # loop below. check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`,
 # and not empty, `.`, `./`, absolute, magic, or carrying `..` or `//`. Only for such a guard does the
@@ -3207,7 +3222,7 @@ check_plain_guard() {
 }
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
-  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ <<<"$line"
+  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ ex_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
   rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
@@ -3223,8 +3238,9 @@ while IFS= read -r line; do
     '!'*) printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2 ;;
   esac
   keyspecs+=("${ks_:-}")
+  exclusives+=("${ex_:-}")
 done <<<"$legs"
-unset _ks_av kpt_ ks_
+unset _ks_av kpt_ ks_ ex_
 total=${#names[@]}
 
 # ---- THE HOLD, ONE PREDICATE (TOOL-dWitnessedBar-5 S1, S2) ----------------------------------------
@@ -4812,6 +4828,14 @@ done
 nwalk=${#WALK[@]}
 
 disp=($ORDER); ndisp=${#disp[@]}; di=0; wi=0; next=0
+# EXCL_FROM (TOOL-dLeanLanding-3 S2), the first position in `disp` whose leg is exclusive, or `ndisp`
+# where none is. The manifest program sorts every exclusive leg at or after it, so below it the pool
+# runs at its width, and at or past it a leg starts only while no job of this bar runs.
+EXCL_FROM=$ndisp
+for ((_ex_k=0; _ex_k<ndisp; _ex_k++)); do
+  [ "${exclusives[${disp[$_ex_k]}]:-}" = 1 ] && { EXCL_FROM=$_ex_k; break; }
+done
+unset _ex_k
 [ "$nwalk" -gt 0 ] && next=${WALK[0]}
 # per-chunk tallies, reset at each boundary
 cur_chunk=""; c_ran=0; c_fail=0; c_skip=0; c_reuse=0; c_ondemand=0; c_defer=0; c_t0=$EPOCHSECONDS
@@ -5279,18 +5303,27 @@ run_leg_retry() {
 }
 
 # run_tail_retry — THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2). Called by the dispatch pass once every
-# first attempt is dispatched: starts ONE marked leg's retry as a pool job while at most one other job
+# non-exclusive first attempt is dispatched: starts ONE marked leg's retry as a pool job while at most one other job
 # runs. One neighbour, typically the floor leg, is the cheapest contention that still uses the idle
 # slots; a retry packed beside several heavy legs recreates what killed it. The markers are a glob and
 # a released leg is remembered in TAIL_RELEASED rather than read from its `.retry.pid`, which the job
 # writes asynchronously, so the decision forks nothing until some marker is unreleased, and only then
 # counts the running jobs. The memory pause holds it as it holds any dispatch.
+#
+# AN EXCLUSIVE LEG (TOOL-dLeanLanding-3 S3) is never released here, so its retry is always
+# `run_leg_retry`'s, after the final `wait` and alone. And no retry starts beside one: while any
+# exclusive leg dispatched so far, at positions EXCL_FROM to di - 1 of `disp`, has no `.rc`, the
+# release returns at once. Both tests are builtins, made before the running jobs are counted.
 run_tail_retry() {
-  local f j
+  local f j x
   for f in "$WORK"/*.defer; do
     [ -e "$f" ] || return 0
     j=${f##*/}; j=${j%.defer}
     case " $TAIL_RELEASED " in *" $j "*) continue ;; esac
+    [ "${exclusives[$j]:-}" = 1 ] && continue
+    for ((x=EXCL_FROM; x<di; x++)); do
+      [ -n "${names[${disp[$x]}]}" ] && [ ! -f "$WORK/${disp[$x]}.rc" ] && return 0
+    done
     live; nlive=$LIVE_N
     [ "$nlive" -le 1 ] || return 0
     check_dispatch_pause "$nlive" && return 0
@@ -5893,7 +5926,11 @@ while [ "$wi" -lt "$nwalk" ]; do
   di_before=$di
   # THE RUNNING COUNT IS CAPTURED from the test that already takes it, so the memory pause's decision
   # below asks nothing again and adds no spawn (TOOL-aGraftedHelix-7).
-  while [ "$di" -lt "$ndisp" ] && { live; nlive=$LIVE_N; [ "$nlive" -lt "$JOBS" ]; }; do
+  # AN EXCLUSIVE LEG STARTS ALONE (TOOL-dLeanLanding-3 S2): at or past EXCL_FROM a leg starts only while
+  # no job runs, and the next pass sees it running and starts nothing. While the walk waits on one, the
+  # reader blocks on `wait -n`, which returns as each job ends, so the pass that sees none starts it.
+  while [ "$di" -lt "$ndisp" ] && { live; nlive=$LIVE_N; [ "$nlive" -lt "$JOBS" ]; } \
+        && { [ "$di" -lt "$EXCL_FROM" ] || [ "$nlive" = 0 ]; }; do
     k=${disp[$di]}; di=$((di+1))
     { [ -z "${names[$k]}" ] || [ -f "$WORK/$k.rc" ]; } && continue   # sentinel, or already decided by the guard pass
     # A HOLD steps the index back and leaves the pass: the reader below then blocks on `wait -n` as it
@@ -5904,9 +5941,11 @@ while [ "$wi" -lt "$nwalk" ]; do
     arm_census
     runleg "$k" &
   done
-  # THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2), once every first attempt is dispatched: a deferred leg's
-  # retry starts here, beside at most one running job, rather than after the final `wait`.
-  [ "$di" -lt "$ndisp" ] || run_tail_retry
+  # THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2), once every first attempt below EXCL_FROM is dispatched
+  # (TOOL-dLeanLanding-3 S3): a deferred leg's retry starts here, beside at most one running job, rather
+  # than after the final `wait`. The release holds while an exclusive leg runs, and the dispatch pass
+  # above runs first, so when the pool empties an undispatched exclusive leg wins.
+  [ "$di" -lt "$EXCL_FROM" ] || run_tail_retry
   if [ -f "$WORK/$next.rc" ]; then report_one "$next"; wi=$((wi+1)); continue; fi
   live; if [ "$LIVE_N" -gt 0 ]; then wait -n 2>/dev/null || true; continue; fi
   # Nothing running. That is NOT yet evidence this leg has no result: `jobs -rp` counts only RUNNING
