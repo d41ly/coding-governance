@@ -9300,6 +9300,11 @@ run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no 
 o=$(run_stub_dispatch 'import sys; sys.exit("stub: the reader is away")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "the reader of run.on-owner-question refused, so nothing answers for the owner: stub: the reader is away"
+# ---- ...and `--park` refuses the bare form and the pick with the same reader's words (TOOL-dSettledFork-1 F3).
+for _fk_flag in "" "--pick x"; do
+  # shellcheck disable=SC2086 # the empty flag is no argument at all
+  hit "$(run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item q --reason r $_fk_flag 2>&1)" "the reader of run.on-owner-question refused, so nothing says whether this run decides: stub: the reader is away"
+done
 miss "$o" "dispatch declared"
 o=$(run_stub_dispatch 'print("perhaps")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
