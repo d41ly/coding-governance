@@ -9,6 +9,7 @@
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-102.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-102.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md) | journal | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md) | journal | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md) | journal | — |
