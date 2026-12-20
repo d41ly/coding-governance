@@ -25,6 +25,7 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
+| [2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md](../reviews/2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md) | diff-review | TOOL-dFreeFlow-13 TOOL-dFreeFlow-15 |
 
 <!-- /gen:spec-records -->
 

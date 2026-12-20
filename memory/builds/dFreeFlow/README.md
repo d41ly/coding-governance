@@ -72,7 +72,7 @@ ids TOOL-dFreeFlow-18 TOOL-dFreeFlow-19 TOOL-dFreeFlow-20
 | [TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries](spec/2026-12-14-spec-TOOL-dFreeFlow-15.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 106 bound to this build, across 4 record folder(s).
+Records: 107 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,7 +108,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md` and 60 more under prompts/ |
-| reviews | `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
+| reviews | `2026-12-20-review-TOOL-dFreeFlow-13-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 13 more under build/ |
 | override | `2026-12-14-build-TOOL-dFreeFlow-1-override-1.md` |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` and 2 more under build/ |
