@@ -16749,14 +16749,16 @@ IHB
   cat > bin/asks.sh <<'IHA'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$IHOUT/asks-calls.txt"
-ids=""
+ids="" rd=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --ready) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do ids="$ids $1"; shift; done; continue ;;
+    --ready) rd=1; shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do ids="$ids $1"; shift; done; continue ;;
   esac
   shift
 done
 [ "${IH_ASK_EMPTY:-0}" = 1 ] && { printf 'examined\t0\n'; exit 0; }
+# TOOL-dLeanLanding-1: with no --ready, the live listing the close reads once, every filed id.
+[ "$rd" = 1 ] || ids=$(cat memory/builds/*/BACKLOG.md 2>/dev/null | sed -n 's/^- \([A-Z][A-Za-z0-9-]*\) · filed .*/\1/p')
 c=0
 for id in $ids; do
   h=${id#*-}; h=${h%-*}; s=OPEN  # census: kept slug-grammar the first and the last segment stripped
@@ -17365,6 +17367,115 @@ unset H9_ROWS H9_CALLS H9_NO_KIT h9_kit
 rm -rf "$h9_dir"
 # TOOL-aSparedSpawn-6: the block above left doubles of driver functions in this shell, or unset
 # them. Re-sourcing the driver restores every definition before an in-process call can meet one.
+. "$SCRIPT"
+
+# TOOL-dLeanLanding-1 AC1 AC2 AC3 AC4 (h9b) - THE HELD-SUITE ASKS FROM ONE READ OF THE LISTING. Sliced as
+# the h9 arm slices, with its doubles and FF3's `derive_ask_seq`, over a fixture whose build tOld files five
+# held-suite asks, ARCH-tOld-2 CLOSED and ARCH-tOld-4 MED, and a fake generator counting its starts. AC1:
+# three red suites already filed start it ONCE. AC2: alpha, alpha two, beta, gamma and beta again reuse
+# two, file beta and gamma, and the second beta REUSES the ask the first filed, in five starts. AC3: an
+# ask closed between two lookups is not reused. AC4: a listing that does not read prints one line per
+# load and files nothing twice. RED with the `remove_ask_listing` call taken out of `write_backlog_rows`,
+# which files a second beta ask; at BASE the five new functions do not slice, every candidate starts the
+# generator, and no failure line exists. WHAT IT DOES NOT CHECK: the real generator's listing.
+h9b_dir=$(mktemp -d)
+( cd "$h9b_dir" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && git config core.autocrlf false && mkdir -p memory/builds/tRun memory/builds/tOld \
+    && printf -- '---\nslug: tRun\nroster: ARCH\n---\n' > memory/builds/tRun/README.md \
+    && printf 'HELD_CI_WORKFLOW="remote-ci.yml"\n' > .unattended.conf \
+    && { printf '# tOld — asks\n\n## Asks\n'
+         for _s in 1:alpha 2:beta '3:alpha two' 4:gamma 5:delta; do
+           printf -- '- ARCH-tOld-%s · filed 2026-12-01 · held red: suite %s red at 00000000 on the daily held job, run 1\n' "${_s%%:*}" "${_s#*:}"
+         done
+         printf '\n## Dispositions\n- SEV · ARCH-tOld-1 · HIGH · x\n- SEV · ARCH-tOld-2 · HIGH · x\n- SEV · ARCH-tOld-3 · HIGH · x\n'
+         printf -- '- SEV · ARCH-tOld-4 · MED · x\n- SEV · ARCH-tOld-5 · HIGH · x\n- CLOSED · ARCH-tOld-2 · by abc12345 · fixture\n'
+       } > memory/builds/tOld/BACKLOG.md \
+    && git add -A && git commit -q -m fixture --no-verify ) >/dev/null 2>&1
+# The fake generator: one line per start; a `- <id> · filed` row makes the id known, homed at its folder,
+# its SEV row's third field its severity, CLOSED where a CLOSED row names it. `--ready <id>` prints that
+# id's row; no `--ready` prints every row that is not CLOSED. FAKE_LISTING=fail makes the listing exit 3
+# having printed nothing, and FAKE_LISTING=bad adds one ten-field row to it.
+cat > "$h9b_dir/.git/h9b-asks.sh" <<'H9BA'
+#!/usr/bin/env bash
+echo start >> "$H9B_STARTS"
+ready=""
+while [ $# -gt 0 ]; do case "$1" in --ready) ready=$2; shift 2; continue ;; esac; shift; done
+[ -n "$ready" ] || [ "${FAKE_LISTING:-}" != fail ] || exit 3
+mode=""; [ -n "$ready" ] || mode=${FAKE_LISTING:-}
+awk -v want="$ready" -v mode="$mode" '
+  FNR == 1 { home = FILENAME; sub(/\/BACKLOG\.md$/, "", home); sub(/.*\//, "", home) }
+  /^- [A-Z]+-[^ ]+ · filed / { id = $2; if (!(id in hm)) order[++n] = id; hm[id] = home }
+  /^- SEV · / { split($0, p, " · "); sev[p[2]] = p[3] }
+  /^- CLOSED · / { split($0, p, " · "); closed[p[2]] = 1 }
+  END {
+    c = 0
+    for (i = 1; i <= n; i++) {
+      id = order[i]; st = (id in closed) ? "CLOSED" : "OPEN"
+      if (want != "" && id != want) continue
+      if (want == "" && st == "CLOSED") continue
+      s = (id in sev) ? sev[id] : "-"
+      print "ask\t" id "\t" st "\t-\t" hm[id] "\t" s "\tno\t-\t-\t-\t-"; c++
+    }
+    if (mode == "bad") print "ask\tX-tBad-1\tOPEN\t-\ttBad\tHIGH\tno\t-\t-\t-"
+    print "examined\t" c
+  }' memory/builds/*/BACKLOG.md
+H9BA
+h9b_kit="$h9b_dir/.git/h9b-kit"; mkdir -p "$h9b_kit"
+printf '%s\n' 'import os, sys' 'sys.stdout.reconfigure(encoding="utf-8", newline="\n")' \
+  'names = [n for n in os.environ.get("H9B_SUITES", "").split(",") if n]' \
+  'print("\n".join("held\t%s\t%s\t1\tfailure" % (n, os.environ["H9B_R"]) for n in names)) if names else None' \
+  'print("held reader: run 1 at stub · %d held job(s) read · %d red" % (len(names), len(names)))' > "$h9b_kit/remote_verdict.py"
+load_slug_class >/dev/null 2>&1 || :
+slice_fn write_held_asks; slice_fn read_policy_key; slice_fn write_leg_ask; slice_fn write_ask_rows
+slice_fn write_backlog_rows; slice_fn write_ask_closing; slice_fn read_ask_back; slice_fn parse_ask_rows
+slice_fn load_ask_listing; slice_fn scan_filed_asks; slice_fn check_ask_listed; slice_fn remove_ask_listing
+read_roster_family() { printf 'ARCH'; }
+read_leg_argv() { return 1; }
+write_ask_views() { echo "h9b-views-double: $1 filed"; }
+derive_ask_seq() { local c; c=$(grep -c "^- $1-$2-" "$M/builds/$2/BACKLOG.md" 2>/dev/null); printf '%s' "$(( ${c:-0} + 1 ))"; }
+resolve_kit_dir() { [ "$2 $3" = "run-gates remote_verdict.py" ] && printf '%s\n' "$h9b_kit"; }
+export H9B_STARTS="$h9b_dir/.git/h9b-starts"
+h9b_r=$(git -C "$h9b_dir" rev-parse HEAD); h9b_r8=${h9b_r:0:8}
+h9b_bl="$h9b_dir/memory/builds/tRun/BACKLOG.md"
+run_h9b() { # red suites · [a call, write_held_asks by default] -> its output over the restored fixture
+  local M=memory ASKS_CMD="bash $h9b_dir/.git/h9b-asks.sh" CONF=.unattended.conf AURL=https://github.com/o/r.git
+  local WI_STAGED="" AV_STAGED="" RB_OUT=""
+  local -x FAKE_LISTING="${FAKE_LISTING:-}"
+  git -C "$h9b_dir" reset -q --hard; git -C "$h9b_dir" clean -qfd; rm -f "$H9B_STARTS"
+  ( cd "$h9b_dir" || exit 2; export H9B_R="$h9b_r" H9B_SUITES="$1"
+    eval "${2:-write_held_asks tRun \"\$H9B_R\" \"\"}" ) 2>&1
+}
+read_h9b_starts() { if [ -f "$H9B_STARTS" ]; then wc -l < "$H9B_STARTS" | tr -d ' '; else echo none; fi; }
+out=$(run_h9b "alpha,alpha two,delta")
+hit  "$out" "gates-green: ask ARCH-tOld-1 already OPEN HIGH for suite alpha in memory/builds/tOld/BACKLOG.md · reused"
+hit  "$out" "gates-green: ask ARCH-tOld-3 already OPEN HIGH for suite alpha two in memory/builds/tOld/BACKLOG.md · reused"
+hit  "$out" "gates-green: ask ARCH-tOld-5 already OPEN HIGH for suite delta in memory/builds/tOld/BACKLOG.md · reused"
+same "TOOL-dLeanLanding-1 AC1 three filed suites start the generator once" "$(read_h9b_starts)" "1"
+same "TOOL-dLeanLanding-1 AC1 ...and write nothing" "$(git -C "$h9b_dir" status --porcelain)" ""
+out=$(run_h9b "alpha,alpha two,beta,gamma,beta")
+hit  "$out" "gates-green: filed ask ARCH-tRun-1 for suite beta red at $h9b_r8, HIGH, staged in memory/builds/tRun/BACKLOG.md"
+hit  "$out" "gates-green: filed ask ARCH-tRun-2 for suite gamma red at $h9b_r8, HIGH, staged in memory/builds/tRun/BACKLOG.md"
+hit  "$out" "gates-green: ask ARCH-tRun-1 already OPEN HIGH for suite beta in memory/builds/tRun/BACKLOG.md · reused"
+same "TOOL-dLeanLanding-1 AC2 the second beta files no second ask" "$(grep -c '^- SEV · ARCH-tRun-' "$h9b_bl" 2>/dev/null)" "2"
+same "TOOL-dLeanLanding-1 AC2 a load, a read-back, a reload, a read-back and a reload" "$(read_h9b_starts)" "5"
+h9b_t="held red: suite"
+h9b_x="red at $h9b_r8 on the daily held job, run 1 · seen x · accept y"
+out=$(run_h9b "" "write_leg_ask tRun alpha '$h9b_t' '$h9b_x' HIGH r k; write_ask_closing ARCH-tOld-1 tOld abc12345 fixture; write_leg_ask tRun alpha '$h9b_t' '$h9b_x' HIGH r k")
+hit  "$out" "gates-green: closed ask ARCH-tOld-1, by abc12345, staged in memory/builds/tOld/BACKLOG.md"
+hit  "$out" "gates-green: filed ask ARCH-tRun-1 for suite alpha red at $h9b_r8, HIGH, staged in memory/builds/tRun/BACKLOG.md"
+same "TOOL-dLeanLanding-1 AC3 the closed ask is reused once, before its closing" "$(printf '%s\n' "$out" | grep -c 'ARCH-tOld-1 already OPEN')" "1"
+for h9b_m in fail bad; do
+  out=$(FAKE_LISTING=$h9b_m run_h9b "alpha,alpha two,beta,gamma,beta")
+  same "TOOL-dLeanLanding-1 AC4 a listing that does not read ($h9b_m) is named once per load" \
+    "$(printf '%s\n' "$out" | grep -c "^gates-green: the declared ask generator's listing did not read, so each candidate is read back alone, as before: ")" "3"
+  same "TOOL-dLeanLanding-1 AC4 ...and files beta and gamma alone ($h9b_m)" "$(grep -c '^- SEV · ARCH-tRun-' "$h9b_bl" 2>/dev/null)" "2"
+  hit  "$out" "gates-green: ask ARCH-tRun-1 already OPEN HIGH for suite beta in memory/builds/tRun/BACKLOG.md · reused"
+done
+unset -f write_held_asks read_policy_key write_leg_ask write_ask_rows write_backlog_rows write_ask_closing read_ask_back \
+  parse_ask_rows load_ask_listing scan_filed_asks check_ask_listed remove_ask_listing read_roster_family read_leg_argv \
+  write_ask_views derive_ask_seq resolve_kit_dir run_h9b read_h9b_starts
+unset H9B_STARTS h9b_kit h9b_r h9b_r8 h9b_bl h9b_t h9b_x h9b_m
+rm -rf "$h9b_dir"
 . "$SCRIPT"
 
 # AC21 and AC23: under park with the witness set, the rows are staged beside the hold line; commit,

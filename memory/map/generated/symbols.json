@@ -6828,6 +6828,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_ask_listed",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_ask_live",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -21833,6 +21838,11 @@
       "file": "tools/memory-recall/extract.py"
     },
     {
+      "id": "load_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "load_backlog",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -25011,6 +25021,11 @@
       "id": "parse_args",
       "kind": "function",
       "file": "tools/unattended/replay.py"
+    },
+    {
+      "id": "parse_ask_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "parse_baseline",
@@ -30026,6 +30041,11 @@
       "id": "read_h49_token",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_h9b_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_handed_allowance",
@@ -36511,6 +36531,11 @@
       "id": "remove_arm_dir",
       "kind": "function",
       "file": "tools/govkit/fixtures/release-0/arms/arm_step.py"
+    },
+    {
+      "id": "remove_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "remove_bg_key",
@@ -45288,6 +45313,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_h9b",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_half",
       "kind": "function",
       "file": "tools/run-gates/run-held-wsl.sh"
@@ -49046,6 +49076,11 @@
       "id": "scan_file_stems",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "scan_filed_asks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "scan_filed_days",

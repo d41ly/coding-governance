@@ -371,7 +371,15 @@ parks as the `inherited-red` hold under a declared `park`; and it files an ask f
 once `ASKS_CMD` is declared, at SEV BLOCKER for a leg older than the age bound
 (`TOOL-dUnstuckLanding-16`). After the bar, on every return code, it also reads the daily scheduled
 held job of the workflow `HELD_CI_WORKFLOW` names and files one HIGH ask per red held suite the same
-way, reusing an OPEN one in any build. The contract is `UNATTENDED-STOPS.md`. One residual moved here from the protocol's §3 when
+way, reusing an OPEN one in any build. Every reuse lookup of a close, for a held suite, an inherited
+leg, a flaky, contended, pin or deviation ask, reads the declared generator's live listing,
+`ASKS_CMD --tsv` with no `--ready`, once, and scans every tracked `BACKLOG.md` once in one `awk`;
+both reads are held in the driver's shell and dropped by every write to a `BACKLOG.md`, so the next
+lookup reads the tree as it then stands (`TOOL-dLeanLanding-1`). A write still reads its own ask back
+through `--ready`. A listing that does not read, empty, refused, malformed or miscounted, prints one
+line, `<prefix>: the declared ask generator's listing did not read, so each candidate is read back
+alone, as before: <why>`, and each candidate is then read back alone through `--ready`, so it never
+files a duplicate. The contract is `UNATTENDED-STOPS.md`. One residual moved here from the protocol's §3 when
 that arm grew its decision table (`TOOL-dDerivedDocket-24`): two runs CLOSING together in one clone
 contend on the bar's turnstile. Where the project declares a profile, the queue wait has its own term
 in the bar's backstop and the second run waits it out; where it does not, the wait is charged

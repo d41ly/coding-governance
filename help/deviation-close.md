@@ -31,7 +31,16 @@ deviations: filed ask TOOL-dX-7 for record 2026-12-14-build-TOOL-dX-3-deviation-
 deviations: 12 record(s) of dX, 1 loosening or breaking, 1 filed or reused
 ```
 
-A second close finds the OPEN ask and reuses it, so it files no duplicate. The close never refuses
+A second close finds the OPEN ask and reuses it, so it files no duplicate. The lookup reads the ask
+generator's live listing once for the whole close, beside the held suites' and the inherited legs'
+lookups, and reads it again only after the close writes a `BACKLOG.md`. A listing that does not read
+prints one line, and each candidate is then read back alone, as before, so nothing is filed twice:
+
+```text
+deviations: the declared ask generator's listing did not read, so each candidate is read back alone, as before: <why>
+```
+
+The close never refuses
 for a deviation: a record in no commit, a `Risk` outside the set, a memory-tree kit that does not
 resolve and a blank `ASKS_CMD` each print one `deviations:` line and file nothing. A refused close,
 and a node that hands the landing off, file no asks.
