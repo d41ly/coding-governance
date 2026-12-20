@@ -5801,21 +5801,26 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
     """TOOL-dBoundRoles-25 AC11 AC12 AC13, the `spawn-step-` cases — `steps/spawn_guard_pack.py`'s up, down and
     witness argvs over scratch targets, each run under `-I` as the runner runs it, and the target's own
     `settings-merge.py` run with no `--fragment`. A target holds a copy of gov's settings-merge.py at the install
-    prefix, the roles kit's pack and fragment at that kit's home under it, a stub of the retired hook at the hooks
-    kit's home, and settings wiring the stub beside a foreign command. A killed up is the target's merger made to
-    exit on its first `--unwire` of the real settings file, after its wire call ran: both commands stay wired, and
-    a re-run with the merger restored converges on the before-image's after-state. An edit after the up refuses
-    the down naming the file. Then the up's refusals each write nothing: settings that do not parse, and a target
-    holding no settings-merge.py. The failing case, owed at the close: an up that unwires before it wires, whose
-    killed up leaves no command wired and reds the killed-up row. WHAT IT DOES NOT CHECK: the hook path a receipt
-    records, which a target without a receipt reads as the bare file name `check_ours` joins on."""
+    prefix, the runtime kit's dispatcher, which that merger needs, and the roles kit's pack and fragment at their
+    homes under it, a stub of the retired hook at the hooks kit's home, and settings wiring the stub beside a
+    foreign command, with no pack table or an empty one. A command is read in the settings and in the pack table,
+    and a guard wired as a pack row counts under its own matcher alone (TOOL-dWellOiledMachine-1019). A killed up
+    is the target's merger made to exit on its first `--unwire` of the real settings file, after its wire call ran:
+    both commands stay wired, and a re-run with the merger restored converges on the before-image's after-state. An
+    edit of either file after the up refuses the down naming it. Then the up's refusals each write nothing:
+    settings that do not parse, and a target holding no settings-merge.py. The failing case, owed at the close: an
+    up that unwires before it wires, whose killed up leaves no command wired and reds the killed-up row. WHAT IT
+    DOES NOT CHECK: the hook path a receipt records, which a target without a receipt reads as the bare file name
+    `check_ours` joins on."""
     step_py = HERE / "steps" / "spawn_guard_pack.py"
     merger_src = HERE.parent / "settings-merge.py"
     rk, hk = KIT_NAMES["roles"], KIT_NAMES["hooks"]
+    dispatcher = {f"{PFX}{KIT_NAMES['runtime']}/dispatch.js": (KIT_DIRS["runtime"] / "dispatch.js").read_bytes()}
     old = "agent-cap" + ".js"   # the retired hook's file name, spelled from parts as a fixture key is
     pack = "spawn-guard.js"
     frag = "spawn-guard.fragment.json"
     sj = pathlib.PurePosixPath(".claude", "settings.json").as_posix()
+    pt = pathlib.PurePosixPath(".claude", "hook-packs.json").as_posix()
 
     def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX.rstrip("/")],
@@ -5823,14 +5828,22 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     def read_wired(t: pathlib.Path) -> list[str]:
         doc = json.loads((t / sj).read_text(encoding="utf-8"))
-        return [h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+        table = json.loads((t / pt).read_text(encoding="utf-8")) if (t / pt).is_file() else {"events": {}}
+        return ([h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+                + [r["command"] for rows in table["events"].values() for r in rows])
 
-    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None) -> pathlib.Path:
+    def read_both(t: pathlib.Path) -> list[bytes | None]:
+        return [(t / rel).read_bytes() if (t / rel).is_file() else None for rel in (sj, pt)]
+
+    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None,
+                    table: str | None = None) -> pathlib.Path:
         cmd = 'node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, hk, old)
         body = settings if settings is not None else json.dumps({"model": "x", "hooks": {"PreToolUse": [
             {"matcher": "Workflow|Agent", "hooks": [{"type": "command", "command": cmd},
                                                      {"type": "command", "command": "node other.js"}]}]}}, indent=2) + "\n"
-        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n"}
+        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n", **dispatcher}
+        if table is not None:
+            files[pt] = table
         if merger:
             files[f"{PFX}settings-merge.py"] = merger_src.read_bytes()
         if roles:
@@ -5840,7 +5853,7 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     # ---- AC12: the up wires the pack and unwires the old command; the witness moves from 1 to 0.
     t = build_wired("sg-ac12")
-    before = (t / sj).read_bytes()
+    before = read_both(t)
     w0, up = run_step("witness", t), run_step("up", t)
     w1 = run_step("witness", t)
     wired = read_wired(t)
@@ -5849,37 +5862,49 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
     check("spawn-step-AC12 the up wires %s, keeps the foreign command and wires no %s, and the witness exits 0"
           % (pack, old), up.returncode == 0 and w1.returncode == 0 and any(pack in c for c in wired)
           and "node other.js" in wired and not any(old in c for c in wired), up.stdout + up.stderr + str(wired))
-    # ---- AC13: the down restores the file byte-identical; an edit after the up refuses it, naming the file.
+    # ---- TOOL-dWellOiledMachine-1019 S3: the guard is a row of the pack table, held to its matcher.
+    held = (t / pt).read_bytes() if (t / pt).is_file() else b"{}"
+    (t / pt).write_bytes(held.replace(b'"matcher": "Workflow|Agent"', b'"matcher": "Workflow"'))
+    narrowed = run_step("witness", t)
+    check("spawn-step- a guard wired as a pack row passes the witness, and the same row under another matcher fails it",
+          held.count(b'"matcher": "Workflow|Agent"') == 1 and w1.returncode == 0 and narrowed.returncode == 1,
+          w1.stdout + narrowed.stdout + narrowed.stderr)
+    (t / pt).write_bytes(held)
+    # ---- AC13: the down restores both files as they were; an edit of either after the up refuses it, naming it.
     down = run_step("down", t)
-    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state" % sj,
-          down.returncode == 0 and (t / sj).read_bytes() == before, down.stdout + down.stderr)
+    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state and no %s" % (sj, pt),
+          down.returncode == 0 and read_both(t) == before and before[1] is None, down.stdout + down.stderr)
     up = run_step("up", t)
-    (t / sj).write_bytes((t / sj).read_bytes() + b" ")
-    edited = (t / sj).read_bytes()
-    down = run_step("down", t)
-    check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and the edit stays" % sj,
-          up.returncode == 0 and down.returncode == 1 and sj in down.stderr and (t / sj).read_bytes() == edited,
-          up.stdout + down.stdout + down.stderr)
+    for rel in (sj, pt):
+        was = (t / rel).read_bytes() if (t / rel).is_file() else b""
+        (t / rel).write_bytes(was + b" ")
+        edited = read_both(t)
+        down = run_step("down", t)
+        check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and both files stay" % rel,
+              up.returncode == 0 and down.returncode == 1 and rel in down.stderr and read_both(t) == edited,
+              up.stdout + down.stdout + down.stderr)
+        (t / rel).write_bytes(was)
 
     # ---- AC12: an up killed after its wire call leaves both commands wired, and a re-run converges.
-    t = build_wired("sg-kill")
+    t = build_wired("sg-kill", table='{\n  "schema": 1,\n  "events": {}\n}\n')
+    before = read_both(t)
     real = t / PFX / "settings-merge.py"
-    (t / PFX / "real-settings-merge.py").write_bytes(real.read_bytes())
-    real.write_text("import pathlib, runpy, sys\n"
-                    "if '--unwire' in sys.argv and sys.argv[1].replace('\\\\', '/').endswith('.claude/settings.json'):\n"
-                    "    sys.exit(9)  # killed after the wire call, before the unwire\n"
-                    "sys.argv[0] = str(pathlib.Path(__file__).with_name('real-settings-merge.py'))\n"
-                    "runpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8", newline="\n")
+    whole = real.read_bytes()
+    # killed after the wire call, before the unwire; the cwd is the target, so a scratch copy's merge runs on
+    real.write_bytes(whole.replace(b"\ndef run(", b"\nif '--unwire' in sys.argv and Path(sys.argv[1]).resolve() == "
+                                   b"Path('%s').resolve(): sys.exit(9)\n\n\ndef run(" % sj.encode("ascii"), 1))
     up = run_step("up", t)
     wired = read_wired(t)
     check("spawn-step-AC12 an up killed after its wire call leaves both %s and %s wired, never neither" % (pack, old),
           up.returncode == 1 and any(pack in c for c in wired) and any(old in c for c in wired),
           up.stdout + up.stderr + str(wired))
-    real.write_bytes((t / PFX / "real-settings-merge.py").read_bytes())
+    real.write_bytes(whole)
     up = run_step("up", t)
     w1 = run_step("witness", t)
-    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0",
-          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+    down = run_step("down", t)
+    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0, and the down "
+          "restores both files", up.returncode == 0 and w1.returncode == 0 and down.returncode == 0
+          and read_both(t) == before, up.stdout + up.stderr + w1.stdout + down.stdout + down.stderr)
 
     # ---- a target without the roles kit's pack only unwires; the witness then holds.
     t = build_wired("sg-noroles", roles=False)
@@ -5919,7 +5944,7 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     # ---- AC11: settings-merge with no --fragment wires the pack's fragment where the roles kit is, exits 2 where not.
     for name, roles, want in (("sg-sm-roles", True, 0), ("sg-sm-none", False, 2)):
-        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **(
+        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **dispatcher, **(
             {f"{PFX}{rk}/{pack}": (KIT_DIRS["roles"] / pack).read_bytes(),
              f"{PFX}{rk}/{frag}": (KIT_DIRS["roles"] / frag).read_bytes()} if roles else {})})
         p = subprocess.run([sys.executable, "-I", str(t / PFX / "settings-merge.py")], cwd=str(t),
@@ -5927,8 +5952,8 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
         got = read_wired(t) if (t / sj).is_file() else []
         check("spawn-step-AC11 settings-merge with no --fragment %s" % (
             "wires the command %s declares" % frag if roles else "exits 2 with no roles kit, wiring nothing"),
-            p.returncode == want and (got == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
-                                      else not got), p.stdout + p.stderr + str(got))
+            p.returncode == want and (got[1:] == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
+                                      else not got), p.stdout + p.stderr + str(got))   # got[0] is the dispatcher's
 
 
 def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "steps" / "retire_reuse_lookup.py") -> None:
@@ -6233,7 +6258,9 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
     """TOOL-dWellOiledMachine-28 AC10 — `steps/unattended_dissolve.py`'s U1, U2 and U3 over its own `pre-image`
     fixture, each run under `-I` as the runner runs it: each witness exits 1 before its up and 0 after, and
     each down leaves `git diff --exit-code` at 0. U2's up writes nothing, so its witness flips across the
-    forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path."""
+    forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path. Then a tick
+    that sleeps past a small bound is ended at it (TOOL-dWellOiledMachine-1019 S2), red by its time where the
+    runner waits for what the tick's shell started. WHAT IT DOES NOT CHECK: that no process outlives the bound."""
     prog = HERE / "steps" / "unattended_dissolve.py"
 
     def run_step(*args) -> subprocess.CompletedProcess:
@@ -6264,6 +6291,15 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
                               encoding="utf-8", errors="replace")
         check(f"[dWOM-28 AC10] {step}'s down restores every path to its before-image bytes",
               down.returncode == 0 and diff.returncode == 0, down.stdout + down.stderr + diff.stdout[-1500:])
+    spec = importlib.util.spec_from_file_location("unattended_dissolve_bound", prog)
+    step_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(step_mod)
+    step_mod.TICK_BOUND_S = 2
+    (tmp / "slow-tick.sh").write_text("sleep 23\necho late\n", encoding="utf-8", newline="\n")
+    began = time.monotonic()
+    got, took = step_mod.run_tick(tmp, tmp / "slow-tick.sh"), time.monotonic() - began
+    check("[dWOM-1019 AC2] a tick that sleeps past its bound answers 124 at the bound, not when its sleep ends",
+          got == (124, "") and took < 15, f"{got} after {took:.1f} s")
 
 
 def check_kickoff_facts_step() -> None:

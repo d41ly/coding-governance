@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """upgrade_steps — the upgrade-step kind: the step row, the succession row, their one reader, the
-frozen-row check, and the two helpers a step program writes through (TOOL-dSafePassage-1).
+frozen-row check, and the helpers a step program writes through (TOOL-dSafePassage-1).
 
     python <prefix>/govkit/upgrade_steps.py list               # every row, ordered, with its commit
     python <prefix>/govkit/upgrade_steps.py list --window      # each translation-window member
@@ -1377,6 +1377,27 @@ def write_from_before_image(target, step_id: str) -> list[str]:
         except OSError:
             break  # ponytail: not empty, another step's image is there
     return [p for p, _c, _w in plan]
+
+
+SCRATCH_MERGE = """import importlib.util, pathlib, sys
+sys.dont_write_bytecode = True
+sys.argv = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("settings_merge", sys.argv[0])
+merger = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(merger)
+merger.resolve_pack_table = lambda settings: pathlib.Path(settings).parent / "hook-packs.json"
+raise SystemExit(merger.main())
+"""
+
+
+def build_merge_argv(merger, settings, scratch: bool) -> list[str]:
+    """The argv that runs a target's `settings-merge.py` at `merger` over `settings`, its flags to follow
+    (TOOL-dWellOiledMachine-1019 S5). The merger writes the cwd's pack table whatever settings file it is
+    handed, so over a `scratch` copy `SCRATCH_MERGE` points it at the copy's own folder: a step computing
+    its after-state then writes nothing of the target's."""
+    if not scratch:
+        return [sys.executable, "-I", str(merger), str(settings)]
+    return [sys.executable, "-I", "-X", "utf8", "-c", SCRATCH_MERGE, str(merger), str(settings)]
 
 
 def read_step_states(receipt: dict) -> list[dict]:

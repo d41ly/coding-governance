@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1019 — the two upgrade steps that stop this build's own landing
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node a · Tier-2 · base 8226281ba · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62 · ratified 2026-12-20
+**Status:** CLOSED · rev-1 · 2026-12-20 · node a · Tier-2 · base 8226281ba · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62 · ratified 2026-12-20
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1019-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1019-acceptance-ledger.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103.md) | widen | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-104.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-104.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md) | journal | — |

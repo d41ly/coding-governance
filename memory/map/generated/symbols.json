@@ -4650,6 +4650,11 @@
     {
       "id": "build_kill_job",
       "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "build_kill_job",
+      "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
     {
@@ -4891,6 +4896,11 @@
       "id": "build_measured",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "build_merge_argv",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "build_merged_returns",
@@ -33103,6 +33113,11 @@
       "file": "tools/govkit/steps/inherited_red.py"
     },
     {
+      "id": "read_file",
+      "kind": "function",
+      "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
       "id": "read_file_at",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -40756,6 +40771,11 @@
       "id": "read_wired",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "read_wired",
+      "kind": "function",
+      "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
       "id": "read_wired_old",
@@ -49790,6 +49810,11 @@
     {
       "id": "run_bounded",
       "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
     },
     {
@@ -56326,6 +56351,11 @@
       "id": "run_tree_in_stage",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "run_tree_kill",

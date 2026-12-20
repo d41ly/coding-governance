@@ -23,9 +23,11 @@ a moved hook under the unattended kit's directory and the pack table lists the f
 restores both files from the before-image, byte-identical, or refuses naming the file edited since.
 
 U2 UP writes nothing: the forwarder at the unattended kit's `resume-tick.sh` ships as an engine file. U2
-WITNESS runs `<unattended>/resume-tick.sh --repo <target> --dry-run` and the runtime kit's own, each bounded,
-and exits 0 when the runtime tick exits 0 and the two print the same stdout and exit alike, 1 otherwise. U2
-DOWN restores nothing, the up having written nothing.
+WITNESS runs the target's `<unattended>/resume-tick.sh --repo <scratch> --dry-run` and the runtime kit's own,
+`<scratch>` a repository it makes with one run record, never the target, since a tick walks every worktree of
+the repository it is given. Each is bounded by `run_bounded`, whose expiry ends all the tick started. It exits 0
+when the runtime tick exits 0 and the two print the same stdout and exit alike, 1 otherwise. U2 DOWN restores
+nothing, the up having written nothing.
 
 U3 UP removes from the target's `.unattended.conf` every line assigning one of the five retired keys, each with
 the comment lines directly above it, and prints one line per held run it finds naming the durable tasks an
@@ -62,6 +64,7 @@ import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -178,7 +181,8 @@ def run_merges(target: pathlib.Path, merger: pathlib.Path, settings: pathlib.Pat
         calls.append([str(old), "--unwire"])
     calls += [[f"{rt_dir}/{n}.fragment.json"] for n in wired]
     for extra in calls:
-        p = subprocess.run([sys.executable, "-I", str(merger), str(settings), "--fragment", *extra],
+        argv = STEPS.build_merge_argv(merger, settings, settings != target / SETTINGS)
+        p = subprocess.run([*argv, "--fragment", *extra],
                            cwd=str(target), env=build_env(), stdin=subprocess.DEVNULL, capture_output=True,
                            encoding="utf-8", errors="replace", timeout=TICK_BOUND_S)
         if p.returncode != 0:
@@ -246,15 +250,73 @@ def cmd_u1_witness(target: pathlib.Path, prefix: str) -> int:
     return 0
 
 
-def run_tick(target: pathlib.Path, tick: pathlib.Path) -> tuple[int, str]:
-    """One `--dry-run` tick over the target, bounded: its exit and its stdout; a tick past the bound is 124."""
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
     try:
-        argv = STEPS.resolve_shell_argv(["bash", tick.as_posix(), "--repo", target.as_posix(), "--dry-run"])
-        p = subprocess.run(argv, cwd=str(target), env=build_env(), stdin=subprocess.DEVNULL, capture_output=True,
-                           encoding="utf-8", errors="replace", timeout=TICK_BOUND_S)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
     except subprocess.TimeoutExpired:
-        return 124, ""
-    return p.returncode, p.stdout
+        pass
+# <<< run_tree_kill_py
+
+
+def build_kill_job():
+    """`(kernel32, job)`, a Windows job object that ends every process in it once its handle closes, the shape of
+    the process monitor's `run_shell`: `taskkill /T` misses what an MSYS shell started. A refusal where none is made."""
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateJobObjectW.restype = ctypes.c_void_p
+    k32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+    job = ctypes.c_void_p(k32.CreateJobObjectW(None, None))
+    limit = (ctypes.c_ubyte * 144)()  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+    ctypes.c_uint32.from_buffer(limit, 16).value = 0x2000  # KILL_ON_JOB_CLOSE
+    if not job or not k32.SetInformationJobObject(job, 9, limit, len(limit)):
+        raise Refusal("no job object could be made to bound the command, so it was not started")
+    return k32, job
+
+
+def run_bounded(argv: list[str], cwd: pathlib.Path, env: dict, stderr: int) -> tuple[int, str]:
+    """`argv`'s exit and its stdout, or `(124, "")` past `TICK_BOUND_S`, with all it started ended and not its
+    own process alone (TOOL-dWellOiledMachine-1019 S2). Its output goes to a file: a pipe is read until the last
+    process holding it ends, which no kill of the first one brings. A job that cannot be joined refuses."""
+    k32, job = build_kill_job() if os.name == "nt" else (None, None)
+    try:
+        with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out:
+            proc = subprocess.Popen(argv, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=stderr,
+                                    **({} if os.name == "nt" else {"start_new_session": True}))
+            # ponytail: what the child starts before it joins the job is the tree kill's alone to end
+            if job and not k32.AssignProcessToJobObject(job, int(proc._handle)) and proc.poll() is None:
+                run_tree_kill(proc)
+                raise Refusal(f"{argv[0]}: could not be bounded by a job object, so it was ended")
+            try:
+                rc = proc.wait(timeout=TICK_BOUND_S)
+            except subprocess.TimeoutExpired:
+                run_tree_kill(proc)
+                return 124, ""
+            out.seek(0)
+            return rc, out.read()
+    finally:
+        if job:
+            k32.CloseHandle(job)  # ends every process still in it
+
+
+def run_tick(repo: pathlib.Path, tick: pathlib.Path) -> tuple[int, str]:
+    """One `--dry-run` tick over `repo`, bounded: its exit and its stdout; a tick past the bound is 124."""
+    argv = STEPS.resolve_shell_argv(["bash", tick.as_posix(), "--repo", repo.as_posix(), "--dry-run"])
+    return run_bounded(argv, repo, build_env(), subprocess.DEVNULL)
 
 
 def cmd_u2_up(_target: pathlib.Path, _prefix: str) -> int:
@@ -264,8 +326,13 @@ def cmd_u2_up(_target: pathlib.Path, _prefix: str) -> int:
 
 def cmd_u2_witness(target: pathlib.Path, prefix: str) -> int:
     ud, rt = read_kit_dirs(target, prefix)
-    new_rc, new_out = run_tick(target, target / rt / TICK)
-    old_rc, old_out = run_tick(target, target / ud / TICK)
+    with STEPS.build_scratch_dir(prefix="ud-tick-") as td:
+        repo = pathlib.Path(td)
+        write_record(repo, "phase: BUILDING\nsession: k1\npid: absent\n")
+        (repo / CONF).write_text(FX_CONF, encoding="utf-8", newline="\n")
+        run_git(repo, "init", "-q", "-b", "main")
+        new_rc, new_out = run_tick(repo, target / rt / TICK)
+        old_rc, old_out = run_tick(repo, target / ud / TICK)
     if new_rc != 0 or old_rc != new_rc or old_out != new_out:
         print(f"{SAY}: U2 witness · {ud}/{TICK} --dry-run (exit {old_rc}) does not print what {rt}/{TICK} "
               f"--dry-run (exit {new_rc}) prints: not applied")
@@ -379,8 +446,9 @@ def run_git(d: pathlib.Path, *args: str, date: str | None = None) -> None:
     env = dict(build_env(), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
     if date:
         env.update(GIT_COMMITTER_DATE=date, GIT_AUTHOR_DATE=date)
-    subprocess.run(["git", "-C", str(d), *args], env=env, check=True, stdin=subprocess.DEVNULL,
-                   capture_output=True, timeout=TICK_BOUND_S)
+    rc, out = run_bounded(["git", *args], d, env, subprocess.STDOUT)
+    if rc != 0:
+        raise subprocess.CalledProcessError(rc, ["git", *args], out)
 
 
 def write_record(d: pathlib.Path, facts: str) -> None:

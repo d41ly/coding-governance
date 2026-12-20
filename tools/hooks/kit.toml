@@ -214,11 +214,13 @@ needs-target = false
 # TOOL-dBoundRoles-25 S7: the agent limit hook retired, every rule it ran moved into the roles kit's spawn guard,
 # and this step moves a target's wiring with it. Its up wires the pack through the target's settings-merge.py
 # BEFORE it unwires the old command, so a killed up leaves both hooks wired and never neither, the order this
-# file records above for a moved security guard; its down restores `.claude/settings.json` byte-identical from
-# the before-image. It runs the target's own settings-merge.py, so it needs the target. `surfaces` names the
-# retired file as the two classes the step gate reads it in. Once landed this row is frozen.
+# file records above for a moved security guard; its down restores `.claude/settings.json` and
+# `.claude/hook-packs.json` byte-identical from the before-image. It runs the target's own settings-merge.py, so
+# it needs the target. `surfaces` names the retired file as the two classes the step gate reads it in. Once landed
+# this row is frozen. TOOL-dWellOiledMachine-1019 S6: the `-2` succeeds the row that landed before the pack table,
+# whose frozen program could not be corrected under its own id; the registry's `[[retired]]` row names it.
 [[upgrade]]
-id = "agent-cap/spawn-guard-to-roles-pack"
+id = "agent-cap/spawn-guard-to-roles-pack-2"
 up = ["python", "{gov}/govkit/steps/spawn_guard_pack.py", "up", "{target}", "{prefix}"]
 down = ["python", "{gov}/govkit/steps/spawn_guard_pack.py", "down", "{target}", "{prefix}"]
 witness = ["python", "{gov}/govkit/steps/spawn_guard_pack.py", "witness", "{target}", "{prefix}"]

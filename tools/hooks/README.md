@@ -29,8 +29,8 @@ grammar is implementation detail and does not belong in a ruleset every session 
 The spawn guard's matcher is the exact pair `Workflow|Agent`. `Workflow` alone leaves direct spawns
 unguarded. `settings-merge.py` with no `--fragment` wires it from the roles kit's
 `spawn-guard.fragment.json`, and an install whose wired command still names the retired hook moves through the
-upgrade step `agent-cap/spawn-guard-to-roles-pack`, which wires the pack FIRST and unwires the old command
-SECOND, for the reason below, and restores the settings file byte-identical on its down.
+upgrade step `agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack FIRST and unwires the old command
+SECOND, for the reason below, and restores the settings file and the pack table byte-identical on its down.
 
 **ONE COPY SHIPS, and the wired command names it.** Until `TOOL-dRetiredFork-14` this hook was
 installed to `{prefix}/hooks/` AND `.claude/hooks/`, byte-identical, and the wired command named the

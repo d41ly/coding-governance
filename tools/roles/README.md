@@ -122,7 +122,7 @@ and args readers from the hooks kit's `scratch-guard.js` exports, found through 
 resolve it refuses every call, as it does where the policy kit cannot name the landed revision. Its suite,
 `spawn-guard.test.sh`, is withheld from adopters and runs as the leg `spawn-guard self-test`. An adopter's
 wiring moves from the retired hook to the pack through the hooks kit's upgrade step
-`agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
+`agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack before it unwires the old command.
 
 ## The handoff renderer
 

@@ -1056,7 +1056,7 @@ is reported `not wired`, never refused. The manual steps below are for a project
   `<prefix>/hooks/scratch-guard.js`: copy both kits into the project **under the same kit prefix as your other
   kits**. **NOT `<project>/.claude/hooks/`**, which this runbook prescribed until TOOL-dRetiredFork-14/21 withdrew
   that destination. A tree still wiring the retired hooks kit file moves through the upgrade step
-  `agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
+  `agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack before it unwires the old command.
 - Wire the `PreToolUse` hook into `.claude/settings.json` idempotently (from the project root):
   ```bash
   python <gov>/<prefix>/settings-merge.py    # merges/creates .claude/settings.json; re-run = no-op; `--check` verifies; backs up to settings.json.bak on change

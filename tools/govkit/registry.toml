@@ -249,6 +249,14 @@ id = "playbook/adopter-rules-to-overlay"
 successor = "playbook/adopter-rules-to-overlay-2"
 surfaces = []
 
+# TOOL-dWellOiledMachine-1019 S6: the spawn guard's step landed before a guard could be wired as a row of the
+# pack table, so its up failed against that table and its witness read a wired guard as missing. A landed row's
+# program is frozen, so the correction is a successor, whose row names the same program, edited.
+[[retired]]
+id = "agent-cap/spawn-guard-to-roles-pack"
+successor = "agent-cap/spawn-guard-to-roles-pack-2"
+surfaces = []
+
 # TOOL-dTotalRecall-18 S12: the record kind `journal` became `log`, its old token a read-only alias, so the
 # `record-kind-schema` member `journal.Serves` left the registry with the row's name. No adopter's file
 # moves: every record keeps its bytes. TOOL-dTotalRecall-20 ships the adopter's upgrade step for the alias
