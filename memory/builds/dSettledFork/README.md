@@ -71,7 +71,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 63 bound to this build, across 3 record folder(s).
+Records: 64 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -106,7 +106,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-dSettledFork-6-fold.md`, `2026-12-21-prompt-TOOL-dSettledFork-5-fold.md` and 19 more under prompts/ |
 | deviation | `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md` and 11 more under build/ |
-| red-fix | `2026-12-21-build-TOOL-dSettledFork-6-red-fix-8.md`, `2026-12-21-build-TOOL-dSettledFork-5-red-fix-7.md` and 6 more under build/ |
+| red-fix | `2026-12-21-build-TOOL-dSettledFork-6-red-fix-9.md`, `2026-12-21-build-TOOL-dSettledFork-6-red-fix-8.md` and 7 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
 | widen | `2026-12-21-build-TOOL-dSettledFork-6-widen-13.md`, `2026-12-21-build-TOOL-dSettledFork-5-widen-9.md` and 11 more under build/ |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
