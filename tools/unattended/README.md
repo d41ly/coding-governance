@@ -552,6 +552,46 @@ ref, each before any write. `--plan` writes nothing, and `--fixture` stages ever
 rewrite. It never pushes and never commits the remap. Git reads go through `commit_trailers.run_git`,
 the kit's pinned runner. The user's page is gov's `help/replay.md`.
 
+## The landing run
+
+`landing_run.py` (`TOOL-dSettledFork-6`) carries one small build through a whole unattended run, from
+preflight to LANDED, with no owner turn in it. It is for whoever edits this kit, and it is withheld
+from `govkit apply` with the self-tests.
+
+```
+python landing_run.py --fixture               # the kits of this working tree, uncommitted edits included
+python landing_run.py --fixture --kits <rev>  # the same run over that commit's kits, by git archive
+```
+
+It builds a throwaway repository in the system temp directory with a bare remote beside it, and copies
+in eight kits at the tool root this repository has: this one, loop, memory-tree, policy, hooks,
+run-gates, runlog and playbook. Then it drives one unit through the shipped verbs. A delegated decision
+is parked with `--park --pick`, and the position engine must answer `act`. The unit is dispatched,
+built and closed. A held leg is fixed through the scratch-guard hook at a card reading `item — none`,
+and the fix gets its red-fix record. The run moves to VERIFYING, closes with the held leg landed OWED,
+lands in place and runs `--landed`. Last, it reads what the run left: one `pick —` line per picked row,
+and no `handoff`, `hold` or `override` row, no `hold-code` fact and no disposition record. A red step
+does not end the run. Each step prints one line, and one summary line closes the run:
+
+```
+landing-run: <step> · ok | RED · <what was read>
+landing-run: LANDED | STOPPED · <green> of <all> steps · first red <step> | none · <n> driver calls · <s> s · kits <the tree | sha>
+```
+
+Exit 0 is every step green and exit 1 any step red. Exit 2 is a fixture that could not be staged,
+an unknown `--kits` revision included, with one line naming what failed. Over the kits of an older
+commit, the summary shows where that commit stopped. One invocation is one full run: nine driver
+calls on a green run, about a minute on a quiet node. Its row in `<prefix>/run-gates/selftest-budgets.txt`
+schedules it. It is no gate leg, as the self-tests are not.
+
+**What it does not check.** The lander and the bar are stubs: the stub lander pushes and the stub bar
+exits 0, so a landing that `push-main.sh`, the pre-push hook or the real bar would refuse is not seen
+here. It is no proof of the real lander. It does not check that the planted card and gate ledger have
+the shapes the kickoff engine and the runner write. It does not run the primary landing mode, where
+`--landed` writes the phase. It does not test the withheld half of a decision row or the owner's keys:
+the fixture has no policy file, so each key takes its default. It does not show that an agent would
+choose to pick, only that the verbs let it.
+
 ## Running the kit's own checks
 
 ```

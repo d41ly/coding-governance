@@ -308,6 +308,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "LandingRefused",
+      "kind": "class",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "LateSlugPattern",
       "kind": "class",
       "file": "tools/memory-tree/backlog.py"
@@ -4221,6 +4226,11 @@
       "id": "build_landing_index",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_landing_repo",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "build_lang_mode_findings",
@@ -9991,6 +10001,11 @@
       "id": "check_owner_fields",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_owner_free",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "check_owner_gates",
@@ -23720,6 +23735,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/unattended/mail-notice.js"
     },
     {
@@ -25071,6 +25091,11 @@
       "id": "parse_args",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "parse_args",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "parse_args",
@@ -26641,6 +26666,11 @@
       "id": "print_stale_dossiers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_step",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "print_summary",
@@ -30888,6 +30918,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "read_last_line",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "read_last_seconds",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -33088,6 +33123,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_red_line",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "read_red_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -33886,6 +33926,11 @@
       "id": "read_run_rows",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "read_run_rows",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "read_run_state",
@@ -39208,6 +39253,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_readme",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "render_ready_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -39631,6 +39681,11 @@
       "id": "render_spec",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "render_spec",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "render_spec_records",
@@ -41471,6 +41526,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_source",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "resolve_landed_log",
@@ -44053,6 +44113,11 @@
       "file": "tools/run-gates/regen.py"
     },
     {
+      "id": "run_child",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "run_child_walk",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -44386,6 +44451,11 @@
       "id": "run_driver_bounded",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "run_driver_verb",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_edge_arm",
@@ -44861,6 +44931,11 @@
       "id": "run_fixture_git",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "run_fixture_git",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_fixture_govkit",
@@ -45513,6 +45588,11 @@
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
+      "id": "run_hook_call",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "run_hook_gate",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -45731,6 +45811,11 @@
       "id": "run_lander",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_landing",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_layout",
@@ -47906,6 +47991,11 @@
       "id": "run_stage_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "run_staging",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_stale_plant",
@@ -55208,9 +55298,19 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "write_fixture_file",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
+    },
+    {
+      "id": "write_fixture_file",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "write_fixture_files",
@@ -55716,6 +55816,11 @@
       "id": "write_kind_schema_plant",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "write_kit_files",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "write_kit_restore",

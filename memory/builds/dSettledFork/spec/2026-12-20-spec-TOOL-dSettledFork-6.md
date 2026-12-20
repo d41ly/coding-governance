@@ -1,12 +1,14 @@
 # TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 21816741 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 |
+| [2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md) | log | — |
+| [2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md](../build/2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 |
 | [2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md) | research | — |
 
