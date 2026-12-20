@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 172 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 172 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -319,11 +319,11 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-1010 — sixteen declaration legs green: registries, catalogues, ledgers and one charter render that did not say what the tree holds](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1010.md) | 103 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1011 — the gate sweep's suite reds: expectations left stale, one real defect in the spec-audit pack, two merged texts in the region, and one merge arm](spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md) | 104 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-1013 — the last reds of the gate sweep over all 170 built units, and one mirror read that drops a key](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md) | 105 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks](spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md) | 106 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1001 bound to this build, across 4 record folder(s).
+Records: 1002 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -527,7 +527,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | deviation | `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1272.md`, `2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1271.md` and 211 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
-| widen | `2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96.md` and 94 more under build/ |
+| widen | `2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97.md` and 95 more under build/ |
 | research | `2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md`, `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md` and 12 more under build/ |
 | logs | `2026-12-20-build-TOOL-dWellOiledMachine-1013-seen-red.md`, `2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md` and 169 more under build/ |
 | open asks | `BACKLOG.md`, 13 open |

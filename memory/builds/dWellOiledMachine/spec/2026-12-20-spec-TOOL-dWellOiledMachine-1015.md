@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

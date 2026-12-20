@@ -15,6 +15,7 @@
 | [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95.md) | widen | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96.md) | widen | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97.md) | widen | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
