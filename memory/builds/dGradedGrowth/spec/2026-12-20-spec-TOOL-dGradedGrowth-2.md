@@ -1,11 +1,14 @@
 # TOOL-dGradedGrowth-2 — one test finds a role's cited policy keys for the checker and the render, and an overlay's citation is noted against the overlay
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-2-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-2-deviation-3.md](../build/2026-12-20-build-TOOL-dGradedGrowth-2-deviation-3.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 

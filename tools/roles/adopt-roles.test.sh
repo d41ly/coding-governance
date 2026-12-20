@@ -170,7 +170,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
 # +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
 # +13 for arm 55's cases (TOOL-dGradedGrowth-1).
-FLOOR_ASSERTIONS=278
+# +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
+FLOOR_ASSERTIONS=282
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3349,14 +3350,27 @@ check_arm "arm 53 AC3 ...and gov-tester, whose text cites no policy key, renders
 [ "$A53" = $'builder |hand-back\ntester none' ] || { printf '    exit %s %s %s: %s\n' "$_rc53" "$_rc53_gov_builder" \
    "$_rc53_gov_tester" "${A53//$'\n'/ | }"; sed 's/^/    /' "$TMP_ROOT/a53.gov-builder.err" "$TMP_ROOT/a53.gov-tester.err"; }
 
-# ---- arm 54 (TOOL-dFreeFlow-13 AC4 AC5 AC6 AC7): R17 over a fixture holding the policy kit and a stub harness at each
-# ---- of the two harness paths whose stage rows spawn gov-builder, each stub spelling `build.divergence`. Clean, no R17
-# ---- line and the summary's `R17 1 citation(s) over 3 route(s)`; the fixture's tuple emptied, one R17 line naming
-# ---- gov-builder.agent.md; restored and the unit harness stub's spelling removed, one naming that stub, the workflow
-# ---- build and the stage builder; restored and `roles.no-spawn` added to the tuple, one naming roles_lib.py and that
-# ---- key. The failing case, owed at the close and not observed by the pass that wrote this: `check_roles` with R17's
-# ---- three halves removed, under which no planted case prints an R17 line. WHAT IT DOES NOT CHECK: a tuple member
-# ---- naming no catalogue key, or the unarmed note with no policy kit, which the spec's probes observe.
+# ---- arm 54 (TOOL-dFreeFlow-13 AC4 AC5 AC6 AC7, TOOL-dGradedGrowth-2 AC3 to AC7): every outcome of R17, over a fixture
+# ---- holding the policy kit and a stub harness at each of the two harness paths whose stage rows spawn gov-builder, each
+# ---- stub spelling `build.divergence`. One slice stages each case, restores what it planted and prints `<case> <0|1>`:
+# ----   clean      no R17 line, and the summary's `R17 1 citation(s) over 3 route(s)`
+# ----   emptied    the tuple emptied: one line naming gov-builder.agent.md
+# ----   unspelled  the unit harness stub's spelling gone: one line naming the stub, the workflow build, the stage builder
+# ----   uncited    `roles.no-spawn` and `no.such-key` added to the tuple: two lines naming roles_lib.py, the first key cited
+# ----              by no role and the second in no catalogue
+# ----   wrapped    a code span wrapped over two lines and then `roles.no-spawn`, appended to gov-tester's role file, a role
+# ----              no stage row spawns: one line naming that file and the key
+# ----   unarmed    the policy kit's directory renamed aside: no line, one `R17 unarmed` note, and the summary saying so
+# ----   overlay    a committed level-5 unit of gov-builder citing `build.worktree`: no line, one note naming the unit's tag,
+# ----              the key and the routes and no role file, and the clean case's summary segment
+# ----   excluded   `role.gov-builder` in a committed `instructions.exclude`: no line, and 0 citations over 0 routes
+# ---- The last two need the composition and the overlay read, so the slice copies in the whole kits arm 46 names before
+# ---- them, commits, and resets to that commit after each. The failing cases, owed at the close and not observed in this
+# ---- suite by the passes that wrote them: emptied, unspelled and uncited under `check_roles` with the half each names
+# ---- removed, uncited under the catalogue branch removed, unarmed under the note's append removed; wrapped, overlay and
+# ---- excluded under the code before TOOL-dGradedGrowth-2, R17 reading a one-line regex over the composed roles' whole
+# ---- renders. WHAT IT DOES NOT CHECK: that a role obeys a handed value or a harness hands the key it spells; a key cited
+# ---- outside backticks or declared by the overlay alone; a policy kit holding no `catalogue.toml`; one unit selecting two roles.
 build_fixture; _rc54=$?
 write_fixture_policy '# arm 54' || _rc54=2
 _t54=$FX; [[ $FXK == */* ]] && _t54=$FX/${FXK%/*}
@@ -3364,47 +3378,94 @@ _h54=$("$PY" -B -c "$HARNESS_PAIRS_READ" "$HERE" 2>/dev/null | grep -m1 '/unatte
 _h54=${_h54%/*}; [ -n "$_h54" ] || _rc54=2
 mkdir -p "$_t54/$_h54" && printf '%s\n' '// stub: reads build.divergence' > "$_t54/$_h54/unattended-build.js" \
   && cp "$_t54/$_h54/unattended-build.js" "$_t54/$_h54/unattended-unit.js" || _rc54=2
-A54=$("$PY" -B -c 'import pathlib, subprocess, sys
-fx, kit, tools = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+A54=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+fx, kit, tools, source = (pathlib.Path(p).resolve() for p in (*sys.argv[1:4], sys.argv[5]))
 lib, unit = kit / "roles_lib.py", tools / sys.argv[4] / "unattended-unit.js"
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+def git(*args):
+    return subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True, env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 def grade():
     p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = p.stdout.splitlines()
-    return [ln for ln in lines if ": R17 — " in ln], [ln for ln in lines if ln.startswith("roles: graded ")]
-def plant(path, old, new):
+    return ([ln for ln in lines if ": R17 — " in ln], "".join(ln for ln in lines if ln.startswith("roles: graded ")),
+            [ln for ln in lines if ln.startswith("roles: note: ") and ("R17" in ln or "cites the policy key" in ln)])
+def plant(path, old, new):  # with no `old`, `new` is appended
     before = path.read_bytes()
     text = before.decode("utf-8")
-    if old not in text:
-        return before, False
-    path.write_bytes(text.replace(old, new).encode("utf-8"))
-    return before, True
-got, summary = grade()
-print("clean %d" % int(not got and len(summary) == 1 and "; R17 1 citation(s) over 3 route(s);" in summary[0]))
-tuple_line = "HANDED_POLICY_KEYS = (\"build.divergence\",)"
-for case, path, new, want in (
-        ("emptied", lib, "HANDED_POLICY_KEYS = ()", ("agents/gov-builder.agent.md", "`build.divergence`")),
-        ("unspelled", unit, None, ("unattended-unit.js", "workflow build", "stage builder")),
-        ("uncited", lib, "HANDED_POLICY_KEYS = (\"build.divergence\", \"roles.no-spawn\")", ("roles_lib.py", "`roles.no-spawn`"))):
-    old = tuple_line if path == lib else "build.divergence"
-    before, ok = plant(path, old, new if new is not None else "build.elsewhere")
+    path.write_bytes((text.replace(old, new) if old else text + new).encode("utf-8"))
+    return before, not old or old in text
+def say(case, ok, *got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % " | ".join(map(str, got)))
+clean = "; R17 1 citation(s) over 3 route(s);"
+got, summary, notes = grade()
+say("clean", not got and clean in summary, got, summary)
+tuple_line, builder = "HANDED_POLICY_KEYS = (\"build.divergence\",)", "gov-" + "builder"
+tester = kit / "agents" / "gov-tester.agent.md"
+for case, path, old, new, want in (
+        ("emptied", lib, tuple_line, "HANDED_POLICY_KEYS = ()", [("agents/gov-builder.agent.md", "`build.divergence`")]),
+        ("unspelled", unit, "build.divergence", "build.elsewhere", [("unattended-unit.js", "workflow build", "stage builder")]),
+        ("uncited", lib, tuple_line, tuple_line.replace(",)", ", \"roles.no-spawn\", \"no.such-key\")"),
+         [("roles_lib.py", "`roles.no-spawn`, which no citation names"),
+          ("roles_lib.py", "`no.such-key`, which names no key of the policy catalogue")]),
+        ("wrapped", tester, None, "\nRun `one command\nover two lines` and read `roles.no-spawn` first.\n",
+         [(tester.name, "`roles.no-spawn`")])):
+    before, ok = plant(path, old, new)
     try:
-        got, _summary = grade()
+        got, summary, notes = grade()
     finally:
         path.write_bytes(before)
-    print("%s %d" % (case, int(ok and len(got) == 1 and all(w in got[0] for w in want))))
-    if not (ok and len(got) == 1):
-        print("  got: %s" % " | ".join(got))
-' "$FX" "$FX/$FXK" "$_t54" "$_h54" 2>&1); A54=${A54//$'\r'/}
+    say(case, ok and len(got) == len(want) and all(w in ln for ln, ws in zip(got, want) for w in ws), got)
+(tools / "policy").rename(tools / "policy-aside")
+try:
+    got, summary, notes = grade()
+finally:
+    (tools / "policy-aside").rename(tools / "policy")
+say("unarmed", not got and len(notes) == 1 and notes[0].startswith("roles: note: R17 unarmed") and "; R17 unarmed;" in summary,
+    got, notes, summary)
+for home in ("loop", "playbook", "memory-tree", "lib"):
+    shutil.copytree(source.parent / home, tools / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "the whole kits")
+base, tag = git("rev-parse", "HEAD"), "repo." + "fx-keys"
+def grade_planted(rel, text):  # the text appended to the file and committed, graded, then the fixture reset
+    with open(fx / rel, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    git("add", "-A")
+    git("commit", "-q", "--no-verify", "-m", "plant")
+    try:
+        return grade()
+    finally:
+        git("reset", "-q", "--hard", base)
+got, summary, notes = grade_planted(".governance/instructions.toml",
+    "\n[[unit]]\ntag = \"%s\"\nlevel = 5\ntype = \"adopter-rule\"\nscope = [\"role.%s\"]\nbudget = \"block\"\ntext = %s\n"
+    % (tag, builder, json.dumps("Read `build.worktree` first.")))
+say("overlay", not got and len(notes) == 1 and clean in summary and "%s.agent.md" % builder not in notes[0]
+    and all(w in notes[0] for w in ("#%s cites" % tag, "`build.worktree`", "handoff.py render to ", "the workflow build to ")),
+    got, notes, summary)
+got, summary, notes = grade_planted(".governance/policy.toml", "instructions.exclude = [\"role.%s\"]\n" % builder)
+say("excluded", not got and "; R17 0 citation(s) over 0 route(s);" in summary, got, summary)
+' "$FX" "$FX/$FXK" "$_t54" "$_h54" "$HERE" 2>&1); A54=${A54//$'\r'/}
 check_arm "arm 54 AC4 R17 over the fixture prints no R17 line and counts 1 citation over 3 routes" \
    "$([ "$_rc54" = 0 ] && [[ $A54 == *'clean 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 54 AC5 the fixture's tuple emptied, one R17 line names gov-builder.agent.md and build.divergence" \
    "$([[ $A54 == *'emptied 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 54 AC6 the unit harness stub's spelling removed, one R17 line names it, the workflow build and the stage builder" \
    "$([[ $A54 == *'unspelled 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names roles_lib.py and the uncited key" \
+check_arm "arm 54 AC7 roles.no-spawn and no.such-key added to the tuple, two R17 lines name roles_lib.py, one key cited by no role, one in no catalogue" \
    "$([[ $A54 == *'uncited 1'* ]] && echo 1 || echo 0)"
-[ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
+check_arm "arm 54 wrapped (TOOL-dGradedGrowth-2): a key cited after a code span wrapped over two lines is one R17 line naming gov-tester.agent.md" \
+   "$([[ $A54 == *'wrapped 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 unarmed (TOOL-dGradedGrowth-2): no policy kit, no R17 line, one unarmed note and the summary says R17 unarmed" \
+   "$([[ $A54 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 overlay (TOOL-dGradedGrowth-2): a key an overlay unit cites is one note naming the unit's tag, never an R17 line" \
+   "$([[ $A54 == *'overlay 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 excluded (TOOL-dGradedGrowth-2): gov-builder excluded by the repository, no R17 line and nothing graded" \
+   "$([[ $A54 == *'excluded 1'* ]] && echo 1 || echo 0)"
+[ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1\nwrapped 1\nunarmed 1\noverlay 1\nexcluded 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
 
 # ---- arm 55 (TOOL-dFreeFlow-14 AC8, TOOL-dGradedGrowth-1): R5's growth rule under `budgets.enforce = "warn"`. The
 # ---- fixture holds the policy kit and a receipt reading `"mode": "source"`, without which no growth is graded, both

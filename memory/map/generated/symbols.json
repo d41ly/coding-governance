@@ -33438,6 +33438,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_role_parts",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_role_reads",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -48626,6 +48631,11 @@
       "id": "scan_chain_specs",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "scan_cited_keys",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "scan_claimed_paths",

@@ -49,3 +49,9 @@ base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 2026-12-20T15:49:13Z brief · item TOOL-dGradedGrowth-2 · reason 368a7e83cca1 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md
 
 2026-12-20T15:50:44Z dispatch · item 1929d8dd TOOL-dGradedGrowth-2 · reason tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/project/code-purpose-pending.txt memory/project/shell-role.txt memory/builds/dGradedGrowth/README.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-2-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md
+2026-12-20T16:07:27Z draw · re-dispatch · TOOL-dGradedGrowth-2 · 2/14 · 20261220T160727Z-236941
+
+2026-12-20T16:07:27Z dispatch · item 9bad7079 TOOL-dGradedGrowth-2 · reason memory/LIVE.md
+2026-12-20T16:10:16Z draw · re-dispatch · TOOL-dGradedGrowth-2 · 3/14 · 20261220T161016Z-09d6a9
+
+2026-12-20T16:10:16Z dispatch · item 9bad7079 TOOL-dGradedGrowth-2 · reason memory/LIVE.md help/roles.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-2-1-acceptance-ledger.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md memory/project/shell-role.txt tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/handoff.py tools/roles/roles_lib.py

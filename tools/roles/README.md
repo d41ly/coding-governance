@@ -233,7 +233,10 @@ Its `budget` is the bytes its static block measures with that text. The render r
 `roles_lib.read_policy_setting` answers with its catalogue default, for each key of
 `roles_lib.HANDED_POLICY_KEYS` whose backticked spelling the role's text holds. The block is authored, with
 no fact line, so a policy edit after the render refuses nothing at the spawn; with no policy kit no block is
-written and the role falls back to its stated default. The catalogue checker grades the tuple as R17.
+written and the role falls back to its stated default. The catalogue checker grades the tuple as R17, and finds
+a cited key with the function the render uses, `roles_lib.scan_cited_keys` (TOOL-dGradedGrowth-2). The render
+reads the role's whole text, so a key of the tuple that only an overlay unit cites is handed too; a key outside
+the tuple that an overlay unit cites is not, and the checker prints a note naming the unit.
 
 **Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
 blank line, its fact line, a blank line, and the content inside a backtick fence that
@@ -917,13 +920,16 @@ row that no longer offends is counted stale and never red. That home is seeded o
 the memory-tree kit's `legacy_ledger.py seed --home <home> -- python check_roles.py --legacy-rows
 --out {out}`, which `adopt-roles.sh --scaffold` runs; `--legacy-rows` stamps HEAD's full sha on the
 home's `#` header. With no home, one `roles: note: R16 unarmed` line names that command and nothing
-is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): each backticked span of a gov
-role's rendered text naming a key of the policy kit's catalogue, read through `read_register_field` as R2
-reads the layer register, is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS` does not hold the
-key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row maps to the role
-never spells it; and when a member of the tuple names no catalogue key or no citation. With no catalogue,
-one `roles: note: R17 unarmed` line and nothing graded; the summary counts the citations and the routes.
-R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
+is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): a key of the policy kit's
+catalogue, read through `read_register_field` as R2 reads the layer register, that gov's own text of the role,
+its body and closing sections, holds in backticks is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS`
+does not hold the key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row
+maps to the role never spells it; and when a member of the tuple names no catalogue key, or none any role file
+gov ships cites, one the repository excludes included. A key an overlay unit's text cites is a note and never a
+defect (TOOL-dGradedGrowth-2): one `roles: note:` line per unit and key names the unit's tag and each route that
+spawns the role without handing the value, so the unit states the value itself; it counts in no total. With no
+catalogue, one `roles: note: R17 unarmed` line and nothing graded; the summary counts gov's citations and the
+routes. R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
 stage rows, such as the build Skill's steps. It prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its

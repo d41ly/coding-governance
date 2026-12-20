@@ -47,12 +47,14 @@ and only an `inline` task carries the blocks. Every route of today's one adapter
 key, the role and the file that carries its charter, since the charter would reach it twice. With no
 policy kit the render prints one `instructions.task-charter unread` note and takes `when-not-static`.
 THE HANDED POLICY KEYS (TOOL-dFreeFlow-13): each key of `roles_lib.HANDED_POLICY_KEYS` whose backticked
-spelling the role's rendered text holds is handed in the task as an authored `material` block, `### <key>`, a
+spelling the role's rendered text holds, as `roles_lib.scan_cited_keys` finds it and an overlay unit's text
+included, is handed in the task as an authored `material` block, `### <key>`, a
 blank line and the value `roles_lib.read_policy_setting` answers with its catalogue default, so a builder
 rendered here finds the `build.divergence` value its text names. The block carries no fact line, so a policy
 edit after the render refuses nothing at the spawn; with no policy kit no block is written; a refused read
 refuses the render as the reader raises it. `render_policy_blocks` writes them, and the catalogue checker's
-R17 grades the tuple against the roles' citations.
+R17 grades the tuple against the citations of gov's own role text, found by the same function; a key an overlay
+unit cites adds no member to the tuple, and one no route hands is a note there (TOOL-dGradedGrowth-2).
 Where the playbook kit's document registry reads, each block sits in the envelope of its level
 (PLAY-dOrderedCharter-5 S2), opened under its section's heading: the `## Role` body in the agent file's row,
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
@@ -802,13 +804,11 @@ def read_handoff_mode(root):
 
 def render_policy_blocks(root, role_text):
     """The `### <key>` blocks the task hands for the policy keys the role cites (TOOL-dFreeFlow-13 S2): for each
-    member of `lib.HANDED_POLICY_KEYS`, in order, whose backticked spelling `role_text` holds, its heading, a blank
+    member of `lib.HANDED_POLICY_KEYS` `lib.scan_cited_keys` finds in `role_text`, in order, its heading, a blank
     line and the value `lib.read_policy_setting` answers with its catalogue default. A value of None, which no
     policy kit answers, adds no block; a refused read raises RolesError as the reader raises it."""
     blocks = []
-    for key in lib.HANDED_POLICY_KEYS:
-        if "`%s`" % key not in role_text:
-            continue
+    for key in lib.scan_cited_keys(role_text, lib.HANDED_POLICY_KEYS):
         value = lib.read_policy_setting(key, root, with_default=True)
         if value is not None:
             blocks.append("### %s\n\n%s" % (key, value))

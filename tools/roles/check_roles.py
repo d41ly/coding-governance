@@ -171,13 +171,17 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       path that no longer offends is counted stale in the summary and never red. With no home, or a
       failed seed's unarmed one, one `roles: note: R16 unarmed` line names the seed command and
       nothing is graded
-  R17 a policy key a gov role's rendered text cites, a backticked span whose whole content names a key
-      of the policy kit's catalogue, that a route spawning the role does not hand: one defect per
+  R17 a policy key gov's own text of a role cites, its body and closing sections, the key in backticks
+      as `roles_lib.scan_cited_keys`, the handoff render's test, finds it and a key of the policy kit's
+      catalogue, that a route spawning the role does not hand: one defect per
       citation `roles_lib.HANDED_POLICY_KEYS`, read at call time, does not hold, the `handoff.py
       render` route; one per held workflow harness whose stage row maps to the citing role and whose
       text never spells the key; and one per member of that tuple naming no catalogue key, else
-      named by no citation (TOOL-dFreeFlow-13 S3). With no catalogue read, one `roles: note: R17
-      unarmed` line and nothing is graded; the summary counts the citations and the routes graded
+      cited by no role file gov ships, an excluded role's included (TOOL-dFreeFlow-13 S3). A key an
+      overlay unit's text cites is never a defect: where a route spawning the role does not hand it, it
+      is one `roles: note:` line per unit and key naming the unit's tag and each such route, and it
+      counts nowhere else (TOOL-dGradedGrowth-2 S4). With no catalogue read, one `roles: note: R17
+      unarmed` line and nothing is graded; the summary counts gov's citations and the routes graded
 
 WHAT THIS DOES NOT CHECK, because a structural check reads as a semantic one to everybody who did not
 write it: the MEANING of a body; the truth of an `enforced-by` entry; a `tools:` name, which moves
@@ -204,8 +208,9 @@ naming its work order by no file name or naming two, nor whether an `item=` tag 
 loop defines; the renderer checks the tag's shape alone.
 R17 grades the tuple, not that `render_handoff` honours it, which the roles suite's arm observes; a
 harness's spelling of the key, not that it reads the key, hands its value or hands it on the right
-branch; and it does not see a citation outside backticks, a key the overlay declares outside gov's
-catalogue, or a route that is neither `handoff.py render` nor a stage row's harness, such as the build
+branch; that a role obeys a value it is handed; and it does not see a citation outside backticks, a key the
+overlay declares outside gov's catalogue, a citation in a repository's own role row, which carries no body, or
+a route that is neither `handoff.py render` nor a stage row's harness, such as the build
 Skill's steps.
 """
 import functools
@@ -1127,24 +1132,34 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     defects.extend(r16_defects)
     notes.extend(r16_notes)
 
-    # R17 — every policy key a gov role's rendered text cites, a backticked span naming a catalogue key, is handed
-    # on each route that spawns the role: by `handoff.py render` through `lib.HANDED_POLICY_KEYS`, read at call
-    # time, and by each held workflow harness a stage row of the role names, which spells it; and the tuple both
-    # ways against the catalogue and the citations (TOOL-dFreeFlow-13 S3).
+    # R17 — every policy key gov's own text of a role cites is handed on each route that spawns the role: by
+    # `handoff.py render` through `lib.HANDED_POLICY_KEYS`, read at call time, and by each held workflow harness a
+    # stage row of the role names, which spells it; and the tuple both ways against the catalogue and the citations
+    # of every role file gov ships (TOOL-dFreeFlow-13 S3). An overlay unit's text is the repository's, so a key it
+    # cites that a route does not hand is a note naming the unit, never a defect (TOOL-dGradedGrowth-2 S4).
     catalogue, catalogue_why = read_register_field("policy", "catalogue.toml", "key", "name", kit_dir)
     if catalogue is None:
         notes.append("roles: note: R17 unarmed — %s, so no policy key a role cites is graded" % catalogue_why)
         r17_summary = "R17 unarmed"
     else:
-        citations, n_routes = [], 0
-        for slot, r in roles.items():
-            if r.get("origin") != "gov":
-                continue   # a repository row carries no body and cites nothing
+        # `cited_keys` is read from every role file gov ships, one the repository excludes included, so an exclusion
+        # reds no tuple member (S5); `citations` and `unit_cites` from the roles the composition holds.
+        keys, cited_keys, citations, unit_cites, n_routes = sorted(catalogue), set(), [], {}, 0
+        for slot in parsed:
             try:
-                role_text = lib.render_role(kit_dir, slot, memory_root, granted.get(slot, ()))
+                body, units, fields = lib.read_role_parts(kit_dir, slot, memory_root, granted.get(slot, ()))
             except lib.RolesError:
                 continue   # a role that does not render: R5's skip, its defect named above
-            citations += [(slot, k) for k in sorted(set(re.findall(r"`([^`\n]+)`", role_text)) & catalogue)]
+            found = lib.scan_cited_keys(body + "\n\n" + fields, keys)
+            cited_keys.update(found)
+            if roles.get(slot, {}).get("origin") != "gov":
+                continue   # out of the composition, so no route spawns it
+            citations += [(slot, key) for key in found]
+            for unit, unit_text in units:   # (tag, key) -> the roles it reaches, then the routes not handing it
+                for key in lib.scan_cited_keys(unit_text, keys):
+                    unit_cites.setdefault((unit.tag, key), ([], []))[0].append(slot)
+        for (_tag, key), (slots, unhanded) in unit_cites.items():
+            unhanded += ["handoff.py render to %s" % s for s in slots if key not in lib.HANDED_POLICY_KEYS]
         for slot, key in citations:
             n_routes += 1
             if key not in lib.HANDED_POLICY_KEYS:
@@ -1163,13 +1178,19 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                 if isinstance(row, dict) and isinstance(row.get("role"), str):
                     spawned.setdefault(row["role"], row.get("key"))
             graded = [(slot, key) for slot, key in citations if slot in spawned]
-            text = lib.load_text(path) if graded else ""
+            text = lib.load_text(path) if graded or unit_cites else ""
             for slot, key in graded:
                 n_routes += 1
                 if key not in text:
                     add_defect(path, "R17", "the workflow %s spawns %s as stage %s, whose text cites the policy key "
                                "`%s`, and this harness never spells it" % (w.get("name"), slot, spawned[slot], key))
-        cited_keys = {key for _slot, key in citations}
+            for (_tag, key), (slots, unhanded) in unit_cites.items():
+                unhanded += ["the workflow %s to %s" % (w.get("name"), s) for s in slots
+                             if s in spawned and key not in text]
+        for (tag, key), (_slots, unhanded) in unit_cites.items():
+            if unhanded:
+                notes.append("roles: note: %s#%s cites the policy key `%s`, whose value is not handed by %s; state "
+                             "the value in the unit's own text" % (lib.OVERLAY_FILE, tag, key, ", ".join(unhanded)))
         for key in lib.HANDED_POLICY_KEYS:
             if key not in catalogue:
                 add_defect(lib.__file__, "R17", "HANDED_POLICY_KEYS holds `%s`, which names no key of the policy "
