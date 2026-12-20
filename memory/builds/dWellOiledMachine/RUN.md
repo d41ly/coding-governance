@@ -1567,3 +1567,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T11:59:43Z fix-pass · item TOOL-dWellOiledMachine-1016 · reason reds 0 · CONVERGED
 
 2026-12-20T13:27:48Z rescope · item add TOOL-dWellOiledMachine-1019 · reason push-main --prepare walks this build's upgrade steps over gov first, and two stop it: a witness that runs a whole resume tick over every worktree inside two minutes, and one that reads the spawn guard's wiring in the settings file alone
+
+2026-12-20T14:35:45Z dispatch · item db3946d0 TOOL-dWellOiledMachine-1019 · reason WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/project/landed-steps.txt tools/govkit/registry.toml tools/govkit/selftest.py tools/govkit/steps/spawn_guard_pack.py tools/govkit/steps/unattended_dissolve.py tools/govkit/upgrade_steps.py tools/hooks/README.md tools/hooks/kit.toml tools/roles/README.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1019-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md memory/map/generated/symbols.json
