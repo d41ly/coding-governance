@@ -301,7 +301,7 @@ def run_case_actor(root, _plant):
     return out
 
 
-CASE_RUNS = {"journal": run_case_journal, "git-hook": run_case_git_hook, "trip": run_case_trip,
+CASE_RUNS = {"journal": run_case_journal, "git-hook": run_case_git_hook, "trip": run_case_trip,  # census: kept alias-compare homonym: a fixture case name
              "actor": run_case_actor}
 
 

@@ -1240,6 +1240,10 @@ key = "commit-msg"
 stage = ["step.build"]
 
 [[hook]]
+key = "prepare-commit-msg"
+stage = ["step.build"]
+
+[[hook]]
 key = "pre-commit"
 stage = ["step.build"]
 
@@ -1269,6 +1273,10 @@ stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
 key = "PostToolUse {prefix}/runtime/mail-notice.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
+key = "PostToolUse {prefix}/runtime/map-reads.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]

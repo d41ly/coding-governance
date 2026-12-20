@@ -663,7 +663,7 @@ reason as that run's landing, lists no run record rotated outside the driver, an
 the shapes of `READER_SHAPES`, one row each: a call whose first argument is the key as a string
 literal (`resolve("k")`, `mirror.get('k')`, the literal free to hold the other quotes) in a
 `CALL_SUFFIXES` file, a `.py`, `.js`, `.mjs` or `.cjs` one, a key joined around a name inside a
-quoted segment (`resolve('budgets."' + name + '"')`, read as `budgets."{name}"`), `policy.py get k`,
+quoted segment (`resolve('budgets."' + name + '"')`, read as `budgets."{name}"`), `policy.py get k` or the shim's `policy-shim.sh get k`,
 the key optionally quoted, in a `.sh` file or under `.githooks/`, and, in a `CALL_SUFFIXES` file, a
 call passing a bound name, `resolve(KEY)` (TOOL-dLandedOwners-2, TOOL-aDeferredReader-3). That row
 matches zero-width at every call opening not preceded by a word character, `$` or `.`, or preceded
@@ -906,7 +906,7 @@ only call names its sibling `fixture.exact`) and `constant-unread` (TOOL-dLanded
 `KEY` named only in a message tuple, `resolve(KEY)` in a file binding no `KEY`, and, TOOL-aDeferredReader-3,
 `"%s".format(KEY)`, a method opened after a quote and `.`). Green: `unlanded` (`OPEN` landed), `no-build` (owner
 `bAbsent`, no build folder) and `tree-not-history` (`OPEN` landed, `CLOSED` in the working tree), each
-grading nothing and printing the announce line; `reader-python`, `reader-cli` and `reader-js`, one
+grading nothing and printing the announce line; `reader-python`, `reader-cli`, `reader-shim` and `reader-js`, one
 shape each; `pattern-read` (`policy.py get "fixture.$name"` reads `fixture.*`); and `reader-constant`
 (a column-0 `KEY` passed to a call nested in another call's arguments); and, each plant its key's
 only read (TOOL-aDeferredReader-3), `reader-js-constant` (a column-0 JavaScript `const KEY` passed

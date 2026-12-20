@@ -534,7 +534,7 @@ render's `--for`, and nothing is spawned.
 
 Repositories that installed the kit before this change hold the retired role `gov-session`. The roles
 kit's upgrade step `roles/gov-session-to-intake` removes its file and its row of `.claude/roles.json` on
-your next `govkit update`. A `repo.house.gov-session` unit in your overlay is your own text: the step
+your next `govkit update`. A house-rule unit for `gov-session` in your overlay is your own text: the step
 keeps it and names it.
 
 ## What the hooks refuse

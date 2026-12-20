@@ -389,7 +389,7 @@ runtime call no hook sees.
 every level resolved; an index without it adds no rule and prints nothing, and one whose `effort` is
 not the renderer's shape is a broken index. The hook spawns no interpreter and reads no policy file.
 
-On a call rule 6 admitted, the model is an `Agent` call's own `model`, else the `message.model` of the
+On a call rule 6 admitted, the model is an `Agent` call's own `model`, else the `model` of the `message` of the
 last main-chain assistant entry of the payload's `transcript_path`, read whole, `<synthetic>`
 skipped. Its profile is the one whose `match` holds a word of the id, else the default tables.
 

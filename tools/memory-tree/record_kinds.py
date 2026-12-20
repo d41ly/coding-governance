@@ -228,7 +228,7 @@ REF_HOME = "refs/gov/"
 GIT_OWN = ("HEAD", "ORIG_HEAD", "FETCH_HEAD", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD",
            "COMMIT_EDITMSG", "config", "description", "hooks", "index", "info", "logs", "objects",
            "packed-refs", "refs", "worktrees", "modules", "lost-found", "shallow", "gc.log",
-           "*.lock", "MERGE_MSG", "MERGE_MODE", "AUTO_MERGE", "REBASE_HEAD", "rebase-merge", "rebase-apply",
+           "*.lock", "MERGE_MSG", "MERGE_MODE", "MERGE_RR", "AUTO_MERGE", "REBASE_HEAD", "rebase-merge", "rebase-apply",
            "sequencer", "BISECT_*", "rr-cache", "gc.pid", "lfs", "SQUASH_MSG", "TAG_EDITMSG", "NOTES_MERGE_*",
            "fsmonitor--daemon*", "gitk.cache")
 UNARMED = "unarmed"

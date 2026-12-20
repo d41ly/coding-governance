@@ -793,7 +793,7 @@ def check_plant_compact_card() -> tuple[bool, str]:
     spec = "memory/builds/fx/spec/2026-12-06-spec-TOOL-zSessionFixture-1.md"
     brief = "memory/builds/fx/prompts/2026-12-06-prompt-TOOL-zSessionFixture-1-brief.md"
     for rel, text in ((spec, "# TOOL-zSessionFixture-1 — a fixture unit\n\n**Status:** SPECCED · rev-1 · 2026-12-06 · node z · Tier-1\n"),
-                      (brief, "# Brief — fx: a fixture\n\n**Serves:** research TOOL-zSessionFixture-1\n")):
+                      (brief, "# Brief — fx: a fixture\n\n**Serves:** research TOOL-zSessionFixture-1\n")):  # census: kept cause-writer fixture: a record head its fixture plants
         (clone / rel).parent.mkdir(parents=True, exist_ok=True)
         (clone / rel).write_text(text, encoding="utf-8", newline="\n")
     run_git(clone, "add", "-A")

@@ -2579,6 +2579,8 @@ request | : | --request x.md
 request-draw | : | --request-draw 0123456789ab --cause route-back --item i
 entry-claim | : | --entry-claim tRun --request 0123456789ab
 request-consent | : | --request-consent 0123456789ab
+request-publish | : | --request-publish 0123456789ab
+request-check | : | --request-check 0123456789ab
 feed | : | --feed check
 no conf, rc 2 | rm -f .unattended.conf | --status tRun
 a conf holding declare, rc 2 | printf 'declare LANDER_MODE=\"bogus\"\\n' >> .unattended.conf | --status tRun
@@ -4727,6 +4729,8 @@ run_hostile_verb() { # verb · value
     request-draw) run --request-draw 0123456789ab --cause route-back --item "$2" ;;
     entry-claim)  run --entry-claim tRun --request 0123456789ab --pieces "$2" ;;
     feed)         run --feed check "$2" ;;
+    lease)        run --lease renew build tRun --witness "$2" ;;
+    quiesce)      run --quiesce tRun --request "$2" ;;
     rescope)     run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
     close)        run --close tRun --override closing-review-recorded --reason "$2" ;;
     abort)        run --abort tRun --code fork-unresolvable --reason "$2" ;;
@@ -4737,7 +4741,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4833,7 +4837,8 @@ register|the RUN_CLAIMS switch: off in this conf, the verb prints register — o
 mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off before it reads a word
 request|the value is the request file path, and a path that is not a readable file has no content key to derive
 request-draw|the request it draws on has no record and no kept text, so the item is never read
-entry-claim|the RUN_CLAIMS switch: off in this conf, the claim is refused before it reads a word'
+entry-claim|the RUN_CLAIMS switch: off in this conf, the claim is refused before it reads a word
+quiesce|the RUN_CLAIMS switch: off in this conf, so no lease is read and the request id is never recorded'
 _rf_exempt_verbs=$(printf '%s\n' "$_rf_exempt" | cut -d'|' -f1)
 for _rf_v in $_rf_matrix; do
   _rf_rc=$(printf '%s\n' $_rf_oneline | sed -n "s/^$_rf_v=//p")
@@ -4864,6 +4869,9 @@ hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
 hit "$(run_hostile_verb request 'yes\nphase: LANDED')" "request — not written · the request file is not readable"
 hit "$(run_hostile_verb request-draw 'yes\nphase: LANDED')" "not drawn · no request record and no kept text"
 hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written — RUN_CLAIMS is not on"
+# --lease needs no exemption, because the switch off is an outcome there: its one line, exit 0.
+hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
+hit "$(run_hostile_verb quiesce 'yes\nphase: LANDED')" "RUN_CLAIMS is not on, so no lease is read"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte
 # ---- on this node's bash (see the attest arm above).

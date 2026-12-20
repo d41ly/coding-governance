@@ -690,9 +690,9 @@ READER_SHAPES = (
     # `budgets."{name}"` (S27)
     (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(['\"])([^'\"\n]*\.\")\1[ \t]*\+[ \t]*([A-Za-z_$][\w$.]*)[ \t]*\+[ \t]*(['\"])\"\4")),
-    # the reader CLI's get: policy.py get k, "$kit/policy.py" get "k" | ...
+    # the reader CLI's get, by policy.py or the kit's shell shim: policy.py get k, "$kit/policy-shim.sh" get "k" | ...
     ((".sh", ".githooks/"),
-     re.compile(r"policy\.py[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
+     re.compile(r"policy(?:\.py|-shim\.sh)[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
     # a key passed by a bound name: resolve(KEY), read(root, resolve(root, KEY)), f(rev=KEY) and
     # require(helper).readPolicy(KEY, ...), each argument a name MODULE_CONSTANT, LOCAL_BINDING or
     # FOR_BINDING binds in the same file. The name opens after no word character, `$` or `.`, or
@@ -4353,6 +4353,8 @@ RC_CASES = {
     "no-build": ([(RC_KEY, "bAbsent")], "CLOSED", "CLOSED", {}, None, 0),
     "reader-python": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED", {"consumer.py": RC_CALL}, None, 1),
     "reader-cli": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED", {"consumer.sh": RC_CLI}, None, 1),
+    "reader-shim": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                    {"consumer.sh": 'value=$(bash "$kit/policy-shim.sh" get fixture.planted)\n'}, None, 1),
     "reader-js": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                   {"consumer.js": "const value = mirror.get('fixture.planted');\n"}, None, 1),
     "not-a-reader": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",

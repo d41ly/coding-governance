@@ -185,6 +185,7 @@ RESUME_ATTEMPTS_DEFAULT = 6    # resume-tick.sh's kit defaults
 RESUME_TURNS_DEFAULT = 40
 LAUNCHED = "launched"
 EXECUTOR_IDLE_SECONDS = 300    # the session executor exits once this long with no handed ticket and no act
+HOLD_CEILING_KEY = "runtime.hold-ceiling"
 HOLD_CEILING_DEFAULT = "6"     # the policy kit's catalogue defaults for runtime.hold-ceiling and runtime.act-ceiling,
 ACT_CEILING_DEFAULT = "1.5"    # hours, taken where `get` refuses (TOOL-dWellOiledMachine-47 S1, S4)
 
@@ -929,7 +930,7 @@ class Supervisor:
         except ValueError:   # `none`, absent, or not the recorder's instant
             reset = None
         if reset is None and last.get("reset") == "none":
-            hours, _text = read_ceiling_hours(self.here, self.repo, "runtime.hold-ceiling", HOLD_CEILING_DEFAULT)
+            hours, _text = read_ceiling_hours(self.here, self.repo, HOLD_CEILING_KEY, HOLD_CEILING_DEFAULT)
             reset = datetime.datetime.fromtimestamp(float(last.get("t", 0)) + hours * 3600,
                                                     datetime.timezone.utc).replace(microsecond=0)
         if reset is None or reset <= datetime.datetime.now(datetime.timezone.utc):
@@ -953,7 +954,7 @@ class Supervisor:
         hands the build's leases over past it; a hold already declared keeps its first deadline."""
         if self.held_act is not None:
             return None
-        hours, _text = read_ceiling_hours(self.here, self.repo, "runtime.hold-ceiling", HOLD_CEILING_DEFAULT)
+        hours, _text = read_ceiling_hours(self.here, self.repo, HOLD_CEILING_KEY, HOLD_CEILING_DEFAULT)
         record = owner or "none"
         try:
             rc = waits.declare_wait("limit-hold", record, self.slug, "-", int(hours * 3600), outcome="hand-over",

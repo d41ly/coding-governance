@@ -38,3 +38,9 @@ roles/house-overlays-to-instructions	1	b3e896d79fd1964956961000d8bb0169b65623a5	
 roles/reviewers-to-gov-reviewer	1	b3e896d79fd1964956961000d8bb0169b65623a5	carried:TOOL-dBoundRoles-18
 codebase-map/retire-reuse-lookup	1	7fb748236261729e0889313cf6b9514f68c004a1	carried:TOOL-dLinkedLibrary-3
 codebase-map/reuse-lookup	1	7fb748236261729e0889313cf6b9514f68c004a1	carried:TOOL-dLinkedLibrary-3
+kickoff-manifest/card-into-binding	1	ecdd65510af74215f1dd7b7871c6a3c2efef4777	carried:TOOL-dWellOiledMachine-38
+roles/gov-session-to-intake	1	eb10684b405abaf888cc8aa5cf2bb84234791b9e	carried:TOOL-dWellOiledMachine-42
+runtime/node-salt-to-secret-ref	1	73c5498b3edbe157b3eedd9f4a4a766d11ec87aa	carried:TOOL-dWellOiledMachine-992
+runtime/resume-tick-to-runtime	1	49e8d0c543969383d60bc30c00b1048479a7623f	carried:TOOL-dWellOiledMachine-28
+runtime/unattended-hooks-to-packs	1	49e8d0c543969383d60bc30c00b1048479a7623f	carried:TOOL-dWellOiledMachine-28
+unattended/resume-schedule-retired	1	49e8d0c543969383d60bc30c00b1048479a7623f	carried:TOOL-dWellOiledMachine-28

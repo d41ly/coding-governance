@@ -6318,7 +6318,7 @@
     "tests": [
       "feature.runtime"
     ],
-    "purpose": "arms the runtime launcher and the spike decoder, then every runtime module's own fixture",
+    "purpose": "arms the runtime launcher and each module's own fixture",
     "argv": [
       "python",
       "{prefix}/runtime/selftest.py",

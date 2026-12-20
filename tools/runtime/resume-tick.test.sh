@@ -357,7 +357,7 @@ check_same "AC2 a LIVE record exits 0" "$RC" "0"
 check_hit "$OUT" "resume-tick: tRun · $FX · beat · unattended: beat — tRun · skipped: RUN_CLAIMS is off" "AC2 a LIVE record takes the beat row, which names the switch it is off by"
 check_same "AC2 a LIVE record consults neither login nor the stub" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
 # ...and the login probe's bound is a bound on the CLOCK, not on the verdict
-# (`memory/gotchas/bounded-through-a-pipe-is-unbounded`): a stub whose `auth status` leaves a
+# (`memory/gotchas/bounded-through-a-pipe-is-unbounded.md`): a stub whose `auth status` leaves a
 # sleeper behind holding its stdout answers logged-out, and the tick returns while the sleeper still
 # runs rather than when it ends. The arm asserts the orphan is ALIVE once the tick has returned,
 # because the message half of this class is always right and a clock under a pool measures the node.
@@ -498,7 +498,7 @@ kill "$SLEEP_PID" 2>/dev/null; wait "$SLEEP_PID" 2>/dev/null; SLEEP_PID=""
 # ---- and no attempt line was added. Seeded on the launched pid since TOOL-aSparedHolder-1, because
 # ---- a live RECORDED pid the tick did not launch is never a kill target at all (AC4). RED against a
 # ---- tick copy with the two calls swapped — the sleep is gone, which is a killed session with no
-# ---- resumer (`memory/gotchas/destructive-step-before-its-precondition`).
+# ---- resumer (`memory/gotchas/destructive-step-before-its-precondition.md`).
 sleep 300 & SLEEP_PID=$!
 WPID=$(derive_winpid "$SLEEP_PID")
 if [ -n "$WPID" ]; then

@@ -1690,9 +1690,9 @@ and `ask` for a request whose intake holds receipts and none ratifies, printing 
 <disposition> · intake <origins> does not ratify`. Such a request reaches your breakpoint or an ask, and
 never a build of its own.
 
-**The interim roots are drained from 2026-12-14.** Until then a build README and a claim were roots of
+**The interim roots are drained from 2026-12-28.** Until then a build README and a claim were roots of
 the record walk that needed no cause. The registry's `build-readme` and `claim` rows now carry
-`root-until = "2026-12-14"`: a README opened on or after that date needs a `caused-by:` in its front
+`root-until = "2026-12-28"`: a README opened on or after that date needs a `caused-by:` in its front
 matter, and a claim cached after it is read through its `content-key`. The cause resolves as a family id,
 a record key, an intake key this machine holds (`python record_causes.py --print-intake-keys` from the
 memory-tree kit's folder lists them), an act or a session. `gov_record.py new build-readme` writes
@@ -2167,7 +2167,7 @@ them, newest first. Then the verb runs its steps, each printing `life — <step>
 
 - `pause` holds the run (`unattended.sh --hold <slug> --code host-owner-action --until owner
   --keepalive-unreachable <this node's fleet tag>`) where the build has a run-state file, records the loop move
-  into `paused` on `item.life.request`, and declares a `pause` wait. A dirty working tree refuses the hold, and
+  into `paused` on `--item item.life.request`, and declares a `pause` wait. A dirty working tree refuses the hold, and
   the pause then prints `life — refused · <slug> · <the driver's line>` and moves nothing.
 - `resume` records the move back to the state the pause left, and the resume's request wakes the pause wait. A
   held run stays held: resuming it is a take-over that needs a keepalive id, which a terminal does not hold, so
@@ -2181,7 +2181,7 @@ them, newest first. Then the verb runs its steps, each printing `life — <step>
      snapshot is written, the close stops here with exit 2, before any lease is closed.
   4. Every unit lease and the build lease are written `withdrawn`, and every message gets a `mailbox-message`
      record in the build folder before the mail refs are pruned (`--unlease`).
-  5. The loop move into `withdrawn` or `superseded` is recorded on `item.life.close`.
+  5. The loop move into `withdrawn` or `superseded` is recorded on `--item item.life.close`.
 
   Each step is skipped when its result already stands, so running the command again finishes a close that a crash
   left half done.
@@ -2281,9 +2281,9 @@ the tree, the index nor any branch, and commits nothing. To get the work back, r
 journal with the session, the build, the item in flight and the trigger, `auto` or `manual`.
 
 **What a summary keeps.** The playbook's entry-files scope writes a `# Compact instructions` section
-under root `CLAUDE.md`'s imports, made of the instruction units scoped `unit.compact-instructions`;
+under root `CLAUDE.md`'s imports, made of the instruction units with `scope = ["unit.compact-instructions"]`;
 the harness re-reads that file after a compaction. With no such unit the pointer is its imports alone.
-The keep-list unit `unit.runtime.compact-keep-list` is proposed to the owner and is not yet in the
+The runtime kit's keep-list unit is proposed to the owner and is not yet in the
 runtime kit's manifest.
 
 ## The card at a kickoff

@@ -89,8 +89,8 @@ lifecycle = "current-state"
 check = "memory hygiene"
 purpose = { text = "the build README's declared front-matter schema, with unknown keys refused; writer item not named", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:467" }
 root = true
-root-until = "2026-12-14"
-cardinality = { supersedes = { per-source = "many", per-target = "1" } }
+root-until = "2026-12-28"
+cardinality = { supersedes = { per-source = "many", per-target = "1" }, caused-by = { per-source = "1", per-target = "many" } }
 
 [[record-kind]]
 name = "spec-audit"
@@ -536,7 +536,7 @@ lifecycle = "append-only"
 check = "build-index selftest"
 purpose = { text = "the claim ref on the remote and the ask-family counter ref (`gap-mem-13`); `entry.claim` writes the claim", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:468" }
 root = true
-root-until = "2026-12-14"
+root-until = "2026-12-28"
 
 [[record-kind]]
 name = "orientation-cards"
@@ -546,7 +546,7 @@ home = ["<git-common-dir>/orientation/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
 writer = "manifest-check.sh --card"
-readers = ["card:route", "card:reuse", "task:in", "task:todo", "task:reuse"]
+readers = ["card:route", "card:reuse", "task:in", "task:reuse"]
 lifecycle = "out"
 check = "record-kinds"
 purpose = { pending = "TOOL-dTotalRecall-110" }
@@ -625,7 +625,7 @@ purpose = { pending = "TOOL-dTotalRecall-110" }
 name = "health-logs"
 tag = "record.health-logs"
 layer = "layer.runtime"
-home = "<git-common-dir>/procmon-stamp"
+home = ["<git-common-dir>/procmon-stamp", "<git-common-dir>/health.log"]
 id-rule = ""
 schema = { form = "rows", fields = [] }
 writer = "procmon-hook.js"

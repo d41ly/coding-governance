@@ -265,7 +265,7 @@ class World:
         self.write_build(GY, [(f"TOOL-{GY}-{n}", n) for n in (4, 5)], "2026-01-01")
         self.write_build(HZ, [(f"TOOL-{HZ}-1", 1)], "2026-01-01")
         self.write_file(na / "memory" / "builds" / FX / "build" / f"2026-01-05-build-TOOL-{FX}-3-stream-plan-1.md",
-                        f"**Serves:** stream-plan TOOL-{FX}-3 TOOL-{FX}-4\n\n# TOOL-{FX}-3 stream-plan 1\n\n```toml\n"
+                        f"**Serves:** stream-plan TOOL-{FX}-3 TOOL-{FX}-4\n\n# TOOL-{FX}-3 stream-plan 1\n\n```toml\n"  # census: kept cause-writer fixture: a record head its fixture plants
                         f'[[stream]]\nname = "tooling"\nunits = [{{ id = "TOOL-{FX}-3", order = 1 }}, '
                         f'{{ id = "TOOL-{FX}-4", order = 2 }}]\n```\n')
         for name, (sid, _user, tag) in NODES.items():

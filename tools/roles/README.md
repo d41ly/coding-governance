@@ -454,7 +454,7 @@ of its return.
 |---|---|---|
 | role | the agent's meta `agentType`; for a direct spawn, else the marker's `role` | `unknown` |
 | effort | the agent transcript's last `effort` | `unknown` |
-| model | the transcript's last `message.model`; for a direct spawn, else the call's `resolvedModel` | `unknown` |
+| model | the `model` of the transcript's last `message`; for a direct spawn, else the call's `resolvedModel` | `unknown` |
 | unit or label | the marker's `unit`, else the meta's `description`; for a harness agent, the one unit id its journal label names, else the label | `unknown` |
 | prompt | the handoff and its marker's `path`; for a harness agent, the call's `briefPath`, else its `scriptPath` | `unknown` |
 | writes, gates | the role index's `writes` and `gates` for the role | `none` |

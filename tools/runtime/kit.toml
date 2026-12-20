@@ -17,6 +17,11 @@ requires = ["policy"]
 # to order. Nothing here needs it first: `run_fragment_merges` wires every landed fragment after all kits land.
 requires_if = [{ kit = "settings-merge", why = "TOOL-dWellOiledMachine-28 S1: this kit ships the four hook fragments the unattended kit shipped before it dissolved (gate-guard, stop-guard, stall-recorder, mail-notice), and govkit's run_fragment_merges wires them through the target's own settings-merge.py once every kit has landed, so the install order needs no edge. Where settings-merge is not selected each fragment lands UNWIRED and govkit says so, as the roles and memory-recall fragments do. A DECLARATION `govkit selfcheck` grades: it SELECTS no kit, and a plain `requires` closed a cycle with settings-merge's own edge to this kit" }]
 
+# The layer check reads the word `runlog` in journal.py as a probe of the kit of that name (TOOL-dWellOiledMachine-1010 S6).
+optional = [
+  { part = "journal.py", point = "point.runtime.reading", fallback = "the word is the journal pocket's directory name in the common git dir, and no runlog kit is read" },
+]
+
 # THE NODE FLOOR, declared once (TOOL-dWellOiledMachine-36 S8, §8 F1): node runs every hook fragment that names no
 # interpreter, and 22 is the lowest major a node ran the hook suites green on. Each kit shipping such a fragment
 # declares `toolchain = ["node"]`; `conformance.py --check-toolchain` checks both ways, and `unattended.sh

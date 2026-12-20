@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1010 — sixteen declaration legs green: registries, catalogues, ledgers and one charter render that did not say what the tree holds
 
-**Status:** INPROGRESS · rev-1 · 2026-12-19 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 103 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-20 · node a · Tier-2 · base 0fa8c8abffedf9fbe8ac6a5a88c5bcc81630cbc6 · streams tooling · order 103 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1010-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1010-acceptance-ledger.md) | journal | — |
 | [2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90.md) | widen | — |
 | [2026-12-19-prompt-TOOL-dWellOiledMachine-1010-adopt-brief.md](../prompts/2026-12-19-prompt-TOOL-dWellOiledMachine-1010-adopt-brief.md) | journal | — |
 

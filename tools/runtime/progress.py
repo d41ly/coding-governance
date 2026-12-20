@@ -363,7 +363,8 @@ def write_replay_record(repo, paths, read, marked, false_pos, limit):
     target = pathlib.Path(repo) / REPLAY_RECORD.format(date=date)
     rows = "\n".join(f"| `{p}` | {u} | {n} | {'yes' if c else 'no'} |" for p, u, n, c in marked) or "| — | — | — | — |"
     target.write_text(
-        "**Serves:** research TOOL-dWellOiledMachine-46\n\n"
+        "**Serves:** research TOOL-dWellOiledMachine-46\n"
+        "**Caused-by:** TOOL-dWellOiledMachine-46\n\n"
         "# TOOL-dWellOiledMachine-46 — the progress detectors replayed over the recorded run logs\n\n"
         f"`python progress.py replay --write` over {len(paths)} run record(s), {read} read, at "
         f"`runtime.no-progress` {limit}, each Timeline `dispatch` row of a unit one act and a commit whose subject "
