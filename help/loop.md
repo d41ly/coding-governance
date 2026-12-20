@@ -1103,7 +1103,7 @@ The unattended driver's `--plan` prints the engine's answer as its `next:` line,
 shapes it always printed, and beneath it a `frontier:` line naming the frontier's tags, or
 `frontier: none`. `--status` prints the engine's lines after its status line.
 
-- **Read a build's position:** `python tools/loop/position.py <slug>` prints a `position —` line with <!-- usage: script:tools/loop/position.py c1931acf -->
+- **Read a build's position:** `python tools/loop/position.py <slug>` prints a `position —` line with <!-- usage: script:tools/loop/position.py ea88109e -->
   the state, the step, the answer and its reason, one `unit —` line per unit, the `next —` item with
   its actor and its instance key, a `frontier —` line, one `refusal —` line per refusal the run
   recorded with its item, key and reason and a typed one's rule, remedy and actor, each `interrupt —`, then every file and ref it read as
