@@ -407,13 +407,13 @@ run "F2 a --selftest FLAG on another file -> allow"  0 "$B" 'python3 '"${PFX}${M
 # manifest naming no suite would otherwise certify parity by grading nothing), every graded argv is
 # a hit, and graded plus PRINTED exemptions equals the manifest's own count — so no unannounced skip
 # is left to grow.
-# THE ONE EXEMPTION RULE is a ceiling, not a flag (TOOL-aClearedLedger-3). A leg whose argv carries
-# one of DIRECT_CHECK_WORDS — `--selftest`, `--fixture` or the bare `fixture` — and whose manifest
-# `ceiling` is at or under DIRECT_CHECK_BOUND is the seconds-long direct check the child prompt
-# admits, exempt by that fact and printed with its ceiling. A leg in such a form ABOVE the bound is
-# a suite by cost and is GRADED like every other leg: the hook's row D6 reads the same manifest and
-# must deny it, so no flag-form suite is declared here by name. The bound is the manifest's own
-# default ceiling, because a bound under it exempts nothing and names every direct-check form. The
+# THE ONE EXEMPTION RULE is a ceiling, not a flag (TOOL-aClearedLedger-3), and not a word either
+# (TOOL-dWellOiledMachine-1016). A leg whose manifest `ceiling` is at or under DIRECT_CHECK_BOUND is
+# the direct check the child prompt admits, whatever its argv, exempt by that fact and printed with
+# its ceiling. A leg ABOVE the bound is a suite by cost and is GRADED: the hook's row D6 reads the
+# same manifest and must deny it, so no such suite is declared here by name. A row D4 shape at or
+# under the bound is exempt too, so this arm does not grade it. The bound is the manifest's own
+# default ceiling, because a bound under it exempts nothing and names every direct check. The
 # bound and the word list are this suite's own restatement, pinned to the hook's exports below.
 # The declared list is asserted live: a stale name reds. It holds one member:
 #   test_recall_floor.py — the pytest `test_*.py` convention, gov-only, 12 s to 34 s in the ledger.
@@ -428,7 +428,7 @@ PARITY_EXEMPT='test_recall_floor.py'
 # because the arm class "a manifest suite in flag form" below runs it once more over a planted
 # population, which is how the rule is seen to red.
 check_parity() {
-  local legs=$1 hook=$2 pop ceil script cmd payload w direct
+  local legs=$1 hook=$2 pop ceil script cmd payload
   # One TAB-separated row per leg: ceiling, the script's basename, the argv. `tr -d '\r'`: a
   # Windows python writes CRLF to a pipe, and a CR on the basename made the exemption never match —
   # observed while writing this arm, and the stale-exemption clause is what said so.
@@ -446,10 +446,8 @@ for l in json.load(open(sys.argv[1], encoding="utf-8")):
       exempt_seen="$exempt_seen $script"; skipn=$((skipn+1))
       echo "     skip: $script — declared exempt (ceiling ${ceil}s), see the comment above: $cmd"; continue ;;
     esac
-    direct=0
-    for w in $DIRECT_CHECK_WORDS; do case " $cmd " in *" $w "*) direct=1 ;; esac; done
-    if [ "$direct" = 1 ] && [ "$ceil" -le "$DIRECT_CHECK_BOUND" ]; then
-      skipn=$((skipn+1)); echo "     skip: a direct check at or under the ${DIRECT_CHECK_BOUND}s bound (ceiling ${ceil}s): $cmd"
+    if [ "$ceil" -le "$DIRECT_CHECK_BOUND" ]; then
+      skipn=$((skipn+1)); echo "     skip: a leg at or under the ${DIRECT_CHECK_BOUND}s bound (ceiling ${ceil}s): $cmd"
       continue
     fi
     popn=$((popn+1))
@@ -743,6 +741,7 @@ cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/messa
 printf '%s\n' '#!/usr/bin/env bash' 'd=$(cd "$(dirname "$0")" && pwd)' '[ "${1:-}" = --dir ] && { printf "%s\n" "$d"; exit 0; }' 'exec bash "$d/unattended.sh" "$@"' > "$KIT/driver.sh"
 cp "$RENDER_MESSAGE" "$RM_HOME"
 ASK_HOOK="$KIT/gate-guard.js"
+run_planted() { local HOOK=$ASK_HOOK; run "$@"; }
 printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"
 export GG_LIVENESS="$TMP/liveness.txt"
 unset GG_LIVENESS_RC
@@ -888,12 +887,11 @@ else echo "FAIL Q17 the fragment's matcher [$want] != the hook's TOOLS plus ASK_
 # The hook reads the manifest in the directory above its own, so these arms run the kit copy above
 # beside a PLANTED manifest at $TMP: two legs in a direct-check form, at the ceiling each arm names.
 # The real manifest's legs cross the bound whenever a ceiling is re-derived; a planted one does not.
-# build_manifest <ceiling> [extra-row] — <extra-row> is a JSON object appended to the list.
+# build_manifest <ceiling> [extra-row] — <extra-row> is one or more JSON objects appended to the list.
 build_manifest() {
   printf '[{"name":"planted flag suite","chunk":"selftests","ceiling":%s,"argv":["python3","{prefix}/zz-kit/planted_suite.py","--selftest"]},\n {"name":"planted fixture suite","chunk":"selftests","ceiling":%s,"argv":["python","{prefix}/zz-kit/planted_cases.py","--fixture","--strict-from","zz/cases/"]}%s]\n' \
     "$1" "$1" "${2:+,$2}" > "$TMP/gate-legs.json"
 }
-run_planted() { local HOOK=$ASK_HOOK; run "$@"; }
 M_FLAG='python3 '"${PFX}"'zz-kit/planted_suite.py --selftest'
 M_FIX='python '"${PFX}"'zz-kit/planted_cases.py --fixture'
 build_manifest 900
@@ -962,15 +960,21 @@ run_planted "D6 a runner beside the leg, manifest absent -> deny"         2 "$B"
 printf '{' > "$TMP/gate-legs.json"
 run_planted "D6 the over-bound leg, manifest unparsable -> allow"         0 "$B" "$M_FLAG"
 run_planted "D6 a runner beside the leg, manifest unparsable -> deny"     2 "$B" "$M_BOTH"
-# The parity rule's own failing case: a leg above the bound in NO direct-check form is a suite
-# convention neither the word shapes nor row D6 reads, and the rule must name it — and must not
-# name the flag-form leg beside it, which row D6 denies.
-build_manifest 900 '{"name":"planted bare suite","chunk":"selftests","ceiling":900,"argv":["python3","{prefix}/zz-kit/planted_bare.py"]}'
+# TOOL-dWellOiledMachine-1016: a leg above the bound in NO direct-check form, read at the command word
+# alone: its whole argv is the leg, a case word scopes it, and a command that only names it passes.
+M_BARE='python3 '"${PFX}"'zz-kit/planted_bare.py'
+build_manifest 900 '{"name":"planted bare suite","chunk":"selftests","ceiling":900,"argv":["python3","{prefix}/zz-kit/planted_bare.py"]},{"name":"planted node suite","chunk":"selftests","ceiling":900,"argv":["node",".githooks/planted_bare.js"]}'
+run_planted "D6 a bare script above the bound -> deny"                    2 "$B" "$M_BARE"
+run_planted "D6 the bare script with a case word -> allow"                0 "$B" "$M_BARE one-case"
+run_planted "D6 a cat of the bare script -> allow"                        0 "$B" "cat ${M_BARE#python3 }"
+# The parity rule's own failing case: a leg above the bound behind `node`, a launcher the grammar does
+# not skip, which neither the word shapes nor row D6 reads. The rule must name it — and must not name
+# the flag-form legs or the bare script beside it, which row D6 denies.
 check_parity "$TMP/gate-legs.json" "$ASK_HOOK"
 case "$unmatched" in
-  *planted_suite.py*|*planted_cases.py*) echo "FAIL D6 parity over the planted population names a leg row D6 denies:$unmatched"; fail=$((fail+1)) ;;
-  *planted_bare.py*) echo "ok   D6 parity over the planted population reds on the bare over-bound script and on it alone ($popn graded)"; pass=$((pass+1)) ;;
-  *) echo "FAIL D6 parity over the planted population does not name planted_bare.py, graded $popn:$unmatched"; fail=$((fail+1)) ;;
+  *planted_suite.py*|*planted_cases.py*|*planted_bare.py*) echo "FAIL D6 parity over the planted population names a leg row D6 denies:$unmatched"; fail=$((fail+1)) ;;
+  *planted_bare.js*) echo "ok   D6 parity over the planted population reds on the over-bound script behind node and on it alone ($popn graded)"; pass=$((pass+1)) ;;
+  *) echo "FAIL D6 parity over the planted population does not name planted_bare.js, graded $popn:$unmatched"; fail=$((fail+1)) ;;
 esac
 rm -f "$TMP/gate-legs.json"
 
@@ -1119,7 +1123,9 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=259
+FLOOR_ASSERTIONS=262
+# RAISED 259 -> 262 at TOOL-dWellOiledMachine-1016, by the static count of the assertions it added to the
+# arm class "a manifest suite in flag form", three: the bare script, its case word, and a `cat` of it.
 # RAISED 252 -> 259 at the dEarlyRed reconcile with origin/main: TOOL-aMutedBox-1 added seven
 # assertions to the question arm on main while this build added thirteen; the floor is the sum.
 # RAISED 239 -> 252 at TOOL-dEarlyRed-12, by the static count of the assertions it added, thirteen:

@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING
 
-**Status:** INPROGRESS · rev-3 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-3 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1016-acceptance-ledger.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md) | journal | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md) | journal | — |

@@ -15,8 +15,9 @@ table and the node facts, and the readers of `runtime.binary` and `runtime.owner
         the binary `runtime.binary` answers: `<path> · <version>`, exit 0; `binary — none conforming`, exit 1.
     python conformance.py --check-toolchain [<tool root>]
         node declared both ways: each kit shipping a node-run fragment declares `toolchain = ["node"]` and
-        no other does, the floor is the runtime descriptor's `[toolchain] node`, and the deploy answer
-        `toolchain_notes` names node and that floor; exit 1 a refusal, 2 nothing read.
+        no other does, the floor is the runtime descriptor's `[toolchain] node`, which is that kit's own
+        declaration with or without such a fragment, and the deploy answer `toolchain_notes` names node
+        and that floor; exit 1 a refusal, 2 nothing read.
     python conformance.py preflight
         the driver's two runtime checks: a `preflight — warn` line per harness whose measured
         `transcript-retention` is shorter than `runtime.journal` or unmeasured, and, where the node facts'
@@ -716,7 +717,8 @@ def read_node_floor(tool_root):
 
 def check_toolchain(tool_root=None) -> tuple[int, list[str]]:
     """-> (kits read, refusals): node declared both ways across `<tool root>/*/kit.toml` and their fragments, the
-    floor declared once, and the deploy answer `toolchain_notes` naming node and the floor."""
+    floor declared once, and the deploy answer `toolchain_notes` naming node and the floor. The runtime kit's floor
+    table is its declaration, with or without a fragment node runs; another kit's table declares nothing."""
     tool_root = pathlib.Path(tool_root) if tool_root else HERE.parent
     repo = next((d for d in (tool_root, *tool_root.parents) if (d / ".git").exists()), tool_root.parent)
     found, read, declared = [], 0, []
@@ -739,11 +741,12 @@ def check_toolchain(tool_root=None) -> tuple[int, list[str]]:
                 interp = DEFAULT_INTERPRETER
             if interp == "node":
                 node_frags.append(frag.name)
-        says = isinstance(desc.get("toolchain"), list) and "node" in desc["toolchain"]
+        holds = floor is not None and desc_path.parent.name == HERE.name
+        says = holds or (isinstance(desc.get("toolchain"), list) and "node" in desc["toolchain"])
         declared += [rel] if says else []
         if node_frags and not says:
             found.append(f"{rel} · ships {', '.join(node_frags)} run by node and declares no toolchain = [\"node\"]")
-        elif says and not node_frags:
+        elif says and not node_frags and not holds:
             found.append(f"{rel} · declares toolchain node and ships no fragment node runs")
     deploy = repo / ".governance" / "deploy.toml"
     try:

@@ -279,8 +279,9 @@ than runtime.journal <m>` when a measured retention is shorter than the journal 
 warnings refuse nothing. Preflight does refuse when the node the facts measured is below the node
 floor, `[toolchain] node` in the runtime kit's descriptor, and the refusal names both versions. Node
 runs every hook fragment that names no interpreter. `python conformance.py --check-toolchain` checks,
-in both directions, that each kit shipping such a fragment declares `toolchain = ["node"]`. It also
-checks that the deploy answer `toolchain_notes` names node and its floor.
+in both directions, that each kit shipping such a fragment declares `toolchain = ["node"]`. The runtime
+kit's floor table is its own declaration, and a `[toolchain]` table in any other kit declares nothing. It
+also checks that the deploy answer `toolchain_notes` names node and its floor.
 
 ## Host adapters and cadence witnesses
 

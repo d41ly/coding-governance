@@ -2749,7 +2749,8 @@ print("fields %d" % int(said(actor="self", **trip) == [] and [d.split(" — ")[0
 homes = ("loop", "memory-tree")
 for home, src in zip(homes, sys.argv[3:5]):
     shutil.copytree(src, kit.parent / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-run, budget = fx / "mem/builds/tFix/RUN.md", kit.parent / homes[0] / "budget.py"
+run, budget = fx / sys.argv[5] / "builds/tFix/RUN.md", kit.parent / homes[0] / "budget.py"
+run.parent.mkdir(parents=True, exist_ok=True)
 run.write_text("# tFix\n\n2026-11-23T10:00:00Z budget · frozen · 1 unit(s) · 1\n", encoding="utf-8")
 rows = lambda: run.read_text(encoding="utf-8").count("Z draw · re-dispatch · item.build.unit-pass · 1/1 · ")
 trip["answers"] = "%s task-sha=%s" % (rel, sha)
@@ -2768,7 +2769,7 @@ print("drawn %d" % int(got.startswith("refusal — self · route retry") and got
 got = route("owner", **trip)
 print("exhausted %d" % int("answer choose-ending" in got and got.endswith(" · draw none · budget exhausted")
                            and run.read_text(encoding="utf-8").count("Z draw · ") == 1))
-' "$FX" "$FX/$KREL" "$LOOP_SRC" "$MT_SRC" 2>&1)
+' "$FX" "$FX/$KREL" "$LOOP_SRC" "$MT_SRC" "$MR" 2>&1)
 A43=${A43//$'\r'/}
 check_arm "arm 43 AC3 every scaffolded agent file counts one outcome: refused" \
    "$([ "$_rc43" = 0 ] && [[ $A43 == *'rendered 1'* ]] && echo 1 || echo 0)"
@@ -3280,7 +3281,7 @@ check_arm "arm 49 AC11 ...and that R15 line names the declaration's file" \
 # ---- fence holding exactly the reference line, no line of the spec; its `### card:route` block as the derived route
 # ---- line; and no `## Card` line and no key cut from the card. Its task part, sent to a copy of the spawn guard as an
 # ---- `Agent` payload named as the render printed, is admitted; after a line is appended to the card it is still
-# ---- admitted; after one is appended to the spec it is refused naming `fact: record:<spec>@`. The failing case, owed
+# ---- admitted; after one is appended to the spec it is refused naming `record:<spec>@`. The failing case, owed
 # ---- at the close and not observed by the pass that wrote this: the same fixture with `roles.handoff-inputs =
 # ---- "content"` committed, under which the task copies the spec and keys the card, so the card append is refused
 # ---- naming `record:<card>@`. It SKIPs out loud, as arm 6 does, with no hooks kit or no node. WHAT IT DOES NOT CHECK:
@@ -3333,8 +3334,8 @@ with open(sys.argv[4], "w", encoding="utf-8") as fh:
                               "prompt": open(sys.argv[2], newline="", encoding="utf-8").read()}}, fh)' \
     "$FXN" "$TMP_ROOT/a50.task" "$TMP_ROOT/a50.err" "$TMP_ROOT/a50.json"
   # As arm 6 runs it: a copy of the pack beside scratch-guard.js and no policy kit, where rule 7 adds no rule.
-  A50R=${HERE##*/}; mkdir -p "$TMP_ROOT/a50-pack/hooks" "$TMP_ROOT/a50-pack/$A50R" && cp "$A50K/scratch-guard.js" "$TMP_ROOT/a50-pack/hooks/" \
-    && cp "$HERE/spawn-guard.js" "$TMP_ROOT/a50-pack/$A50R/"
+  A50R=${HERE##*/}; mkdir -p "$TMP_ROOT/a50-pack/hooks" "$TMP_ROOT/a50-pack/$A50R" && cp "$A50K/scratch-guard.js" "$A50K/render-message.js" "$A50K/messages.json" "$TMP_ROOT/a50-pack/hooks/" \
+    && cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/a50-pack/$A50R/"
   run_spawn_guard50() { (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$TMP_ROOT/a50-pack/$A50R/spawn-guard.js" \
      < "$TMP_ROOT/a50.json" >/dev/null 2>"$TMP_ROOT/a50.hook"); }
   run_spawn_guard50; _h0=$?
@@ -3347,7 +3348,7 @@ with open(sys.argv[4], "w", encoding="utf-8") as fh:
   printf '%s\n' 'A line the spec gained after the render.' >> "$FX/$A50S"
   run_spawn_guard50; _h2=$?
   check_arm "arm 50 AC6 ...and refused once a line is appended to the spec, naming the spec's fact key" \
-     "$([ "$_h2" = 2 ] && grep -qF -- "fact: record:$A50S@" "$TMP_ROOT/a50.hook" && echo 1 || echo 0)"
+     "$([ "$_h2" = 2 ] && grep -qF -- "record:$A50S@" "$TMP_ROOT/a50.hook" && echo 1 || echo 0)"
   [ "$_h2" = 2 ] || sed 's/^/    /' "$TMP_ROOT/a50.hook"
 fi
 

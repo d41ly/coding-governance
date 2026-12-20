@@ -24,8 +24,9 @@ optional = [
 
 # THE NODE FLOOR, declared once (TOOL-dWellOiledMachine-36 S8, §8 F1): node runs every hook fragment that names no
 # interpreter, and 22 is the lowest major a node ran the hook suites green on. Each kit shipping such a fragment
-# declares `toolchain = ["node"]`; `conformance.py --check-toolchain` checks both ways, and `unattended.sh
-# --preflight` refuses a measured node below this floor.
+# declares `toolchain = ["node"]`, and this table is this kit's own declaration, since TOML admits one form of the
+# key; `conformance.py --check-toolchain` checks both ways, and `unattended.sh --preflight` refuses a measured node
+# below this floor.
 [toolchain]
 node = "22"
 

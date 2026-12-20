@@ -45,7 +45,11 @@
  *       file, whose `ceiling` is above DIRECT_CHECK_BOUND and whose argv carries one of
  *       DIRECT_CHECK_WORDS. The word need not be the head the grammar above resolves, so a
  *       launcher it does not skip (`"$PY"`, `python.exe`, `python3 -u -B`, `python -m pdb`, an
- *       `if`) hides nothing. The word names the leg's script with `\` folded to `/`, case ignored
+ *       `if`) hides nothing. A leg over the bound whose argv carries NO such word, a bare
+ *       `python <script>`, is a hit only when its script IS that head and the words from there on
+ *       are the leg's whole argv (TOOL-dWellOiledMachine-1016): its mention and its run spell the
+ *       same words, so `cat <script>` and `git add <script>` are told from the run by the head
+ *       alone. The word names the leg's script with `\` folded to `/`, case ignored
  *       and leading `./` taken off, by a trailing path in EITHER direction: `<dir>/<script>` and
  *       the bare file name after a `cd` both do. A SHORTER spelling that still reaches the leg's
  *       direct-check word is a hit (`check_policy.py --fixture` runs every case), and so is one
@@ -53,17 +57,20 @@
  *       a LONGER one, or one whose option name differs, is a scoped variant and is not
  *       (`check_policy.py --fixture <case>`, `--fixture --list`). Redirection words are taken out
  *       before the compare, and a word ends at a glued `>` or `<`, which rows D2 to D4 gain too.
- *       A direct-check form at or under the bound stays the direct check a spec names.
+ *       A leg at or under the bound stays the direct check a spec names.
  *       WHAT ROW D6 DOES NOT TELL APART OR SEE: two files that share a file name, or a trailing
  *       path, read alike; an unquoted mention of a script and its direct-check word at an argument
- *       position (`echo <script> --selftest`) reads as a run; a path assembled at run time, a
+ *       position (`echo <script> --selftest`) reads as a run; a bare script behind a launcher the
+ *       grammar does not skip (`"$PY"`, `python -u -B`, an `if`) walks past, as a row D4 suite does;
+ *       a path assembled at run time, a
  *       module name after `-m` with no path, and a python heredoc walk past it; a spelling whose
  *       option name differs from the leg's is read as scoped, whatever the script does with it;
  *       a redirection carrying `&` ahead of the direct-check word cuts the command there
  *       (`<script> 2>&1 --selftest`, `<script> &>x.log --selftest`), so the script and its word
  *       fall into two commands though bash runs the suite (TOOL-aClearedLedger-13);
  *       and it does not see a suite the manifest does not declare or declares in another chunk,
- *       and reads the manifest uncommitted. The spec lint's bar join holds the same rule and reads
+ *       and reads the manifest uncommitted. The spec lint's bar join holds the same rule for the
+ *       direct-check forms alone, so it reads no bare script, and it reads
  *       these spellings this row does not: a redirection carrying `&`
  *       ahead of the direct-check word, a glued variable prefix (`${DIR}<script>`), a quoted
  *       mention, a quoted operator character before a redirection (`'&'>x.log`, `'>'>x.log`),
@@ -74,9 +81,9 @@
  * those forms answer in seconds and one of them is how the memory-tree kit re-renders its guides.
  * Row D6 does not consult them: a command carrying one is a longer spelling and misses.
  * The rows are measured against the manifest rather than restated beside it: the suite's parity arm
- * feeds every `chunk = selftests` argv to this predicate, exempting a direct-check form only at or
- * under the bound and printing each exemption (round 2 R3). Rows D2 to D4 are textual; row D6 is
- * the one that reads a ceiling, so a flag-form suite above the bound is denied and not declared.
+ * feeds every `chunk = selftests` argv to this predicate, exempting a leg only at or under the
+ * bound and printing each exemption (round 2 R3). Rows D2 to D4 are textual; row D6 is the one
+ * that reads a ceiling, so a flag-form or bare suite above the bound is denied and not declared.
  *
  * THE QUESTION ARM (TOOL-aOrientedCast-22). An unattended run never asks (BUILD-METHOD M10): nobody
  * is there to answer, and a run that called `AskUserQuestion` stalled until the owner came back. A
@@ -148,8 +155,8 @@
  * reads TERMINAL.
  *
  * THE KEY. The predicate runs first, and the filesystem is read only on a hit or a row D6
- * candidate — a simple command carrying one of DIRECT_CHECK_WORDS: the overwhelming
- * majority of tool calls carry neither and cost one scan of one string. The manifest is read
+ * candidate — a simple command carrying one of DIRECT_CHECK_WORDS, or whose command word is a
+ * script file SCRIPT_FILE_RE matches: any other call costs one scan of one string. The manifest is read
  * once, and only after a live run is found. On a hit or a candidate the hook
  * walks up from the payload's `cwd` to `.git`, reads the PER-WORKTREE `HEAD` (never the common
  * dir's, whose HEAD is the primary tree's branch), reads `MEMORY_ROOT` from `.unattended.conf`,
@@ -221,6 +228,8 @@ const RECORD_BASENAME = 'RUN.md'
 // checks. Both are restated in gate-guard.test.sh and pinned there against these exports.
 const DIRECT_CHECK_BOUND = 300
 const DIRECT_CHECK_WORDS = ['--selftest', '--fixture', 'fixture']
+// A command word that is a script file, so a leg with no direct-check word can be read at the head.
+const SCRIPT_FILE_RE = /\.(?:py|sh|js)$/i
 const MANIFEST_BASENAME = 'gate-legs.json'
 const MAX_NEST = 1
 // The grant arm (TOOL-dEarlyRed-4). The directory under the git common dir that `check_suite_grant`
@@ -555,8 +564,9 @@ function resolveFileRow(tok) {
  * measurement (spec rev-4): 38 runs sat among the near-misses of the grammar without them.
  *
  * `candidates`, when passed, collects row D6's candidates and leaves the return value alone: each
- * simple command whose resolved head carries no D2 to D4 row and whose words include one of
- * DIRECT_CHECK_WORDS pushes `{ words }`, `words` being EVERY word of the simple command, the
+ * simple command whose resolved head carries no D2 to D4 row, and whose words include one of
+ * DIRECT_CHECK_WORDS or whose head SCRIPT_FILE_RE matches, pushes `{ words, head }`, `head` being
+ * the head's place in `words` or -1 and `words` being EVERY word of the simple command, the
  * launcher words included, with redirections taken out (TOOL-aClearedLedger-11: the head the
  * grammar resolved is not what names the script, and a segment it left with no head, behind
  * `python -m` say, is a candidate too). A redirection is a word to scanSegments, so `> x.log` and
@@ -672,13 +682,16 @@ function scanDenyHits(cmd, view, depth, tool, candidates) {
     if (cls && !readOnly) hits.push(Object.assign({ token: head }, cls))
     if (candidates && !cls) {
       const words = []
+      let at = -1
       for (let j = 0; j < toks.length; j++) {
         const q = toks.quotedAt[j]
         const redir = REDIRECT_RE.exec(q < 0 ? toks[j] : toks[j].slice(0, q))   // the operator is unquoted text: a quoted character never joins it
-        if (!redir) words.push(toks[j])
-        else if (q < 0 && redir[0] === toks[j]) j++   // a bare unquoted operator: its target is the next word
+        if (!redir) {
+          if (j === k && head !== null) at = words.length
+          words.push(toks[j])
+        } else if (q < 0 && redir[0] === toks[j]) j++   // a bare unquoted operator: its target is the next word
       }
-      if (words.some((w) => DIRECT_CHECK_WORDS.includes(w))) candidates.push({ words })
+      if (words.some((w) => DIRECT_CHECK_WORDS.includes(w)) || (at >= 0 && SCRIPT_FILE_RE.test(head))) candidates.push({ words, head: at })
     }
   }
   // A `$( … )` or backtick span inside a double-quoted string, or inside an unquoted heredoc body,
@@ -735,7 +748,8 @@ function readSuiteLegs(file) {
  *      not open with `-` behind one that does — where any word holds.
  * So a shorter spelling that still runs the checks, and one with a changed option value, is a hit;
  * a longer one or one with another option name — a case name, a read-only verb — is a miss. A leg
- * whose argv carries no such member never matches: rows D2 to D4 own the word shapes.
+ * whose argv carries no such member (TOOL-dWellOiledMachine-1016) is tried at `candidate.head` alone,
+ * the word the command runs, with `at` its last word, so only its whole argv is a hit.
  */
 function checkSuiteLeg(candidate, legs) {
   const words = candidate.words
@@ -746,8 +760,12 @@ function checkSuiteLeg(candidate, legs) {
     for (const leg of legs) {
       const script = leg.words[0].toLowerCase()
       if (word !== script && !word.endsWith('/' + script) && !script.endsWith('/' + word)) continue
-      const at = leg.words.findIndex((w, i) => i > 0 && DIRECT_CHECK_WORDS.includes(w))
-      if (at < 1 || n > leg.words.length || n < at + 1) continue
+      let at = leg.words.findIndex((w, i) => i > 0 && DIRECT_CHECK_WORDS.includes(w))
+      if (at < 0) {
+        if (s !== candidate.head) continue
+        at = leg.words.length - 1
+      }
+      if (n > leg.words.length || n < at + 1) continue
       let holds = true
       for (let i = 1; i < n && holds; i++) {
         const want = leg.words[i]
@@ -1029,7 +1047,7 @@ function checkCommand(cmd, cwd, tool, session) {
             // The script word is the LAST word a leg's spelling starts at: checkSuiteLeg over the
             // tail from it holds, and over every shorter tail it does not.
             for (let s = c.words.length - 1; s >= 0; s--) {
-              if (checkSuiteLeg({ words: c.words.slice(s) }, legs)) { words.push(c.words[s]); break }
+              if (checkSuiteLeg({ words: c.words.slice(s), head: c.head - s }, legs)) { words.push(c.words[s]); break }
             }
           }
         }

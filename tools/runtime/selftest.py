@@ -1189,7 +1189,7 @@ def test_conformance():
               in r_all[1] and "claude-code transcripts kept for an unmeasured period, against runtime.journal all"
               in r_un[1], (r_un, r_all))
         # AC9: the tree, then a fixture kit shipping a node fragment with no toolchain key and a deploy answer
-        # naming no node, each refused, then both repaired.
+        # naming no node, each refused, then both repaired; then the runtime kit, its floor a table, ships one too.
         rc, out = run_conf("--check-toolchain")
         check("36 AC9 --check-toolchain over the tree exits 0", rc == 0 and ", 0 refused" in out, (rc, out))
         troot = pathlib.Path(tmp, "t", "tools")
@@ -1210,6 +1210,10 @@ def test_conformance():
               bad[0] == 1 and "tools/fx/kit.toml · ships a.fragment.json run by node" in bad[1]
               and ".governance/deploy.toml · toolchain_notes names no node" in bad[1] and "2 refused" in bad[1]
               and fixed[0] == 0 and ", 0 refused" in fixed[1], (bad, fixed))
+        (troot / "runtime" / "a.fragment.json").write_text("{}\n", encoding="utf-8", newline="\n")
+        held = run_conf("--check-toolchain", str(troot))
+        check("36 AC9 the runtime kit's floor table declares node for the node fragment it ships",
+              held[0] == 0 and ", 0 refused" in held[1], held)
         # AC13: a conformance write, then a spike write, at one version, over a scratch copy of the table.
         prog = ("import harness, spike\n"
                 "harness.write_capability_rows('claude-code', [('hook-bash', 'C:/bash.exe', {'missing': []})], "
