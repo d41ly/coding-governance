@@ -27,7 +27,7 @@ same packet door, so the two differ in this unit alone; it and the new one ran i
 - AC4 — `--input-key` — after the run scoped to `tB` it printed nothing, exited 1 and `runs` held one line; after the one scoped to `tOne` it printed a 40-hex key and exited 0. A copy without the `packet` line printed a key and `runs` held two lines, as the base's does for both packets.
 - AC5 — `run_spec_token_check` — `.git/scope` held `tA` twice; with the base's driver, `unset` twice.
 - AC6 — `check_spec_token_hits` — `tA` 1 and 1, `tB` 1 and 1, `tOne` 0 and 0, over the unscoped output and the scoped one. Through the whole check with the real checker, `tB` red refused, `tOne` was admitted and then skipped on its key, and `tB` green printed the not-recorded line on each of two calls.
-- AC7 — `cmp` — the base's stdout, from the archive and from `tools/`, and the new one's were the same 3688 bytes, exit 0.
+- AC7 — `cmp` — the base's stdout, from the archive and from `tools/`, and the new one's were the same 3688 bytes, exit 0. (PINNED, node d, 2026-12-20)
 - AC8 — `0 packet(s) checked · only dLightToll's, by SPEC_TOKENS_PACKETS_OF` — the one line `diff` named against AC7's output, over 2 live runs. The table above holds the times.
 - AC9 — `grep -c` — 1 in each copy of the verbs guide, and `cmp` found them identical.
 - seen-red — `spec-tokens self-test` — red `7e4a6e2c26` — green `7e4a6e2c26` — the seven packet-scope arms, by direct check over copies of `tools/`: all passed clean; a pool of one worker failed the side-by-side arm, the scope test dropped failed five, the unchecked slugs kept out of `seen_waived` failed the waiver arm, and the `packet` line dropped failed the keying arm

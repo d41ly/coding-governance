@@ -12,7 +12,7 @@ verdict. Their RED-first observation, the `probes23` row's, and each whole suite
 
 **Evidences:** TOOL-dLightToll-1
 - AC1 — `read_carried_tallies` — cold and warm it answered `s1` as `n` 3 with A 2 and B 1 and `s2` as `n` 1 with B 1; an empty list answered `{}` with no child started; a path R never held answered `{}`.
-- AC2 — `derive_carries_coverage` — its `json.dumps` was the same 297029 bytes from the base's checker, a cold built run and a warm one; over the 1601 paths `scan_chain_specs` keeps, `read_carried_tallies` equalled `whole`. The base archive needed a repository and the conf beside it (deviation 2).
+- AC2 — `derive_carries_coverage` — its `json.dumps` was the same 297029 bytes from the base's checker, a cold built run and a warm one; over the 1601 paths `scan_chain_specs` keeps, `read_carried_tallies` equalled `whole`. The base archive needed a repository and the conf beside it (deviation 2). (PINNED, node d, 2026-12-20)
 - AC3 — `cat-file --batch` — after one more commit to `s1` a warm call made one `log` over a `...` range and one batch naming one blob, and wrote nothing; with `TALLY_STEP` 0 it wrote a second item and both tips, its answer the same.
 - AC4 — `git reset --hard HEAD~1` — after it, after an amended commit, on a branch cut at the first commit, after a merge of two branches that each changed `s1`, and in a linked worktree with no tip, one ranged log and an answer equal to `whole`.
 - AC5 — `history_store.parse_item` — the changed count under another key's header, the item cut by a byte, `[]`, the impossible count and a body that is not JSON each answered `whole`; with it replaced by one returning the body unread, the changed count reached the answer.

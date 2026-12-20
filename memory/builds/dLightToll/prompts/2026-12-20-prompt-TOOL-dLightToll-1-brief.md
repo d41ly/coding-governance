@@ -13,12 +13,12 @@
 >
 > Targets:
 > 1. `tools/memory-tree/gen_build_index.py --write` and `--check`. One run took 51 s under cProfile on 2026-12-20 at aa78e65014. `plan` was 45.7 s of it, and `read_carries_coverage` (which calls `derive_carries_coverage` in `check-spec-tokens.py`) was 23 s of that. That coverage feeds only chain builds' README regions. Other large parts: `read_spec_revisions` 8.6 s, `rosters` 6.4 s, `render_library_views` 3.8 s, and 128,268 path resolutions at 3.4 s. Key the expensive parts on the blobs they read, or skip them when none of their inputs moved.
-> 2. `unattended.sh --dispatch` in `tools/unattended/unattended.sh`. `verb_dispatch` calls `run_spec_token_check`, which grades every spec through `check-spec-tokens.py`. Measured from `.git/runlog/driver.log` since 2026-12-06: 121 dispatches, median 155 s, 331 minutes in total. Grade only the specs whose bytes or cited files moved since the last green, or find why the whole corpus is needed.
+> 2. `unattended.sh --dispatch` in `tools/unattended/unattended.sh`. `verb_dispatch` calls `run_spec_token_check`, which grades every spec through `check-spec-tokens.py`. Measured from `.git/runlog/driver.log` since 2026-12-06: 121 dispatches, median 155 s, 331 minutes in total. Grade only the specs whose bytes or cited files moved since the last green, or find why the whole corpus is needed. (PINNED, node d, 2026-12-20)
 > 3. Small: `tools/hooks/annotations-read.js` takes about 470 ms per call, against about 50 ms for each other hook, on every Bash, Read and Grep call.
 >
 > Profile again first, since the tree will have moved. Check for an existing ask or build before opening one. Read `AGENTS.md` and start with `/session-kickoff`.
 >
-> Done when: an index write after a one-record change and a dispatch each finish in under 15 s on this machine, a cold run and an incremental run give byte-identical output over the whole tree, a test arm proves a stale cache is refused (seen red first), and before and after timings are recorded.
+> Done when: an index write after a one-record change and a dispatch each finish in under 15 s on this machine, a cold run and an incremental run give byte-identical output over the whole tree, a test arm proves a stale cache is refused (seen red first), and before and after timings are recorded. (PINNED, node d, 2026-12-20)
 
 ## The brief
 
@@ -36,7 +36,7 @@ The working prototype of every item, as a diff against the base, and its timings
 6. [TOOL-dLightToll-6] `annotations-read.js` reads `annotations.grammar` through bash on every call and then usually does nothing. It keeps the last answer in a file under the git common dir's `annotations/` folder, keyed on the bytes of everything that answer is read from: the git config files, HEAD, packed and loose refs the landed revision can be, the variables the remote ladder reads, and the policy reader's own files. A key that differs, or a torn file, reads again; a refused or absent read is never kept. The write gates keep their full policy read. The `resolve_bash_js` block is a gated copy and is not edited.
 
 ### Acceptance
-- An index write after a one-record change, and a dispatch, each finish in under 15 seconds on node d, measured before and after and recorded in this build's folder.
+- An index write after a one-record change, and a dispatch, each finish in under 15 seconds on node d, measured before and after and recorded in this build's folder. (PINNED, node d, 2026-12-20)
 - Over the whole tree, the index writer's artifacts and the spec-token checker's output are byte-identical between the base's code, a cold run and a warm run; `chain-packet.py --parity` is green on a live chain build.
 - For each store, an arm plants a stale item and a torn item and shows the answer unmoved, seen RED with the key check removed.
 - A history that moved backwards, a tip that left the object store and a rewritten branch each give the cold answer.
@@ -56,7 +56,7 @@ The legs each unit's files trip, as `python tools/check-spec-tokens.py --list` p
 - Python stays at the interpreter floor and standard library only; the hook stays Node with no dependency.
 - A store failure of any kind is a miss, never a red and never a wrong answer.
 - The build dWellOiledMachine, on another node's unlanded branch, also edits `design_lib.py`, `gen_build_index.py`, `check-spec-tokens.py` and `unattended.sh`, so each edit here stays small and local.
-- A leg row misses after any edit to the modules its reader loads, until the tag index is rebuilt; that run is a cold one and may exceed the 15 seconds.
+- A leg row misses after any edit to the modules its reader loads, until the tag index is rebuilt; that run is a cold one and may exceed the 15 seconds. (PINNED, node d, 2026-12-20)
 
 ### Reuse
 - `tools/memory-tree/history_store.py`: `resolve_store`, `HistoryStore.read` and `write`, `read_tip` and `write_tip`, `BatchReader`. `tools/memory-tree/tree_lib.py`: `LEG_READERS`, `read_rows_at`, `build_leg_rows`. `tools/chain-packet.py`: `set_reads` and `INSTRUMENT_BLOBS`. `tools/check-spec-tokens.py`: the input record of `SPEC_TOKENS_INPUTS`.

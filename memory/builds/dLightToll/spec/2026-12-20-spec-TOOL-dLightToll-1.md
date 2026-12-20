@@ -12,6 +12,7 @@
 | [2026-12-20-build-TOOL-dLightToll-1-deviation-1.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-1-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-2.md) | deviation | — |
 | [2026-12-20-build-TOOL-dLightToll-1-timings.md](../build/2026-12-20-build-TOOL-dLightToll-1-timings.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-build-TOOL-dLightToll-1-widen-7.md](../build/2026-12-20-build-TOOL-dLightToll-1-widen-7.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-2-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-2-spec-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |

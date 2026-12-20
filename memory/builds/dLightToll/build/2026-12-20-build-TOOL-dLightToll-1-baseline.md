@@ -9,13 +9,13 @@ Node d, 2026-12-20, at the base 5de5f342fe, with other sessions loading the mach
 
 | What | Wall | Where it goes |
 |---|---|---|
-| `gen_build_index.py --check` | 47 to 52 s | chain spec history read 23 s and 9 s, roster scan 6 s, library views 4 s, path resolution 3 s |
-| `check-spec-tokens.py`, whole tree | 107 s | two live chain packets, rendered one after the other, 94 s under the profiler |
-| `check-spec-tokens.py --input-key` | 75 s | the same two packets, rendered again to key the dispatch cache |
-| `chain-packet.py --check dLinkedLibrary` | 36 s | 979 child processes, 835 of them one `git show` per revision |
+| `gen_build_index.py --check` | 47 to 52 s | chain spec history read 23 s and 9 s, roster scan 6 s, library views 4 s, path resolution 3 s (PINNED, node d, 2026-12-20) |
+| `check-spec-tokens.py`, whole tree | 107 s | two live chain packets, rendered one after the other, 94 s under the profiler (PINNED, node d, 2026-12-20) |
+| `check-spec-tokens.py --input-key` | 75 s | the same two packets, rendered again to key the dispatch cache (PINNED, node d, 2026-12-20) |
+| `chain-packet.py --check dLinkedLibrary` | 36 s | 979 child processes, 835 of them one `git show` per revision (PINNED, node d, 2026-12-20) |
 | `annotations-read.js`, one Bash call | 566 to 716 ms | finding a bash 150 ms, asking it for the landed revision 260 ms, three git calls 85 ms |
 
-A dispatch therefore cost about 80 s where its cache hit and about 226 s where it missed, which is the spread `driver.log` shows. Per-spec grading was never the cost: the specs all grade in about half a second.
+A dispatch therefore cost about 80 s where its cache hit and about 226 s where it missed, which is the spread `driver.log` shows. Per-spec grading was never the cost: the specs all grade in about half a second. (PINNED, node d, 2026-12-20)
 
 ## Why the whole corpus is needed, and where it is not
 
@@ -33,7 +33,7 @@ The checker's joins over waivers, size rows, hand-offs and the carries join read
 | `--dispatch`, the one dGradedGrowth made at aa78e65014 replayed | 14.2 s on a miss, 10.4 s on a hit | admitted, the same rows |
 | `annotations-read.js` | 65 to 68 ms kept, 455 ms read | a bare `node -e 0` is 56 ms |
 
-Leg rows were filled for the prototype's own modules first. With none, `--check` took 47 s under the profiler.
+Leg rows were filled for the prototype's own modules first. With none, `--check` took 47 s under the profiler. (PINNED, node d, 2026-12-20)
 
 ## The prototype
 
