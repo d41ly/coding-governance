@@ -35,6 +35,8 @@ section citation on a line inside the fence of a block a `record:` fact line hea
 block or not, is a copy of the record the key names: it is no row, every verb reads the tree so, and the
 check prints `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red, and counts it
 (TOOL-dFreeFlow-15). The source record stays graded, so the citation reds once, where an edit clears it.
+A listed row whose every occurrence is now such a copy prints `positional — listed copy: <path> <ref> is
+now a copy handed from <record>`, not red and not counted stale; `shrink` drops the row (TOOL-dGradedGrowth-3).
 The skip does not check that the copy equals its source, nor grade a record the tree does not hold: the
 card's copy (`record:card/<session id>`), or a record renamed since, is graded nowhere. A `blob:` or `cmd:`
 block's own lines, and a copy outside every handed block, are graded. `seed` writes the rows
@@ -234,21 +236,31 @@ def check_file_line_row(row: str) -> bool:
 
 def read_git_grep(root, pattern, memory_root, paths=(".",), flags=(), numbered=False) -> list[tuple]:
     """(path, line), or (path, n, line) when `numbered`, for every line of a tracked text file in the
-    working tree under `paths` matching ERE `pattern`, the positional list left out of its own scan."""
+    working tree under `paths` matching ERE `pattern`, the positional list left out of its own scan. A record
+    ends at a newline alone, so a Unicode break or a lone carriage return stays inside its line; one carriage
+    return before the newline is the line's CRLF ending and is dropped (TOOL-dGradedGrowth-3 S2)."""
     argv = ["git", "-C", str(root), "grep", "-I", "-n", "-z", *flags, "-E", pattern, "--", *paths,
             f":!{derive_list_path('', memory_root).as_posix()}"]
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        p = subprocess.run(argv, capture_output=True)
     except OSError as exc:
         raise ti.TagError(f"git grep could not run: {exc}") from None
     if p.returncode > 1:
-        raise ti.TagError(f"git grep failed: {(p.stderr or '').strip()[:200]}")
+        raise ti.TagError(f"git grep failed: {p.stderr.decode('utf-8', 'replace').strip()[:200]}")
     hits = []
-    for rec in p.stdout.split("\n"):
+    for rec in p.stdout.decode("utf-8", "replace").split("\n"):
         parts = rec.split("\0", 2)
         if len(parts) == 3:
-            hits.append((parts[0], int(parts[1]), parts[2]) if numbered else (parts[0], parts[2]))
+            line = parts[2][:-1] if parts[2].endswith("\r") else parts[2]
+            hits.append((parts[0], int(parts[1]), line) if numbered else (parts[0], line))
     return hits
+
+
+def read_tracked_text(root, path) -> str:
+    """The working copy of `path` as git counts its lines: UTF-8 with replacement, CRLF read as LF, and no
+    other break translated (TOOL-dGradedGrowth-3 S3). A reader joining a file's lines with git's numbers
+    reads here, since text mode turns a lone carriage return into a line git never counted."""
+    return (pathlib.Path(root) / path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
 
 
 def read_producers(root, kit_rel, memory_root) -> list[tuple[str, int, str]]:
@@ -362,7 +374,7 @@ def read_handed_lines(root, paths, memory_root) -> dict:
         if not shape.fullmatch(path):
             continue
         try:
-            text = (pathlib.Path(root) / path).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+            text = read_tracked_text(root, path)
         except OSError:
             continue
         if "<!-- gov:handoff " not in text or ti.load_roles_lib().extract_unfenced_marker(text) is None:
@@ -576,7 +588,7 @@ def read_grandfathered(root, kit_rel, frozen, rows) -> dict:
     old = {}
     for path in sorted(refs):
         blame = read_line_commits(root, path)
-        text = (pathlib.Path(root) / path).read_text(encoding="utf-8", errors="replace")
+        text = read_tracked_text(root, path)
         hits = {}
         for n, line in enumerate(text.split("\n"), 1):
             for m in FILE_LINE_RE.finditer(line):
@@ -628,9 +640,20 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
     # TOOL-dFreeFlow-15 S5: a rendered handoff's copy of a handed record is printed and never red
     copies = [f"positional — handed: {path}:{n} {ref} (copied from {source})"
               for path, n, ref, source in sorted(handed)]
-    findings =[f"{say}unlisted · {r.replace(chr(9), ' · ')} · {derive_remedy(r)}" for r in unlisted]
+    # TOOL-dGradedGrowth-3 S4: a listed row whose every occurrence is now such a copy is noted, never stale
+    sources = {}
+    for path, _n, ref, source in handed:
+        sources.setdefault(f"{path}\t{ref}", set()).add(source)
+    stale = []
+    for r in sorted(listed - tree):
+        if r in sources:
+            copies.append(f"positional — listed copy: {r.replace(chr(9), ' ')} is now a copy handed from "
+                          f"{', '.join(sorted(sources[r]))}; positional.py shrink drops the row")
+        else:
+            stale.append(r)
+    findings = [f"{say}unlisted · {r.replace(chr(9), ' · ')} · {derive_remedy(r)}" for r in unlisted]
     findings += [f"{say}stale · {r.replace(chr(9), ' · ')} · the reference is gone from the tree; "
-                 f"positional.py shrink drops the row" for r in sorted(listed - tree)]
+                 f"positional.py shrink drops the row" for r in stale]
     if mode == "refuse":
         findings += [f"{say}listed · {r.replace(chr(9), ' · ')} · tags.positional is refuse; {derive_remedy(r)}"
                      for r in sorted(tree & listed)]
@@ -646,8 +669,8 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
     if not held:
         lines.append(f"{say}unarmed: {rel} holds no file:line row")
     counts = {"mode": mode, "file_line_rows": held, "section_rows": len(rows) - held,
-              "unlisted": len(unlisted), "grandfathered": len(grandfathered), "handed": len(copies),
-              "stale": len(listed - tree), "pins": pins,
+              "unlisted": len(unlisted), "grandfathered": len(grandfathered), "handed": len(handed),
+              "stale": len(stale), "pins": pins,
               "pins_red": len(p_reds), "pins_printed": len(p_printed), "symbols": symbols,
               "symbols_red": len(s_reds), "symbols_printed": len(s_printed), "passed_over": passed, **w_counts}
     lines.append(f"{say}{mode} · {held} file:line and {len(rows) - held} section rows listed, "
@@ -818,6 +841,18 @@ positional-handed|1|positional — handed: memory/builds/x/prompts/2026-01-01-pr
 positional-handed|1|positional — handed: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md:25 {code}:1 (copied from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md)
 positional-handed|1|3 handed copies
 positional-handed|1|the handoff's rows: {code}:2, {code}:3
+positional-line-break|1|tags: positional · unlisted · memory/guides/ALPHA.md · BUILD-METHOD M1 · cite
+positional-line-break|1|tags: positional · unlisted · memory/guides/ALPHA.md · HYGIENE check 2 · cite
+positional-line-break|1|tags: positional · unlisted · memory/guides/BETA.md · BUILD-METHOD M3 · cite
+positional-line-break|1|tags: positional · unlisted · memory/guides/BETA.md · HYGIENE check 4 · cite
+positional-line-break|1|0 file:line and 0 section rows listed, 4 unlisted, 0 grandfathered, 1 handed copies
+positional-line-break|1|positional — handed: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md:12 BUILD-METHOD M9 (copied from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md)
+positional-line-break|1|git grep counts the copy at line 12
+positional-handed-listed|0|positional — listed copy: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md {code}:1 is now a copy handed from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md; positional.py shrink drops the row
+positional-handed-listed|0|3 handed copies, 0 stale
+positional-handed-listed|0|listed: rc=0, the note printed; after shrink: rc=0, the note absent
+positional-no-roles|2|the tree without a handoff: rc=0
+positional-no-roles|2|tags: refused · the positional arm reads a rendered handoff's handed blocks through the roles kit's roles_lib.py
 """
 
 

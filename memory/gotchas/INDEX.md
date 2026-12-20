@@ -177,6 +177,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [signal-trap-runs-the-exit-handler-twice](signal-trap-runs-the-exit-handler-twice.md) | class | 2 |  | a signal trap that calls the exit handler and then exits runs that handler twice, because the exit fires the EXIT trap too, so anything the handler appends is appended twice |
 | [sourced-conf-blank-overrides-the-default](sourced-conf-blank-overrides-the-default.md) | class | 3 |  | an engine that presets its keys and then SOURCES the conf over them lets a blank line override a default with blank, and blank is what every measured pin uses to mean skip |
 | [spec-names-code-its-base-lacks](spec-names-code-its-base-lacks.md) | class | 2 |  | a spec written from review records instead of from the code names machinery a commit ancestral to its own base already deleted |
+| [splitlines-cuts-a-record-at-a-unicode-break](splitlines-cuts-a-record-at-a-unicode-break.md) | class | 8 |  | a reader splits a tool's line-based output with `str.splitlines`, which also breaks at U+2028, U+0085, a form feed and a lone carriage return, so one record arrives as two and the second has no fields |
 | [staged-break-runs-stale-bytecode](staged-break-runs-stale-bytecode.md) | class | 2 |  | a harness that edits a Python module and re-runs its arm can execute the previous edit's cached bytecode, because two same-size edits inside one second pass the cache's check |
 | [staged-break-substitutes-a-synthetic-value](staged-break-substitutes-a-synthetic-value.md) | class | 1 | yes | an arm that proves a mechanism by replacing the shipped value with a simpler one proves the mechanism for the simpler value |
 | [status-set-in-a-subshell](status-set-in-a-subshell.md) | class | 2 |  | a gate that prints FAILED from inside a pipeline sets a status the parent never sees, so it reports the violation and exits 0 |
@@ -212,6 +213,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-196 record(s): 193 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+197 record(s): 194 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

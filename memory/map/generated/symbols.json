@@ -16178,9 +16178,24 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_handed_block",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "derive_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "derive_handoff_files",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_handoff_head",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "derive_harness_kind",
@@ -34996,6 +35011,11 @@
       "id": "read_tracked_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tracked_text",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_tracked_views",

@@ -1,11 +1,14 @@
 # TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-3-deviation-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-3-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-3-deviation-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-3-deviation-2.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 

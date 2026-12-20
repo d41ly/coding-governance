@@ -488,6 +488,7 @@
       "signal-trap-runs-the-exit-handler-twice.md",
       "sourced-conf-blank-overrides-the-default.md",
       "spec-names-code-its-base-lacks.md",
+      "splitlines-cuts-a-record-at-a-unicode-break.md",
       "staged-break-runs-stale-bytecode.md",
       "staged-break-substitutes-a-synthetic-value.md",
       "status-set-in-a-subshell.md",

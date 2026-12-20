@@ -127,7 +127,8 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   not graded for it` and is never red; at a repository that installed the kit, which holds no chain
   registry of its own, that is every owner. See "Where a purpose is read" below.
 - **positional** — a positional reference the list `memory/project/positional-refs.txt` does not
-  hold, or a row the tree no longer cites; an absent list is red. The list is a ledger population,
+  hold, or a row the tree no longer cites, save a listed copy (below); an absent list is red, and so is a
+  `git grep` that fails, which exits 2 with git's words. The list is a ledger population,
   `positional-refs`: a header line naming it, then one row per reference, its key fields (the citing
   path and the reference) then the count, the SHA it was seeded at and its disposition, TAB-separated.
   A reference ending in a line number is kept as written. A list a newly installed repository is given holds
@@ -143,7 +144,9 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   block it was handed from a record, the fenced lines under a `record:` fact line, is a copy: it is
   printed `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red and never a
   list row, and the summary counts `handed copies`. The record it was copied from is still graded,
-  so fix the citation there. The skip does not check that the copy matches its source, and a copy of a
+  so fix the citation there. A row the list already holds whose reference is now only such a copy prints
+  `positional — listed copy: <path> <ref> is now a copy handed from <record>`. It is not red and not
+  counted as stale, and `python tools/playbook/positional.py shrink` drops the row. The skip does not check that the copy matches its source, and a copy of a
   record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
   is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as
