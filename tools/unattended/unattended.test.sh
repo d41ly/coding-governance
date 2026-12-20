@@ -828,6 +828,11 @@ seed_gates_run() {
   sed -i '/^gates-run: /d' memory/builds/tRun/RUN.md
   add_facts memory/builds/tRun/RUN.md "$(printf 'gates-run: %s %s' "$id" "$(git rev-parse --short=8 HEAD)")"
 }
+# TOOL-dLeanLanding-4 S2: `--close` judges every item but `gates-green` BEFORE the bar and refuses there
+# on any unmet one, so an arm about the bar itself over the tRun fixture, whose one unit is OPEN, whose
+# record carries no closing review and, unattested, neither agent item, overrides those four or never
+# reaches its bar. Held once, for every region's bar arm.
+BAR_OVR="--override closing-review-recorded --reason fixture-has-no-review --override build-complete --reason fixture-unit-is-open --override keepalive-reaped --reason fixture-reaps-nothing --override parked-decisions-surfaced --reason fixture-parks-nothing"
 sum() { git hash-object memory/builds/tRun/RUN.md; }
 # A FACT GOES UNDER `## Run facts`, at the END of that section (TOOL-aRepatriatedFork-6 L2). Every
 # fact reader is scoped to the section, so a fact appended at EOF lands under `## Parked` and reads
@@ -1840,7 +1845,7 @@ miss "$out" "a machine-checked DoD item is unmet, so --close blocks"
 # ...then the machine branch, with both attestations recorded so ONLY the gate command can fail.
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
 mkconf "true" "false"
-out=$(run --close tRun)
+out=$(run --close tRun $BAR_OVR)
 hit "$out" "a machine-checked DoD item is unmet, so --close blocks"
 hit "$out" "gates-green"
 
@@ -5636,7 +5641,7 @@ exit 1
 mkconf "true" "bash probe-gate.sh"
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null
-out=$(run --close tRun)
+out=$(run --close tRun $BAR_OVR)
 hit "$out" "a machine-checked DoD item is unmet, so --close blocks: gates-green"
 hit "$out" "GATEPROBE-the-leg-that-blocked-it"
 # TOOL-aRepatriatedFork-6 AC7: a red bar is not a paperwork problem, so no --override remedy for it.
@@ -5652,7 +5657,7 @@ exit 0
 mkconf "true" "bash probe-gate.sh"
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null
-miss "$(run --close tRun)" "GATEPROBE-should-not-appear"
+miss "$(run --close tRun $BAR_OVR)" "GATEPROBE-should-not-appear"
 
 # ---- TOOL-dWitnessedBar-4 S4, amending TOOL-aFrugalTurnstile-3 AC6-AC8: THE CLOSE WRITES NO RECORD OF
 # ---- ITS OWN. The verdict per tree is the runner's (`<common-dir>/gate-verdict/<tree hash>`), so a green
@@ -5665,7 +5670,7 @@ printf '#!/usr/bin/env bash\nexit 0\n' > probe-gate.sh
 mkconf "true" "bash probe-gate.sh"
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null; fixture
-out=$(GATE_FULL=1 run --close tRun)
+out=$(GATE_FULL=1 run --close tRun $BAR_OVR)
 miss "$out" "gate-bar-green"
 same "TOOL-dWitnessedBar-4 S4 a green close writes no gate-bar-green of its own" \
   "$(ls "$fg_gd" | grep -c '^gate-bar-green')" "0"
@@ -5674,7 +5679,7 @@ printf '#!/usr/bin/env bash\nexit 1\n' > probe-gate.sh
 mkconf "true" "bash probe-gate.sh"
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null; fixture
-out=$(GATE_FULL=1 run --close tRun)
+out=$(GATE_FULL=1 run --close tRun $BAR_OVR)
 hit  "$out" "a machine-checked DoD item is unmet, so --close blocks: gates-green"
 reset_tree
 
@@ -11679,7 +11684,7 @@ mkconf "true" "bash slowgate.sh" "" "2"        # GATE_CMD sleeps; GATE_BOUND=2
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null 2>&1
 # ---- Same instrument, same reason, and this arm read 44 s and 66 s under that same load.
-_t0=$(date +%s); out=$(run --close tRun); _t1=$(date +%s)
+_t0=$(date +%s); out=$(run --close tRun $BAR_OVR); _t1=$(date +%s)
 hit "$out" "the merge bar did not answer within the declared"
 n=$((n+1))
 _rbt=$(printf '%s' "$out" | sed -n 's/.*killed after \([0-9][0-9]*\)s.*/\1/p' | head -1)
@@ -12089,7 +12094,7 @@ printf '#!/usr/bin/env bash\necho BAR-ON-STDOUT\necho BAR-ON-STDERR >&2\nexit 1\
 mkconf "true" "bash twogate.sh"
 fixture
 run --preflight tRun --keepalive-id k1 >/dev/null 2>&1
-out=$(run --close tRun)
+out=$(run --close tRun $BAR_OVR)
 hit "$out" "BAR-ON-STDOUT"
 hit "$out" "BAR-ON-STDERR"
 reset_tree
@@ -24274,7 +24279,7 @@ run_pl_kill "$PL_ORPH"
 init_pl_fixture
 write_pl_orphan 47
 printf '%s - %s - k1 2026-09-22T00:00:00Z true\n' "$pl_dead" "$pl_dead" >> "$PL_LEDGER"
-run_pl --close tRun >/dev/null
+run_pl --close tRun $BAR_OVR >/dev/null
 same "AC11 gates-green reaped the orphan BEFORE its bar started" "$(tr '\n' ' ' < "$pl_out/order.log")" "reap $PL_ORPH bar "
 n=$((n+1)); kill -0 "$PL_ORPH" 2>/dev/null && { echo "FAIL AC11 gates-green left the orphan $PL_ORPH running"; st=1; }
 n=$((n+1)); grep -q "^$pl_dead " "$PL_LEDGER" 2>/dev/null && { echo "FAIL AC11 gates-green kept a record whose process had exited"; st=1; }
@@ -25495,6 +25500,96 @@ run_ln_git add -A >/dev/null && run_ln_git commit -q -m "records(tLn): the bar's
 out=$(run_ln "$LN_NB" --handoff tLn --code owner-landing --reason "an owner lands it" --reaped k1)
 same "TOOL-dUnstuckLanding-27 L6 the record-alone fallback is announced once" \
   "$(printf '%s\n' "$out" | grep -c "unattended: NOTE - the bar's run record names no staged set, so the bar tie excludes the run-state file alone: $LN_R" || true)" "1"
+# ========================== TOOL-dLeanLanding-4 — every item but the bar is judged BEFORE the bar ====
+# ---- The tLn fixture with a project item `demo-item:agent` in DOD_EXTRA, met by `demo-item: yes`, and
+# ---- its bar stub made to count: each start appends one line to a file outside the repository. Every
+# ---- other item is met by `write_ln_dod_records`, so demo-item is the one unmet item unless an arm adds
+# ---- a second. `rewrite` makes the stub itself turn `demo-item: yes` into `no`, AFTER the early pass met
+# ---- it. RED with `verb_close`'s early pass removed: the stub starts once over an unmet item and no
+# ---- refusal line prints (AC1, AC2, AC6); RED with the early answers trusted after the bar (AC4).
+LL_STARTS="$ln_root/starts"
+build_ll_fixture() { # LANDING_NODES at BASE, `-` for undeclared · [rewrite] -> a run of node b preflighted, every core item met, demo-item unattested
+  build_ln_fixture "$1" -
+  (
+    cd "$ln_root/repo" || exit 2
+    git checkout -q main
+    printf 'printf "start\\n" >> "%s"\n' "$LL_STARTS" > bar.new
+    cat bar.sh >> bar.new
+    if [ "${2:-}" = rewrite ]; then
+      printf '%s\n' 'sed -i "s/^demo-item: yes/demo-item: no/" memory/builds/tLn/RUN.md' >> bar.new
+    fi
+    mv bar.new bar.sh
+    sed -i 's/^DOD_EXTRA=.*/DOD_EXTRA="demo-item:agent"/' .unattended.conf
+    git commit -qam "a counting bar and a project item" --no-verify && git push -q origin main
+    git checkout -q -B unit main && git commit -q --allow-empty -m "unit work" --no-verify
+  ) >/dev/null 2>&1
+  : > "$LL_STARTS"
+  run_ln_preflight "$LN_NB"; write_ln_dod_records "$LN_NB"
+}
+write_ll_attestation() { run_ln "$LN_NB" --attest tLn --item demo-item >/dev/null
+                         run_ln_git add -A >/dev/null && run_ln_git commit -q -m "records(tLn): demo-item attested" --no-verify; }
+read_ll_starts() { wc -l < "$LL_STARTS" | tr -d ' '; }
+LL_REFUSED="unattended: --close refused before the merge bar — "
+LL_DEMO="an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: demo-item"
+# ---- AC1: demo-item unattested refuses before the bar, the item first and the line after it, and writes nothing.
+build_ll_fixture -
+ll_st=$(run_ln_git status --porcelain)
+out=$(run_ln "$LN_NB" --close tLn); rc=$?
+same "TOOL-dLeanLanding-4 AC1 the early refusal exits 1" "$rc" "1"
+hit  "$out" "$LL_DEMO"
+hit  "$out" "${LL_REFUSED}1 Definition-of-Done item(s) above are unmet, so the bar did not run and gates-green was not judged; nothing was written. Meet them, then close again"
+same "TOOL-dLeanLanding-4 AC1 the item is printed, then the refusal line" \
+  "$(printf '%s\n' "$out" | grep -E '^(UNATTENDED check 13 FAILED|unattended: --close refused before the merge bar)' | sed 's/ FAILED.*//; s/ the merge bar.*//')" \
+  "$(printf 'UNATTENDED check 13\nunattended: --close refused before')"
+same "TOOL-dLeanLanding-4 AC1 the bar never started" "$(read_ll_starts)" "0"
+same "TOOL-dLeanLanding-4 AC1 no gates-run fact is written" "$(read_ln_fact gates-run)" ""
+same "TOOL-dLeanLanding-4 AC1 the tree's status is the one the close found" "$(run_ln_git status --porcelain)" "$ll_st"
+# ---- AC2: a second unmet item beside it, keepalive-reaped's record removed: one refusal names both.
+build_ll_fixture -
+sed -i '/^keepalive-reaped: /d' "$ln_root/repo/$LN_R"
+run_ln_git commit -qam "records(tLn): keepalive-reaped unattested" --no-verify
+out=$(run_ln "$LN_NB" --close tLn)
+hit  "$out" "an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: keepalive-reaped"
+hit  "$out" "$LL_DEMO"
+hit  "$out" "${LL_REFUSED}2 Definition-of-Done item(s) above are unmet"
+same "TOOL-dLeanLanding-4 AC2 the bar never started" "$(read_ll_starts)" "0"
+# ---- AC3: demo-item attested runs the bar once, and a met item's announcement prints once, not twice.
+build_ll_fixture -
+write_ll_attestation
+out=$(run_ln "$LN_NB" --close tLn); rc=$?
+same "TOOL-dLeanLanding-4 AC3 the met close exits 0" "$rc" "0"
+hit  "$out" "close OK"
+miss "$out" "$LL_REFUSED"
+same "TOOL-dLeanLanding-4 AC3 the bar started once" "$(read_ll_starts)" "1"
+same "TOOL-dLeanLanding-4 AC3 a met item's announcement prints once" \
+  "$(printf '%s\n' "$out" | grep -c '^unattended: skipped — pieces-complete is scoped to recipe-mode runs' || true)" "1"
+# ---- AC4: the stub breaks demo-item while it runs, and the item met early is judged again after the bar.
+build_ll_fixture - rewrite
+write_ll_attestation
+out=$(run_ln "$LN_NB" --close tLn); rc=$?
+same "TOOL-dLeanLanding-4 AC4 the item the bar broke refuses the close" "$rc" "1"
+same "TOOL-dLeanLanding-4 AC4 the bar started once" "$(read_ll_starts)" "1"
+same "TOOL-dLeanLanding-4 AC4 demo-item is refused after the bar" \
+  "$(printf '%s\n' "$out" | sed -n '/^unattended: gates-green — /,$p' | grep -cF -- "$LL_DEMO" || true)" "1"
+miss "$out" "$LL_REFUSED"
+# ---- AC5: an overridden item is skipped by both passes and parked once.
+build_ll_fixture -
+out=$(run_ln "$LN_NB" --close tLn --override demo-item --reason r)
+hit  "$out" "close OK"
+same "TOOL-dLeanLanding-4 AC5 the bar started once" "$(read_ll_starts)" "1"
+same "TOOL-dLeanLanding-4 AC5 the override is parked once" "$(grep -c 'override · item demo-item' "$ln_root/repo/$LN_R" || true)" "1"
+# ---- AC6: a hand-off node refuses early with no bar fact; met, it writes the bar's facts and fails 105.
+build_ll_fixture "$LN_VALUE"
+out=$(run_ln "$LN_NB" --close tLn)
+hit  "$out" "${LL_REFUSED}1 Definition-of-Done item(s) above are unmet"
+miss "$out" "UNATTENDED check 105"
+same "TOOL-dLeanLanding-4 AC6 the hand-off node's early refusal wrote no gates-run fact" "$(read_ln_fact gates-run)" ""
+same "TOOL-dLeanLanding-4 AC6 the bar never started" "$(read_ll_starts)" "0"
+write_ll_attestation
+out=$(run_ln "$LN_NB" --close tLn)
+hit  "$out" "UNATTENDED check 105 FAILED — every declared Definition-of-Done item is met and this node may not land"
+n=$((n+1)); [ -n "$(read_ln_fact gates-run)" ] || { echo "FAIL TOOL-dLeanLanding-4 AC6 the met hand-off close wrote no gates-run fact"; st=1; }
+same "TOOL-dLeanLanding-4 AC6 the bar started once" "$(read_ll_starts)" "1"
 rm -rf "$ln_root"
 # ---- TOOL-dEarlyRed-7 - THE REPLAY VERB. `replay.py --fixture` builds its own scratch repository and
 # ---- stages each refusal - a dirty tree, a detached HEAD, a target outside the range, a missing trailer
@@ -26166,7 +26261,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4394 -> 4395 by TOOL-dEarlyRed-12: its 1 region-one `same` beside the close arm's `the landed run reached
 # LANDING`, reading the grant authority's phase under the fixture's common dir. Counted by reading; no suite ran,
 # and its RED-first observation, with verb_close's call removed as a staged break, is the close's.
-FLOOR_ASSERTIONS=4395
+# RAISED 4395 -> 4425 by TOOL-dLeanLanding-4: its 30 region-eight assertions over the early pass (AC1's seven,
+# AC2's four, AC3's five, AC4's four, AC5's three and AC6's seven), every one unconditional. Its eight bar arms
+# given BAR_OVR, in regions one, three, five and eight, add none. Counted by reading; no suite ran, and the RED-first
+# observation, with the early pass removed as a staged break, is the close's.
+FLOOR_ASSERTIONS=4425
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26487,7 +26586,8 @@ FLOOR_SHARD_7=311
 # RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
 # RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
 # RAISED 1473 -> 1481 by TOOL-dEarlyRed-7: the same 8 region-eight replay-fixture assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1481
+# RAISED 1481 -> 1511 by TOOL-dLeanLanding-4: the same 30 region-eight early-pass assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1511
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.
