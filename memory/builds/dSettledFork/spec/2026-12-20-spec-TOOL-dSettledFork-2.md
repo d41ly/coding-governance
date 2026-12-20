@@ -6,11 +6,15 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-build-TOOL-dSettledFork-2-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dSettledFork-2-deviation-4.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-4.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-2-deviation-5.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-5.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-2-deviation-6.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-6.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-2-deviation-7.md](../build/2026-12-20-build-TOOL-dSettledFork-2-deviation-7.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-red-fix-3.md](../build/2026-12-20-build-TOOL-dSettledFork-2-red-fix-3.md) | red-fix | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-widen-5.md](../build/2026-12-20-build-TOOL-dSettledFork-2-widen-5.md) | widen | — |
+| [2026-12-20-build-TOOL-dSettledFork-2-widen-6.md](../build/2026-12-20-build-TOOL-dSettledFork-2-widen-6.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-2-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-2-spec-brief.md) | research | — |
 

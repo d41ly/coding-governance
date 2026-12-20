@@ -1,11 +1,12 @@
 # TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record
 
-**Status:** OPEN · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 3 · ratified 2026-12-20
+**Status:** INPROGRESS · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 3 · ratified 2026-12-20
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md) | research | — |
 

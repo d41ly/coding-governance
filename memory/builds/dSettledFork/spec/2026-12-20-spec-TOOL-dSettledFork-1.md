@@ -12,12 +12,15 @@
 | [2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md](../build/2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md) | disposition | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-red-fix-2.md](../build/2026-12-20-build-TOOL-dSettledFork-1-red-fix-2.md) | red-fix | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-build-TOOL-dSettledFork-1-widen-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-3.md) | widen | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-widen-4.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-4-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-4-spec-writer.md) | log | — |
+| [2026-12-20-prompt-TOOL-dSettledFork-1-5-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-5-prompt-writer.md) | log | — |
+| [2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-6-reuse-scout.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-spec-brief.md) | research | — |
 

@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md](../build/2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md) | deviation | — |

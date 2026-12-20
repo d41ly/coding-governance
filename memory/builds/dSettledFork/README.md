@@ -57,7 +57,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
 
 <!-- gen:build-units -->
@@ -66,12 +66,12 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build](spec/2026-12-20-spec-TOOL-dSettledFork-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-3 — at item none, the actions.free arm admits a red fix and the run's own records](spec/2026-12-20-spec-TOOL-dSettledFork-3.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them](spec/2026-12-20-spec-TOOL-dSettledFork-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | OPEN | rev-2 | 2026-12-20 |
+| [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | INPROGRESS | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | OPEN | rev-1 | 2026-12-20 |
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | OPEN | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 3 record folder(s).
+Records: 36 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,11 +104,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md`, `2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md` and 9 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md`, `2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md` and 11 more under prompts/ |
 | deviation | `2026-12-20-build-TOOL-dSettledFork-3-deviation-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-deviation-1.md` and 7 more under build/ |
-| red-fix | `2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md`, `2026-12-20-build-TOOL-dSettledFork-1-red-fix-2.md` |
+| red-fix | `2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md`, `2026-12-20-build-TOOL-dSettledFork-2-red-fix-3.md` and 1 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
-| widen | `2026-12-20-build-TOOL-dSettledFork-3-widen-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-widen-1.md` and 2 more under build/ |
+| widen | `2026-12-20-build-TOOL-dSettledFork-3-widen-2.md`, `2026-12-20-build-TOOL-dSettledFork-3-widen-1.md` and 4 more under build/ |
+| research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dSettledFork-3-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->
