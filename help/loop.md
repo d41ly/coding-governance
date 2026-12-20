@@ -1077,11 +1077,13 @@ and a token, compares without it on both sides; a URL git rewrote through `url.<
 still reads skipped. With no remote at all, or no tracking ref of the default branch, the remote reads absent: the
 engine answers on your local witnesses, so no unit reads `deployed`, and prints
 `interrupt — remote · none` with no remote-tip claim. A tracking ref you deleted reads the same.
-An open owner decision or a live hold answers `awaiting`, as [An owner decision and its
-answer](#an-owner-decision-and-its-answer) describes; a `parents:` or `depends-on:` build that has not landed answers
+A live hold answers `awaiting`, and an open owner decision does only when no item can run, as [An owner
+decision and its answer](#an-owner-decision-and-its-answer) describes; a `parents:` or `depends-on:` build that has not landed answers
 `blocked` where its cause holds the build's step, as
 [Coordinating with a parent build](#coordinating-with-a-parent-build) describes; an
-undecided ask answers `awaiting` only when no item can run.
+undecided ask answers `awaiting` only when no item can run. A unit whose spec reads `DEFERRED` or `WONTDO`
+is set aside: the build's step and next item come from the other units, and a build whose every unit is set
+aside goes on to the step after the units.
 
 The frontier is every item of the build's step whose witness does not hold and whose needs are
 witnessed, in the order the composition lists them; the next item is its first entry. A refused item
@@ -1155,7 +1157,10 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   `MISSED`, and removes it: `steps`, `typed-status`, `idempotent`, `owner-decision`,
   `parked-decisions` (a parked decision answered, unanswered, answered by an unstaged record, by another row's, by another
   word and with no reason, then three rows of one second, then answered by another build's record, by a
-  malformed one, and by one that a tenth record or a later date outranks), `parked-kinds` (the five other
+  malformed one, and by one that a tenth record or a later date outranks; then rows picked, withheld,
+  overruled, naming one unit, every unit, every unit deferred, and the build), `park-tails` and
+  `park-policy` (the driver's `--park`, each tail and each refusal, under the two answers of
+  `run.on-owner-question`), `parked-kinds` (the five other
   row kinds, then a hold resumed, in `SPECCING`, with no phase fact, live and passed), `parent-unlanded`,
   `terminal`, `stale-remote` (its tracking tip's reflog entry aged past the bound), `no-remote`,
   `fresh-clone` (a clone read from clone), `quiet-remote` (a fetch from a linked worktree after the
@@ -1197,19 +1202,43 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
 
 ### An owner decision and its answer
 
-Two things interrupt a build as `interrupt — owner-decision`: a parked `decision` row of the run-state
-file that no record of its own answers, and a hold while the run's `phase` fact reads `HELD` and its
+Two things interrupt a build as `interrupt — owner-decision`: an open parked `decision` row of the run-state
+file, and a hold while the run's `phase` fact reads `HELD` and its
 `hold-until` has not passed. This replaces the interrupt wording of TOOL-dDeclaredLoop-7, which counted
 every owed kind: a `rescope`, `handoff`, `abort`, `override` or `waiver` row no longer interrupts, nor
-does the hold of a run that resumed. A newly parked decision stops the run, the whole build answering
-`awaiting`, until it is answered. The driver's `--park` writes no row for an item and reason already
+does the hold of a run that resumed. A hold stops the run. A row does not: the run goes on with every unit
+the row does not hold.
+
+Every row the driver's `--park <slug> --item <text> --reason <text>` writes ends in one of two tails:
+
+- **`--pick <resolution>`** records what the run itself decided: the row ends ` · pick <resolution>`. It asks
+  you nothing, settles an earlier row of the same item that has no tail, and is listed as a
+  `position: NOTE · pick` line here and as a `pick — <item> · <resolution> · <reason>` line by the driver's
+  `--status` and `--landed`.
+- **`--withheld <class>`** records why the run may not decide, the class one of `owner-refusal`, `safety`,
+  `permission`, `spending` and `others-work`: the row ends ` · withheld <class>` and stays open until you
+  answer it.
+
+`run.on-owner-question` decides which the run may write. Under its default, `best-effort-recorded`, a park
+with neither flag is refused. Under any other value the question stays yours: `--pick` is refused, and a
+park with neither flag ends ` · withheld policy`, a class only the driver writes. `--withheld` is admitted
+under every value. An older row with no tail reads as open, as it always did.
+
+An open row holds the unit its item's first word names, until that unit's spec is `CLOSED`, `WONTDO` or
+`DEFERRED`. A `withheld policy` row naming the build, or the ending of a spent budget under
+`park-for-owner`, holds every unit. Any other row holds nothing and stays listed. The build answers
+`awaiting` for a row only once every unit left to build is held. The driver's `--status` counts a picked or
+settled row as `noted` and an open one as `parked`.
+
+`--park` writes no row for an item, reason and tail already
 parked, so a question asked again in the same words after its answer raises no interrupt and must be
 parked with a different reason; a second `flow.on-exhausted` ending keeps the first row (ask
 TOOL-aAnsweredPark-6).
 
 An answer is [the owner's disposition record](#the-owners-disposition-record) of that row alone, its
 item the tag the `interrupt —` line prints after `answer`, its word exactly `answered`, and its reason
-the owner's words. The tag is `item.parked.` and the row's timestamp, lowercased, each `:` written `-`;
+the owner's words. To overrule a pick, record any other word against the tag its `NOTE · pick` line prints:
+the row then reads open. The tag is `item.parked.` and the row's timestamp, lowercased, each `:` written `-`;
 the second row of one timestamp ends `.2`, the third `.3`. Commit or stage the record, since an
 untracked one is not read. The newest well-formed record of the tag decides, so a later record of
 another word, or one with no reason, re-opens the row. Each record that decided a row is a `read —`

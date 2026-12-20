@@ -1155,9 +1155,11 @@ function renderAskDeny(live, questions) {
       `  unattended.sh --landed ${r.slug}\n\n`
     : 'An unattended run never asks: nobody is there to answer, so the question stalls the run until\n' +
       'the owner comes back. A question the protocol lets you decide is decided: take the option that\n' +
-      'makes no measured observable worse, and record why. One no delegated resolver can take is parked,\n' +
-      'and the run goes on to its next READY unit or holds:\n\n' +
-      `  unattended.sh --park ${r.slug} --item "<the question, and its options>" --reason "<why no resolver the mandate delegates exists>"\n\n`
+      'makes no measured observable worse, and record the pick and why:\n\n' +
+      `  unattended.sh --park ${r.slug} --item "<the question, and its options>" --reason "<why this option>" --pick "<the option taken>"\n\n` +
+      'One the run may not take is withheld under its class, and the run goes on with the units it does\n' +
+      'not name:\n\n' +
+      `  unattended.sh --park ${r.slug} --item "<the question, and its options>" --reason "<why the run may not decide it>" --withheld <owner-refusal|safety|permission|spending|others-work>\n\n`
   return head + route + 'The question this call asked:\n' + asked + '\n'
 }
 

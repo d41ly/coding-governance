@@ -444,7 +444,7 @@ build_sandbox || { echo "FAIL the scratch clone could not be built"; exit 1; }
 check_ac1_calls() {
   local l0 l
   l0=$(measure_lines)
-  run_driver --park "$SLUG" --item q1 --reason r1
+  run_driver --park "$SLUG" --item q1 --reason r1 --withheld safety
   check "AC1 --park succeeds" "$RC" 0
   # FOREIGN_PREFIX_PROBE (TOOL-aRepatriatedFork-52 S1): the arm above ran the subject, and a probe stops here.
   if [ "${FOREIGN_PREFIX_PROBE:-0}" = 1 ]; then echo "foreign-prefix-probe: stopped after 1 arm"; [ "${st:-0}" = 0 ] && echo "PASS (${n:-1} assertions)" || echo "FAIL (${n:-1} assertions)"; [ "${st:-0}" = 0 ] && exit 0; exit 1; fi
@@ -583,7 +583,7 @@ check_exit_rows() { # label · driver · library -> UNMARKED (unexempted unmarke
 check_ac2_exits() {
   local l
   # Shape 1: the dispatch's closing `exit "$status"`, refused and succeeding.
-  run_driver --park "$SLUG" --item q2 --reason r2 --waive h
+  run_driver --park "$SLUG" --item q2 --reason r2 --withheld safety --waive h
   l=$(measure_lines)
   check "AC2 a waive refusal exits 1" "$RC" 1
   check "AC2 exit \"\$status\" END rc is the process status" "$(read_field $l rc)" "$RC"
@@ -738,7 +738,7 @@ check_ac6_unjournaled() {
   check "AC6 --version succeeds" "$RC" 0
   run_driver --plan "$SLUG"
   check "AC6 --version and --plan write nothing" "$(measure_lines)" "$l0"
-  GOV_RUNLOG=0 run_driver --park "$SLUG" --item q6 --reason r6
+  GOV_RUNLOG=0 run_driver --park "$SLUG" --item q6 --reason r6 --withheld safety
   GOV_RUNLOG=0 run_driver --status "$SLUG"
   check "AC6 GOV_RUNLOG=0 writes nothing" "$(measure_lines)" "$l0"
   # The switch is the ENVIRONMENT's: a conf assigning it does not turn the log off.
@@ -866,7 +866,7 @@ check_ac13_units() {
   run_driver --phase "$SLUG" BUILDING --witness "$BASE"
   check "AC13 --phase END slug" "$(read_field $(measure_lines) slug)" "$SLUG"
   check "AC13 --phase END carries no unit" "$(read_field $(measure_lines) unit)" "<absent>"
-  run_driver --park "$SLUG" --item "free text X-$SLUG-9 sails here" --reason r13
+  run_driver --park "$SLUG" --item "free text X-$SLUG-9 sails here" --reason r13 --withheld safety
   check "AC13 a free-text item reaches no line" "$(grep -c 'free text' "$JOURNAL")" 0
   check "AC13 --park END carries no unit" "$(read_field $(measure_lines) unit)" "<absent>"
   # ...and no FLAG either. The shape check alone would keep free text off the line even if PK_ITEM
