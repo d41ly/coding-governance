@@ -132,8 +132,8 @@ key, read across their line wraps.
          build commit and a live-only join would lose each carrier as its unit closed.
          The carries join reads each status through the generator's header grammar, a header it
          cannot parse set apart and counted as unparsed, and each history through
-         `read_spec_revisions`, the revision reader the deviation population reads too
-         (TOOL-dTrueNorth-16). A hit names
+         `read_carried_tallies`, how many revisions a spec has and how many carried each clause, read
+         from the history store's tally and extended by the revisions since (TOOL-dLightToll-1). A hit names
          its arm: malformed, unbound, withdrawn, ghost, crossbuild, stale and stopped per spec,
          ambiguous, parts and token per clause; its token is `carries <- <arm>:<ref>`, so a `[path]`
          waiver row on a bare spec path never takes one. The exit arms, uncarried and node, are
@@ -1345,11 +1345,11 @@ NOT_A_TOKEN = load_design_lib().NOT_A_TOKEN if DESIGN_LIB else None
 def read_carries_specs(root, design, cutoff, files=None, conf=None, pre=None):
     """THE CARRIES JOIN'S POPULATION (TOOL-dTrueNorth-2): `(specs, statuses, skipped)`.
 
-    `specs` is `{build: [(path, text, revisions)]}`, the shape `scan_carries` reads: every TRACKED spec
+    `specs` is `{build: [(path, text, tally)]}`, the shape `scan_carries` reads: every TRACKED spec
     `design_lib.scan_chain_specs` selects for the view's chain builds at or after `cutoff`, its
-    working-tree text, and its text after every non-merge commit that changed it, oldest first, from
-    `design_lib.read_spec_revisions`, the one reader the deviation population reads too (S12); its
-    deletion, a revision with no text, is skipped. `statuses` maps each kept path to its status.
+    working-tree text, and its row of `design_lib.read_carried_tallies`, `{"n", "ids"}` over every
+    non-merge commit that changed it and left it a text, `{}` where none did (TOOL-dLightToll-1 S6).
+    `statuses` maps each kept path to its status.
 
     THE CARRIES JOIN'S WONTDO FILTER (TOOL-dTrueNorth-16 S9), one of two: `main` sets a WONTDO spec apart
     for the arm-labels join with `WONTDO_STATUS`, a header regex, so a header the grammar below refuses
@@ -1364,11 +1364,10 @@ def read_carries_specs(root, design, cutoff, files=None, conf=None, pre=None):
     same arguments, taken as read so the status pass runs once; None reads it here.
     """
     texts, statuses, skipped = pre or read_carries_texts(root, design, cutoff, files, conf)
-    history = load_design_lib().read_spec_revisions(pathlib.Path(root), list(texts))
+    tallies = load_design_lib().read_carried_tallies(pathlib.Path(root), list(texts))
     specs = {}
     for p, (build, text) in texts.items():
-        specs.setdefault(build, []).append((p, text, [after for _sha, _before, after in history.get(p, [])
-                                                      if after is not None]))
+        specs.setdefault(build, []).append((p, text, tallies[p]))
     return specs, statuses, skipped
 
 
@@ -1407,15 +1406,15 @@ def read_carries_texts(root, design, cutoff, files=None, conf=None):
 
 def scan_carries(design, specs, exit_mode=False):
     """THE CARRIES JOIN (TOOL-dTrueNorth-2), a pure function over the design `read_design` returns and
-    `specs`, `{build: [(path, text, revisions)]}`, the shape `read_carries_specs` reads and the
-    instrument's `fixture()` builds. Its arms are the instrument's join (`carries.py:225-290`) arm for
-    arm, each finding `(where, arm, ref, why)`: `where` is the spec path for a per-spec arm and the
-    build for a per-clause or exit arm, `ref` the clause id, the node or the spec path.
+    `specs`, `{build: [(path, text, tally)]}`, the shape `read_carries_specs` reads. Its arms are the
+    instrument's join (`carries.py:225-290`) arm for arm, each finding `(where, arm, ref, why)`: `where`
+    is the spec path for a per-spec arm and the build for a per-clause or exit arm, `ref` the clause id,
+    the node or the spec path.
 
       per spec    malformed, a binding line the parser refuses, after which the spec contributes no
                   binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
-                  stale · stopped, a clause an earlier revision carried, each read with
-                  strict=False, that this text neither carries nor releases
+                  stale · stopped, a clause the spec's tally counts an earlier revision carrying
+                  that this text neither carries nor releases; an empty tally stops nothing
       per clause  ambiguous, two whole carriers or two pinned hashes · parts, not 1 to n · token, a
                   backticked name of the clause in none of its carriers, read from whichever build's
                   folder holds each carrier
@@ -1444,7 +1443,7 @@ def scan_carries(design, specs, exit_mode=False):
                 findings.append((path, "malformed", path, str(e).replace("\n", " ")))
     moved_to = {(x["clause"], x["to"]) for bs in bindings.values() if bs for x in bs if x["kind"] == "moved"}
     for b, items in specs.items():
-        for path, text, revs in items:
+        for path, text, tally in items:
             bs = bindings.get(path)
             if bs is None:
                 continue
@@ -1475,14 +1474,12 @@ def scan_carries(design, specs, exit_mode=False):
                     findings.append((path, "stale", cid, f"pins {cid}@{h}, and the clause's text in the view "
                                      f"hashes {cur} (a stale pin)"))
                 carriers.setdefault(("clause", cid), []).append((path, kind, h))
-            if revs:
-                seen = [{y["clause"] for y in dl.parse_binding_lines(r, path, strict=False)
-                         if y["kind"] == "carries" and y["clause"]} for r in revs]
+            if tally:
                 now = {x["clause"] for x in carried if x["clause"]}
                 released = {x["clause"] for x in bs if x["kind"] in CARRIES_RELEASES}
-                for cid in sorted(set().union(*seen) - now - released):
+                for cid in sorted(set(tally["ids"]) - now - released):
                     findings.append((path, "stopped", cid, f"stopped carrying {cid}, which "
-                                     f"{sum(cid in s for s in seen)} of the {len(revs)} revision(s) read carried, "
+                                     f"{tally['ids'][cid]} of the {tally['n']} revision(s) read carried, "
                                      "with no move, retirement or deferral recorded"))
     for (kind, ref), cs in sorted(carriers.items()):
         if kind != "clause":

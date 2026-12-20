@@ -8961,9 +8961,17 @@ def cmd_selftest() -> int:
         dj23 = os.path.join(base, "deviation-population")
         _dj20.build_fixture(dj23, ["audit-pin"])
         djconf23, djcommits23 = _dj20.read_fixture_conf(dj23), _rc23.read_routed_commits(dj23, ["HEAD"])
+        # TOOL-dLightToll-1: the pathspec both revision readers open with sits in `resolve_revision_paths`, so
+        # that row's probe runs both. It empties the fixture's history store first, since a stored tally
+        # answers with no log under the pathspec, and answers only when each reader read a revision.
+        def _read_revisions23():
+            remove_tree(os.path.join(t23, ".git", "history-verdicts"))
+            texts = _dl23.read_spec_revisions(t23, [spec23], conf23["MEMORY_ROOT"])[spec23]
+            tally = _dl23.read_carried_tallies(t23, [spec23], conf23["MEMORY_ROOT"])[spec23]
+            return (texts, tally) if texts and tally else ()
+
         probes23 = {
-            "design_lib.read_spec_revisions":
-                lambda: _dl23.read_spec_revisions(t23, [spec23], conf23["MEMORY_ROOT"])[spec23],
+            "design_lib.resolve_revision_paths": _read_revisions23,
             "deviation_join.read_population":
                 lambda: (lambda got: got if {kind for kind, _a, _s in got} >= {"audit", "handback"} else [])(
                     sorted((m["kind"], m["address"], m["sha"])

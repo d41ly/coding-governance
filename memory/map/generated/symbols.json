@@ -1403,6 +1403,11 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "add_revision_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "add_row",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -16333,6 +16338,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "derive_history_state",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_hold_lines",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -19706,6 +19716,11 @@
       "id": "derive_weakest_class",
       "kind": "function",
       "file": "tools/loop/claims.py"
+    },
+    {
+      "id": "derive_whole_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "derive_widenings",
@@ -25628,6 +25643,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "parse_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "parse_time",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -27648,6 +27668,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_batch_objects",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "read_bg_key",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -28136,6 +28161,11 @@
       "id": "read_card_tail",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "read_carried_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_carries_coverage",
@@ -34628,6 +34658,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_stored_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_stored_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -34766,6 +34801,11 @@
       "id": "read_tail_value",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tally_key",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "read_target",
@@ -42491,6 +42531,11 @@
       "id": "resolve_rev",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "resolve_revision_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "resolve_role_model",

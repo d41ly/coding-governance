@@ -726,13 +726,43 @@ def read_adding_commits(root, pathspec, wanted) -> dict:
     return added
 
 
+def read_batch_objects(root, names):
+    """Yields `(name, kind, body)` for each of `names`, in order, from ONE `git cat-file --batch`: `kind`
+    the object's type and `body` its bytes, both None for a name git answers `missing` or `ambiguous`.
+
+    THE one parser of that stream in this module (TOOL-dLightToll-1 S7), which is bytes: each body is
+    sliced by its header's byte size, so the next header is read where it starts. No name starts no
+    process. A failed call, a stream ending before a name's header, or a header of no known shape is
+    `OSError` naming it. A name holding a line feed or a carriage return is the caller's to keep out."""
+    names = list(names)
+    if not names:
+        return
+    data = read_git_output(root, ("cat-file", "--batch"), "".join(f"{name}\n" for name in names).encode("utf-8"))
+    at = 0
+    for name in names:
+        end = data.find(b"\n", at)
+        if end < 0:
+            raise OSError(f"`git cat-file --batch` ended before {name}, so its blob cannot be read")
+        head, at = data[at:end], end + 1
+        if head.endswith((b" missing", b" ambiguous")):
+            yield name, None, None
+            continue
+        fields = head.rsplit(b" ", 2)
+        if len(fields) != 3 or not fields[2].isdigit():
+            raise OSError(f"`git cat-file --batch` answered `{head.decode('utf-8', 'replace')}` for {name}, "
+                          "so its blob cannot be read")
+        size = int(fields[2])
+        body, at = data[at:at + size], at + size + 1
+        yield name, fields[1].decode("ascii", "replace"), body
+
+
 def read_blobs_at(root, requests) -> dict:
     """`{(rev, path): text, or None}` for every `(rev, path)` pair, in ONE `git cat-file --batch`.
 
-    THE one `<rev>:<path>` bytes reader (TOOL-dTrueNorth-20 S33). THE STREAM IS BYTES: each body is
-    sliced by its header's byte size before it is decoded, because a stream decoded first is shorter
-    than its sizes after any multi-byte character and cuts the next blob short; then it is decoded as
-    UTF-8 with CRLF folded, as a working-tree read is. None for an object the rev does not hold
+    THE one `<rev>:<path>` bytes reader (TOOL-dTrueNorth-20 S33), over `read_batch_objects`. THE STREAM
+    IS BYTES: each body is sliced by its header's byte size before it is decoded, because a stream
+    decoded first is shorter than its sizes after any multi-byte character and cuts the next blob short;
+    then it is decoded as UTF-8 with CRLF folded, as a working-tree read is. None for an object the rev does not hold
     (`missing`, `ambiguous`), for one that is not a blob, its body skipped so the next header is read
     where it starts, and for one that is not UTF-8. A failed call, a stream ending before a request's
     header, or a header of no known shape is `OSError` naming it, never a partial answer.
@@ -757,24 +787,8 @@ def read_blobs_at(root, requests) -> dict:
             bodies[(rev, path)] = read_git_output(root, ("cat-file", "blob", spec))
         except OSError:
             bodies[(rev, path)] = None
-    data = read_git_output(root, ("cat-file", "--batch"),
-                           "".join(f"{rev}:{path}\n" for rev, path in sent).encode("utf-8")) if sent else b""
-    at = 0
-    for rev, path in sent:
-        end = data.find(b"\n", at)
-        if end < 0:
-            raise OSError(f"`git cat-file --batch` ended before {rev}:{path}, so its blob cannot be read")
-        head, at = data[at:end], end + 1
-        if head.endswith((b" missing", b" ambiguous")):
-            bodies[(rev, path)] = None
-            continue
-        fields = head.rsplit(b" ", 2)
-        if len(fields) != 3 or not fields[2].isdigit():
-            raise OSError(f"`git cat-file --batch` answered `{head.decode('utf-8', 'replace')}` for {rev}:{path}, "
-                          "so its blob cannot be read")
-        size = int(fields[2])
-        body, at = data[at:at + size], at + size + 1
-        bodies[(rev, path)] = body if fields[1] == b"blob" else None
+    for key, (_name, kind, body) in zip(sent, read_batch_objects(root, [f"{rev}:{path}" for rev, path in sent])):
+        bodies[key] = body if kind == "blob" else None
     out: dict = {}
     for key, body in bodies.items():
         try:

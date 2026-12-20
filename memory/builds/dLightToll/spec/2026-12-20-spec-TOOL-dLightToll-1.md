@@ -1,12 +1,15 @@
 # TOOL-dLightToll-1 — the carries join reads each chain spec's revision history from a stored tally, extended by the revisions made since
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dLightToll-1-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLightToll-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dLightToll-1-baseline.md](../build/2026-12-20-build-TOOL-dLightToll-1-baseline.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
+| [2026-12-20-build-TOOL-dLightToll-1-deviation-1.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dLightToll-1-deviation-2.md](../build/2026-12-20-build-TOOL-dLightToll-1-deviation-2.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 |
 
 <!-- /gen:spec-records -->
