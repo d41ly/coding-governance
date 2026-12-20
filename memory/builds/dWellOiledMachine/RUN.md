@@ -1535,3 +1535,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T02:19:07Z brief · item TOOL-dWellOiledMachine-1011 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-20T02:27:50Z fix-pass · item TOOL-dWellOiledMachine-1011 · reason reds 0 · CONVERGED
+
+2026-12-20T03:05:30Z rescope · item add TOOL-dWellOiledMachine-1013 · reason the reds the gate sweep found over all 170 built units, which no fix pass may take: the loops converged and one red keeps its own script
