@@ -70,7 +70,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 3 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -100,7 +100,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dLeanLanding-1-request.md` |
+| briefs | `2026-12-21-prompt-TOOL-dLeanLanding-2-fold.md`, `2026-12-21-prompt-TOOL-dLeanLanding-1-fold.md` and 2 more under prompts/ |
 | deviation | `2026-12-20-build-TOOL-dLeanLanding-2-deviation-2.md`, `2026-12-20-build-TOOL-dLeanLanding-2-deviation-1.md` and 1 more under build/ |
 | widen | `2026-12-20-build-TOOL-dLeanLanding-2-widen-3.md`, `2026-12-20-build-TOOL-dLeanLanding-2-widen-2.md` and 1 more under build/ |
 | logs | `2026-12-20-build-TOOL-dLeanLanding-2-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-1-1-acceptance-ledger.md` |
