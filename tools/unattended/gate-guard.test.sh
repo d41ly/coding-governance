@@ -753,7 +753,7 @@ print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": ti}
   else echo "FAIL $name (exit $got, want $want; an allow wants an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
 run_ask "Q1 the leaseholder asks at BUILDING -> deny" 2 "$B" tSess-1
-for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' 'Raise the ceiling?' '17408' '20480'; do
+for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' '--pick' '--withheld' 'Raise the ceiling?' '17408' '20480'; do
   case "$(cat "$TMP/err")" in *"$tok"*) echo "ok   Q1 the deny names $tok"; pass=$((pass+1)) ;; *) echo "FAIL Q1 the deny does not name $tok"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
 done
 run_ask "Q2 another session asks at BUILDING -> allow" 0 "$B" tSess-2

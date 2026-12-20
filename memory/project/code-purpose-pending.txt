@@ -4503,6 +4503,7 @@ tools/unattended/unattended.sh::kinds_re	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/unattended/unattended.sh::load_fork_cutoff	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::load_spec_facts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::measure_orphans	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::measure_owed_parked	none	1	327b6c311502f8da0cdd93357d8e5aa7d3c8e6b7	seeded
 tools/unattended/unattended.sh::measure_spawn_cost	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::missing_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::nonterminal_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4566,7 +4567,6 @@ tools/unattended/unattended.sh::verb_abort	none	1	a052fc6b1c3de8f630a8aa83d1662f
 tools/unattended/unattended.sh::verb_close	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::verb_dispatch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::verb_list	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/unattended/unattended.sh::verb_park	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::verb_phase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::verb_plan	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::verb_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4627,6 +4627,7 @@ tools/unattended/unattended.test.sh::check_fold_refused	none	1	a052fc6b1c3de8f63
 tools/unattended/unattended.test.sh::check_gate_admits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_unknown	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::check_park_refused	none	1	327b6c311502f8da0cdd93357d8e5aa7d3c8e6b7	seeded
 tools/unattended/unattended.test.sh::crbase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::cropen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::derive_ask_seq	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

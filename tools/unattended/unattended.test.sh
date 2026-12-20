@@ -2536,7 +2536,7 @@ abort | : | --abort tRun --reason r --code external-prerequisite
 hold | : | --hold tRun --code host-degraded --until owner --reason r --reaped k1
 handoff | : | --handoff tRun --code owner-landing --reason r --reaped k1
 settle | : | --settle tRun
-park | : | --park tRun --item i --reason r
+park | : | --park tRun --item i --reason r --withheld safety
 propose | : | --propose tRun --item i --step s --reason r
 refused | : | --refused tRun --item i --key k --reason r
 rescope | : | --rescope tRun --act retire --item ARCH-tRun-1 --reason r
@@ -3355,8 +3355,8 @@ miss "$out" "$_cg_lost"
 write_gate_fixture "$_fa_dated" 2026-11-01
 write_hold_rounds
 check_gate_refused "AC2 a HOLD" "$_cg_hold: round 4 stands at the ceiling of 4 round(s), and only the owner moves review.spec-audit.chain-ceiling"
-run_chain --park dFix --item spec-audit-chain-ceiling --reason r >/dev/null
-same "FA9 AC2 the park row stands" "$(grep -c ' · item spec-audit-chain-ceiling · reason r$' "$_cg_run")" "1"
+run_chain --park dFix --item spec-audit-chain-ceiling --reason r --withheld permission >/dev/null
+same "FA9 AC2 the park row stands" "$(grep -c ' · item spec-audit-chain-ceiling · reason r · withheld permission$' "$_cg_run")" "1"
 printf '2026-11-02T13:00:00Z handoff · item owner-decision · reason r\n' >> "$_cg_run"
 check_gate_refused "AC2 a HOLD under the run's own rows" "$_cg_hold"
 # AC14: the split moved neither line of the verb, and one derivation stands. AC15: both censuses hold at
@@ -3996,7 +3996,7 @@ same "--status selects the same first row through the extracted helper" "$(extra
 # ---- compares against. RED against the helper reduced to the raw sed: the id, then ` · parked 1`.
 reset_tree
 run --preflight tRun --keepalive-id k1 >/dev/null
-run --park tRun --item x --reason y >/dev/null
+run --park tRun --item x --reason y --withheld safety >/dev/null
 s17=$(run --status tRun)
 hit "$s17" "· parked 1"
 same "AC1 extract_next cuts the next field under a parked suffix" "$(extract_next "$s17")" "$want_unit"
@@ -4691,7 +4691,7 @@ run_hostile_verb() { # verb · value
     # --replaces names bcopen's lease: without it check 58 refused every form as a second driver, before
     # the value was read (TOOL-aEvidencedLens-21 S3, measured on a slice of this block).
     resume)       run --resume tRun --keepalive-id "$2" --replaces KA-1234 ;;
-    park)         run --park tRun --item "$2" --reason "a hostile item" ;;
+    park)         run --park tRun --item "$2" --reason "a hostile item" --withheld safety ;;
     propose)      run --propose tRun --item "$2" --step F4 --reason "a hostile item" ;;
     refused)      run --refused tRun --item item.build.base --key "item.build.base@ARCH-tRun-1#0123abcd" --reason "$2" ;;
     brief)        run --brief tRun --unit ARCH-tRun-1 --path "$2" ;;
@@ -4751,7 +4751,7 @@ for _rf_form in $'yes\nphase: LANDED' 'yes\nphase: LANDED' "$_rf_crf"; do
       # --handoff writes through --hold (TOOL-dUnstuckLanding-13): the same committed record, plus the
       # parked decision owner-decision refuses without, committed with it.
       handoff) reset_tree; run --preflight tRun --keepalive-id k1 >/dev/null
-               run --park tRun --item "which order lands it" --reason "the order is the owner's" >/dev/null
+               run --park tRun --item "which order lands it" --reason "the order is the owner's" --withheld safety >/dev/null
                git add -A >/dev/null && git commit -q -m 'handoff matrix: a committed RUNNING record' --no-verify
                _rf_p0=$(read_phase) ;;
       dispatch) build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null; _rf_p0=$(read_phase) ;;
@@ -4887,7 +4887,7 @@ hit "$(run --status tRun)" "halt-code gate-red-out-of-scope"
 # ---- Refused before the append, so the file is byte-identical and the binding cannot move.
 bcopen; before=$(sum)
 _rf_crr=$'x\rrun-branch: refs/heads/other'
-hit "$(run --park tRun --item q --reason "$_rf_crr")" "a parked entry contains a newline or a carriage return, and park() appends ONE line that every reader of this file parses line-wise, so this would forge a second row or a fact nothing wrote: decision in memory/builds/tRun/RUN.md"
+hit "$(run --park tRun --item q --reason "$_rf_crr" --withheld safety)" "a parked entry contains a newline or a carriage return, and park() appends ONE line that every reader of this file parses line-wise, so this would forge a second row or a fact nothing wrote: decision in memory/builds/tRun/RUN.md"
 n=$((n+1)); [ "$(sum)" = "$before" ] || { echo "FAIL a refused carriage-return park reason rewrote the run-state file, so the run-branch binding could move"; st=1; }
 
 # ---- closing review round 2 L1: `set_fact` writes with the reader's bounds. A `base:` ABOVE the
@@ -5358,7 +5358,7 @@ remove_landed_fixture; rm -f "$STOP7"
 # ---- build_landed_fixture is spelled out here, the park riding its commit, as AC16 above does.
 reset_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 sed -i 's/^phase: .*/phase: LANDING/' memory/builds/tRun/RUN.md
-run --park tRun --item x --reason y >/dev/null
+run --park tRun --item x --reason y --withheld safety >/dev/null
 fixture; git push -q -f origin HEAD:main; git checkout -q -B main HEAD; rm -f "$STOP7"
 printf '2026-09-20T10:00:00Z attempt 1 session s pid 1 pid-alive no out o1\n2026-09-20T10:10:00Z attempt 2 session s pid 1 pid-alive no out o2\n' > "${STOP7%/*}/resume.tRun.log"
 printf '%s\n' '{"utc":"2026-09-16T12:00:00Z","phase":"LANDING","session_crons":[{"id":"k1"}]}' > "$STOP7"
@@ -6295,7 +6295,7 @@ out=$(run --close tRun $_bq_ovr)
 hit  "$out" "$_bq_term7 · item 1 planned, and not CLOSED: ARCH-tRun-1, with no parked line naming brief item 1:"
 miss "$out" "close OK"
 # ---- ...and a parked line naming `brief item 1:` meets it, so the wrap-up carries the item instead.
-run --park tRun --item "brief item 1: the unit" --reason "the owner abandoned it" >/dev/null
+run --park tRun --item "brief item 1: the unit" --reason "the owner abandoned it" --withheld safety >/dev/null
 out=$(run --close tRun $_bq_ovr)
 miss "$out" "$_bq_term7"
 # ---- AC5: the WONTDO unit superseded by a CLOSED successor meets term 7; a WONTDO successor does not.
@@ -6344,7 +6344,7 @@ hit  "$out" "close OK"; miss "$out" "$_bq_term7"
 # ---- nothing. Observed RED against the pre-unit driver, which matched that text anywhere in RUN.md.
 build_brief_run 2026-07-01
 sed -i 's/| CLOSED | rev-1 |/| WONTDO | rev-1 |/' memory/builds/tRun/README.md memory/builds/tRun/RUN.md
-run --park tRun --item "brief item 2: another" --reason "forged · item brief item 1: in a reason" >/dev/null
+run --park tRun --item "brief item 2: another" --reason "forged · item brief item 1: in a reason" --withheld safety >/dev/null
 out=$(run --close tRun $_bq_ovr)
 hit  "$out" "$_bq_term7 · item 1 planned, and not CLOSED: ARCH-tRun-1, with no parked line naming brief item 1:"
 miss "$out" "close OK"
@@ -6690,20 +6690,20 @@ n=$((n+1)); [ -z "$nf" ] || { echo "FAIL a hot accessor reverted to the fork-per
 reset_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 
 # GREEN CONTROL: the happy path writes exactly one row, of the declared kind.
-out=$(run --park tRun --item "do facts 5-7 pin with fact 4" --reason "widens the unit; owner call")
+out=$(run --park tRun --item "do facts 5-7 pin with fact 4" --reason "widens the unit; owner call" --withheld safety)
 hit "$out" "decision parked"
 same "exactly one decision row" "$(grep -c 'decision · item ' memory/builds/tRun/RUN.md)" "1"
-hit "$(cat memory/builds/tRun/RUN.md)" "decision · item do facts 5-7 pin with fact 4 · reason widens the unit; owner call"
+hit "$(cat memory/builds/tRun/RUN.md)" "decision · item do facts 5-7 pin with fact 4 · reason widens the unit; owner call · withheld safety"
 
 # ...and it is IDEMPOTENT on the same pair. The protocol's post-compaction recovery re-runs the run's
 # own steps, so a re-derived refusal must not duplicate. NOT --waive's rule: that compares handle
 # SETS, this compares one pair, because there is no set here to compare.
-out=$(run --park tRun --item "do facts 5-7 pin with fact 4" --reason "widens the unit; owner call")
+out=$(run --park tRun --item "do facts 5-7 pin with fact 4" --reason "widens the unit; owner call" --withheld safety)
 hit "$out" "already parked, unchanged"
 same "the repeat added no row" "$(grep -c 'decision · item ' memory/builds/tRun/RUN.md)" "1"
 
 # ...a DIFFERENT question is a second row, not a no-op.
-run --park tRun --item "second question" --reason "also owner" >/dev/null
+run --park tRun --item "second question" --reason "also owner" --withheld safety >/dev/null
 same "a different item parks its own row" "$(grep -c 'decision · item ' memory/builds/tRun/RUN.md)" "2"
 
 # ...and --status SURFACES it, which is the whole point of writing it somewhere a reader reaches.
@@ -6722,29 +6722,67 @@ same "a refused park wrote nothing" "$(git hash-object memory/builds/tRun/RUN.md
 
 # refusal: a reason spelling the declared bypass flag. park() writes it verbatim and leg check 11
 # greps the file WHOLE, so recording it would red the bar on a record no verb can rewrite.
-out=$(run --park tRun --item "q" --reason "the lander wanted --no-verify")
+out=$(run --park tRun --item "q" --reason "the lander wanted --no-verify" --withheld safety)
 hit "$out" "the item or the reason spells the declared bypass flag, and the gate greps this file whole for it, so recording this would red the bar on a record no verb can rewrite; say it without the literal flag"
 # ...and the ITEM half, which is the half that shipped unscreened: check 11 greps the file WHOLE,
 # so it does not care which field spelled the flag.
 before=$(git hash-object memory/builds/tRun/RUN.md)
-hit "$(run --park tRun --item "drop --no-verify from the lander" --reason r)" "the item or the reason spells the declared bypass flag"
+hit "$(run --park tRun --item "drop --no-verify from the lander" --reason r --withheld safety)" "the item or the reason spells the declared bypass flag"
 same "the unscreened field wrote nothing either" "$(git hash-object memory/builds/tRun/RUN.md)" "$before"
 
 # refusal: a NEWLINE in the reason. This is the one --waive refusal rev-1 of the spec left out, and
 # it is the load-bearing one here: park() appends ONE line and check 17 parses the region line-wise,
 # so a reason carrying a newline forges a second parked row that no verb wrote.
-out=$(run --park tRun --item "q" --reason "$(printf 'first\nsecond')")
+out=$(run --park tRun --item "q" --reason "$(printf 'first\nsecond')" --withheld safety)
 hit "$out" "a parked item or reason contains a newline, and park() appends ONE line that the gate parses line-wise, so this would forge a second parked row nothing wrote"
 same "the forged row was not written" "$(grep -c 'decision · item ' memory/builds/tRun/RUN.md)" "2"
 
 # refusal: an item spelling the record's own field separator, which would make its row unparseable
 # by the very check that grades it.
-hit "$(run --park tRun --item 'a · reason b' --reason r)" "a parked item spells the record's own field separator ' · ', which makes the row unparseable by the check that reads it"
+hit "$(run --park tRun --item 'a · reason b' --reason r --withheld safety)" "a parked item spells the record's own field separator ' · ', which makes the row unparseable by the check that reads it"
+
+# ---- TOOL-dSettledFork-1 AC5: EVERY ROW ENDS IN ONE OF TWO TAILS. The fixture's landed policy types no
+# ---- `run.on-owner-question`, which answers `resolve`, so a bare park is refused. `--pick` and `--withheld`
+# ---- each write their tail, a repeat writes nothing, another tail is a row of its own, and each malformed
+# ---- call is refused through one message with the file's bytes unchanged.
+hit "$(run --park tRun --item 'which port' --reason 'two fit' --pick 'the lower one')" "decision parked — which port"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item which port · reason two fit · pick the lower one"
+before=$(sum)
+hit "$(run --park tRun --item 'which port' --reason 'two fit' --pick 'the lower one')" "already parked, unchanged — which port"
+same "AC5 the repeated pick wrote nothing" "$(sum)" "$before"
+for _tw_class in owner-refusal safety permission spending others-work; do
+  run --park tRun --item 'which port' --reason 'two fit' --withheld "$_tw_class" >/dev/null
+  hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item which port · reason two fit · withheld $_tw_class"
+done
+same "AC5 another tail is a row of its own" "$(grep -c ' decision · item which port · reason two fit · ' memory/builds/tRun/RUN.md)" "6"
+before=$(sum)
+check_park_refused() { # label · what the one message says · --park's arguments
+  local label="$1" says="$2" got rc; shift 2
+  got=$(run --park tRun "$@"); rc=$?
+  same "AC5 $label exits non-zero" "$([ "$rc" -ne 0 ] && echo 1 || echo 0)" "1"
+  hit "$got" "the parked row is malformed, so nothing is recorded; --park takes --pick <the resolution this run takes> or --withheld <class>, the class one of owner-refusal, safety, permission, spending, others-work: "
+  hit "$got" "$says"
+  same "AC5 $label wrote nothing" "$(sum)" "$before"
+}
+check_park_refused "neither flag" "pick, or name the class" --item q --reason r
+check_park_refused "both flags" "the two flags were given together" --item q --reason r --pick x --withheld safety
+check_park_refused "the class policy" "the class policy is the driver's alone to write" --item q --reason r --withheld policy
+check_park_refused "a class outside the set" "'whim' is no class a run may withhold under" --item q --reason r --withheld whim
+check_park_refused "two classes in one" "--withheld takes one class, and got 'safety permission'" --item q --reason r --withheld "safety permission"
+check_park_refused "an empty class" "--withheld takes one class, and got ''" --item q --reason r --withheld ""
+check_park_refused "an empty pick" "--pick names no resolution" --item q --reason r --pick ""
+check_park_refused "a reason ending in a tail token" "the token a reader splits the row's tail at" --item q --reason "r · pick" --withheld safety
+check_park_refused "a reason spelling a whole tail" "the token a reader splits the row's tail at" --item q --reason "r · withheld safety" --pick x
+check_park_refused "a pick spelling the other token" "the token a reader splits the row's tail at" --item q --reason r --pick "x · withheld y"
+check_park_refused "an item spelling the separator" "a parked item spells the record's own field separator" --item 'a · b' --reason r --pick x
+hit "$(run --park tRun --item q --reason r --pick 'land it with --no-verify')" "the item or the reason spells the declared bypass flag"
+hit "$(run --park tRun --item q --reason r --pick "$(printf 'first\nsecond')")" "a parked item or reason contains a newline"
+same "AC5 neither line screen wrote a pick" "$(sum)" "$before"
 
 # refusal: a TERMINAL record. Two guards, not one — see the next arm for why.
 run --phase tRun LANDING --witness "$(git rev-parse HEAD)" >/dev/null 2>&1 || true
 sed -i 's/^phase: .*/phase: ABORTED/' memory/builds/tRun/RUN.md
-hit "$(run --park tRun --item q --reason r)" "ABORTED via --park"
+hit "$(run --park tRun --item q --reason r --withheld safety)" "ABORTED via --park"
 
 reset_tree
 
@@ -6779,10 +6817,17 @@ same "a different step parks its own row" "$(grep -c 'proposal · item ' memory/
 # ---- --status lists the rows the owner owes no answer to APART from the ones they do. Folded into
 # ---- one count, a run that recorded six of its own acts reads exactly like a run that stalled on
 # ---- six decisions. The field is `noted`, not any one kind's name: the unowed set is derived.
-run --park tRun --item "which register wins" --reason "owner call" >/dev/null
+run --park tRun --item "which register wins" --reason "owner call" --withheld safety >/dev/null
 out=$(run --status tRun)
 hit "$out" "· parked 1"
 hit "$out" "· noted 2"
+# ---- TOOL-dSettledFork-1 AC7: A PICK ASKS NOTHING. Over a picked, a withheld and two untailed rows, one of
+# ---- them settled by a later pick of its whole item, `--status` counts the withheld and the standing untailed
+# ---- one `parked`, and the rest `noted`, and prints one `pick — ` line per picked row.
+printf '\n2026-08-20T00:00:00Z decision · item which port · reason untailed\n2026-08-20T00:00:01Z decision · item which port · reason two fit · pick the lower one\n2026-08-20T00:00:02Z decision · item which port again · reason untailed\n' >> memory/builds/tRun/RUN.md
+out=$(run --status tRun)
+hit "$out" "· parked 2 · noted 4"
+same "AC7 --status prints the one pick" "$(grep '^pick — ' <<<"$out")" "pick — which port · the lower one · two fit"
 # ...and a run holding proposals and NO decisions says so without a `parked` field at all.
 reset_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 run --propose tRun --item i --step F1 --reason r >/dev/null
@@ -8691,8 +8736,8 @@ miss "$out" "the attested count of surfaced parked decisions does not match the 
 # ---- decisions and attests four, which is the honest mistake this exists to catch: an agent that
 # ---- surfaced some of them and rounded up.
 bcreset; run --preflight tRun --keepalive-id KA-1234 >/dev/null
-run --park tRun --item "q one" --reason "opts one, refused because" >/dev/null
-run --park tRun --item "q two" --reason "opts two, refused because" >/dev/null
+run --park tRun --item "q one" --reason "opts one, refused because" --withheld safety >/dev/null
+run --park tRun --item "q two" --reason "opts two, refused because" --withheld safety >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes, 4 surfaced\n')"
 fixture
 out=$(run --close tRun --override closing-review-recorded --reason "fixture records no review" --override build-complete --reason "fixture ships one unit")
@@ -8701,8 +8746,8 @@ hit "$out" "the attested count of surfaced parked decisions does not match the r
 # ---- and the count that AGREES passes. Paired with the arm above so "it refused" and "it refused for
 # ---- the reason we think" are two claims rather than one.
 bcreset; run --preflight tRun --keepalive-id KA-1234 >/dev/null
-run --park tRun --item "q one" --reason "opts one, refused because" >/dev/null
-run --park tRun --item "q two" --reason "opts two, refused because" >/dev/null
+run --park tRun --item "q one" --reason "opts one, refused because" --withheld safety >/dev/null
+run --park tRun --item "q two" --reason "opts two, refused because" --withheld safety >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes, 2 surfaced\n')"
 fixture
 out=$(run --close tRun --override closing-review-recorded --reason "fixture records no review" --override build-complete --reason "fixture ships one unit")
@@ -8720,7 +8765,7 @@ hit  "$out" "unattended: keepalive-reaped: attested; checked at --landed against
 # ---- the pre-override number, so this asserts the property the other way: attesting the POST-override
 # ---- total must refuse.
 bcreset; run --preflight tRun --keepalive-id KA-1234 >/dev/null
-run --park tRun --item "q one" --reason "opts one, refused because" >/dev/null
+run --park tRun --item "q one" --reason "opts one, refused because" --withheld safety >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes, 3 surfaced\n')"
 fixture
 out=$(run --close tRun --override closing-review-recorded --reason "fixture records no review" --override build-complete --reason "fixture ships one unit")
@@ -8732,7 +8777,7 @@ hit "$out" "the attested count of surfaced parked decisions does not match the r
 # ---- outside the taxonomy on purpose. `history` is the COMPLEMENT and is declared nowhere, so a kind
 # ---- absent from the constant is history by construction, which is exactly what this writes.
 bcreset; run --preflight tRun --keepalive-id KA-1234 >/dev/null
-run --park tRun --item "q one" --reason "opts one, refused because" >/dev/null
+run --park tRun --item "q one" --reason "opts one, refused because" --withheld safety >/dev/null
 printf '\n2026-08-20T00:00:00Z review · item some subject · reason round 1 of a review, which the owner need not adjudicate\n' >> memory/builds/tRun/RUN.md
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes, 1 surfaced\n')"
 fixture
@@ -9210,7 +9255,7 @@ o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "run.on-owner-question answers park-item, so ARCH-tRun-1 is parked as a decision row naming F1, for the owner at the close"
 same "fork hold: park-item parks one decision row" "$(measure_decision_rows)" "$((_fk0 + 1))"
-hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item ARCH-tRun-1 · reason open fork F1 held by run.on-owner-question"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item ARCH-tRun-1 · reason open fork F1 held by run.on-owner-question · withheld policy"
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); _rc=$?
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 same "fork hold: park-item dispatched again exits non-zero" "$([ "$_rc" -ne 0 ] && echo 1 || echo 0)" "1"
@@ -9225,11 +9270,23 @@ FK_SPEC2=${FK_SPEC/ARCH-tRun-1/ARCH-tRun-2}
 sed 's/ARCH-tRun-1/ARCH-tRun-2/' "$FK_SPEC" > "$FK_SPEC2"; git add "$FK_SPEC2" >/dev/null 2>&1
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
 hit "$o" "run.on-owner-question answers park-build, so build tRun is parked as one decision row naming every FORKED unit: ARCH-tRun-1 (F1), ARCH-tRun-2 (F1)"
-hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item tRun · reason open forks in ARCH-tRun-1 (F1), ARCH-tRun-2 (F1) held by run.on-owner-question"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item tRun · reason open forks in ARCH-tRun-1 (F1), ARCH-tRun-2 (F1) held by run.on-owner-question · withheld policy"
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); _rc=$?
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 same "fork hold: park-build dispatched again exits non-zero" "$([ "$_rc" -ne 0 ] && echo 1 || echo 0)" "1"
 same "fork hold: park-build dispatched again adds no row" "$(measure_decision_rows)" "$((_fk0 + 2))"
+# ---- TOOL-dSettledFork-1 AC6: under an answer that keeps the question for the owner, `--pick` is refused naming
+# ---- the key and its answer, a bare park ends ` · withheld policy`, and a typed class is written as given. The
+# ---- record is put back after, so the counts beneath read the dispatch's rows alone.
+_fk_keep=$(git hash-object -w memory/builds/tRun/RUN.md)
+write_tracking_policy "run.on-owner-question = \"park-item\"\n$FK_BOUNDS"
+hit "$(run --park tRun --item q --reason r --pick x)" "others-work: run.on-owner-question answers park-item, so the owner decides"
+same "AC6 the refused pick wrote nothing" "$(sum)" "$_fk_keep"
+run --park tRun --item q --reason r >/dev/null
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item q · reason r · withheld policy"
+run --park tRun --item q --reason r --withheld spending >/dev/null
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item q · reason r · withheld spending"
+git cat-file blob "$_fk_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 git rm -qf "$FK_SPEC2"
 git update-ref refs/remotes/origin/main "$BASE"
 # The copy sits in a repository of its own, which its resolver reads, and finds its roles kit at the home beside
@@ -9243,6 +9300,11 @@ run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no 
 o=$(run_stub_dispatch 'import sys; sys.exit("stub: the reader is away")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "the reader of run.on-owner-question refused, so nothing answers for the owner: stub: the reader is away"
+# ---- ...and `--park` refuses the bare form and the pick with the same reader's words (TOOL-dSettledFork-1 F3).
+for _fk_flag in "" "--pick x"; do
+  # shellcheck disable=SC2086 # the empty flag is no argument at all
+  hit "$(run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item q --reason r $_fk_flag 2>&1)" "the reader of run.on-owner-question refused, so nothing says whether this run decides: stub: the reader is away"
+done
 miss "$o" "dispatch declared"
 o=$(run_stub_dispatch 'print("perhaps")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
@@ -9315,7 +9377,7 @@ reset_tree
 
 # ---- a review round is HISTORY, so it must not inflate the surfaced count the owner is shown.
 bcopen
-run --park tRun --item "a real question" --reason "options seen, and why I refused" >/dev/null
+run --park tRun --item "a real question" --reason "options seen, and why I refused" --withheld safety >/dev/null
 run --review tRun --subject S1 --verdict BLOCKED --blockers 1 >/dev/null
 same "a review round does not join the surfaced parked count" "$(run --status tRun | grep -c 'parked 1')" "1"
 reset_tree
@@ -9442,7 +9504,7 @@ same "a closing round the budget refused wrote nothing" "$(grep -c ' review · i
 out=$(run --exhausted tRun)
 hit "$out" "unattended: exhausted — ending close-incomplete · spent 0/0"
 hit "$out" "only the owner raises flow.rework-budget"
-same "--exhausted parks one exhaustion row" "$(grep -c ' decision · item flow.on-exhausted · reason ending close-incomplete · spent 0/0' memory/builds/tRun/RUN.md)" "1"
+same "--exhausted parks one exhaustion row" "$(grep -c ' decision · item flow.on-exhausted · reason ending close-incomplete · spent 0/0 · .* · pick close-incomplete$' memory/builds/tRun/RUN.md)" "1"
 hit "$(run --exhausted tRun)" "the build's ending is already recorded, unchanged — close-incomplete"
 same "a second --exhausted adds no row" "$(grep -c ' decision · item flow.on-exhausted · reason ' memory/builds/tRun/RUN.md)" "1"
 hit "$(run --review tRun --subject tRun --verdict BLOCKED --blockers 2)" "the build's ending is close-incomplete, and only the owner raises flow.rework-budget"
@@ -12574,7 +12636,7 @@ miss "$out" "parked 1"
 bcopen
 run --rescope tRun --act retire --item ARCH-tRun-1 --reason "owed by act" >/dev/null
 run --rescope tRun --act add --item ARCH-tRun-8 --reason "history by act" >/dev/null
-run --park tRun --item "a question" --reason "owed by kind" >/dev/null
+run --park tRun --item "a question" --reason "owed by kind" --withheld safety >/dev/null
 run --propose tRun --item "an amendment" --step "step 1" --reason "history by kind" >/dev/null
 _pt=$(grep -cE '^[0-9][0-9-]*T[0-9:]*Z [a-z]+ · item ' memory/builds/tRun/RUN.md)
 out=$(run --status tRun)
@@ -13292,7 +13354,7 @@ build_hold_fixture; seed_handoff_bar RED OWN; before=$(sum)
 out=$(run --handoff tRun --code owner-decision --reason r --reaped k1)
 hit  "$out" "--handoff --code owner-decision requires a parked decision row in the record, because that row is the question the owner is handed, and a decision hand-off with none is a stop with no question in it; park it first with --park"
 same "AC6 a decision hand-off with no decision wrote nothing" "$(sum)" "$before"
-run --park tRun --item "which order lands it" --reason "options seen: a first or b first; refused: the order is the owner's" >/dev/null; fixture
+run --park tRun --item "which order lands it" --reason "options seen: a first or b first; refused: the order is the owner's" --withheld safety >/dev/null; fixture
 out=$(run --handoff tRun --code owner-decision --reason r --reaped k1)
 hit  "$out" "phase HELD · code owner-decision · until owner"
 hit  "$(read_handoff_row)" "handoff · item owner-decision · reason in the primary tree: git merge --no-ff unit && echo land"
@@ -13350,7 +13412,7 @@ same "AC5 a resume refused before the owner's record wrote nothing" "$(sum)" "$b
   --item item.flow.on-exhausted --disposition continue --channel terminal >/dev/null; fixture
 hit  "$(run --resume tRun --keepalive-id k2)" "unattended: taken over — phase"
 build_hold_fixture
-run --park tRun --item "which order lands it" --reason "options seen: a first or b first; refused: the order is the owner's" >/dev/null; fixture
+run --park tRun --item "which order lands it" --reason "options seen: a first or b first; refused: the order is the owner's" --withheld safety >/dev/null; fixture
 run --handoff tRun --code owner-decision --reason r --reaped k1 >/dev/null; fixture
 out=$(run --resume tRun --keepalive-id k2)
 hit  "$out" "unattended: taken over — phase"
@@ -15907,7 +15969,7 @@ git add -A >/dev/null; git commit -q -m hold --no-verify
 run --preflight tDisp --keepalive-id KD-1 >/dev/null; git add -A >/dev/null; git commit -q -m pf --no-verify
 out=$(run --close tDisp)
 hit "$out" "a mandated ask this run graded READY is held rather than answered, and no parked decision names the M3 veto that stopped it, so the hold is a choice nobody recorded"
-run --park tDisp --item "EXMP-aFoo-3 cannot be answered here" --reason "veto 2: it changes a carrier no unit of this build scopes" >/dev/null
+run --park tDisp --item "EXMP-aFoo-3 cannot be answered here" --reason "veto 2: it changes a carrier no unit of this build scopes" --withheld safety >/dev/null
 out=$(run --close tDisp)
 miss "$out" "no parked decision names the M3 veto"
 miss "$out" "a mandated ask was neither delivered by a CLOSED unit"
@@ -15916,7 +15978,7 @@ dispreset
 dispbacklog tDisp '- BLOCKED · EXMP-aFoo-3 · on EXMP-tDisp-9 · waiting on my own question\n'
 git add -A >/dev/null; git commit -q -m selfhold --no-verify
 run --preflight tDisp --keepalive-id KD-1 >/dev/null; git add -A >/dev/null; git commit -q -m pf --no-verify
-run --park tDisp --item "EXMP-aFoo-3 is held" --reason "veto 3: it needs a value nobody declared" >/dev/null
+run --park tDisp --item "EXMP-aFoo-3 is held" --reason "veto 3: it needs a value nobody declared" --withheld safety >/dev/null
 out=$(run --close tDisp)
 hit "$out" "a mandated ask this run graded READY is held on an owner-call ask this same run filed under its own slug, so the run deferred a question it was ready to answer behind one it raised itself"
 # ...and the same self-filed hold on an ask that was never READY is admitted.
@@ -15925,7 +15987,7 @@ dispbacklog tDisp '- BLOCKED · EXMP-aFoo-3 · on EXMP-tDisp-9 · waiting on my 
 askrows 'EXMP-aFoo-3\tOPEN\t-\taFoo\tHIGH\tno\tR2\t-\t-\t-\n'
 git add -A >/dev/null; git commit -q -m selfholdno --no-verify
 run --preflight tDisp --keepalive-id KD-1 >/dev/null; git add -A >/dev/null; git commit -q -m pf --no-verify
-run --park tDisp --item "EXMP-aFoo-3 is held" --reason "not ready, and the owner owns the call" >/dev/null
+run --park tDisp --item "EXMP-aFoo-3 is held" --reason "not ready, and the owner owns the call" --withheld safety >/dev/null
 out=$(run --close tDisp)
 miss "$out" "behind one it raised itself"
 miss "$out" "a mandated ask was neither delivered by a CLOSED unit"
@@ -15981,7 +16043,7 @@ hit "$out" "a mandated ask this run graded READY was written off by a WONTDO row
 # run's own.
 dispbacklog tDisp '- WONTDO · EXMP-aFoo-3 · stale: the successor landed before BASE\n'
 git add -A >/dev/null; git commit -q -m wontdostale --no-verify
-run --park tDisp --item "EXMP-aFoo-3 is already answered" --reason "a landed successor covers it" >/dev/null
+run --park tDisp --item "EXMP-aFoo-3 is already answered" --reason "a landed successor covers it" --withheld safety >/dev/null
 out=$(run --close tDisp)
 miss "$out" "by deciding the work was unnecessary"
 askrows ''
@@ -16135,7 +16197,7 @@ printf '# tDispF — asks\n\n## Asks\n- EXMP-tDispF-1 · filed 2026-09-10 · thi
 askrows 'EXMP-tDispF-1\tCLOSED\t-\ttDispF\tLOW\tyes\t-\t-\t-\t-\n'
 git add -A >/dev/null; git commit -q -m hofreeze --no-verify
 run --preflight tDispF --keepalive-id KD-1 >/dev/null
-run --park tDispF --item "which order lands it" --reason "options seen: a or b; refused: the order is the owner's" >/dev/null
+run --park tDispF --item "which order lands it" --reason "options seen: a or b; refused: the order is the owner's" --withheld safety >/dev/null
 git add -A >/dev/null; git commit -q -m hopark --no-verify
 askmode silent; before=$(git hash-object memory/builds/tDispF/RUN.md)
 out=$(run --handoff tDispF --code owner-decision --reason r --reaped KD-1)
@@ -16392,6 +16454,16 @@ write_dl_landing ""
 same "the killed lander's push reached the remote" "$(git --git-dir="$dl_origin" rev-parse main)" "$DL_C"
 out=$(run_dl --status tRun)
 hit "$out" "phase LANDED (derived: ${DL_C:0:8}"
+
+# ---- TOOL-dSettledFork-1 AC7, THE IN-PLACE EXIT: the derived landing prints one line per picked row, beside
+# ---- the `phase LANDED` line, and none for a withheld or an untailed row.
+write_dl_landing ""
+printf '\n2026-08-20T00:00:00Z decision · item which port · reason two fit · pick the lower one\n2026-08-20T00:00:01Z decision · item which host · reason r · withheld spending\n2026-08-20T00:00:02Z decision · item which name · reason untailed\n' >> "$dl_dir/$DL_R"
+run_dl_git add -A >/dev/null && run_dl_git commit -q --amend --no-edit --no-verify
+run_dl_git push -q origin HEAD:main
+same "AC7 an in-place --landed prints the one pick after its phase line" \
+  "$(run_dl --landed tRun | grep -E '^(unattended: phase LANDED \(derived|pick — )' | sed 's/derived.*/derived/' | tr '\n' '|')" \
+  "unattended: phase LANDED (derived|pick — which port · the lower one · two fit|"
 
 # ---- AC4 + AC15: in-place `--landed` OBSERVES. It exits 0, prints the derivation, writes nothing to
 # ---- the tree, and keeps the observation in the landed log; the record commit was already on the tip, and
@@ -18502,11 +18574,11 @@ if in_shard 8; then
 reset_tree
 printf '\n[notify]\nowner = "park-only"\n' >> .governance/policy.toml; fixture
 run --preflight tRun --keepalive-id k1 >/dev/null
-kd11_out=$(run --park tRun --item q --reason r); kd11_rc=$?
+kd11_out=$(run --park tRun --item q --reason r --withheld safety); kd11_rc=$?
 same "KDS11 AC3 a park under park-only exits 0 and prints its progress line after the parked line" \
   "$kd11_rc|$(grep -E '^(unattended: decision parked — |progress — )' <<<"$kd11_out" | tr '\n' '|')" \
   "0|unattended: decision parked — q|progress — tRun · park · item q|"
-kd11_out=$(run --park tRun --item q --reason r)
+kd11_out=$(run --park tRun --item q --reason r --withheld safety)
 same "KDS11 AC3 the same park again prints already parked, unchanged and no progress line" \
   "$(grep -c 'already parked, unchanged' <<<"$kd11_out") $(grep -c '^progress — ' <<<"$kd11_out")" "1 0"
 build_claim_landing
@@ -18516,6 +18588,14 @@ kd11_out=$(run --landed tRun); kd11_rc=$?
 same "KDS11 AC3 a --landed under park-and-landing prints its landing progress line after phase LANDED" \
   "$kd11_rc|$(grep -E '^(unattended: phase LANDED · witness |progress — )' <<<"$kd11_out" | sed 's/ · anchor .*//' | tr '\n' '|')" \
   "0|unattended: phase LANDED · witness $kd11_head|progress — tRun · landing · ${kd11_head:0:8}|"
+# ---- TOOL-dSettledFork-1 AC7, THE FINAL EXIT: `--landed` prints one line per picked row after its `phase
+# ---- LANDED · witness` line, and none for a withheld or an untailed row.
+remove_claim_landing; build_claim_landing
+printf '\n2026-08-20T00:00:00Z decision · item which port · reason two fit · pick the lower one\n2026-08-20T00:00:01Z decision · item which host · reason r · withheld spending\n2026-08-20T00:00:02Z decision · item which name · reason untailed\n' >> memory/builds/tRun/RUN.md
+fixture; git push -q -f origin HEAD:main
+same "AC7 --landed prints the one pick after its phase line" \
+  "$(run --landed tRun | grep -E '^(unattended: phase LANDED · witness |pick — )' | sed 's/ · witness .*//' | tr '\n' '|')" \
+  "unattended: phase LANDED|pick — which port · the lower one · two fit|"
 remove_claim_landing; remove_claim_refs; git remote set-url origin "$ORIGIN"; reset_tree
 
 fi   # ---- region 8 continues below, past a seam of its own for the block above
@@ -24879,14 +24959,14 @@ RX_R=memory/builds/tRx/RUN.md
 # ---- AC1: a park lists the README and the declared-write commits, not the third, and records the
 # ---- tip; a repeat of the same park is the no-op it was and refreshes nothing.
 build_rx_fixture yes
-out=$(run_rx --park tRx --item q1 --reason r1)
+out=$(run_rx --park tRx --item q1 --reason r1 --withheld safety)
 hit  "$out" "unattended: refresh — refs/heads/main at ${RX_TIP:0:8} · 2 of 3 commits since BASE"
 hit  "$out" "rx README 1"
 hit  "$out" "rx work/a.txt 1"
 miss "$out" "rx other.txt 1"
 same "TOOL-dUnstuckLanding-19 AC1 the park records the tip" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · 2 touching"
 before=$(run_rx_git hash-object "$RX_R")
-out=$(run_rx --park tRx --item q1 --reason r1)
+out=$(run_rx --park tRx --item q1 --reason r1 --withheld safety)
 miss "$out" "unattended: refresh —"
 same "TOOL-dUnstuckLanding-19 AC1 a repeated park wrote nothing" "$(run_rx_git hash-object "$RX_R")" "$before"
 
@@ -24924,9 +25004,9 @@ same "TOOL-dUnstuckLanding-19 AC4 beside LANDING" "$(read_rx_fact phase)" "LANDI
 
 # ---- AC5: an unreachable remote is announced, never refused, and replaces an older tip.
 build_rx_fixture yes
-run_rx --park tRx --item q0 --reason r0 >/dev/null
+run_rx --park tRx --item q0 --reason r0 --withheld safety >/dev/null
 run_rx_git remote set-url origin "$rx_root/nope.git"
-out=$(run_rx --park tRx --item q5 --reason r5); rc=$?
+out=$(run_rx --park tRx --item q5 --reason r5 --withheld safety); rc=$?
 same "TOOL-dUnstuckLanding-19 AC5 the park over an unanswered remote exits 0" "$rc" "0"
 hit  "$out" "unattended: refresh — the advertised tip was NOT observed, so this verdict stands on BASE"
 hit  "$out" "decision parked — q5"
@@ -24934,7 +25014,7 @@ same "TOOL-dUnstuckLanding-19 AC5 the fact reads unobserved" "$(read_rx_fact ref
 
 # ---- AC6: an advertised tip this clone lacks is `unlisted`, never unobserved and never zero.
 build_rx_fixture no
-out=$(run_rx --park tRx --item q6 --reason r6)
+out=$(run_rx --park tRx --item q6 --reason r6 --withheld safety)
 hit  "$out" "a tip this clone does not have, so the commits past BASE"
 same "TOOL-dUnstuckLanding-19 AC6 the fact reads unlisted" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · unlisted"
 
@@ -24951,7 +25031,7 @@ hit  "$out" "an agent-attested DoD item is unmet"
 # ---- reason writes NOTHING, `refreshed-at` included, so the committed record is still HEAD's.
 build_rx_fixture yes
 _rx_cr=$'why\rrun-branch: refs/heads/other'
-out=$(run_rx --park tRx --item qcr --reason "$_rx_cr"); rc=$?
+out=$(run_rx --park tRx --item qcr --reason "$_rx_cr" --withheld safety); rc=$?
 same "TOOL-dUnstuckLanding-19 L1 the carriage-return park refuses" "$rc" "1"
 hit  "$out" "a parked entry contains a newline or a carriage return"
 same "TOOL-dUnstuckLanding-19 L1 the refused park left the record at HEAD" "$(run_rx_git status --porcelain -- "$RX_R")" ""

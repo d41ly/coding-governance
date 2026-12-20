@@ -1,11 +1,15 @@
 # TOOL-dSettledFork-1 — a parked decision carries the run's own pick, and an open one waits without stopping the build
 
-**Status:** INPROGRESS · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 1 · closes TOOL-dEarlyVerdict-12
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dSettledFork-1-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dSettledFork-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-deviation-1.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-1.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-deviation-2.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-2.md) | deviation | — |
+| [2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-deviation-3.md) | deviation | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md](../build/2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md) | disposition | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md) | log | — |

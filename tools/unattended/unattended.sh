@@ -15,7 +15,7 @@
 #   unattended.sh --close <slug> [--override <item> --reason <text>]
 #   unattended.sh --authorization <slug>                   # grade authorization-reachable alone, as --close would; writes nothing
 #   unattended.sh --landed <slug>                          # after the push: observe, then mark LANDED
-#   unattended.sh --park <slug> --item <text> --reason <text>   # park a decision MID-RUN
+#   unattended.sh --park <slug> --item <text> --reason <text> [--pick <resolution> | --withheld <class>]   # record a decision MID-RUN: what the run picked, or why it may not
 #   unattended.sh --propose <slug> --item <text> --step <s> --reason <text>  # amend a playbook LATER
 #   unattended.sh --refused <slug> --item <tag> --key <key> --reason <text> [--rule <r> --remedy <m> --actor <a>]  # record a refused item; --plan prints the frontier
 #   unattended.sh --rescope <slug> --act <retire|supersede|add|defer> --item <id> [--successor <id>] --reason <text>
@@ -922,6 +922,9 @@ read_bound_key RESUME_STALE_BOUND "$RESUME_STALE_BOUND_DEFAULT" seconds "a run r
 # a tracked `.unattended.conf` could pre-set it and defeat the "--park requires --item" refusal by
 # supplying the item nobody typed.
 PK_ITEM=""; PK_STEP=""; RF_KEY=""; RF_RULE=""; RF_REMEDY=""; RF_ACTOR=""
+# `--park`'s two tails (TOOL-dSettledFork-1). PK_TAILS names each flag given, so one given empty is refused
+# for its value and never read as one not given.
+PK_PICK=""; PK_WITHHELD=""; PK_TAILS=""
 # Internal state for trusted_base, initialised here for PK_ITEM's reason (TOOL-aHomedAnchor-6 S8).
 TB_IGNORE_RECORD=0
 HALT_CODE=""
@@ -1084,6 +1087,9 @@ ORDER_LOOSE_RE='·[[:space:]]*order[[:space:]]+[^[:space:]]+'
 # nobody lands. Two sibling kits spell this set and the one above it, each held to this line both
 # ways by its own self-test, so a member moves there in the same commit.
 PARK_KINDS_OWED="decision abort override waiver handoff"
+# TOOL-dSettledFork-1 - WHY A RUN MAY NOT DECIDE, the classes `--park --withheld` takes. The word `policy` is
+# not one: this driver alone writes it, where `run.on-owner-question` keeps the question for the owner.
+WITHHELD_CLASSES="owner-refusal safety permission spending others-work"
 # The ACTS of the `rescope` kind the owner is owed an ANSWER to. A SECOND constant rather than a
 # `kind:act` member grammar inside the set above, and the reason is a measured refusal rather than a
 # preference: check 2's dead-member loop in the gate leg greps this driver for `park "$rel" <member> `
@@ -9805,6 +9811,11 @@ read_exhausted_ending() { # slug -> sets _ex_end _ex_state _ex_open _ex_disp and
   [ "$_ex_open" != none ] || _ex_open=""
   return 0
 }
+# TOOL-dSettledFork-1 - THE ROW'S TAIL. The owner's own key chose the ending, so it is the pick; under
+# `park-for-owner` that key says the owner decides, which holds the build.
+derive_exhausted_tail() { # ending -> the tail of its row's reason
+  case "$1" in park-for-owner) printf ' · withheld policy' ;; *) printf ' · pick %s' "$1" ;; esac
+}
 run_exhausted() { # slug
   local slug="$1" rel _xe
   check_slug "$slug" || return 1
@@ -9822,7 +9833,7 @@ run_exhausted() { # slug
       return 1
     fi
     _xe=$_ex_end
-    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}" || return 1
+    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}$(derive_exhausted_tail "$_xe")" || return 1
     stage_or_fail "$rel" || return 1
     echo "unattended: exhausted — ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}"
   fi
@@ -10407,6 +10418,7 @@ WTS
         || echo "unattended: NOTE — the landed log could not be appended, so this landing reads FINISHED-UNSTAMPED to every reader until --landed is re-run: $(resolve_landed_log "$slug" 2>/dev/null)"
       echo "unattended: phase LANDED (derived: ${DP_LANDING:0:8} on $DP_AREF at ${DP_TIP:0:8}) · observed, not written: under in-place landing the record the push carried is the terminal, and the next --preflight of $slug retires it"
       print_progress "$slug" landing "${DP_LANDING:0:8}"
+      print_pick_lines "$rel"
       # TOOL-dDerivedDocket-28 S11 - the in-place landing writes no terminal until a rotation that
       # may never come, so the ledger goes HERE, beside the one write this verb makes.
       remove_procs_ledger "$slug"
@@ -10676,6 +10688,7 @@ WTS
     fact "$rel" branch-ref >/dev/null; echo "unattended: phase LANDED · witness $head · anchor LOCAL · $_fact is merged into refs/heads/$lbranch, which the remote has not seen · unpushed on local $lbranch: $unp"
   fi
   print_progress "$slug" landing "${head:0:8}"
+  print_pick_lines "$rel"
   write_landed_notices "$slug" "$head"
   return 0
 }
@@ -12272,11 +12285,14 @@ verb_status() { # slug
   # The engine runs standalone, so it asks `--plan` for the hand-over itself; its `position —`,
   # `unit —`, `next —` and `interrupt —` lines print after the status line. Where python or the engine
   # does not resolve, or the build is terminal, the field reads `(no non-terminal unit)`.
-  local _pout="" _plines="" _pl _pu _pr _pbest=9
+  # TOOL-dSettledFork-1 - the engine's own `next —` unit wins over that line where it prints one, since the
+  # lowest step may belong to a unit an open row holds or the build set aside.
+  local _pout="" _plines="" _pl _pu _pr _pbest=9 _pnext=""
   unit=""
   resolve_position_engine && _pout=$(GOV_POSITION_STATES="" "$PE_PY" "$PE_PATH" "$slug" 2>/dev/null)
   while IFS= read -r _pl; do
     _pl=${_pl%$'\r'}
+    case "$_pl" in "next — "*" · unit "*) _pnext=${_pl#* · unit }; _pnext=${_pnext%% · *} ;; esac
     case "$_pl" in
       "position — "*|"next — "*|"interrupt — "*) _plines+="$_pl"$'\n' ;;
       "unit — "*)
@@ -12287,6 +12303,7 @@ verb_status() { # slug
         [ "$_pr" -lt "$_pbest" ] && [ "$_pr" -lt 4 ] && { _pbest=$_pr; unit=${_pu%% · *}; } ;;
     esac
   done <<< "$_pout"
+  [ -z "$unit" ] || unit=${_pnext:-$unit}
   case "$_plines" in *" · answer terminal · "*) unit="" ;; esac
   [ -n "$unit" ] || unit="(no non-terminal unit)"
   # PARKED COUNT, when there is one. `--park` writes a decision the owner does not hear until the
@@ -12294,7 +12311,8 @@ verb_status() { # slug
   # it to a file nobody re-opens. Omitted at zero, so the ordinary line does not grow a `· 0`.
   # DERIVED alternation. This line typed four kinds, so the fifth was a row --status did not
   # recognise at all - the silent-skip shape, one verb over from the gate that bans it.
-  nparked=$(grep -cE "^[0-9][0-9-]*T[0-9:]*Z (($(kinds_re "$PARK_KINDS_OWED")) · item |rescope · item ($(kinds_re "$PARK_ACTS_OWED")) )" "$rel" 2>/dev/null || true)
+  # TOOL-dSettledFork-1 - a picked row, and a row of no tail a later pick settled, asks nothing: counted noted.
+  measure_owed_parked "$rel"; nparked=$OP_OWED; nnoted=0
   if [ "${nparked:-0}" -gt 0 ] 2>/dev/null; then parked=" · parked $nparked"; else parked=""; fi
   # The rows the owner is TOLD about but owes no answer to, counted apart and printed apart. Folded
   # into `parked`, a run that recorded six of its own acts would read exactly like a run that stalled
@@ -12305,11 +12323,12 @@ verb_status() { # slug
   unowed=$(park_kinds_unowed)
   if [ -n "$unowed" ]; then
     # PARTITION, not two overlapping counts: the kind alternation selects, and the act exclusion
-    # removes the `rescope` rows the owed count above already took. `parked + noted` equals the
-    # number of parked rows whose kind is in PARK_KINDS, which is the invariant the suite arms.
+    # removes the `rescope` rows the owed count above already took. `parked + noted`, the settled rows
+    # added below, equals the number of parked rows whose kind is in PARK_KINDS, which the suite arms.
     nnoted=$(grep -E "^[0-9][0-9-]*T[0-9:]*Z ($(kinds_re "$unowed")) · item " "$rel" 2>/dev/null | grep -cvE "$(history_exclude_re)" || true)
-    [ "${nnoted:-0}" -gt 0 ] 2>/dev/null && parked="$parked · noted $nnoted"
   fi
+  nnoted=$(( ${nnoted:-0} + OP_SETTLED ))
+  [ "$nnoted" -gt 0 ] && parked="$parked · noted $nnoted"
   # TOOL-dBriefedPass-2 S3 - THE BRIEF STALENESS READER, and naming it is the whole of that item.
   # Nothing else in this kit recomputes a hash held in a parked row: `record_piece` writes a hash into
   # a separate record FILE and the stale verdict over THAT is produced by check-playbook.sh, over a
@@ -12436,6 +12455,7 @@ BRIEFROWS
   printf 'unattended: %s · phase %s · witness %s%s · next %s%s
 ' "$slug" "$pshow" "${w:-NONE}" "$hc" "$unit" "$parked"
   printf '%s' "$_plines"
+  print_pick_lines "$rel"
   # TOOL-dDerivedDocket-3 - THE LANDING SHAPE, on the status a reader actually opens, and printed
   # only where it DIFFERS from what every other run does. `primary` is announced at conf load like
   # any other defaulted value, so naming it again here would add a line to every adopter's status
@@ -15219,7 +15239,7 @@ print_authorization() { # slug -> 0 met · 1 refused · 2 not evaluated
     return 0
   fi
   if [ -n "$TB" ]; then
-    echo "unattended: authorization-reachable — refused at base $TB, and --close will refuse this run too, with no override, while the refusal above stands; where that refusal names a working-tree remedy, apply it first. Otherwise the run has two exits. Rotate: commit a build README this driver admits, then --abort $slug --code repo-state-out-of-mandate --reason <text>, then --preflight $slug --keepalive-id <id> onto the new BASE. Hand off: --park $slug --item <the question> --reason <text>, then --handoff $slug --code owner-decision --reason <text> --reaped <id>. Under a slug-mode README, which is the owner's, only the hand-off is the run's to take."
+    echo "unattended: authorization-reachable — refused at base $TB, and --close will refuse this run too, with no override, while the refusal above stands; where that refusal names a working-tree remedy, apply it first. Otherwise the run has two exits. Rotate: commit a build README this driver admits, then --abort $slug --code repo-state-out-of-mandate --reason <text>, then --preflight $slug --keepalive-id <id> onto the new BASE. Hand off: --park $slug --item <the question> --reason <text> --withheld permission, then --handoff $slug --code owner-decision --reason <text> --reaped <id>. Under a slug-mode README, which is the owner's, only the hand-off is the run's to take."
     status=1; return 1
   fi
   echo "unattended: authorization-reachable — not evaluated: the refusal above stopped the predicate before it read the build README at a derived BASE, so it says nothing about this record; answer that refusal and run --authorization $slug again"
@@ -15568,7 +15588,7 @@ read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads h
       fi
       _og_held="$_og_held ${_og_ln#* }"
     done
-    [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question>, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
+    [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question> --withheld permission, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
 }
@@ -16847,9 +16867,8 @@ $_bcopen"
       _pn=$(printf '%s' "$_pv" | grep -oE '[0-9]+' | head -1)
       # The SURFACED class only, and the qualifier is load-bearing: a count inflated by `history`
       # lines would report the opposite of what it is for.
-      # TWO ALTERNATIONS, one per axis: a bare OWED KIND, or a `rescope` row whose first item token
-      # is an OWED ACT. `verb_status` spells the same pair and the two must not diverge.
-      _pa=$(grep -cE "^[0-9][0-9-]*T[0-9:]*Z (($(kinds_re "$PARK_KINDS_OWED")) · item |rescope · item ($(kinds_re "$PARK_ACTS_OWED")) )" "$rel" 2>/dev/null || true)
+      # The one count `verb_status` prints too (TOOL-dSettledFork-1), so the two cannot diverge.
+      measure_owed_parked "$rel"; _pa=$OP_OWED
       # THE CLOSE VERB'S OWN OVERRIDE PARKS NEED NO ARITHMETIC, and getting that wrong once is why
       # this comment is here. They are appended AFTER the Definition of Done is evaluated, so at the
       # moment this predicate runs the record holds exactly the N the agent should have attested. The
@@ -17030,6 +17049,45 @@ park_kinds_unowed() { # -> the kinds the owner is NOT owed an answer to, by DIFF
     out="${out:+$out }$k"
   done
   printf '%s' "$out"
+}
+
+# TOOL-dSettledFork-1 - THE ROWS AN ANSWER IS OWED TO, counted once for `--status`, its checkpoint line and the
+# close's attestation. TWO ALTERNATIONS, one per axis: a bare OWED KIND, or a `rescope` row whose first item
+# token is an OWED ACT. A `decision` row whose LAST tail token after ` · reason ` is ` · pick ` is settled, and
+# so is an earlier row of the same item with no tail; a withheld row is owed. The run-state file alone is read,
+# so a pick the owner overruled still counts settled here, and the position engine is what re-opens it.
+# shellcheck disable=SC2016
+AWK_DECISION_TAIL='
+  function parse_row(s,   at, rest) { # sets item, why, kind (pick, withheld or legacy) and tail
+    sub(/\r$/, "", s); s = substr(s, index(s, " · item ") + length(" · item "))
+    at = index(s, " · reason "); item = substr(s, 1, at - 1)
+    why = " " substr(s, at + length(" · reason ")); kind = "legacy"; tail = ""; rest = why
+    while (match(rest, / · (pick|withheld) /)) {
+      kind = substr(rest, RSTART, RLENGTH) ~ /pick/ ? "pick" : "withheld"
+      rest = substr(rest, RSTART + RLENGTH - 1); tail = rest
+    }
+    if (kind != "legacy") why = substr(why, 1, length(why) - length(tail) - length(" · " kind))
+    sub(/^ /, "", why); gsub(/^ +| +$/, "", tail)
+  }'
+measure_owed_parked() { # run-state path -> OP_OWED and OP_SETTLED, called directly
+  local _op
+  _op=$(awk -v kinds="$(kinds_re "$PARK_KINDS_OWED")" -v acts="$(kinds_re "$PARK_ACTS_OWED")" "$AWK_DECISION_TAIL"'
+    BEGIN { owed = "^[0-9][0-9-]*T[0-9:]*Z ((" kinds ") · item |rescope · item (" acts ") )" }
+    $0 !~ owed { next }
+    { n++ }
+    $2 != "decision" { next }
+    { parse_row($0) }
+    kind == "legacy" { legacy[item]++ }
+    kind == "pick" { settled += 1 + legacy[item]; legacy[item] = 0 }
+    END { print n - settled, settled + 0 }' "$1" 2>/dev/null)
+  OP_OWED=${_op%% *}; OP_SETTLED=${_op##* }
+  OP_OWED=${OP_OWED:-0}; OP_SETTLED=${OP_SETTLED:-0}
+}
+# WHAT THE RUN DECIDED, one line per picked row, on the status and at the landing (TOOL-dSettledFork-1).
+print_pick_lines() { # run-state path -> the `pick — ` lines, or nothing
+  awk "$AWK_DECISION_TAIL"'
+    /^[0-9][0-9-]*T[0-9:]*Z decision · item / { parse_row($0); if (kind == "pick") print "pick — " item " · " tail " · " why }' "$1" 2>/dev/null
+  return 0
 }
 
 park() { # file · kind · item · reason · [step]
@@ -17934,8 +17992,12 @@ run_fix_pass() { # slug · unit · reds
   return 0
 }
 
-verb_park() { # slug · item · reason
-  local slug="$1" item="$2" reason="$3" rel want pl
+# TOOL-dSettledFork-1 - EVERY ROW ENDS IN ONE OF TWO TAILS, inside the line-final reason as `write_refusal`
+# writes its own: ` · pick <resolution>`, what the run decided, or ` · withheld <class>`, why it may not. Which
+# one the run may write is `run.on-owner-question`'s answer for a fork, read once. `--withheld` reads no key,
+# since a class that withholds a decision does so whatever the key says. Every refusal of a tail is ONE fail.
+verb_park() { # slug · item · reason · the tails given · the pick · the class withheld
+  local slug="$1" item="$2" reason="$3" tails="${4:-}" pick="${5:-}" held="${6:-}" rel want pl _tw=""
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   # TWO guards and not one. `refuse_if_terminal` returns 0 for a record that does not EXIST, so
@@ -17946,18 +18008,47 @@ verb_park() { # slug · item · reason
   # ALL THREE of --waive's reason refusals, not the first. park() appends one LINE and check 17 parses
   # the parked region line-wise, so the NEWLINE refusal is load-bearing here rather than tidy: a
   # reason carrying one forges a second parked row that no verb wrote.
-  if [ "$(printf '%s' "$reason$item" | wc -l)" -ne 0 ]; then
+  if [ "$(printf '%s' "$reason$item$pick" | wc -l)" -ne 0 ]; then
     fail 43 "a parked item or reason contains a newline, and park() appends ONE line that the gate parses line-wise, so this would forge a second parked row nothing wrote"; return 1
   fi
-  # The item is read back as the token between ' · item ' and ' · reason ', so an item spelling the
-  # separator makes its own record unparseable - by the very check that grades it.
-  case "$item" in *" · "*) fail 43 "a parked item spells the record's own field separator ' · ', which makes the row unparseable by the check that reads it: $item"; return 1 ;; esac
-  # BOTH FIELDS. Check 11 greps the run-state file WHOLE for the flag, so it does not care which
+  # EVERY FIELD. Check 11 greps the run-state file WHOLE for the flag, so it does not care which
   # field spelled it — screening only the reason left an --item naming the flag free to red the bar
   # permanently, on a terminal record no verb can repair. The same defect one field over.
-  if [ -n "$BYPASS_BAN" ] && printf '%s%s' "$item" "$reason" | grep -qF -- "$BYPASS_BAN"; then
+  if [ -n "$BYPASS_BAN" ] && printf '%s\n' "$item" "$reason" "$pick" | grep -qF -- "$BYPASS_BAN"; then
     fail 43 "the item or the reason spells the declared bypass flag, and the gate greps this file whole for it, so recording this would red the bar on a record no verb can rewrite; say it without the literal flag: $BYPASS_BAN"; return 1
   fi
+  # The item is read back as the token between ' · item ' and ' · reason ', so an item spelling the
+  # separator makes its own record unparseable - by the very check that grades it. A tail is read as the
+  # last of its two tokens, so no field may spell one: each is padded, as a field's edge completes a token.
+  case "$item" in *" · "*) _tw="a parked item spells the record's own field separator ' · ', which makes the row unparseable by the check that reads it: $item" ;; esac
+  case " $item | $reason | $pick " in *" · pick "*|*" · withheld "*) _tw="${_tw:+$_tw; }the item, the reason or the pick spells ' · pick ' or ' · withheld ', the token a reader splits the row's tail at" ;; esac
+  case "$tails" in
+    ""|" pick"|" withheld") ;;
+    *) _tw="${_tw:+$_tw; }the two flags were given together or one of them twice, and a row carries one tail" ;;
+  esac
+  case "$tails" in *pick*) [ -n "${pick//[[:space:]]/}" ] || _tw="${_tw:+$_tw; }--pick names no resolution" ;; esac
+  case "$tails" in *withheld*)
+    case "$held" in
+      policy) _tw="${_tw:+$_tw; }the class policy is the driver's alone to write, where run.on-owner-question keeps the question for the owner" ;;
+      ""|*[[:space:]]*) _tw="${_tw:+$_tw; }--withheld takes one class, and got '$held'" ;;
+      *) case " $WITHHELD_CLASSES " in *" $held "*) ;; *) _tw="${_tw:+$_tw; }'$held' is no class a run may withhold under" ;; esac ;;
+    esac ;;
+  esac
+  if [ -z "$_tw" ] && [ -z "$held" ]; then
+    if ! read_owner_question fork; then
+      _tw="the reader of run.on-owner-question refused, so nothing says whether this run decides: $OQ_VALUE"
+    elif [ "$OQ_VALUE" = resolve ]; then
+      [ -n "$tails" ] || _tw="run.on-owner-question answers resolve, so this run decides the question itself: pick, or name the class that withholds it"
+    elif [ -n "$tails" ]; then
+      _tw="run.on-owner-question answers $OQ_VALUE, so the owner decides and no pick is recorded: park it with neither flag"
+    else
+      held=policy
+    fi
+  fi
+  if [ -n "$_tw" ]; then
+    fail 43 "the parked row is malformed, so nothing is recorded; --park takes --pick <the resolution this run takes> or --withheld <class>, the class one of ${WITHHELD_CLASSES// /, }: $_tw"; return 1
+  fi
+  if [ -n "$held" ]; then reason="$reason · withheld $held"; else reason="$reason · pick $pick"; fi
   refuse_if_terminal "$rel" --park || return 1
   # IDEMPOTENT, and deliberately NOT by --waive's rule: that one compares handle SETS and refuses a
   # differing one; this compares ONE pair and no-ops on a match. Same purpose - the protocol's
@@ -18767,7 +18858,7 @@ print_chain_verdict() { # slug -> the verdict line, then the recipe line on a HO
   [ -z "$_cv_override" ] || line="$line · override specs-audited $_cv_override"
   [ -z "$_cv_record" ] || line="$line · record $_cv_record"
   printf '%s\n' "$line"
-  [ "$_cv_word" != HOLD ] || printf 'unattended: chain %s holds for the owner at the ceiling of %s round(s): bash %s --park %s --item spec-audit-chain-ceiling --reason <what stands>, then reap the keepalive and bash %s --handoff %s --code owner-decision --reason <what the owner decides> --reaped <the keepalive id you deleted>; an attended run asks the owner.\n' \
+  [ "$_cv_word" != HOLD ] || printf 'unattended: chain %s holds for the owner at the ceiling of %s round(s): bash %s --park %s --item spec-audit-chain-ceiling --reason <what stands> --withheld permission, then reap the keepalive and bash %s --handoff %s --code owner-decision --reason <what the owner decides> --reaped <the keepalive id you deleted>; an attended run asks the owner.\n' \
     "$slug" "$_cv_ceiling" "$DRIVER_ARGV0" "$slug" "$DRIVER_ARGV0" "$slug"
 }
 # EACH TERMINAL SPEC EXIT NO ROUND RECORDS (TOOL-dFoldedAudit-9). The verdict reads the record alone, so
@@ -19800,7 +19891,7 @@ verb_dispatch() { # slug · unit · writes...
         resolve)
           _fk_why="run.on-owner-question answers resolve: resolve each open F-item by principle.p18, the most feature-rich and then the most expandable option the core admits, and write its record in its span, options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>, then dispatch again; $unit ($_d_spec) holds $_fk_list" ;;
         park-item)
-          _fk_row="open fork $_fk_list held by run.on-owner-question"
+          _fk_row="open fork $_fk_list held by run.on-owner-question · withheld policy"   # TOOL-dSettledFork-1
           if ! check_row_recorded "$rel" "decision · item $unit · reason $_fk_row"; then
             park "$rel" decision "$unit" "$_fk_row" || return 1
             stage_or_fail "$rel" || return 1
@@ -19816,7 +19907,7 @@ verb_dispatch() { # slug · unit · writes...
             _fk_ids=${_fk_ids// /, }
             _fk_all="${_fk_all:+$_fk_all, }$_fk_id (${_fk_ids:-section 8 as a whole})"
           done
-          _fk_row="open forks in $_fk_all held by run.on-owner-question"
+          _fk_row="open forks in $_fk_all held by run.on-owner-question · withheld policy"
           if ! check_row_recorded "$rel" "decision · item $slug · reason $_fk_row"; then
             park "$rel" decision "$slug" "$_fk_row" || return 1
             stage_or_fail "$rel" || return 1
@@ -20671,6 +20762,8 @@ while [ $# -gt 0 ]; do
     --flow)         RS_FLOW="${2:-}"; shift 2 || shift ;;
     --row)          RS_ROW="${2:-}"; shift 2 || shift ;;
     --item)         PK_ITEM="${2:-}"; shift 2 || shift ;;
+    --pick)         PK_PICK="${2:-}"; PK_TAILS="$PK_TAILS pick"; shift 2 || shift ;;
+    --withheld)     PK_WITHHELD="${2:-}"; PK_TAILS="$PK_TAILS withheld"; shift 2 || shift ;;
     --step)         PK_STEP="${2:-}"; shift 2 || shift ;;
     --key)          RF_KEY="${2:-}"; shift 2 || shift ;;
     --rule)         RF_RULE="${2:-}"; shift 2 || shift ;;
@@ -21007,7 +21100,7 @@ case "$VERB" in
   --hold)      run_hold "$SLUG" "$HALT_CODE" "$HOLD_UNTIL" "$REASON" "$HOLD_REAPED" "$HOLD_UNREACH" "$HOLD_RUN" ;;
   --handoff)   run_handoff "$SLUG" "$HALT_CODE" "$REASON" "$HOLD_REAPED" "$HOLD_UNREACH" ;;
   --settle)    run_settle "$SLUG" ;;
-  --park)    verb_park "$SLUG" "$PK_ITEM" "$REASON" ;;
+  --park)    verb_park "$SLUG" "$PK_ITEM" "$REASON" "$PK_TAILS" "$PK_PICK" "$PK_WITHHELD" ;;
   --propose)   verb_propose "$SLUG" "$PK_ITEM" "$PK_STEP" "$REASON" ;;
   --refused)   write_refusal "$SLUG" "$PK_ITEM" "$RF_KEY" "$REASON" "$RF_RULE" "$RF_REMEDY" "$RF_ACTOR" ;;
   --brief)     verb_brief "$SLUG" "$BR_UNIT" "$RP_PATH" ;;
