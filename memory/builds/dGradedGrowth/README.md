@@ -64,7 +64,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 8 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** SPECCED · 9 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13
 ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17
 
@@ -79,15 +79,16 @@ ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGrad
 | [TOOL-dGradedGrowth-10 — where the quote reader meets a shape it cannot read with certainty it counts the whole source, every rule it keeps has a row that can fail, and a trap handler is code](spec/2026-12-20-spec-TOOL-dGradedGrowth-10.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dGradedGrowth-11 — a role file the receipt records as the adopter's has its growth graded, and the base is read from this repository whatever git environment is inherited](spec/2026-12-20-spec-TOOL-dGradedGrowth-11.md) | 5 | 1 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dGradedGrowth-12 — the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines](spec/2026-12-20-spec-TOOL-dGradedGrowth-12.md) | 6 | 1 | CLOSED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-17 — the quote reader carries what `case` and `trap` mean as it walks, and an arm cuts every rule of the walk and reds where no row turns](spec/2026-12-20-spec-TOOL-dGradedGrowth-17.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
 Records: 48 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5.
+Ids no `spec-audit` record has ever named: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5.
 
-Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 9 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -100,6 +101,7 @@ Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry
 | 4 | `TOOL-dGradedGrowth-10` | no |
 | 5 | `TOOL-dGradedGrowth-11` | no |
 | 6 | `TOOL-dGradedGrowth-12` | no |
+| 7 | `TOOL-dGradedGrowth-17` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
