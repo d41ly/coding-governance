@@ -90,6 +90,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [foreign-code-runs-on-the-ambient-credential](foreign-code-runs-on-the-ambient-credential.md) | class | 14 |  | an unattended item runs code another repository authored, on the node's whole environment and ambient credential, so that repository's committers gain the node's rights |
 | [format-derived-from-arity](format-derived-from-arity.md) | class | 3 |  | a producer that picks its output FORMAT from the number of items has two shapes, and a consumer written against the many-item one reads the single-item case as empty |
 | [forwarded-arg-opens-an-unhandled-return-shape](forwarded-arg-opens-an-unhandled-return-shape.md) | class | 2 |  | a harness starts forwarding an argument to its callee, which opens a return shape the adapter never handled, so a real verdict reaches a refusal written for another case and is misnamed |
+| [front-matter-key-matched-over-the-whole-file](front-matter-key-matched-over-the-whole-file.md) | class | 2 |  | a reader of one front-matter key matches its line pattern over the whole file, so a body line opening with the same word is read, dropped or rewritten as if it were the key |
 | [gate-green-by-accident-on-generated-bytes](gate-green-by-accident-on-generated-bytes.md) | class | 2 |  | a byte-compare gate over a generated file is CRLF-red on Windows and green only right after a render |
 | [git-rm-cached-refuses-a-diverged-index-blob](git-rm-cached-refuses-a-diverged-index-blob.md) | class | 2 |  | `git rm --cached` refuses a path whose index blob differs from both HEAD and the worktree, so a fixture cleanup without `-f` silently leaves the file staged and the next arm measures the wrong fixture |
 | [global-set-and-never-read](global-set-and-never-read.md) | class | 1 |  | a kit script assigns a global on every branch of a function and no line reads it, so the fact it carries reaches no reader and its assignments drift with nothing to catch them |
@@ -177,6 +178,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [signal-trap-runs-the-exit-handler-twice](signal-trap-runs-the-exit-handler-twice.md) | class | 2 |  | a signal trap that calls the exit handler and then exits runs that handler twice, because the exit fires the EXIT trap too, so anything the handler appends is appended twice |
 | [sourced-conf-blank-overrides-the-default](sourced-conf-blank-overrides-the-default.md) | class | 3 |  | an engine that presets its keys and then SOURCES the conf over them lets a blank line override a default with blank, and blank is what every measured pin uses to mean skip |
 | [spec-names-code-its-base-lacks](spec-names-code-its-base-lacks.md) | class | 2 |  | a spec written from review records instead of from the code names machinery a commit ancestral to its own base already deleted |
+| [splitlines-cuts-a-record-at-a-unicode-break](splitlines-cuts-a-record-at-a-unicode-break.md) | class | 8 |  | a reader splits a tool's line-based output with `str.splitlines`, which also breaks at U+2028, U+0085, a form feed and a lone carriage return, so one record arrives as two and the second has no fields |
 | [staged-break-runs-stale-bytecode](staged-break-runs-stale-bytecode.md) | class | 2 |  | a harness that edits a Python module and re-runs its arm can execute the previous edit's cached bytecode, because two same-size edits inside one second pass the cache's check |
 | [staged-break-substitutes-a-synthetic-value](staged-break-substitutes-a-synthetic-value.md) | class | 1 | yes | an arm that proves a mechanism by replacing the shipped value with a simpler one proves the mechanism for the simpler value |
 | [status-set-in-a-subshell](status-set-in-a-subshell.md) | class | 2 |  | a gate that prints FAILED from inside a pipeline sets a status the parent never sees, so it reports the violation and exits 0 |
@@ -212,6 +214,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-196 record(s): 193 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+198 record(s): 195 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->
