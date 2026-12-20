@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -11,7 +11,9 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md) | log | TOOL-dFreeFlow-14 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
@@ -95,12 +97,15 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
     but reads no command from; and whether every quote, substitution and heredoc closed by the end."""
 ```
 
-A stack holds the open contexts: code, double quotes, `${…}`, `$(…)` and `$((…))`. Its rules are bash's:
+A stack holds the open contexts: code, double quotes, `${…}`, `$(…)`, `$((…))`, a backtick substitution
+and a `((…))` command. Its rules are bash's:
 
 - Single quotes and `$'…'` are literal to their close, the second honouring a backslash. Inside a `${…}`
-  that is itself in double quotes, a single quote is an ordinary character, so `"${x:-'$(f)'}"` runs
-  `f`.
-- A `$(…)` inside double quotes opens code with its own quoting.
+  that is itself in double quotes, the operator decides what a single quote is. After a default operator
+  such as `:-` it is an ordinary character, so `"${x:-'$(f)'}"` runs `f`. After a pattern operator, which
+  is `#`, `%`, `/`, `^` or `,`, it quotes, so `"${y#'$(f)'}"` never runs `f`.
+- A `$(…)` inside double quotes opens code with its own quoting, and so does a backtick substitution.
+- A `((…))` command opens no heredoc at `<<`, which is a shift there.
 - A backslash makes the next character literal outside single quotes.
 - A comment opens as `extract_code` already decides. The `)` that ends a `case` pattern closes no
   substitution.
@@ -179,7 +184,8 @@ reader of the old record's unit finds it.
 ### What this does not check
 
 - Code built as text and run by `eval` or `bash -c`.
-- A backtick substitution, which the spawn classes never read.
+- A fork spelled with backticks. The map reads a backtick substitution for its quoting alone, and no spawn
+  class counts one as a site.
 - How a quoted text closes when the file is not valid shell. S4 covers it by counting.
 
 ### Inventory
@@ -303,6 +309,11 @@ New arm: tools/gate-lint/sh_hygiene.py · covers none · the run names a source 
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief`, unit 4.
+- rev-2 · 2026-12-20 · §4 The map, What this does not check · folds
+  `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1` (additive): a single quote inside a double-quoted
+  `${…}` quotes after a pattern operator and is ordinary after a default one. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2` (additive): the stack also holds a backtick
+  substitution and a `((…))` command. No criterion's observation moves.
 
 ## 10. Reuse audit
 

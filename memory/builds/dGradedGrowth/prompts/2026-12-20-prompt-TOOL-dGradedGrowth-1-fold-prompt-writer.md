@@ -1,9 +1,9 @@
-**Serves:** log TOOL-dGradedGrowth-1
+**Serves:** log TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
 **Caused-by:** TOOL-dGradedGrowth-1
 
 # gov-prompt-writer handoff — TOOL-dGradedGrowth-1
 
-<!-- gov:handoff role=gov-prompt-writer build=dGradedGrowth unit=- item=- path=memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md role-sha=05124eca6a8e task-sha=4c990cae9051 -->
+<!-- gov:handoff role=gov-prompt-writer build=dGradedGrowth unit=- item=- path=memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md role-sha=05124eca6a8e task-sha=e3cdf1d5a46c -->
 
 ## Role
 
@@ -70,13 +70,13 @@ Not supplied, optional: `input:code`.
 
 ### input:question
 
-<!-- gov:fact key=cmd:379a5c6efebc:6532271dcd06 class=claimed -->
+<!-- gov:fact key=cmd:379a5c6efebc:dc20620b8f74 class=claimed -->
 
-Frame the spec writer's task: fold the deviation records the brief's Items list into the four specs of TOOL-dGradedGrowth-1 to TOOL-dGradedGrowth-4, every spec in one pass, following the FOLD rule in its role text, and return.
+Frame the spec writer's task: fold the deviation records the brief's Items list into the five specs of TOOL-dGradedGrowth-1 to TOOL-dGradedGrowth-5, every spec in one pass, following the FOLD rule in its role text, and return.
 
 ### input:work-order
 
-<!-- gov:fact key=cmd:e16d0f92ef11:3661a4af6adc class=witnessed -->
+<!-- gov:fact key=cmd:e16d0f92ef11:58d0e9ddacbb class=witnessed -->
 
 ````
 ## Role
@@ -187,7 +187,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### brief:prompt
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
 Each record below departs from rev-1 of its unit's spec, which a gov-builder pass built. `build_records.py fold` refused every one as a section rewrite, so the spec writer folds them.
@@ -195,15 +195,15 @@ Each record below departs from rev-1 of its unit's spec, which a gov-builder pas
 
 ### brief:goal
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
-FOLD: fold the deviation records of four built, CLOSED units into their own specs, every spec in Items in this one pass. In each spec: one rev bump, one section 9 line naming each of its records by its file stem, and each section a record's `Departs from` names rewritten to the record's `After`. Change no status and no criterion's label or number.
+FOLD: fold the deviation records of five built, CLOSED units into their own specs, every spec in Items in this one pass. In each spec: one rev bump, one section 9 line naming each of its records by its file stem, and each section a record's `Departs from` names rewritten to the record's `After`. Change no status and no criterion's label or number.
 ```
 
 ### brief:items
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
 Every record is under `memory/builds/dGradedGrowth/build/`.
@@ -212,21 +212,22 @@ Every record is under `memory/builds/dGradedGrowth/build/`.
 2. `memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md`, rev-1 to rev-2, folds `2026-12-20-build-TOOL-dGradedGrowth-2-deviation-3.md` [planned TOOL-dGradedGrowth-2]
 3. `memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md`, rev-1 to rev-2, folds `2026-12-20-build-TOOL-dGradedGrowth-3-deviation-1.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-deviation-2.md` [planned TOOL-dGradedGrowth-3]
 4. `memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md`, rev-1 to rev-2, folds `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1.md`, `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md` [planned TOOL-dGradedGrowth-4]
+5. `memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md`, rev-1 to rev-2, folds `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-4.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-5.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md` [planned TOOL-dGradedGrowth-5]
 ```
 
 ### brief:acceptance
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
 - D1 Each spec in Items reads rev-2 in the status header, and its revision log names the file stem of every record its item lists.
 - D2 Each section a record departs from says what the record's `After` says, and no sentence left in that spec contradicts it.
-- D3 `git diff --stat` shows the four specs of Items and nothing else that this pass wrote.
+- D3 `git diff --stat` shows the five specs of Items and nothing else that this pass wrote.
 ```
 
 ### brief:gates
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
 The spec writer's own gates over each spec in Items. A figure a record carries into a spec is pinned as the pinned-facts arm asks, or left to the record the revision-log line names.
@@ -234,10 +235,10 @@ The spec writer's own gates over each spec in Items. A figure a record carries i
 
 ### brief:non-goals
 
-<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@e3d47b853e0c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md@d8f344d8fd6b class=claimed -->
 
 ```
-- Any code, any record, any index, and any spec outside Items: another agent is writing the record and the asks of unit 5 of this build at the same time.
+- Any code, any record, any index, and any spec outside Items: the closing review of this build is reading the tree and writes its own record at the same time.
 - The generated `gen:spec-records` block of each spec, which the main loop renders.
 - A commit: the main loop commits.
 ```

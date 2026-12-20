@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-2 — one test finds a role's cited policy keys for the checker and the render, and an overlay's citation is noted against the overlay
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -11,7 +11,9 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-2-red-fix-3.md](../build/2026-12-20-build-TOOL-dGradedGrowth-2-red-fix-3.md) | red-fix | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
@@ -212,11 +214,15 @@ turns green with a note at the update.
 - `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator for the two new
   functions
 - `memory/project/shell-role.txt`, the row of `tools/roles/adopt-roles.test.sh`
+- `memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md`, the widen record
+  of that row
 
 That row holds exactly the suite's code lines, 2607 (PINNED, measured 2026-12-20 at BASE), so it has no
-room for an added line. This unit adds a few dozen, after TOOL-dGradedGrowth-1 grows the same row. The
-row rises only by a `widen` record under this build's `build/`, and one record at the close can name both
-units. Its new count is DERIVED from the suite as both units leave it.
+room for an added line, and it rises only by a `widen` record under this build's `build/`.
+TOOL-dGradedGrowth-1 widened it in its own pass, to 2694 (DERIVED, that unit's widen record). This unit's
+pass writes its own record and raises the row from there to the measured 2741 (DERIVED, the record above).
+Neither raise waits for the close: the pass legs grade the row after each pass commit, so a later raise
+would leave that leg red between the two.
 
 ### Alternatives rejected
 
@@ -321,6 +327,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief`, unit 2.
+- rev-2 · 2026-12-20 · §4 Files touched · folds `2026-12-20-build-TOOL-dGradedGrowth-2-deviation-3`
+  (editorial): the pass writes its own widen record and raises the suite's row itself, in place of one
+  record at the close for units 1 and 2. No criterion's observation moves.
 
 ## 10. Reuse audit
 

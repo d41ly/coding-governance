@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,12 +9,16 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-1-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-1-deviation-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md) | disposition | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md) | research | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md) | log | — |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md) | log | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md) | log | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-prompt-writer.md) | log | — |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-scout.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-reuse-scout.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
@@ -241,11 +245,13 @@ front-matter keys, so gov has none.
 - `memory/gotchas/front-matter-key-matched-over-the-whole-file.md`
 - `memory/gotchas/INDEX.md`
 - `memory/map/features/roles.md`
-- `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator
+- `memory/map/generated/symbols.json`, `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md` and
+  `memory/map/generated/inventories.json`, all four re-rendered by `gen_map.py --write` and committed by
+  the pass: the new class is a key of the map's inventory, its claimant table and its cards
 - `memory/project/shell-role.txt`, the row of `tools/roles/adopt-roles.test.sh`
 
 That row holds exactly the suite's code lines, 2607 (PINNED, read from the registry 2026-12-20), so any
-added line needs `python tools/memory-tree/ratchet.py widen shell-role` with this unit's id. The new
+added line needs the ratchet tool's `widen shell-role` verb with this unit's id. The new
 count is DERIVED from the suite as the build leaves it, so one record at the close can serve this unit
 and TOOL-dGradedGrowth-2. The rows add no `$(…)`, no pipe from a variable and no `$(cat …)`, so no row
 of `memory/project/spawn-idiom-sites.txt` moves.
@@ -361,6 +367,10 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC8 · the `outside` and `no-
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief`, unit 1.
+- rev-2 · 2026-12-20 · §4 Files touched · folds `2026-12-20-build-TOOL-dGradedGrowth-1-deviation-1`
+  (editorial): the list gains the three other generated map files the class's claim re-renders. The same
+  section names the widen verb without its script's path, which the spec-tokens guards join reads as a
+  touched file. No criterion's observation moves.
 
 ## 10. Reuse audit
 

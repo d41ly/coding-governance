@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,7 +12,9 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md) | red-fix | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md) | red-fix | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-prompt-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold-spec-writer.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |
 
 <!-- /gen:spec-records -->
@@ -107,9 +109,11 @@ def read_tracked_text(root, path) -> str:
 ```
 
 `read_handed_lines` and `read_grandfathered` call it. Both look a line up by the number git printed, and
-`pathlib`'s text mode turns a lone carriage return into a newline, so every later line of that file is
-off by one. A handed copy then reads as the handoff's own citation, or an old citation as a new one. The
-other text reads of the module join no number with git's, and stay.
+`pathlib`'s text mode turns a lone carriage return into a newline, so each one moves every later line of
+that file by one. An old citation then reads as a new one. A handed copy reads as the handoff's own
+citation once the shift is two: the handed range runs from a block's opening fence to its closing one, so
+at a shift of one the copy still falls inside it. The other text reads of the module join no number with
+git's, and stay.
 
 ### The listed copy
 
@@ -133,7 +137,7 @@ still in the graded population, so its row is neither stale nor noted.
 
 | Plant | Fixture | Rows | Red on main |
 |---|---|---|---|
-| `positional-line-break` | a guide citing one section, then U+2028, then a second section; a guide with a lone carriage return between two; a handoff whose own first lines hold a lone carriage return and whose handed block copies a citation | exit 1; each of the four references unlisted once; the copy printed as handed at the line git counts | yes, `ValueError` |
+| `positional-line-break` | a guide citing one section, then U+2028, then a second section; a guide with a lone carriage return between two; a handoff whose head holds one lone carriage return on each of two lines, so a translated read is off by two, and whose handed block copies a citation | exit 1; each of the four references unlisted once; the copy printed as handed at the line git counts | yes, `ValueError` |
 | `positional-handed-listed` | the handoff of `positional-handed`, with a list that holds every graded row and the copied row | exit 0; the listed-copy note naming the record; `0 stale`; after `shrink`, no note and exit 0 | yes, the stale line and exit 1 |
 | `positional-no-roles` | the same handoff, `policy_value.resolve_kit_dir` patched to refuse the roles kit and the cached loader cleared; its twin first, the fixture without the handoff | the twin exits 0; then exit 2 with `roles_lib.py` in the refusal | no; red with the handler removed, when the plant dies on `LookupError` |
 
@@ -186,6 +190,11 @@ at its next update, and `shrink` clears them when it likes.
 - `memory/gotchas/INDEX.md`
 - `memory/map/features/playbook.md`
 - `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator
+- `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md` and
+  `memory/map/generated/inventories.json`, re-rendered by the same generator for S8's class and claim
+- `memory/builds/dGradedGrowth/README.md`, re-rendered for the status header
+- `memory/project/code-purpose-pending.txt`, re-rendered for the nested function the shared fixture writer
+  replaces
 
 TOOL-dGradedGrowth-1 also adds a gotcha class. Both units then write `memory/gotchas/INDEX.md`, so the
 two are dispatched one after the other.
@@ -230,8 +239,9 @@ scratch repository and removes it.
   Red when: the shared reader's pathspec or its carriage-return rule moves a key.
   figure: the row count is DERIVED at observation.
 - **AC3** — When AC1's command runs, it prints one `positional — handed:` line for the handoff whose
-  head holds a lone carriage return, at the line number `git grep -n` prints for the copy.
-  Red when: the file is read with translated newlines, so the copy's line is off by one and the copy is
+  head holds one lone carriage return on each of two lines, at the line number `git grep -n` prints for
+  the copy.
+  Red when: the file is read with translated newlines, so the copy's line is off by two and the copy is
   graded.
 - **AC4** — When `python tools/playbook/gov_tag.py --fixture --plant positional-handed-listed` runs, it
   exits 0 and prints `positional — listed copy:` with the handoff's path, the reference and the brief's
@@ -279,6 +289,11 @@ New arm: tools/playbook/positional.py · covers AC6 · the `positional-no-roles`
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief`, unit 3.
+- rev-2 · 2026-12-20 · §4 · AC3 · folds `2026-12-20-build-TOOL-dGradedGrowth-3-deviation-1` (stricter):
+  the line-break plant's handoff holds two lone carriage returns, since the arm stays green over the
+  broken read at a shift of one, and the account of the shift says so. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-3-deviation-2` (additive): Files touched gains the five generated
+  files the class, the status header and the moved function re-render.
 
 ## 10. Reuse audit
 
