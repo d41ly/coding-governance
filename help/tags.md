@@ -146,7 +146,8 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   list row, and the summary counts `handed copies`. The record it was copied from is still graded,
   so fix the citation there. A row the list already holds whose reference is now only such a copy prints
   `positional — listed copy: <path> <ref> is now a copy handed from <record>`. It is not red and not
-  counted as stale, and `python tools/playbook/positional.py shrink` drops the row. The skip does not check that the copy matches its source, and a copy of a
+  counted as stale, and the positional check's `shrink` verb drops the row. The skip does not check that the
+  copy matches its source, and a copy of a
   record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
   is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as

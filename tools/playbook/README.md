@@ -398,7 +398,7 @@ stale, and `positional.py shrink` drops the row (TOOL-dGradedGrowth-3). The skip
 not hold, the card's (`record:card/<session id>`) or a record renamed since, is graded nowhere; a `blob:` or
 `cmd:` block's own lines and a copy outside every handed block are graded. The roles kit is reached through
 `tag_index.load_roles_lib`, only when a candidate file carries the marker text; a handoff with no roles kit
-installed is a refusal naming `roles_lib.py`. Every `git grep` here is read by `positional.py#read_git_grep`, which
+installed is a refusal naming `roles_lib.py`. Every `git grep` here is read by `tools/playbook/positional.py#read_git_grep`, which
 ends a record at a newline alone and raises a failed grep as a refusal, and a file whose lines are joined with
 git's numbers is read by `read_tracked_text`, so a Unicode break or a lone carriage return moves no line. The sources that tell a writer what to cite are a query, not a list:
 `positional.py producers` prints every line of the directive sources (`PRODUCER_PATHSPECS`: the role and
