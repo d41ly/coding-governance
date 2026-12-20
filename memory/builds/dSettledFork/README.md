@@ -65,7 +65,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 10 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-20-prompt-TOOL-dSettledFork-1-brief.md`, `2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md` and 1 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md`, `2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md` and 7 more under prompts/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->
