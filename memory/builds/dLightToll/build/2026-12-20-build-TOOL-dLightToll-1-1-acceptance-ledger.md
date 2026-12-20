@@ -24,3 +24,8 @@ verdict. Their RED-first observation, the `probes23` row's, and each whole suite
 - AC11 — `read_blobs_at` — a text blob, a missing path, a directory and a blob that is not UTF-8 answered as the base module did; the `ast` walk found `--batch` in `read_batch_objects` alone.
 - AC12 — `read_carried_tallies` — the grep named it in all three files, in a docstring of the first two; the pathspec count printed 1.
 - AC13 — `derive_carries_coverage` — five readings each on node d in one sitting, the base's 20.08 19.82 19.89 19.87 21.06 s, median 19.89, and the built one's 5.53 3.67 3.31 3.46 3.24 s, median 3.46, under half.
+- seen-red — `spec-tokens self-test` — red `43921b223` — green `43921b223` — the five carried-tally arms and the moved `AC12 one reader` probe, by direct check over an archive copy of `tools/`: 9 arms passed clean; with the `<` side folded as +1 the history arm failed on the reset and the amend
+- seen-red — `spec-tokens self-test` — red `43921b223` — green `43921b223` — the same arms with `parse_item` returning the body unread: the plants arm failed, so a stale, torn or malformed item is refused by the store key and not by luck
+- seen-red — `spec-tokens self-test` — red `43921b223` — green `43921b223` — the same arms with `derive_history_state` answering one constant: the shallow count was kept and that arm failed
+- seen-red — `spec-tokens self-test` — red `43921b223` — green `43921b223` — the same arms with HEAD's sha resolved on the warm read: the digest arm failed at the empty commit
+- seen-red — `spec-tokens self-test` — red `43921b223` — green `43921b223` — the same arms with the store switch unread: the `AC12 one reader` probe failed
