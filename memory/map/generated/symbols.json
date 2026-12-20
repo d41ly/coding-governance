@@ -40373,6 +40373,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "resolve_commit_trailers",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "resolve_commits",
       "kind": "function",
       "file": "tools/workflows/review_replay.py"
