@@ -175,7 +175,9 @@ mis-spelled path grade silently against nothing while reading exactly like a fir
 """
 from __future__ import annotations
 
+import ast
 import contextlib
+import inspect
 import io
 import json
 import os
@@ -298,7 +300,9 @@ PROBE_CLASSES = [
 #: source whose quoting does not close, 12 executed, every one unconditional.
 #: RAISED 209 -> 253 by TOOL-dGradedGrowth-10: the rows of `quoting_cases` from the one after a comment
 #: glued to a subshell down, 44 executed, every one unconditional.
-FLOOR_ASSERTIONS = 253
+#: RAISED 253 -> 404 by TOOL-dGradedGrowth-17: the rows of `quoting_cases` from the first `case` that is no
+#: keyword down, and the two arms over `read_silent_cuts`, 151 executed, every one unconditional.
+FLOOR_ASSERTIONS = 404
 
 
 def check_substitution(text: str) -> bool:
@@ -1094,13 +1098,17 @@ def read_awk_values(half: str, bindings: dict[str, bool]) -> list[bool]:
     return verdicts
 
 
-# What can change a shell source's context: in code, in text that still expands, and in a `${…}`.
+# What can change a shell source's context: in code, in text that still expands, in a `${…}` and in a
+# subscript. In code that is a command's end, the words `case`, `esac` and `trap`, and a `[[ … ]]` too.
 QUOTE_DOLLAR = r"\$(?:\(\(?|[{$\[])"
-QUOTE_CODE = re.compile(r"\\|\$?'|\"|`|" + QUOTE_DOLLAR + r"|\(\(?|\)|<<<|<<-?|\n|(?<![^ \t\n;&|()])#"
-                        r"|(?<![\w$./=-])(?:case|esac)(?![\w./=-])")
+QUOTE_ANY = r"\\|\$?'|\"|`|" + QUOTE_DOLLAR
+QUOTE_CODE = re.compile(QUOTE_ANY + r"|[?*+@!]\(|\(\(?|\)|<<<|<<-?|\n|(?<![^ \t\n;&|()])#"
+                        r"|(?<![\w$./=-])(?:case|esac|trap)(?![\w./=-])|;|(?<!>)\||(?<![<>])&(?!>)"
+                        r"|\[\[|(?<=\s)\]\](?![^\s;&|)])|(?:[A-Za-z_]\w*)?\[")
 QUOTE_TEXT = re.compile(r"\\|\"|`|" + QUOTE_DOLLAR)
-QUOTE_PARAM = re.compile(r"\\|\$?'|\"|`|" + QUOTE_DOLLAR + r"|\}")
-QUOTE_TOKENS = {"code": QUOTE_CODE, "substitution": QUOTE_CODE, "arithmetic": QUOTE_CODE,
+QUOTE_PARAM = re.compile(QUOTE_ANY + r"|\}|[<>]\(")
+QUOTE_INDEX = re.compile(QUOTE_ANY + r"|[][\n;&|()<]|(?<=\s)#")
+QUOTE_TOKENS = {"code": QUOTE_CODE, "substitution": QUOTE_CODE, "arithmetic": QUOTE_CODE, "index": QUOTE_INDEX,
                 "double": QUOTE_TEXT, "heredoc": QUOTE_TEXT, "parameter": QUOTE_PARAM}
 # The rest of a `'…'`, of a `$'…'` and of a backtick substitution after its opening character. The last
 # matches only where nothing inside quotes, escapes or comments, so any other is refused.
@@ -1110,16 +1118,19 @@ BACKTICK_REST = re.compile(r"[^'\"\\#`]*`")
 # A heredoc's delimiter word, matched only where it is read whole and its quoting is plain.
 HEREDOC_WORD = re.compile(r"[ \t]*((?:\\.|'[^'\n\\]*'|\"[^\"\n\\]*\"|[^\s;&|<>()'\"\\`$]|\$(?!['\"(]))+)"
                           r"(?=[\s;&|<>()]|\Z)")
-# A `${NAME` whose operator takes a pattern: a single quote quotes there even inside double quotes.
-PATTERN_PARAM = re.compile(r"\$\{[!#]?(?:\w+|[-@*?$!#])(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?[#%/^,]")
-# What stands before a word the shell may read as a command. A quoted text behind a `trap` there is code, so
-# a doubt counts a site. The handler's word may open unquoted.
-COMMAND_LEAD = r"(?:\A|[;&|(){!]|(?<![\w-])(?:do|then|else|elif|if|while|until|in|time))[ \t]*"
-TRAP_LEAD = re.compile(COMMAND_LEAD + r"trap[ \t]+(?:--[ \t]+)?[^\s;&|'\"]*\Z")
-HANDLER_END = re.compile(r"[ \t\n;&|)]|\Z")
-# What stands before a `case` or an `esac` that is surely the keyword. Here a doubt refuses the source.
-CASE_LEAD = re.compile(r"(?:\A|(?<![\\<>])(?:[;&]|\|\|)|(?<![^\s;&|(])\(|(?<=\w)\(\))[ \t]*"
-                       r"(?:(?:do|then|else|elif|if|while|until|time|[!{])[ \t]+)*\Z")
+# The head of a `${NAME`, then the operators whose operand a quote quotes in: a pattern's, inside double
+# quotes too, and with a default's, outside them. Any other operand is a subscript's or an offset's arithmetic.
+PARAM_HEAD = r"\$\{[!#]?(?:\w+|[-@*?$!#])(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?"
+PATTERN_PARAM = re.compile(PARAM_HEAD + r"[#%/^,]")
+QUOTED_PARAM = re.compile(PARAM_HEAD + r"(?:[#%/^,]|:?[-=+?])")
+# A `${NAME[` whose subscript is still open where the match ends: a `}` there is text.
+OPEN_PARAM = re.compile(r"\$\{[!#]?\w+\[(?:[^\[\]]|\[[^\[\]]*\]|\[)*\Z")
+# The keywords a command word may follow at a segment's start: ONE list, read by three predicates.
+TEMP_KEYWORDS = ("if", "then", "else", "elif", "do", "while", "until")
+# What stands between a command line's start and a `case` or an `esac` that is surely the keyword, and what
+# follows a `case`: its subject and an `in`. Here a doubt refuses the source.
+CASE_LEAD = re.compile(r"[ \t]*(?:(?:" + "|".join(TEMP_KEYWORDS) + r")[ \t]+)*")
+CASE_SUBJECT = re.compile(r"[ \t]+" + PROBE_WORD + r"[ \t]+in")
 
 
 def derive_literal_map(text: str) -> tuple[bytearray, bool]:
@@ -1128,26 +1139,27 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
 
     Quoting is carried from the first character to the last, so the middle of a many-line awk program is
     text and the argument after its closing quote is code. The walk jumps between the characters that can
-    change the context and never visits the others. A `trap` handler's quoted text is code, marked 0.
+    change the context and never visits the others. Every quoted text after a bare word `trap` is taken for
+    its handler, up to the end of the simple command: code, marked 0.
 
     Where the second value is False the marks mean nothing and the caller counts everything. That is the
     answer to a quote, substitution or heredoc still open at the end, and to every shape the walk does not
     model, because a guess finds its place again by accident and hides a live fork. The answer to a newly
-    found shape is another `return marks, False` with its row in `quoting_cases`, never a reading of it. The
-    README's `--spawn-idioms` section lists the shapes.
+    found shape is another `return marks, False` with its row in `quoting_cases`, never a reading of it: the
+    self-test cuts each refusal, condition and pattern alternative of this walk, and reds one no row turns
+    on. The README's `--spawn-idioms` section lists the shapes.
     """
     marks, at = bytearray(len(text)), 0
 
-    def build_frame(kind: str, end: int, quoted: bool = False) -> dict:
-        # `cases` holds the paren depth of each open `case`, `bodies` the heredocs the next newline starts,
-        # `lead` where the logical line or the quoted text began. `quoted` is a `${…}` inside quotes, or a
-        # `"…"` that is a `trap` handler.
-        return {"kind": kind, "end": end, "depth": 1, "quoted": quoted, "cases": [], "bodies": [],
-                "reading": False, "after": 0, "lead": at}
-
-    def read_lead(stop: int) -> str:
-        """The logical line up to an offset, its line continuations joined."""
-        return text[stack[-1]["lead"]:stop].replace("\\\n", "")
+    def build_frame(kind: str, end: int, quoted: bool = False, trap: int | None = None, math: bool = False) -> dict:
+        # `depth` counts the open parens, or the brackets of an `index`; `bodies` holds the heredocs the next
+        # newline starts; `lead` is where the command line or the quoted text began. `quoted` is a `${…}`
+        # inside quotes, or a `"…"` that is a `trap` handler. `trap`, `test` and `group` are the depth at a
+        # bare word `trap`, at an open `[[` and at an open pattern group, `@(…)` or a regex's, or None. `cases`
+        # counts the open `case`, and `math` is on in a subscript or an offset, which bash expands as
+        # arithmetic.
+        return {"kind": kind, "end": end, "depth": 1, "quoted": quoted, "cases": 0, "bodies": [],
+                "reading": False, "after": 0, "lead": at, "trap": trap, "test": None, "group": None, "math": math}
 
     stack = [build_frame("code", len(text))]
     while True:
@@ -1178,40 +1190,50 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
             marks[at:stop] = b"\2" * (stop - at)
         if not hit:
             if kind != "heredoc":
-                return marks, len(stack) == 1 and not top["bodies"]
+                return marks, len(stack) == 1
             stack.pop()
             at = stack[-1]["after"]
             continue
         token, at = hit.group(), hit.end()
         runs = kind in ("code", "substitution")
-        handler = bool(runs and token in ("'", "$'", '"') and text.find("trap", top["lead"], stop) >= 0
-                       and TRAP_LEAD.search(read_lead(stop)))
-        if token == "\\":
+        handler = top["trap"] is not None
+        math = top["math"] or (kind == "parameter" and not QUOTED_PARAM.match(text, top["lead"] - 2, stop))
+        if top["group"] is not None and token in ("\n", ";", "&", "<<", "<<-"):
+            return marks, False  # text in a pattern, and not in a subshell that looks like one
+        if kind == "index" and token in "\n;&|()<":
+            return marks, False  # text in a subscript, and not in an argument that looks like one
+        if kind == "index" and token in "[]":
+            top["depth"] += 1 if token == "[" else -1
+            if not top["depth"]:
+                stack.pop()
+        elif token == "\\":
             at = min(at + 1, end)
-            marks[stop:at] = b"\1" * (at - stop)
+            if runs or not handler:
+                marks[stop:at] = b"\1" * (at - stop)
             before, joins = text[max(stop - 1, 0):stop], text[stop:at] == "\\\n"
             if joins and before.strip() and text[at:at + 1].strip() and (kind != "double" or before == "$"):
                 return marks, False  # two halves of one token
+            if math and text.startswith("$(", stop + 1):
+                return marks, False  # a key of an array expands twice
             # A `#` behind an escape opens a comment only where the escape joins a line to a blank.
-            if runs and text.startswith("#", at) and not (joins and before in (" ", "\t") and not marks[stop - 1]):
+            if runs and text.startswith("#", at) and not (joins and not marks[stop - 1]):
                 return marks, False
         elif token in ("'", "$'"):
             if kind == "arithmetic":
                 return marks, False
-            if kind == "parameter" and token == "$'" and not PATTERN_PARAM.match(text, top["lead"] - 2, end):
-                return marks, False  # in a default inside a `"$(…)"`, bash runs a `$(` in it
-            if kind == "parameter" and top["quoted"]:
+            if token == "$'" and (any(frame["group"] is not None for frame in stack) or (
+                    kind == "parameter" and not PATTERN_PARAM.match(text, top["lead"] - 2, end))):
+                return marks, False  # in a default or a pattern inside a `"$(…)"`, bash runs a `$(` in it
+            if top["quoted"]:
                 continue
             rest = (ANSI_REST if token == "$'" else SINGLE_REST).match(text, at, end)
-            if not rest:
-                return marks, False
+            if not rest or (math and "$(" in rest.group()):
+                return marks, False  # bash runs a `$(` a single quote holds in arithmetic
             stop, at = at, rest.end()
             if not handler:
                 marks[stop:at] = b"\1" * (at - stop)
-            elif not HANDLER_END.match(text, at, end):
-                return marks, False
         elif token == '"' and kind != "double":
-            stack.append(build_frame("double", end, quoted=handler))
+            stack.append(build_frame("double", end, quoted=handler, math=math))
         elif token == "`":
             rest = BACKTICK_REST.match(text, at, end)
             if not rest:
@@ -1220,22 +1242,33 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
         elif token == "$[" or (token == "$$" and text.startswith(("(", "{"), at)):
             return marks, False  # bash pairs the bracket behind a `$$`, and runs no command in it
         elif token == "${":
-            if text[at:at + 1] in ("", " ", "\t", "\n", "|"):
+            if text[at:at + 1] in " \t\n|":
                 return marks, False  # `${ …; }` runs commands
-            inside = kind in ("double", "heredoc", "arithmetic") or (kind == "parameter" and top["quoted"])
-            stack.append(build_frame("parameter", end, quoted=inside and not PATTERN_PARAM.match(text, stop, end)))
+            inside = kind in ("double", "heredoc", "arithmetic") or top["quoted"]
+            stack.append(build_frame("parameter", end, quoted=inside and not PATTERN_PARAM.match(text, stop, end),
+                                     trap=top["trap"], math=math))
+        elif token[-1] == "[" and token != "[[":
+            if runs and (len(token) > 1 or top["depth"] > 1):
+                stack.append(build_frame("index", end, trap=top["trap"], math=True))
         elif token == "$(":
-            stack.append(build_frame("substitution", end))
+            stack.append(build_frame("substitution", end, math=math))
         elif token == "$((" or (token == "((" and kind != "arithmetic"):
             stack.append(build_frame("arithmetic", end))
-        elif token in ("(", "(("):
-            top["depth"] += len(token)
-        elif token == ")" and top["cases"] and top["cases"][-1] == top["depth"]:
-            top["lead"] = at  # the `)` that ends a `case` pattern
-        elif token == ")" and (kind == "code" or top["depth"] > 1):
+        elif token[-1] == "(":
+            if kind == "parameter":
+                return marks, False  # bash reads commands in a `<(…)` there
+            if runs and top["group"] is None and (len(token) > 1 or (
+                    top["test"] is not None and text.find("=~", top["lead"], stop) >= 0)):
+                top["group"] = top["depth"]
+            top["depth"] += token.count("(")
+        elif token == ")" and top["depth"] > 1:
             top["depth"] -= 1
+            if top["depth"] == top["group"]:
+                top["group"] = None
+        elif token == ")" and (kind == "code" or top["cases"]):
+            top["lead"] = at  # the `)` that ends a `case` pattern
         elif token in (")", "}", '"'):
-            if top["bodies"]:
+            if top["bodies"] or OPEN_PARAM.match(text, top["lead"] - 2, stop):
                 return marks, False
             if kind == "arithmetic":
                 if not text.startswith(")", at, end):
@@ -1243,17 +1276,26 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
                 at += 1
             elif kind == "double" and top["quoted"]:
                 marks[top["lead"]:stop] = bytes(stop - top["lead"])
-                if not HANDLER_END.match(text, at, end):
-                    return marks, False
             stack.pop()
-        elif token == "#" and runs:
-            if text[max(stop - 1, 0):stop] == ")":
-                return marks, False  # a comment behind a subshell, and a character behind a `$(…)`
+        elif token == "#":
+            if kind == "arithmetic" or text[stop - 1:stop] in (")", "|"):
+                return marks, False  # a comment in one reading, and a character in another
             at = text.find("\n", at, end)
             at = end if at < 0 else at
             marks[stop:at] = b"\1" * (at - stop)
-        elif token == "\n":
-            top["reading"], top["lead"] = bool(top["bodies"]), at
+        elif token in (";", "&", "|", "\n"):
+            if token == "\n":
+                top["reading"] = bool(top["bodies"])
+            if token != "|":  # what follows one may be a `case` pattern
+                top["lead"] = at
+            if top["trap"] is not None and top["depth"] <= top["trap"]:
+                top["trap"] = None
+        elif token == "trap":
+            if not handler:
+                top["trap"] = top["depth"]
+        elif token in ("[[", "]]"):
+            if (top["test"] is None or top["test"] == top["depth"]) and not marks[stop - 1]:
+                top["test"] = top["depth"] if token == "[[" else None
         elif token in ("<<", "<<-") and kind != "arithmetic":
             word = HEREDOC_WORD.match(text, at, end)
             if not word:
@@ -1261,15 +1303,11 @@ def derive_literal_map(text: str) -> tuple[bytearray, bool]:
             tag = re.sub(r"\\(.)|['\"]", r"\1", word.group(1))
             top["bodies"].append((token == "<<-", tag != word.group(1), tag))
             at = word.end()
-        elif token in ("case", "esac"):
-            if not runs or not CASE_LEAD.search(read_lead(stop)):
+        elif token in ("case", "esac") and (kind == "substitution" or handler):
+            if (top["depth"] > 1 or top["test"] is not None or not CASE_LEAD.fullmatch(text, top["lead"], stop)
+                    or not (CASE_SUBJECT.match(text, at, end) if token == "case" else top["cases"])):
                 return marks, False
-            if token == "case" and text.startswith((" ", "\t"), at):
-                top["cases"].append(top["depth"])
-            elif token == "esac" and top["cases"]:
-                top["cases"].pop()
-            else:
-                return marks, False
+            top["cases"] += 1 if token == "case" else -1
 
 
 def scan_spawn_file(text: str, library: dict[str, str] | None = None,
@@ -1279,8 +1317,8 @@ def scan_spawn_file(text: str, library: dict[str, str] | None = None,
     `library` is the functions of the libraries this file sources; the file's own definitions win.
     `quoting` is `derive_literal_map` of the text, derived here when absent. A spelling in a comment, a
     `$(` in text the shell expands nothing in and a pipe in any quoted text are near misses of their class
-    and never sites, but for the quoted text of a `trap` handler, which is code. Where the quoting was not
-    read with certainty, every one on a code half counts.
+    and never sites, but for quoted text after a bare word `trap` in its command, which is code. Where the
+    quoting was not read with certainty, every one on a code half counts.
     """
     code_lines = read_code_lines(text)
     marks, closed = quoting or derive_literal_map(text)
@@ -1390,13 +1428,17 @@ def print_spawn_populations(found: dict[str, list[tuple[str, int, bool, str]]], 
 def run_spawn_scan(args: list[str]) -> int:
     """`--spawn-idioms [registry] [root] [pathspec ...]`: 0 clean, 1 findings, 2 refusal.
 
-    WHAT THIS DOES NOT CHECK, each a MISS and never a false red: how often a site executes; `eval`,
-    `bash -c`, `PS4` and code built in variables, since a `$(` or a pipe in single quotes is a near miss and
-    one handed to `eval` still runs, though a `trap` handler is read as code; a `trap` behind `builtin`,
-    `command` or an assignment, one whose name is quoted or escaped, and one an expansion builds; an array subscript that
-    holds a quote, a `#` or a `<<`; a fork spelled with backticks; a shell that is not bash, an alias that
-    holds a quote and a file that mixes line endings; the lines `read_code_lines` drops after a `<<'TAG'`
-    inside a quoted string; a substitution split across a line continuation; transitive purity — a
+    WHAT THIS DOES NOT CHECK, each a MISS and never a false red: how often a site executes; text a command
+    evaluates later, which is `eval`, `bash -c`, `PS4`, `${y@P}`, a callback such as `mapfile -C`, and
+    arithmetic that a variable or a quoted word hands over, as to `let`, `declare -i`, `[[ … -eq … ]]`,
+    `[[ -v … ]]`, or `read` or `printf -v` with a subscript; a `trap` whose name is quoted, escaped or built
+    by an expansion, and one behind an alias; a handler that comes from a variable, a function's argument
+    or a command's output, or whose `$(` is spelled with an escape, such as `$\\(`, or in two pieces, two
+    quotes or a continued line; an array key that opens with a second `[`, such as `a=([[x]=1)`; a fork
+    spelled with backticks; a shell that is not bash, an alias that holds a quote, a file that mixes line
+    endings and a source bash rejects as a syntax error; the lines `read_code_lines` drops after a
+    `<<'TAG'` inside a quoted string, or after one whose own line ends inside a quote or a `$(…)`;
+    a substitution split across a line continuation; transitive purity — a
     callee calling another function grades impure; repeated identical `git` queries; cross-process
     probes; and the cost of fork-free work, such as a bash `read` loop over a 13k-line file. Those last
     three are why a fork COUNT per entrypoint exists beside this lint.
@@ -1464,8 +1506,6 @@ def run_spawn_scan(args: list[str]) -> int:
 
 
 # ---- the FIXED-TEMP class, `--temp-names` -------------------------------------------------------
-# The keywords a command word may follow at a segment's start: ONE list, read by both predicates.
-TEMP_KEYWORDS = ("if", "then", "else", "elif", "do", "while", "until")
 # Words that run the word after them as a command. Read before `mv` only: none of them runs a shell
 # function, so a binder call after one binds nothing.
 TEMP_PREFIXES = ("command", "builtin", "exec")
@@ -2511,7 +2551,7 @@ def run_selftest() -> int:
         ("in a trap handler whose quoting goes on", "trap 'echo \"it'\\''s\"; x=$(pure a)' EXIT",
          "pure-fn-subst", True),
         ("in the second piece of a trap handler", "trap \"echo a;\"'x=$(pure a)' EXIT", "pure-fn-subst", True),
-        ("in quotes behind the word trap", "echo trap '$(pure a)'", "pure-fn-subst", False),
+        ("in quotes behind the word trap", "echo trap '$(pure a)'", "pure-fn-subst", True),
         # a word, a tag or a token that only looks whole
         ("after `case` in a `for` list", "x=\"$(for i in case b; do :; done) it's $(pure a) isn't; esac) \"",
          "pure-fn-subst", True),
@@ -2534,10 +2574,300 @@ def run_selftest() -> int:
         ("in `$'…'` in a default in a `\"$(…)\"`", "x=\"$(echo ${y:-$'$(pure a)'})\"", "pure-fn-subst", True),
         ("in a trap handler on a continued line", "trap \\\n  'x=$(pure a)' EXIT", "pure-fn-subst", True),
         ("in a trap handler that opens unquoted", "trap echo' $(pure a)' EXIT", "pure-fn-subst", True),
+        # a `case` that is no keyword
+        ("after `case` on its own line of an array", "x=\"$(a=(\ncase b\n); echo c) it's $(pure a) isn't; esac)) \"",
+         "pure-fn-subst", True),
+        ("after `case b in c` on its own line of an array", "x=\"$(a=(\ncase b in c\n); echo c) it's $(pure a) isn't; esac)) \"",
+         "pure-fn-subst", True),
+        ("after `case` as a spaced pattern", "x=\"$(case z in\ncase ) :;; esac) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` as a pattern behind `;&`", "x=\"$(case z in z) :;&\ncase ) :;; esac) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` in a `[[ … ]]`", "x=\"$([[ a && case = b ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` on a later line of a `[[ … ]]`", "x=\"$([[ a &&\ncase = b ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case = in` in a `[[ … ]]`", "x=\"$([[ a &&\ncase = in ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` behind a `]]` in a group", "x=\"$([[ a =~ ( ]] ) &&\ncase = in ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` behind an escaped blank and `]]`", "x=\"$([[ a != \\ ]] &&\ncase = in ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `esac` as a later pattern", "x=\"$(case z in a|esac) echo \"it's\";; esac) $(pure a) isn't\"",
+         "pure-fn-subst", True),
+        ("after a stray `esac`", "x=$(esac); y='$(pure a)'", "pure-fn-subst", True),
+        ("after `case` on its own line of a subscript", "x=\"$(a[\ncase b in c\n]=1; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after a `)` in a key of an array", "x=\"$(declare -A a; a=([)]=1); echo \"it's\") $(pure a) isn't\" # \"",
+         "pure-fn-subst", True),
+        ("after a `<<` in a word that looks like a subscript", "echo a[<<EOT ]\nit's $(pure a), isn't it\nEOT",
+         "pure-fn-subst", True),
+        ("in a quoted subscript", "a['$(pure a)']=5", "pure-fn-subst", True),
+        ("in a quoted subscript in a `${…}`", "x=${a['$(pure a)']}", "pure-fn-subst", True),
+        ("in a quoted offset", "y=1; x=${y:'$(pure a)'}", "pure-fn-subst", True),
+        # a trap handler, whatever stands before it
+        *[(f"in a handler behind {w}", c, "pure-fn-subst", True) for w, c in [
+         ("`trap 2>f`", "trap 2>/dev/null 'x=$(pure a)' EXIT"),
+         ("`trap>f`", "trap>/dev/null 'x=$(pure a)' EXIT"),
+         ("`trap -- 2>f`", "trap -- 2>/dev/null 'x=$(pure a)' EXIT"),
+         ("`trap &>f`", "trap &>/dev/null 'x=$(pure a)' EXIT"),
+         ("`trap >|f`", "trap >|/dev/null 'x=$(pure a)' EXIT"),
+         ("`trap 2>&1`", "trap 2>&1 'x=$(pure a)' EXIT"),
+         ("`trap 2> >(case …)`", "trap 2> >(case a in a) echo;; esac) 'x=$(pure a)' EXIT"),
+         ("`trap 2> >(trap a; b)`", "trap 2> >(trap a; cat) 'x=$(pure a)' EXIT"),
+         ("`trap 2> >(a; b)`", "trap 2> >(cat; cat) 'x=$(pure a)' EXIT"),
+         ("`trap` and an escaped blank", "trap \\ 'x=$(pure a)' EXIT"),
+         ("`>f trap`", ">/dev/null trap 'x=$(pure a)' EXIT"),
+         ("`{fd}>f trap`", "{fd}>/dev/null trap 'x=$(pure a)' EXIT"),
+         ("`time -p trap`", "time -p trap 'x=$(pure a)' EXIT"),
+         ("`coproc trap`", "coproc trap 'x=$(pure a)' EXIT; wait"),
+         ("`builtin trap`", "builtin trap 'x=$(pure a)' EXIT"),
+         ("`x=1 trap`", "x=1 trap 'x=$(pure a)' EXIT"),
+         ("`&& trap`", "cd . && trap 'x=$(pure a)' EXIT"),
+         ("`trap --`", "trap -- 'x=$(pure a)' EXIT"),
+         ("`{ trap`", "f() { trap 'x=$(pure a)' EXIT; }; f"),
+         ("`then trap`", "if :; then trap 'x=$(pure a)' EXIT; fi"),
+         ("a `case` pattern", "case a in a) trap 'x=$(pure a)' EXIT;; esac"),
+         ("a heredoc", "cat <<EOT\na\nEOT\ntrap 'x=$(pure a)' EXIT"),
+         ("a quoted default", "trap ${z:-\"\"}'$(pure a)' EXIT")]],
+        ("in a handler in `$'…'`", "trap $'x=$(pure a)' EXIT", "pure-fn-subst", True),
+        ("in a handler in a `$(…)`", "x=$(trap 'y=$(pure a)' EXIT; echo b)", "pure-fn-subst", True),
+        ("in a quoted default of a handler", "trap ${z:-${y:-'$(pure a)'}} EXIT", "pure-fn-subst", True),
+        ("in a quoted subscript of a handler", "trap a[\"\\$(pure a)\"]=1 EXIT", "pure-fn-subst", True),
+        ("after a trap and a `&`", "trap 'a' EXIT & x='$(pure a)'", "pure-fn-subst", False),
+        ("after a trap and a `|`", "trap 'a' EXIT | echo '$(pure a)'", "pure-fn-subst", False),
+        # a `case` that is the keyword
+        ("after a `case` behind `foo () {`", "foo () { case a in b) ;; esac; }; x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a `case` behind `function f {`", "function f { case a in b) ;; esac; }; x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a `case` behind a `|`", "echo a | case b in c) ;; esac; x='$(pure a)'", "pure-fn-subst", False),
+        ("after `case` as an argument", "echo case; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a `case` in a `$(…)`", "y=\"$(case a in b) echo \"it's\";; esac)\"; x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a `case` in a `case` in a `$(…)`", "y=$(case a in b) case a in b) ;; esac;; esac); x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a `case` and a `[[ … ]]` in a `$(…)`", "y=$([[ a ]]; case a in b) ;; esac); x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a `case` behind `foo () {` in a `$(…)`", "y=$(foo () { case a in b) ;; esac; }); x='$(pure a)'",
+         "pure-fn-subst", True),
+        ("after a `case` behind a `|` in a `$(…)`", "y=$(echo a | case b in c) ;; esac); x='$(pure a)'",
+         "pure-fn-subst", True),
+        ("after a `case` in a subshell in a `$(…)`", "y=$( (case b in c) ;; esac)); x='$(pure a)'",
+         "pure-fn-subst", True),
+        ("after a `case` in a `$(…)` whose `in` is on the next line", "y=$(case b\nin c) ;; esac); x='$(pure a)'",
+         "pure-fn-subst", True),
+        *[(f"after a `case` behind `{w}` in a `$(…)`", f"y=$({w} case a in b) ;; esac); x='$(pure a)'", "pure-fn-subst", False)
+          for w in ("if", "then", "else", "elif", "do", "while", "until")],
+        # rules that had no row
+        ("between comments in a `$(…)`", "y=$(echo a # it's\n)\nx=$(pure a)\ny=$(echo a # it's\n)",
+         "pure-fn-subst", True),
+        ("after a `#` behind an escaped blank in a `$(…)`", "y=$(echo a\\ #'\n'; x=$(pure a); y='q' # it's\n)",
+         "pure-fn-subst", True),
+        ("after a `#` on a line continued behind an escaped blank", "echo a\\ \\\n#'\n'; x=$(pure a); y='q' # it's",
+         "pure-fn-subst", True),
+        ("between comments in `${` before a tab", "y=${\techo a; # it's\n}; z='}'; x=$(pure a); w='q' # it's",
+         "pure-fn-subst", True),
+        ("between comments in `${` before a newline", "y=${\necho a; # it's\n}; z='}'; x=$(pure a); w='q' # it's",
+         "pure-fn-subst", True),
+        ("between comments in `${` before a `|`", "y=${| echo a; # it's\n}; z='}'; x=$(pure a); w='q' # it's",
+         "pure-fn-subst", True),
+        ("after a `$$` glued to a brace", "x=$${y}; z='$(pure a)'", "pure-fn-subst", True),
+        ("between comments in `${` before a blank", "y=${ echo a; # it's\n}; z='}'; x=$(pure a); w='q' # it's",
+         "pure-fn-subst", True),
+        # what the cuts of the walk asked for
+        ("in a heredoc that never ends", "cat <<EOT\nit's $(pure a)", "pure-fn-subst", True),
+        ("after a heredoc a `)` ends in double quotes", "x=\"$(cat <<EOT\na\nEOT) it's\n$(pure a) isn't\"; z=\")\"",
+         "pure-fn-subst", True),
+        ("in a heredoc whose `$(…)` ends before it", "x=$(cat <<EOT)\nit's $(pure a), isn't it\nEOT",
+         "pure-fn-subst", True),
+        ("after a heredoc operator a line continuation splits", "cat <\\\n<EOT\nit's $(pure a), isn't it\nEOT",
+         "pure-fn-subst", True),
+        ("in quotes in a `\"$[…]\"`", "x=\"$[ 1 + \"' $(pure a) '\" ]\"", "pure-fn-subst", True),
+        ("in a default in a quoted default", "x=\"${y:-${z:-'$(pure a)'}}\"", "pure-fn-subst", True),
+        ("escaped in a default of a handler", "trap ${z:-\\$(pure a)} EXIT", "pure-fn-subst", True),
+        ("in a default", "x=${y:-'$(pure a)'}", "pure-fn-subst", False),
+        ("escaped in a quoted default", "x=\"${y:-\\$(pure a)}\"", "pure-fn-subst", False),
+        ("in `$'…'` in a pattern operand", "x=${y#$'$(pure a)'}", "pure-fn-subst", False),
+        ("after an escape in a word", "echo a\\bc; x='$(pure a)'", "pure-fn-subst", False),
+        ("after an escape and a `#` in double quotes", "echo \"a\\b#\"; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a continued line whose next opens blank", "echo a\\\n b; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a continued line in double quotes", "echo \"a\\\nb\"; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a `$$`", "echo $$; x='$(pure a)'", "pure-fn-subst", False),
+        ("after an array with a key in a `$(…)`", "y=$(a=([b]=1)); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a group in a subscript in `((…))`", "((a[(1)]++)); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a lone `[`", "echo [ ; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a group in a group in `$((…))`", "y=$(( ((1)+2) )); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a `#` in `$((…))`", "y=$((1 #2))\nx='$(pure a)'", "pure-fn-subst", True),
+        ("after a subshell in a `case` in a `$(…)`", "y=$(case a in b) (echo) ;; esac); x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a here-string in a `$(…)`", "y=$(cat <<<a); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a `#` behind a trap and an escaped blank", "trap 'a' EXIT\\ \\\n#'\n'; x=$(pure a); y='q' # it's",
+         "pure-fn-subst", True),
+        ("a pipe in a heredoc", "cat <<EOT\nprintf '%s' \"$v\" | grep -q y\nEOT", "var-pipe", False),
+        ("after a `$(` in a quoted heredoc", "cat <<'EOT'\n$(\nEOT\nx='$(pure a)'", "pure-fn-subst", False),
+        ("in a quoted piece glued to a `#`", "echo a#'\n$(pure a)'", "pure-fn-subst", False),
+        ("after a word that ends in `case` in a `$(…)`", "y=$(echo lower-case); x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after a word that opens with `case` in a `$(…)`", "y=$(echo case-x); x='$(pure a)'",
+         "pure-fn-subst", False),
+        ("after `case` behind a word that ends in `]]`", "x=\"$([[ a != b]] &&\ncase = in ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("after `case` behind a word that opens with `]]`", "x=\"$([[ a != ]]b &&\ncase = in ]]; echo c) it's $(pure a) isn't; esac) \"",
+         "pure-fn-subst", True),
+        ("in double quotes in a default", "x=${y:-\"it's $(pure a) isn't\"}", "pure-fn-subst", True),
+        ("after a quote in backticks in a default", "x=${y:-`echo \"'\"`}; z='$(pure a)'", "pure-fn-subst", True),
+        ("after a comment in a `$(…)` in a default", "x=${y:-$(echo a # it's }\n)}\nz='$(pure a)'",
+         "pure-fn-subst", False),
+        *[(f"after a `;` {w} in a subscript", f"declare -A a; a[{c}]=1; x='$(pure a)'", "pure-fn-subst", False) for w, c in
+          (("behind an escape", "b\\;c"), ("in single quotes", "'b;c'"), ("in double quotes", '"b;c"'),
+           ("in backticks", "`echo b;`"), ("in a `$(…)`", "$(echo b;)"))],
+        ("after a comment in a word that looks like a subscript", "echo a[ #]'\nx=$(pure a) # '",
+         "pure-fn-subst", True),
+        ("after a base in a subscript", "a[10#5]=1; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a heredoc whose tag is read in part", "cat <<a'b\\c'\na\nit's\nab\\c\nx=$(pure a) # isn't",
+         "pure-fn-subst", True),
+        ("a pipe in double quotes", "x=\"printf '%s' $v | grep -q y\"", "var-pipe", False),
+        ("a pipe in a default", "x=${y:- printf '%s' \"$v\" | grep -q y}", "var-pipe", False),
+        *[(f"in a handler behind {w} in a word that looks like a subscript", f"echo a[{c}trap ]{e}'$(pure a)' EXIT{')' * len(e)}", "pure-fn-subst", True)
+          for w, c, e in (("a newline", "\n", ""), ("a `&`", "&", ""), ("a `|`", "|", ""), ("a `>(`", " >(", "]"))],
+        ("behind a `;` after a subscript in a subscript", "a[b[1];c]='$(pure a)'", "pure-fn-subst", True),
+        ("in a pattern that looks like a subscript", "case a in a[) x='$(pure a)';; esac", "pure-fn-subst", True),
+        ("in a quoted default in a heredoc", "cat <<EOT\n${y:-'$(pure a)'}\nEOT", "pure-fn-subst", True),
+        ("in a `<<-` heredoc, between apostrophes", "cat <<-EOT\n\tit's $(pure a), isn't it\n\tEOT",
+         "pure-fn-subst", True),
+        # what the comparison with bash asked for
+        ("between a `#` in `$((…))` and the comment it opens", "y=$((echo a # ))'\n)); x=$(pure a) # '",
+         "pure-fn-subst", True),
+        ("after a `#` in `((…))` and what it hides", "((1 # )); echo \"\n)); x='\" $(pure a) '\"' # \"",
+         "pure-fn-subst", True),
+        ("after a `#` in an extended glob", "shopt -s extglob\necho @(#'\n'); x=$(pure a) # '",
+         "pure-fn-subst", True),
+        ("after a `#` in a group of a regex", "[[ a =~ (#'\n') ]]; x=$(pure a) # '", "pure-fn-subst", True),
+        ("after a `#` in a group of a regex in a subshell", "([[ a =~ (#'\n') ]]); x=$(pure a) # '", "pure-fn-subst", True),
+        *[(f"after a `#` behind a group with a `{c}` in a regex", f"[[ a =~ (b{c}c)(#'\n') ]]; x=$(pure a) # '", "pure-fn-subst", True) for c in ";&"],
+        ("after a `#` behind a group in an extended glob", "shopt -s extglob\necho @(a@(b)|c #'\n'); x=$(pure a) # '",
+         "pure-fn-subst", True),
+        ("after a `#` behind a `|` in a regex", "[[ a =~ b|#'\n' ]]; x=$(pure a) # '", "pure-fn-subst", True),
+        ("in a newline's group that a heredoc's body seems to open", "shopt -s extglob\ncat <<E'O'T @(a\n$(pure a)\nEOT\n)\nb\nEOT",
+         "pure-fn-subst", True),
+        *[(f"after a `{c}` in an extended glob", f"shopt -s extglob\necho @(a{c}E'O'T )\nx=$(pure a)\nEOT", "pure-fn-subst", True) for c in ("<<", "<<-")],
+        ("in `$'…'` in an extended glob in a `\"$(…)\"`", "shopt -s extglob\nx=\"$(echo @(a|$'$(pure a)'))\"",
+         "pure-fn-subst", True),
+        ("after two commands in a subshell", "(echo a; echo b); x='$(pure a)'", "pure-fn-subst", False),
+        ("after an extended glob", "shopt -s extglob\necho @(a|b); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a quote in a group of a regex", "[[ a =~ ('b') ]]; x='$(pure a)'", "pure-fn-subst", False),
+        ("after a group in a `[[ … ]]`", "[[ ( a && b ) ]]; x='$(pure a)'", "pure-fn-subst", False),
+        ("after an array behind a regex", "[[ a =~ b ]] || a=(\nb\n); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a shift in a product in `((…))`", "((a=2*(1<<2))); x='$(pure a)'", "pure-fn-subst", False),
+        ("after a comment in a `<(…)` in a default", "x=${y:-<(echo a # '\n)}; x=$(pure a) # '}",
+         "pure-fn-subst", True),
+        ("in a quoted key of an array in a `case`", "case a in a) a=(['$(pure a)']=1);; esac", "pure-fn-subst", True),
+        ("in a quoted default in a subscript", "a[${y:-'$(pure a)'}]=1", "pure-fn-subst", True),
+        ("in a quoted default in an offset", "y=1; x=${y:${z:-'$(pure a)'}}", "pure-fn-subst", True),
+        ("escaped in a quoted key of an array", "a=([\"\\$(pure a)\"]=1)", "pure-fn-subst", True),
+        ("in quotes in a `$(…)` in a key of an array", "a=([$(echo '$(pure a)')]=1)", "pure-fn-subst", True),
+        ("behind a `}` in a subscript in a `${…}`", "a=(1 2); x=${a[}'$(pure a)'}]}", "pure-fn-subst", True),
     ]
+
+    def read_silent_cuts(cases: list[tuple[str, str, str, bool]]) -> list[str]:
+        """The label of each cut of `derive_literal_map` under which every case keeps its value.
+
+        The cuts are derived from the walk's syntax tree and its patterns, one at a time over a copy in
+        memory: a refusal that does nothing, an `if` never taken, an operand of an `and` or an `or`
+        dropped, a member behind an `in` dropped, and a pattern's alternative, look-around or keyword dropped.
+        It does not see a shape the walk never refuses, a character inside a `[…]` of a pattern, the two
+        patterns spelled inside the walk, an assignment, or whether a case's value is what bash does.
+        """
+        tree = ast.parse(inspect.getsource(derive_literal_map))
+        space, nodes, spots = derive_literal_map.__globals__, list(ast.walk(tree)), []
+        for node in nodes:
+            if isinstance(node, ast.While):  # a cut can loop for ever, so the copy's loop burns a fuel
+                node.test = ast.copy_location(ast.parse("next(fuel)", mode="eval").body, node.test)
+            elif isinstance(node, ast.If):
+                spots.append((node, "test", [ast.Constant(False)]))
+                spots += [(node.body, i, [ast.Pass()]) for i, step in enumerate(node.body)
+                          if isinstance(step, ast.Return)]
+            elif isinstance(node, ast.BoolOp):
+                spots += [(node.values, i, [ast.Constant(isinstance(node.op, ast.And))])
+                          for i in range(len(node.values))]
+            elif isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.In):
+                among = node.comparators[0]
+                if isinstance(among, ast.Tuple):
+                    spots += [(among.elts, i, [ast.Constant(None)]) for i in range(len(among.elts))]
+                elif isinstance(among, ast.Constant):
+                    spots.append((node.comparators, 0, [ast.Constant(among.value[:i] + among.value[i + 1:])
+                                                        for i in range(len(among.value))]))
+
+        def build_names() -> dict:
+            """The module's names with the walk replaced by the tree's present state."""
+            names = dict(space)
+            exec(compile(tree, "a cut walk", "exec"), names)
+            return names
+
+        def check_silent(names: dict) -> bool:
+            """Does every case keep its value under the walk these names hold?"""
+            for _where, case, key, site in cases:
+                names["fuel"] = iter([True] * 999)
+                source = head + case + "\n"
+                try:
+                    quoting = names["derive_literal_map"](source)
+                except Exception:  # a cut walk that raises has turned the case
+                    return False
+                if [s[1] for s in scan_spawn_file(source, None, quoting)[key]] != [site]:
+                    return False
+            return True
+
+        silent = []
+        for holder, key, cuts in spots:
+            held = holder[key] if isinstance(holder, list) else getattr(holder, key)
+            for cut in cuts:
+                ast.copy_location(cut, held)
+                if isinstance(holder, list):
+                    holder[key] = cut
+                else:
+                    setattr(holder, key, cut)
+                if check_silent(build_names()):
+                    silent.append(f"line {held.lineno} of the walk: {ast.unparse(held)} -> {ast.unparse(cut)}")
+            if isinstance(holder, list):
+                holder[key] = held
+            else:
+                setattr(holder, key, held)
+        read = {node.id for node in nodes if isinstance(node, ast.Name)} - {"CASE_SUBJECT"}
+        whole_walk = build_names()
+        for name, whole in list(space.items()):
+            if not isinstance(whole, re.Pattern) or not (name in read or whole in QUOTE_TOKENS.values()):
+                continue
+            pieces, piece = [], ""
+            for part in whole.pattern.split("|"):
+                piece += part
+                try:
+                    re.compile(piece)
+                except re.error:
+                    piece += "|"
+                else:
+                    pieces.append(piece)
+                    piece = ""
+            drops = [(gone, "|".join(pieces[:i] + pieces[i + 1:])) for i, gone in enumerate(pieces) if pieces[1:]]
+            drops += [(look.group(), whole.pattern[:look.start()] + whole.pattern[look.end():]) for look in
+                      re.finditer(r"\(\?<?[=!](?:\[\^?(?:\\.|[^\]\\])*\]|\\.|[^()\[\]\\])*\)", whole.pattern)]
+            if whole is CASE_LEAD:
+                drops += [(word, re.sub(rf"\b{word}\b", "-", whole.pattern)) for word in TEMP_KEYWORDS]
+            for gone, pattern in drops:
+                cut = re.compile(pattern, whole.flags)
+                tokens = {kind: cut if found is whole else found for kind, found in QUOTE_TOKENS.items()}
+                whole_walk.update({name: cut, "QUOTE_TOKENS": tokens})
+                if check_silent(whole_walk):
+                    silent.append(f"{name}: {gone}")
+            whole_walk.update({name: whole, "QUOTE_TOKENS": QUOTE_TOKENS})
+        return silent
+
     for where, case, key, site in quoting_cases:
         test(f"spawn [{key} {'site' if site else 'near miss'}] {where}",
              [s[1] for s in scan_spawn_file(head + case + "\n")[key]], [site], say=True)
+    test("every cut of the quote walk turns a row", read_silent_cuts(quoting_cases), [], say=True)
+    test("over one row alone, cuts of the quote walk are named as silent",
+         bool(read_silent_cuts(quoting_cases[:1])), True, say=True)
     test("a specimen inside a QUOTED heredoc is data, so no class fires on it",
          sum(len(v) for v in scan_spawn_file("cat <<'DATA'\nx=$(date +%s)\ny=$(cat <<EOF\nDATA\n").values()), 0,
          say=True)

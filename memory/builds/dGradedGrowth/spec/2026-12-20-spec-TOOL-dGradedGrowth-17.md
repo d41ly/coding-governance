@@ -1,11 +1,19 @@
 # TOOL-dGradedGrowth-17 — the quote reader carries what `case` and `trap` mean as it walks, and an arm cuts every rule of the walk and reds where no row turns
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 7
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-17-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-11.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-11.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-12.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-12.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-13.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-13.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-14.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-14.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-15.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-15.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-16.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-16.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-17.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-17.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

@@ -20,8 +20,11 @@ the builder's probe of this unit's own code on 2026-12-20, from base `3d4fc859`.
 - AC7 — `git grep -n 'counted whole'` — the `--spawn-idioms` section of `tools/gate-lint/README.md` lists the refused shapes with a respelling, says a `trap` handler is code, and says a row may rise.
 
 Beyond the criteria, the pass holds thirteen rows the spec does not list, each red on the base code; the deviation
-records of this unit give the reason. Each rule of the walk named in section 4 was cut from a copy of the
-file, and at least one row turned for each. The 34 older rows of `spawn_cases` held (PINNED, 2026-12-20).
+records of this unit give the reason. The pass cut some rules of the walk from a copy of the file, and not all. No
+row covered these: a `trap` behind anything but the start of its line, its `--`, a `trap` in a `$(…)` or after a
+heredoc, a handler in `$'…'`, a comment or an escaped blank before a `#` in a `$(…)`, a `#` after a continued line
+whose blank is escaped, `${` before a tab, a newline or a `|`, the `$$` glued to a `{`, and an `esac` with no open
+`case`. `TOOL-dGradedGrowth-17` covers them. The 34 older rows of `spawn_cases` held (PINNED, 2026-12-20).
 
 Random short sources were made from shell fragments, and where the walk called a source closed and its call
 hidden, bash ran the source. The last three runs of 2500 such sources each (PINNED, 2026-12-20) left two hits.
