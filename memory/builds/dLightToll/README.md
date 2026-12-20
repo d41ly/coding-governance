@@ -59,18 +59,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dLightToll-1 — the carries join reads each chain spec's revision history from a stored tally, extended by the revisions made since](spec/2026-12-20-spec-TOOL-dLightToll-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dLightToll-1 — the carries join reads each chain spec's revision history from a stored tally, extended by the revisions made since](spec/2026-12-20-spec-TOOL-dLightToll-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 | [TOOL-dLightToll-2 — a record's roster ids are a blob-keyed leg row, parsed once per blob](spec/2026-12-20-spec-TOOL-dLightToll-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-20 |
 | [TOOL-dLightToll-3 — the index writer computes each conf, module, import walk and region answer once per run](spec/2026-12-20-spec-TOOL-dLightToll-3.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-20 |
-| [TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first](spec/2026-12-20-spec-TOOL-dLightToll-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first](spec/2026-12-20-spec-TOOL-dLightToll-4.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 | [TOOL-dLightToll-5 — a dispatch checks its own build's packet alone, and the whole-tree check runs the packets side by side](spec/2026-12-20-spec-TOOL-dLightToll-5.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-20 |
-| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
 Records: 2 bound to this build, across 3 record folder(s).

@@ -1,6 +1,6 @@
 # TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 

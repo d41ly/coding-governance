@@ -1,6 +1,6 @@
 # TOOL-dLightToll-1 — the carries join reads each chain spec's revision history from a stored tally, extended by the revisions made since
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 1 · closes TOOL-aPiecewiseGrade-9
 
 <!-- gen:spec-records -->
 
