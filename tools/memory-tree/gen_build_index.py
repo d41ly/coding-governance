@@ -7428,9 +7428,18 @@ def test_asbuilt_view(arm) -> None:
         conf = write_conf()
         view, live = os.path.join(tmp, view_rel), os.path.join(tmp, "memory", "LIVE.md")
         row = "| dAlpha | `cl-dAlpha-0001` | The reader takes `alpha-one` first. | baseline |\n"
+
+        def read_moved_count(n):
+            """TOOL-dEarlyRed-6 S5: the view's head carries no record count, and `--check-asbuilt`'s clean
+            line carries `n`, the count derived at read time. Red with `{count}` back in VIEW_HEAD."""
+            head = read_text(view).split("| Build |", 1)[0]
+            said = _read_mode(cmd_check_asbuilt, tmp, conf)[1]
+            return ("deviation records" not in head
+                    and f"build-index: as-built clean · {n} deviation records\n" in said)
+
         arm("TOOL-dTrueNorth-6 S5 — --write renders the view, a row per clause of the record at its pin", "True",
             lambda: str(_read_mode(cmd_write, tmp, conf)[0] == 0 and row in read_text(view)
-                        and " 0 deviation records." in read_text(view)))
+                        and read_moved_count(0)))
         # The view is a record of the build's `build/` folder, which tOne's README indexes once it is
         # tracked, so a second --write renders that index before the tree is committed clean.
         run("git", "add", "-A", cwd=tmp)
@@ -7492,9 +7501,9 @@ def test_asbuilt_view(arm) -> None:
         _read_mode(cmd_write, tmp, conf)
         run("git", "add", "--", view_rel, cwd=tmp)
         arm("TOOL-dTrueNorth-8 S3 — after --write, the view staged, --check is the fixed point over a view "
-            "counting the record and citing it on the amended row", "True",
+            "citing the record on the amended row, the clean line counting it", "True",
             lambda: str((lambda r: r[0] == 0 and "build-index: clean (" in r[1]
-                         and " 1 deviation records." in read_text(view) and amend_row in read_text(view))(
+                         and read_moved_count(1) and amend_row in read_text(view))(
                 _read_mode(cmd_check, tmp, conf))))
         run("git", "reset", "-q", "--hard", cwd=tmp)
         # TOOL-dTrueNorth-17 S3 — the render's code is a view input. A commit lands the same `amends`
@@ -7525,9 +7534,9 @@ def test_asbuilt_view(arm) -> None:
         _read_mode(cmd_write, tmp, conf)
         run("git", "add", "--", view_rel, cwd=tmp)
         arm("TOOL-dTrueNorth-17 S3 — after --write, the view staged, the same --check --staged exits 0 over a "
-            "view counting the record and citing it on the amended row", "True",
+            "view citing the record on the amended row, the clean line counting it", "True",
             lambda: str((lambda r: r[0] == 0 and "build-index: clean (" in r[1]
-                         and " 1 deviation records." in read_text(view) and amend_row in read_text(view))(
+                         and read_moved_count(1) and amend_row in read_text(view))(
                 check_staged())))
         # TOOL-dTrueNorth-20 AC19 (S20) — check 30's staged trigger is the render's: with the view unstaged
         # and only the kit's `asbuilt_view.py` edit staged, `--check-asbuilt --staged` runs its verdict,
@@ -7553,10 +7562,10 @@ def test_asbuilt_view(arm) -> None:
                 f"    {view_rel} (the file differs from its render from line"))(check_staged())))
         _read_mode(cmd_write, tmp, conf)
         run("git", "add", "--", view_rel, cwd=tmp)
-        arm("TOOL-dTrueNorth-20 AC34 — after --write, the view staged, --check --staged exits 0 over a view "
-            "counting no record", "True",
+        arm("TOOL-dTrueNorth-20 AC34 — after --write, the view staged, --check --staged exits 0, the clean "
+            "line counting no record", "True",
             lambda: str((lambda r: r[0] == 0 and "build-index: clean (" in r[1]
-                         and " 0 deviation records." in read_text(view))(check_staged())))
+                         and read_moved_count(0))(check_staged())))
         run("git", "reset", "-q", "--hard", "HEAD~2", cwd=tmp)
         write_text(os.path.join(tmp, dev_rel), "\n".join([
             "# ARCH-tOne-1 deviation 1 — a departure from a clause with no row", "",
@@ -7692,8 +7701,11 @@ def test_asbuilt_view(arm) -> None:
         def write_without_live():
             os.remove(live)
             rc, out = _read_mode(cmd_write, tmp, conf)
+            # TOOL-dEarlyRed-6 S5: the gap record is a finding, so no clean line prints; the head carries
+            # no count and the render's derived count holds the one record.
             return str(rc == 0 and os.path.isfile(live) and "as-built VERDICT" in out
-                       and " 1 deviation records." in read_text(view))
+                       and "deviation records" not in read_text(view).split("| Build |", 1)[0]
+                       and render_asbuilt_view(tmp, conf)["records"] == 1)
 
         arm("TOOL-dTrueNorth-6 AC8 — and --write still writes every other artifact and the view, printing the "
             "verdict and exiting 0", "True", write_without_live)

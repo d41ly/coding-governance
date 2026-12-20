@@ -36554,3 +36554,5 @@ memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-10
 memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94.md	tools/roles/handoff.py:942-957	1	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94
 memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94.md	tools/roles/roles_lib.py:252	1	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94
 memory/builds/dWellOiledMachine/build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94.md	tools/roles/roles_lib.py:955	1	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-94
+memory/builds/dEarlyRed/build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md	HYGIENE check 21	1	f2d12bf1ea6dc4c53b355cc9be9d0cd5e6372a99	widened:2026-12-20-build-TOOL-dEarlyRed-1-widen-21
+memory/builds/dEarlyRed/build/2026-12-20-build-TOOL-dEarlyRed-1-widen-21.md	HYGIENE check 21	1	f2d12bf1ea6dc4c53b355cc9be9d0cd5e6372a99	widened:2026-12-20-build-TOOL-dEarlyRed-1-widen-21

@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.74` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.76` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -230,6 +230,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `run-gates.sh` | the runner. Legs run through a bounded pool, at the width `gate-profiles.txt` declares for the detected hardware; `GATE_JOBS` overrides the width alone |
 | `gate-profiles.txt` | the DECLARED knob table: rows of name, minimum cores, minimum RAM MB, knobs, most-capable-first with a zero-threshold catch-all last. `GATE_PROFILE=<row>` selects one by name and skips detection; `GATE_PROFILES=<path>` reads a different table, and an absent path falls back to the built-in formula — which is the rollback. `GATE_CORES` / `GATE_RAM_MB` replace the detected readings and bypass detection, and `GATE_CGROUP_ROOT` relocates the cgroup files the RAM chain reads |
 | `lib-attribute.sh` | the attribution's two shared halves, SOURCED and never run: the normaliser (`write_normaliser`) and the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`). The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, and `run-selftests.sh` only under `--attribute`, so a copy of either runner without it still runs every other mode |
+| `attr_cache.py` | the attribution cache: `write` keeps each leg's verdict and redacted output a clean bar measured at its `HEAD` under `<common dir>/gate-attr-cache/`, and `read` answers an attributed bar's red leg from it before any re-run at `R`; a runner copied without it writes and reads nothing. See "The attribution cache" |
 | `lib-verdict.sh` | the block table, SOURCED and never run: `derive_red_blocks <value> <class>` prints `block` or `pass` for one attributed red under a `verdict.blocks` value. The runner sources it beside `lib-attribute.sh`, and it is in KF3's list; see "Which red blocks" |
 | `verdict_flow.py` | a red bar's reds routed (`route --run <run dir>`, the routing record) and the tester's judgment of an `attribute` route recorded (`judge`), see "Which red blocks"; and the selection record a bar holds legs by, written at R (`select --rev <R> --out <path>`) and re-derived there (`select --check --run <run dir> --rev <R>`, or `--selection <path>` for a per-tree verdict's rebuilt rows), see "Held by policy"; and a red bar's `flake` record with the holds it justifies (`flakes --run <run dir> --build <slug> --unit <id>`, and `flakes --check`), see "Which red blocks" |
 | `post-merge.sh` | the post-merge bar: the full bar on a landed sha, run through `--hold` in a scratch worktree, its verdict published as the remote ref `refs/gov/bar-red`; see "The post-merge bar" |
@@ -1671,7 +1672,8 @@ empty and runs every leg.
 | `GATE_RUN_ID=pass-<UTC stamp>-<pid>` | the run's directory under `gate-run/` is known, so its record can be read back |
 | `GATE_TURNSTILE=0` | the run starts beside a queued bar: one that waits out another worktree's bar cannot be held to a budget |
 
-The exit code is the runner's, unchanged. The runner's output is passed through and never captured.
+The exit code is the runner's where it is red; a green or absent runner exits 1 when the shell scans
+below find or refuse. The runner's output is passed through and never captured.
 Before it starts anything the adapter asks the policy key `pass.fast-legs` once, under the policy
 kit's ask contract: `off`, a refused read and a value outside the pair each end the run with exit 0,
 no runner and no file, and where no policy kit resolves it runs under one NOTE line on stderr. When
@@ -1692,6 +1694,7 @@ that got as far as reading the manifest:
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
 | `held` | the runner's count of held legs |
+| `shell` | the shell scans' word: `clean`, `red`, `refused`, `unarmed` or `none` |
 | `leg` | one line per declared leg: name, status, seconds |
 
 A leg's status is the runner's own, `ok`, `fail` or `timeout`, its retry's where it was retried. A
@@ -1725,6 +1728,61 @@ What it does not check: whether the declared list is the rule's own output or in
 which are `pass_legs.py --check` and `--budget`, and whether a skipped leg's guard is too narrow. It
 scrubs no runner knob beyond the two flags above.
 
+### The shell scans — `pass_shell.py --base <rev>`
+
+After the runner, and whether or not a leg was declared, the adapter runs
+`pass_shell.py --base <base>` beside it once (TOOL-dEarlyRed-1). It runs the shell-role leg
+(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over only the
+shell files the diff from the base adds or changes: a `*.sh`, or a file whose basename holds no dot.
+Both stay bar legs with their names, guards and ceilings, and neither carries `pass_leg`.
+
+1. **The rows.** Each is found in the manifest by its argv, the word after `sh_hygiene.py`, never
+   by its name, and read from the manifest beside the kit or the one `.governance/deploy.toml`
+   declares, never from `GATE_LEGS`, which under this adapter is the filtered list.
+2. **The run.** The row's own argv, its first word this interpreter, with the touched paths
+   appended, under the row's `ceiling`. The row's `:!` exclusions still apply. The spawn scan adds
+   the tracked suites to its population only behind a product source, so a pass touching only a
+   `*.test.sh` runs that row once more over the bar's own population, a few seconds.
+3. **The filter.** A scan with pathspecs still compares against every ledger row, so each untouched
+   row would read `unmeasured row`. Only a finding that opens with a touched path is kept.
+
+Each kept finding is one line in the scanner's own words and figures, then its remedy:
+
+```text
+pass-legs: FINDING shell: portability (shell lines only shrink): <path>: <have> code line(s), above its row's <want> — …
+pass-legs: remedy: raise the row with `ratchet.py widen <population> --key <key> --reason <text> --unit <id>` and set its count to the measured figure; growth the unit's spec does not name is also a deviation record (Risk additive)
+```
+
+`<population>` is the one the ledger's header line names, `shell-role` or `spawn-idiom-sites`. The
+widen door writes the widen record and the `widened:` row at one above the old count. Set that count
+by hand to the measured figure. Growth the unit's spec does not name is also a deviation record of
+risk `additive`, written through `gov_record.py new deviation` in the build's `build/` folder.
+
+The remedy follows the finding's kind (`derive_remedy`, TOOL-dEarlyRed-13). A shrink or a gone site
+(`count fell`, `the file is gone`, `no longer finds`, or a registry count measured below its row)
+prints `pass-legs: remedy: lower or delete the row in this commit, as the finding says; a shrink owes
+no raise and no deviation record`. Only growth and an undeclared site print the widen line above.
+
+| Module exit | Record `shell` | When |
+|---|---|---|
+| 0 | `clean` | every touched file is at its rows |
+| 1 | `red` | a finding on a touched file was kept |
+| 2 | `refused` | a scan ran past its ceiling, exited 2 for any reason but grading nothing, or outside 0 to 2; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
+| 0 | `unarmed` | the manifest holds no row for a mode, one `NOTE shell scan unarmed` line each |
+| 0 | `none` | no shell file was touched, or the touched paths held no shell source, one `NOTE` line |
+
+The adapter calls the module with `--verdict-exit`, which spells the word as the code (10 to 14 in the
+order `clean`, `red`, `refused`, `unarmed`, `none`: 10 `clean`, 11 `red`, 12 `refused`, 13 `unarmed`,
+14 `none`) so the record can keep it without capturing the module's output. The codes sit off 1, the
+exit of an uncaught traceback, and the adapter reads every code but 10, 11, 13 and 14 as `refused`, so
+a crashed scan never records `red` (TOOL-dEarlyRed-13). No module beside the kit prints `pass-legs: NOTE shell scan unarmed — no pass_shell.py
+beside the kit` and records `unarmed`. The adapter's exit is the runner's where it is red; otherwise
+1 where the record reads `red` or `refused`, else 0.
+
+What the scans do not check: growth in a shell file the pass did not touch, a deleted shell file
+whose row stays (the bar's `unmeasured row` finding catches it), a malformed ledger row, which names
+no file, a raised row's matching deviation record, and every other `sh_hygiene.py` mode.
+
 ## The gov-only harness
 
 `run-gates.gov.test.sh` is withheld from the payload by a `project-owned` rule in `kit.toml`, exactly
@@ -1750,8 +1808,11 @@ GATE attr  <leg>  MIXED · inherited <i> · own <o> · at <R8> · blocks
 GATE attr  <leg>  OWN · <reason> · blocks
 GATE attr  <leg>  CONTENDED · timed out after <n>s; not re-run at R · blocks
 GATE attr  <leg>  DEAD PROBE · <reason> · blocks
-attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking
+attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking[ · <c> from the cache]
 ```
+
+An INHERITED or MIXED line whose verdict the attribution cache answered adds `· from R's cached run
+<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`.
 
 The same rows land in the run record as `attribution`, TAB-separated: leg, verdict, inherited, own,
 the full `R` sha, age, owner sha8, owner id, blocks, reason — the reason LAST, the three age columns
@@ -1770,6 +1831,49 @@ leg's own output at L normalises to nothing. Otherwise **INHERITED** or **MIXED*
 
 `R` is meant to be the LANDING base. `.githooks/pre-push` exports the remote sha it reads for the
 default branch; an `R` that is a merge-base or a local ref buys an attribution only as fresh as it.
+
+### The attribution cache — `<common dir>/gate-attr-cache/`
+
+Every bar whose tree was clean when it started and did not move already measured each leg's verdict
+at its `HEAD`. It keeps them (TOOL-dEarlyRed-5): after the reuse cache's block the runner hands
+`attr_cache.py write` one line per leg that executed, and the module writes
+`<common dir>/gate-attr-cache/<sha[0:2]>/<sha>/<key>` per leg, `status` (`ok`, `fail` or `timeout`,
+the retry's where the leg was retried), `rc`, `run`, `root`, `when`, `index` (the leg's index in the
+run) and `digest` (the sha256 of the run record's output copy the leg row names), with that output
+copy beside a failed leg's entry as `<key>.out`. A leg whose run-record output copy does not read
+writes no entry. The key is the first 32 hex of
+`sha256("attr-cache v1\n" + row hash + "\n" + entry blob)`: the runner's row hash, so a changed
+manifest row misses, and the blob of the first argv word naming a tracked file, so a changed entry
+script misses too. `<sha>` directories older than 30 days are removed, at most once a day by a
+`pruned` stamp. A failed write is one `run-gates: attr-cache — <reason>` line on stderr.
+
+`derive_attribution` reads it AFTER the forced OWN, the row, argv and comparator rules, and before it
+makes the R worktree, for a row of `R` with no `signature`: `attr_cache.py read` keys the leg at L
+the same way, hashing its entry script from the working tree. An entry is admitted only while the
+run record that earned it is retained and agrees with it (TOOL-dEarlyRed-9): its `run` is a plain run
+id found at `<common dir>/gate-run/<run>` or a linked worktree's `<common dir>/worktrees/*/gate-run/<run>`,
+never a path the entry spells; that record's `header` names the sha, `tree_clean yes` and the entry's
+`root`; its leg row at `index` holds the entry's status and rc; and its output copy, and a failed
+entry's `<key>.out`, hash to the entry's `digest`. Anything else, a version-1 entry without the two
+fields included, is a miss. So a planted entry alone no longer answers. `ok` reads OWN, `fail` is rule 5,
+guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
+past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
+cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
+L body that normalises to nothing reads DEAD PROBE under KF14, in the R run's wording, and otherwise
+the two bodies are INHERITED when byte-identical and MIXED otherwise, the MIXED counts read off the
+same header-free bodies. The exit codes are never compared, as the R run never compares them. And
+`timeout` or a miss re-runs the leg at `R` as before. So the cache buys the R run, and with it the
+detached worktree a leg reading history or the checkout can answer differently in; it never relaxes
+the forced OWN, because L's side is still captured by the grader the run edited. An INHERITED verdict
+from the cache is aged exactly as one from the R run, the worktree made then.
+
+WHAT IT DOES NOT CHECK: that the bar at `R` ran L's environment, since the reuse cache's `reads`
+classes are not in the key. A leg whose output embeds a value the normaliser does not strip reads
+MIXED, the safe way. Until a clean bar has run at a given `R`, attribution against it re-runs at
+`R`, and so does it once `GATE_RUN_KEEP` has swept the run record that earned the entry. That the run
+record is the runner's: a session that forges an entry and a run record that agree still passes, and
+denying agent writes to the verdict stores under the common dir is the hook's half, filed as the ask
+TOOL-dEarlyRed-11. The store is per clone, in the common dir, and is never pushed.
 
 ### The optional `signature` key
 

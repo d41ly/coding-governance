@@ -1706,6 +1706,9 @@ run --preflight tRun --keepalive-id k1 >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
 fixture
 git push -q -f origin HEAD:main
+# TOOL-dEarlyRed-12 - the gate-guard's grant authority this close must write, cleared first: .git
+# outlives reset_tree, so a file an earlier close left would pass the check below unwritten.
+gac=$(git rev-parse --git-common-dir); rm -f "$gac/suite-grants/runs/tRun"
 out=$(run --close tRun --override closing-review-recorded --reason "fixture build records no review" --override build-complete --reason "fixture build is one OPEN unit with no roster, by construction")
 miss "$out" "the recorded BASE equals HEAD"
 miss "$out" "an absent discriminator is a refusal"
@@ -1715,6 +1718,7 @@ hit "$out" "close OK"
 # then refused by a check 31 that was right. TOOL-dUnstalledConvoy-24.
 hit "$out" "COMMIT the run-state file"
 same "the landed run reached LANDING" "$(sed -n 's/^phase: //p' memory/builds/tRun/RUN.md)" "LANDING"
+same "the close wrote the grant authority at LANDING" "$(sed -n 's/^phase: //p' "$gac/suite-grants/runs/tRun" 2>/dev/null)" "LANDING"
 git push -q -f origin "$BASE":main
 
 # ---- check 9, both branches: the marker pair is malformed in the SOURCE and in the TARGET. The
@@ -25449,6 +25453,17 @@ out=$(run_ln "$LN_NB" --handoff tLn --code owner-landing --reason "an owner land
 same "TOOL-dUnstuckLanding-27 L6 the record-alone fallback is announced once" \
   "$(printf '%s\n' "$out" | grep -c "unattended: NOTE - the bar's run record names no staged set, so the bar tie excludes the run-state file alone: $LN_R" || true)" "1"
 rm -rf "$ln_root"
+# ---- TOOL-dEarlyRed-7 - THE REPLAY VERB. `replay.py --fixture` builds its own scratch repository and
+# ---- stages each refusal - a dirty tree, a detached HEAD, a target outside the range, a missing trailer
+# ---- line, a signed commit, an existing backup ref - each refused with no object written and no ref
+# ---- moved, then one rewrite whose new head's tree equals the old. RED-first: with the dirty-tree
+# ---- refusal removed, the fixture's dirty case rewrites and its line reads FAIL.
+out=$("$_rkd_py" "$HERE/replay.py" --fixture 2>&1); rc=$?
+same "TOOL-dEarlyRed-7 the replay verb's --fixture holds every staged case, exit code" "$rc" "0"
+for _rp_case in "the dirty tree" "a detached HEAD" "a target outside the range" "a missing trailer line" \
+                "a signed commit" "an existing backup ref" "one rewrite whose new head's tree equals the old"; do
+  hit "$out" "replay: fixture · $_rp_case · ok"
+done
 fi   # ---- end REGION 8 ------------------------------------------------------------------------
 
 # ---- THE HARNESS TAIL (TOOL-aSparedSpawn-6 S8, S9) - every shard, in every mode ---------------------
@@ -26103,7 +26118,14 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # (AC1's seven, AC2's two, AC3's seven, AC5's two) and the close's 5 (AC4). Counted by reading; no suite ran.
 # RAISED 4381 -> 4386 by TOOL-dFreeFlow-14: its 5 region-eight assertions over the sliced filer's two declines,
 # three `hit` and two `miss`. Counted by reading; no suite ran, and their RED-first observation is the close's.
-FLOOR_ASSERTIONS=4371
+# RAISED 4386 -> 4394 by TOOL-dEarlyRed-7: its 8 region-eight assertions over `replay.py --fixture`, one `same` on
+# the exit and one `hit` per staged case's `ok` line. Counted by reading; no suite ran, and the arm's RED-first
+# observation is the close's.
+# RAISED 4394 -> 4395 by TOOL-dEarlyRed-12: its 1 region-one `same` beside the close arm's `the landed run reached
+# LANDING`, reading the grant authority's phase under the fixture's common dir. Counted by reading; no suite ran,
+# and its RED-first observation, with verb_close's call removed as a staged break, is the close's.
+# MERGED 4371 / 4395 -> 4380 at dWellOiledMachine's reconcile with origin/main 4ee3c0113: both sides' arms. No suite ran.
+FLOOR_ASSERTIONS=4380
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26256,7 +26278,8 @@ PROLOGUE_ARMS=20
 # RAISED 742 -> 754 by TOOL-dPlacedRequest-8: the same 12 region-one `--path-tokens` assertions, see FLOOR_ASSERTIONS.
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=738
+FLOOR_SHARD_1=739
+# RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
 # +61 for the TOOL-dDerivedDocket-28 process-ledger arms, all in region two - see FLOOR_ASSERTIONS.
@@ -26423,7 +26446,8 @@ FLOOR_SHARD_7=296
 # RAISED 1440 -> 1445 by TOOL-dTotalRecall-115: the same 5 region-eight merge-landing assertions, see FLOOR_ASSERTIONS.
 # RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
 # RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1473
+# RAISED 1473 -> 1481 by TOOL-dEarlyRed-7: the same 8 region-eight replay-fixture assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1481
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

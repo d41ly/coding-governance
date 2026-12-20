@@ -120,3 +120,8 @@ TOOL-dWellOiledMachine-993	1	018deb51fc9fa658d53a67dc7eb2c04850bb18fe	widened:20
 TOOL-dWellOiledMachine-997	1	018deb51fc9fa658d53a67dc7eb2c04850bb18fe	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98
 TOOL-dWellOiledMachine-998	1	018deb51fc9fa658d53a67dc7eb2c04850bb18fe	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98
 TOOL-dWellOiledMachine-999	1	018deb51fc9fa658d53a67dc7eb2c04850bb18fe	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-98
+TOOL-dEarlyRed-8	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-9	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-10	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-12	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-13	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19

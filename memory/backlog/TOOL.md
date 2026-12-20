@@ -398,6 +398,7 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-36](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended resume-tick selftest red at a9dcf939 on the… |
 | [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-45](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a… |
+| [TOOL-aTetheredBrood-47](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | held flaky leg: leg leak shapes (every leftover ends within its bound)… |
 | [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
 | [TOOL-aTetheredBrood-49](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE LIVE BACKGROUND CALL CASE LOSES ITS PLANT. After add_protected cuts… |
 | [TOOL-aTetheredBrood-50](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-30 | THE PLANTED-COUNTS TRUTH CASE COUNTS ANOTHER SESSION'S PROCESS. The… |
@@ -562,6 +563,9 @@ Cite ids, never line numbers.
 | [TOOL-dDerivedDocket-69](../builds/dDerivedDocket/BACKLOG.md) | OPEN | MED | — | 2026-09-29 | A SUITE THAT CRASHES AFTER ITS FIRST FAIL LINE READS AS FAILING, NEVER… |
 | [TOOL-dDerivedDocket-75](../builds/dDerivedDocket/BACKLOG.md) | OPEN | LOW | — | 2026-09-30 | NODE d RUNS AN ABSOLUTE core.hooksPath FROM A WRITER NOBODY KNOWS. The… |
 | [TOOL-dDerivedDocket-76](../builds/dDerivedDocket/BACKLOG.md) | OPEN | MED | — | 2026-09-30 | THE UNATTENDED KIT'S COMPENSATING CHECK IS UNPAID FOR THIS LANDING.… |
+| [TOOL-dEarlyRed-11](../builds/dEarlyRed/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE VERDICT STORES UNDER THE GIT COMMON DIR ARE OPEN TO AN AGENT WRITE.… |
+| [TOOL-dEarlyRed-14](../builds/dEarlyRed/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE ATTRIBUTION CACHE REPEATS THREE PIECES THIS HOUSE ALREADY HAS.… |
+| [TOOL-dEarlyRed-15](../builds/dEarlyRed/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | A STOP CAN LEAVE A SHELL OF THE LEAK-SHAPES LOOP ALIVE. The row… |
 | [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | OPEN | BLOCKER | — | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |

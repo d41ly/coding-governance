@@ -507,8 +507,10 @@ if [ -f "$HOOK" ] && command -v node >/dev/null 2>&1; then
     add_fail "test_hook_destination_is_declared_by_the_unit_that_ships_it"
   fi
 
-  _n=$(grep -c 'procmon-hook' "$ROOT/.claude/settings.json" 2>/dev/null || true)
-  if [ "$_n" = 2 ]; then add_pass "test_wiring_is_idempotent (2 entries)"; else add_fail "test_wiring_is_idempotent (found ${_n:-0}, wanted 2)"; fi
+  # TOOL-dEarlyRed-3: one wired entry per fragment the kit tracks, counted by git and never typed, so a
+  # fragment the kit adds moves the expectation with it (memory/gotchas/a-suite-types-a-count-the-tree-grows.md).
+  _n=$(grep -c 'procmon-hook' "$ROOT/.claude/settings.json" 2>/dev/null || true); _want=$(unset GIT_DIR GIT_WORK_TREE; cd "$ROOT" && git ls-files -- "$KIT_REL/*.fragment.json" | grep -c .)
+  if [ "${_want:-0}" -gt 0 ] && [ "$_n" = "$_want" ]; then add_pass "test_wiring_is_idempotent ($_want entries, one per shipped fragment)"; else add_fail "test_wiring_is_idempotent (found ${_n:-0}, wanted ${_want:-0}, one per shipped fragment, above zero)"; fi
 else
   add_fail "the session-seam arms could not run (no hook file or no node) — a skip here would be indistinguishable from coverage"
 fi
