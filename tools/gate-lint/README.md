@@ -192,9 +192,22 @@ classes also count every tracked `*.test.sh`, so a suite site is a row rather th
 class grades the selected population alone.
 
 A quoted heredoc's body is data and never graded, a spelling in a comment is a near miss, and a
-callee that calls another function grades impure — a miss, never a false red. Every run prints each
-class's scanned, gated and near-miss counts and every registered row's reason. The registry is the
-loop registry's four fields keyed on the CLASS, `<path>\t<class>\t<count>\t<reason>`; a row naming a
+callee that calls another function grades impure — a miss, never a false red.
+
+Quoting is read across the whole file, the way bash reads it. A `$(` in single quotes or after a
+backslash is a near miss, because the shell never expands it; one in double quotes is a site, an
+apostrophe before it or not, and so is one in an unquoted heredoc's body. A `var-pipe` inside any
+quoted text or heredoc body is a near miss, because no command is read there. Code handed to `eval` or
+`bash -c` in single quotes does run, and this scan does not see it. A file whose quoting does not
+close is counted whole, every `$(` and pipe in it, and the run prints
+`sh-hygiene: quoting not read to the end of <path>`, which is a note and no finding.
+
+A registry filled before the scan read quoting may hold counts above what it now measures. The first
+run after that update then names each such row with the count it measures: lower the row to it, and
+delete a row that reaches zero. No row rises, and no undeclared site appears.
+
+Every run prints each class's scanned, gated and near-miss counts and every registered row's reason.
+The registry is the loop registry's four fields keyed on the CLASS, `<path>\t<class>\t<count>\t<reason>`; a row naming a
 BANNED class is refused rather than honoured. A converted reader takes the out-variable convention:
 it sets a fixed global, clears it first so a miss never leaves the previous answer, and still
 prints, so a caller writes `f x >/dev/null; v=$_f`. The scanner's header lists what it does NOT
