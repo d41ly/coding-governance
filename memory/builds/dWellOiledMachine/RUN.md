@@ -22,8 +22,8 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6c44694b3b7e2f217cad8857bd5cebccb52b6491
-phase: BUILDING
+witness: 12423aa3dbb8b4b498efd84eb0456dbdcc4af080
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
