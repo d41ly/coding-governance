@@ -1,0 +1,205 @@
+# TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING
+
+**Status:** SPECCED · rev-1 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
+**Derived:** PLAY-dClosedLoop-2
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md) | journal | — |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+The gate-guard suite and the roles adopter suite ran at VERIFYING, and each check named here fails on this
+build and passes on main at `4ee3c0113`. This unit closes one gap in the shipped guard, cuts one charter line
+that pushed roles over their ceilings, and repairs the tests that could never have passed as written.
+
+## 2. Scope (IN)
+
+- **S1** — Row D6 of `tools/runtime/gate-guard.js` reads a leg over the bound whose argv holds no
+  `DIRECT_CHECK_WORDS` member. Such a leg is a hit when its script is the word the command runs and the words
+  from there on are the leg's whole argv. A longer spelling, and a command that only names the script, stay
+  misses. The header (rows D6 and THE KEY), the comments of `scanDenyHits` and `checkSuiteLeg`, and the row D6
+  paragraph of `tools/unattended/README.md` say so. Observed by AC1.
+- **S2** — `check_parity` in `tools/runtime/gate-guard.test.sh` skips and prints every leg at or under the
+  bound, whatever its words, and its comments say so. Its own failing case takes a leg row D6 still cannot
+  read. Three planted arms cover S1, and the floor rises by three. Observed by AC2 and AC3.
+- **S3** — In the same suite the one-line definition of `run_planted` moves up to stand directly below the
+  line that sets `ASK_HOOK`. Observed by AC4.
+- **S4** — In arm 43 of `tools/roles/adopt-roles.test.sh` the run-state file is written under the fixture's own
+  memory root, `$MR`, and not under the literal `mem`. Observed by AC5.
+- **S5** — In arm 50 of the same suite the pack gains `render-message.js` and `messages.json`, and the last
+  check looks for the bare fact key, which is how the rendered text prints it. Observed by AC6.
+- **S6** — The `toolchain_notes` answer in `.governance/deploy.toml` is cut to the text in §4. The charter and
+  the twelve agent types are rendered again by their own writers. Observed by AC7 and AC8.
+
+## 3. Non-goals (OUT)
+
+- Arms 31 and 36 of the roles suite and the four mail cases of the position suite, which main fails the same way.
+- No raised ceiling, no new exemption, and no change to a role's source file.
+- No change to the bar join of `tools/check-spec-tokens.py`. It still reads direct-check forms alone, and the
+  guard's header and the README name that difference.
+- No wider launcher grammar. A bare script behind `"$PY"`, `python -u -B` or an `if` still walks past, as a
+  row D4 suite does, and the header names the gap.
+
+### Edges
+
+- **consumes-from** external — the two suites' printed reds, taken by the main loop on 2026-12-20
+
+## 4. Design
+
+Every cause below was reproduced, and every fix tried, in scratch copies on node a on 2026-12-20.
+
+| item | check | cause | fix |
+|---|---|---|---|
+| S1 | parity: every whole-suite leg is a hit at BUILDING | seven legs over the bound run a bare `*_fixture.py`, which no row reads | below |
+| S2 | the same check, `runtime hook-cap fixtures` | the arm skips a leg at or under the bound only where it holds a direct-check word | the word test goes, the ceiling test stays |
+| S3 | the two `DW966 AC4` pairs | `run_planted` is called before its definition, so the pair grades an older deny | the definition moves up |
+| S4 | arm 43, `drawn` and `exhausted` | the arm writes `mem/builds/tFix/RUN.md`, while the fixture's conf names `$MR`, so the draw says the build has no run-state file | the arm hands `$MR` to its script, which writes there |
+| S5 | arm 50, the refusal after a spec append | the pack lacks both files the text renders from, and the check greps `fact: record:`, where the rendered text prints the key alone on its line | copy both, grep `record:$A50S@` |
+| S6 | arm 32, `ac3a` and `ac3b` | the answer's node clause took it from 151 to 265 bytes (PINNED 2026-12-20), and each static block carries that line | the shorter answer |
+
+**S1.** Two places change.
+
+- `scanDenyHits` pushes a candidate when a word is a direct-check word, as today, or when the resolved `head`
+  ends in `.py`, `.sh` or `.js`. The candidate gains `head`, the index of that word in `words`, or -1.
+- `checkSuiteLeg` takes the leg's first direct-check word as `at`, as today. Where a leg has none, the script
+  word must sit at `candidate.head`, and `at` is the leg's last word. The length and word tests that follow are
+  unchanged, so the spelling must be the whole argv. The grant loop in `checkCommand` hands each tail
+  `head: c.head - s`.
+
+| command at BUILDING | verdict |
+|---|---|
+| `python tools/runtime/waits_fixture.py` | hit |
+| `python3 tools/memory-tree/door_fixture.py` | hit |
+| `cd tools/runtime && python waits_fixture.py > x.log 2>&1` | hit |
+| `python tools/runtime/waits_fixture.py one-case` | miss |
+| `cat tools/runtime/waits_fixture.py` | miss |
+| `git add tools/runtime/waits_fixture.py` | miss |
+
+**S2.** One planted manifest serves the arms, through `build_manifest 900` with two extra rows:
+`{prefix}/zz-kit/planted_bare.py` run by `python3`, and `.githooks/planted_bare.js` run by `node`. Over the first,
+the bare script denies, the same with a case word allows, and `cat` of it allows. The second is the parity rule's
+failing case, since `node` is no launcher the grammar skips. The old case, the bare `.py`, is now a hit.
+
+**S4.** The brief gave a missing policy kit as the cause. The arm already copies that kit and commits, and the
+draw's own refusal names the missing run-state file. The work order's path stays under `mem`, since its marker
+carries it. The script makes the new folder before it writes.
+
+**S6.** The answer, 150 bytes (PINNED 2026-12-20):
+
+```
+bash + python3 by tools/lib/resolve-python.sh, which RUNS each candidate: the MS-Store stub exits 9009 · node 22 or newer, per tools/runtime/kit.toml
+```
+
+The writers run in this order:
+
+```bash
+python tools/playbook/render_playbook.py --render-scope charter
+bash tools/roles/adopt-roles.sh --scaffold
+```
+
+### Inventory
+
+`SCRIPT_FILE_RE`, a constant in `tools/runtime/gate-guard.js`, and the field `head` on a row D6 candidate.
+
+### Files touched (estimate)
+
+- S1: `tools/runtime/gate-guard.js`, `tools/unattended/README.md`
+- S2, S3: `tools/runtime/gate-guard.test.sh`
+- S4, S5: `tools/roles/adopt-roles.test.sh`
+- S6, by hand: `.governance/deploy.toml`
+- S6, rendered: `AGENTS.md`, `.governance/instructions.lock`, `.claude/agents/gov-architect.md`,
+  `.claude/agents/gov-builder.md`, `.claude/agents/gov-orienter.md`, `.claude/agents/gov-planner.md`,
+  `.claude/agents/gov-prompt-writer.md`, `.claude/agents/gov-researcher.md`, `.claude/agents/gov-reuse-scout.md`,
+  `.claude/agents/gov-reviewer.md`, `.claude/agents/gov-skeptic.md`, `.claude/agents/gov-spec-writer.md`,
+  `.claude/agents/gov-synthesizer.md`, `.claude/agents/gov-tester.md`
+
+### Alternatives rejected
+
+- Matching a bare script at any word, as row D6 does for a direct-check form. Tried: it also denied
+  `cat tools/runtime/waits_fixture.py`, `git add` of it and `grep -n x tools/check-wiring.test.sh`, so a builder
+  could neither read nor stage a suite.
+- A direct-check word added to each fixture's argv. It moves seven manifest rows and leaves the next bare script open.
+
+## 5. Production-readiness checklist
+
+- security — the guard refuses more and admits nothing new. It stays a hygiene rule that fails open.
+- perf / scale — a command that runs a script file now reads the run records, 22 ms over this tree, and the
+  manifest, 1.2 ms, only where a live run is found (both PINNED 2026-12-20).
+- error / empty / loading states — an absent or unreadable manifest still leaves row D6 unarmed.
+- observability — the deny names the leg and its ceiling, as today.
+- risks — a false deny on a command that only names a suite, which AC1 and a planted arm hold.
+- testing — the criteria in §6 and the arms in §7.
+- migration — N/A — no data or installed file changes shape.
+- user docs — the row D6 paragraph of `tools/unattended/README.md`.
+
+## 6. Acceptance criteria
+
+- **AC1** — When a node probe requires `tools/runtime/gate-guard.js`, collects candidates with `scanDenyHits` and
+  hands each to `checkSuiteLeg` over `readSuiteLegs` of `tools/gate-legs.json`, the six commands of §4's table
+  answer as the table says, and every `selftests` leg over the bound is a row D1 to D6 hit.
+  Red when: the base hook is read, which misses seven legs, or the script matches at any word, which hits `cat`.
+  figure: seven is PINNED 2026-12-20; the legs are DERIVED from the manifest.
+- **AC2** — When `check_parity`, cut from the gate-guard suite into a scratch script with the suite's set-up,
+  runs over `tools/gate-legs.json`, `unmatched` is empty, and `popn` plus `skipn` equals `legn`.
+  Red when: the word test is still there, so `runtime hook-cap fixtures` is graded and missed.
+  cost: about a minute, one node start per graded leg.
+- **AC3** — When the same scratch script runs over the planted manifest of §4, `unmatched` names
+  `planted_bare.js` and no other leg.
+  Red when: the base hook is read, which names `planted_bare.py` too.
+- **AC4** — When a grep lists the lines of the gate-guard suite that open with `ASK_HOOK=` or `run_planted`, the
+  first sets `ASK_HOOK`, the second defines `run_planted`, and every call is below. The `DW966 AC4` block, cut into a
+  scratch script with its set-up, prints four `ok` lines.
+  Red when: the definition stands below the first call; the cut block then prints `command not found`.
+- **AC5** — When arm 43's block of the roles adopter suite, cut into a scratch script with `build_fixture`,
+  runs, it prints `nokit 1`, `drawn 1` and `exhausted 1`.
+  Red when: the run-state file is under `mem`; the last two then print 0.
+  fixture: a repository the block makes under `%TEMP%`.
+- **AC6** — When arm 50's block is cut and run the same way, its five checks print `ok`, and the last prints
+  `FAIL` with the copy of `messages.json` taken out.
+  Red when: the grep still asks for `fact: record:`, which fails with both files in the pack.
+- **AC7** — When a probe reads `toolchain_notes` from `.governance/deploy.toml`, it is at most 151 bytes, and
+  `python tools/runtime/conformance.py --check-toolchain` prints no line naming `toolchain_notes`.
+  Red when: the node clause or its floor is dropped, or the answer outgrows main's.
+  figure: 151 is PINNED 2026-12-20, main's answer at `4ee3c0113`. The command exits 1 today on another line,
+  which says `tools/runtime/kit.toml` declares no node toolchain.
+- **AC8** — When `grep -c 'node 22 or newer, per' AGENTS.md .claude/agents/*.md` runs, each
+  of the thirteen files counts 1. Arm 32's block, cut and run as in AC5, prints `ac3a 1` and `ac3b 1`.
+  Red when: a render was skipped, or the longer answer stands, under which both print 0.
+  figure: thirteen is PINNED 2026-12-20, the charter and twelve agent types.
+
+## 7. Gates
+
+`roles adopter self-test` · `roles catalogue` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `instruction render (one renderer of record)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+
+New arm: tools/runtime/gate-guard.test.sh · covers AC1 · the three planted bare-script arms, the deny red against the base hook and the `cat` allow red against a match at any word · FLOOR_ASSERTIONS 259 to 262
+New arm: tools/runtime/gate-guard.test.sh · covers AC2 AC3 · the parity rule's failing case moves to `planted_bare.js`, red when row D6 reads it or names the bare `.py` · none
+
+What these gates do not check: the gate-guard suite has no leg in the manifest, so no bar runs it. Its parity arm
+hands the hook the literal `{prefix}`, whose brace cuts the launcher off, so it does not grade a leg's launcher.
+It no longer grades a leg at or under the bound, one in a row D4 shape included.
+
+## 8. Open questions
+
+none
+
+## 9. Revision log
+
+- rev-1 · 2026-12-20 · initial draft, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.
+
+## 10. Reuse audit
+
+The seam is row D6 itself, `tools/runtime/gate-guard.js#checkSuiteLeg`, with the `head` that
+`tools/runtime/gate-guard.js#scanDenyHits` already resolves for row D4. The pack copies of S5 follow the
+spawn-guard copies earlier in `tools/roles/adopt-roles.test.sh`, which already carry both files. The build's reuse
+scout is `memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md`.
+
+Recall terms used: `python tools/memory-recall/query.py "a suite leg the gate manifest runs as a bare script is let through by the gate guard" --terms "gate-guard row D6 checkSuiteLeg direct-check ceiling manifest parity selftests messages.json render-message role-ceiling toolchain_notes"`
+
+It answered spec TOOL-aClearedLedger-3, which wrote row D6 and its parity arm, and spec TOOL-aClearedLedger-11,
+which moved the row's match from the command's head to any word so a launcher hides nothing. A bare script takes
+the head again, because its mention and its run spell the same words, which a direct-check word tells apart.
