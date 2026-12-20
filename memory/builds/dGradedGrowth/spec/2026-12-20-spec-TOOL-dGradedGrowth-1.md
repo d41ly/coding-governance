@@ -1,12 +1,15 @@
 # TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-1-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-1-deviation-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-deviation-1.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md) | disposition | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md](../build/2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |

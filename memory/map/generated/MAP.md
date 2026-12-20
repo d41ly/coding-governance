@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 195 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 196 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -428,6 +428,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `foreign-code-runs-on-the-ambient-credential.md` | build-method |
 | `format-derived-from-arity.md` | run-gates |
 | `forwarded-arg-opens-an-unhandled-return-shape.md` | memory-tree-hygiene |
+| `front-matter-key-matched-over-the-whole-file.md` | roles |
 | `gate-green-by-accident-on-generated-bytes.md` | baseline |
 | `git-rm-cached-refuses-a-diverged-index-blob.md` | agent-cap |
 | `global-set-and-never-read.md` | session-kickoff |

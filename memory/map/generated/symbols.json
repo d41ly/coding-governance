@@ -11683,6 +11683,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_source_owned",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "check_source_rows",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -24203,6 +24208,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "measure_role_growth",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "measure_round_count",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -27551,6 +27561,11 @@
       "id": "read_base_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "read_base_source",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "read_base_version",

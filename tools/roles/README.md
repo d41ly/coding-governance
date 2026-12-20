@@ -873,11 +873,27 @@ R10. R5 also measures every role's whole static block, `render_static_block`'s b
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
 `BUDGET WARN` line (TOOL-dBoundRoles-15). Under `warn`, R5's growth rule still reds a role over its budget
-whose source grew since the compare base, `budgets.py`'s policy module's `resolve_compare_base` read once, the
-source measured at the base and in the tree with its `budget:` line dropped and carriage returns removed, so a
-raised budget is never growth; the defect names both byte counts and the base, and a base that does not resolve
-adds `growth not graded: <why>` to the warn line, which is why the leg declares `reads.base`
-(TOOL-dFreeFlow-14 S5). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
+whose source the repository owns and grew since the compare base, `budgets.py`'s policy module's
+`resolve_compare_base` read once, which is why the leg declares `reads.base` (TOOL-dFreeFlow-14 S5). The source
+is measured at the base and in the tree with its front matter's `budget` key left out and carriage returns
+removed, so a raised budget is never growth, and a body line opening `budget:` counts; the defect names both
+byte counts and the base. The install receipt `.governance/install.json` decides ownership: the repository owns
+every role source where the receipt's `mode` is `source`, as gov's is, and otherwise a source whose bytes differ
+from the ones its receipt row records, line endings apart. So an install or update of the kit is never a growth
+defect, and a role file the base lacks beside a roles kit it holds grew from 0. Everywhere else the
+`BUDGET WARN` line stays and adds `growth not graded: ` with one of seven reasons, asked in this order
+(TOOL-dGradedGrowth-1):
+
+1. the source lies outside the repository at `--root`;
+2. no install receipt reads, so no record says who owns the source;
+3. the receipt records no bytes for the source;
+4. the source is kit-owned, its bytes the ones the receipt records;
+5. the compare base does not resolve, in `resolve_compare_base`'s words, such as no remote;
+6. the base holds no roles kit, its `roles_lib.py` not where this one is;
+7. a git call failed at the base, with git's first line.
+
+An update merged into a role file an adopter edited re-stamps its row, so that file reads as kit-owned until its
+next edit. The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
 `unenforced — <why>` clause, reds as R13, as does a `never` entry naming no enforcer, a script no
 kit holds or a leg the manifest lacks; a writer role whose `output` lacks its class's folder reds
 as R14. The workflow table is joined with the loop definition by workflow name, both ways, as R6: a

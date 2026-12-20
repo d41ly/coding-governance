@@ -277,7 +277,9 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 - kits 1: `roles`
 - harness-hooks 2: `PreToolUse tools/roles/spawn-guard.js`, `SubagentStop tools/roles/return-check.sh`
 - rendered-skills 1: `build`
+- gotcha-classes 1
 - globs 1: `tools/roles/**`
+- cut 1 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## row-grammar
 

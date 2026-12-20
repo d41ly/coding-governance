@@ -169,7 +169,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
 # +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
-FLOOR_ASSERTIONS=265
+# +13 for arm 55's cases (TOOL-dGradedGrowth-1).
+FLOOR_ASSERTIONS=278
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3405,13 +3406,17 @@ check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names role
    "$([[ $A54 == *'uncited 1'* ]] && echo 1 || echo 0)"
 [ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
 
-# ---- arm 55 (TOOL-dFreeFlow-14 AC8): R5's growth rule under `budgets.enforce = "warn"`. The fixture holds the policy
-# ---- kit with the key committed on `main`, pushed to a bare `origin` and fetched, so the compare base is `origin/main`'s
-# ---- tip. gov-spec-writer's source grown by a body line past its budget is one R5 defect naming the role, `grew from`
-# ---- and the base, exit 1; restored, with only its `budget:` lowered below its block, it is a `BUDGET WARN` note and
-# ---- exit 0. The failing case, owed at the close and not observed by the pass that wrote this: the growth rule cut
-# ---- from R5's warn branch, under which the grown role exits 0. WHAT IT DOES NOT CHECK: a base that does not resolve.
+# ---- arm 55 (TOOL-dFreeFlow-14 AC8, TOOL-dGradedGrowth-1): R5's growth rule under `budgets.enforce = "warn"`. The
+# ---- fixture holds the policy kit and a receipt reading `"mode": "source"`, without which no growth is graded, both
+# ---- committed on `main`, pushed to a bare `origin` and fetched, so the compare base is `origin/main`'s tip.
+# ---- gov-spec-writer's source grown by a body line past its budget is one R5 defect naming the role, `grew from` and
+# ---- the base, exit 1; restored, with only its `budget:` lowered below its block on a line LONGER than the one it
+# ---- replaces, it is a `BUDGET WARN` note and exit 0. The failing cases: the growth rule cut from R5's warn branch,
+# ---- under which the grown role exits 0, and the `BUDGET_KEY_RE` substitution cut from `measure_source_bytes`, under
+# ---- which the longer budget line is growth. The thirteen cases after them are described where they are staged.
+# ---- WHAT IT DOES NOT CHECK: growth an update merged into an adopter's file, or a kit directory moved since the base.
 build_fixture; _rc55=$?
+mkdir -p "$FX/.governance" && printf '%s\n' '{"mode": "source"}' > "$FX/.governance/install.json" || _rc55=2
 write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a55-origin.git" && cd "$FX" \
    && git remote add origin "$TMP_ROOT/a55-origin.git" && git push -q --no-verify origin main && git fetch -q origin) >/dev/null 2>&1 \
@@ -3426,11 +3431,102 @@ check_arm "arm 55 AC8 a role over its budget whose source grew since the base is
    "$([ "$_rc55" = 0 ] && [ "$rc" = 1 ] && [ "$(printf '%s\n' "$A55" | grep -c .)" = 1 ] && [[ $A55 == *gov-spec-writer* ]] \
       && [[ $A55 == *'grew from'*" since $_b55 "* ]] && echo 1 || echo 0)"
 [ "$rc" = 1 ] && [ -n "$A55" ] || { printf '    setup %s exit %s\n' "$_rc55" "$rc"; sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8; }
-sed 's/^budget: [0-9]*$/budget: 100/' "$TMP_ROOT/a55-role" > "$A55R"
+sed 's/^budget: [0-9]*$/budget: 0000000100/' "$TMP_ROOT/a55-role" > "$A55R"
 (cd "$FX" && "$PY" -B "$FXK/check_roles.py" > "$TMP_ROOT/a55.out" 2>&1); rc=$?
 check_arm "arm 55 AC8 ...and with only its budget lowered below its block, a BUDGET WARN note and exit 0" \
    "$([ "$rc" = 0 ] && grep -q 'BUDGET WARN — role-body · .*gov-spec-writer' "$TMP_ROOT/a55.out" && echo 1 || echo 0)"
 [ "$rc" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8
+# The thirteen cases TOOL-dGradedGrowth-1 adds, staged and graded by one slice printing `<case> <0|1>` each, the case
+# that removes the remote last so that it blinds no other. Red on the code before that unit: body-key, update,
+# update-crlf, no-receipt, no-row, lost, install and install-owned. The others are red with one thing cut from
+# check_roles.py: crlf the carriage-return removal in `measure_source_bytes`, edited the hash comparison in
+# `check_source_owned`, new-role the b"" of `read_base_source`, outside and no-remote the reason on the warn line.
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; printf '\n'; "$PY" -B -c 'import hashlib, json, pathlib, re, subprocess, sys
+fx, kit, saved, origin, twin = (pathlib.Path(p).resolve() for p in sys.argv[1:6])
+role, receipt = kit / "agents/gov-spec-writer.agent.md", fx / ".governance/install.json"
+rel, home = role.relative_to(fx).as_posix(), kit.relative_to(fx).as_posix()
+clean, source = saved.read_bytes().replace(b"\r\n", b"\n"), receipt.read_bytes()  # one ending, whatever the checkout wrote
+line = b"A body line the source grew by since the compare base.\n"
+grown, low = clean + line * 80, re.sub(rb"(?m)^budget: [0-9]+", b"budget: 0000000100", clean)
+def git(*args):
+    return subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
+def render_crlf(data):
+    return data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+def render_receipt(*held):
+    rows = [{"path": rel, "sha256": hashlib.sha256(data).hexdigest()} for data in held]
+    return json.dumps({"schema": 4, "mode": "apply", "files": rows}).encode("utf-8")
+def stage_base(*paths):  # origin/main becomes a commit without the paths, and HEAD the commit on top that adds them
+    git("rm", "-r", "-q", "--cached", "--", *paths)
+    git("commit", "-q", "--no-verify", "-m", "base")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    git("add", "-A")
+    git("commit", "-q", "--no-verify", "-m", "branch")
+    return git("rev-parse", "refs/remotes/origin/main")[:8]
+def grade(case, body, held, reason=None, defect=None, root=fx):  # one line: the case and 1 where it printed what it owes
+    role.write_bytes(body)
+    receipt.write_bytes(held) if held is not None else receipt.unlink()
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(root)], cwd=str(fx),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = p.stdout.split("\n")
+    red = [ln for ln in lines if ": R5 " in ln]
+    warn = [ln for ln in lines if ln.startswith("BUDGET WARN — role-body") and role.name in ln]
+    if defect:
+        ok = p.returncode == 1 and not warn and len(red) == 1 and role.name in red[0] and defect in red[0]
+    else:
+        said = "".join(warn).partition("; growth not graded: ")[2]
+        ok = p.returncode == 0 and not red and len(warn) == 1 and (reason in said if reason else not said)
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  exit %d: %s" % (p.returncode, " | ".join(red + warn) or (p.stdout + p.stderr)[-600:]))
+tip = git("rev-parse", "HEAD")
+def restore_base():
+    git("reset", "-q", "--mixed", tip)
+    git("update-ref", "refs/remotes/origin/main", tip)
+grade("crlf", render_crlf(low), source)
+grade("body-key", clean + b"budget: " + b"x" * 4096 + b"\n", source, defect="grew from")
+kept = "kit-owned source, its bytes the ones .governance/install.json records"
+grade("update", grown, render_receipt(grown), kept)
+grade("update-crlf", render_crlf(grown), render_receipt(grown), kept)
+grade("edited", grown + line, render_receipt(grown), defect="grew from")
+grade("no-receipt", grown, None, "no install receipt reads at .governance/install.json")
+grade("no-row", grown, render_receipt(), ".governance/install.json records no bytes for the source")
+role.write_bytes(grown)
+stage_base(rel)
+grade("new-role", grown, source, defect="grew from 0 to ")
+restore_base()
+blob = git("rev-parse", tip + ":" + rel)
+loose, aside = fx / ".git/objects" / blob[:2] / blob[2:], fx / ".git/a55-lost"
+loose.rename(aside)
+try:
+    grade("lost", grown, source, "git show failed at the base: ")
+finally:
+    aside.rename(loose)
+subprocess.run(["git", "clone", "-q", "-b", "main", str(origin), str(twin)], check=True, capture_output=True)
+grade("outside", grown, source, "lies outside the repository at ", root=twin)
+receipt.write_bytes(render_receipt(grown))
+base = stage_base(home, ".governance/install.json")
+grade("install", grown, render_receipt(grown), kept)
+grade("install-owned", grown, source, "the base %s holds no roles kit" % base)
+restore_base()
+git("remote", "remove", "origin")
+grade("no-remote", grown, source, "no remote to compare against")
+' "$FX" "$FX/$FXK" "$TMP_ROOT/a55-role" "$TMP_ROOT/a55-origin.git" "$TMP_ROOT/a55-twin") > "$TMP_ROOT/a55.cases" 2>&1
+IFS= read -r -d '' A55C < "$TMP_ROOT/a55.cases"; A55C=${A55C//$'\r'/}; _a55=""
+_v=0; [[ $A55C == *$'\ncrlf 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC7 crlf: the same lowered budget in a CRLF working copy, a BUDGET WARN note grading no growth" "$_v"
+_v=0; [[ $A55C == *$'\nbody-key 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC6 body-key: a long body line opening budget: is growth, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nupdate 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC1 update: a longer body its receipt row records is kit-owned, not graded, exit 0" "$_v"
+_v=0; [[ $A55C == *$'\nupdate-crlf 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC1 update-crlf: ...and the same in a CRLF working copy" "$_v"
+_v=0; [[ $A55C == *$'\nedited 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC3 edited: one line past the bytes the receipt records is the adopter's growth, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nno-receipt 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-receipt: no install receipt, growth not graded and the warn line says so" "$_v"
+_v=0; [[ $A55C == *$'\nno-row 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-row: a receipt with no row for the role, growth not graded and the warn line says so" "$_v"
+_v=0; [[ $A55C == *$'\nnew-role 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC4 new-role: a role file the base lacks beside its kit grew from 0, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nlost 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC5 lost: the base's object for the role lost, growth not graded and git's failure named" "$_v"
+_v=0; [[ $A55C == *$'\noutside 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 outside: --root naming a second repository, growth not graded and the path named" "$_v"
+_v=0; [[ $A55C == *$'\ninstall 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC2 install: a branch installing the kit over a base without it, kit-owned, exit 0" "$_v"
+_v=0; [[ $A55C == *$'\ninstall-owned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC2 install-owned: ...and with a source receipt, the base named as holding no roles kit" "$_v"
+_v=0; [[ $A55C == *$'\nno-remote 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-remote: origin removed, growth not graded and the missing remote named" "$_v"
+[ "$_a55" = 1111111111111 ] || sed 's/^/    /' "$TMP_ROOT/a55.cases"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
