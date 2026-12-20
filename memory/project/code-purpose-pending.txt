@@ -1341,6 +1341,7 @@ tools/govkit/selftest.py::check_skill_home.run_plan	none	1	2a8455a8a737cd33be660
 tools/govkit/selftest.py::check_source_mode.run_gitc	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_source_mode.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_spawn_guard_step.build_wired	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_spawn_guard_step.read_both	none	1	3bcccdfcaddf43b7a6a41b52b6d1f0c9b0d2067a	seeded
 tools/govkit/selftest.py::check_spawn_guard_step.read_wired	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_spawn_guard_step.run_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_step_isolation.measure_wrong48	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
