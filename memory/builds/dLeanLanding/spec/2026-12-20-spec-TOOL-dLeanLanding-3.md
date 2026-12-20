@@ -11,6 +11,7 @@
 | [2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
+| [2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
