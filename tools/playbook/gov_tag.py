@@ -514,7 +514,8 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "retired-section-aliased", "retired-section-reminted", "reference-row", "reference-no-h1",
           "foreign-native", "held-native", "positional-no-tree", "positional-absent", "dirty-revert",
           "worktree-recreate", "helper-edit", "held-open", "extractor-removed", "worktree-spelling",
-          "positional-spec-revbump", "positional-bulk-move", "positional-archived", "queued-writers",
+          "positional-spec-revbump", "positional-bulk-move", "positional-archived", "positional-forked-return",
+          "positional-grep-fails", "queued-writers",
           "policy-ns-word", "policy-catalogue", "policy-family", "loop-rows", "loop-bad-seg", "command-rows",
           "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
@@ -2464,6 +2465,16 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         return check()
     if plant == "positional-archived":  # TOOL-aFlattenedSeed-4: archive/ is frozen as builds/ is
         write_forked_record(root, kit, {"memory/archive/x/record.md": cite.format(1)})
+        return check()
+    if plant == "positional-forked-return":  # TOOL-dGradedGrowth-12 S1: a grandfathered line at git's own number
+        write_forked_record(root, kit, {record: "a line cut\rby a lone carriage return\n" + cite.format(1)})
+        return check()
+    if plant == "positional-grep-fails":  # TOOL-dGradedGrowth-12 S2: a grep git fails is no empty answer
+        run_git(root, "config", "grep.threads", "none")  # git's own failure, and of `git grep` alone
+        try:
+            say(f"the section reader answered {len(read_positional(root))} rows")
+        except ti.TagError as exc:
+            say(f"the section reader refused: {exc}")
         return check()
     if plant == "positional-bulk-move":  # PLAY-dOrderedCharter-55 S25: three records moved, a line edited in each
         filler = "".join(f"a line of record {{n}} that the move keeps, the {w}\n" for w in

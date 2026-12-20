@@ -853,6 +853,9 @@ positional-handed-listed|0|3 handed copies, 0 stale
 positional-handed-listed|0|listed: rc=0, the note printed; after shrink: rc=0, the note absent
 positional-no-roles|2|the tree without a handoff: rc=0
 positional-no-roles|2|tags: refused · the positional arm reads a rendered handoff's handed blocks through the roles kit's roles_lib.py
+positional-forked-return|0|positional — grandfathered: memory/builds/x/build/record.md:2 {x}:1 (written in
+positional-grep-fails|2|the section reader refused: git grep failed:
+positional-grep-fails|2|tags: refused · git grep failed:
 """
 
 
