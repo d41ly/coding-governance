@@ -4078,6 +4078,45 @@ check_hv_value "dWB29 AC3 a held leg run outside the verdict is read from its pa
 check_hv_value "dWB29 AC3 a held leg's retry copy is never read" \
   "$(run_warn_slice "$_mk9e3 > \$W/0.retry.out; printf 1 > \$W/0.rc; printf 0 > \$W/0.retry.rc; : > \$W/0.heldrun")" 0
 
+# 9e4. TOOL-dLeanLanding-2 AC3 AC4 — ONE PYTHON PROCESS ANSWERS EVERY WARNED SUBJECT. The sliced
+#      `scan_leg_warnings` of 9e3 over three markers naming two subjects, `fx/big.md` twice and
+#      `fx/bad.md`, its PYBIN a shim that counts its starts: first beside a stub memory-tree kit whose
+#      module has `read_newest_units`, answering a planted unit for every path and a planted Refusal for
+#      `fx/bad.md` alone; then beside an older stub without it, whose `main` answers `--newest-unit` the
+#      same way. Each starts python once, names the planted unit on the good subject and the refusal on
+#      the bad one only, and the two print the same lines.
+#      Red when the scan's one call is replaced by today's call per subject: the start count reads 2.
+mkdir -p "$HV/w9e4" "$HV/k9e4new/memory-tree" "$HV/k9e4new/run-gates" "$HV/k9e4old/memory-tree" "$HV/k9e4old/run-gates"
+printf '%s\n' 'SAY = "routed-commits"' 'class Refusal(Exception):' '    pass' 'def run_git(repo, *args):' \
+  '    return b"stub\n"' 'def read_newest_units(repo, rev_range, paths):' \
+  '    return [Refusal("planted") if p == "fx/bad.md" else "TOOL-tStub-1" for p in paths]' \
+  > "$HV/k9e4new/memory-tree/routed_commits.py"
+printf '%s\n' 'def main(argv):' '    if argv[-1] == "fx/bad.md":' '        print("routed-commits REFUSED \u2014 planted")' \
+  '        return 2' '    print("TOOL-tStub-1")' '    return 0' > "$HV/k9e4old/memory-tree/routed_commits.py"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "start\n" >> "$HV9E4_LOG"' 'exec "$HV9E4_PY" "$@"' > "$HV/count9e4.sh"
+chmod +x "$HV/count9e4.sh" 2>/dev/null
+run_warn_once() { # kit dir -> the slice's `GATE warn` lines, then `starts <n>`, the python starts it made
+  rm -f "$HV/w9e4"/* "$HV/starts9e4" 2>/dev/null
+  ( W=$HV/w9e4
+    printf 'gate-warn\tsize\tfx/big.md\td\ngate-warn\tsize\tfx/bad.md\td\ngate-warn\tsize\tfx/big.md\td\n' > "$W/0.out"
+    printf 0 > "$W/0.rc"
+    export HV9E4_LOG=$HV/starts9e4 HV9E4_PY=$PYBIN
+    WORK=$W; names=(sizer); total=1; KITDIR=$1/run-gates; ROOT=$W; PYBIN=$HV/count9e4.sh
+    . "$HV/rkd9e3.sh"; . "$HV/scan9e3.sh"; scan_leg_warnings ) 2>/dev/null
+  printf 'starts %s\n' "$(grep -c . "$HV/starts9e4" 2>/dev/null)"
+}
+_ok9e4='GATE warn  sizer  (fx/big.md: d; grown by TOOL-tStub-1)'
+_bad9e4='GATE warn  sizer  (fx/bad.md: d; the attribution failed: routed-commits REFUSED — planted; grown by -)'
+_new9e4=$(run_warn_once "$HV/k9e4new")
+_old9e4=$(run_warn_once "$HV/k9e4old")
+check_hv_value "dLL2 AC3 the many-path kit's subjects start python once" "$(printf '%s\n' "$_new9e4" | grep -cxF 'starts 1')" 1
+check_hv_value "dLL2 AC3 the many-path kit's planted unit names the good subject twice" "$(printf '%s\n' "$_new9e4" | grep -cxF -- "$_ok9e4")" 2
+check_hv_value "dLL2 AC3 its planted refusal names the bad subject alone" "$(printf '%s\n' "$_new9e4" | grep -cxF -- "$_bad9e4")" 1
+check_hv_value "dLL2 AC4 the older kit's subjects start python once" "$(printf '%s\n' "$_old9e4" | grep -cxF 'starts 1')" 1
+check_hv_value "dLL2 AC4 the older kit's single-path verb names the good subject twice" "$(printf '%s\n' "$_old9e4" | grep -cxF -- "$_ok9e4")" 2
+check_hv_value "dLL2 AC4 its refusal names the bad subject alone" "$(printf '%s\n' "$_old9e4" | grep -cxF -- "$_bad9e4")" 1
+check_hv_value "dLL2 AC4 the older kit prints the many-path kit's lines" "$([ "$_old9e4" = "$_new9e4" ] && echo same)" same
+
 if [ "$HAVE_TIMEOUT" = 1 ]; then
   # 9f. AC1 and AC2 — A LEG THAT TIMES OUT ONLY BESIDE A SPINNER. The contended leg waits for the
   #     spinner to start, hangs while its flag stands, and passes once the spinner has finished, so

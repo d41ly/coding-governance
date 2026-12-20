@@ -6034,15 +6034,21 @@ unset _rc _rc2
 # its `held.<n>` reads. A failed, skipped, unrun held or reused leg, a sample's second look and a red
 # leg's re-run are not read. One `GATE warn` line per warning, in manifest order, on stdout; `WARN_N`
 # and `WARN_KEYS`, the verdict record's `warn.<k>` rows. The unit is the newest specced one whose commits
-# touch the subject, the memory-tree kit's `routed_commits.py --newest-unit HEAD <subject>`, ONE spawn per
-# distinct subject; that kit is a sibling, reached through `resolve_kit_dir` from KITDIR, never by
-# literal. `-` names why where it is absent, the attribution fails or no commit names a specced unit.
+# touch the subject, from the memory-tree kit's `routed_commits.read_newest_units`, ONE python process
+# for every distinct subject (TOOL-dLeanLanding-2 S3): the subjects go to it on stdin, one per line, and
+# it writes `<k><TAB><answer>` per subject into `warn.units`, `k` the subject's place from 1, the answer
+# a unit or `-<TAB><why>`. Beside an older kit, whose module has no `read_newest_units`, the same process
+# asks `routed_commits.py --newest-unit HEAD <subject>` once per subject, so every answer is the old one
+# (S4). That kit is a sibling, reached through `resolve_kit_dir` from KITDIR, never by literal. `-` names
+# why where it is absent, the attribution fails or no commit names a specced unit; a subject the process
+# gave no line reads that the attribution did not run.
 # WHAT IT DOES NOT CHECK: that the named unit GREW the file — the newest unit touching it may have
-# shrunk it — nor any warning printed without the marker. It moves no verdict and no exit code.
-# Self-contained, so a slice of it runs alone, as the suite slices `run_leg_reap`.
+# shrunk it — nor any warning printed without the marker, nor a subject whose bytes are not UTF-8, which
+# is decoded with replacement and so walks a path that may not exist. It moves no verdict and no exit
+# code. Self-contained, so a slice of it runs alone, as the suite slices `run_leg_reap`.
 scan_leg_warnings() {
-  local i rc line rest idx cls subj det got unit why tab=$'\t'
-  local -a files=()
+  local i k rc line rest idx cls subj det got unit why tab=$'\t'
+  local -a files=() subjs=()
   local -A seen=()
   WARN_N=0; WARN_KEYS=""
   for ((i=0; i<total; i++)); do
@@ -6057,6 +6063,92 @@ scan_leg_warnings() {
   # Into a file the loop reads, never a substitution feeding it (TOOL-aSweptBar-4). `-H` names the
   # file on a one-file search too, which is where the leg index is read from.
   grep -F -H -e "gate-warn$tab" -- "${files[@]}" > "$WORK/warn.rows" 2>/dev/null
+  # Each distinct non-empty subject, in order of first sight, read with the print loop's own cut. Each
+  # starts as the text of a process that answered nothing, which its answer line replaces.
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    rest=${line#"$WORK/"}
+    idx=${rest%%.*}
+    case "$idx" in ''|*[!0-9]*) continue ;; esac
+    rest=${rest#*.out:}
+    case "$rest" in "gate-warn$tab"*) ;; *) continue ;; esac
+    rest=${rest#gate-warn$tab}; rest=${rest#*$tab}
+    subj=${rest%%$tab*}
+    [ -z "$subj" ] || [ -n "${seen[$subj]+x}" ] && continue
+    seen[$subj]="-${tab}the attribution did not run"
+    subjs+=("$subj")
+  done < "$WORK/warn.rows"
+  # ONE process answers them all, the subjects on stdin and the answers in a scratch file the loop
+  # below reads, never through a substitution (TOOL-aSweptBar-4). NOTE: single-quoted, so no
+  # apostrophe in the program. Its answers are the per-subject verb's, case by case.
+  if [ "${#subjs[@]}" -gt 0 ]; then
+    printf '%s\n' "${subjs[@]}" | (cd "$ROOT" 2>/dev/null && "$PYBIN" -B -c "$RKD_PROGRAM"'
+import contextlib, io, os, sys
+sys.dont_write_bytecode = True
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+subjects = sys.stdin.buffer.read().decode("utf-8", errors="replace").split("\n")
+if subjects and subjects[-1] == "":
+    subjects.pop()
+
+def squeeze(text):
+    return " ".join(str(text).split())
+
+answers = None
+try:
+    kit = resolve_kit_dir("memory-tree", "routed_commits.py", sys.argv[1])
+except LookupError as exc:
+    answers = ["-\tno memory-tree kit to attribute it: " + squeeze(exc)] * len(subjects)
+if answers is None:
+    sys.path.insert(0, str(kit))
+    try:
+        import routed_commits
+    except Exception as exc:
+        answers = ["-\tthe attribution failed: " + squeeze(exc)] * len(subjects)
+if answers is None and getattr(routed_commits, "read_newest_units", None):
+    try:
+        repo = routed_commits.run_git(os.getcwd(), "rev-parse", "--show-toplevel").decode("utf-8").strip()
+        units = routed_commits.read_newest_units(repo, "HEAD", subjects)
+    except Exception as exc:
+        units = [exc] * len(subjects)
+    answers = []
+    for got in units:
+        if isinstance(got, routed_commits.Refusal):
+            answers.append("-\tthe attribution failed: " + squeeze(routed_commits.SAY + " REFUSED \u2014 " + str(got)))
+        elif isinstance(got, BaseException):
+            answers.append("-\tthe attribution failed: " + squeeze(got))
+        elif got:
+            answers.append(got)
+        else:
+            answers.append("-\tno commit touching it names a specced unit")
+elif answers is None:
+    answers = []
+    for subject in subjects:
+        said = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(said):
+                rc = routed_commits.main(["routed_commits.py", "--newest-unit", "HEAD", subject])
+        except Exception as exc:
+            answers.append("-\tthe attribution failed: " + squeeze(exc))
+            continue
+        said = squeeze(said.getvalue())
+        if rc == 0 and said:
+            answers.append(said)
+        elif rc == 0:
+            answers.append("-\tno commit touching it names a specced unit")
+        else:
+            answers.append("-\tthe attribution failed: " + said)
+for k, got in enumerate(answers, 1):
+    print(str(k) + "\t" + got)
+' "$KITDIR") > "$WORK/warn.units" 2>/dev/null
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=${line%$'\r'}
+      k=${line%%$tab*}
+      case "$k" in ''|*[!0-9]*) continue ;; esac
+      [[ $line == *$tab* ]] && [ "$k" -ge 1 ] && [ "$k" -le "${#subjs[@]}" ] || continue
+      got=${line#*$tab}; subj=${subjs[$((10#$k - 1))]}
+      [ -n "$got" ] && seen[$subj]=$got
+    done < "$WORK/warn.units"
+  fi
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     rest=${line#"$WORK/"}
@@ -6069,38 +6161,7 @@ scan_leg_warnings() {
     subj=${rest%%$tab*}; det=""
     [[ $rest == *$tab* ]] && det=${rest#*$tab}
     if [ -z "$subj" ]; then got="-${tab}the marker names no subject"
-    elif [ -n "${seen[$subj]+x}" ]; then got=${seen[$subj]}
-    else
-      got=$(cd "$ROOT" 2>/dev/null && "$PYBIN" -B -c "$RKD_PROGRAM"'
-import contextlib, io, sys
-sys.dont_write_bytecode = True
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-here, subject = sys.argv[1], sys.argv[2]
-try:
-    kit = resolve_kit_dir("memory-tree", "routed_commits.py", here)
-except LookupError as exc:
-    print("-\tno memory-tree kit to attribute it: " + " ".join(str(exc).split()))
-    sys.exit(0)
-sys.path.insert(0, str(kit))
-said = io.StringIO()
-try:
-    import routed_commits
-    with contextlib.redirect_stdout(said):
-        rc = routed_commits.main(["routed_commits.py", "--newest-unit", "HEAD", subject])
-except Exception as exc:
-    print("-\tthe attribution failed: " + " ".join(str(exc).split()))
-    sys.exit(0)
-said = " ".join(said.getvalue().split())
-if rc == 0 and said:
-    print(said)
-elif rc == 0:
-    print("-\tno commit touching it names a specced unit")
-else:
-    print("-\tthe attribution failed: " + said)
-' "$KITDIR" "$subj" 2>/dev/null)
-      got=${got%$'\r'}
-      [ -n "$got" ] || got="-${tab}the attribution did not run"
-      seen[$subj]=$got
+    else got=${seen[$subj]}
     fi
     unit=${got%%$tab*}; why=""
     [[ $got == *$tab* ]] && why="; ${got#*$tab}"
