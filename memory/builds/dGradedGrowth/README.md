@@ -80,7 +80,7 @@ ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16
 | [TOOL-dGradedGrowth-12 — the grandfathering reader's line count and the failed-grep refusal have plants, and unit 3's arms have their seen-red lines](spec/2026-12-20-spec-TOOL-dGradedGrowth-12.md) | 6 | 1 | CLOSED | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 45 bound to this build, across 4 record folder(s).
+Records: 46 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,7 +114,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md` and 10 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md` and 11 more under prompts/ |
 | reviews | `2026-12-20-review-TOOL-dGradedGrowth-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-7.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-deviation-6.md` and 11 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` and 1 more under build/ |
