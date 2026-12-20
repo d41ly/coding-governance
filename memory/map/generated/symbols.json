@@ -3130,6 +3130,11 @@
     {
       "id": "buildRefusal",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "buildRefusal",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -3156,6 +3161,11 @@
       "id": "buildTaskDigest",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "buildTreeKey",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "buildUnjudgedRow",
@@ -6138,6 +6148,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkFreeRoutes",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkGateLeg",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -6149,6 +6164,11 @@
     },
     {
       "id": "checkGateSuite",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkGit",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -6461,6 +6481,11 @@
       "id": "checkWalk",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "checkWhen",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "checkWriteClass",
@@ -14533,6 +14558,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "derivePathRoute",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "deriveReadRev",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -14621,6 +14651,11 @@
       "id": "deriveSubjectPair",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveTargetRoute",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "deriveTwinFigures",
@@ -26088,6 +26123,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_fixture_log",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
       "id": "print_follow_fixture",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
@@ -26888,6 +26928,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readGeneratedIndexes",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readGrantAuthority",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -27053,6 +27098,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readRedLane",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readRegion",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -27114,6 +27164,11 @@
     },
     {
       "id": "readSpecH1Id",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readStagedPaths",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -44778,6 +44833,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "run_fixture_staged",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
       "id": "run_fixtures_guard_census",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -48359,6 +48419,11 @@
     },
     {
       "id": "scanCommandHeads",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanCommitShape",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -55058,6 +55123,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "write_fixture_leg",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
       "id": "write_fixture_lines",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -55111,6 +55181,11 @@
       "id": "write_fixture_round",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_fixture_routes",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "write_fixture_schema_step",

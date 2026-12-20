@@ -252,17 +252,35 @@ written: <n> bytes over the cap`.
 **With no item in flight.** While your session's card file reads `item — none`, the hooks hold each
 tool call to the `actions.free` policy key: <!-- usage: policy:actions.free c5786fdc -->
 
-- `read-only-probes` (the default): a read is admitted; a write, a commit, a push or an agent spawn
-  is refused.
+- `read-only-probes` (the default): a read is admitted, and so are the two acts below. Any other
+  write or commit, and every push and agent spawn, is refused.
 - `item-reads-only`: every call is refused except the two commands that move the session to its next
   item, the loop kit's position engine (`position.py <slug> --boundary <pointer>`) and the kickoff
   checker (`manifest-check.sh --card --boundary`).
 - `recorded-anything`: every call is admitted, and each one the default would refuse is written as one
   line to `gov-free-actions.log` in the repository's git directory.
 
+Under `read-only-probes` two acts need no item, so a run that has handed off, or whose position names
+no item, can still do them:
+
+- **A red fix.** While the [red-fix lane](red-fix-lane.md) is open, a file outside the builds' records
+  may be written and committed.
+- **The records of the build your card routes.** Any file below `<memory root>/builds/<build>/` may be
+  written and committed, with the generated indexes the memory-tree kit re-renders beside it.
+
+Every path the call names must be covered, so another build's records are refused under either. A
+commit is judged by what is staged. Stage first, then run `git commit -m <text>` in a call of its own:
+`git commit -a`, `--amend`, a path after the message and a `git add` on the same line are refused with
+that remedy. An admitted call prints one line naming what admitted it:
+
+```text
+scratch-guard: actions.free admits this Bash commit at item — none — the records of dExample
+```
+
 Once the line names an item, every call is admitted under all three values. A refusal names the
 value, the call and the build, and gives the remedy: run the act inside the item that owns it, or
-file it as an intake. A refused commit also lists every card precondition it does not meet (a real
+file it as an intake. Under the default, a refused write or commit also names the two admitted acts and
+the path, or the part of the command, that kept this one from being either. A refused commit also lists every card precondition it does not meet (a real
 READY line, the card's tree, a route naming a buildable unit, an item held), each with the command
 that meets it. A card file with no `## pointers` section holds no call to the key.
 
