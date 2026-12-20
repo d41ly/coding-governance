@@ -23,6 +23,7 @@
 | [2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md](../build/2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md) | research | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md) | log | TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-19-prompt-TOOL-dEarlyRed-5-3-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-3-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dEarlyRed-5-4-reuse-scout.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-4-reuse-scout.md) | log | — |
 | [2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-fold.md) | research | TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |

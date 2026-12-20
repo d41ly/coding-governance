@@ -95,7 +95,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | CLOSED | rev-2 | 2026-12-19 |
 <!-- /gen:build-units -->
 
-Records: 100 bound to this build, across 4 record folder(s).
+Records: 103 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -126,8 +126,8 @@ Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carr
 | red-fix | `2026-12-19-build-TOOL-dEarlyRed-5-red-fix-2.md`, `2026-12-19-build-TOOL-dEarlyRed-5-red-fix-1.md` and 1 more under build/ |
 | disposition | `2026-12-19-build-TOOL-dEarlyRed-12-disposition-2.md`, `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
 | widen | `2026-12-19-build-TOOL-dEarlyRed-8-widen-19.md`, `2026-12-19-build-TOOL-dEarlyRed-8-widen-15.md` and 18 more under build/ |
-| leg-tail | `2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md`, `2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-5.md` and 4 more under build/ |
-| flake | `2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md` |
+| leg-tail | `2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md`, `2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md` and 6 more under build/ |
+| flake | `2026-12-20-build-TOOL-dEarlyRed-1-flake-2.md`, `2026-12-19-build-TOOL-dEarlyRed-1-flake-1.md` |
 | research | `2026-12-19-build-TOOL-dEarlyRed-5-reuse-scout.md`, `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
 | logs | `2026-12-19-build-TOOL-dEarlyRed-1-agent-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md` and 11 more under build/ |
 | open asks | `BACKLOG.md`, 3 open |

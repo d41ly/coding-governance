@@ -20,6 +20,7 @@
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-17.md) | widen | — |
 | [2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md](../build/2026-12-19-build-TOOL-dEarlyRed-12-widen-18.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-13 |
+| [2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md) | log | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-13 |
 | [2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-fold.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-13 |
 
 <!-- /gen:spec-records -->

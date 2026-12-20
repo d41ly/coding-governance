@@ -1,5 +1,5 @@
-**Serves:** log TOOL-dEarlyRed-1
-**Caused-by:** TOOL-dEarlyRed-1
+**Serves:** log TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7
+**Caused-by:** TOOL-dEarlyRed-5
 
 # gov-spec-writer handoff — TOOL-dEarlyRed-1
 

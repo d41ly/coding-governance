@@ -23,6 +23,9 @@
 | [2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-red-fix-3.md) | red-fix | — |
 | [2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md](../build/2026-12-19-build-TOOL-dEarlyRed-1-widen-20.md) | widen | — |
+| [2026-12-20-build-TOOL-dEarlyRed-1-flake-2.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-flake-2.md) | flake | — |
+| [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
@@ -30,8 +33,6 @@
 | [2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dEarlyRed-1-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-2-spec-writer.md) | log | — |
 | [2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-1-fold.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 |
-| [2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-5-2-spec-writer.md) | log | — |
-| [2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md](../prompts/2026-12-19-prompt-TOOL-dEarlyRed-9-2-spec-writer.md) | log | — |
 | [2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md) | diff-review | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 
 <!-- /gen:spec-records -->
