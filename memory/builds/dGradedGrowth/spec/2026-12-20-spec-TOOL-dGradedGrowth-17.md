@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-17 — the quote reader carries what `case` and `trap` mean as it walks, and an arm cuts every rule of the walk and reds where no row turns
 
-**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 7
+**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
@@ -14,7 +14,9 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-15.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-15.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-16.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-16.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-17-deviation-17.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-deviation-17.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-17-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-seen-red.md) | log | TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-10 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-17-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-fold-prompt-writer.md) | research | — |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-17-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-fold-spec-writer.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-17-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-fold.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief.md) | research | — |
 
@@ -31,20 +33,24 @@ closes H1, M1, M2, M3 and M4 of `2026-12-20-review-TOOL-dGradedGrowth-10-closing
 
 - **S1** — H1, id 3. In a `$(…)`, a `case` or an `esac` is the keyword only where §4 "The word `case`" shows
   it. Anywhere else there, the source is refused. Observed by AC1, AC4 and AC5.
-- **S2** — M2, id 5. In the top-level frame and in arithmetic, `case` and `esac` are not read at all, so a
-  real `case` behind a function header or a pipe no longer reds the file. Observed by AC1.
+- **S2** — M2, id 5. In the top-level frame a `case` or an `esac` is read only between a bare word `trap` and
+  the end of its command, and there it refuses the source. In arithmetic neither is read. So a real `case`
+  behind a function header or a pipe no longer reds the file. Observed by AC1.
 - **S3** — M1, ids 1, 4 and 10. Every quoted or escaped text after a bare word `trap`, up to the end of its
-  simple command, is code. No list of prefixes is left. Observed by AC1 and AC5.
+  simple command, is code. A second `trap` inside that command leaves the first one in force. No list of
+  prefixes is left. Observed by AC1 and AC5.
 - **S4** — A word that looks like an array subscript is read as one unit, and the source is refused where bash
-  could read its text either way. A `'…'` that holds a `$(` is refused in a subscript and in the offset of a
-  `${…}`, which is the review's id 2. Observed by AC1 and AC5.
+  could read its text either way. A `'…'` that holds a `$(` is refused at any depth in a subscript and in the
+  offset of a `${…}`, which is the review's id 2, and so is a `$(` behind a backslash there. The text of an
+  extended glob or of a regex group is refused where code would read it otherwise, and a `#` behind a blank in
+  arithmetic is refused too. Observed by AC1 and AC5.
 - **S5** — `TRAP_LEAD`, `COMMAND_LEAD`, `HANDLER_END` and the nested `read_lead` are removed with their
   comments. `TEMP_KEYWORDS` moves up unchanged and `CASE_LEAD` reads it. Observed by AC6.
   **Readers:**
   by name: `tools/gate-lint/sh_hygiene.py`, the one file outside `memory/` that spells any of the four
   (DERIVED by `git grep` at writing).
   by value: NO VALUE READERS, since each is used only inside `derive_literal_map`.
-- **S6** — M3, ids 6, 7, 8 and 11. `quoting_cases` gains the rows of §4 "The rows" (DERIVED: 121 in its list),
+- **S6** — M3, ids 6, 7, 8 and 11. `quoting_cases` gains the rows of §4 "The rows" (DERIVED: 149 in its list),
   and its row `in quotes behind the word trap` changes its value to `True`. Observed by AC1.
 - **S7** — M3, its left-shift gate. The nested helper `read_silent_cuts` makes every cut of §4 "The cuts" and
   names each that turns no row. One arm asserts that it names none, and one that it can name some. Observed
@@ -79,34 +85,47 @@ The main loop's prototype was weighed and changed. It still hid a live call in f
 bash, 2026-12-20): a `[[` behind the `)` of a pattern, a subscript that spans lines or holds a `;`, a `trap` with
 a process substitution before its handler, and a handler in a nested default.
 
-A second prototype, the design below, was compared with bash on generated sources built around `case`, `esac`,
-`[[`, arrays, extended globs, function headers, `trap`, redirections and continued lines. Bash ran more than
-20000 sources that the walk called read and whose call it hid (PINNED, 2026-12-20). The
-live ones left are all in "What this does not check". The same generator finds H1 and M1 on the code as it stands.
+A second prototype, this design as rev-1 had it, was compared with bash on generated sources built around
+`case`, `esac`, `[[`, arrays, extended globs, function headers, `trap`, redirections and continued lines. Bash
+ran more than 20000 sources that the walk called read and whose call it hid (PINNED, 2026-12-20). The live ones
+left were all in "What this does not check". The same generator finds H1 and M1 on the code as it stands.
+
+The build compared more shapes with bash and found live calls that design still hid. The refusals rev-2 adds
+below answer each, and no tracked source is refused for one (DERIVED by AC4).
 
 ### The state the walk carries
 
-Each frame holds four facts in place of the patterns.
+Each frame holds six facts in place of the patterns.
 
 | Field | Holds | Set | Cleared |
 |---|---|---|---|
-| `trap` | the paren depth of a bare word `trap`, or none | at the word | at a bare `;`, `&`, `\|` or newline at that depth or above it |
-| `test` | whether the frame is between `[[` and `]]` | at a bare `[[` at the frame's own depth | at a bare `]]` there |
+| `trap` | the paren depth of a bare word `trap`, or none | at the word, where none is set | at a bare `;`, `&`, `\|` or newline at that depth or above it |
+| `test` | the paren depth of an open `[[`, or none | at a bare `[[`, where none is set | at a bare `]]` at that depth |
+| `group` | the paren depth of an open pattern group, or none | at the opener of an extended glob, such as `@(`, and at a `(` behind the `=~` of a `[[`, where none is set | at the `)` that closes it |
 | `cases` | how many `case` are open | at the keyword | at its `esac` |
 | `lead` | where the command line began, as now | at a newline, a `;`, a `&`, the end of a heredoc and the `)` of a pattern | — |
+| `math` | whether bash expands the text as arithmetic | on the frame of a subscript, and on a `"…"`, a `${…}` or a `$(…)` opened in a subscript, in an offset or in a frame that has it | — |
 
 - The end-of-command tokens are `;`, a `|` not behind a `>`, and a `&` with no `<` or `>` before it and no `>`
   after it. So a redirection clears nothing.
-- The depth matters for `trap 2> >(a; b) '…'`: the `;` sits deeper than the `trap` and clears nothing. The
-  depth can be 0 or less in a `case` at the top level, so "none" is a value of its own.
+- The depth matters for `trap 2> >(a; b) '…'`: the `;` sits deeper than the `trap` and clears nothing.
+- A top-level `)` with no open paren ends a `case` pattern and leaves the depth at 1, so the depth never falls
+  below it. A `trap` outside any command is still none. Below 1, the parentheses of an array inside a `case`
+  would not count, and its bare `[` would open no subscript.
 - A `|` does not move `lead`, because `a|esac)` is a pattern.
-- A `]]` behind an escaped blank is part of a word, and one inside a group is not the closer.
+- A `]]` behind an escaped blank is part of a word, and one at another depth is not the closer.
 - `[[` is read wherever it stands. A wrong one only refuses more.
+- A newline, `;`, `&`, `<<` or `<<-` in a pattern group refuses the source, because there it is text of the
+  pattern. So does a `$'…'` at any depth in one, because inside a quoted `$(…)` bash runs a `$(` it holds.
+- A `#` straight behind a `|` refuses the source, because in a pattern it opens no comment.
+- A `#` behind a blank in `((…))` or `$((…))` refuses the source. A comment there can hide the closing
+  parentheses from one reader and not from the other.
 
 ### The word `case`
 
-It is read in a `$(…)` frame alone, since only there does a `)` close something the marks depend on. All of
-these must hold, or the source is refused:
+It is read in a `$(…)` frame, since there a `)` closes something the marks depend on. At the top level it is
+read only in the command of a `trap`, since there the `)` of a pattern would let a `;` inside parentheses end
+that command. All of these must hold, or the source is refused:
 
 1. The frame's depth is its own, so no array, subshell, group or process substitution is open.
 2. `test` is off.
@@ -114,8 +133,11 @@ these must hold, or the source is refused:
 4. After a `case` come one shell word and then `in`, on the same line. `PROBE_WORD` is the word. For an
    `esac`, a `case` is open.
 
-While `cases` is above zero, a `)` at the frame's own depth ends a pattern. So a `$(…)` cannot close with a
-`case` open in it.
+In the command of a `trap` at the top level they never all hold, so a `case` or an `esac` there always refuses:
+inside parentheses condition 1 fails, and outside them the `trap` itself fails condition 3.
+
+While `cases` is above zero, a `)` at the frame's own depth ends a pattern, and at the top level each such `)`
+does. So a `$(…)` cannot close with a `case` open in it.
 
 `!` and `{` leave the lead list, because no tracked source needs them. A real `case` behind one, or
 behind `foo () {`, a `|` or `time`, refuses the source when it stands in a `$(…)`.
@@ -125,7 +147,8 @@ behind `foo () {`, a `|` or `time`, refuses the source when it stands in a `$(�
 While `trap` is set, a `'…'`, a `$'…'` and a `"…"` keep mark 0 whole, in every piece of the handler, so the
 refusal of a word that goes on after its closing quote is no longer needed. A `${…}` and a subscript take the
 flag from the frame around them. An escape in one of those two keeps mark 0 as well, since `${z:-\$(f)}` hands
-`$(f)` to the trap.
+`$(f)` to the trap. A second `trap` before the end of the command leaves the first one in force, so in
+`trap 2> >(trap a; b) '…'` the `;` ends nothing.
 
 The price is a near miss: `echo trap '$(pure a)'` becomes a site. A doubt about `trap` counts a site, as before.
 
@@ -133,27 +156,34 @@ The price is a near miss: `echo trap '$(pure a)'` becomes a site. A doubt about 
 
 A `[` behind a name opens a frame of a new kind, `index`, in code and in a `$(…)`. So does a bare `[` inside
 parentheses, which is how an array literal spells a key. The frame counts its brackets and closes at the last `]`.
-Quotes and substitutions in it are read as usual. A newline, `;`, `&`, `|`, `(`, `)`, `<`, or a `#` behind a
-blank refuses the source. Bash takes that text as part of the subscript in an assignment, and as code in an
-argument.
+Quotes and substitutions in it are read as usual, but for the refusals below. A newline, `;`, `&`, `|`, `(`,
+`)`, `<`, or a `#` behind a blank refuses the source. Bash takes that text as part of the subscript in an
+assignment, and as code in an argument.
 
-`QUOTED_PARAM` is `PATTERN_PARAM` widened to the default operators. A `'…'` that holds a `$(` in an
-unquoted `${…}` is refused unless `QUOTED_PARAM` matches before the quote, because bash reads a subscript or an
-offset as arithmetic and runs the `$(`.
+Bash reads a subscript or an offset as arithmetic and runs a `$(` that a quote or a backslash hides there. So a
+`'…'` that holds a `$(`, and a `$(` behind a backslash, refuse the source in a subscript. They refuse it in a
+`${…}` too, unless `QUOTED_PARAM` matches before them or, for the `'…'`, the `${…}` is quoted.
+`QUOTED_PARAM` is `PATTERN_PARAM` widened to the default operators. `math` hands that reading down, so the
+refusal covers such a text at any depth inside: in a quoted default, in an escaped key of an array, or in a key
+a command prints.
+
+Two more shapes refuse the source. One is a `<(…)` or a `>(…)` in a `${…}`, because bash reads commands in it.
+The other is a `}` in a subscript of a `${…}` that is still open, which `OPEN_PARAM` finds.
 
 ### The patterns
 
 ```python
 QUOTE_DOLLAR = r"\$(?:\(\(?|[{$\[])"
 QUOTE_ANY = r"\\|\$?'|\"|`|" + QUOTE_DOLLAR
-QUOTE_CODE = re.compile(QUOTE_ANY + r"|\(\(?|\)|<<<|<<-?|\n|(?<![^ \t\n;&|()])#"
+QUOTE_CODE = re.compile(QUOTE_ANY + r"|[?*+@!]\(|\(\(?|\)|<<<|<<-?|\n|(?<![^ \t\n;&|()])#"
                         r"|(?<![\w$./=-])(?:case|esac|trap)(?![\w./=-])|;|(?<!>)\||(?<![<>])&(?!>)"
                         r"|\[\[|(?<=\s)\]\](?![^\s;&|)])|(?:[A-Za-z_]\w*)?\[")
-QUOTE_PARAM = re.compile(QUOTE_ANY + r"|\}")
+QUOTE_PARAM = re.compile(QUOTE_ANY + r"|\}|[<>]\(")
 QUOTE_INDEX = re.compile(QUOTE_ANY + r"|[][\n;&|()<]|(?<=\s)#")
 PARAM_HEAD = r"\$\{[!#]?(?:\w+|[-@*?$!#])(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?"
 PATTERN_PARAM = re.compile(PARAM_HEAD + r"[#%/^,]")
 QUOTED_PARAM = re.compile(PARAM_HEAD + r"(?:[#%/^,]|:?[-=+?])")
+OPEN_PARAM = re.compile(r"\$\{[!#]?\w+\[(?:[^\[\]]|\[[^\[\]]*\]|\[)*\Z")
 CASE_LEAD = re.compile(r"[ \t]*(?:(?:" + "|".join(TEMP_KEYWORDS) + r")[ \t]+)*")
 CASE_SUBJECT = re.compile(r"[ \t]+" + PROBE_WORD + r"[ \t]+in")
 ```
@@ -199,8 +229,9 @@ The second prototype made 234 cuts, none silent, in 3.5 s (PINNED, 2026-12-20). 
 ### The rows
 
 `K` stands for `"pure-fn-subst"`. Every row keeps the `(where, source, class, is-site)` shape of the list. Of
-these rows, 41 are red on the code as it stands (DERIVED by AC1), and every row is red under at least one cut
-(probed 2026-12-20).
+these rows, 62 are red on the code as it stands (DERIVED by AC1), and every row is red under at least one cut
+(probed 2026-12-20). The rows rev-2 adds are the two `trap 2>` rows with a `case` and with a second `trap`, and
+the last group. The row after a `#` in `$((…))` expects a site, because that shape is refused.
 
 ```python
 # a `case` that is no keyword
@@ -229,6 +260,8 @@ these rows, 41 are red on the code as it stands (DERIVED by AC1), and every row 
  ("`trap &>f`", "trap &>/dev/null 'x=$(pure a)' EXIT"),
  ("`trap >|f`", "trap >|/dev/null 'x=$(pure a)' EXIT"),
  ("`trap 2>&1`", "trap 2>&1 'x=$(pure a)' EXIT"),
+ ("`trap 2> >(case …)`", "trap 2> >(case a in a) echo;; esac) 'x=$(pure a)' EXIT"),
+ ("`trap 2> >(trap a; b)`", "trap 2> >(trap a; cat) 'x=$(pure a)' EXIT"),
  ("`trap 2> >(a; b)`", "trap 2> >(cat; cat) 'x=$(pure a)' EXIT"),
  ("`trap` and an escaped blank", "trap \\ 'x=$(pure a)' EXIT"),
  ("`>f trap`", ">/dev/null trap 'x=$(pure a)' EXIT"),
@@ -293,7 +326,7 @@ these rows, 41 are red on the code as it stands (DERIVED by AC1), and every row 
 ("after a group in a subscript in `((…))`", "((a[(1)]++)); x='$(pure a)'", K, False),
 ("after a lone `[`", "echo [ ; x='$(pure a)'", K, False),
 ("after a group in a group in `$((…))`", "y=$(( ((1)+2) )); x='$(pure a)'", K, False),
-("after a `#` in `$((…))`", "y=$((1 #2))\nx='$(pure a)'", K, False),
+("after a `#` in `$((…))`", "y=$((1 #2))\nx='$(pure a)'", K, True),
 ("after a subshell in a `case` in a `$(…)`", "y=$(case a in b) (echo) ;; esac); x='$(pure a)'", K, False),
 ("after a here-string in a `$(…)`", "y=$(cat <<<a); x='$(pure a)'", K, False),
 ("after a `#` behind a trap and an escaped blank", "trap 'a' EXIT\\ \\\n#'\n'; x=$(pure a); y='q' # it's", K, True),
@@ -321,18 +354,47 @@ these rows, 41 are red on the code as it stands (DERIVED by AC1), and every row 
 ("in a pattern that looks like a subscript", "case a in a[) x='$(pure a)';; esac", K, True),
 ("in a quoted default in a heredoc", "cat <<EOT\n${y:-'$(pure a)'}\nEOT", K, True),
 ("in a `<<-` heredoc, between apostrophes", "cat <<-EOT\n\tit's $(pure a), isn't it\n\tEOT", K, True),
+# what the comparison with bash asked for
+("between a `#` in `$((…))` and the comment it opens", "y=$((echo a # ))'\n)); x=$(pure a) # '", K, True),
+("after a `#` in `((…))` and what it hides", "((1 # )); echo \"\n)); x='\" $(pure a) '\"' # \"", K, True),
+("after a `#` in an extended glob", "shopt -s extglob\necho @(#'\n'); x=$(pure a) # '", K, True),
+("after a `#` in a group of a regex", "[[ a =~ (#'\n') ]]; x=$(pure a) # '", K, True),
+("after a `#` in a group of a regex in a subshell", "([[ a =~ (#'\n') ]]); x=$(pure a) # '", K, True),
+*[(f"after a `#` behind a group with a `{c}` in a regex", f"[[ a =~ (b{c}c)(#'\n') ]]; x=$(pure a) # '", K, True) for c in ";&"],
+("after a `#` behind a group in an extended glob", "shopt -s extglob\necho @(a@(b)|c #'\n'); x=$(pure a) # '", K, True),
+("after a `#` behind a `|` in a regex", "[[ a =~ b|#'\n' ]]; x=$(pure a) # '", K, True),
+("in a newline's group that a heredoc's body seems to open", "shopt -s extglob\ncat <<E'O'T @(a\n$(pure a)\nEOT\n)\nb\nEOT", K, True),
+*[(f"after a `{c}` in an extended glob", f"shopt -s extglob\necho @(a{c}E'O'T )\nx=$(pure a)\nEOT", K, True) for c in ("<<", "<<-")],
+("in `$'…'` in an extended glob in a `\"$(…)\"`", "shopt -s extglob\nx=\"$(echo @(a|$'$(pure a)'))\"", K, True),
+("after two commands in a subshell", "(echo a; echo b); x='$(pure a)'", K, False),
+("after an extended glob", "shopt -s extglob\necho @(a|b); x='$(pure a)'", K, False),
+("after a quote in a group of a regex", "[[ a =~ ('b') ]]; x='$(pure a)'", K, False),
+("after a group in a `[[ … ]]`", "[[ ( a && b ) ]]; x='$(pure a)'", K, False),
+("after an array behind a regex", "[[ a =~ b ]] || a=(\nb\n); x='$(pure a)'", K, False),
+("after a shift in a product in `((…))`", "((a=2*(1<<2))); x='$(pure a)'", K, False),
+("after a comment in a `<(…)` in a default", "x=${y:-<(echo a # '\n)}; x=$(pure a) # '}", K, True),
+("in a quoted key of an array in a `case`", "case a in a) a=(['$(pure a)']=1);; esac", K, True),
+("in a quoted default in a subscript", "a[${y:-'$(pure a)'}]=1", K, True),
+("in a quoted default in an offset", "y=1; x=${y:${z:-'$(pure a)'}}", K, True),
+("escaped in a quoted key of an array", "a=([\"\\$(pure a)\"]=1)", K, True),
+("in quotes in a `$(…)` in a key of an array", "a=([$(echo '$(pure a)')]=1)", K, True),
+("behind a `}` in a subscript in a `${…}`", "a=(1 2); x=${a[}'$(pure a)'}]}", K, True),
 ```
 
 ### The docs
 
 The README's `--spawn-idioms` section:
 
-- The `case` bullet becomes, by class: "in a `$(…)`, a `case` or an `esac` the scan cannot show to be the
-  keyword. Quote the word where it is an argument or a pattern. Where it is the keyword, start its line with
-  it, with its `in` on that line. Where it stands in parentheses or that is not enough, put the `case` in a
-  function outside the `$(…)`." The last remedy is always right, because the top level is not read.
-- A new bullet: a word with a `[` whose subscript holds a newline, `;`, `&`, `|`, `(`, `)`, `<` or a ` #`, and
-  a `$(` in a `'…'` in a subscript or in the offset of a `${…}`.
+- The `case` bullet becomes, by class: "in a `$(…)`, or in the command of a `trap`, a `case` or an `esac` the
+  scan cannot show to be the keyword. Quote the word where it is an argument or a pattern. Where it is the
+  keyword, start its line with it, with its `in` on that line. Where it stands in parentheses or that is not
+  enough, put the `case` in a function outside the `$(…)`. A `case` anywhere else is not read, and costs nothing." The last remedy is always
+  right, because the top level is read in the command of a `trap` alone.
+- New bullets: a word with a `[` whose subscript holds a newline, `;`, `&`, `|`, `(`, `)`, `<` or a ` #`; a `$(`
+  in a `'…'` or behind a backslash, in a subscript or in the offset of a `${…}`; a `<(…)` or a `>(…)` in a
+  `${…}`, and a `}` in the subscript of one; a ` #` in `((…))` or `$((…))`; and a newline, a `;`, a `&` or a
+  `<<` in an extended glob or in a group of a `=~` regex.
+- The bullet on a `#` gains the one straight after a `|`, and the bullet on a `$'…'` gains a group of a pattern.
 - The bullet on a `trap` handler whose word goes on leaves.
 - The `trap` sentence says that every quoted text after a bare word `trap` in its command is code, as an
   argument too.
@@ -357,29 +419,32 @@ In deviation 10, the Reason's first sentence gains the exception: all but the `$
 ### What this does not check
 
 - Text a command evaluates later: `eval`, `bash -c`, `PS4`, `${y@P}`, a callback such as `mapfile -C`, and
-  arithmetic handed over as a quoted word, as by `let`, `declare -i`, `[[ … -eq … ]]`, `[[ -v … ]]`, `read` or
-  `printf -v` with a subscript.
+  arithmetic that a variable or a quoted word hands over, as to `let`, `declare -i`, `[[ … -eq … ]]`,
+  `[[ -v … ]]`, `read` or `printf -v` with a subscript.
 - A `trap` whose name is quoted, escaped or built by an expansion, and one behind an alias.
-- A handler that comes from a variable or a function's argument, or that spells its `$(` with an escape, such
-  as `$\(`, or splits it over a continued line.
+- A handler that comes from a variable, a function's argument or the output of a command, or that spells its
+  `$(` with an escape, such as `$\(`, or splits it between two quotes or over a continued line.
 - An array key that opens with a second `[`, such as `a=([[x]=1)`.
-- A fork spelled with backticks, a shell that is not bash, and a file that mixes line endings.
-- What `read_code_lines` drops after a `<<'TAG'` inside a quoted string.
+- A fork spelled with backticks, a shell that is not bash, an alias that holds a quote, a file that mixes line
+  endings, and a source bash rejects as a syntax error.
+- What `read_code_lines` drops after a `<<'TAG'` inside a quoted string, or after one whose own line ends inside
+  a quote or a `$(…)`.
 
 ### Inventory
 
 | Identifier | Kind | Graded by |
 |---|---|---|
 | `read_silent_cuts` | nested Python function | `lexicon naming predicates` |
-| `QUOTE_ANY`, `QUOTE_INDEX`, `PARAM_HEAD`, `QUOTED_PARAM`, `CASE_SUBJECT` | module constants | none |
+| `QUOTE_ANY`, `QUOTE_INDEX`, `PARAM_HEAD`, `QUOTED_PARAM`, `OPEN_PARAM`, `CASE_SUBJECT` | module constants | none |
 
 `python tools/lexicon/lexicon.py --suggest read_silent_cuts --as py.function` printed `OK`.
 
 ### Migration
 
 An adopter's file with a real `case` at the top level is no longer refused, so a red from unit 10 can go. A
-file can gain a site where a quoted text follows the word `trap`, or be counted whole for a subscript. The
-README says what to respell. No row of this repository moves.
+file can gain a site where a quoted text follows the word `trap`. It can be counted whole for a subscript, an
+offset, an extended glob, a regex group, a ` #` in arithmetic, or a `case` in the command of a `trap`. The README
+says what to respell. No row of this repository moves.
 
 ### Files touched (estimate)
 
@@ -427,7 +492,7 @@ No top-level function is added, so no map file moves.
 a newline, as the arm does. It does not run the self-test.
 
 - **AC1** — When `P` prints the flags `scan_spawn_file` returns for every row of `quoting_cases`, each row gives
-  its one value; and over the module at `cadae784` the rows that differ are 41 of the new ones and
+  its one value; and over the module at `cadae784` the rows that differ are 62 of the new ones and
   `in quotes behind the word trap`.
   Red when: a shape of H1, M1 or M2 is read as before.
   figure: DERIVED, by comparing each row with its value.
@@ -438,7 +503,8 @@ a newline, as the arm does. It does not run the self-test.
 - **AC3** — When a scratch copy of the module gets `@` as one more alternative of `QUOTE_CODE` and a branch that
   answers it with `return marks, False`, `read_silent_cuts` in that copy names that return.
   Red when: a new refusal with no row goes unseen.
-  fixture: a copy of `tools/gate-lint/sh_hygiene.py` in the pass's scratch; no row holds an `@` in code.
+  fixture: a copy of `tools/gate-lint/sh_hygiene.py` in the pass's scratch; no row holds an `@` in
+  code but the opener `@(`, which an earlier alternative takes.
 - **AC4** — When `P` runs `scan_spawn_tree` over this tree with the leg's pathspecs, its fourth member holds
   `tools/memory-tree/check-memory-hygiene.sh` alone, `build_spawn_measured` equals the rows of
   `memory/project/spawn-idiom-sites.txt` key by key, and no BANNED class has a site.
@@ -469,12 +535,12 @@ a newline, as the arm does. It does not run the self-test.
 
 The self-test leg runs outside any pass.
 
-New arm: tools/gate-lint/sh_hygiene.py · covers AC1 · the rows red on the code as it stands · FLOOR_ASSERTIONS +41
-New arm: tools/gate-lint/sh_hygiene.py · covers AC1 AC2 · the rows green on the code as it stands, each red under a cut `read_silent_cuts` makes · FLOOR_ASSERTIONS +80
+New arm: tools/gate-lint/sh_hygiene.py · covers AC1 · the rows red on the code as it stands · FLOOR_ASSERTIONS +62
+New arm: tools/gate-lint/sh_hygiene.py · covers AC1 AC2 · the rows green on the code as it stands, each red under a cut `read_silent_cuts` makes · FLOOR_ASSERTIONS +87
 New arm: tools/gate-lint/sh_hygiene.py · covers AC2 AC3 · no cut of the walk is silent, red with the row `in a quoted default in a heredoc` taken out · FLOOR_ASSERTIONS +1
 New arm: tools/gate-lint/sh_hygiene.py · covers AC2 · over one row the helper names cuts, red with a helper that makes none · FLOOR_ASSERTIONS +1
 
-`FLOOR_ASSERTIONS` goes from 253 to 376, with a comment line naming this unit (DERIVED from the four lines).
+`FLOOR_ASSERTIONS` goes from 253 to 404, with a comment line naming this unit (DERIVED from the four lines).
 
 ## 8. Open questions
 
@@ -492,6 +558,17 @@ New arm: tools/gate-lint/sh_hygiene.py · covers AC2 · over one row the helper 
 ## 9. Revision log
 
 - rev-1 · 2026-12-20 · initial draft from `2026-12-20-prompt-TOOL-dGradedGrowth-17-spec-brief`.
+- rev-2 · 2026-12-20 · S2 · S3 · S4 · S6 · §4 · AC1 · AC3 · §7 · folds
+  `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-11` (stricter): a `case` in the command of a `trap` refuses
+  at the top level too, and a second `trap` there leaves the first in force. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-12` (stricter): a top-level `)` lowers no depth. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-13` (stricter): a frame holds the depth of an open pattern
+  group, and text code would read otherwise refuses in one. Folds
+  `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-14` (stricter): a subscript and an offset hand their reading
+  down. Folds `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-15` (stricter): a ` #` in arithmetic refuses,
+  and its row expects a site. Folds `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-16` (additive): the rows,
+  the `New arm:` counts and the floor rise. Folds `2026-12-20-build-TOOL-dGradedGrowth-17-deviation-17`
+  (additive): the list of what the scan does not see is wider. No criterion's label or number moves.
 
 ## 10. Reuse audit
 
