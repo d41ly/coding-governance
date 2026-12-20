@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 3ada54bd2f4d986ff6aa4143e2bb17f4b3b5e34b
-phase: SPECCING
+witness: 59d31a18afa05134cdf56974a92cf09ee25716be
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/adoring-poincare-531d9e
@@ -29,3 +29,15 @@ anchor-ref: refs/heads/main
 base: af9ec99b4165adb15f567e8a5ca47de79630ed92
 
 ## Parked
+
+2026-12-20T14:58:24Z brief · item TOOL-dGradedGrowth-1 · reason 368a7e83cca1 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md
+
+2026-12-20T14:58:26Z brief · item TOOL-dGradedGrowth-4 · reason 368a7e83cca1 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md
+
+2026-12-20T15:01:03Z dispatch · item 59d31a18 TOOL-dGradedGrowth-1 · reason tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/size-caps.md memory/gotchas/front-matter-key-matched-over-the-whole-file.md memory/gotchas/INDEX.md memory/map/features/roles.md memory/map/generated/symbols.json memory/project/shell-role.txt memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-1-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-1.md
+
+2026-12-20T15:02:15Z dispatch · item 59d31a18 TOOL-dGradedGrowth-4 · reason tools/gate-lint/sh_hygiene.py tools/gate-lint/README.md memory/project/spawn-idiom-sites.txt memory/map/generated/symbols.json memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-4-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md
+
+2026-12-20T15:02:30Z brief · item TOOL-dGradedGrowth-3 · reason 368a7e83cca1 memory/builds/dGradedGrowth/prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md
+
+2026-12-20T15:06:27Z dispatch · item 59d31a18 TOOL-dGradedGrowth-3 · reason tools/playbook/gov_tag.py tools/playbook/positional.py tools/playbook/README.md help/tags.md memory/gotchas/splitlines-cuts-a-record-at-a-unicode-break.md memory/gotchas/INDEX.md memory/map/features/playbook.md memory/map/generated/symbols.json memory/builds/dGradedGrowth/build/2026-12-20-build-TOOL-dGradedGrowth-3-1-acceptance-ledger.md memory/builds/dGradedGrowth/spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md

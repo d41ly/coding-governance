@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

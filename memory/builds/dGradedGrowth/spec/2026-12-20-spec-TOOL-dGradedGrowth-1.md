@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 4ee3c011 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

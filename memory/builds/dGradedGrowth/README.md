@@ -60,15 +60,15 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch](spec/2026-12-20-spec-TOOL-dGradedGrowth-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
-| [TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm](spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
-| [TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts](spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch](spec/2026-12-20-spec-TOOL-dGradedGrowth-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm](spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts](spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 | [TOOL-dGradedGrowth-2 — one test finds a role's cited policy keys for the checker and the render, and an overlay's citation is noted against the overlay](spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-20 |
 | [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
