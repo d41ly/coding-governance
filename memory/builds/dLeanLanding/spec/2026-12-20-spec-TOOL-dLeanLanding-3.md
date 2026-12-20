@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-21-build-TOOL-dLeanLanding-3-deviation-3.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-deviation-3.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 

@@ -3838,6 +3838,7 @@ tools/run-gates/run-gates.test.sh::check_sc_line	none	1	a052fc6b1c3de8f630a8aa83
 tools/run-gates/run-gates.test.sh::check_sc_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_sp_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::keyset_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::measure_ex_overlaps	none	1	824d4b8aab37fef4a4235ab8156e87651fee58c7	seeded
 tools/run-gates/run-gates.test.sh::npeaks_now	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::profline	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::profname	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
