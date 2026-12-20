@@ -1529,3 +1529,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T01:54:58Z brief · item TOOL-dWellOiledMachine-1010 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-20T02:02:04Z fix-pass · item TOOL-dWellOiledMachine-1010 · reason reds 0 · CONVERGED
+
+2026-12-20T02:17:42Z dispatch · item 8b5836c4 TOOL-dWellOiledMachine-1011 · reason WIRE-INTO-PROJECT.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json tools/check-wiring.sh tools/check-wiring.test.sh tools/gate-legs.json tools/govkit/entries/kickoff-manifest.kit.toml tools/govkit/registry.toml tools/hooks/README.md tools/loop/budget.py tools/memory-tree/check-memory-hygiene.test.sh tools/playbook/fixtures/row_kind.py tools/playbook/templates/harness-prompt.template.md tools/roles/render_agents.py tools/run-gates/ceiling-evidence.txt tools/run-gates/selftest-budgets.txt tools/runtime/selftest.py tools/runtime/session_binding.py tools/settings-merge.py tools/workflows/instructions.toml tools/workflows/orient-counterfactual.js tools/workflows/spec-audit-optin.js tools/workflows/spec-audit-optin.test.sh tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1011-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-19-spec-TOOL-dWellOiledMachine-1011.md memory/map/generated/symbols.json
+
+2026-12-20T02:19:07Z brief · item TOOL-dWellOiledMachine-1011 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-20T02:27:50Z fix-pass · item TOOL-dWellOiledMachine-1011 · reason reds 0 · CONVERGED
