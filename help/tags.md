@@ -291,8 +291,11 @@ commit that first wrote it, from `row_grammar.py --decisions --json`; and a comm
 `Pass:`, `Gov-Unit:` and `Gov-Item:` as `serves`, `Gov-Act:` as `made-by`, `Gov-Session:` as
 `runs-in` and `Decided:` as `decides`. The trailer keys are the `[[trailer]]` rows of `edges.toml`. A
 row may carry no `type`: it registers a key that carries a value and no edge, which `Gov-Transition:`,
-`Gov-Policy:`, `Red-fix:` and `Commit-Checked:` are, so gov's one trailer reader reads it and no edge
-is read from it. `Commit-Checked: unattended@<kit version>` is written by the unattended commit check
+`Gov-Policy:`, `Red-fix:`, `Commit-Checked:` and `Gov-Mint:` are, so gov's one trailer reader reads it and no edge
+is read from it. `Gov-Mint: <full sha>` is the lander's mark on its kit-version mint, the sha of the tip
+it minted onto: the routed-commits leg admits a mint that names no unit where its subject is
+`mint: kit versions onto <remote>/<branch> at <sha8>`, its `Pass:` reads `none` alone, and the sha opens
+with that `<sha8>`, and counts it as a lander mint. `Commit-Checked: unattended@<kit version>` is written by the unattended commit check
 onto a pass commit it admitted, and a pass commit without it is one the check never saw, which the
 `hooks.bypass` policy key records and, set to `refused`, refuses. It is written with `--where start`, at
 the start of the trailer block, so the charter's agent-commit trailer stays the message's last line.
