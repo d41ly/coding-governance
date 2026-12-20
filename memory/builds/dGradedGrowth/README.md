@@ -73,7 +73,7 @@ ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedG
 | [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 3 record folder(s).
+Records: 23 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -106,7 +106,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md` and 4 more under prompts/ |
 | deviation | `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1.md` and 4 more under build/ |
-| red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` |
+| red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` and 1 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
 | widen | `2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-1-widen-1.md` |
 | logs | `2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md`, `2026-12-20-build-TOOL-dGradedGrowth-4-1-acceptance-ledger.md` and 3 more under build/ |
