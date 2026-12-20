@@ -658,7 +658,6 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
-| [TOOL-dLinkedLibrary-125](../builds/dLinkedLibrary/BACKLOG.md) | INPROGRESS | MED | TOOL-dLightToll-5 | 2026-12-15 | THE DISPATCH SPEC-TOKEN CHECK RE-RENDERS THE CHAIN PACKET. Each… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
 | [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
 | [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |

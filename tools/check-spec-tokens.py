@@ -198,7 +198,9 @@ key, read across their line wraps.
          spelled here. None tracked, the join prints that it is off and grades nothing; more than
          one refuses. When `chain-packet.py` sits beside this file the check runs through that
          front door, which hands the same arguments to the instrument's own `main`, and the reason
-         keeps its words (TOOL-aBatchedPacket-1). Its line prints on every run. What it does NOT see: a LANDING record's packet,
+         keeps its words (TOOL-aBatchedPacket-1). The checks run side by side, at most four at once,
+         and their hits keep the packets' order. SPEC_TOKENS_PACKETS_OF below names the one build whose
+         packet is checked. Its line prints on every run. What it does NOT see: a LANDING record's packet,
          because deriving LANDED asks the remote and a join on an unguarded leg reads no network; a
          run whose `RUN.md` this tree does not hold, or whose `RUN.md` carries no phase line; and
          anything the instrument itself does not check, which its own docstring lists.
@@ -282,7 +284,20 @@ environment delta. It only records: stdout and the exit status are the same with
 A variable and not a flag, so a declared checker that does not know it ignores it. --input-key
 (S5) hashes the record's bytes and the replay of each line against the tree as it is NOW, prints
 the 40-hex digest and exits 0; a record that does not parse, or holds a subprocess the wrapper did
-not see, prints nothing and exits 1. The unattended driver keys its spec-token cache on it.
+not see, prints nothing and exits 1. So does the record of a run that checked a packet: it holds one
+`packet` line per packet, refused before any line is replayed, because a replay would render the
+packet again (TOOL-dLightToll-5). The unattended driver keys its spec-token cache on it.
+
+  SPEC_TOKENS_PACKETS_OF=<slug> python <prefix>/check-spec-tokens.py   # check that build's packet alone
+
+SPEC_TOKENS_PACKETS_OF (TOOL-dLightToll-5) set and not empty makes the packet join check the packet of
+the build <slug> and no other. Every live run is still counted, the join's line names the slug and the
+variable, and a waiver row naming a live packet this run left unchecked is not called stale. A slug
+with no live packet checks none. Every other join runs whole, and --spec does not read it. Unset or
+empty, every live packet is checked, as the bar's leg runs it. A variable and not a flag, for
+SPEC_TOKENS_INPUTS's reason. The unattended driver sets it to the dispatched build, because it refuses
+a dispatch only on hits under that build's own folder. What it does NOT check: a bar run from a shell
+that exports it checks one packet, which the join's line says and no leg refuses.
 
   SPEC_TOKENS_CACHE=<dir> SPEC_TOKENS_CACHE_NEXT=<new> python <prefix>/check-spec-tokens.py    # reuse each live spec's grading
 
@@ -306,6 +321,7 @@ check, so a forged entry can hide a finding from a cached run and never from the
 """
 import atexit
 import base64
+import concurrent.futures
 import datetime
 import functools
 import hashlib
@@ -1944,13 +1960,19 @@ WONTDO_STATUS = re.compile(r"^\*\*Status:\*\*\s*WONTDO", re.M)
 PACKET_INSTRUMENT = re.compile(r"memory/builds/dClosedLoop/build/[^/]*-build-([^/]+)-packet\.py")
 # TOOL-aBatchedPacket-1: the instrument's front door, run in its place when it sits beside this file.
 PACKET_DOOR = "chain-packet.py"
+PACKET_WORKERS = 4   # packets checked at once (TOOL-dLightToll-5)
 LIVE_EXCLUDED = ("LANDED", "ABORTED", "LANDING")
 RUN_PHASE = re.compile(r"^phase: (\S+)", re.M)
 
 
-def scan_live_packets(root, files):
-    """(hits, live, checked) over every chain build whose run is live, or None with no instrument
-    tracked. More than one instrument tracked is a ValueError: picking one would grade by accident."""
+def scan_live_packets(root, files, only=""):
+    """(hits, live, checked, unchecked) over every chain build whose run is live, or None with no
+    instrument tracked. More than one instrument tracked is a ValueError: picking one would grade by
+    accident. With `only` set, that build's packet alone is checked and `unchecked` is the set of the
+    other live slugs (TOOL-dLightToll-5 S1). The checks run side by side and the hits keep the packets'
+    order. Each adds a `packet` line to the input record before the pool starts, so `--input-key`
+    refuses that record: a replay would render the packet again, and the threads share the trace's
+    unlocked `depth`, which must never decide a key."""
     inst = sorted(f for f in files if PACKET_INSTRUMENT.fullmatch(f))
     if not inst:
         return None
@@ -1963,7 +1985,7 @@ def scan_live_packets(root, files):
         m = shape.fullmatch(f)
         if m:
             packets.setdefault(m.group(1), f)
-    hits, live, checked = [], 0, 0
+    todo, live, unchecked = [], 0, set()
     for slug, packet in packets.items():
         run_md = root / "memory" / "builds" / slug / "RUN.md"
         if not run_md.is_file():
@@ -1972,15 +1994,21 @@ def scan_live_packets(root, files):
         if not phases or phases[-1] in LIVE_EXCLUDED:
             continue
         live += 1
+        if only and slug != only:
+            unchecked.add(slug)
+            continue
         door = HERE / PACKET_DOOR
-        cmd = [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]
-        p = subprocess.run(cmd, cwd=root, capture_output=True)
-        checked += 1
+        todo.append((slug, packet, [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]))
+        add_input_line("packet", slug=slug)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=PACKET_WORKERS) as pool:
+        done = list(pool.map(lambda t: subprocess.run(t[2], cwd=root, capture_output=True), todo))
+    hits = []
+    for (slug, packet, _argv), p in zip(todo, done):
         if p.returncode:
             out = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n").splitlines()
             summary = out[0] if out else "(no output)"
             hits.append((packet, "packet", slug, f"packet.py --check exited {p.returncode}: {summary}"))
-    return hits, live, checked
+    return hits, live, len(todo), unchecked
 
 
 def read_named_specs(root, args):
@@ -2569,8 +2597,9 @@ def main(argv):
             hits.append((where, "carries", f"carries <- {arm}:{ref}", why))
 
     # The tenth join (TOOL-dGroundRules-63): each live chain run's packet, by its own instrument.
+    only = os.environ.get("SPEC_TOKENS_PACKETS_OF", "") if named_specs is None else ""
     try:
-        pk = scan_live_packets(root, files) if named_specs is None else None
+        pk = scan_live_packets(root, files, only) if named_specs is None else None
     except ValueError as exc:
         print(f"spec-tokens: REFUSING — the packet join cannot name its instrument: {exc}")
         return 1
@@ -2591,6 +2620,9 @@ def main(argv):
     for h in hits:
         if h[2] in waivers:
             seen_waived.add(h[2])
+    # A live packet SPEC_TOKENS_PACKETS_OF left unchecked may still red, so its row is not called stale.
+    if pk is not None:
+        seen_waived |= pk[3]
 
     stale = []
     # Under --spec a row no NAMED spec produces is not stale: some other spec may produce it.
@@ -2697,7 +2729,8 @@ def main(argv):
     elif pk is None:
         print("spec-tokens: packet join · off · no packet instrument")
     else:
-        print(f"spec-tokens: packet join · {pk[1]} live chain run(s) · {pk[2]} packet(s) checked")
+        print(f"spec-tokens: packet join · {pk[1]} live chain run(s) · {pk[2]} packet(s) checked"
+              + (f" · only {only}'s, by SPEC_TOKENS_PACKETS_OF" if only else ""))
     # The supersede join's line, on every run, off included: it grades no tracked spec on its landing day,
     # so this line is what keeps that zero from reading as coverage. Its tail carries `live spec(s) ·` for
     # the hands-off line's reason: `--dispatch` filters its refusal diagnosis on that text.

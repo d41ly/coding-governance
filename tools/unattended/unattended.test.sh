@@ -8148,6 +8148,35 @@ if [ -f "$STC" ]; then
   o=$( ( load_driver_conf && SPEC_TOKENS_CLI="${PFX}stub-popen.py" run_spec_token_check tRun ) 2>&1 )
   hit "$o" "spec-token cache not recorded: the input record cannot be replayed, so the next dispatch runs the checker"
   same "a record that cannot be replayed records no spec-token key" "$([ -f .git/unattended/spec-tokens.tRun.key ] && echo written || echo none)" none
+  # ---- TOOL-dLightToll-5 AC5 AC6 - THE PACKET JOIN IS SCOPED TO THE DISPATCHED BUILD. A stub records the
+  # ---- scope each of the two calls hands it; then the real checker runs over a repository of its own
+  # ---- where tA's packet is red and tOne has none, and the verdict over the scoped output is the one
+  # ---- over the unscoped. RED-first, staged at the close: the assignment removed from each call in turn.
+  printf 'import os\nopen(".git/dl5-scope", "a").write(os.environ.get("SPEC_TOKENS_PACKETS_OF", "unset") + "\\n")\n' > ${PFX}stub-scope.py
+  rm -f .git/unattended/spec-tokens.tRun.key .git/dl5-scope
+  ( load_driver_conf; SPEC_TOKENS_CLI="${PFX}stub-scope.py"; init_spec_token_check tRun; dl5_h=$ST_HANDLE; ST_HANDLE=""
+    run_spec_token_check tRun; read_bounded "$dl5_h" ) >/dev/null 2>&1
+  same "both calls that start the spec-token checker scope its packets to the dispatched build" "$(tr -d '\r' <.git/dl5-scope 2>/dev/null | tr '\n' ' ')" "tRun tRun "
+  rm -f ${PFX}stub-scope.py .git/dl5-scope
+  dl5_r=$TMP/.git/dl5; rm -rf "$dl5_r"
+  mkdir -p "$dl5_r/${PFX}" "$dl5_r/memory/project" "$dl5_r/memory/builds/tOne/spec" "$dl5_r/memory/builds/tA/prompts" "$dl5_r/memory/builds/dClosedLoop/build"
+  git init -q "$dl5_r"; git -C "$dl5_r" symbolic-ref HEAD refs/heads/main
+  cp ${PFX}gate-legs.json "$dl5_r/${PFX}"; printf '# waivers\n' > "$dl5_r/memory/project/spec-token-waivers.txt"
+  printf '%s\n' "${sd_clean//tRun/tOne}" > "$dl5_r/memory/builds/tOne/spec/2026-08-20-spec-ARCH-tOne-1.md"
+  printf 'print("packet: red")\nraise SystemExit(1)\n' > "$dl5_r/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py"
+  printf '# packet\n' > "$dl5_r/memory/builds/tA/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+  printf '# run state\n\nphase: BUILDING\n' > "$dl5_r/memory/builds/tA/RUN.md"
+  git -C "$dl5_r" add -A >/dev/null 2>&1
+  git -C "$dl5_r" -c user.email=t@t.test -c user.name=t commit -qm dl5 --no-verify
+  dl5_v=""
+  for dl5_s in tA tOne; do
+    for dl5_o in "" "$dl5_s"; do
+      o=$(cd "$dl5_r" && SPEC_TOKENS_PACKETS_OF=$dl5_o "$_rkd_py" "$STC" 2>&1); rc=$?
+      ( load_driver_conf; check_spec_token_hits "$dl5_s" "$rc" "$o" ) >/dev/null 2>&1; dl5_v="$dl5_v $dl5_s:${dl5_o:-all}:$rc:$?"
+    done
+  done
+  same "a packet scope leaves the dispatch verdict as the whole run's, own red and foreign red alike" "$dl5_v" " tA:all:1:1 tA:tA:1:1 tOne:all:1:0 tOne:tOne:0:0"
+  rm -rf "$dl5_r"
   # ---- TOOL-aPiecewiseGrade-2 AC1 AC2 AC3 AC8 - THE PER-SPEC CACHE'S LIVE GENERATION IS NAMED IN A
   # ---- FILE, and only where the whole key is recorded. The name file `spec-tokens.tRun.live` holds the
   # ---- live `mktemp -d` generation's base name; a moved tree and a refusal leave it and that generation
@@ -26055,7 +26084,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4394 -> 4395 by TOOL-dEarlyRed-12: its 1 region-one `same` beside the close arm's `the landed run reached
 # LANDING`, reading the grant authority's phase under the fixture's common dir. Counted by reading; no suite ran,
 # and its RED-first observation, with verb_close's call removed as a staged break, is the close's.
-FLOOR_ASSERTIONS=4395
+# RAISED 4395 -> 4397 by TOOL-dLightToll-5: its 2 region-three `same`, the packet scope both checker calls
+# carry and the verdict pair, each unconditional inside the checker's block, so FLOOR_SHARD_3 carries the same
+# +2. Counted off the block's own lines; no suite ran, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=4397
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26285,7 +26317,8 @@ FLOOR_SHARD_2=315
 # RAISED 469 -> 471 by TOOL-dWitnessedBar-56 on 2026-11-20: TOOL-dWitnessedBar-51's AC16 AC31 arm, two `hit`s in region three, see FLOOR_ASSERTIONS.
 # RAISED 471 -> 476 by TOOL-dBoundRoles-26 on 2026-11-23: its AC4 arm, 5 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 476 -> 503 by TOOL-dBoundRoles-92 on 2026-11-24: the same 27 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=503
+# RAISED 503 -> 505 by TOOL-dLightToll-5: the same 2 region-three packet-scope assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=505
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

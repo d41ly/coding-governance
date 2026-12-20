@@ -160,7 +160,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # top-level. Counted by reading; OWED: observed at the close.
 # RAISED 284 -> 289 by TOOL-dLightToll-1: its five carried-tally arms above the overlap arm, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=289
+# RAISED 289 -> 296 by TOOL-dLightToll-5: its seven packet-scope arms after the input-record arms, each
+# top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=296
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2473,6 +2475,70 @@ printf '{"kind":"popen","argv":["x"]}\n' > "$base/inputs.bad"
 li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/inputs.bad" 2>&1); li_krc=$?
 [ "$li_krc" = 1 ] && [ -z "$li_key" ]
 check_input_arm "LL3 AC7 --input-key over a record holding a popen line prints nothing and exits 1" $?
+
+# TOOL-dLightToll-5 AC1-AC4: THE PACKET JOIN'S SCOPE. Two live chain builds, tA and tB, over a stub
+# instrument that logs each slug it checks; tA's check ends only after tB's, or prints `alone` after ten
+# seconds, so `met` shows the two ran side by side. Staged RED at the close: a pool of one worker, the
+# scope test dropped, the unchecked slugs kept out of `seen_waived`, and the `packet` line dropped.
+d=$base/scope; scratch "$d"
+mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tA/prompts" "$d/memory/builds/tB/prompts"
+cat > "$d/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py" <<'STUB'
+import pathlib, sys, time
+slug, g = sys.argv[2], pathlib.Path(".git/pk")
+g.mkdir(exist_ok=True)
+with open(g / "runs", "a") as fh:
+    fh.write(slug + "\n")
+met = slug != "tA"
+for _ in range(100):
+    if met or (g / "done.tB").exists():
+        met = True
+        break
+    time.sleep(0.1)
+(g / f"done.{slug}").touch()
+print(f"packet: {slug} {'met' if met else 'alone'}")
+sys.exit(0 if (pathlib.Path(".git") / f"green.{slug}").exists() else 1)
+STUB
+for sc_b in tA tB; do
+  printf '# packet\n' > "$d/memory/builds/$sc_b/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+  printf '# run state\n\nphase: BUILDING\n' > "$d/memory/builds/$sc_b/RUN.md"
+done
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm scope --no-verify
+# Run the checker over the packet fixture, each argument one NAME=VALUE of its environment. It sets sc_out,
+# sc_rc, sc_hits (the hits' tails in print order, space-joined) and sc_runs (the slugs the instrument checked).
+run_packet_checker() {
+  rm -rf "$d/.git/pk"
+  sc_out=$(cd "$d" && env -u SPEC_TOKENS_PACKETS_OF -u SPEC_TOKENS_INPUTS "$@" "$PY" "$LINT" 2>&1); sc_rc=$?
+  sc_out=${sc_out//$'\r'/}
+  sc_hits=$(sed -n 's/.*\[packet\] .*exited 1: packet: \(.*\)$/\1/p' <<<"$sc_out" | tr '\n' ' ')
+  sc_runs=$(tr -d '\r' < "$d/.git/pk/runs" 2>/dev/null | tr '\n' ' ')
+}
+run_packet_checker A=1
+[ "$sc_rc" = 1 ] && [ "$sc_hits" = "tA met tB met " ] && [[ $sc_out$'\n' == *"2 live chain run(s) · 2 packet(s) checked"$'\n'* ]]
+check_input_arm "dLightToll-5 AC1 with no scope both packets run side by side and their hits keep the packets' order ($sc_rc, $sc_hits)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tA
+[ "$sc_rc" = 1 ] && [[ $sc_hits == "tA "* && $sc_hits != *tB* ]] && [ "$sc_runs" = "tA " ] \
+  && [[ $sc_out$'\n' == *"2 live chain run(s) · 1 packet(s) checked · only tA's, by SPEC_TOKENS_PACKETS_OF"$'\n'* ]]
+check_input_arm "dLightToll-5 AC2 a scope checks and reds on that build's packet alone, and the line names it ($sc_rc, $sc_runs)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne
+[ "$sc_rc" = 0 ] && [ ! -e "$d/.git/pk/runs" ] && [[ $sc_out$'\n' == *"0 packet(s) checked · only tOne's, by SPEC_TOKENS_PACKETS_OF"$'\n'* ]]
+check_input_arm "dLightToll-5 AC2 a scope naming a build with no packet checks none and says so ($sc_rc)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tB SPEC_TOKENS_INPUTS="$base/scope.rec"
+li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/scope.rec" 2>&1); li_krc=$?
+[ "$sc_rc" = 1 ] && [ "$li_krc" = 1 ] && [ -z "$li_key" ] && [ "$(tr -d '\r' < "$d/.git/pk/runs")" = tB ]
+check_input_arm "dLightToll-5 AC4 the record of a run that checked a packet keys nothing and is not replayed" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne SPEC_TOKENS_INPUTS="$base/scope.rec"
+li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/scope.rec" 2>&1); li_krc=$?; li_key=${li_key//$'\r'/}
+[ "$li_krc" = 0 ] && [[ $li_key =~ ^[0-9a-f]{40}$ ]]
+check_input_arm "dLightToll-5 AC4 the record of a run that checked none prints one 40-hex digest" $?
+printf 'tB\t1\tabcdef12\tseeded\n' >> "$d/memory/project/spec-token-waivers.txt"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm waiver --no-verify
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne
+[ "$sc_rc" = 0 ] && [[ $sc_out != *STALE* ]]
+check_input_arm "dLightToll-5 AC3 a waiver row for a live packet the scope left unchecked is not stale ($sc_rc)" $?
+: > "$d/.git/green.tB"
+run_packet_checker A=1
+[ "$sc_rc" = 1 ] && [[ $sc_out == *'STALE WAIVER `tB`'* ]]
+check_input_arm "dLightToll-5 AC3 the same row over a green packet is stale once every packet is checked ($sc_rc)" $?
 
 # TOOL-aPiecewiseGrade-1 AC2-AC7: THE INCREMENTAL MODE, a differential arm. A copy of the checker and of
 # the memory-tree kit sits in a fixture's tool root, so the kit step edits only the copy. Three live
