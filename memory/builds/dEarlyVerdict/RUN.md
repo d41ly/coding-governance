@@ -23,19 +23,19 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 4ee3c011313a5d2ecc30ecb106e1b287dec77e24 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: dafcad5bdcc4d6bab3a1639221aa6e6c12ae92fd
-phase: HELD
+witness: 544e4b9cc5000cb2a3f9fd338ec18f6d4ad9194a
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-bouman-d3ec49
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-19T13:52:25Z
+lease-utc: 2026-12-20T14:51:29Z
 pid-image: claude.exe
 host: compeeto
 pid: 13828
 session: 16d3a7df-8f5c-4bd1-b339-95406fcab09b
-keepalive: 25a28d86
+keepalive: 55d84144
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 anchor-ref: refs/heads/main
@@ -145,3 +145,5 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-20T14:48:10Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dEarlyVerdict && bash tools/push-main.sh --land --slug dEarlyVerdict && bash tools/unattended/unattended.sh --settle dEarlyVerdict
 
 2026-12-20T14:48:10Z hold · item owner-decision · reason until owner · reaped 25a28d86 · resume none(owner)
+
+2026-12-20T14:51:36Z resume · item dEarlyVerdict · reason held · keepalive 55d84144 · manual
