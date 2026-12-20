@@ -1217,7 +1217,7 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
         assert read_entries(sf13, "SessionStart") == [("startup|clear|resume|compact|fork",[disp("SessionStart")])]
         # 14) a stale pre-dispatcher entry, wrong path AND another argument list, same marker and basename, is
         #     taken out in one run; its spelling survives nowhere.
-        sf14 = root / "k" / "settings.json"
+        sf14 = root / "q" / "settings.json"
         sf14.parent.mkdir()
         stale = 'bash "${CLAUDE_PROJECT_DIR}/old/manifest-check.sh" --write --card --stale'
         sf14.write_text(json.dumps({"hooks": {"SessionStart": [

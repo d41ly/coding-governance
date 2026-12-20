@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-1015 — one suite that dies on its own scratch folder, and one table that claims other builds' asks
 
-**Status:** INPROGRESS · rev-2 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-2 · 2026-12-20 · node a · Tier-2 · base e93009b37a0ceae2cfc4e544f17671f551d5b2a8 · streams tooling · order 106 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1015-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1015-acceptance-ledger.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1015-widen-99.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1015-widen-99.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1015-2-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1015-2-spec-writer.md) | log | — |
