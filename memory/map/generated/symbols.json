@@ -49823,6 +49823,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "scan_static_names",
+      "kind": "function",
+      "file": "tools/memory-tree/import_walk.py"
+    },
+    {
       "id": "scan_stdout",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
@@ -52698,6 +52703,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_process_answers",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "test_prose_ac2_ac3_figures",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -53306,6 +53316,11 @@
       "id": "test_source_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "test_spec_greps_in_spec_order",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "test_spec_h1_anchors_the_id_it_defines",
