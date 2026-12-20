@@ -175,9 +175,8 @@ belonging here:
 1. **The phase**, from the vocabulary in §3, each claim carrying a witness.
 2. **The keepalive id**, recorded by `--preflight` from the value the agent hands it (§5).
 3. **Parked entries**, whose kinds `park()`'s own kind argument discriminates: a parked DECISION —
-   the question, the options seen, and the reason the run refused, because a bare "parked" is
-   indistinguishable from "forgotten" — an ABORT reason, a DoD OVERRIDE, an owner directive WAIVER
-   (§10), a PROPOSAL, a RESCOPE amendment, a DISPATCH write-set declaration, a REVIEW round, a
+   the question, its reason, and the run's own pick or the class that withholds it (§14) — an ABORT
+   reason, a DoD OVERRIDE, an owner directive WAIVER (§10), a PROPOSAL, a RESCOPE amendment, a DISPATCH write-set declaration, a REVIEW round, a
    BRIEF and a HANDOFF recipe. Each names its writer: `--park`, `--abort`, `--close --override`,
    `--preflight --waive`, `--propose`, `--rescope`, `--dispatch`, `--review`, `--brief` and
    `--handoff`. A kind with no writer is an instruction no run can obey.
@@ -372,13 +371,8 @@ look like a check that failed.
 
 Both attested items are written by `--attest`, whose entry in `UNATTENDED-VERBS.md` carries the rest.
 
-**`authorization-reachable` has NO override, and this is where a close meets that.** §1 states it at
-run START, which is where the rule is decided and not where it is hit — an agent whose close refuses
-is reading this section. An override on the authorization check IS the authorization check, so the
-verb refuses the pair rather than recording it. There is no waiver, no attestation route and no
-project escape: an item the kit will not let a run override is the one item whose absence would make
-every other check decorative. `gates-green` does take an override, and check 83 refuses one except
-on the terms `UNATTENDED-STOPS.md` §13 states.
+**`authorization-reachable` has NO override**, for §1's reason. `gates-green` does take an override,
+and check 83 refuses one except on the terms `UNATTENDED-STOPS.md` §13 states.
 
 ## 5. The idle-wake and the keepalive — three actors
 
@@ -414,9 +408,8 @@ and resume.
 
 **The absent-owner default.** A session bound to a non-terminal run never ends its turn by asking:
 it runs `--plan` and builds the next READY unit, aborts with a code, or holds with `--hold`. A
-resumed session never parks a question the protocol lets it decide: it takes the option that makes
-no measured observable worse and records why. The tick's CONTINUE payload is this rule and nothing
-more; its text lives there.
+question outside §14's list is picked, recorded and passed, never left for the owner. The tick's
+CONTINUE payload is this rule and nothing more; its text lives there.
 
 **RESUME.** A take-over reaps the recorded id first, reads the result back, schedules the
 replacement and records it with `--resume --keepalive-id`; the reverse order leaves two jobs and a
@@ -607,9 +600,7 @@ there and in a carrier it points at, and this contract is a carrier.
 **Kit-owned, and the project may only EXTEND.** The core set is a constant in the driver, read by the
 gate leg through the same parse it uses for the phase and Definition-of-Done sets. `DIRECTIVES_EXTRA`
 is where a project adds; the core is not deletable from the project layer, and `DIRECTIVES_FLOOR`
-pins its size shrink-only for the reason §3 and §4 give for theirs. A conf key holding the whole set
-was rejected: a project could then declare zero directives, which is a global waiver carrying no
-name, no reason and no record.
+pins its size shrink-only for the reason §3 and §4 give for theirs.
 
 **A directive may be SCOPED.** A registry entry is `<handle>:<section>[:<scope>]`, and the scope is
 `all` or an authorization mode. An absent third field is `all`, so every entry written before scopes
@@ -643,11 +634,8 @@ directive has a machine-enforced consequence still meets that consequence at the
 
 ## 11. The adoption rule — a discovery joins the running build
 
-An attended run hands a discovery to the owner. An unattended run has no owner to hand it to, and a
-discovery filed as a question for an absent reader is not preserved — it is discarded, with a record
-that makes the discarding look careful. So under a mandate the disposition changes: **a strictly
-beneficial discovery is ADOPTED into the running build and decided in its favour at the moment it is
-found.**
+Under a mandate **a strictly beneficial discovery is ADOPTED into the running build at the moment it
+is found**, because one filed as a question for an absent reader is discarded.
 
 **A DISCOVERY is anything the run learns that it was not looking for.** A defect in a path it read, a
 measurement that contradicts a record, a cheaper mechanism for something the tree already does — and
@@ -666,10 +654,8 @@ which is why this rule binds from the run's first act rather than from its first
 
 **Three dispositions, and choosing between them is not a judgement call.** Passes all three → ADOPT,
 now, by the run that found it. Fails 1 or 2 → an ask filed in the run's own build, carrying what
-was seen and why it was declined, which is a decision the run TOOK. Trips a veto → PARK, with the
-question, the options and the refusal, which is a decision the run REFUSED. **Veto 2 is the one that
-bites**: a discovery needing a new external dependency, a new install location, a new public
-surface, or a change to a governance carrier is an owner turn and is parked.
+was seen and why it was declined, which is a decision the run TOOK. Trips a veto → an ask filed
+the same way, the veto named in it, and the run goes on.
 
 **Adoption is the M2 ADD act and introduces no authority.** M3 already delegates a build's own scope
 to a standing mandate through M2's amendment acts; what was missing was the instruction to use it.
@@ -681,17 +667,11 @@ unit is added beside the goal, never in place of it — and on a project whose `
 **Decide AT ONCE**, for the reason `UNATTENDED-ASKS.md` §5 gives.
 
 **What this does NOT license.** It is not permission to widen a build with work that is merely good.
-A refactor nobody measured, a rename, a "while we are here" is not a discovery — it is taste, and
-taste is the owner's. Clause 1's operative word is MEASURED: a run that cannot state the measurement
-has not made a discovery, and a run that adopts on preference has taken the owner's turn rather than
-substituted for it.
+A refactor nobody measured is taste and not a discovery, and a run that cannot state the measurement
+files an ask.
 
-**THERE IS NO MACHINE HALF, and this section says so rather than implying otherwise.** Nothing in
-this kit can observe a discovery a run did not record, so no gate can tell an adopted discovery from
-one silently dropped. What IS observable afterwards is the trail each disposition leaves: an adopted
-one leaves a `--rescope` row, a spec and a unit in the roster; a declined one leaves a filed ask; a
-parked one leaves a parked entry the wrap-up surfaces. That is the property parking-everything
-destroyed, and it is the closest thing to enforcement this rule has.
+**THERE IS NO MACHINE HALF**: nothing in this kit observes a discovery a run did not record. An
+adopted one leaves a `--rescope` row, a spec and a unit in the roster, a declined one a filed ask.
 
 ## 12. The pass sequence is DRIVEN, not remembered
 
@@ -740,10 +720,33 @@ Moved from the engine's Step 5b (`TOOL-aHonedRuleset-3`); the engine keeps a poi
 2. **Step 0 · no git anywhere** → ABORT: there is nothing to land into.
 3. **Step 1 · the STOP conditions** (foreign `MERGE_HEAD`/`UU`, a failed ff-merge, a branch violating
    conventions) → ABORT and record the condition verbatim; continuing is how a run destroys work.
-4. **Step 2 · no manifest, offer to scaffold** → do NOT scaffold; proceed generically and park the
-   offer for the owner's wrap-up.
-5. **Step 3 · a field that cannot be derived** → park the question, options and reason; proceed on
-   the most conservative reading; ACCEPTANCE or GATES unfillable → ABORT: not Ready, and an unattended
+4. **Step 2 · no manifest, offer to scaffold** → do NOT scaffold; proceed generically, recorded
+   as the run's pick.
+5. **Step 3 · a field that cannot be derived** → pick the most conservative reading, record it
+   with its reason and proceed; ACCEPTANCE or GATES unfillable → ABORT: not Ready, and an unattended
    run cannot split it.
 6. **Step 5 · the READY stop** → replaced by the hand-back, the ONLY replacement the mandate buys.
+
+## 14. What still waits for the owner
+
+**Under a mandate a run never asks, and stops for nothing this list does not name.** Every other fork
+is the run's: it picks the most beneficial resolution, records it with `--park --pick` and its reason,
+goes on to land, and lists every pick in the wrap-up. The list is CLOSED: a decision waits only where
+resolving it needs one of these acts, its row naming the class with `--withheld <class>`.
+
+| Class | What waits |
+|---|---|
+| `owner-refusal` | an act the owner typed a refusal of; the refusal outranks any pick |
+| `safety` | weakening a check, hook or gate that grades this run, bypassing one, or widening a security surface |
+| `permission` | an access, a credential or an approval only the owner can give |
+| `spending` | money, or a paid resource |
+| `others-work` | deleting or overwriting work this run did not make |
+
+A sixth class, `policy`, is written by the driver alone, where the owner's own key
+`run.on-owner-question` or `flow.on-exhausted` says the owner decides.
+
+An open row that holds a unit never ends the build in a hand-off: the run defers that unit against an
+ask it files, by `--rescope --act defer`, and lands the rest. It hands off under `owner-decision` only
+where the landing itself needs the withheld act, or a `policy` row holds the whole build. No pick
+admits a bypass of the pre-push hook. The owner overrules a pick with a disposition record of its tag.
 [/memory/guides/UNATTENDED-PROTOCOL.md]

@@ -4,6 +4,7 @@
     python position.py <slug> [--json | --next-line [--frontier]]   # the position of <slug> in this working directory
     python position.py <slug> --boundary <key|none>     # the item boundary, I12, against a held pointer
     python position.py <slug> --mail-interrupts [--local]   # the build's open mail, as mailbox.reads says
+    python position.py <slug> --open-decisions          # the parked decision rows still open, no position derived
     python position.py --check-refusal <tag> <key>      # may the driver record this refusal row
     python position.py --fixture --plant <case>         # one fixture case
     python position.py --selftest                       # every case
@@ -117,6 +118,12 @@ An agent types the record, so the quoted words in its `Reason` are the evidence,
 verifies. The newest well-formed record of the tag decides: the word exactly `answered` and a `Reason`
 that is not blank settle the row, and anything else leaves it open, so a later record of another word
 re-opens it. Each record that decided a row is a `read —` line.
+
+`--open-decisions` (TOOL-dSettledFork-2) prints the rows `read_open_decisions` answers open and nothing else of
+the position, so a stale remote or an unread hand-over changes nothing: one `open — <item> · withheld <class>`,
+`· legacy` or `· overruled` line each, ending ` · answer <tag>`, then `loop: open decisions · <n>`, exit 0 for any
+count. A run-state file absent or unreadable prints `loop: open decisions · unread · <why>` and exits 2. The
+unattended driver's `--handoff --code owner-decision` reads that count.
 
 THE ITEM BOUNDARY, I12 (KICK-dKeptSession-13 S1). `derive_item_boundary(repo, slug, pointer, pos=None)`
 reads one position, or the `pos` its caller already derived, and returns the build's current item where
@@ -261,7 +268,8 @@ PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 
                               "three rows of one second settle apart; another build's and a malformed one are "
                               "refused; the newest wins by date, then by n, a tenth over a second; a pick settles "
                               "itself and an earlier row of no tail, another word re-opens it; a withheld row holds "
-                              "the unit it names while its spec is open, a withheld policy row the build",
+                              "the unit it names while its spec is open, a withheld policy row the build; and "
+                              "--open-decisions lists the same open tags for every variant",
           "park-tails": "the driver's --park: --pick and --withheld each write their tail, a repeat writes none, six "
                         "malformed calls are refused with the bytes unchanged, and --status prints the pick and "
                         "counts the withheld row alone",
@@ -845,6 +853,24 @@ def read_open_decisions(root, build, text):
         elif row["kind"] == "pick" or not answered or not r.get("Reason", "").strip():
             still.append(row)
     return still, picks, records
+
+
+def render_open_decisions(root, slug):
+    """`(lines, exit)` of `--open-decisions` (TOOL-dSettledFork-2): one line per row `read_open_decisions` answers
+    open over the run-state file of the working tree at `root`, then the count. A pick reads open only where its
+    record overruled it, so its line says `overruled`. A file that is absent or does not read, and a record the
+    reader raises on, answer `unread` with the reason, exit 2, so no caller reads a count nobody took."""
+    root = pathlib.Path(root).absolute()
+    try:
+        run = root / resolve_memory_root(root) / "builds" / slug / "RUN.md"
+        if not run.is_file():
+            raise ValueError("no run-state file at %s" % run.relative_to(root).as_posix())
+        rows = read_open_decisions(root, slug, run.read_bytes().decode("utf-8"))[0]
+    except (LoopError, ValueError, OSError, LookupError, subprocess.SubprocessError) as e:
+        return ["loop: open decisions · unread · %s" % " ".join((str(e) or type(e).__name__).split())], 2
+    said = {"withheld": "withheld %s", "legacy": "legacy%.0s", "pick": "overruled%.0s"}
+    return ["open — %s · %s · answer %s" % (r["item"], said[r["kind"]] % r["text"], r["tag"]) for r in rows] + [
+        "loop: open decisions · %d" % len(rows)], 0
 
 
 def derive_held_units(decisions, slug, specs):
@@ -1791,6 +1817,11 @@ def run_parked_plant(case, repo, definition, handover):
             misses.append("%s answered %s with %r, owed %s with %r" % (variant, pos["answer"], got, answer, tags))
         if nxt != owed.get("next", nxt) or (answer == "act" and not nxt) or bool(pos["frontier"]) != bool(nxt):
             misses.append("%s named the next item %r, owed %r" % (variant, nxt, owed.get("next", "one where it acts")))
+        # TOOL-dSettledFork-2: the verb lists the tags this variant owes open, a hold's subject being no row
+        rowed, (said, rc) = [t for t in tags if t.startswith("item.parked.")], render_open_decisions(repo, FX_SLUG)
+        if (rc, said[-1], [ln.split(" · answer ")[-1] for ln in said[:-1]]) != (
+                0, "loop: open decisions · %d" % len(rowed), rowed):
+            misses.append("%s: --open-decisions exit %d printed %r, owed %r" % (variant, rc, said, rowed))
         notes = ["%s: NOTE · pick · %s · go left · answer %s" % (SAY, i, "") for i in owed.get("picks", [])]
         mine = [ln for ln in lines if ln.startswith("%s: NOTE · pick · " % SAY)]
         if len(mine) != len(notes) or any(not m.startswith(n + FX_TAG) for m, n in zip(mine, notes)):
@@ -2101,12 +2132,21 @@ def main(argv):
     ap.add_argument("--mail-interrupts", action="store_true",
                     help="the build's open mail as interrupt — mailbox lines, as mailbox.reads says")
     ap.add_argument("--local", action="store_true", help="with --mail-interrupts, the node's cached mailbox, no fetch")
+    ap.add_argument("--open-decisions", action="store_true", help="the parked decision rows still open, and their count")
     ap.add_argument("--fixture", action="store_true", help="run one fixture case")
     ap.add_argument("--plant", choices=list(PLANTS))
     ap.add_argument("--selftest", action="store_true", help="run every fixture case")
     args = ap.parse_args(argv)
     if args.local and not args.mail_interrupts:
         ap.error("--local is a flag of --mail-interrupts")
+    if args.open_decisions:
+        if (not args.slug or args.json or args.next_line or args.frontier or args.boundary is not None or args.local
+                or args.check_refusal or args.mail_interrupts or args.fixture or args.plant or args.selftest):
+            ap.error("--open-decisions takes a slug and nothing else")
+        rc, top = read_git(".", "rev-parse", "--show-toplevel")
+        lines, rc = render_open_decisions(top if rc == 0 and top else ".", args.slug)
+        print("\n".join(lines))
+        return rc
     if args.mail_interrupts:
         if (not args.slug or args.json or args.next_line or args.frontier or args.boundary is not None
                 or args.check_refusal or args.fixture or args.plant or args.selftest):

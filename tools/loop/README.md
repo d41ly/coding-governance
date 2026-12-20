@@ -813,7 +813,9 @@ where no item can run. The driver's `--park` writes no row for an item, reason a
 parked, so a question asked again in the same words after its answer raises no interrupt and must be parked
 with a different reason; a second `flow.on-exhausted` ending keeps the first row (ask TOOL-aAnsweredPark-6).
 The record is written by `build_records.py new disposition`, and an agent types it, so the quoted words in its
-`Reason` are the evidence.
+`Reason` are the evidence. `<slug> --open-decisions` (TOOL-dSettledFork-2) is that reader's command line:
+`render_open_decisions` prints each open row and `loop: open decisions · <n>` and derives no position, exit 2 where
+the run-state file does not read, and the unattended driver's `--handoff --code owner-decision` reads its count.
 
 `--fixture --plant <case>` runs one of `PLANTS` over a scratch repository and bare remote, the `FX_DRIVER`
 plants over the unattended driver, and `--selftest` runs every case through `run_selftest_cases`; it is gov's
@@ -822,6 +824,7 @@ plants over the unattended driver, and `--selftest` runs every case through `run
 ```bash
 python <prefix>/loop/position.py <slug> [--json | --next-line]
 python <prefix>/loop/position.py <slug> --mail-interrupts [--local]
+python <prefix>/loop/position.py <slug> --open-decisions
 python <prefix>/loop/position.py --fixture --plant steps
 python <prefix>/loop/position.py --selftest
 ```

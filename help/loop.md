@@ -1158,7 +1158,8 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   `parked-decisions` (a parked decision answered, unanswered, answered by an unstaged record, by another row's, by another
   word and with no reason, then three rows of one second, then answered by another build's record, by a
   malformed one, and by one that a tenth record or a later date outranks; then rows picked, withheld,
-  overruled, naming one unit, every unit, every unit deferred, and the build), `park-tails` and
+  overruled, naming one unit, every unit, every unit deferred, and the build, each variant also read through
+  `--open-decisions`), `park-tails` and
   `park-policy` (the driver's `--park`, each tail and each refusal, under the two answers of
   `run.on-owner-question`), `parked-kinds` (the five other
   row kinds, then a hold resumed, in `SPECCING`, with no phase fact, live and passed), `parent-unlanded`,
@@ -1224,6 +1225,13 @@ with neither flag is refused. Under any other value the question stays yours: `-
 park with neither flag ends ` · withheld policy`, a class only the driver writes. `--withheld` is admitted
 under every value. An older row with no tail reads as open, as it always did.
 
+What a run still leaves to you is the closed list under "What still waits for the owner" in
+`memory/guides/UNATTENDED-PROTOCOL.md`: those five classes, and `policy`, which your own key writes. Every other
+fork the run picks, records and lands, and the wrap-up lists each pick so you can overrule it. An open row
+that holds a unit does not end the build: the run files an ask, defers the unit against it and lands the rest.
+The driver's `--handoff <slug> --code owner-decision` is refused, check 91, while no decision row stands open, so a
+run hands you a decision only where the landing itself needs the withheld act or a `policy` row holds the build.
+
 An open row holds the unit its item's first word names, until that unit's spec is `CLOSED`, `WONTDO` or
 `DEFERRED`. A `withheld policy` row naming the build, or the ending of a spent budget under
 `park-for-owner`, holds every unit. Any other row holds nothing and stays listed. The build answers
@@ -1244,6 +1252,11 @@ untracked one is not read. The newest well-formed record of the tag decides, so 
 another word, or one with no reason, re-opens the row. Each record that decided a row is a `read —`
 line. An agent types the record, so the quoted words in its `Reason` are the evidence: no check can
 tell that the owner said them.
+
+To list the rows still open and nothing else, run `python tools/loop/position.py <slug> --open-decisions`. It prints
+one line per row, `open — <item> · withheld <class>`, `· legacy` or `· overruled`, ending ` · answer <tag>`, then
+`loop: open decisions · <n>`, and exits 0 for any count. It derives no position, so a stale remote changes nothing;
+where the run-state file is absent or does not read it prints `loop: open decisions · unread · <why>` and exits 2.
 
 ## Coordinating with a parent build
 

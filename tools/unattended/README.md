@@ -172,7 +172,9 @@ the run is not finished. A lease is finished when the driver's `--liveness` read
 (`TOOL-aOrientedCast-24`), read through `stop-guard.js`'s own reader, so the two hooks ask one
 question and get one answer; any other verdict denies and is named, and a liveness that cannot be
 read leaves the recorded phase standing and says so. The deny names the run, its phase, liveness and
-record, and `unattended.sh --park` with the question and its option labels quoted from the payload;
+record, and `unattended.sh --park` with the question and its option labels quoted from the payload,
+once with `--pick` for a fork the run decides and once with `--withheld <class>` for an act of the
+protocol's "What still waits for the owner" (`TOOL-dSettledFork-2`);
 at `FINISHED-UNSTAMPED` it names `unattended.sh --landed` instead, the one act left. It keys on the
 session, not the branch, so an owner's attended session in the same checkout holds no lease and may
 still ask. The desktop app's `mcp__ccd_turn__wrap_up` is refused the same way when it asks: a

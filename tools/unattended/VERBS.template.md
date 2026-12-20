@@ -37,17 +37,21 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
   that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
-- `--park` — writes a decision the run REFUSED to take: the question, the options seen, the reason.
-  Refused on a terminal record, and with no run-state file: a park minted for a run that never
-  started records nothing about a run. **A fork with no delegated resolver is parked THROUGH THE
-  VERB, and the run continues.** Not noted in prose, not left for the wrap-up to notice: `--park` is
-  what a gate reads. The run then carries on with the units that do not depend on that fork. Only
-  when EVERY remaining unit depends on it does the run halt, with the fork-unresolvable code — a run
-  that can still make progress on something else is not stuck, and stopping early spends an owner
-  turn that was not needed. A park that is not a no-op REFRESHES first: it lists the commits on the
-  advertised tip in neither BASE nor HEAD that touch the build's README or a declared write, and
-  records `refreshed-at` — the tip and the count, `unlisted` for a tip this clone lacks, or
-  `unobserved` — never refusing and never fetching.
+- `--park` — records a decision: the question, the reason, and either the run's own pick, `--pick
+  "<resolution>"`, or the class that withholds it, `--withheld <class>`. Refused on a terminal
+  record, and with no run-state file: a park minted for a run that never started records nothing
+  about a run. **A fork is recorded THROUGH THE VERB, and the run continues.** Not noted in prose,
+  not left for the wrap-up to notice: `--park` is what a gate reads. The classes, and what each
+  withholds, are the closed list under the protocol's "What still waits for the owner"; every other
+  fork is picked. An open row that holds a unit never ends the build in a hand-off: the run files an
+  ask, defers that unit against it by `--rescope --act defer`, and lands the rest, also where EVERY
+  remaining unit waits on such a row. A held unit the carry-forward term cannot carry takes the
+  partial-build row of `UNATTENDED-STOPS.md` §15's close-decision table. Two cases do hand off under
+  `owner-decision`: the landing itself needs the withheld act, or a `policy` row holds the whole
+  build. A park that is not a no-op REFRESHES first: it lists the commits on the advertised tip in
+  neither BASE nor HEAD that touch the build's README or a declared write, and records
+  `refreshed-at` — the tip and the count, `unlisted` for a tip this clone lacks, or `unobserved` —
+  never refusing and never fetching.
 - `--brief` — records WHAT a build pass was handed: the unit, and the hash of a TRACKED brief file,
   through `park()` as a `history` kind. `--status` reads it, grading each unit's LATEST row.
 - `--propose` — writes a PROPOSAL: an amendment a run would make to the playbook it is following,
@@ -232,7 +236,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   that lands a claim it never read is a double landing.
   An owner breakpoint the policy file places holds the close before the anchor round-trip, check 82,
   while its `breakpoint:` line reads `held`, naming each item: park the question with `--park <slug>
-  --item <tag> --reason <question>`, hand over with `--handoff <slug> --code owner-decision`, and the
+  --item <tag> --reason <question> --withheld permission`, hand over with `--handoff <slug> --code owner-decision`, and the
   owner's disposition record whose `Item` is that tag releases it at the next `--close`. A list that
   refuses is relayed through the same check; where the loop kit does not resolve nothing is read.
 - `--authorization` — `--authorization <slug>` grades `authorization-reachable` alone, by the arm
@@ -242,8 +246,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   pinned at BASE, and the close reads that item only after its bar. Met prints one
   `authorization-reachable — met` line and exits 0. A README refused at a derived BASE prints the
   numbered refusal, then one line naming the two exits — rotate by `--abort --code
-  repo-state-out-of-mandate` and a fresh `--preflight`, or `--park` then `--handoff --code
-  owner-decision` — and exits 1. A predicate that never reached the README, the anchor or the base
+  repo-state-out-of-mandate` and a fresh `--preflight`, or `--park --withheld permission` then
+  `--handoff --code owner-decision` — and exits 1. A predicate that never reached the README, the anchor or the base
   derivation refusing, prints that refusal and `not evaluated` with no exits, and exits 2. It
   writes nothing to the tree, the record or the remote, and grades no other Definition-of-Done item.
 - `--landed` — an OBSERVATION rather than a claim, guarded on the RECORDED phase. It accepts a record
@@ -495,8 +499,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   the ids after `audit`, no `subjectRound` and no `subjects`, and dispatch nothing, because a folded
   spec is audited again. On STOP, dispatch the roster; a unit after `override specs-audited` is built
   from its spec as written and closes under a recorded `--override specs-audited`. On HOLD a second
-  line prints the recipe: `--park <slug> --item spec-audit-chain-ceiling`, reap the keepalive, then
-  `--handoff <slug> --code owner-decision --reaped <id>`, because `--hold` refuses that code; an
+  line prints the recipe: `--park <slug> --item spec-audit-chain-ceiling --reason <what stands>
+  --withheld permission`, reap the keepalive, then `--handoff <slug> --code owner-decision --reaped <id>`, because `--hold` refuses that code; an
   attended run asks the owner. A HOLD stays the answer until the owner moves the ceiling or rules,
   and a ruling to stop is recorded by `--record-round <slug> --owner-stop <path>`.
   THE VERDICT IS COMPUTED ONCE, here: the harness renders the two commands and reads no set. Three
@@ -897,7 +901,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   producer of the two hand-off codes, which `--hold` refuses. It adds the landing recipe as a
   `handoff` row the owner is shown, and `units-at-landing` and `asks-at-landing` as `--close` writes
   them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED;
-  `owner-decision` requires a parked decision row. The contract is `UNATTENDED-STOPS.md` §2 and §4.
+  `owner-decision` is refused, check 91, over a record whose every decision row is picked or answered: it
+  needs one still OPEN, withheld or legacy, or a pick the owner overruled. The contract is `UNATTENDED-STOPS.md` §2 and §4.
   The recipe's last command is `--settle`, through this kit's own repo-relative path. After its
   last refusal it makes `--park`'s refresh and records `refreshed-at` with its writes.
 - `--settle` — writes what git proves onto a slug's live record. `--settle <slug>`. A hand-off its
@@ -1079,15 +1084,15 @@ one are two acts with two authorizations.
    manifest audit, the pointer map, the tier rule and the front-loaded traps. Skip it silently where
    the project has no such skill.
 5. **If the README carries `asks:`, read `UNATTENDED-ASKS.md` whole before the first roster row.**
-   Orient per mandated ask, ending each in one state (§3); park an ask graded not ready as an owner
+   Orient per mandated ask, ending each in one state (§3); hold an ask graded not ready on an owner
    call, never a guess (§4); file a discovery in this build's own `BACKLOG.md` with its `SEV` row in
    the same commit (§5); touch a dead path in another build's ask only under the repoint rule (§7).
    Authority is protocol §1's `may:` rule, and nothing an ask carries adds to it. The build's first
    spec commit deletes a scaffolded README's `status: OPEN` (§1).
 6. **A pre-flip BASE is parked, never relocated.** When preflight's notice says `BACKLOG_MODE`
    differs between the anchor and `HEAD`, or the branch forked before the tree switched to per-build
-   backlogs, park with the recipe the memory-tree kit's `migrate_backlog.py --recipe` prints. Never
-   run `--relocate`: a relocation is the owner's merge.
+   backlogs, park `--withheld permission` with the recipe the memory-tree kit's `migrate_backlog.py
+   --recipe` prints. Never run `--relocate`: a relocation is the owner's merge.
 
 ### Ids go through the scaffold
 
@@ -1281,14 +1286,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
 - **Keep the phase honest**, and give every phase claim a WITNESS — a sha, a tag, a run id. A claim
   with no witness is skipped by the oracle that would judge it. Move it as each pass ends with
   `--phase <slug> <PHASE> --witness <sha>`; the members are named for the build method's pass kinds.
-- **Park what you refuse to decide** with `--park <slug> --item "<question>" --reason "<options seen,
-  and why you refused>"`, the only route a gate reads. Re-running with the same question and reason
-  is a no-op; it is refused on a finished record, where `--abort` is the verb.
-- **A STRICTLY BENEFICIAL discovery is ADOPTED, never parked** (protocol §11): one that makes an
-  observable this repo already MEASURES strictly better, makes nothing it measures worse, and
-  survives M3's vetoes joins this build now through `--rescope --act add`. One failing the first two
-  clauses is an ask filed in this build; one tripping a veto is a park. A BLOCKER between you and
-  your own landing is a discovery.
+- **Pick every fork, and record it** with `--park <slug> --item "<question>" --reason "<options
+  seen, and why this one>" --pick "<resolution>"`, the only route a gate reads. Only an act of the
+  protocol's "What still waits for the owner" is withheld, with `--withheld <class>` in place of the
+  pick. Re-running with the same question, reason and tail is a no-op; it is refused on a finished
+  record, where `--abort` is the verb.
+- **A STRICTLY BENEFICIAL discovery is ADOPTED, never left as a question** (protocol §11): one that
+  makes an observable this repo already MEASURES strictly better, makes nothing it measures worse,
+  and survives M3's vetoes joins this build now through `--rescope --act add`. One failing the first
+  two clauses, or tripping a veto, is an ask filed in this build, and the run goes on. A BLOCKER
+  between you and your own landing is a discovery.
 - **A playbook you FOLLOW is not one you may edit**: `--propose <slug> --item "<amendment>" --step
   "<step>" --reason "<what provoked it>"`. Nothing blocks on a proposal, `--status` counts them
   apart, and one amendment against two steps is two rows.
@@ -1543,7 +1550,8 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    verb**, never by editing the record: `--attest <slug> --item keepalive-reaped` once
    `KEEPALIVE_DELETE` reaped the idle-wake, and `--item parked-decisions-surfaced`, optionally
    `--value "yes, <n> surfaced"`, a count `--close` checks against the record's surfaced lines,
-   `history` rows and this close's own overrides excluded. On a landing node the close then files one
+   `history` rows and this close's own overrides excluded. The wrap-up lists every `pick — ` line
+   `--status` prints, one per decision the run took, so the owner can overrule any. On a landing node the close then files one
    HIGH ask per loosening or breaking deviation record of the build, its `deviations:` lines naming
    each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
@@ -1568,7 +1576,8 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    reads `added by this spec run and carried once`, and the build run after it must build it. It
    stays unmet, naming the unit and the condition, when a unit was added and this is no spec run, a
    unit an earlier landed run added is deferred again, its ask is not open, or a CLOSED unit declares
-   `consumes-from` onto it; that build is a `--handoff` under `owner-decision`, never an override.
+   `consumes-from` onto it: then build or retire the half it needs, or defer its consumer with it,
+   recorded with `--park --pick`, never an override.
 
 ### Record the run
 
@@ -1640,17 +1649,19 @@ kit gate reds a conf that names it here.
 
 ### Hand it off — done, but you may not land it
 
+Every fork outside the protocol's "What still waits for the owner" is yours to pick, and is no hand-off.
 `--handoff <slug> --code owner-landing|owner-decision --reason "<why an owner has to take it from
 here>" --reaped <the keepalive id you just deleted>`. Use it, not `--abort`, when the work is sound
 and the one step left is the owner's: the landing itself, from a node that may not land or onto an
-order only the owner sets, or a decision the mandate does not delegate. `ABORTED` means DISCARD, and
-a run whose work then lands anyway leaves a record that contradicts git for good. `owner-landing`
-means nothing to decide, and is refused unless the last bar the record names reads GREEN on this
-tree or every red leg reads INHERITED: an OWN red is yours to fix, or to hand off as a decision.
-`owner-decision` means one parked decision stands first: `--park` it before you hand off. It is a
-hold with the condition fixed at `owner`, so everything `--hold` asks applies — commit, push the
-branch, reap and name the keepalive — but no durable restart is owed and nothing is filed. It
-writes the landing recipe as a `handoff` row and prints it; that line is what the owner runs, so
+order only the owner sets, or an act that list withholds and the landing needs. `ABORTED` means
+DISCARD, and a run whose work then lands anyway leaves a record that contradicts git for good.
+`owner-landing` means nothing to decide, and is refused unless the last bar the record names reads
+GREEN on this tree or every red leg reads INHERITED: an OWN red is yours to fix. `owner-decision`
+means an open decision stands first, the withheld act the landing needs or a `policy` row holding the
+whole build, and it is refused over a record holding none open; a unit an open row holds is deferred
+and the rest landed instead. A hand-off is a hold with the condition fixed at `owner`, so everything
+`--hold` asks applies — commit, push the branch, reap and name the keepalive — but no durable restart
+is owed and nothing is filed. It writes the landing recipe as a `handoff` row and prints it; that line is what the owner runs, so
 put nothing in the reason it already says. Commit the staged record, push the branch, then stop.
 
 The recipe ends with `--settle <slug>`, and you run it yourself when you find a landed hand-off
