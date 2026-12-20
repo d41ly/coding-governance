@@ -11,8 +11,8 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md](../build/2026-12-20-build-TOOL-dGradedGrowth-4-widen-reason-correction.md) | log | TOOL-dFreeFlow-14 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
+| [2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md) | research | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-5 |
-| [2026-12-20-prompt-TOOL-dGradedGrowth-4-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-4-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 

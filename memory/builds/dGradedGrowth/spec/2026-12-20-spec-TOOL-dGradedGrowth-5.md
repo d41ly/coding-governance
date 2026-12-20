@@ -1,6 +1,6 @@
 # TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-1 · base 4ee3c011 · streams tooling · records-only · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-1 · base 4ee3c011 · streams tooling · records-only · order 3
 
 <!-- gen:spec-records -->
 

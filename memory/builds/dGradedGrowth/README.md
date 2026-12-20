@@ -60,7 +60,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
 
 <!-- gen:build-units -->
@@ -70,10 +70,10 @@ ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedG
 | [TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm](spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts](spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-20 |
 | [TOOL-dGradedGrowth-2 — one test finds a role's cited policy keys for the checker and the render, and an overlay's citation is noted against the overlay](spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 3 record folder(s).
+Records: 22 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,7 +104,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-4-fold.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-3-fold.md` and 5 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-fold.md` and 4 more under prompts/ |
 | deviation | `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-4-deviation-1.md` and 4 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-3-red-fix-1.md` |
 | disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
