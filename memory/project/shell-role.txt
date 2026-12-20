@@ -48,7 +48,7 @@ tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1
 tools/gate-lint/fork-count.sh	352	7ecd44a64181908faf1516b03239ef729e0fa08c	widened:2026-12-03-build-TOOL-aLoweredFloor-12-widen-4
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/format-guard.test.sh	601	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-50-widen-30
-tools/hooks/scratch-guard.test.sh	2441	96f46b5f7c1ab435dea196321577c1752822024f	widened:2026-12-20-build-TOOL-dSettledFork-3-widen-2
+tools/hooks/scratch-guard.test.sh	2464	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-9
 tools/lexicon/adopt-lexicon.sh	473	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/envelope.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/extract-arms.sh	57	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -130,7 +130,7 @@ tools/unattended/check-playbook.test.sh	553	b2f64d07b37ddad277fa13d3e43392536127
 tools/unattended/check-unattended.sh	3767	11db9678f40e97e6afe91cc0bd2dbbbd7db791b2	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40
 tools/unattended/check-unattended.test.sh	4506	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-7
 tools/unattended/cross-component.test.sh	191	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/unattended/gate-guard.test.sh	745	e7135c4a4598d74a3da2fcd230d72c2c75891043	widened:2026-12-19-build-TOOL-dEarlyRed-12-widen-16
+tools/unattended/gate-guard.test.sh	784	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-10
 tools/unattended/lib-unattended.sh	1434	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-7
 tools/unattended/pass-tree.sh	257	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/unattended/pass-tree.test.sh	368	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	738	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/stall-recorder.test.sh	350	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/stop-guard.test.sh	618	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/unattended/unattended.sh	12598	15be46f6ea26e851acd9bc88dc40c2351b4f4901	widened:2026-12-20-build-TOOL-dSettledFork-4-widen-7
-tools/unattended/unattended.test.sh	18062	15be46f6ea26e851acd9bc88dc40c2351b4f4901	widened:2026-12-20-build-TOOL-dSettledFork-4-widen-8
+tools/unattended/unattended.sh	12788	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-11
+tools/unattended/unattended.test.sh	18172	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-12
 tools/workflows/check-protocol-parity.test.sh	713	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/check-review-join.sh	219	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6

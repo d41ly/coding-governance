@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn
 
-**Status:** OPEN · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 21816741 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 

@@ -57,7 +57,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6
 
 <!-- gen:build-units -->
@@ -68,10 +68,10 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-2 — the contract names the few things that wait for the owner, and a decision hand-off needs one of them](spec/2026-12-20-spec-TOOL-dSettledFork-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-20 |
-| [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | OPEN | rev-1 | 2026-12-20 |
+| [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 44 bound to this build, across 3 record folder(s).
+Records: 48 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,7 +108,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-10.md` and 10 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dSettledFork-3-red-fix-1.md`, `2026-12-20-build-TOOL-dSettledFork-2-red-fix-4.md` and 2 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
-| widen | `2026-12-20-build-TOOL-dSettledFork-4-widen-8.md`, `2026-12-20-build-TOOL-dSettledFork-4-widen-7.md` and 6 more under build/ |
+| widen | `2026-12-21-build-TOOL-dSettledFork-5-widen-9.md`, `2026-12-21-build-TOOL-dSettledFork-5-widen-12.md` and 10 more under build/ |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-4-1-acceptance-ledger.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/dSettledFork/card` |

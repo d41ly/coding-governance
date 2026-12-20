@@ -49,3 +49,7 @@ base: 218167411ae7f78c0984db4c5eb56d0fda7bbd06
 2026-12-20T21:18:10Z dispatch · item 15be46f6 TOOL-dSettledFork-5 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/unattended/VERBS.template.md tools/unattended/SKILL.template.md tools/unattended/README.md tools/hooks/README.md help/slow-suites.md help/red-fix-lane.md memory/guides/UNATTENDED-VERBS.md .claude/skills/unattended/SKILL.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-20-spec-TOOL-dSettledFork-5.md
 
 2026-12-20T21:18:13Z brief · item TOOL-dSettledFork-5 · reason 750c9b6fe940 memory/builds/dSettledFork/prompts/2026-12-20-prompt-TOOL-dSettledFork-5-spec-brief.md
+
+2026-12-20T22:10:51Z dispatch · item 2b14126e TOOL-dSettledFork-6 · reason tools/unattended/landing_run.py tools/unattended/kit.toml tools/run-gates/selftest-budgets.txt tools/unattended/README.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-20-spec-TOOL-dSettledFork-6.md
+
+2026-12-20T22:10:53Z brief · item TOOL-dSettledFork-6 · reason 9362933fb136 memory/builds/dSettledFork/prompts/2026-12-20-prompt-TOOL-dSettledFork-6-spec-brief.md
