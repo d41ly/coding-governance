@@ -66,11 +66,11 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 |---|---|---|---|---|---|
 | [TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing](spec/2026-12-20-spec-TOOL-dLeanLanding-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-21 |
 | [TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk](spec/2026-12-20-spec-TOOL-dLeanLanding-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width](spec/2026-12-20-spec-TOOL-dLeanLanding-3.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
+| [TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width](spec/2026-12-20-spec-TOOL-dLeanLanding-3.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-21 |
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,8 +101,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-dLeanLanding-2-fold.md`, `2026-12-21-prompt-TOOL-dLeanLanding-2-fold-spec-writer.md` and 4 more under prompts/ |
-| deviation | `2026-12-20-build-TOOL-dLeanLanding-2-deviation-2.md`, `2026-12-20-build-TOOL-dLeanLanding-2-deviation-1.md` and 1 more under build/ |
+| deviation | `2026-12-21-build-TOOL-dLeanLanding-3-deviation-3.md`, `2026-12-20-build-TOOL-dLeanLanding-2-deviation-2.md` and 2 more under build/ |
 | widen | `2026-12-20-build-TOOL-dLeanLanding-2-widen-3.md`, `2026-12-20-build-TOOL-dLeanLanding-2-widen-2.md` and 1 more under build/ |
-| logs | `2026-12-20-build-TOOL-dLeanLanding-2-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-1-1-acceptance-ledger.md` |
+| logs | `2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/dLeanLanding/card` |
 <!-- /gen:build-routes -->

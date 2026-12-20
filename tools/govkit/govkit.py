@@ -4044,7 +4044,7 @@ DOC_ONLY = "doc"
 #: derives and the factory refuses on a declaration, and `precommit`, which govkit.py reads.
 #: govkit selftest's catalog join reds when the factory's KEY_ORDER or LEG_KEYS holds a member that
 #: either table does not declare (DEPL-dBlankedReceipt-3, DEPL-dBlankedReceipt-4).
-LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces guard impure level name pack purpose "
+LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces exclusive guard impure level name pack purpose "
                      "reads scope_of signature stage subject tag tests")
 #: Every member a leg's `reads` table admits, on the row or under [gate_leg.gov]: the leg factory's
 #: READ_CLASSES, and `paths`, the one member that is no class (TOOL-aLoweredFloor-7).

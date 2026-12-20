@@ -30,7 +30,12 @@ skip forever and silently, so the run-gates canary refuses one.
 **How the bar behaves**, because none of this is derivable from the manifest. Legs run through a
 bounded pool whose width is DECLARED rather than computed: `tools/run-gates/gate-profiles.txt` maps
 the detected cores and RAM to a named row of knobs, the runner prints the row it chose before the
-first leg verdict, and `GATE_JOBS` overrides the width alone. That row also declares a whole-run
+first leg verdict, and `GATE_JOBS` overrides the width alone. A leg whose row carries `"exclusive":
+true` does not share the pool: the bar runs every other leg at the width, drains, then runs each
+exclusive leg alone, with no other job of this bar beside it. "Alone" does not fence another bar on
+the node, another session's processes, or the leg's own pool of processes.
+`GATE_JOBS=1` stays the rollback for the exclusive legs too: every leg runs one at a time, those last.
+That row also declares a whole-run
 `wall` (`GATE_WALL` overrides): a breach kills the outstanding legs and REDS naming them. Legs are safe together because each
 heavy one is hermetic — its own `mktemp -d` scratch repo, never the real tree. Order is
 scheduled longest-first from a timing cache the runner resolves and NAMES on its own profile line;
