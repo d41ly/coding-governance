@@ -3,7 +3,7 @@
 .githooks/pre-commit	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/pre-commit.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/pre-commit.test.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.githooks/pre-push	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+.githooks/pre-push	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/pre-push	pure-fn-subst	18	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 .githooks/pre-push	var-pipe	10	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 .githooks/pre-push.runlog.test.sh	cat-file	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -24,7 +24,7 @@ skills/session-kickoff/manifest-check.sh	path-subst	3	ef4d5554d8e7475fc1fe2e78af
 skills/session-kickoff/manifest-check.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.sh	var-pipe	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-skills/session-kickoff/manifest-check.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+skills/session-kickoff/manifest-check.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.test.sh	path-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.test.sh	printf-subst	10	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.test.sh	pure-fn-subst	20	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -80,7 +80,7 @@ tools/check-wiring.sh	var-pipe	4	3470633ba7207796277d51f89fca8329073ba9d3	widene
 tools/check-wiring.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-wiring.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-wiring.test.sh	pure-fn-subst	9	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-wiring.test.sh	var-pipe	163	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
+tools/check-wiring.test.sh	var-pipe	162	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
 tools/codebase-map/adopt-codebase-map.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/codebase-map/adopt-codebase-map.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	path-subst	6	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
@@ -200,7 +200,7 @@ tools/run-gates/run-gates.turnstile.test.sh	cat-file	15	ef4d5554d8e7475fc1fe2e78
 tools/run-gates/run-gates.turnstile.test.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.turnstile.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.turnstile.test.sh	pure-fn-subst	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-gates.turnstile.test.sh	var-pipe	36	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/run-gates/run-gates.turnstile.test.sh	var-pipe	32	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-held-wsl.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-held-wsl.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-held-wsl.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -236,7 +236,7 @@ tools/unattended/check-unattended.sh	cat-file	5	ef4d5554d8e7475fc1fe2e78af0a2fbf
 tools/unattended/check-unattended.sh	path-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.sh	var-pipe	25	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/check-unattended.sh	var-pipe	24	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	cat-file	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	printf-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -247,20 +247,16 @@ tools/unattended/cross-component.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af
 tools/runtime/gate-guard.test.sh	cat-file	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/gate-guard.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/gate-guard.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/runtime/resume-tick.sh	cat-file	1	be73bb1c2022e5815db1efd4f21287c0b683d226	seeded
-tools/runtime/resume-tick.sh	date-fmt	10	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/runtime/resume-tick.sh	path-subst	1	be73bb1c2022e5815db1efd4f21287c0b683d226	seeded
-tools/runtime/resume-tick.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/resume-tick.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/resume-tick.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/resume-tick.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/resume-tick.test.sh	printf-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/runtime/resume-tick.test.sh	var-pipe	20	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/runtime/resume-tick.test.sh	var-pipe	18	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stall-recorder.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stall-recorder.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stall-recorder.test.sh	pure-fn-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stall-recorder.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/runtime/stop-guard.test.sh	cat-file	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/runtime/stop-guard.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stop-guard.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stop-guard.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/lib-unattended.sh	path-subst	6	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37

@@ -62,6 +62,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import FX_REMOTE  # noqa: E402  the fixtures' one remote name
 import launch  # noqa: E402
 import redaction  # noqa: E402
 import session_binding  # noqa: E402
@@ -640,7 +641,7 @@ def write_request_ref(fx, key, forge=False):
     origin = fx.top / ".git" / "fx-origin.git"
     if not origin.is_dir():
         fx.run_git("init", "-q", "--bare", str(origin))
-        fx.run_git("remote", "add", "origin", origin.as_posix())
+        fx.run_git("remote", "add", FX_REMOTE, origin.as_posix())
         (fx.top / ".unattended.conf").write_bytes(b"MEMORY_ROOT=memory\n")
     name, email = secret_scan.GOV_IDENTITY
     ident = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_COMMITTER_NAME": name,
@@ -652,7 +653,7 @@ def write_request_ref(fx, key, forge=False):
     if forge:
         text = re.sub(r"(?m)^proof: [0-9a-f]{12}$", "proof: 000000000000", text)
     tip = fx.run_git("commit-tree", tree, "-p", base, "-F", "-", env=ident, stdin=text + "\n")
-    fx.run_git("push", "-q", "origin", f"{tip}:refs/gov/requests/{key}")
+    fx.run_git("push", "-q", FX_REMOTE, f"{tip}:refs/gov/requests/{key}")
 
 
 def run_case_proof(_plant):

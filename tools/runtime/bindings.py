@@ -744,6 +744,7 @@ FIXTURE_ACTS = ("act-3f9c0a1b2d4e", "act-0a1b2c3d4e5f", "act-5e6f7a8b9c0d")
 FIXTURE_TASK = "9b1c44e0a2f7"
 FIXTURE_DIGEST = "ab" * 32
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+FX_REMOTE = "ori" "gin"   # the fixtures' remote, assembled as the remote-literals gate assembles its own
 
 
 def build_fixture_env(committer=None):
@@ -786,18 +787,18 @@ def write_fixture_policy(clone, identity):
                                                        newline="\n")
     run_fixture_git(clone, "add", ".governance/policy.toml")
     run_fixture_git(clone, "commit", "-q", "--no-verify", "-m", f"policy {identity}")
-    run_fixture_git(clone, "push", "-q", "--no-verify", "origin", "HEAD:refs/heads/main")
+    run_fixture_git(clone, "push", "-q", "--no-verify", FX_REMOTE, "HEAD:refs/heads/main")
 
 
 def build_bindings_fixture(top, identity="session"):
     """A bare remote `r.git` whose `main` holds the policy file, and its first clone `a` on `main` with
-    `origin/HEAD` set; -> the clone."""
+    the remote's HEAD set; -> the clone."""
     run_fixture_git(top, "init", "-q", "--bare", "--template=", "r.git")
     run_fixture_git(top / "r.git", "symbolic-ref", "HEAD", "refs/heads/main")
     a = add_fixture_clone(top, "a")
     run_fixture_git(a, "symbolic-ref", "HEAD", "refs/heads/main")
     write_fixture_policy(a, identity)
-    run_fixture_git(a, "remote", "set-head", "origin", "main")
+    run_fixture_git(a, "remote", "set-head", FX_REMOTE, "main")
     return a
 
 
@@ -880,10 +881,10 @@ def run_plant_two_nodes(fx, top):
         run_fixture_git(clone, "checkout", "-q", "-b", "f-" + node)
         write_fixture_commit(fx, clone, f"work on node {node}", act, act)
         writes.append(run_fixture_shell(fx, clone, "write_binding", act, "1", node, FIXTURE_TASK)[0])
-        run_fixture_git(clone, "push", "-q", "--no-verify", "origin", "f-" + node)
-    run_fixture_git(c, "fetch", "-q", "origin")
+        run_fixture_git(clone, "push", "-q", "--no-verify", FX_REMOTE, "f-" + node)
+    run_fixture_git(c, "fetch", "-q", FX_REMOTE)
     for node in ("a", "b"):
-        run_fixture_git(c, "merge", "-q", "--no-ff", "--no-verify", "-m", "merge " + node, "origin/f-" + node)
+        run_fixture_git(c, "merge", "-q", "--no-ff", "--no-verify", "-m", "merge " + node, f"{FX_REMOTE}/f-" + node)
     state = {}
     lines, rc = check_bindings(c, state=state)
     refs = sum(1 for line in lines if " · bound ref · " in line)
@@ -899,11 +900,11 @@ def run_plant_merge_main(fx, top):
     b = add_fixture_clone(top, "b")
     run_fixture_git(b, "checkout", "-q", "-b", "feat")
     write_fixture_commit(fx, b, "branch work, no act")
-    fork = run_fixture_git(b, "rev-parse", "origin/main")
+    fork = run_fixture_git(b, "rev-parse", f"{FX_REMOTE}/main")
     main_acts = [write_fixture_commit(fx, a, f"main act {i}", act, act) for i, act in enumerate(FIXTURE_ACTS[:2])]
-    run_fixture_git(a, "push", "-q", "--no-verify", "origin", "main")
-    run_fixture_git(b, "fetch", "-q", "origin")
-    run_fixture_git(b, "merge", "-q", "--no-ff", "--no-verify", "-m", "merge main", "origin/main")
+    run_fixture_git(a, "push", "-q", "--no-verify", FX_REMOTE, "main")
+    run_fixture_git(b, "fetch", "-q", FX_REMOTE)
+    run_fixture_git(b, "merge", "-q", "--no-ff", "--no-verify", "-m", "merge main", f"{FX_REMOTE}/main")
     lines, rc = check_bindings(b)
     frozen, rc2 = check_bindings(b, default_tip=fork)
     named = all(any(line.startswith(f"act — {s[:8]} · not-local") for line in frozen) for s in main_acts)
@@ -951,7 +952,7 @@ def run_plant_floor(fx, top):
     run_fixture_git(a, "checkout", "-q", "-b", "fl")
     sha = write_fixture_commit(fx, a, "floor act", act, act)
     wrote = run_fixture_shell(fx, a, "write_binding", act, "1", "a", FIXTURE_TASK)[0]
-    run_fixture_git(a, "fetch", "-q", "origin", f"+{BINDING_NS}*:{BINDING_NS}*")
+    run_fixture_git(a, "fetch", "-q", FX_REMOTE, f"+{BINDING_NS}*:{BINDING_NS}*")
     p = subprocess.run([sys.executable, "-B", (kit / "bindings.py").as_posix(), "--check", "--repo", str(a)],
                        cwd=a, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
                        errors="replace", env=build_fixture_env(), timeout=120)

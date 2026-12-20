@@ -383,11 +383,11 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
   return 0
 }
 add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
+  local pre="${1:-refs/gov/remote/}" l
   [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
   [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
+  while IFS= read -r l; do
+    [ -z "${l##*$'\t'}" ] || add_feed_event "${l%%$'\t'*}" "${l##*$'\t'}"
   done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
   return 0
 }

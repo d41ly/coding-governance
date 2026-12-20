@@ -207,7 +207,7 @@ def cmd_u1_up(target: pathlib.Path, prefix: str) -> int:
     try:
         def derive_after(before):
             copy = scratch / "image" / ".claude"
-            shutil.rmtree(copy.parent, ignore_errors=True)
+            STEPS.remove_tree(copy.parent)
             copy.mkdir(parents=True)
             for rel in (SETTINGS, PACKS):
                 data = (before or {}).get(rel) if before is not None else (
@@ -220,7 +220,7 @@ def cmd_u1_up(target: pathlib.Path, prefix: str) -> int:
         after = STEPS.write_before_image(target, STEP_IDS["U1"], derive_after)
         run_merges(target, merger, target / SETTINGS, read_wired_old(target, ud), ud, rt, scratch)
     finally:
-        shutil.rmtree(scratch, ignore_errors=True)
+        STEPS.remove_tree(scratch)
     for rel in (SETTINGS, PACKS):
         if (target / rel).read_bytes() != after[rel]:
             raise Refusal(f"{rel}: the merges wrote other bytes than the before-image records; remedy: run the "
@@ -249,9 +249,9 @@ def cmd_u1_witness(target: pathlib.Path, prefix: str) -> int:
 def run_tick(target: pathlib.Path, tick: pathlib.Path) -> tuple[int, str]:
     """One `--dry-run` tick over the target, bounded: its exit and its stdout; a tick past the bound is 124."""
     try:
-        p = subprocess.run(["bash", tick.as_posix(), "--repo", target.as_posix(), "--dry-run"], cwd=str(target),
-                           env=build_env(), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-                           errors="replace", timeout=TICK_BOUND_S)
+        argv = STEPS.resolve_shell_argv(["bash", tick.as_posix(), "--repo", target.as_posix(), "--dry-run"])
+        p = subprocess.run(argv, cwd=str(target), env=build_env(), stdin=subprocess.DEVNULL, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=TICK_BOUND_S)
     except subprocess.TimeoutExpired:
         return 124, ""
     return p.returncode, p.stdout
@@ -456,9 +456,8 @@ def write_fixture(case: str, d: pathlib.Path) -> int:
         side = d / ".git" / "unattended"
         side.mkdir(parents=True, exist_ok=True)
         stamp = side / f"mail-notice.{FX_SLUG}.log"
-        bash = shutil.which("bash") or ""
         stamp.write_text(json.dumps({"notice": "every-tool-call", "fetch-seconds": 10,
-                                     "bash": pathlib.Path(bash).resolve().as_posix()}) + "\n"
+                                     "bash": pathlib.Path(STEPS.resolve_bash()).resolve().as_posix()}) + "\n"
                          + json.dumps({"id": "0123456789ab"}) + "\n", encoding="utf-8", newline="\n")
         old = time.time() - 120
         os.utime(stamp, (old, old))

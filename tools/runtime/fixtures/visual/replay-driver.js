@@ -11,7 +11,7 @@ function runReplay() {
   const rec = JSON.parse(fs.readFileSync(path.join(__dirname, "recorded.json"), "utf8"));
   rec.captures.forEach((c, i) => {
     const png = path.join(req.out, `${i + 1}.png`);
-    fs.writeFileSync(png, Buffer.from(c.png, "base64"));
+    fs.writeFileSync(png, c.png, { encoding: "base64" });
     c.png = png;
   });
   process.stdout.write(JSON.stringify(rec) + "\n");

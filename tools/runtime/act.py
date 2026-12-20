@@ -70,6 +70,7 @@ import uuid
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import harness  # noqa: E402
 import launch  # noqa: E402
 import profile  # noqa: E402
@@ -459,17 +460,17 @@ def run_fixture():
                                                               encoding="utf-8", newline="\n")
             run_git("add", "-A")
             run_git("commit", "-q", "--no-verify", "-m", "%s %s" % (cost, identity))
-            run_git("push", "-q", "origin", "HEAD:refs/heads/main")   # the policy kit reads the landed tip
+            run_git("push", "-q", FX_REMOTE, "HEAD:refs/heads/main")   # the policy kit reads the landed tip
 
         # the build lease is read against a remote, so the repository has a bare one
         subprocess.run(["git", "init", "-q", "--bare", "--template=", str(top / "o.git")], capture_output=True, timeout=60)
         run_git("init", "-q", "--template=")
         run_git("symbolic-ref", "HEAD", "refs/heads/main")
-        run_git("remote", "add", "origin", (top / "o.git").as_posix())
+        run_git("remote", "add", FX_REMOTE, (top / "o.git").as_posix())
         set_policy("tokens+wall", "session")
         subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/main"], cwd=top / "o.git", capture_output=True,
                        timeout=60)
-        run_git("fetch", "-q", "origin")
+        run_git("fetch", "-q", FX_REMOTE)
         bin_dir, tables = top / "bin", {"claude-shaped": "yes", "codex-shaped": "returned"}
         bin_dir.mkdir()
         (top / "stub.py").write_text(STUB, encoding="utf-8")
@@ -609,7 +610,7 @@ def run_fixture():
     except (OSError, ValueError, subprocess.SubprocessError, launch.LaunchRefused) as exc:
         check("the fixture ran", False, exc)
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
     print("act: %s — %d case(s) · %d failed" % ("FAIL" if bad else "PASS", len(seen), len(bad)))
     return 1 if bad else 0
 
@@ -628,7 +629,7 @@ def run_shipped_table():
     except launch.LaunchRefused as exc:
         print(exc)
     finally:
-        shutil.rmtree(repo, ignore_errors=True)
+        remove_tree(repo)
     return 0
 
 

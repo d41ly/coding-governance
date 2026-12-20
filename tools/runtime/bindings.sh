@@ -247,7 +247,7 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_b='\'
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_u="" _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
@@ -265,8 +265,8 @@ add_health_event() {
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
     _hl_n=${_hl_n//[!0-9]/}
     if [ "${_hl_n:-0}" -ge "$HEALTH_LOG_CAP_LINES" ]; then
-      { tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_log.trim.$$" && mv -f "$_hl_log.trim.$$" "$_hl_log"; } 2>/dev/null \
-        || { rm -f "$_hl_log.trim.$$" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
+      { _hl_u=$(mktemp -u "$_hl_log.XXXXXXXX") && tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_u" && mv -f "$_hl_u" "$_hl_log"; } 2>/dev/null \
+        || { rm -f "$_hl_u" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
     fi
   fi
   if [ -z "$_hl_why" ]; then
@@ -650,11 +650,11 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
   return 0
 }
 add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
+  local pre="${1:-refs/gov/remote/}" l
   [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
   [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
+  while IFS= read -r l; do
+    [ -z "${l##*$'\t'}" ] || add_feed_event "${l%%$'\t'*}" "${l##*$'\t'}"
   done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
   return 0
 }
@@ -860,7 +860,7 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   if [ "$rc" = 2 ]; then
     [ -z "${GOVREF_GITDIR:-}" ] || rf="$GOVREF_GITDIR/pre-push-refusal"
     if [ -n "$rf" ] && [ "$rf" -nt "$s" ]; then
-      { IFS=$'\t' read -r tok _ <"$rf"; } 2>/dev/null || :
+      { IFS= read -r tok <"$rf"; } 2>/dev/null || :; tok=${tok%%$'\t'*}
       GOVREF_WHY="$GOVREF_WHY · a pre-push refusal was recorded during this push: ${tok:-an empty refusal file}"
     fi
     hd=$(git symbolic-ref -q "refs/remotes/$GOVREF_REMOTE/HEAD" 2>/dev/null) || hd=""

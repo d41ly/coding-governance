@@ -11,7 +11,7 @@
 # the dispatcher's output, and `onFailure` on a binary (the conformance fixture's capability row).
 # Run: bash <prefix>/runtime/dispatch.test.sh   (exit 0 = pass)
 set -u
-HERE=$(cd "$(dirname "$0")" && pwd)
+HERE=${0//\\//}; [[ $HERE == */* ]] || HERE=./; HERE=${HERE%/*}; HERE=$(cd "$HERE" && pwd)
 FX=$(mktemp -d "${TEMP:-${TMPDIR:-/tmp}}/dsp.XXXXXX") || exit 2
 trap 'rm -rf "$FX"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
@@ -58,7 +58,7 @@ run_dispatch() { # event payload -> OUT ERR RC
   local o e
   o=$(mktemp) e=$(mktemp)
   printf '%s' "$2" | CLAUDE_PROJECT_DIR=$FX node "$FX/tools/$RT_KIT/dispatch.js" "$1" >"$o" 2>"$e"; RC=$?
-  OUT=$(cat "$o"); ERR=$(cat "$e"); rm -f "$o" "$e"
+  OUT=$(<"$o"); ERR=$(<"$e"); rm -f "$o" "$e"
 }
 measure_failures() { grep -c 'hook-failure' "$FX/.git/runlog/runtime.log" 2>/dev/null || echo 0; }
 BASH_CALL='{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"ls"}}'
@@ -80,9 +80,9 @@ check_case "AC2 a call no pack's matcher takes runs nothing" "$([ "$RC" = 0 ] &&
 write_table PreToolUse "$(render_row refuse refuse closed 5000)"
 run_dispatch PreToolUse "$BASH_CALL"
 check_case "DW31 AC2 a declared rule: the reason keeps its first line and ends with the refusal line" \
-  "$([ "$RC" = 2 ] && [ "$(printf '%s\n' "$ERR" | head -1)" = "BLOCKED by refuse: refused by refuse.js" ] \
+  "$([ "$RC" = 2 ] && [ "${ERR%%$'\n'*}" = "BLOCKED by refuse: refused by refuse.js" ] \
      && [ "$(printf '%s\n' "$ERR" | tail -1)" = "refusal — refuse · rule scratch-root · actor self · remedy $REMEDY" ] \
-     && ! printf '%s\n' "$ERR" | grep -q '^rule — ' && echo 1 || echo 0)"
+     && ! grep -q '^rule — ' <<<"$ERR" && echo 1 || echo 0)"
 printf 'nope\n' > "$FX/rule-name"
 run_dispatch PreToolUse "$BASH_CALL"
 check_case "DW31 AC2 an undeclared rule is a failed pack: refused by the dispatcher's own line under closed" \
@@ -92,7 +92,7 @@ write_table Stop "$(render_row block refuse open 5000)"
 run_dispatch Stop "$BASH_CALL"  # the fixture rows match Bash, so the stop payload names it
 check_case "DW31 AC2 a JSON block's reason ends with the refusal line, its first line kept" \
   "$([ "$RC" = 0 ] && [ "$(printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).reason))')" \
-     = "$(printf 'block: run open\nrefusal — block · rule run-open · actor driver · remedy plan the next unit')" ] && echo 1 || echo 0)"
+     = $'block: run open\nrefusal — block · rule run-open · actor driver · remedy plan the next unit' ] && echo 1 || echo 0)"
 
 # ---- AC6: each failure mode under each runtime.hook-failure value -----------------------------------
 write_table PreToolUse "$(render_row fail refuse closed 500)"
@@ -117,26 +117,26 @@ check_case "AC6 an unreadable pack table refuses under closed" "$([ "$RC" = 2 ] 
 # ---- AC8: the PermissionRequest decision with no approving pack ---------------------------------------
 write_table PermissionRequest
 read_decision() { printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).hookSpecificOutput.decision.behavior)}catch{process.stdout.write("none")}})'; }
-render_payload() { printf '{"session_id":"s1","tool_name":"%s","tool_input":{"command":"%s"}}' "${2:-Bash}" "$1"; }  # command, tool
-GOV_SESSION_KIND=act run_dispatch PermissionRequest "$(render_payload 'git status')"
+render_payload() { printf -v PAYLOAD '{"session_id":"s1","tool_name":"%s","tool_input":{"command":"%s"}}' "${2:-Bash}" "$1"; }  # command, tool -> PAYLOAD
+render_payload 'git status'; GOV_SESSION_KIND=act run_dispatch PermissionRequest "$PAYLOAD"
 check_case "AC8 an act session's unapproved gated call is denied" "$([ "$(read_decision)" = deny ] && echo 1 || echo 0)"
-seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["Bash(git status*)"]')"
-run_dispatch PermissionRequest "$(render_payload 'git status')"
+seed_policy $'"attended-judge" = "allowance"\n"attended-allowance" = ["Bash(git status*)"]'
+render_payload 'git status'; run_dispatch PermissionRequest "$PAYLOAD"
 check_case "AC8 allowance: a call inside the allowance is allowed" "$([ "$(read_decision)" = allow ] && echo 1 || echo 0)"
-run_dispatch PermissionRequest "$(render_payload 'rm -rf build')"
+render_payload 'rm -rf build'; run_dispatch PermissionRequest "$PAYLOAD"
 check_case "AC8 allowance: a planted call outside it gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
-run_dispatch PermissionRequest "$(render_payload 'git status; rm -rf build')"
+render_payload 'git status; rm -rf build'; run_dispatch PermissionRequest "$PAYLOAD"
 check_case "AC8 allowance: a compound call behind an allowed prefix gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 # TOOL-dWellOiledMachine-994 AC1: a PowerShell call is judged by PowerShell's operators, and `:*` ends at a word.
-seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["PowerShell(git log:*)", "Bash(git log:*)"]')"
+seed_policy $'"attended-judge" = "allowance"\n"attended-allowance" = ["PowerShell(git log:*)", "Bash(git log:*)"]'
 for probe in 'PowerShell git log (Remove-Item x)' 'PowerShell git log @(iex x)' 'PowerShell git log {Remove-Item x}' 'Bash git log-tree'; do
-  run_dispatch PermissionRequest "$(render_payload "${probe#* }" "${probe%% *}")"
+  render_payload "${probe#* }" "${probe%% *}"; run_dispatch PermissionRequest "$PAYLOAD"
   check_case "DW994 AC1 allowance: $probe gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 done
-run_dispatch PermissionRequest "$(render_payload 'git log --oneline' PowerShell)"
+render_payload 'git log --oneline' PowerShell; run_dispatch PermissionRequest "$PAYLOAD"
 check_case "DW994 AC1 allowance: PowerShell git log --oneline is allowed" "$([ "$(read_decision)" = allow ] && echo 1 || echo 0)"
-seed_policy "$(printf '%s\n%s' '"attended-judge" = "person"' '"attended-allowance" = ["Bash(git status*)"]')"
-run_dispatch PermissionRequest "$(render_payload 'git status')"
+seed_policy $'"attended-judge" = "person"\n"attended-allowance" = ["Bash(git status*)"]'
+render_payload 'git status'; run_dispatch PermissionRequest "$PAYLOAD"
 check_case "AC8 person: no call is allowed" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 
 # ---- TOOL-dWellOiledMachine-75 AC2, AC3: a record pack's exit 2 never blocks, so an intake that cannot be
@@ -194,7 +194,7 @@ run_merge() { # fragment names -> OUT ERR RC of one render in the scratch target
   for n in "$@"; do a+=(--fragment "$n.fragment.json"); done
   o=$(mktemp) e=$(mktemp)
   (cd "$SM" && bash "tools/$RT_KIT/pyrun.sh" settings-merge.py "${a[@]}") >"$o" 2>"$e"; RC=$?
-  OUT=$(cat "$o"); ERR=$(cat "$e"); rm -f "$o" "$e"
+  OUT=$(<"$o"); ERR=$(<"$e"); rm -f "$o" "$e"
 }
 write_guard_pack fx-c c.txt c-file d.txt
 run_merge fx-c
@@ -205,7 +205,7 @@ write_guard_pack fx-a a.txt a-file b.txt
 write_guard_pack fx-b b.txt b-file a.txt
 run_merge fx-a fx-b
 check_case "DW49 AC6 the planted pair exits 2 with two remedy — refused lines, both renders unchanged" \
-  "$([ "$RC" = 2 ] && [ "$(printf '%s\n' "$OUT" | grep -c '^remedy — refused · ')" = 2 ] \
+  "$([ "$RC" = 2 ] && [ "$(grep -c '^remedy — refused · ' <<<"$OUT")" = 2 ] \
      && [[ $OUT == *"remedy — refused · fx-a/a-file remedy refused by fx-b/b-file"* ]] \
      && cmp -s "$SM/.claude/settings.json" "$SM/settings.before" && cmp -s "$SM/.claude/hook-packs.json" "$SM/packs.before" \
      && echo 1 || echo 0)"

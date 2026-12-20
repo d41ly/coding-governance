@@ -139,7 +139,7 @@ function scanBash({ script = "", host = "" } = {}) {
   const tried = [], seen = new Set();
   const runProbe = (cand) => {
     const r = cp.spawnSync(cand, ["-c", 'uname -s && { [ -z "$1" ] || test -f "$1"; }', "_", String(script)],
-      { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true });
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true, encoding: "utf8" });
     if (r.error || r.status === null) return "did not run";
     const u = (r.stdout || Buffer.alloc(0)).toString("utf8").replace(/\0/g, "").split("\n")[0].trim();
     if (!u) return "did not run";
@@ -164,7 +164,7 @@ function scanBash({ script = "", host = "" } = {}) {
     return { found: "", tried, refusal: "GOV_BASH is set to '" + gov + "' and " + why + ", so nothing after it is tried: " +
       "an override that is set and unusable is refused, never a fall-through" };
   }
-  const g = cp.spawnSync("git", ["--exec-path"], { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true });
+  const g = cp.spawnSync("git", ["--exec-path"], { stdio: ["ignore", "pipe", "pipe"], timeout: 20000, windowsHide: true, encoding: "utf8" });
   const ex = !g.error && g.status === 0 ? (g.stdout || Buffer.alloc(0)).toString("utf8").trim().replace(/\\/g, "/") : "";
   let found = "";
   if (!ex) {

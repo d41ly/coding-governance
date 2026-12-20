@@ -966,7 +966,7 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_b='\'
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_u="" _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
@@ -984,8 +984,8 @@ add_health_event() {
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
     _hl_n=${_hl_n//[!0-9]/}
     if [ "${_hl_n:-0}" -ge "$HEALTH_LOG_CAP_LINES" ]; then
-      { tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_log.trim.$$" && mv -f "$_hl_log.trim.$$" "$_hl_log"; } 2>/dev/null \
-        || { rm -f "$_hl_log.trim.$$" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
+      { _hl_u=$(mktemp -u "$_hl_log.XXXXXXXX") && tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_u" && mv -f "$_hl_u" "$_hl_log"; } 2>/dev/null \
+        || { rm -f "$_hl_u" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
     fi
   fi
   if [ -z "$_hl_why" ]; then
@@ -2464,10 +2464,10 @@ WORK_COMMON=$RG_COMMON
 # when that name is free, its lines kept and read by nothing; otherwise nothing moves, and the pocket
 # arm's own remedy line names the file. Its down is the reverse move, which help/runtime.md names.
 write_retired_health_log() { # <common> -> 0 always; one NOTE on stderr where a move fails
-  local _wr_c=${1:-}
-  { [ -n "$_wr_c" ] && [ -f "$_wr_c/health.log" ] && [ ! -e "$_wr_c/runlog/health.v0.log" ]; } || return 0
-  { mkdir -p "$_wr_c/runlog" && mv "$_wr_c/health.log" "$_wr_c/runlog/health.v0.log"; } 2>/dev/null \
-    || echo "run-gates: NOTE - the old health log $_wr_c/health.log did not move to runlog/health.v0.log" >&2
+  local _wr_c=${1:-}; set -- "$_wr_c/health.log" "$_wr_c/runlog/health.v0.log"
+  { [ -n "$_wr_c" ] && [ -f "$1" ] && [ ! -e "$2" ]; } || return 0
+  { mkdir -p "$_wr_c/runlog" && mv "$1" "$2"; } 2>/dev/null \
+    || echo "run-gates: NOTE - the old health log $1 did not move to runlog/health.v0.log" >&2
   return 0
 }
 write_retired_health_log "$RG_COMMON"

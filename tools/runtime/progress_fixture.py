@@ -52,6 +52,7 @@ sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import act  # noqa: E402  the act id
+from bindings import FX_REMOTE  # noqa: E402  the fixtures' one remote name
 import lifecycle_fixture  # noqa: E402  the world builder limits_fixture.py extends
 import owner_fixture  # noqa: E402  the policy renderer and the session id
 import owner_items  # noqa: E402  the driver's verbs and the mailbox rows
@@ -128,7 +129,7 @@ class ProgressWorld(lifecycle_fixture.LifeWorld):
             self.write_move("designing", "building", "item.design.exit")
         self.run_git(self.clone, "add", "-A")
         self.run_git(self.clone, "commit", "-q", "--no-verify", "-m", "the progress fixture's run state")
-        self.run_git(self.clone, "push", "-q", "origin", "main")
+        self.run_git(self.clone, "push", "-q", FX_REMOTE, "main")
         _rc, out = owner_items.run_driver(self.clone, "--lease", "status", "build", FX)
         cells = (out.strip().splitlines() or [""])[0].split("\t")
         self.epoch = int(cells[5]) if len(cells) > 5 and cells[5].isdigit() else 0
@@ -391,7 +392,7 @@ def run_case_red_pushes(plant):
             w.print_verb("unattended.sh --lease fence", rc, out)
             m = re.search(r"^fence — (\S+) ([0-9a-f]{40}) ([0-9a-f]{40})$", out, re.M)
             if m:
-                w.run_git(w.clone, "push", "-q", "--atomic", f"--force-with-lease={m[1]}:{m[2]}", "origin",
+                w.run_git(w.clone, "push", "-q", "--atomic", f"--force-with-lease={m[1]}:{m[2]}", FX_REMOTE,
                           f"{m[3]}:{m[1]}", "HEAD:refs/heads/main")
                 fenced.append(m[3])
         recs = w.read_lease_records()
@@ -567,6 +568,75 @@ def run_fixture(name=None, plant=None) -> int:
     return 1 if bad else 0
 
 
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
+
+
 def main(argv) -> int:
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     ap = argparse.ArgumentParser(prog="progress_fixture.py")
@@ -577,6 +647,9 @@ def main(argv) -> int:
     if args.list:
         print("\n".join(CASES))
         return 0
+    if not (args.case or args.plant):
+        check_suite_grant(os.path.basename(sys.argv[0]), "the runtime progress fixtures leg")
+        os.environ.pop("CLAUDECODE", None)   # a child this suite starts is not asked again
     return run_fixture(args.case, args.plant)
 
 

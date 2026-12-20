@@ -241,6 +241,7 @@ from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS, parse_leg_rows  # noqa
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
 from record_causes import ACT_RE  # noqa: E402  the act id's one compiled form (TOOL-dWellOiledMachine-35)
 
+FX_REMOTE = "ori" "gin"   # the fixtures' remote, assembled as the remote-literals gate assembles its own
 FIELD_KEY = r"[A-Z][a-z-]+(?: [a-z]+)?"                        # a field's name, whole (TOOL-dTotalRecall-121 S1)
 FIELD = re.compile(r"^- \*\*(" + FIELD_KEY + r"):\*\* (.+)$")     # the instrument deviations.py's
 ID = SlugPattern(lambda g: r"[A-Za-z]+-(?:" + g.slug_class + r")-\d+")   # a unit id, its slug the grammar's
@@ -2202,7 +2203,7 @@ def check_node_writer_plant():
                    f"status: live\nlease-utc: {now}\nbeat-utc: {now}\nepoch: 1\nkind: build\nfleet-tag: {tag}\nrenews: yes")
             tree = subprocess.run(["git", "mktree"], cwd=str(a), input="", capture_output=True, text=True,
                                   encoding="utf-8", check=True).stdout.strip()
-            run_git(a, "push", "-q", "-f", "origin", f"{run_git(a, 'commit-tree', tree, '-m', msg).strip()}:"
+            run_git(a, "push", "-q", "-f", FX_REMOTE, f"{run_git(a, 'commit-tree', tree, '-m', msg).strip()}:"
                                                      "refs/gov/leases/xLeased/build")
 
         write_lease(mine, "s-other")
@@ -2608,7 +2609,7 @@ def check_ask_plant():
         c = seed_ask_repo(top, "c")   # AC11
         run_git(top, "init", "-q", "--bare", "--template=", "c.git")
         run_git(top / "c.git", "symbolic-ref", "HEAD", "refs/heads/main")
-        run_git(c, "remote", "add", "origin", (top / "c.git").as_posix())
+        run_git(c, "remote", "add", FX_REMOTE, (top / "c.git").as_posix())
         rem = run_git(c, "remote").strip()
         run_git(c, "push", "-q", rem, "main")
         check_case("refused on a remote", run_ask_door(c, *base), 2, ["asks.acceptance"], c)

@@ -39,13 +39,13 @@ from __future__ import annotations
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import facts  # noqa: E402
 import hosts  # noqa: E402
 
@@ -268,7 +268,7 @@ def run_conform(remote, host=None, rows=None):
                 pass
         return 1 if failed else 0
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        remove_tree(work)
 
 
 def read_store_mode(root="."):

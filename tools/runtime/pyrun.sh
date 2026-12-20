@@ -203,7 +203,7 @@ case "${1:-}" in
   *.py) ;;
   *) echo "pyrun: '$1' is not a .py file" >&2; exit 2 ;;
 esac
-HERE="$(cd "$(dirname "$0")" && pwd)" || { echo "pyrun: this shim's own directory does not resolve" >&2; exit 2; }
+HERE=${0//\\//}; [[ $HERE == */* ]] || HERE=./; HERE=${HERE%/*}; HERE="$(cd "$HERE" && pwd)" || { echo "pyrun: this shim's own directory does not resolve" >&2; exit 2; }
 [ -f "$HERE/$1" ] || { echo "pyrun: no $1 beside this shim" >&2; exit 2; }
 PY=$(resolve_python) || exit 2
 script=$1

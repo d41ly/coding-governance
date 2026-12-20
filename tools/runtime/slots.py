@@ -79,6 +79,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import launch  # noqa: E402
 from tickets import add_ticket, read_queue, remove_ticket, remove_stale_tickets  # noqa: E402,F401 - the one ticket queue (79 S28, 90 S28)
 
@@ -259,7 +260,7 @@ def remove_guarded(slot, judge) -> bool:
     except OSError:   # the entry's name still carries the reaper's pid
         pass
     if read_slot_file(entry, "nonce") == first:
-        shutil.rmtree(entry, ignore_errors=True)
+        remove_tree(entry)
         return True
     (entry / "reaper").unlink(missing_ok=True)
     add_slot_back(entry, slot.parent, int(slot.name[5:]))
@@ -305,7 +306,7 @@ def remove_graveyard_entries(ledger) -> int:
             k = entry.name.split(".")[1]
             add_slot_back(entry, ledger, int(k) if k.isdigit() else 1)
             continue
-        shutil.rmtree(entry, ignore_errors=True)
+        remove_tree(entry)
         n += 1
     return n
 
@@ -334,7 +335,7 @@ def add_reservation(ledger, owner, run, size, pid, ttl, repo=None, here=HERE) ->
         write_slot_claim(slot, res, owner, run, pid, ttl)
     if len(taken) < int(size):
         for slot in taken:
-            shutil.rmtree(slot, ignore_errors=True)
+            remove_tree(slot)
         raise SlotsShort(*measure_ledger(ledger), limit)
     return res
 
@@ -698,7 +699,7 @@ def run_plant_successor_restore(fx):
     again meanwhile, to slot.2, and status counts it."""
     real_stale, real_read, out = check_slot_stale, read_slot_file, []
     for again in (False, True):
-        shutil.rmtree(fx.ledger, ignore_errors=True)
+        remove_tree(fx.ledger)
         fx.add(1, ttl=60)
         write_slot_file(fx.ledger / "slot.1", "heartbeat", int(time.time()) - 600)
         successor = {}

@@ -125,8 +125,8 @@ settings_json() {
 }
 # Spelled here only (TOOL-dWellOiledMachine-993 S1): settings-merge.py's selftest lifts this function and holds
 # it to its own resolve_pack_table, which writes the file this prints.
-resolve_pack_table() { # the pack table: the target root's, whatever the settings path (TOOL-dWellOiledMachine-94 S17)
-  printf '%s\n' "$ROOT/.claude/hook-packs.json"
+resolve_pack_table() { # the pack table: the target root's, whatever the settings path (TOOL-dWellOiledMachine-94 S17); left in `_pack_table` too
+  _pack_table="$ROOT/.claude/hook-packs.json"; printf '%s\n' "$_pack_table"
 }
 
 # ---- S2: is the resolved file inside the repo? REPORT, never RED (ratified F1) --------------------
@@ -295,7 +295,7 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_b='\'
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_u="" _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
@@ -313,8 +313,8 @@ add_health_event() {
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
     _hl_n=${_hl_n//[!0-9]/}
     if [ "${_hl_n:-0}" -ge "$HEALTH_LOG_CAP_LINES" ]; then
-      { tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_log.trim.$$" && mv -f "$_hl_log.trim.$$" "$_hl_log"; } 2>/dev/null \
-        || { rm -f "$_hl_log.trim.$$" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
+      { _hl_u=$(mktemp -u "$_hl_log.XXXXXXXX") && tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_u" && mv -f "$_hl_u" "$_hl_log"; } 2>/dev/null \
+        || { rm -f "$_hl_u" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
     fi
   fi
   if [ -z "$_hl_why" ]; then
@@ -950,7 +950,7 @@ resolve_trusted_hooks() { # -> the trusted copy's directory, <git-common-dir>/go
 resolve_default_ref() { # -> the default branch's ref the copy is taken from; rc 1 + a reason on stdout
   local remotes n remote="${GOV_REMOTE:-}" branch="${GOV_DEFAULT_BRANCH:-}" head
   remotes=$(git remote 2>/dev/null) || remotes=""
-  n=$(printf '%s' "$remotes" | grep -c . || true)
+  n=$(grep -c . <<<"$remotes" || true)
   [ -n "$remote" ] || [ "$n" != 1 ] || remote=$remotes
   if [ -z "$remote" ] && [ "$n" -gt 1 ]; then
     echo "this clone has $n remotes and GOV_REMOTE names none of them"; return 1
@@ -1060,7 +1060,7 @@ check_hooks() {
   fi
   tdir=""; [ -z "$trusted" ] || tdir=$(abspath "$trusted")
   if [ -z "$cur" ]; then
-    echo "UNWIRED  hooks     — core.hooksPath unset; .githooks gates (incl. branch guard) dormant. Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks}"
+    echo "UNWIRED  hooks     — core.hooksPath unset; .githooks gates (incl. branch guard) dormant. Fix: bash ${KIT_REL:+$KIT_REL/}${0##*[/\\]} --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks}"
     unwired=$((unwired+1))
     check_hook_modes "$ROOT/.githooks" .githooks
     return
@@ -1072,7 +1072,7 @@ check_hooks() {
     return
   fi
   if [ -n "$into" ]; then
-    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves into the checkout $into, so a branch's own hooks run. Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks} and points core.hooksPath there"
+    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves into the checkout $into, so a branch's own hooks run. Fix: bash ${KIT_REL:+$KIT_REL/}${0##*[/\\]} --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks} and points core.hooksPath there"
     unwired=$((unwired+1))
     return
   fi
@@ -1081,7 +1081,7 @@ check_hooks() {
     check_hook_blobs "$curdir" "$cur"
     check_hook_modes "$curdir" "$cur"
   else
-    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves to no pre-commit; NOT overwriting (deliberate?). Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix with core.hooksPath unset"
+    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves to no pre-commit; NOT overwriting (deliberate?). Fix: bash ${KIT_REL:+$KIT_REL/}${0##*[/\\]} --fix with core.hooksPath unset"
     unwired=$((unwired+1))
   fi
 }
@@ -1102,11 +1102,11 @@ check_hooks() {
 # pack's verdict is right, and whether `onFailure` takes effect on the running binary.
 check_packs() {
   local sj table wit base frags out rc foreign
-  if ! sj=$(settings_json 2>/dev/null); then
+  if ! settings_json >/dev/null 2>&1; then
     echo "skip     packs     — no settings file resolved, so no pack can be graded"
     return
   fi
-  table=$(resolve_pack_table)
+  sj=$_SETTINGS_CACHE; resolve_pack_table >/dev/null; table=$_pack_table
   if [ ! -f "$table" ] && ! grep -q 'runtime/dispatch\.js' "$sj" 2>/dev/null; then
     echo "skip     packs     — no pack table at the target root's ${table#"$ROOT"/} and no dispatcher entry in $(render_settings_path): nothing is wired as a pack here"
     return
@@ -1297,7 +1297,7 @@ PYEOF
     echo "UNWIRED  packs     — the pack grade exited $rc, so this is not an all-clear"
     unwired=$((unwired+1))
   fi
-  unwired=$((unwired + $(printf '%s\n' "$out" | grep -c '^UNWIRED' || true)))
+  unwired=$((unwired + $(grep -c '^UNWIRED' <<<"$out" || true)))
 }
 
 # S2 runs ONCE, before any arm, so the resolved path and its scope are on the record BEFORE any
@@ -1412,7 +1412,8 @@ check_spawn_guard() {
   # TOOL-dTieredTribunal-14 S7, carried with the rules: a WIRED command may never carry --only, which the
   # pack refuses on every call, so a wired flag blocks every Workflow and Agent call. Read by line, which
   # no quoting defeats, since matchers_of() discards the command text.
-  if cat "$(settings_json)" "$(resolve_pack_table)" 2>/dev/null | grep 'spawn-guard\.js' | grep -q -- '--only'; then
+  settings_json >/dev/null; resolve_pack_table >/dev/null
+  if cat "$_SETTINGS_CACHE" "$_pack_table" 2>/dev/null | grep 'spawn-guard\.js' | grep -q -- '--only'; then
     echo "UNWIRED  spawn     — the wired command carries --only, which the spawn guard refuses on every call, so every Workflow and Agent call is blocked. Remove the flag from $(render_settings_path)."
     unwired=$((unwired+1))
     return

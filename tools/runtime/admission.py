@@ -58,7 +58,6 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,6 +67,7 @@ import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import inflight  # noqa: E402
 import ledgers  # noqa: E402
 import slots  # noqa: E402
@@ -579,7 +579,7 @@ def run_fixture(name=None, plant=None, pause=False) -> int:
             os.environ.pop("GOV_NODE_HOME", None)
         else:
             os.environ["GOV_NODE_HOME"] = saved_home
-        shutil.rmtree(home, ignore_errors=True)
+        remove_tree(home)
 
 
 def run_fixture_cases(name, plant, pause) -> int:

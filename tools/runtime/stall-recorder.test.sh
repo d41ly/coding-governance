@@ -303,7 +303,7 @@ resolve_native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 # hook resolves through stall-recorder.js's JOURNAL. The runtime kit is found
 # through the resolver, never spelled; the copy's dir name is the one the hook joins.
 RT_SRC=$(resolve_kit_dir "$TESTPY" runtime journal.py "$HERE") || { echo "stall-recorder.test: no runtime kit beside this one"; exit 2; }
-RT_SRC="$(cd "$HERE" && git rev-parse --show-toplevel)/$RT_SRC/journal.py"
+RT_SRC="$(unset GIT_DIR GIT_WORK_TREE; cd "$HERE" && git rev-parse --show-toplevel)/$RT_SRC/journal.py"
 KIT="$TMP/kit/${HERE##*/}"; mkdir -p "$KIT" "$TMP/kit/runtime"
 cp "$HERE/stall-recorder.js" "$HERE/run-lease.js" "$KIT/" 2>/dev/null
 RT_COPY="$TMP/kit/runtime"
@@ -526,7 +526,7 @@ mkdir -p "$FR/${TR_T}runtime" && cp "$RT_SRC" "${RT_SRC%/*}/dispatch.js" "${RT_S
 # The driver's `--liveness` checks the slug against the memory-tree kit's slug grammar, which the seed's
 # stub checklist dir does not carry, so the kit is copied over it whole, found through the resolver.
 MT_SRC=$(resolve_kit_dir "$TESTPY" memory-tree id_grammar.py "$HERE") \
-  && cp -r "$(cd "$HERE" && git rev-parse --show-toplevel)/$MT_SRC/." "$FR/${TR_T}${MT_SRC##*/}/"
+  && cp -r "$(unset GIT_DIR GIT_WORK_TREE; cd "$HERE" && git rev-parse --show-toplevel)/$MT_SRC/." "$FR/${TR_T}${MT_SRC##*/}/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
 if [ -f "$FR/$KIT_REL/stall-recorder.js" ] && [ -f "$FR/$FR_DRV/unattended.sh" ]; then

@@ -75,7 +75,7 @@ import conformance  # noqa: E402 - the one-key policy reader
 import facts  # noqa: E402 - the remote ladder
 import hosts  # noqa: E402
 import launch  # noqa: E402
-from bindings import derive_tokens, read_commits, remove_tree  # noqa: E402
+from bindings import FX_REMOTE, derive_tokens, read_commits, remove_tree  # noqa: E402
 
 SAY = "workspace"
 VALUES = ("per-unit", "parallel-only", "shared")
@@ -487,7 +487,7 @@ def set_fixture_policy(clone, value):
     write_fixture_file(clone / ".governance" / "policy.toml", f'[build]\nworktree = "{value}"\n')
     run_git(clone, "add", ".governance/policy.toml")
     run_git(clone, "commit", "-q", "--no-verify", "--allow-empty", "-m", f"policy {value}")
-    run_git(clone, "push", "-q", "--no-verify", "origin", "HEAD:refs/heads/main")
+    run_git(clone, "push", "-q", "--no-verify", FX_REMOTE, "HEAD:refs/heads/main")
 
 
 def add_fixture_clone(top, name):
@@ -500,7 +500,7 @@ def add_fixture_clone(top, name):
 
 
 def build_workspace_fixture(top, value):
-    """A bare remote whose `main` holds the policy file and three unit specs, its clone `a` with `origin/HEAD`
+    """A bare remote whose `main` holds the policy file and three unit specs, its clone `a` with the remote's HEAD
     set, and the build branch one commit past `main`; -> the clone."""
     run_git(top, "init", "-q", "--bare", "--template=", "r.git")
     run_git(top / "r.git", "symbolic-ref", "HEAD", "refs/heads/main")
@@ -511,7 +511,7 @@ def build_workspace_fixture(top, value):
                            f"# {unit}\n\n**Status:** INPROGRESS · rev-1 · 2026-01-01 · order {order}\n")
     run_git(a, "add", "memory")
     set_fixture_policy(a, value)
-    run_git(a, "remote", "set-head", "origin", "main")
+    run_git(a, "remote", "set-head", FX_REMOTE, "main")
     tip = run_git(a, "commit-tree", "-p", "main", "-m", "the build's first pass", "main^{tree}")
     run_git(a, "update-ref", f"refs/heads/{derive_build_branch(FX_BUILD)}", tip)
     return a
@@ -651,20 +651,20 @@ def run_plant_second_node(top):
     fetched the build branch A pushed."""
     a = build_workspace_fixture(top, "shared")
     bb = derive_build_branch(FX_BUILD)
-    run_git(a, "push", "-q", "--no-verify", "origin", bb)
+    run_git(a, "push", "-q", "--no-verify", FX_REMOTE, bb)
     b = add_fixture_clone(top, "b")
     unit_branch = f"gov/{FX_BUILD}/TOOL-fx-2"
     wb = top / "wb" / "gov" / FX_BUILD / "TOOL-fx-2"
     # a unit held off the build's node works per-unit whatever the key says (TOOL-dWellOiledMachine-41's call)
-    run_git(b, "worktree", "add", "-q", "-b", unit_branch, str(wb), f"origin/{bb}")
+    run_git(b, "worktree", "add", "-q", "-b", unit_branch, str(wb), f"{FX_REMOTE}/{bb}")
     write_fixture_commit(b, FX_BUILD, wb, "two.txt", "2\n", "fx-2 work on node b")
-    run_git(wb, "push", "-q", "--no-verify", "origin", unit_branch)
-    early = check_unit_integrated(b, f"origin/{bb}", unit_branch)[0]
+    run_git(wb, "push", "-q", "--no-verify", FX_REMOTE, unit_branch)
+    early = check_unit_integrated(b, f"{FX_REMOTE}/{bb}", unit_branch)[0]
     tip = integrate_unit(a, FX_BUILD, "TOOL-fx-2")
-    run_git(a, "push", "-q", "--no-verify", "origin", bb)
-    stale = check_unit_integrated(b, f"origin/{bb}", unit_branch)[0]
-    run_git(b, "fetch", "-q", "origin")
-    fetched = check_unit_integrated(b, f"origin/{bb}", unit_branch)[0]
+    run_git(a, "push", "-q", "--no-verify", FX_REMOTE, bb)
+    stale = check_unit_integrated(b, f"{FX_REMOTE}/{bb}", unit_branch)[0]
+    run_git(b, "fetch", "-q", FX_REMOTE)
+    fetched = check_unit_integrated(b, f"{FX_REMOTE}/{bb}", unit_branch)[0]
     remote_tip = run_git(top / "r.git", "rev-parse", bb)
     ok = early == 1 and stale == 1 and fetched == 0 and remote_tip == tip
     return ok, (f"B's release before the merge exit {early}, after A pushed but before B fetched exit {stale}, "
@@ -696,7 +696,7 @@ def run_plant_sweep(top):
 
 
 def run_plant_remote(top):
-    """TOOL-dWellOiledMachine-997: a clone with no `origin/HEAD` and a clone with two remotes, each on a branch of
+    """TOOL-dWellOiledMachine-997: a clone without the remote's HEAD and a clone with two remotes, each on a branch of
     its own, are refused and hold no build branch, the first again where `GOV_DEFAULT_BRANCH` names a branch that
     exists nowhere (TOOL-dWellOiledMachine-999 S8); a repository with no remote starts it at HEAD."""
     build_workspace_fixture(top, "per-unit")   # the remote both clones read
@@ -705,7 +705,7 @@ def run_plant_remote(top):
     for clone in (headless, two):
         run_git(clone, "checkout", "-q", "-b", "side")   # no branch.side.remote, so the ladder cannot use it
         run_git(clone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "side work")
-    run_git(headless, "remote", "set-head", "origin", "-d")
+    run_git(headless, "remote", "set-head", FX_REMOTE, "-d")
     run_git(two, "remote", "add", "other", (top / "r.git").as_posix())
     run_git(top, "init", "-q", "--template=", "d")
     run_git(alone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "one commit")
@@ -720,12 +720,12 @@ def run_plant_remote(top):
     none = read_fx_refusal(resolve_build_branch, alone, FX_BUILD)
     made = [c.name for c in (headless, two) if check_git(c, "rev-parse", "--verify", "-q", f"refs/heads/{bb}")]
     at_head = not none and run_git(alone, "rev-parse", f"refs/heads/{bb}") == run_git(alone, "rev-parse", "HEAD")
-    ok = start.startswith(f"{SAY} — refused · build branch start · no origin/{bb}, ") \
+    ok = start.startswith(f"{SAY} — refused · build branch start · no {FX_REMOTE}/{bb}, ") \
         and "GOV_DEFAULT_BRANCH" in start \
-        and "neither refs/remotes/origin/nosuch nor refs/heads/nosuch" in named and several.startswith(f"{SAY} — refused · remote · ") \
+        and f"neither refs/remotes/{FX_REMOTE}/nosuch nor refs/heads/nosuch" in named and several.startswith(f"{SAY} — refused · remote · ") \
         and "GOV_REMOTE" in several and merge.startswith("integrate — refused · TOOL-fx-1 · remote · ") \
         and "GOV_REMOTE" in merge and not made and at_head
-    return ok, (f"no origin/HEAD «{start or 'NOT refused'}»; GOV_DEFAULT_BRANCH=nosuch "
+    return ok, (f"no {FX_REMOTE}/HEAD «{start or 'NOT refused'}»; GOV_DEFAULT_BRANCH=nosuch "
                 f"there «{named or 'NOT refused'}»; two remotes «{several or 'NOT refused'}»; integrate "
                 f"there «{merge or 'NOT refused'}»; a build branch left in {' '.join(made) or 'neither'}; no remote "
                 f"starts at HEAD {at_head}{f' «{none}»' if none else ''}")

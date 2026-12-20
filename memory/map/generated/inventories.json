@@ -332,7 +332,8 @@
       "tier2-review.template.js",
       "unattended-build.js",
       "unattended-build.template.js",
-      "unattended-unit.js"
+      "unattended-unit.js",
+      "unit-harness-probe.js"
     ],
     "skill-engines": [
       "deploy-governance",

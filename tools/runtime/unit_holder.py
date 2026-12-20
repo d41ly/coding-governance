@@ -41,7 +41,6 @@ import contextlib
 import io
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -49,6 +48,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import cadence  # noqa: E402 - the unattended kit's driver, found once
 import commit_queue  # noqa: E402
 import conformance  # noqa: E402 - the one `policy.py get` reader
@@ -233,9 +233,9 @@ class World:
         workspace.write_fixture_file(na / ".governance" / "policy.toml", text)
         self.run_git(na, "add", ".governance/policy.toml")
         self.run_git(na, "commit", "-q", "--no-verify", "--allow-empty", "-m", "policy")
-        self.run_git(na, "push", "-q", "--no-verify", "origin", "HEAD:refs/heads/main")
+        self.run_git(na, "push", "-q", "--no-verify", FX_REMOTE, "HEAD:refs/heads/main")
         for name in NODES:
-            self.run_git(self.top / name, "fetch", "-q", "origin")
+            self.run_git(self.top / name, "fetch", "-q", FX_REMOTE)
 
     def read_remote_tip(self, ref):
         return commit_queue.run_git(self.top, "--git-dir", str(self.origin), "rev-parse", "-q", "--verify", ref)[1]
@@ -263,9 +263,9 @@ class World:
             if name == "na":
                 self.run_git(na, "add", "-A")
                 self.run_git(na, "commit", "-q", "--no-verify", "-m", "the unit holder fixture's base")
-                self.run_git(na, "remote", "add", "origin", str(self.origin))
-                self.run_git(na, "push", "-q", "--no-verify", "origin", "main")
-            self.run_git(clone, "remote", "set-head", "origin", "-a")
+                self.run_git(na, "remote", "add", FX_REMOTE, str(self.origin))
+                self.run_git(na, "push", "-q", "--no-verify", FX_REMOTE, "main")
+            self.run_git(clone, "remote", "set-head", FX_REMOTE, "-a")
             workspace.write_fixture_file(clone / ".governance" / "deploy.toml",
                                          f'[answers]\nworktree_root = "{(self.top / ("w" + name)).as_posix()}"\n')
             (clone / ".git" / "info").mkdir(exist_ok=True)
@@ -392,7 +392,7 @@ def run_holder_fixture(plant=None) -> int:
             if name == "a case":
                 break
     finally:
-        shutil.rmtree(w.top, ignore_errors=True)
+        remove_tree(w.top)
     print(f"{SAY}: fixture · {n - failed} of {n} case(s) held{f' · plant {plant}' if plant else ''}")
     return 1 if failed or not n else 0
 

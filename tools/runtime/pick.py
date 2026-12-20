@@ -50,6 +50,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import discover  # noqa: E402
 import profile  # noqa: E402
 
@@ -227,10 +228,10 @@ class World:
         na = self.top / "na"
         self.run_git(na, "add", "-A")
         self.run_git(na, "commit", "-q", "--no-verify", "--allow-empty", "-m", message)
-        self.run_git(na, "push", "-q", "--no-verify", "origin", "HEAD:refs/heads/main")
+        self.run_git(na, "push", "-q", "--no-verify", FX_REMOTE, "HEAD:refs/heads/main")
         for name in NODES:
             if name != "na":
-                self.run_git(self.top / name, "pull", "-q", "--no-rebase", "origin", "main")
+                self.run_git(self.top / name, "pull", "-q", "--no-rebase", FX_REMOTE, "main")
 
     def write_build(self, slug, units, opened):
         na = self.top / "na"
@@ -280,9 +281,9 @@ class World:
                 head = self.run_git(na, "rev-parse", "HEAD")[:8]   # AC4: hzPick parked by the E2 row's recorded move
                 self.run_git(na, "commit", "-q", "--no-verify", "--allow-empty", "-m", f"park {HZ}\n\nGov-Transition: "
                              f"building -> parked · build={HZ} · item=@any · sha={head}")
-                self.run_git(na, "remote", "add", "origin", str(origin))
-                self.run_git(na, "push", "-q", "--no-verify", "origin", "main")
-            self.run_git(clone, "remote", "set-head", "origin", "-a")
+                self.run_git(na, "remote", "add", FX_REMOTE, str(origin))
+                self.run_git(na, "push", "-q", "--no-verify", FX_REMOTE, "main")
+            self.run_git(clone, "remote", "set-head", FX_REMOTE, "-a")
             self.write_file(self.top / ("h" + name) / profile.PROFILE_NAME, profile.render_profile(
                 dict(FX_PROFILE, **{"fleet-tag": tag})))
             self.set_node(name)
@@ -360,7 +361,7 @@ def run_world_cases(w):
     out = p.stdout.replace("\r", "")
     rc3, claims = w.run_driver("nb", "--claims")
     holder = next((ln.split("\t")[1] for ln in claims if ln.split("\t")[0] == GY), "-")
-    remote = w.run_git(nb, "ls-remote", "origin", f"refs/gov/leases/{GY}/build")
+    remote = w.run_git(nb, "ls-remote", FX_REMOTE, f"refs/gov/leases/{GY}/build")
     ok = (f"{SAY} — {GY}/build · released" in out and f"lease — {GY}/build" in out and holder == "b" and remote)
     yield "AC1", ok, (f"release exit {rc} · tick exit {p.returncode} · holder {holder} · remote {remote[:8] or 'none'} · "
                       f"{[ln for ln in out.splitlines() if ln.startswith(('pick', 'lease'))][-6:]}")
@@ -394,7 +395,6 @@ def run_pick_fixture(case=None, plant=None) -> int:
     if plant == "no-offer":
         discover.read_lease_fields = lambda *_a: {}
     import commit_queue
-    from bindings import remove_tree
     for name in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH", "GOV_NODE", "GOV_DOOR_VERB", "GOV_SESSION_KIND", "GOV_ACT",
                  *commit_queue.GIT_ENV_LEAKS):
         os.environ.pop(name, None)

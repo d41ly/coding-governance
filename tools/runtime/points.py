@@ -80,6 +80,7 @@ def check_points(points, adapters) -> list[str]:
 
 
 def main(argv) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if not argv or argv[0] != "check" or len(argv) > 2:
         print("usage: python points.py check [<path>]", file=sys.stderr)
         return 2

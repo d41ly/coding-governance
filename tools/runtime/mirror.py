@@ -56,7 +56,8 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import points  # noqa: E402  the registry reader
-from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal, for the fixture
+import hosts  # noqa: E402  the kit's one bash rule
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 from launch import resolve_kit_dir  # noqa: E402  the kit's inline sibling resolver
 from lifecycle import Refused, read_memory_root, resolve_kickoff_engine  # noqa: E402
 from secret_scan import read_policy_value, scan_payload  # noqa: E402  the policy read and the mirror population
@@ -195,9 +196,10 @@ def read_feed(repo, start) -> list:
     """Every feed event at or after seq `start`, through the driver's `--feed print --from`."""
     try:
         drv = resolve_driver()
+        bash = hosts.resolve_bash(str(drv))
     except LookupError as exc:
-        raise MirrorAbsent(f"no unattended driver to read the feed: {exc}") from None
-    p = subprocess.run(["bash", str(drv), "--feed", "print", "--from", str(start)], cwd=str(repo),
+        raise MirrorAbsent(f"no bash or no unattended driver to read the feed: {exc}") from None
+    p = subprocess.run([bash, str(drv), "--feed", "print", "--from", str(start)], cwd=str(repo),
                        capture_output=True, timeout=GIT_BOUND, stdin=subprocess.DEVNULL,
                        env={**os.environ, "GOV_RUNLOG": "0"})
     if p.returncode != 0:
@@ -450,10 +452,10 @@ def write_fx_file(path, text) -> None:
 
 
 def set_fx_mirror(clone, value) -> None:
-    """`memory.mirror = <value>` as the clone reads it at its landed revision, `origin/main`, by a `git replace`
+    """`memory.mirror = <value>` as the clone reads it at its landed revision, the remote's main, by a `git replace`
     of that commit with one differing in the policy file alone, so its sha, HEAD and every other byte a verdict
     reads stay put; `stand-in`, the fixture's base value, removes the replacement."""
-    tip = run_fx_git(clone, "rev-parse", "refs/remotes/origin/main")
+    tip = run_fx_git(clone, "rev-parse", f"refs/remotes/{FX_REMOTE}/main")
     run_fx(clone, ["git", "replace", "-d", tip])
     if value == "stand-in":
         return
@@ -467,7 +469,7 @@ def set_fx_mirror(clone, value) -> None:
         tree = subprocess.run(["git", "write-tree"], cwd=str(clone), env=env, check=True,
                               capture_output=True).stdout.decode().strip()
     finally:
-        shutil.rmtree(idx.parent, ignore_errors=True)
+        remove_tree(idx.parent)
     who = run_fx_git(clone, "log", "-1", "--format=%an%n%ae%n%aI%n%cn%n%ce%n%cI", tip).split("\n")
     env = dict(os.environ, **dict(zip(("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_DATE", "GIT_COMMITTER_NAME",
                                        "GIT_COMMITTER_EMAIL", "GIT_COMMITTER_DATE"), who)))
@@ -501,9 +503,9 @@ def build_mirror_fixture(top) -> tuple:
             f"<!-- run:mandate -->\nbuild every unit\n<!-- /run:mandate -->\n\n## Run facts\nphase: BUILDING\n\n## Parked\n"))
     run_fx_git(a, "add", "-A")
     run_fx_git(a, "commit", "-q", "--no-verify", "-m", "base")
-    run_fx_git(a, "remote", "add", "origin", "../r.git")
-    run_fx_git(a, "push", "-q", "--no-verify", "origin", "main")
-    run_fx_git(a, "remote", "set-head", "origin", "-a")
+    run_fx_git(a, "remote", "add", FX_REMOTE, "../r.git")
+    run_fx_git(a, "push", "-q", "--no-verify", FX_REMOTE, "main")
+    run_fx_git(a, "remote", "set-head", FX_REMOTE, "-a")
     run_fx_git(top, "clone", "-q", "r.git", "b")
     b = top / "b"
     for k, v in (("user.email", "fx@example.invalid"), ("user.name", "fx"), ("core.autocrlf", "false")):
@@ -526,7 +528,8 @@ def run_fx_mirror(clone, *args) -> subprocess.CompletedProcess:
 
 
 def run_fx_driver(clone, session, node, *args) -> subprocess.CompletedProcess:
-    return run_fx(clone, ["bash", resolve_driver(), *args], session=session, node=node)
+    drv = resolve_driver()
+    return run_fx(clone, [hosts.resolve_bash(str(drv)), drv, *args], session=session, node=node)
 
 
 def add_fx_mail(a, subject, body="a body\n") -> str:
@@ -561,14 +564,15 @@ def check_fx_store(pred, seconds=60) -> bool:
 
 def run_fx_lookup(b, origin_away=True) -> subprocess.CompletedProcess:
     """B's card lookup, its origin pointed at a missing path first so the lookup's own fetch cannot answer."""
-    url = run_fx_git(b, "remote", "get-url", "origin")
+    engine = resolve_kickoff_engine(resolve_repo(HERE))
+    url = run_fx_git(b, "remote", "get-url", FX_REMOTE)
     if origin_away:
-        run_fx_git(b, "remote", "set-url", "origin", str(b.parent / "away.git"))
+        run_fx_git(b, "remote", "set-url", FX_REMOTE, str(b.parent / "away.git"))
     try:
-        return run_fx(b, ["bash", resolve_kickoff_engine(resolve_repo(HERE)), "--card", "--lookup", "--build", FX,
+        return run_fx(b, [hosts.resolve_bash(str(engine)), engine, "--card", "--lookup", "--build", FX,
                           "--session", FX_B], session=FX_B, node="b")
     finally:
-        run_fx_git(b, "remote", "set-url", "origin", url)
+        run_fx_git(b, "remote", "set-url", FX_REMOTE, url)
 
 
 def add_fx_card(a, text) -> str:
@@ -701,7 +705,7 @@ def run_plant_token(top):
                GIT_COMMITTER_NAME="gov-claim", GIT_COMMITTER_EMAIL="gov-claim@invalid")
     c = subprocess.run(["git", "commit-tree", tree, "-m", msg], cwd=str(a), env=env, capture_output=True,
                        check=True).stdout.decode().strip()
-    run_fx_git(a, "push", "-q", "--no-verify", "origin", f"{c}:{ref}")
+    run_fx_git(a, "push", "-q", "--no-verify", FX_REMOTE, f"{c}:{ref}")
     run_fx_driver(a, FX_A, "a", "--mail", "notice", FX)   # the fetch sights the commit into A's feed
     r1 = run_fx_mirror(a, "relay")
     dump = read_fx_dump()
@@ -719,13 +723,14 @@ def run_plant_record_relay(top):
     write_fx_file(a / rel, "# TOOL-tFx-1 relayed\n\nA record landed on node A.\n")
     run_fx_git(a, "add", rel)
     run_fx_git(a, "commit", "-q", "--no-verify", "-m", "a record")
-    run_fx_git(a, "push", "-q", "--no-verify", "origin", "main")
+    run_fx_git(a, "push", "-q", "--no-verify", FX_REMOTE, "main")
     c = run_fx_git(a, "rev-parse", "HEAD")
     feed = pathlib.Path(run_fx_git(a, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "gov-feed.log"
     drv = resolve_driver()
     # the lander's one call on a landing's success, made through the driver's library, which carries the block
-    run_fx(a, ["bash", "-c", f'. "{(drv.parent / "lib-unattended.sh").as_posix()}" >/dev/null 2>&1; '
-                             f'add_record_events refs/heads/main {c}'], check=True)
+    library = (drv.parent / "lib-unattended.sh").as_posix()
+    run_fx(a, [hosts.resolve_bash(str(drv)), "-c", f'. "{library}" >/dev/null 2>&1; add_record_events refs/heads/main {c}'],
+           check=True)
     line = next((ln.split("\t") for ln in feed.read_text(encoding="utf-8").splitlines()
                  if ln.split("\t")[2:3] == ["record"] and ln.split("\t")[4:5] == [c]), None)
     held = check_fx_store(lambda d: any(e.get("kind") == "record" and e.get("path") == rel for e in d))

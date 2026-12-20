@@ -395,7 +395,7 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_b='\'
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_u="" _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
@@ -413,8 +413,8 @@ add_health_event() {
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
     _hl_n=${_hl_n//[!0-9]/}
     if [ "${_hl_n:-0}" -ge "$HEALTH_LOG_CAP_LINES" ]; then
-      { tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_log.trim.$$" && mv -f "$_hl_log.trim.$$" "$_hl_log"; } 2>/dev/null \
-        || { rm -f "$_hl_log.trim.$$" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
+      { _hl_u=$(mktemp -u "$_hl_log.XXXXXXXX") && tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_u" && mv -f "$_hl_u" "$_hl_log"; } 2>/dev/null \
+        || { rm -f "$_hl_u" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
     fi
   fi
   if [ -z "$_hl_why" ]; then
@@ -798,11 +798,11 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
   return 0
 }
 add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
+  local pre="${1:-refs/gov/remote/}" l
   [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
   [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
+  while IFS= read -r l; do
+    [ -z "${l##*$'\t'}" ] || add_feed_event "${l%%$'\t'*}" "${l##*$'\t'}"
   done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
   return 0
 }
@@ -1700,14 +1700,14 @@ write_card_delivery() { # line -> 0
 # `<git-common-dir>/orientation/<sid>.md` where the binding holds no card view (S5). Where no runtime kit
 # resolves, that file is the card's home and is copied instead (TOOL-dWellOiledMachine-73 S2).
 read_card_view() { # -> 0 always
-  rm -f "$CARD_FILE" "$CARD_FILE.x"
+  local x=""; rm -f "$CARD_FILE"
   [ -n "$CARD_SID" ] || return 0
   if ! resolve_session_binding; then
     [ ! -f "$CARD_LEGACY" ] || cp -f "$CARD_LEGACY" "$CARD_FILE" 2>/dev/null
     return 0
   fi
-  run_session_binding read "$CARD_SID" --card </dev/null > "$CARD_FILE.x" 2>/dev/null && mv -f "$CARD_FILE.x" "$CARD_FILE"
-  rm -f "$CARD_FILE.x"
+  derive_temp_path x "$CARD_FILE" && run_session_binding read "$CARD_SID" --card </dev/null > "$x" 2>/dev/null && mv -f "$x" "$CARD_FILE"
+  [ -z "$x" ] || rm -f "$x"
   return 0
 }
 # The binding's `build`, or nothing where it reads `none` or no binding answers (S7).
@@ -2283,8 +2283,8 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     [ "$bytes" -le "$CARD_CAP_BYTES" ] || { CARD_DOOR_WHY="cap $bytes"; break; }
     # Stored in the binding by `put-card`, which keeps every byte above its card marker; this run's copy follows.
     if resolve_session_binding; then
-      tmp="$t/door.store"
-      if cat "$t/door.new" "$t/door.breach" > "$tmp" 2>/dev/null \
+      tmp=""
+      if derive_temp_path tmp "$t/door.store" && cat "$t/door.new" "$t/door.breach" > "$tmp" 2>/dev/null \
           && run_session_binding put-card "$CARD_SID" < "$tmp" >/dev/null 2>"$t/door.err"; then
         mv -f "$tmp" "$CARD_FILE" 2>/dev/null || CARD_DOOR_WHY="write $CARD_BINDING"
         break
@@ -4142,7 +4142,8 @@ if [ -n "$CARD" ]; then
   # S5: what a hook run delivered, recorded in the session binding as its `## delivery` line.
   if [ -n "$CARD_HOOK" ] && [ -f "$CARD_FILE" ]; then
     _src=$CARD_VERB; [[ $CARD_SOURCE =~ ^[a-z]+$ ]] && _src=$CARD_SOURCE
-    write_card_delivery "delivered — $_src · $(wc -c < "$CARD_FILE" | tr -d '[:space:]') · $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    TZ=UTC printf -v _sent '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+    write_card_delivery "delivered — $_src · $(wc -c < "$CARD_FILE" | tr -d '[:space:]') · $_sent"
   fi
   exit 0
 fi

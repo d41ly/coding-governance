@@ -167,6 +167,7 @@ function renderDeny(act, d) {
 function readFacts(sid, act, root) {
   // The bash the dispatcher runs a `bash` pack with: Git's on Windows, never the WSL launcher a bare `bash` names.
   const [bash] = parsePackCommand('bash "${CLAUDE_PROJECT_DIR}/pyrun.sh"', __dirname);
+  if (!bash) return { ok: false, why: "no bash runs" };
   const r = spawnSync(bash, [path.join(__dirname, "pyrun.sh"), "act_binding.py", "facts", sid, act],
     { cwd: root, encoding: "utf8", timeout: FACTS_BOUND_MS, windowsHide: true });
   if (r.error) return { ok: false, why: r.error.code || r.error.message };
@@ -195,10 +196,10 @@ function main(argv) {
   let d = resolveActCall(payload, facts.value, env);
   if (d.decision === "allow" && d.admit && event === "PermissionRequest") {
     try {
-      fs.writeFileSync(facts.value["admitted-path"], new Date().toISOString() + "\n", { flag: "wx" });
+      fs.writeFileSync(facts.value["admitted-path"], new Date().toISOString() + "\n", { encoding: "utf8", flag: "wx" });
       if (d.mismatch) {
         const held = facts.value["admitted-path"].replace(/\.admitted$/, ".shape-mismatch.json");
-        fs.writeFileSync(held, JSON.stringify({ act, parts: d.mismatch, at: new Date().toISOString() }) + "\n");
+        fs.writeFileSync(held, JSON.stringify({ act, parts: d.mismatch, at: new Date().toISOString() }) + "\n", { encoding: "utf8" });
       }
     } catch (e) {
       d = { decision: "deny", rule: "unnamed-call", why: e.code === "EEXIST" ? "the named call was admitted already, and runs once"

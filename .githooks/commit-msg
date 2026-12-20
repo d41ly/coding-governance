@@ -55,13 +55,13 @@ trap 'write_signal_refusal TERM 143' TERM
 # supervisor counts a commit item done only with it (TOOL-dWellOiledMachine-6). A write that fails is
 # silent: the witness is evidence, never a gate on the commit.
 write_commit_witness() { # hook name · message file or "" -> the one witness line
-  local c t m="-"
+  local c t m="-" at; TZ=UTC printf -v at '%(%Y-%m-%dT%H:%M:%SZ)T' -1
   c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
   t=$(git write-tree 2>/dev/null) || t="-"
   if [ -n "$2" ] && [ -f "$2" ]; then
     m=$( { sha1sum "$2" 2>/dev/null || shasum "$2" 2>/dev/null; } | cut -c1-8)
   fi
-  mkdir -p "$c/gov" 2>/dev/null && printf '%s %s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${t:0:8}" "${m:--}" >> "$c/gov/commit-witness.log" 2>/dev/null
+  mkdir -p "$c/gov" 2>/dev/null && printf '%s %s %s %s\n' "$at" "$1" "${t:0:8}" "${m:--}" >> "$c/gov/commit-witness.log" 2>/dev/null
   return 0
 }
 

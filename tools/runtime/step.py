@@ -42,6 +42,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import launch  # noqa: E402  (its inline resolve_kit_dir; a kit imports no sibling kit)
 import next as next_verb  # noqa: E402  (the terminal line `next.py --tail` prints)
 import supervise  # noqa: E402  (run_kit_tool, resolve_common_dir, read_utc_now)
@@ -295,7 +296,7 @@ def run_step_plant(case):
     except (LookupError, OSError, subprocess.SubprocessError) as exc:
         misses.append(f"unarmed · {exc}")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
     return misses
 
 

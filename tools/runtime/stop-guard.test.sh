@@ -685,13 +685,16 @@ OUT=$(printf '%s' "$(build_payload "$F")" | STOP_GUARD_TEST_COUNT="$TMP/drv4.cou
 R=$(extract_reason "$OUT")
 check_same "U28 AC4 the stop through the resolved driver exits 0" "$RC" "0"
 check_hit  "$R" "block 1/6" "U28 AC4 the open run blocks"
-check_same "U28 AC4 the resolved stub counts one --liveness and the decoy none" "$(cat "$TMP/drv4.count" 2>/dev/null)|$(cat "$TMP/decoy.count" 2>/dev/null)" "x|"
+_drv=""; [ ! -f "$TMP/drv4.count" ] || _drv=$(<"$TMP/drv4.count")
+_dcy=""; [ ! -f "$TMP/decoy.count" ] || _dcy=$(<"$TMP/decoy.count")
+check_same "U28 AC4 the resolved stub counts one --liveness and the decoy none" "$_drv|$_dcy" "x|"
 check_hit  "$R" "drv4/unattended.sh --abort fxFix" "U28 AC4 the abort command names the resolved directory's driver"
 rm -f "$DRV4/unattended.sh" "$TMP/decoy.count"
 F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
 OUT=$(printf '%s' "$(build_payload "$F")" | node "$KIT4/stop-guard.js" 2>"$TMP/err"); RC=$?
 derive_sidecar "$F" >/dev/null
-check_same "U28 AC4 with no driver at the resolved directory the stop reads no verdict, the decoy unrun" "$RC|$(read_field "$_sidecar" reason)|$(cat "$TMP/decoy.count" 2>/dev/null)" "0|liveness-unreadable|"
+_dcy=""; [ ! -f "$TMP/decoy.count" ] || _dcy=$(<"$TMP/decoy.count")
+check_same "U28 AC4 with no driver at the resolved directory the stop reads no verdict, the decoy unrun" "$RC|$(read_field "$_sidecar" reason)|$_dcy" "0|liveness-unreadable|"
 
 # ---- AC18: the two bounds side by side — the default under the harness cap, the cap pinned at 8.
 check_same "AC18 BLOCKS_DEFAULT <= HARNESS_CONSECUTIVE_CAP" \

@@ -72,7 +72,6 @@ import os
 import pathlib
 import re
 import secrets
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -84,7 +83,9 @@ if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from backlog import resolve_kit_dir  # noqa: E402  the kit's inline copy of the sibling resolver
 import build_records  # noqa: E402  the host rule the run-state file's `host:` is read against
+from build_records import FX_REMOTE  # noqa: E402  the fixtures' one remote name
 import gov_record  # noqa: E402  the door, whose closing verbs `--door-closing` grows in this process only
+from history_store import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import record_kinds  # noqa: E402  the registry `gov_record.py new quiesce` reads, copied into each clone
 from tree_lib import scan_bash  # noqa: E402  the kit's one bash resolver
 
@@ -207,12 +208,12 @@ class World:
         self.write_clone_config(a)
         self.run_git(a, "add", "-A")
         self.run_git(a, "commit", "-q", "--no-verify", "-m", "the door fixture's base")
-        self.run_git(a, "remote", "add", "origin", str(self.origin))
-        self.run_git(a, "push", "-q", "origin", "main")
-        self.run_git(a, "remote", "set-head", "origin", "-a")
+        self.run_git(a, "remote", "add", FX_REMOTE, str(self.origin))
+        self.run_git(a, "push", "-q", FX_REMOTE, "main")
+        self.run_git(a, "remote", "set-head", FX_REMOTE, "-a")
         self.run_git(self.top, "clone", "-q", str(self.origin), str(self.clones["b"]))
         self.write_clone_config(self.clones["b"])
-        self.run_git(self.clones["b"], "remote", "set-head", "origin", "-a")
+        self.run_git(self.clones["b"], "remote", "set-head", FX_REMOTE, "-a")
         for sid, (clone, _user) in SESSIONS.items():
             self.write_binding(sid, "node", clone)
 
@@ -428,7 +429,7 @@ def check_node_case(w, case, check_run, check_fact):
                       0, f"lease — {unit_tail} · released withdrawn")
             check_fact("s1's unit lease reads withdrawn", w2.read_lease_status(unit_tail) == "withdrawn")
         finally:
-            shutil.rmtree(w2.top, ignore_errors=True)
+            remove_tree(w2.top)
     elif case == "node-prune":
         check_run("s2 posts on its own ref of the build", *w.write_post("s2", FX), 0, "mail — posted")
         mail_b = f"refs/gov/mail/{FX}/b/s2"
@@ -513,19 +514,19 @@ def derive_token():
 def write_raw_commit(w, ref, msg, parent):
     """A gov-claim commit of `msg` on `parent` pushed raw from clone `a` to `ref`, past every door; its sha."""
     a = w.clones["a"]
-    w.run_git(a, "fetch", "-q", "origin", f"+{ref}:refs/fx/raw")
+    w.run_git(a, "fetch", "-q", FX_REMOTE, f"+{ref}:refs/fx/raw")
     p = subprocess.run(["git", "commit-tree", w.run_git(a, "mktree"), "-p", parent, "-m", msg], cwd=str(a),
                        capture_output=True, text=True, encoding="utf-8", input="",
                        env=dict(derive_env(None), **GOV_CLAIM_ENV))
     c = p.stdout.strip()
-    w.run_git(a, "push", "-q", "origin", f"{c}:{ref}")
+    w.run_git(a, "push", "-q", FX_REMOTE, f"{c}:{ref}")
     return c
 
 
 def write_raw_witness(w, ref, value):
     """The remote's lease `ref` renewed raw, its record's `witness` key `value`."""
     tip = w.read_remote_ref(ref)
-    w.run_git(w.clones["a"], "fetch", "-q", "origin", f"+{ref}:refs/fx/raw")
+    w.run_git(w.clones["a"], "fetch", "-q", FX_REMOTE, f"+{ref}:refs/fx/raw")
     msg = re.sub(r"(?m)^witness: .*$", f"witness: {value}", w.run_git(w.clones["a"], "log", "-1", "--format=%B", tip))
     return write_raw_commit(w, ref, msg, tip)
 
@@ -771,7 +772,7 @@ def check_raised_case():
         misses.append(f"the run ended at {type(exc).__name__}: {exc}")
     finally:
         BLOCK_COPIES = kept
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
     said = out.getvalue()
     wants = [f"{SAY}: {c} · {w}" for c in ("unwired", "namespace-coverage") for w in ("raised ValueError", "MISSED")]
     misses += [f"no line opens «{w}»" for w in (*wants, f"{SAY}: host-parity · held", f"{SAY}: 3 case(s) · 2 missed")
@@ -908,7 +909,7 @@ def check_case(case, verb, closing):
                     f"door — refused · refs/gov/leases/{unit_tail} · forged-tombstone")
                 check_fact("no quiesce · the unit lease stays live", w2.read_lease_status(unit_tail) == "live")
             finally:
-                shutil.rmtree(w2.top, ignore_errors=True)
+                remove_tree(w2.top)
         elif case in NODE_CASES:
             check_node_case(w, case, check_run, check_fact)
         elif case in TOKEN_CASES:
@@ -921,7 +922,7 @@ def check_case(case, verb, closing):
             check_run("run_build_push with a beat naming s2", rc, out, 1,
                 f"door — refused · refs/gov/leases/{FX}/build · cross-session")
     finally:
-        shutil.rmtree(w.top, ignore_errors=True)
+        remove_tree(w.top)
     return not misses, lines + [f"{SAY}: {case} · miss · {m}" for m in misses]
 
 
@@ -932,7 +933,7 @@ def run_fenced_push(w):
     lease = f"refs/gov/leases/{FX}/build"
     tip = w.read_remote_ref(lease)
     a = w.clones["a"]
-    w.run_git(a, "fetch", "-q", "origin", f"+{lease}:refs/gov/remote/leases/{FX}/build")
+    w.run_git(a, "fetch", "-q", FX_REMOTE, f"+{lease}:refs/gov/remote/leases/{FX}/build")
     record = w.run_git(a, "log", "-1", "--format=%B", tip).replace("session: s1", "session: s2")
     tree = w.run_git(a, "mktree")
     beat = subprocess.run(["git", "commit-tree", tree, "-p", tip, "-m", record], cwd=str(a), capture_output=True,
@@ -972,6 +973,75 @@ def run_cases(cases, verb, closing):
     return missed
 
 
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
@@ -987,6 +1057,9 @@ def main(argv):
     if a.list:
         print("\n".join(CASES))
         return 0
+    if not a.case:
+        check_suite_grant(os.path.basename(sys.argv[0]), "the record door fixtures leg")
+        os.environ.pop("CLAUDECODE", None)   # a child this suite starts is not asked again
     return 1 if run_cases((a.case,) if a.case else CASES, a.verb, a.closing) else 0
 
 

@@ -16,7 +16,7 @@
 # WHAT THIS DOES NOT CHECK: that the directory it finds holds a driver this kit's packs agree with; the
 # packs read the driver's output, and its version is the kit version gate's question.
 set -u
-HERE=$(cd "$(dirname "$0")" && pwd)
+HERE=${0//\\//}; [[ $HERE == */* ]] || HERE=./; HERE=${HERE%/*}; HERE=$(cd "$HERE" && pwd)
 
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
 resolve_python() {

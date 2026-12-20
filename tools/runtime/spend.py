@@ -40,13 +40,13 @@ import math
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import act  # noqa: E402
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import hosts  # noqa: E402
 import launch  # noqa: E402
 import ledgers  # noqa: E402
@@ -345,7 +345,7 @@ def run_fixture(plant=None):
                 write_fixture_files(repo, {".governance/policy.toml": text})
                 run_fixture_git(repo, "add", "-A")
                 run_fixture_git(repo, "commit", "-q", "--no-verify", "--allow-empty", "-m", "policy")
-                run_fixture_git(repo, "push", "-q", "origin", "main")
+                run_fixture_git(repo, "push", "-q", FX_REMOTE, "main")
 
             def read_run():
                 return (repo / "memory" / "builds" / HZ / "RUN.md").read_text(encoding="utf-8")
@@ -356,11 +356,11 @@ def run_fixture(plant=None):
             for slug in FX_BUILDS:   # every unit open while its acts are planted: the record door needs an anchor
                 write_build(slug, "OPEN")
             run_fixture_git(top, "init", "-q", "--bare", "--template=", str(top / "o.git"))
-            run_fixture_git(repo, "remote", "add", "origin", (top / "o.git").as_posix())
+            run_fixture_git(repo, "remote", "add", FX_REMOTE, (top / "o.git").as_posix())
             set_policy('[trace]\ncost = "tokens+wall"\n')
             run_fixture_git(top / "o.git", "symbolic-ref", "HEAD", "refs/heads/main")
-            run_fixture_git(repo, "fetch", "-q", "origin")
-            run_fixture_git(repo, "remote", "set-head", "origin", "main")
+            run_fixture_git(repo, "fetch", "-q", FX_REMOTE)
+            run_fixture_git(repo, "remote", "set-head", FX_REMOTE, "main")
             planted = [write_fixture_act(repo, top, *row) for row in FX_ACTS]
             check("the plant wrote each act record through write_act_record",
                   all(rc == 0 and any(ln.startswith("wrote ") for ln in lines) for _a, rc, lines in planted),
@@ -425,7 +425,7 @@ def run_fixture(plant=None):
     except (OSError, ValueError, LookupError, subprocess.SubprocessError) as exc:
         check("the fixture ran", False, exc)
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
     print("%s: %s — %d case(s) · %d failed" % (SAY, "FAIL" if bad else "PASS", len(seen), len(bad)))
     return 1 if bad else 0
 

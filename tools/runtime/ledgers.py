@@ -54,7 +54,6 @@ import os
 import pathlib
 import re
 import secrets
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,6 +61,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
 import journal  # noqa: E402
 import launch  # noqa: E402
 import locks  # noqa: E402
@@ -637,7 +637,7 @@ class Fixture:
             os.environ.pop("GOV_NODE_HOME", None)
         else:
             os.environ["GOV_NODE_HOME"] = self.saved
-        shutil.rmtree(self.top, ignore_errors=True)
+        remove_tree(self.top)
 
 
 def run_case_charge():

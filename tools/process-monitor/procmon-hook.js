@@ -144,7 +144,7 @@ function runPython(args, opts) {
     .filter((c) => typeof c === 'string' && c)
   let done
   for (const exe of launchers) {
-    done = spawnSync(exe, args, opts)
+    done = spawnSync(exe, args, { ...opts, encoding: 'utf8' })
     if (!((done.error && done.error.code === 'ENOENT') || done.status === 9009)) return done
   }
   return done

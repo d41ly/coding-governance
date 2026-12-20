@@ -1439,7 +1439,7 @@ if ! command -v node >/dev/null 2>&1 || [ -z "$wom73_sg" ]; then
   echo "skip WOM73 AC2 the write gate on a no-kit card: no node, or no scratch-guard.js resolves beside this checker"
 else
   wom73_spec=memory/builds/zNoKit/spec/2026-12-07-spec-TOOL-zNoKit-1.md
-  wom73_route=$(printf '## route\n- build: zNoKit\n- unit: TOOL-zNoKit-1 · spec %s' "$wom73_spec")
+  wom73_route=$'## route\n- build: zNoKit\n- unit: TOOL-zNoKit-1 · spec '"$wom73_spec"
   for r in "$NK" "$KR"; do
     mkdir -p "$r/${wom73_spec%/*}" "$r/src"
     printf 'MEMORY_ROOT=memory\nROUTED_PATHS=src/\n' > "$r/.memory-tree.conf"
@@ -1649,7 +1649,7 @@ check_eq "WOM23 AC6 an unmeasured cap loads the card alone and says so" \
   "load — card only: the hook output cap is unmeasured for claude-code|$WL_NEXT" "$(read_load_tail)"
 write_load_cap 100000
 # AC3 — a compaction's replay ends with the next — line, after now —; a silent verb is the terminal line.
-wl_pay=$(printf '{"session_id":"%s-wl1","source":"compact","hook_event_name":"SessionStart"}' "$NONCE")
+printf -v wl_pay '{"session_id":"%s-wl1","source":"compact","hook_event_name":"SessionStart"}' "$NONCE"
 printf '%s' "$wl_pay" | (cd "$WL" && GOV_HARNESS_TABLES="$WL_TAB" bash "$CHECK" --card --replay > "$CARD_OUT" 2>&1); got=$?
 check_eq "WOM23 AC3 a compact replay exits 0, its last line the next — line, now — before it" "0|$WL_NEXT|now" \
   "$got|$(tail -1 "$CARD_OUT")|$(grep -v -e '^map-line-' -e '^load — ' "$CARD_OUT" | tail -2 | head -1 | cut -c1-3)"
@@ -1934,7 +1934,7 @@ check_eq "K13 --card --check prints one POINTERS line per missing word" "1" "$(g
 # the line fails `--card --check` naming `sessions`. Staged against a pointers writer omitting the line, or one
 # listing every binding, a row reds.
 eval "$(awk '/^render_sessions_line\(\) \{ /,/^}$/' "$CHECK")"
-K35_SN=$(ROOT="$CCLONE" MC_DIR="$(dirname "$CHECK")" resolve_kit_file runtime session_node.py)
+K35_SN=$(ROOT="$CCLONE" MC_DIR="${CHECK%/*}" resolve_kit_file runtime session_node.py)
 K35_S1=35000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa; K35_S2=35000002-bbbb-4bbb-8bbb-bbbbbbbbbbbb; K35_S3=35000003-cccc-4ccc-8ccc-cccccccccccc
 mkdir -p "$TMP/k35t" "$TMP/k35c"
 for k35_f in "${K35_SN%/*}"/harnesses/*.toml; do cp "$k35_f" "$TMP/k35t/"; done
@@ -1944,7 +1944,7 @@ for k35_f in "${K35_SN%/*}"/harnesses/*.toml; do cp "$k35_f" "$TMP/k35t/"; done
 for k35_s in "$K35_S1:zSess35" "$K35_S2:zSess35" "$K35_S3:zOther35"; do
   (cd "$CWT" && "$MC_PY" "$CARD_SB" set "${k35_s%%:*}" build "${k35_s#*:}")
 done
-render_k35_line() { ( ROOT="$CWT" MC_DIR="$(dirname "$CHECK")" CARD_TMP="$TMP/k35c" CARD_CLAIMS_BOUND=60 \
+render_k35_line() { ( ROOT="$CWT" MC_DIR="${CHECK%/*}" CARD_TMP="$TMP/k35c" CARD_CLAIMS_BOUND=60 \
   GOV_HARNESS_TABLES="$TMP/k35t" AI_AGENT=claude-code_k35 render_sessions_line "$1" ); }
 check_eq "K35 AC6 the sessions — line lists zSess35's two bindings with their listed status, not zOther35's" \
   "sessions — ${K35_S1:0:8} running · ${K35_S2:0:8} idle" "$(render_k35_line zSess35)"

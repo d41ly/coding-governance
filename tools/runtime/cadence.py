@@ -70,7 +70,6 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -78,6 +77,7 @@ import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import hosts  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
@@ -502,9 +502,9 @@ def run_cadence_plant(case) -> int:
             (clone / ".governance" / "policy.toml").write_text(policy, encoding="utf-8", newline="\n")
         run_git("add", "-A", cwd=clone)
         run_git("commit", "-q", "--no-verify", "-m", "base", cwd=clone)
-        run_git("remote", "add", "origin", str(origin), cwd=clone)
-        run_git("push", "-q", "origin", "main", cwd=clone)
-        run_git("remote", "set-head", "origin", "-a", cwd=clone)
+        run_git("remote", "add", FX_REMOTE, str(origin), cwd=clone)
+        run_git("push", "-q", FX_REMOTE, "main", cwd=clone)
+        run_git("remote", "set-head", FX_REMOTE, "-a", cwd=clone)
         # The session's I17 binding on the fleet tag `daily-agent` maps to, which the record door asks of a lease write.
         p = subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", "s-fx", "node", "a"], cwd=clone,
                            env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
@@ -572,10 +572,10 @@ def run_cadence_plant(case) -> int:
             check_case("host requesting-node not ready" in out and measure_runs() == 0 and not read_chain(day),
                        "AC5 a row ran on a host that refused")
         elif case == "unreachable":
-            run_git("remote", "set-url", "origin", str(top / "missing.git"), cwd=clone)
+            run_git("remote", "set-url", FX_REMOTE, str(top / "missing.git"), cwd=clone)
             for _ in range(3):
                 run_tick()
-            run_git("remote", "set-url", "origin", str(origin), cwd=clone)
+            run_git("remote", "set-url", FX_REMOTE, str(origin), cwd=clone)
             check_case(measure_runs() == 0 and not read_chain(day), "AC7 a wake with no answering remote ran or wrote")
             rc, state = run_kit_verb("loop", "budget.py", "state", "--key", f"run/{FX_NAME}/{day}")
             run_tick()
@@ -611,7 +611,7 @@ def run_cadence_plant(case) -> int:
                        and all(any(ln.startswith(f"cadence — {n} ") for ln in last) for n, _, _ in FX_KEYED[1:]),
                        "1000 AC3 the tick with no session id did not refuse fx-session and go on to each later row")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
     for why in misses:
         print(f"cadence: fixture · {case} · MISSED {why}")
     if not misses:

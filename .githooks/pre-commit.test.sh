@@ -340,7 +340,7 @@ cd "$tmp" || exit 2
 # otherwise starts with INT ignored, and an ignored signal cannot be trapped.
 w=$tmp/witness; mkdir -p "$w" && cd "$w" || exit 2
 git init -q --template= -b main
-mkdir hk; for h in pre-commit commit-msg pre-rebase; do cp "$(dirname "$HOOK")/$h" hk/$h; chmod +x hk/$h; done
+mkdir hk; for h in pre-commit commit-msg pre-rebase; do cp "${HOOK%/*}/$h" hk/$h; chmod +x hk/$h; done
 git config core.hooksPath hk
 log=$(git rev-parse --path-format=absolute --git-common-dir)/gov/commit-witness.log
 echo a > a; git add a; git commit -q -m first; ck "AC11 a commit on the default branch succeeds" $? 0
@@ -366,7 +366,7 @@ for h in pre-commit commit-msg pre-rebase; do
     set +m
     for _ in $(seq 1 100); do [ -s "$w/stall.pid" ] && break; sleep 0.1; done
     kill -s "$sig" "$hpid" 2>/dev/null
-    kill -s TERM "$(cat "$w/stall.pid" 2>/dev/null)" 2>/dev/null
+    [ ! -f "$w/stall.pid" ] || kill -s TERM "$(<"$w/stall.pid")" 2>/dev/null
     wait "$hpid"; rc=$?
     want=143; [ "$sig" = INT ] && want=130
     [ "$rc" = "$want" ] && [ "$(grep -c "SIG$sig" "$w/err")" = 1 ] && [ "$(wc -l < "$log")" = "$before" ]

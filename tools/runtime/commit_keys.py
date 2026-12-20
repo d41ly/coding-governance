@@ -410,7 +410,7 @@ def write_keys_policy(clone, text) -> None:
     (clone / ".governance" / "policy.toml").write_text(text, encoding="utf-8", newline="\n")
     bindings.run_fixture_git(clone, "add", ".governance/policy.toml")
     bindings.run_fixture_git(clone, "commit", "-q", "--no-verify", "-m", "policy")
-    bindings.run_fixture_git(clone, "push", "-q", "--no-verify", "origin", "HEAD:refs/heads/main")
+    bindings.run_fixture_git(clone, "push", "-q", "--no-verify", bindings.FX_REMOTE, "HEAD:refs/heads/main")
 
 
 def read_fixture_committer(fx, clone, act_id) -> dict:

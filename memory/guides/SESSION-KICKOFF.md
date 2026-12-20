@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-20T01:46:38+02:00 @ 7d17b82584b06df24de742e383029ebecfea4fc4
+last-audit: 2026-12-20T03:13:21+02:00 @ 104fd438d001ff7ab68669a5b603073440bde64d
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 4c573e1f84f63d559f91913f09213f69827f135e
+last-body-change: 104fd438d001ff7ab68669a5b603073440bde64d
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -224,5 +224,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
   default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
   made in one. `TOOL-dWellOiledMachine-1010`.
+- A pass built beside another works in a clone under `%TEMP%/<short>` and hands back a patch: the harness refuses its
+  Edit and Write in a sibling worktree of the same session. The main loop then dispatches and lands the patches in the
+  specs' declared `order`, which `--dispatch` check 49 enforces. `TOOL-dWellOiledMachine-1009`.
 - Every gate, hook and the lander resolve python through `tools/lib/resolve-python.sh`, which refuses a launcher below the floor `tools/lib/python-floor.txt` declares; `bash tools/lib/python-floor.sh preflight` names each candidate and the install command (`help/python-floor.md`, `TOOL-dSafePassage-11`).
 [/memory/guides/SESSION-KICKOFF.md]

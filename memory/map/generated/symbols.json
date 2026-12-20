@@ -6635,6 +6635,11 @@
     {
       "id": "checkCandidate",
       "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
+      "id": "checkCandidate",
+      "kind": "function",
       "file": "tools/runtime/stop-guard.js"
     },
     {
@@ -6736,6 +6741,11 @@
       "id": "checkFile",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "checkFile",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "checkFile",
@@ -13500,6 +13510,11 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
@@ -13601,6 +13616,46 @@
       "id": "check_suite_grant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "check_suite_grant",
@@ -42503,6 +42558,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "renderKeyed",
+      "kind": "function",
+      "file": "tools/workflows/unit-harness-probe.js"
+    },
+    {
       "id": "renderLeakDeny",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
@@ -49038,6 +49098,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "runAgent",
+      "kind": "function",
+      "file": "tools/workflows/unit-harness-probe.js"
+    },
+    {
       "id": "runBothViews",
       "kind": "function",
       "file": "tools/workflows/script-views.js"
@@ -49120,6 +49185,11 @@
     {
       "id": "runProbe",
       "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
+      "id": "runProbe",
+      "kind": "function",
       "file": "tools/runtime/stop-guard.js"
     },
     {
@@ -49166,6 +49236,11 @@
       "id": "runTreeKill",
       "kind": "function",
       "file": "tools/runtime/visual-capture.js"
+    },
+    {
+      "id": "runUnit",
+      "kind": "function",
+      "file": "tools/workflows/unit-harness-probe.js"
     },
     {
       "id": "runVisualDriver",
@@ -56471,6 +56546,11 @@
       "id": "scanBash",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "scanBash",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "scanBash",
@@ -66436,6 +66516,11 @@
       "id": "wrongShellAt",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "wrongShellAt",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "wrongShellAt",

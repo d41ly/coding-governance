@@ -23,7 +23,7 @@ function runTreeKill() {
   if (!proc || proc.exitCode !== null || proc.signalCode !== null) return;
   try {
     if (process.platform === "win32") {
-      spawnSync("taskkill", ["/F", "/T", "/PID", String(proc.pid)], { stdio: "ignore", timeout: 30000 });
+      spawnSync("taskkill", ["/F", "/T", "/PID", String(proc.pid)], { stdio: "ignore", encoding: "utf8", timeout: 30000 });
     } else {
       process.kill(-proc.pid, "SIGKILL");
     }
@@ -135,7 +135,7 @@ async function runVisualDriver(req) {
       const text = await readValue("document.body ? document.body.innerText : ''");
       const shot = await runCommand("Page.captureScreenshot", { format: "png" });
       const png = path.join(req.out, `${++n}.png`);
-      fs.writeFileSync(png, Buffer.from(shot.data || "", "base64"));
+      fs.writeFileSync(png, shot.data || "", { encoding: "base64" });
       captures.push({ page: page.page, viewport: `${w}x${h}`, navigated, measured, console: state.console, probes,
         text: text || "", png });
     }

@@ -1021,7 +1021,7 @@ if [ -z "$DECIDE" ]; then
   elif [ -z "$_ss_module" ]; then
     echo "pre-push: the secret scan did NOT run — the runtime kit's secret_scan.py is installed neither under '$top' nor beside this hook." >&2
   else
-    _ss_out=$(cd "$top" && printf '%s' "$push_refs" | "$_ss_py" "$_ss_module" publish "${RUNLOG_ARG1:-origin}" 2>&1); _ss_rc=$?
+    _ss_out=$(cd "$top" && printf '%s' "$push_refs" | "$_ss_py" "$_ss_module" publish "${RUNLOG_ARG1:--}" 2>&1); _ss_rc=$?
     _ss_out=${_ss_out//$'\r'/}
     [ -z "$_ss_out" ] || printf 'pre-push: %s\n' "${_ss_out//$'\n'/$'\n'pre-push: }" >&2
     while IFS= read -r _ss_l; do

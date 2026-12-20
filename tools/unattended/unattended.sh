@@ -2553,10 +2553,10 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   # a queued record's `last-fetch`, which `write_gov_queue` ages.
   if [ "$pol" != cached ] && [ -n "${GOVFEED_DIR%$'\r'}" ]; then
     TZ=UTC printf -v lf '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-    CL_LFT=""
+    unset CL_LFT
     { derive_temp_path CL_LFT "${GOVFEED_DIR%$'\r'}/gov-last-fetch" && printf '%s\n' "$lf" >"$CL_LFT" \
       && mv -f "$CL_LFT" "${GOVFEED_DIR%$'\r'}/gov-last-fetch"; } 2>/dev/null \
-      || { [ -z "$CL_LFT" ] || rm -f "$CL_LFT"; }
+      || { [ -z "${CL_LFT:-}" ] || rm -f "$CL_LFT"; }
   fi
   GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "$CLAIM_CACHE/" "$LEASE_CACHE/" >"$d/refs" 2>/dev/null
   if [ "$pol" = cached ] && [ -n "${CL_QUEUED#*$'\t'}" ]; then
@@ -3121,7 +3121,7 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   if [ "$rc" = 2 ]; then
     [ -z "${GOVREF_GITDIR:-}" ] || rf="$GOVREF_GITDIR/pre-push-refusal"
     if [ -n "$rf" ] && [ "$rf" -nt "$s" ]; then
-      { IFS=$'\t' read -r tok _ <"$rf"; } 2>/dev/null || :
+      { IFS= read -r tok <"$rf"; } 2>/dev/null || :; tok=${tok%%$'\t'*}
       GOVREF_WHY="$GOVREF_WHY · a pre-push refusal was recorded during this push: ${tok:-an empty refusal file}"
     fi
     hd=$(git symbolic-ref -q "refs/remotes/$GOVREF_REMOTE/HEAD" 2>/dev/null) || hd=""
@@ -4189,7 +4189,7 @@ write_mail_notice() { # file · notice · fetch-seconds · [id kind to]... -> 0 
 # notice adds each as `<id> (via mirror: <subject>)`; where the mirror answers nothing it prints one
 # ` · mirror absent (<why>)` line on stderr, so its own line, which the kickoff engine reads, keeps its bytes.
 read_mirror_mail() { # slug · the local rows -> 0 printing `id TAB subject` per held row; 1 printing why none was read
-  local f rc kinds skip=" "
+  local f rc kinds line skip=" "
   local -a row=()
   f=$(mktemp -d) || { echo "no scratch directory to hold the mirror's answer"; return 1; }
   run_runtime_tool mirror.py get refs/gov/mail/ >"$f/log"; rc=$?
@@ -4200,13 +4200,15 @@ read_mirror_mail() { # slug · the local rows -> 0 printing `id TAB subject` per
   esac
   kinds=$(read_mail_kinds) || { echo "$kinds"; rm -rf "$f"; return 1; }
   derive_mail_rows "$f/log" refs/gov/ "${kinds//$'\n'/ }" /dev/null >"$f/rows"
-  while IFS=$'\t' read -r -a row; do   # the local ids, and every id a local or held row answers
-    [ -z "${row[0]:-}" ] || skip+="${row[0]} "
+  while IFS= read -r line; do   # the local ids, and every id a local or held row answers: a local row's eighth field
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"
+    [ -z "${row[0]:-}" ] || skip+="${row[0]} "; [ "${row[7]:-none}" = none ] || skip+="${row[7]} "
   done <<<"${2:-}"
-  while IFS=$'\t' read -r -a row; do
-    [ "${row[5]:-none}" = none ] || skip+="${row[5]} "
-  done < <(printf '%s\n' "${2:-}"; cat "$f/rows")
-  while IFS=$'\t' read -r -a row; do
+  while IFS= read -r line; do   # a held row's answers is its sixth field, `derive_mail_rows`'s order
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"; [ "${row[5]:-none}" = none ] || skip+="${row[5]} "
+  done <"$f/rows"
+  while IFS= read -r line; do
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"
     case "${row[1]:-}" in answer|ack) continue ;; esac
     case "$skip" in *" ${row[0]:-} "*) continue ;; esac
     check_mail_addressed "${row[2]:-}" "build:$1" || continue
@@ -4283,9 +4285,9 @@ print_mail_notice() { # slug · item or empty · local 0|1 · ring ref or empty 
         n=$((n + 1)); ids="${ids:+$ids }${row[0]}"; keep+=("${row[0]}" "${row[1]:-}" "${row[2]:-}")
       done
       if m=$(read_mirror_mail "$slug" "$rows"); then   # TOOL-dWellOiledMachine-44 S6: what this clone lacks
-        while IFS=$'\t' read -r -a row; do
-          [ -n "${row[0]:-}" ] || continue
-          n=$((n + 1)); ids="${ids:+$ids }${row[0]} (via mirror: ${row[1]:-})"
+        while IFS= read -r line; do
+          [ -n "${line%%$'\t'*}" ] || continue
+          n=$((n + 1)); ids="${ids:+$ids }${line%%$'\t'*} (via mirror: ${line#*$'\t'})"
         done <<<"$m"
       else
         printf 'mail — notice for %s · mirror absent (%s)\n' "$slug" "${m%%$'\n'*}" >&2
@@ -4635,8 +4637,8 @@ check_progress_witness() { # slug · full sha -> 0 progress|wait in LW_VERDICT, 
         "$common_git_dir/gov/progress/$slug.tsv"; then
     LW_VERDICT=progress; return 0
   fi
-  while IFS=$'\t' read -r ref tip; do
-    tip=${tip%$'\r'}
+  while IFS= read -r row; do
+    row=${row%$'\r'}; ref=${row%%$'\t'*}; tip=${row##*$'\t'}
     [ "$tip" = "$full" ] || continue
     row=$(GIT log -1 --format=%B "$tip" 2>/dev/null) || continue
     case $'\n'"${row//$'\r'/}"$'\n' in *$'\nstate: open\n'*) ;; *) continue ;; esac
@@ -5249,7 +5251,7 @@ check_closing_writer() { # slug -> 0 the holder or the owner; 1 neither, CC_WHY
   out=$(print_lease_status build "$slug") || { CC_WHY="the build lease of $slug did not read: ${out##*$'\n'}"; return 1; }
   out=${out%%$'\n'*}; out=${out%$'\r'}
   tag=$(resolve_fleet_tag 2>/dev/null) || tag=-
-  case "$out" in *$'\t'*) IFS=$'\t' read -r l_tail l_tag l_sess l_st l_vd l_ep <<<"$out"; CC_STATUS=$l_st ;; esac
+  case "$out" in *$'\t'*) IFS=$'\x1f' read -r l_tail l_tag l_sess l_st l_vd l_ep <<<"${out//$'\t'/$'\x1f'}"; CC_STATUS=$l_st ;; esac
   if [ "$sid" != absent ] && [ "$l_sess" = "$sid" ] && [ "$l_tag" = "$tag" ] \
     && { [ "$l_vd" = live ] || [ "$l_vd" = held ] || [ "$l_st" = landed ]; }; then return 0; fi
   if [ -t 2 ] && [ "$sid" != absent ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ] \
@@ -5312,8 +5314,8 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
   read_claims quiet || { echo "quiesce — not done · $CL_WHY"; return 2; }
   tag=$(resolve_fleet_tag 2>/dev/null) || tag=-; sid=${CLAUDE_CODE_SESSION_ID:-absent}
   f=$(mktemp) || { echo "quiesce — not done · no scratch file for the question's body"; return 2; }
-  while IFS=$'\t' read -r l_tail l_tag l_sess; do
-    [ -n "$l_tail" ] || continue
+  while IFS= read -r row; do
+    IFS=$'\x1f' read -r l_tail l_tag l_sess <<<"${row//$'\t'/$'\x1f'}"; [ -n "$l_tail" ] || continue
     [ "$l_tag" != "$tag" ] || [ "$l_sess" != "$sid" ] || continue
     printf 'quiesce %s: the build %s is closing; ack this question to stop, or its holder is tombstoned past runtime.act-ceiling\n' "$LEASE_NS/$l_tail" "$slug" >"$f"
     out=$(write_mail_post "$slug" "unit:${l_tail##*/}" question "quiesce $LEASE_NS/$l_tail" none none none "$f" none ceiling); rc=$?
@@ -5333,7 +5335,7 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
     st=""; reply=""; mref=""; mc=""
     for row in "${rows[@]}"; do
       [ "${row%%$'\t'*}" = "${posts[$d]}" ] || continue
-      IFS=$'\t' read -r _ _ _ st _ _ _ _ mref mc reply _ <<<"$row"; break
+      IFS=$'\x1f' read -r _ _ _ st _ _ _ _ mref mc reply _ <<<"${row//$'\t'/$'\x1f'}"; break
     done
     if [ "$st" = acked ] || [ "$st" = answered ]; then ents="${ents:+$ents; }${refs[$d]} ack $reply"
     elif [ -n "$mref" ] && check_deadline_passed "$mref" "$mc" "$secs"; then ents="${ents:+$ents; }${refs[$d]} ceiling $(read_utc_now)"
@@ -5363,7 +5365,7 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
 # <slug> --as withdrawn`. `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease
 # withdrawn` exit 0; `unlease — not done · <why>` exit 2, re-runnable.
 run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
-  local slug="${1:-}" out rc n=0 m=0 l_tail l_tag l_sess ref tip d
+  local slug="${1:-}" out rc n=0 m=0 l_tail ref tip d
   local -a units=() mails=()
   check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
   [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
@@ -5371,7 +5373,7 @@ run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
   [ "$CC_STATUS" != landed ] || { echo "unlease — $slug · landed: its close ends at the lander until deploy.unlease lands"; return 0; }
   write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
   read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
-  while IFS=$'\t' read -r l_tail l_tag l_sess; do [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
+  while IFS= read -r l_tail; do l_tail=${l_tail%%$'\t'*}; [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
   for l_tail in ${units[@]+"${units[@]}"}; do
     out=$(write_lease_tombstone "$slug" "$l_tail"); rc=$?
     printf '%s\n' "$out"
@@ -15804,7 +15806,7 @@ check_spend_close() { # slug -> 0 where the spend check admits or does not resol
     return 0
   fi
   fail 121 "--close is refused while the runtime kit's spend check finds an act of this build whose spend went unrecorded, or a spend cap set under trace.cost none, so the build would close with its spend unknown; each line below names one: $slug"
-  printf '%s\n' "$_sc_out" | sed 's/^/    /'
+  sed 's/^/    /' <<<"$_sc_out"
   return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82

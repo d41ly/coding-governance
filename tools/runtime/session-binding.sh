@@ -210,7 +210,7 @@ case "${1:-}" in
   bind|precompact) ;;
   *) echo "session-binding: the verb is bind or precompact, and was '${1:-}'; nothing ran" >&2; exit 0 ;;
 esac
-HERE="$(cd "$(dirname "$0")" && pwd)" || { echo "session-binding: this hook's own directory does not resolve" >&2; exit 0; }
+HERE=${0//\\//}; [[ $HERE == */* ]] || HERE=./; HERE=${HERE%/*}; HERE="$(cd "$HERE" && pwd)" || { echo "session-binding: this hook's own directory does not resolve" >&2; exit 0; }
 PY=$(resolve_python) || { echo "session-binding: no usable python, so this session was not bound" >&2; exit 0; }
 "$PY" -B "$HERE/session_binding.py" "$1" || echo "session-binding: session_binding.py $1 exited $?, and the session goes ahead" >&2
 exit 0

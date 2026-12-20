@@ -257,15 +257,17 @@ def test_launch():
 
 
 def test_adopter():
-    p = subprocess.run(["bash", str(HERE / "adopt-runtime.sh"), "--check"], capture_output=True, text=True, encoding="utf-8",
+    sh = HERE / "adopt-runtime.sh"
+    p = subprocess.run([hosts.resolve_bash(str(sh)), str(sh), "--check"], capture_output=True, text=True, encoding="utf-8",
                        timeout=120)
     check("AC8 adopt-runtime.sh --check exits 0 in this tree", p.returncode == 0, p.stdout + p.stderr)
     root = pathlib.Path(tempfile.mkdtemp(prefix="rt-"))
     try:
         shutil.copytree(HERE, root / KIT_REL, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
         subprocess.run(["git", "init", "-q"], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
-        p = subprocess.run(["bash", str(root / KIT_REL / "adopt-runtime.sh"), "--check"], capture_output=True,
-                           text=True, encoding="utf-8", timeout=120)
+        sh = root / KIT_REL / "adopt-runtime.sh"
+        p = subprocess.run([hosts.resolve_bash(str(sh)), str(sh), "--check"], capture_output=True, text=True,
+                           encoding="utf-8", timeout=120)
         check("AC8 a copy with no policy kit beside it exits 2 naming policy",
               p.returncode == 2 and "runtime: refused · the policy kit does not resolve" in p.stdout,
               (p.returncode, p.stdout))
@@ -426,6 +428,7 @@ def test_table_parity():
 
 def test_tick_prune():
     tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
+    bash = hosts.resolve_bash(str(tick))
     old = journal.render_line({"v": "1", "t": "1000000000", "p": "runtime", "ev": "once", "class": "stall",
                                "act": "act-old"})
     with tempfile.TemporaryDirectory() as t:
@@ -435,7 +438,7 @@ def test_tick_prune():
         log.parent.mkdir(parents=True, exist_ok=True)
         for mode, survives in (("--dry-run", True), (None, False)):
             log.write_bytes((old + "\n").encode("utf-8"))
-            p = subprocess.run(["bash", str(tick), "--repo", str(repo), *([mode] if mode else [])], env=SCRATCH_ENV,
+            p = subprocess.run([bash, str(tick), "--repo", str(repo), *([mode] if mode else [])], env=SCRATCH_ENV,
                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
             out = (p.stdout + p.stderr).replace("\r", "")
             held = "act-old" in log.read_text(encoding="utf-8")
@@ -976,11 +979,12 @@ def test_facts():
         run_git("config", "core.autocrlf", "false", cwd=repo)
 
         tick = launch.resolve_kit_dir("unattended", "unattended.sh", HERE) / "unattended.sh"
+        bash = hosts.resolve_bash(str(tick))
         drv_env = {**env, "USERNAME": "daily-agent", "USER": "daily-agent", "GOV_RUNLOG": "0",
                    "CLAUDE_CODE_SESSION_ID": "sfacts"}
 
         def run_driver(*args):
-            p = subprocess.run(["bash", str(tick), *args], cwd=repo, env=drv_env, capture_output=True, text=True,
+            p = subprocess.run([bash, str(tick), *args], cwd=repo, env=drv_env, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=600)
             return p.returncode, (p.stdout + p.stderr).replace("\r", "")
 
@@ -1934,11 +1938,12 @@ def test_lease_store():
         host = 'name = "requesting-node"\ntick = "gov-resume-tick"\nremote-time = "http-date"\ncustom-refs = true\n'
         drv_env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
                    "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "slease"}
+        drv = repo / HERE.parent.name / unatt.name / "unattended.sh"
+        bash = hosts.resolve_bash(str(drv))
 
         def run_driver(*args):
-            p = subprocess.run(["bash", str(repo / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=repo,
-                               env=drv_env, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=600)
+            p = subprocess.run([bash, str(drv), *args], cwd=repo, env=drv_env, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=600)
             return p.returncode, (p.stdout + p.stderr).replace("\r", "")
         registry.write_text(shipped.replace(host, host.replace("true", 'false\nfallback = "branch"')), encoding="utf-8",
                             newline="\n")
@@ -2008,9 +2013,10 @@ def test_queue_fence():
         for clone, tag in ((na, "a"), (nb, "b")):   # the record door's writer, bound in each clone (WOM58 §8 F7)
             subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", "sq", "node", tag], cwd=clone,
                            env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        bash = hosts.resolve_bash(str(na / HERE.parent.name / unatt.name / "unattended.sh"))
 
         def run_driver(clone, *args, user="daily-agent"):
-            p = subprocess.run(["bash", str(clone / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=clone,
+            p = subprocess.run([bash, str(clone / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=clone,
                                env={**env, "USERNAME": user, "USER": user}, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=600)
             return p.returncode, (p.stdout + p.stderr).replace("\r", "")
@@ -2254,6 +2260,75 @@ def run_fixture_modules(listing=False, here=HERE) -> int:
     return 1 if failed else 0
 
 
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if sys.argv[1:] == ["--modules", "--list"]:
@@ -2261,6 +2336,10 @@ def main():
     if sys.argv[1:] not in ([], ["--modules"]):
         print("usage: python selftest.py [--modules [--list]]", file=sys.stderr)
         return 2
+    if sys.argv[1:] == ["--modules"]:
+        check_suite_grant(os.path.basename(sys.argv[0]), "the runtime selftest leg")
+        os.environ.pop("CLAUDECODE", None)   # a child this suite starts is not asked again
+        SCRATCH_ENV.pop("CLAUDECODE", None)   # copied at import, and each module's fixture runs under it
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,

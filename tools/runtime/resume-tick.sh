@@ -125,7 +125,7 @@ set -u
 # kit's, which an adopter may home at another path, so they are found by the resolver and never
 # beside this file. An empty derivation refuses naming what it looked for; a path composed from an
 # empty root would name a file at the filesystem root.
-KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
+KIT_DIR=${0//\\//}; [[ $KIT_DIR == */* ]] || KIT_DIR=./; KIT_DIR=${KIT_DIR%/*}; KIT_DIR="$(cd "$KIT_DIR" && pwd)"
 [ -n "$KIT_DIR" ] || { echo "resume-tick: REFUSED — could not derive the kit directory from \$0 ($0), so neither driver.sh nor the runtime siblings can be found" >&2; exit 2; }
 DRIVER_DIR=$("$BASH" "$KIT_DIR/driver.sh" --dir </dev/null) && DRIVER_DIR=$(cd "$DRIVER_DIR" && pwd) \
   || { echo "resume-tick: REFUSED — driver.sh found no unattended kit, and --liveness is the only predicate this tick acts on" >&2; exit 2; }
@@ -467,7 +467,7 @@ read_liveness() { # worktree · slug
   out=$(cd "$1" && bash "$DRIVER" --liveness "$2" 2>&1 </dev/null); RL_RC=$?
   RL_FIRST=$(printf '%s\n' "$out" | grep -m 1 '^UNATTENDED check')
   [ -n "$RL_FIRST" ] || RL_FIRST=$(printf '%s\n' "$out" | grep -m 1 -v '^unattended: NOTE')
-  [ -n "$RL_FIRST" ] || RL_FIRST=$(printf '%s\n' "$out" | head -n 1)
+  [ -n "$RL_FIRST" ] || RL_FIRST=${out%%$'\n'*}
   RL_VERDICT=$(printf '%s\n' "$out" | sed -n 's/^verdict: //p' | head -n 1)
   RL_PID=$(printf '%s\n' "$out" | sed -n 's/^pid: //p' | head -n 1)
   RL_ALIVE=$(printf '%s\n' "$out" | sed -n 's/^pid-alive: //p' | head -n 1)
@@ -597,7 +597,7 @@ run_tick() { # worktree · slug · session · host · record
     print_decision "$slug" "$wt" "skip · STALE OVER A LIVE PID · pid $RL_PID is alive and this tick did not launch it, so nothing is killed or launched"; return 0
   fi
   n=$((RT_TOTAL + 1))
-  utc=$(date -u +%Y-%m-%dT%H:%M:%SZ); stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  TZ=UTC printf -v utc '%(%Y-%m-%dT%H:%M:%SZ)T' -1; TZ=UTC printf -v stamp '%(%Y%m%dT%H%M%SZ)T' -1
   out="$sidecar/resume.$slug.$stamp.out"; launcher="$sidecar/resume.$slug.$stamp.sh"
   if [ "$DRY_RUN" = 1 ]; then print_decision "$slug" "$wt" "resumed · attempt $n · out $out"; return 0; fi
   # The sidecar dir first: the login answer lands in a file there (see check_login) and the attempt
@@ -652,7 +652,7 @@ run_tick() { # worktree · slug · session · host · record
   # the pid, LAST because `System Idle Process` has spaces. `absent` where a probe answered nothing.
   # ponytail: the image rides through sed unescaped; a `&` in an image name would garble it into a
   # mismatch that reads `no`, the safe side. `|` is the delimiter because an image may not carry it.
-  lutc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  TZ=UTC printf -v lutc '%(%Y-%m-%dT%H:%M:%SZ)T' -1
   limg=$(read_pid_image "$RD_PID") || limg=absent
   sed -i "\$ s|\$| launched $RD_PID $lutc ${limg:-absent}|" "$log"
   add_health_event "$TICK_HEALTH_LOG" resume-tick run-resumed "$slug attempt $n session $sid killed ${killed:-none}"
@@ -707,7 +707,7 @@ run_held_restart() { # worktree · slug · record
   if ! [[ $fire =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || [ -z "$RR_HELDAT" ]; then
     print_decision "$slug" "$wt" "skip · HELD · resume-owed unreadable"; return 0
   fi
-  now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  TZ=UTC printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
   if [ "$now" \< "$fire" ]; then print_decision "$slug" "$wt" "skip · HELD · fire $fire"; return 0; fi
   sidecar=$(cd "$wt" && resolve_sidecar_dir) || { echo "resume-tick: $slug · $wt · liveness probe failed: the sidecar root cannot be derived in this worktree"; return 0; }
   case "$sidecar" in /*|[A-Za-z]:*) ;; *) sidecar="$wt/$sidecar" ;; esac
@@ -728,7 +728,7 @@ run_held_restart() { # worktree · slug · record
     print_decision "$slug" "$wt" "skip · ATTEMPTS EXHAUSTED · last $lastutc · out $lastout"; return 0
   fi
   n=$((RT_TOTAL + 1))
-  utc=$(date -u +%Y-%m-%dT%H:%M:%SZ); stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  TZ=UTC printf -v utc '%(%Y-%m-%dT%H:%M:%SZ)T' -1; TZ=UTC printf -v stamp '%(%Y%m%dT%H%M%SZ)T' -1
   out="$sidecar/restart.$slug.$stamp.out"; launcher="$sidecar/restart.$slug.$stamp.sh"
   if [ "$DRY_RUN" = 1 ]; then print_decision "$slug" "$wt" "restart · HELD · fire $fire passed · attempt $n · out $out"; return 0; fi
   mkdir -p "$sidecar" || { echo "resume-tick: $slug · $wt · liveness probe failed: the sidecar directory cannot be created: $sidecar"; return 0; }
@@ -751,7 +751,7 @@ run_held_restart() { # worktree · slug · record
     add_health_event "$TICK_HEALTH_LOG" resume-tick restart-failed "$slug attempt $n $RD_FIRST"
     print_decision "$slug" "$wt" "launch failed: $RD_FIRST"; return 0
   fi
-  lutc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  TZ=UTC printf -v lutc '%(%Y-%m-%dT%H:%M:%SZ)T' -1
   limg=$(read_pid_image "$RD_PID") || limg=absent
   sed -i "\$ s|\$| launched $RD_PID $lutc ${limg:-absent}|" "$log"
   add_health_event "$TICK_HEALTH_LOG" resume-tick run-restarted "$slug attempt $n held-at $RR_HELDAT"
@@ -964,7 +964,8 @@ run_supervisors() {
   if ! (cd "$ROOT" && bash "$DRIVER" --claims </dev/null >"$claimsf" 2>/dev/null); then
     echo "resume-tick: supervisor — not checked · --claims did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
   fi
-  while IFS=$'\t' read -r -u 7 name fleet status _rest; do
+  while IFS= read -r -u 7 _rest; do
+    IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
     name=${name%$'\r'}; status=${status%$'\r'}
     case "$name" in ""|*/*|*:*|*" "*) continue ;; esac
     case "$status" in live|held) ;; *) continue ;; esac
@@ -979,7 +980,7 @@ run_supervisors() {
     err=$(mkdir -p "${pidf%/*}" 2>&1) \
       || { echo "supervisor — $name · not started · cannot make ${pidf%/*}: ${err//$'\n'/ }"; continue; }
     [ -n "$TS_PID" ] || read_tick_self
-    CS_AGE=""; CS_CAUSE=""; tok="$TS_PID $(date -u +%Y-%m-%dT%H:%M:%SZ) $TS_IMG"
+    CS_AGE=""; CS_CAUSE=""; TZ=UTC printf -v tok '%(%Y-%m-%dT%H:%M:%SZ)T' -1; tok="$TS_PID $tok $TS_IMG"
     if ! write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale; then
       if [ -d "$claim" ]; then echo "supervisor — $name · starting elsewhere"
       else echo "supervisor — $name · not started · claim $claim not created"; fi
@@ -1064,7 +1065,7 @@ run_supervisor_start() { # slug · pid file · lease scratch file
   } > "$launcher"
   run_detached "$launcher" "${2%.pid}.started"
   [ -n "$RD_PID" ] || { echo "supervisor — $1 · start failed: $RD_FIRST"; return 0; }
-  printf '%s %s %s\n' "$RD_PID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(read_pid_image "$RD_PID" || echo absent)" > "$2"
+  TZ=UTC printf '%s %(%Y-%m-%dT%H:%M:%SZ)T %s\n' "$RD_PID" -1 "$(read_pid_image "$RD_PID" || echo absent)" > "$2"
   printf '%s\n' "$EPOCHSECONDS" >> "${2%.pid}.starts"
   echo "supervisor — $1 · started · adopted $(( ${#RC_ADOPT[@]} / 2 )) · killed $RC_NKILLED"
 }
@@ -1076,7 +1077,7 @@ run_supervisor_start() { # slug · pid file · lease scratch file
 # the runtime kit's owner item `restarts`, keyed `<slug>@<UTC hour>`, whose mailbox duplicate keeps it to one an
 # hour. -> 0 to start, 1 having printed the stop.
 check_supervisor_restarts() { # slug · starts file
-  local d top shim out cap n
+  local d top shim out cap n hour
   n=$(awk -v now="$EPOCHSECONDS" '$1 ~ /^[0-9]+$/ && now - $1 < 3600 { n++ } END { print n + 0 }' "$2" 2>/dev/null) || n=0
   d=$(resolve_kit_dir "$RK_PY" policy policy-shim.sh "$KIT_DIR" 2>/dev/null) || d=""
   top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null) || top=""
@@ -1091,8 +1092,9 @@ check_supervisor_restarts() { # slug · starts file
   fi
   [ "${n:-0}" -gt "$cap" ] || return 0
   echo "supervisor — $1 · stopped: $n restart(s) in an hour"
+  TZ=UTC printf -v hour '%(%Y-%m-%dT%H)T' -1
   (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" raise restarts "$1" --option restart withdraw --recommend restart \
-    --key "$1@$(date -u +%Y-%m-%dT%H)" </dev/null)
+    --key "$1@$hour" </dev/null)
   return 1
 }
 
@@ -1147,7 +1149,8 @@ run_reconcile() { # slug · epoch
                                    (f["slots"] == "" ? "-" : f["slots"]) "\t" (f["res"] == "" ? "-" : f["res"]); done[f["act"]] = 0 }
     f["class"] == "act-exit" || f["class"] == "act-killed" { done[f["act"]] = 1 }
     END { for (i = 1; i <= n; i++) if (!done[order[i]]) print order[i] "\t" row[order[i]] }' "$jf" > "$candf"
-  while IFS=$'\t' read -r -u 6 a pid ep img utc key nslots res; do
+  while IFS= read -r -u 6 res; do
+    IFS=$'\x1f' read -r a pid ep img utc key nslots res <<<"${res//$'\t'/$'\x1f'}"
     case "$pid" in ""|*[!0-9]*) continue ;; esac
     alive=$(check_pid_alive "$pid" "$img" "$utc")
     [ "$alive" = yes ] || continue
@@ -1180,7 +1183,7 @@ run_pick() {
   # A scratch file, never a variable fed to the loop: the class scan_worktrees carries the account of.
   pickf=$(mktemp) || { echo "resume-tick: pick — not run · no scratch file" >&2; return 0; }
   "$RK_PY" "$RK_DIR/pick.py" next --repo "$ROOT" </dev/null >"$pickf" 2>&1; rc=$?
-  printf '%s\n' "$(cat "$pickf")" | tr -d '\r'
+  line=$(<"$pickf"); printf '%s\n' "${line//$'\r'/}"
   [ "$rc" = 0 ] || { rm -f "$pickf"; return 0; }
   # fd 7, not stdin, as the other scratch-file loops here: the driver takes stdin.
   while IFS= read -r -u 7 line || [ -n "$line" ]; do

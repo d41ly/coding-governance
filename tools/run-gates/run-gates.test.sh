@@ -4920,7 +4920,7 @@ check_hv_value "AC8 a second run moves nothing" "$(ls "$WR/c" | tr '\n' ' ')$(cm
 printf 'newer\n' > "$WR/c/health.log"
 run_wr >/dev/null
 check_hv_value "AC8 a dir holding both names moves nothing" \
-  "$(cat "$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
+  "$(<"$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
 rm -rf "$WR" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }

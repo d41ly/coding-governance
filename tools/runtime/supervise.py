@@ -159,6 +159,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import act  # noqa: E402
 import admission  # noqa: E402
+from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
 import hosts  # noqa: E402
 import inflight  # noqa: E402
 import journal  # noqa: E402
@@ -1609,12 +1610,12 @@ class Fixture:
         self.set_policy()
         git = ("git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid")
         run(*git, "symbolic-ref", "HEAD", "refs/heads/main", cwd=self.clone)
-        run(*git, "remote", "add", "origin", (self.top / "o.git").as_posix(), cwd=self.clone)
+        run(*git, "remote", "add", FX_REMOTE, (self.top / "o.git").as_posix(), cwd=self.clone)
         run(*git, "add", "-A", cwd=self.clone)
         run(*git, "commit", "-q", "--no-verify", "-m", "fixture", cwd=self.clone)
-        run(*git, "push", "-q", "origin", "HEAD:refs/heads/main", cwd=self.clone)
-        run(*git, "fetch", "-q", "origin", cwd=self.clone)
-        run(*git, "remote", "set-head", "origin", "main", cwd=self.clone)
+        run(*git, "push", "-q", FX_REMOTE, "HEAD:refs/heads/main", cwd=self.clone)
+        run(*git, "fetch", "-q", FX_REMOTE, cwd=self.clone)
+        run(*git, "remote", "set-head", FX_REMOTE, "main", cwd=self.clone)
         self.env = {"PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                     "GOV_HARNESS_TABLES": str(self.top / "tables"), "GOV_DEFAULT_BRANCH": "main",
                     "GOV_NODE_HOME": str(self.top / "node")}   # no plant charges this node's ledgers
@@ -2028,7 +2029,7 @@ def run_supervisor_kill(fx):
         run_tree_kill(pid)
     pidf = resolve_pid_path(fx.clone, FX_SLUG)
     pidf.unlink(missing_ok=True)
-    shutil.rmtree(pidf.with_suffix(".starting"), ignore_errors=True)
+    remove_tree(pidf.with_suffix(".starting"))
 
 
 def run_plant_double_tick(fx, runs=20, stale=False):
@@ -2054,7 +2055,7 @@ def run_plant_double_tick(fx, runs=20, stale=False):
     for n in range(runs):
         end = time.monotonic() + 30   # a killed supervisor's log handle closes after its kill returns
         while not stale and log.parent.exists() and time.monotonic() < end:
-            shutil.rmtree(log.parent, ignore_errors=True)
+            remove_tree(log.parent)
             time.sleep(0.3)
         if not stale and log.parent.exists():
             bad.append((n, "not a fresh node", str(log.parent)))
@@ -2300,7 +2301,7 @@ def run_plant_fresh_node(fx):
     fx.set_position({"answer": "awaiting"})
     (fx.top / "registered").write_text("", encoding="utf-8")
     gov = resolve_pid_path(fx.clone, FX_SLUG).parent.parent
-    shutil.rmtree(gov, ignore_errors=True)
+    remove_tree(gov)
     fresh = not gov.exists()
     out = fx.run_tick()
     return [("89 AC1 a fresh node's tick makes gov/supervisors/ and starts exactly one supervisor",

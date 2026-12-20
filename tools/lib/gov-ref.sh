@@ -92,7 +92,7 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   if [ "$rc" = 2 ]; then
     [ -z "${GOVREF_GITDIR:-}" ] || rf="$GOVREF_GITDIR/pre-push-refusal"
     if [ -n "$rf" ] && [ "$rf" -nt "$s" ]; then
-      { IFS=$'\t' read -r tok _ <"$rf"; } 2>/dev/null || :
+      { IFS= read -r tok <"$rf"; } 2>/dev/null || :; tok=${tok%%$'\t'*}
       GOVREF_WHY="$GOVREF_WHY · a pre-push refusal was recorded during this push: ${tok:-an empty refusal file}"
     fi
     hd=$(git symbolic-ref -q "refs/remotes/$GOVREF_REMOTE/HEAD" 2>/dev/null) || hd=""

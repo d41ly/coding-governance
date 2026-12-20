@@ -43,7 +43,7 @@ role = "engine"
 # this file, so that runbook removes them separately. The suites remain in the public repository for
 # anyone who edits a kit.
 [[files]]
-include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh"]
+include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh", "unit-harness-probe.js"]
 role = "project-owned"
 
 # THE REUSE BENCH IS GOV'S OWN (TOOL-dLinkedLibrary-2 S11): it re-runs aScoutedSeam's benchmark, whose cases

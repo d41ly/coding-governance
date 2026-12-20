@@ -472,13 +472,15 @@ def set_blind_reader():
         if text.count(old) != 1:
             raise ValueError(f"the driver holds {text.count(old)} of `{old}`, so blind-reader plants nothing")
         text = text.replace(old, new)
-    with tempfile.TemporaryDirectory(prefix="br-", ignore_cleanup_errors=True) as tmp:
-        (pathlib.Path(tmp) / anchor).write_text(text, encoding="utf-8", newline="\n")
-        launch.resolve_kit_dir = lambda home, name, here: pathlib.Path(tmp) if name == anchor else real(home, name, here)
-        try:
-            yield
-        finally:
-            launch.resolve_kit_dir = real
+    from bindings import remove_tree
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="br-"))
+    try:
+        (tmp / anchor).write_text(text, encoding="utf-8", newline="\n")
+        launch.resolve_kit_dir = lambda home, name, here: tmp if name == anchor else real(home, name, here)
+        yield
+    finally:
+        launch.resolve_kit_dir = real
+        remove_tree(tmp)
 
 
 @contextlib.contextmanager

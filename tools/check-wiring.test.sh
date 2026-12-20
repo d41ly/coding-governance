@@ -527,7 +527,7 @@ ck "U8 AC4 --session's hooks auto-wire appends one check-wiring hookspath-set li
    "$([ "$(read_health_lines --key source=check-wiring --class hookspath-set | read_health_detail | grep -c 'mode session$')" = 1 ] && [ "$(measure_health_lines)" = 1 ] && echo 1 || echo 0)"
 nb=$(measure_health_lines); out=$(chk --session)
 ck "U8 AC4 ...and a second --session over the wired tree prints ok and appends none" \
-   "$(printf '%s\n' "$out" | grep -q '^ok       hooks' && [ "$(measure_health_lines)" = "$nb" ] && echo 1 || echo 0)"
+   "$(grep -q '^ok       hooks' <<<"$out" && [ "$(measure_health_lines)" = "$nb" ] && echo 1 || echo 0)"
 cleanup
 
 # AC7 — the spawn guard adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
@@ -2513,23 +2513,23 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
   }
   out=$(read_pack_lines)
   ck "DW10 AC4 a clean render reads ok packs, one pack over one event, and fails closed" \
-     "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s) · 0 foreign' \
-        && printf '%s\n' "$out" | grep -q '^ok       packs     — hook-failure — closed' \
-        && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+     "$(grep -q '^ok       packs     — 1 pack(s) over 1 event(s) · 0 foreign' <<<"$out" \
+        && grep -q '^ok       packs     — hook-failure — closed' <<<"$out" \
+        && ! grep -q '^UNWIRED' <<<"$out" && echo 1 || echo 0)"
   # TOOL-dWellOiledMachine-993 AC2: the same render read through GOV_SETTINGS_JSON from a relocated copy grades
   # the table at the target root, where settings-merge wrote it. RED while the checker reads a table beside
   # the settings file: config/ holds none, so the dispatcher entry has no pack and the line reads UNWIRED.
   mkdir -p config; cp .claude/settings.json config/settings.json
   out=$(GOV_SETTINGS_JSON=config/settings.json bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  ')
   ck "DW993 AC2 the clean render read through GOV_SETTINGS_JSON from config/settings.json grades the root table" \
-     "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s)' \
-        && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+     "$(grep -q '^ok       packs     — 1 pack(s) over 1 event(s)' <<<"$out" \
+        && ! grep -q '^UNWIRED' <<<"$out" && echo 1 || echo 0)"
   rm -rf config
   # TOOL-dWellOiledMachine-31 AC1 AC3: the refusal fields. RED against the base reader, which reads no
   # `refusal`: it counts no rule, and neither one-sided miss reds.
   _nr=$("$py" -c 'import json,sys; print(len(json.load(open(sys.argv[1],encoding="utf-8"))["refusal"]))' "./${KP}$HOOKS/scratch-guard.fragment.json")
   ck "DW31 AC3 a clean render counts the refusing pack's rules, every one spelled" \
-     "$(printf '%s\n' "$out" | grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" && echo 1 || echo 0)"
+     "$(grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
   write_json_edit .claude/hook-packs.json 'd["events"]["PreToolUse"][0]["refusal"].append({"rule":"ghost-rule","remedy":"r","actor":"self"})'
   ck "DW31 AC3 a declared rule no source line spells is UNWIRED, naming the pack and the rule" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack scratch-guard declares refusal rule ghost-rule, which no source' && echo 1 || echo 0)"
@@ -2545,8 +2545,8 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
 f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="utf-8",newline="\n").write("".join("x(renderRefusal(\"hooks.scratch-guard.%s.site\", {}, d))\n" % d["rule"] for d in f["refusal"]))' \
     "./${KP}$HOOKS/scratch-guard.fragment.json" "./${KP}$HOOKS/scratch-guard.js"
   ck "DW21 AC8 every rule spelled only as a renderRefusal key reads ok, each counted" \
-     "$(out=$(read_pack_lines); ! printf '%s\n' "$out" | grep -q '^UNWIRED' \
-        && printf '%s\n' "$out" | grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" && echo 1 || echo 0)"
+     "$(out=$(read_pack_lines); ! grep -q '^UNWIRED' <<<"$out" \
+        && grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
   write_json_edit .claude/hook-packs.json 'd["events"]["PreToolUse"][0]["refusal"].append({"rule":"ghost-rule","remedy":"r","actor":"self"})'
   ck "DW21 AC8 a declared rule no renderRefusal call names is UNWIRED" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack scratch-guard declares refusal rule ghost-rule, which no source' && echo 1 || echo 0)"
@@ -2578,7 +2578,7 @@ f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'PostToolUse k/stray.js is a hook entry .* neither a dispatcher entry nor declared' && echo 1 || echo 0)"
   printf '[[foreign-hook]]\nevent = "PostToolUse"\nscript = "k/stray.js"\nowner = "TOOL-x-1"\nwhy = "a fixture"\n' > .governance/deploy.toml
   ck "DW10 AC4 ...and declared by a [[foreign-hook]] row it is kept and counted" \
-     "$(out=$(read_pack_lines); ! printf '%s\n' "$out" | grep -q '^UNWIRED' && printf '%s\n' "$out" | grep -q '1 foreign entr(ies) declared' && echo 1 || echo 0)"
+     "$(out=$(read_pack_lines); ! grep -q '^UNWIRED' <<<"$out" && grep -q '1 foreign entr(ies) declared' <<<"$out" && echo 1 || echo 0)"
   printf '[[foreign-hook]]\nevent = "Stop"\nscript = "k/gone.js"\nowner = "TOOL-x-2"\nwhy = "an orphan"\n' >> .governance/deploy.toml
   ck "DW10 AC4 an orphan [[foreign-hook]] row is UNWIRED: it names no wired entry" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'Stop k/gone.js (TOOL-x-2) names no wired entry' && echo 1 || echo 0)"
@@ -2588,7 +2588,7 @@ f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack ghost in .* names no installed fragment' && echo 1 || echo 0)"
   printf '{"schema": 1, "events": {}}\n' > .claude/hook-packs.json
   ck "DW10 AC4 an empty table is unarmed, never ok" \
-     "$(out=$(read_pack_lines); printf '%s\n' "$out" | grep -q '^UNWIRED  packs     — unarmed' && ! printf '%s\n' "$out" | grep -q '^ok       packs     — 0 pack' && echo 1 || echo 0)"
+     "$(out=$(read_pack_lines); grep -q '^UNWIRED  packs     — unarmed' <<<"$out" && ! grep -q '^ok       packs     — 0 pack' <<<"$out" && echo 1 || echo 0)"
   git checkout -q -- .claude/hook-packs.json
   write_json_edit .claude/settings.json 'd["permissions"]={"allow":["Bash(*)"]}'
   ck "DW10 AC9 an allow rule on a gated tool in tracked settings is UNWIRED" \
@@ -2651,7 +2651,7 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
   out=$(cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session 2>/dev/null)
   ck "DW69 AC2 with extensions.worktreeConfig unset, --session in a linked worktree leaves the shared key and prints the note" \
      "$([ "$(git config core.hooksPath)" = "$_prim/.githooks" ] \
-        && printf '%s\n' "$out" | grep -q '^note     hooks     — a linked worktree' && echo 1 || echo 0)"
+        && grep -q '^note     hooks     — a linked worktree' <<<"$out" && echo 1 || echo 0)"
   git worktree remove --force "$OOT/wt" 2>/dev/null
   cleanup
 else
@@ -2670,7 +2670,7 @@ if [ -f "$SMERGE" ] && [ -f "$SBFRAG" ]; then
   _sbm=$("$py" -c 'import json, sys; print(" ".join(e.get("matcher", "") for e in json.load(open(sys.argv[1]))["hooks"]["SessionStart"]))' \
     .claude/settings.json 2>/dev/null)
   ck "DW12 AC2 the merged SessionStart dispatcher entry matches fork (matcher: ${_sbm:-none})" \
-     "$(printf '%s' "$_sbm" | tr ' |' '\n\n' | grep -qx fork && echo 1 || echo 0)"
+     "$(tr ' |' '\n\n' <<<"$_sbm" | grep -qx fork && echo 1 || echo 0)"
   cleanup
 else
   echo "skip DW12 AC2 — settings-merge.py or the runtime kit's session-binding.fragment.json is not beside this suite; no pass counted"

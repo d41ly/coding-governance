@@ -776,7 +776,7 @@ build_held() {
 build_held "unattended-resume-tRun · fire $RT_HELDAT"
 check_same "U28 AC7 the driver reads the held-past record HELD" "$( cd "$FX" && bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "HELD"
 RT_PROMPT=$(cd "$FX" && bash "$UKIT/unattended.sh" --restart-prompt tRun 2>/dev/null)
-check_same "U28 AC7 --restart-prompt prints three lines, the second naming the record's held-at" "$(printf '%s\n' "$RT_PROMPT" | grep -c '') $(printf '%s\n' "$RT_PROMPT" | grep -c -- "--scheduled $RT_HELDAT")" "3 1"
+check_same "U28 AC7 --restart-prompt prints three lines, the second naming the record's held-at" "$(grep -c '' <<<"$RT_PROMPT") $(grep -c -- "--scheduled $RT_HELDAT" <<<"$RT_PROMPT")" "3 1"
 run_tick_over "$TICK" --dry-run
 check_hit  "$OUT" "resume-tick: tRun · $FX · restart · HELD · fire $RT_HELDAT passed · attempt 1 · out " "U28 AC7 the dry run names the restart row"
 check_hit  "$OUT" "(dry-run)" "U28 AC7 ...marked dry-run"

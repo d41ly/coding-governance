@@ -53,6 +53,8 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import act  # noqa: E402
+from bindings import remove_tree  # noqa: E402  the kit's read-only-safe tree removal
+import hosts  # noqa: E402
 import launch  # noqa: E402
 
 SAY = "returns"
@@ -135,7 +137,7 @@ def remove_returns(key, repo=None) -> bool:
     folder = resolve_key_dir(key, repo)
     if not folder.is_dir():
         return False
-    shutil.rmtree(folder, ignore_errors=True)
+    remove_tree(folder)
     return True
 
 
@@ -298,12 +300,9 @@ class Fixture:
         env = {k: v for k, v in os.environ.items() if k not in ("GOV_ACT", "GOV_RETURN_KEY")}
         env.update({"GOV_ACT": self.act, "GOV_RETURN_KEY": self.key} if env_over is None else env_over)
         sh = HERE / "pyrun.sh"
-        bash = shutil.which("bash") or "bash"
-        if os.name == "nt":
-            import hosts
-            bash = hosts.resolve_bash(str(sh))
-        p = subprocess.run([bash, str(sh), "returns.py", "stop"], cwd=str(self.repo), input=json.dumps(payload),
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
+        p = subprocess.run([hosts.resolve_bash(str(sh)), str(sh), "returns.py", "stop"], cwd=str(self.repo),
+                           input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=env, timeout=120)
         return p.returncode, p.stdout, p.stderr
 
     def read_site(self, label):
