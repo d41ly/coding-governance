@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-11-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-11-seen-red.md) | log | TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 |
 | [2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-4.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-4.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-5-deviation-5.md](../build/2026-12-20-build-TOOL-dGradedGrowth-5-deviation-5.md) | deviation | — |
