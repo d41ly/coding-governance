@@ -197,14 +197,37 @@ callee that calls another function grades impure — a miss, never a false red.
 Quoting is read across the whole file, the way bash reads it. A `$(` in single quotes or after a
 backslash is a near miss, because the shell never expands it; one in double quotes is a site, an
 apostrophe before it or not, and so is one in an unquoted heredoc's body. A `var-pipe` inside any
-quoted text or heredoc body is a near miss, because no command is read there. Code handed to `eval` or
-`bash -c` in single quotes does run, and this scan does not see it. A file whose quoting does not
-close is counted whole, every `$(` and pipe in it, and the run prints
-`sh-hygiene: quoting not read to the end of <path>`, which is a note and no finding.
+quoted text or heredoc body is a near miss, because no command is read there. The quoted handler of a
+`trap` is code: a `$(` or a pipe in it is a site, an escaped `\$(` in a double-quoted handler too.
 
-A registry filled before the scan read quoting may hold counts above what it now measures. The first
-run after that update then names each such row with the count it measures: lower the row to it, and
-delete a row that reaches zero. No row rises, and no undeclared site appears.
+A file the scan cannot read with certainty is counted whole, every `$(` and pipe in it, and the run
+prints `sh-hygiene: quoting not read to the end of <path>`, which is a note and no finding. These shapes
+make it so. Respell the one the file holds, or adjust the file's row:
+
+- a quote, a `$(…)` or a heredoc still open at the end;
+- a backtick substitution that holds a quote, a backslash or a `#`: write `$(…)`;
+- two subshells opened as `((` or `$((`, whose last two `)` are apart: put a blank between the openers;
+- a `#` straight after a `)` or an escaped character: put a blank, or a newline, before a comment;
+- a single quote in `((…))` or `$((…))`, and a `$'…'` in a `${…}` whose operator takes no pattern;
+- `${ …; }` and `${| …; }`, which run commands, `$[…]`, and a `$$` glued to a `(` or a `{`;
+- an unquoted heredoc with a line ending in a backslash, or a heredoc line that opens with the tag and
+  later holds a `)`;
+- a heredoc tag on the next line, in `$'…'`, or with a backslash inside its quotes;
+- the bare word `case` or `esac` anywhere but at the start of a command, as an argument or a pattern: quote it;
+- a line continuation between two characters that are not blanks, except inside double quotes;
+- a `trap` handler whose word goes on after its closing quote.
+
+It does not see code that runs later or by another road: text handed to `eval` or `bash -c`, `PS4`, a
+`trap` behind `builtin`, `command` or an assignment, one whose name is quoted, one an expansion builds
+or whose handler is in a variable, and an array subscript that holds a quote, a `#` or a `<<`. A fork
+spelled with backticks, a shell other than bash, an alias that holds a quote and a file that mixes line
+endings are outside it too. A `<<'TAG'` inside a quoted string is taken for a heredoc, so the lines down
+to its tag, or to the end of the file, are not read.
+
+A registry filled by an older scan may disagree with this one. A row may fall, where a `$(` stands in
+text the shell never expands: lower it to the count the run names, and delete a row that reaches zero. A
+row may rise, or an undeclared or BANNED site appear, where a file is counted whole or a `trap` handler
+holds the site: respell the shape, convert the site, or raise the row with its reason.
 
 Every run prints each class's scanned, gated and near-miss counts and every registered row's reason.
 The registry is the loop registry's four fields keyed on the CLASS, `<path>\t<class>\t<count>\t<reason>`; a row naming a

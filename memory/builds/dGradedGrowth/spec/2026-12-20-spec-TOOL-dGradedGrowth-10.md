@@ -1,11 +1,15 @@
 # TOOL-dGradedGrowth-10 — where the quote reader meets a shape it cannot read with certainty it counts the whole source, every rule it keeps has a row that can fail, and a trap handler is code
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dGradedGrowth-10-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-10.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md) | deviation | — |
+| [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-spec-brief.md) | research | TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 |
 
 <!-- /gen:spec-records -->
