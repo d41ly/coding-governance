@@ -3,7 +3,6 @@ slug: dGradedGrowth
 opened: 2026-12-20
 ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
 authorized-by: prompt
-status: OPEN
 ---
 
 # dGradedGrowth — the twelve findings of dFreeFlow's owed follow-up review, fixed at their class
@@ -61,25 +60,37 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** SPECCED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dGradedGrowth-1 — the role growth rule grades only a source the repository owns against a base that holds the roles kit, measures the body whole, and has an arm for every branch](spec/2026-12-20-spec-TOOL-dGradedGrowth-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-3 — the positional readers split git's records on newline alone, a listed row that became a handed copy says so, and the refusal for a missing roles kit has an arm](spec/2026-12-20-spec-TOOL-dGradedGrowth-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-4 — the fork scanner reads quoting across the whole source, so text bash never runs is no site, and the spawn-idiom registry shrinks to what it then counts](spec/2026-12-20-spec-TOOL-dGradedGrowth-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-2 — one test finds a role's cited policy keys for the checker and the render, and an overlay's citation is noted against the overlay](spec/2026-12-20-spec-TOOL-dGradedGrowth-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-20 |
+| [TOOL-dGradedGrowth-5 — the red-first observations dFreeFlow's units 13 to 15 owed are made and recorded, and one ask names each still owed](spec/2026-12-20-spec-TOOL-dGradedGrowth-5.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dGradedGrowth-1`, `TOOL-dGradedGrowth-3`, `TOOL-dGradedGrowth-4` | no |
+| 2 | `TOOL-dGradedGrowth-2` | no |
+| 3 | `TOOL-dGradedGrowth-5` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -92,6 +103,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
+| the units | the units table above |
 | briefs | `2026-12-20-prompt-TOOL-dGradedGrowth-1-spec-brief.md`, `2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md` and 2 more under prompts/ |
 | disposition | `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dGradedGrowth/card` |
