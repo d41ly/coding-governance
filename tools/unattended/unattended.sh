@@ -14230,7 +14230,7 @@ load_ask_listing() { # -> 0 with AL_STATE read and AL_ROWS, or 1 with AL_STATE f
       EX$'\t'*) exn=$((exn + 1)); exv=${line#EX$'\t'} ;;
       ?*) n=$((n + 1)); rows="$rows$line$nl" ;;
     esac
-  done <<< "$(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)"
+  done < <(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)
   if [ -n "$bad" ]; then
     AL_WHY="the listing holds a line that is not the $ASK_TSV_FIELDS-field $ASK_TSV_HEAD projection: $bad"
     return 1
@@ -14294,7 +14294,7 @@ read_ask_back() { # ask id · slug · SEV -> 0 when ASKS_CMD reads it back as ON
   # The `examined` line is dropped here, so the answers do not change from the copy this replaced.
   while IFS= read -r line; do
     case "$line" in EX$'\t'*|'') ;; *) rows="$rows${rows:+$nl}$line" ;; esac
-  done <<< "$(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)"
+  done < <(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)
   n=$(printf '%s\n' "$rows" | awk 'NF' | wc -l | tr -d ' ')
   if [ "$n" != 1 ]; then AB_WHY="the declared ask generator returned $n row(s) for $id, and one is the only answer"; return 1; fi
   case "$rows" in
