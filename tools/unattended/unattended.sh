@@ -8642,6 +8642,13 @@ units_refusal() { # build README path
 ASK_TSV_HEAD="ask"
 ASK_TSV_FIELDS=11
 ASK_TSV_EXAMINED="examined"
+# TOOL-dLeanLanding-1 S1 S2 - THE CLOSE'S TWO HELD READS, beside the projection they parse: the
+# generator's live listing (`AL_STATE` unread, read or failed; `AL_ROWS` its `id TAB status TAB home
+# TAB sev` rows, newline-framed; `AL_WHY` why the last load failed) and the candidate scan over every
+# tracked BACKLOG.md (`AF_ROWS`, one `file TAB id TAB summary` entry per filed row). Both are loaded
+# lazily by the first lookup that has a candidate, and dropped by `remove_ask_listing`, which
+# `write_backlog_rows` calls before every write. Empty here reads as unread.
+AL_STATE=""; AL_ROWS=""; AL_WHY=""; AF_ROWS=()
 
 # The `asks:` VALUE out of a build README blob's front matter.
 #
@@ -14032,8 +14039,12 @@ derive_ask_seq() { # family · slug -> one past the highest <family>-<slug>-<n> 
 
 # An EMPTY ask or KEEP row is not written, so an existing file takes one disposition row alone, under its
 # `## Dispositions`, as `write_ask_closing`'s `CLOSED` row (TOOL-dWitnessedBar-30 S6).
+# TOOL-dLeanLanding-1 S1 - THE HELD READS ARE DROPPED FIRST, before a byte is written: this is the one
+# path by which the driver changes a BACKLOG.md (a filing, a closing, and the rollback's restore of a
+# file one of those changed), so the next lookup loads both reads again from the tree as it then stands.
 write_backlog_rows() { # BACKLOG.md path · slug · ask row · SEV row · KEEP row
   local f=$1 tmp
+  remove_ask_listing
   tmp=$(mktemp) || return 1
   if [ ! -f "$f" ]; then
     printf '# %s — asks\n\n## Asks\n%s\n\n## Dispositions\n%s\n%s\n' "$2" "$3" "$4" "$5" > "$tmp"
@@ -14187,18 +14198,103 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
   return 0
 }
 
+# TOOL-dLeanLanding-1 S5 - THE 4-FIELD PROJECTION, one copy for both readers of the generator's rows:
+# `id TAB status TAB home TAB sev` for a row of the declared width led by the declared head, `EX TAB <n>`
+# for the `examined` line, carried out as `run_ask_witness` carries it, and `BAD TAB <line>` for any
+# other non-empty line. `run_ask_witness` keeps its own eight-field projection, which reads other
+# columns and stops at its first bad line.
+parse_ask_rows() { # the generator's --tsv stream on stdin -> one projected, EX or BAD line per non-empty line
+  ASK_HEAD="$ASK_TSV_HEAD" ASK_EX="$ASK_TSV_EXAMINED" ASK_N="$ASK_TSV_FIELDS" awk -F'\t' '
+    BEGIN { h = ENVIRON["ASK_HEAD"]; ex = ENVIRON["ASK_EX"]; want = ENVIRON["ASK_N"] + 0 }
+    $0 == "" { next }
+    $1 == ex { print "EX\t" $2; next }
+    $1 == h && NF == want { print $2 "\t" $3 "\t" $5 "\t" $6; next }
+    { print "BAD\t" $0 }'
+}
+
+# TOOL-dLeanLanding-1 S1 - THE LIVE LISTING, ONE START: `$ASKS_CMD --tsv` with no other argument lists
+# every non-terminal ask, each graded alone, and a row's status, home and severity depend on its id
+# alone. READ only when the stream is not empty, the exit is 0, no line is BAD, and exactly one
+# `examined` line counts the rows; otherwise FAILED with the reason in `AL_WHY`, and every lookup until
+# the next write reads each candidate back alone, as before. Never in a substitution: its state is the
+# driver shell's.
+load_ask_listing() { # -> 0 with AL_STATE read and AL_ROWS, or 1 with AL_STATE failed and AL_WHY
+  local rc line rows="" n=0 exn=0 exv="" bad="" nl=$'\n'
+  AL_STATE=failed; AL_ROWS=""; AL_WHY=""
+  run_bounded $ASKS_CMD --tsv; rc=$?
+  if [ -z "$RB_STDOUT" ]; then AL_WHY=$(derive_stream_verdict "$rc"); return 1; fi
+  if [ "$rc" != 0 ]; then AL_WHY="the declared ask generator exited $rc after ${RB_TOOK}s"; return 1; fi
+  while IFS= read -r line; do
+    case "$line" in
+      BAD$'\t'*) bad=${line#BAD$'\t'}; break ;;
+      EX$'\t'*) exn=$((exn + 1)); exv=${line#EX$'\t'} ;;
+      ?*) n=$((n + 1)); rows="$rows$line$nl" ;;
+    esac
+  done <<< "$(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)"
+  if [ -n "$bad" ]; then
+    AL_WHY="the listing holds a line that is not the $ASK_TSV_FIELDS-field $ASK_TSV_HEAD projection: $bad"
+    return 1
+  fi
+  if [ "$exn" != 1 ] || [ "$exv" != "$n" ]; then
+    AL_WHY="the listing's examined line does not count its $n row(s)"
+    return 1
+  fi
+  AL_ROWS="$nl$rows"; AL_STATE=read
+  return 0
+}
+
+# TOOL-dLeanLanding-1 S2 - THE CANDIDATE SCAN, ONE AWK over every tracked BACKLOG.md: the file list
+# travels on stdin, so no argument list grows with the tree, and each file is opened with `getline` and
+# closed. A listed file that does not open is skipped. Each `- <id> · filed <date> · ` row is one
+# `file TAB id TAB summary` entry, the summary cut as `write_leg_ask`'s prefix match reads it.
+scan_filed_asks() { # -> AF_ROWS, one entry per filed row of every tracked BACKLOG.md, in scan order
+  local e
+  AF_ROWS=()
+  while IFS= read -r e; do
+    [ -z "$e" ] || AF_ROWS+=("$e")
+  done < <(GIT ls-files -- ":(glob)$M/builds/*/BACKLOG.md" 2>/dev/null \
+             | awk -v idre="^- $UNIT_ID_ERE · filed [^ ]+ · " '
+                 { f = $0
+                   while ((getline l < f) > 0) {
+                     if (l !~ idre) continue
+                     r = l; sub(/^- [^ ]+ · filed [^ ]+ · /, "", r); split(l, w, " ")
+                     print f "\t" w[2] "\t" r
+                   }
+                   close(f) }' 2>/dev/null)
+}
+
+remove_ask_listing() { # -> both held reads dropped; the next lookup loads them again
+  AL_STATE=unread; AL_ROWS=""; AL_WHY=""; AF_ROWS=()
+}
+
+# TOOL-dLeanLanding-1 S3 S4 - THE ONE READER every reuse loop asks: 0 when the listing holds the row
+# `<id> TAB OPEN TAB <home> TAB <SEV>`, matched by a `case`, so no process starts per lookup. The first
+# lookup after a write loads the listing; a listing that does not read prints ONE line, and each
+# candidate is then read back alone through `read_ask_back`, today's call, so an unreadable listing never
+# files a duplicate. WHAT IT DOES NOT CHECK: a backlog another process edits during the close, and the
+# listing's completeness beyond its own `examined` count.
+check_ask_listed() { # ask id · home slug · SEV -> 0 when listed as one OPEN ask of that SEV homed there, else 1
+  local id=$1 home=$2 sev=$3 nl=$'\n'
+  case "${AL_STATE:-}" in
+    read|failed) ;;
+    *) load_ask_listing \
+         || echo "${ASK_SAY:-gates-green}: the declared ask generator's listing did not read, so each candidate is read back alone, as before: $AL_WHY" ;;
+  esac
+  if [ "$AL_STATE" = failed ]; then read_ask_back "$id" "$home" "$sev"; return; fi
+  case "$AL_ROWS" in *"$nl$id"$'\t'OPEN$'\t'"$home"$'\t'"$sev$nl"*) return 0 ;; esac
+  return 1
+}
+
 read_ask_back() { # ask id · slug · SEV -> 0 when ASKS_CMD reads it back as ONE OPEN ask of that SEV homed at slug; AB_WHY
-  local id=$1 slug=$2 sev=$3 rc rows n
+  local id=$1 slug=$2 sev=$3 rc rows="" line n nl=$'\n'
   AB_WHY=""
   run_bounded $ASKS_CMD --tsv --ready "$id" --target "$slug"; rc=$?
   if [ -z "$RB_STDOUT" ]; then AB_WHY=$(derive_stream_verdict "$rc"); return 1; fi
   if [ "$rc" != 0 ]; then AB_WHY="the declared ask generator exited $rc after ${RB_TOOK}s"; return 1; fi
-  rows=$(printf '%s\n' "$RB_STDOUT" \
-    | ASK_HEAD="$ASK_TSV_HEAD" ASK_EX="$ASK_TSV_EXAMINED" ASK_N="$ASK_TSV_FIELDS" awk -F'\t' '
-        BEGIN { h = ENVIRON["ASK_HEAD"]; ex = ENVIRON["ASK_EX"]; want = ENVIRON["ASK_N"] + 0 }
-        $0 == "" || $1 == ex { next }
-        $1 == h && NF == want { print $2 "\t" $3 "\t" $5 "\t" $6; next }
-        { print "BAD\t" $0 }')
+  # The `examined` line is dropped here, so the answers do not change from the copy this replaced.
+  while IFS= read -r line; do
+    case "$line" in EX$'\t'*|'') ;; *) rows="$rows${rows:+$nl}$line" ;; esac
+  done <<< "$(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)"
   n=$(printf '%s\n' "$rows" | awk 'NF' | wc -l | tr -d ' ')
   if [ "$n" != 1 ]; then AB_WHY="the declared ask generator returned $n row(s) for $id, and one is the only answer"; return 1; fi
   case "$rows" in
@@ -14287,7 +14383,7 @@ write_inherited_asks() { # slug · R · run dir
     if [ -f "$bl" ] && [ -n "${ASKS_CMD:-}" ]; then
       while IFS= read -r cand; do
         [ -n "$cand" ] || continue
-        if read_ask_back "$cand" "$slug" "$sev"; then
+        if check_ask_listed "$cand" "$slug" "$sev"; then
           echo "gates-green: ask $cand already OPEN for leg $leg at $r8 · reused"; reused=1; break
         fi
       done < <(grep -F -- "$cls red: leg $leg red at $r8," "$bl" 2>/dev/null \
@@ -14374,24 +14470,23 @@ write_inherited_asks() { # slug · R · run dir
 # and KEEP rows are written and read back through `write_ask_rows`, the two reasons their text, and the
 # views rendered. With ASKS_CMD blank nothing is written and the rows it would have filed are printed.
 # WHAT IT DOES NOT CHECK: that the leg is a leg of the bar, or that the text is true: the caller's.
+# TOOL-dLeanLanding-1 S2 S3 - THE SCAN AND THE LOOKUP ARE THE CLOSE'S HELD READS: the entries of
+# `scan_filed_asks`, loaded when empty, kept by the same prefix, and each kept one decided in scan order by
+# `check_ask_listed`, so a close starts the generator once for every reuse it reads, not once per candidate.
 write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP reason -> 0 filed or reused, 1 not; one line each
-  local slug=$1 leg=$2 form=$3 text=$4 sev=$5 bl f home cand fam id a s k at8=""
+  local slug=$1 leg=$2 form=$3 text=$4 sev=$5 bl f home cand fam id a s k at8="" e r key
   load_slug_class || return 1
   bl="$M/builds/$slug/BACKLOG.md"
   if [ -n "${ASKS_CMD:-}" ]; then
-    for f in $(GIT ls-files -- ":(glob)$M/builds/*/BACKLOG.md" 2>/dev/null); do
-      [ -f "$f" ] || continue
+    [ -n "${AF_ROWS[*]+x}" ] || scan_filed_asks
+    key="$form $leg ${text%% *} "
+    for e in ${AF_ROWS[@]+"${AF_ROWS[@]}"}; do
+      f=${e%%$'\t'*}; r=${e#*$'\t'}; cand=${r%%$'\t'*}; r=${r#*$'\t'}
+      [ -n "$cand" ] && [[ $r == "$key"* ]] || continue
       home=${f%/BACKLOG.md}; home=${home##*/}
-      while IFS= read -r cand; do
-        [ -n "$cand" ] || continue
-        if read_ask_back "$cand" "$home" "$sev"; then
-          echo "${ASK_SAY:-gates-green}: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
-        fi
-      done < <(WLA_KEY="$form $leg ${text%% *} " awk -v idre="^- $UNIT_ID_ERE · filed [^ ]+ · " '
-                 $0 ~ idre {
-                   r = $0; sub(/^- [^ ]+ · filed [^ ]+ · /, "", r)
-                   if (substr(r, 1, length(ENVIRON["WLA_KEY"])) == ENVIRON["WLA_KEY"]) print $2
-                 }' "$f" 2>/dev/null)
+      if check_ask_listed "$cand" "$home" "$sev"; then
+        echo "${ASK_SAY:-gates-green}: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
+      fi
     done
   fi
   fam=$(read_roster_family "$slug")

@@ -1,11 +1,13 @@
 # TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-20-build-TOOL-dLeanLanding-1-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLeanLanding-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-20-build-TOOL-dLeanLanding-1-deviation-1.md](../build/2026-12-20-build-TOOL-dLeanLanding-1-deviation-1.md) | deviation | — |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 
