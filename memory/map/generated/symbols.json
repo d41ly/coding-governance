@@ -46188,6 +46188,11 @@
       "file": "tools/roles/spawn-guard.test.sh"
     },
     {
+      "id": "run_packet_checker",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
       "id": "run_page_commands",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
