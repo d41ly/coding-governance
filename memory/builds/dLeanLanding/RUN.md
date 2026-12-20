@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1fadd55469f7a13a357dbe7b08503b506a0fd5b3
-phase: SPECCING
+witness: baae6e5f1eca282166786012012d51ac3213b8e1
+phase: BUILDING
 may: none
 mode: slug
 run-branch: refs/heads/branch/dLeanLanding
@@ -29,3 +29,11 @@ anchor-ref: refs/heads/main
 base: 8350e9ec10fd381c65e4621618fc753f25574622
 
 ## Parked
+
+2026-12-20T21:04:05Z brief · item TOOL-dLeanLanding-1 · reason 4bfbe682b686 memory/builds/dLeanLanding/prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md
+
+2026-12-20T21:04:07Z brief · item TOOL-dLeanLanding-2 · reason 4bfbe682b686 memory/builds/dLeanLanding/prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md
+
+2026-12-20T21:07:14Z dispatch · item baae6e5f TOOL-dLeanLanding-1 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md help/deviation-close.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/project/code-purpose-pending.txt memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-1-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-1.md
+
+2026-12-20T21:09:08Z dispatch · item baae6e5f TOOL-dLeanLanding-2 · reason tools/memory-tree/routed_commits.py tools/run-gates/run-gates.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md tools/memory-tree/README.md help/size-caps.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/project/code-purpose-pending.txt memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-2-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-2.md

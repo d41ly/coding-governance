@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-1 — the close looks every held-suite ask up in one read of the backlog listing
 
-**Status:** SPECCED · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-20 · node d · Tier-2 · base 8350e9ec · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
