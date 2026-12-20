@@ -27,6 +27,7 @@
 | [2026-12-20-build-TOOL-dEarlyRed-1-flake-3.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-flake-3.md) | flake | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-leg-tail-8.md) | leg-tail | — |
+| [2026-12-20-build-TOOL-dEarlyRed-1-runlog-915d49c9.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-runlog-915d49c9.md) | log | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13 |
 | [2026-12-20-build-TOOL-dEarlyRed-1-widen-21.md](../build/2026-12-20-build-TOOL-dEarlyRed-1-widen-21.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
