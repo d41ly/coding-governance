@@ -15173,6 +15173,11 @@ memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013
 memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1013.md	92 lines	1	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-96
 memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1015.md	14 lines	1	93e53012abbf27c8badd81fd071b4c647bea1d79	widened:2026-12-20-build-TOOL-dWellOiledMachine-1015-widen-99
 memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1016.md	151 bytes	1	5670fe28160b260bad123c07abf4f43c85d1021f	widened:2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101
+memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md	10 s	1	fd8f540543ef6878f496422c7efd7974df54c768	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103
+memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md	15 s	1	fd8f540543ef6878f496422c7efd7974df54c768	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103
+memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md	2 s	1	fd8f540543ef6878f496422c7efd7974df54c768	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103
+memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md	23 s	1	fd8f540543ef6878f496422c7efd7974df54c768	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103
+memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md	5 lines	1	fd8f540543ef6878f496422c7efd7974df54c768	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-103
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	251 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	274 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-25-build-TOOL-dWitnessedBar-1-reuse-scout-b.md	325 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
