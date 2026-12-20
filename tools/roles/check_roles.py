@@ -76,8 +76,8 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       is no defect, unless the repository owns the role's source and grew it since the compare base, its
       front matter's `budget` key left out, which is a defect naming both byte counts and the base
       (TOOL-dFreeFlow-14 S5). The install receipt `.governance/install.json` decides ownership: its `mode` is
-      `source`, or the source's bytes differ from the ones its row records, so an install or update of the kit
-      is never a growth defect. A source not owned, or a base that does not answer, is named on the warn line
+      `source`, or the source's row has the role `adopter-owned` or the evidence `unattributed`, or the source's
+      bytes differ from the ones its row records, so an install or update of the kit is never a growth defect. A source not owned, or a base that does not answer, is named on the warn line
       as growth not graded (TOOL-dGradedGrowth-1); with no policy kit, or a refusing reader, it is a defect as
       before
   R6  a workflow entry with an unknown, missing or repeated key or name, an unknown `driver`, or a
@@ -309,9 +309,11 @@ def measure_source_bytes(data):
 def check_source_owned(top, rel, data):
     """The empty string where the repository at `top` owns the role source `rel`, whose working bytes are `data`,
     else the reason its growth is not graded (TOOL-dGradedGrowth-1 S1). Gov's own receipt reads
-    `"mode": "source"` and owns every source; an adopter owns one whose bytes differ from the `sha256` its
-    receipt row records, which is over the bytes that landed, so a checkout that only rewrote the line endings
-    still matches."""
+    `"mode": "source"` and owns every source. An adopter owns one whose receipt row has the `role`
+    `adopter-owned` or the `evidence` `unattributed`, since that row's `sha256` is over the adopter's own bytes
+    (TOOL-dGradedGrowth-11 S1), and one whose bytes differ from the `sha256` its row records, which is over the
+    bytes that landed, so a checkout that only rewrote the line endings still matches. A row's `gov_oid` is never
+    compared with its `oid`: they differ on an adopter's edit that the next update still grows."""
     try:
         receipt = json.loads((top / RECEIPT_REL).read_bytes())
     except (OSError, ValueError):
@@ -321,8 +323,10 @@ def check_source_owned(top, rel, data):
     rows = receipt.get("files") if isinstance(receipt, dict) else None
     if not isinstance(rows, list):
         return "no install receipt reads at %s, so no record says who owns the source" % RECEIPT_REL
-    held = {row["sha256"] for row in rows
-            if isinstance(row, dict) and row.get("path") == rel and isinstance(row.get("sha256"), str)}
+    rows = [row for row in rows if isinstance(row, dict) and row.get("path") == rel]
+    if any(row.get("role") == "adopter-owned" or row.get("evidence") == "unattributed" for row in rows):
+        return ""
+    held = {row["sha256"] for row in rows if isinstance(row.get("sha256"), str)}
     if not held:
         return "%s records no bytes for the source" % RECEIPT_REL
     lf = data.replace(b"\r\n", b"\n")
@@ -334,9 +338,11 @@ def check_source_owned(top, rel, data):
 def read_base_source(top, rel, kit_rel, base):
     """The role source's bytes at `base`; b"" where the base holds the roles kit without it; None where the
     base holds no roles kit. ValueError with git's first words where a git call fails. The listing answers
-    absence, since `git show` fails alike for an absent path and a lost object (TOOL-dGradedGrowth-1 S2)."""
+    absence, since `git show` fails alike for an absent path and a lost object (TOOL-dGradedGrowth-1 S2). Git runs
+    without the inherited `GIT_` variables, so `top` names the repository read (TOOL-dGradedGrowth-11 S2)."""
     def run_git(verb, *args):
-        g = subprocess.run(["git", "-C", str(top), verb, *args], capture_output=True, stdin=subprocess.DEVNULL)
+        g = subprocess.run(["git", "-C", str(top), verb, *args], capture_output=True, stdin=subprocess.DEVNULL,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
         if g.returncode:
             said = g.stderr.decode("utf-8", "replace").strip().split("\n")[0].strip()
             raise ValueError("git %s failed at the base: %s" % (verb, said or "exit %d" % g.returncode))
@@ -1067,9 +1073,19 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     # through the `budgets` module `read_cap_answer` loaded before it answered `warn`. WHAT IT DOES NOT CHECK:
     # growth through the charter excerpt or a rules line, which no role diff makes; a diff raising a budget
     # beside the growth it covers, which is the explicit act the defect asks for; growth an update merged into
-    # an adopter's file, its receipt row re-stamped, until the adopter edits it again; a kit directory moved
-    # since the base, which reads as a base holding no roles kit; or a receipt the same diff edits.
-    read_base = functools.cache(lambda: sys.modules["budgets"].policy.resolve_compare_base(root))
+    # an adopter's file, its receipt row re-stamped, until the adopter edits it again; a local edit the adoption
+    # recorded as gov's, the file adopted with `--pin` or while the edit was unstaged, until its next edit, though
+    # a row reading `adopter-owned` or `unattributed` makes the file the adopter's (TOOL-dGradedGrowth-11 S3); a
+    # kit directory moved since the base, which reads as a base holding no roles kit; a receipt the same diff
+    # edits; or an inherited `GIT_CONFIG_` variable, which still reaches `resolve_compare_base`, since the policy
+    # kit's door takes out the variables that name a repository and not those that set a value.
+    @functools.cache
+    def read_base():
+        """The compare base, read from this repository whatever git environment is inherited."""
+        policy = sys.modules["budgets"].policy
+        with policy.run_without_git_env():
+            return policy.resolve_compare_base(root)
+
     for slot, r in roles.items() if rows is not False else ():
         p = r["path"]
         try:
