@@ -814,7 +814,7 @@ resolve_kit_files
 # bypassed. The severity carries the whole fork resolution.
 #
 # WRITTEN OVER A LIST, so a third hook is one row rather than a third copy of the comparison.
-GOV_WIRING_HOOKS="commit-msg pre-commit pre-push pre-rebase"
+GOV_WIRING_HOOKS="commit-msg pre-commit pre-push pre-rebase prepare-commit-msg"
 check_hook_blobs() { # $1 = resolved hooks dir, $2 = the configured value as written
   local dir="$1" shown="$2" hook resolved tracked otherbranch
   local -a hookpaths=()

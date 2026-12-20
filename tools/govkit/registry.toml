@@ -267,6 +267,37 @@ successor = "none"
 surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md",
             "installable:{prefix}/codebase-map/reuse_lookup.py", "installable:{prefix}/codebase-map/reuse-lookup.agent.md"]
 
+# TOOL-dWellOiledMachine-28: the unattended kit's four hooks, their fragments and the lease module they share
+# moved to the runtime kit, which ships all nine under its own directory. The step named here moves an
+# adopter's settings entries and pack rows to the new paths; it touches no hook file, so the old files are
+# named by this row and not by the step's `surfaces`.
+[[retired]]
+id = "unattended/hook-files"
+successor = "runtime/unattended-hooks-to-packs"
+surfaces = [
+  "file:{prefix}/unattended/gate-guard.fragment.json", "installable:{prefix}/unattended/gate-guard.fragment.json",
+  "file:{prefix}/unattended/gate-guard.js", "installable:{prefix}/unattended/gate-guard.js",
+  "file:{prefix}/unattended/mail-notice.fragment.json", "installable:{prefix}/unattended/mail-notice.fragment.json",
+  "file:{prefix}/unattended/mail-notice.js", "installable:{prefix}/unattended/mail-notice.js",
+  "file:{prefix}/unattended/run-lease.js", "installable:{prefix}/unattended/run-lease.js",
+  "file:{prefix}/unattended/stall-recorder.fragment.json", "installable:{prefix}/unattended/stall-recorder.fragment.json",
+  "file:{prefix}/unattended/stall-recorder.js", "installable:{prefix}/unattended/stall-recorder.js",
+  "file:{prefix}/unattended/stop-guard.fragment.json", "installable:{prefix}/unattended/stop-guard.fragment.json",
+  "file:{prefix}/unattended/stop-guard.js", "installable:{prefix}/unattended/stop-guard.js",
+]
+
+# TOOL-dWellOiledMachine-962: the `shape-run` kind took a second form, an act's, so the row's `fields` keep
+# only what both forms carry. These eleven left the row and not the review form: `build_records.py`'s
+# `SHAPE_FORM_FIELDS` still requires each of them, so an adopter's record keeps its bytes and its grade.
+[[retired]]
+id = "memory-tree/shape-run-review-fields"
+successor = "none"
+surfaces = [
+  "record-kind-schema:shape-run.Round", "record-kind-schema:shape-run.Intensity", "record-kind-schema:shape-run.At", "record-kind-schema:shape-run.Raw",
+  "record-kind-schema:shape-run.Confirmed", "record-kind-schema:shape-run.Refuted", "record-kind-schema:shape-run.Unverified", "record-kind-schema:shape-run.Blocker",
+  "record-kind-schema:shape-run.High", "record-kind-schema:shape-run.Medium", "record-kind-schema:shape-run.Low",
+]
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.

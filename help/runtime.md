@@ -2373,6 +2373,7 @@ The worktree root is this node's own, the first of these that is set:
 names, has every allocation refused with `workspace — refused · worktree root unread · <why>`. To see the
 answer for a user, run:
 
+<!-- run: no — needs the reader's own primary tree and user, placeholders the shell reads as redirects -->
 ```bash
 python <prefix>/playbook/render_playbook.py --target <primary tree> --answers worktree_root --user <user>
 ```

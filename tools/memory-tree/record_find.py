@@ -555,7 +555,8 @@ def read_section(root, address: str) -> dict:
                 if hit is None or tag:
                     raise FindError(f"key {key} names no record of the served view")
                 return {"key": key, "tag": None, "path": hit["path"], "line": 1, "end_line": 1, "blob": hit["blob"],
-                        "text": f"{hit['text'].rstrip(chr(10))}\n· via mirror {hit['path']}@{hit['commit'][:8]}"}
+                        "text": f"{hit['text'].rstrip(chr(10))}\n· via mirror {hit['path']}@{hit['commit'][:8]}",
+                        "origin": read_record_origin(hit["text"], hit["path"])}
             rec, secs = rows[0], []
             for cand in rows:
                 held = [(t, line, end) for t, _p, line, _b, end, _x in con.execute(

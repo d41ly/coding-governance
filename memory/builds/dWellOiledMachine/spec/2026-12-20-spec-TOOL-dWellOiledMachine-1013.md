@@ -1,12 +1,14 @@
 # TOOL-dWellOiledMachine-1013 — the last reds of the gate sweep over all 170 built units, and one mirror read that drops a key
 
-**Status:** INPROGRESS · rev-1 · 2026-12-20 · node a · Tier-2 · base 6cefec6c214bf420074215d2312632a731deeda4 · streams tooling · order 105 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-20 · node a · Tier-2 · base 6cefec6c214bf420074215d2312632a731deeda4 · streams tooling · order 105 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-1013-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1013-adopt-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

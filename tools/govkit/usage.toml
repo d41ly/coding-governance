@@ -1035,7 +1035,7 @@ flags = ["--list", "--undocumented", "--fixture", "--plant=", "--enforce=", "--f
 id = "script:{prefix}/playbook/render_playbook.py"
 shape = "verb"
 entry = "{prefix}/playbook/render_playbook.py"
-flags = ["--reference", "--check", "--render-scope="]
+flags = ["--reference", "--check", "--render-scope=", "--target=", "--answers=", "--user="]
 
 [[usage]]
 id = "script:{prefix}/playbook/instructions_edit.py#list"

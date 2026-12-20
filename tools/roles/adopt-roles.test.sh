@@ -2743,9 +2743,10 @@ print("spent %d" % int("answer choose-ending · endings park-item > park-build >
 trip = dict(breaker="open", count=3)
 print("fields %d" % int(said(actor="self", **trip) == [] and [d.split(" — ")[0] for d in said(
     actor="self", breaker="shut", count="3", other=1)] == ["breaker", "count", "other"]))
-for home, src in zip(("loop", "memory-tree"), sys.argv[3:5]):
+homes = ("loop", "memory-tree")
+for home, src in zip(homes, sys.argv[3:5]):
     shutil.copytree(src, kit.parent / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-run, budget = fx / "mem/builds/tFix/RUN.md", kit.parent / "loop" / "budget.py"
+run, budget = fx / "mem/builds/tFix/RUN.md", kit.parent / homes[0] / "budget.py"
 run.write_text("# tFix\n\n2026-11-23T10:00:00Z budget · frozen · 1 unit(s) · 1\n", encoding="utf-8")
 rows = lambda: run.read_text(encoding="utf-8").count("Z draw · re-dispatch · item.build.unit-pass · 1/1 · ")
 trip["answers"] = "%s task-sha=%s" % (rel, sha)
