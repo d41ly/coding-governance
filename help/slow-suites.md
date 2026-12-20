@@ -87,12 +87,8 @@ the hook refuses every suite, and grants nothing.
 
 **A held leg a red fix names.** At the same phases the hook grants the suite the driver's `--pay-leg`
 verb runs, on the same conditions. It reads the leg the command's `--leg` names from `gate-legs.json`
-beside the driver's kit, so the agent need not spell the suite: <!-- usage: verb:unattended.sh:--pay-leg b1489d28 -->
-
-<!-- run: no — runs the driver against a live run's state, and carries placeholders -->
-```bash
-bash tools/unattended/unattended.sh --pay-leg <slug> --leg "<leg name>"
-```
+beside the driver's kit, so the agent need not spell the suite. [Paying a held OWED
+leg](red-fix-lane.md#paying-a-held-owed-leg) gives the command.
 
 The verb runs that one leg and writes its row to the gate ledger, and the leg's red-fix record then
 reads `SEEN` or `RED`. [The red-fix lane](red-fix-lane.md) says when it refuses.
