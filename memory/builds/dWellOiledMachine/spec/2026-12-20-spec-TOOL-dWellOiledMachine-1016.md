@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1016 — the reds two suites showed when the run reached VERIFYING
 
-**Status:** SPECCED · rev-2 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-3 · 2026-12-20 · node a · Tier-2 · base f78c61c82 · streams tooling · order 107 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
@@ -9,6 +9,7 @@
 |---|---|---|
 | [2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1016-widen-101.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-adopt-brief.md) | journal | — |
+| [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.md) | journal | — |
 | [2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md](../prompts/2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
@@ -19,7 +20,7 @@ The gate-guard suite and the roles adopter suite ran at VERIFYING, and each chec
 build and passes on main at `4ee3c0113`. This unit closes one gap in the shipped guard, cuts one charter line
 that pushed roles over their ceilings, and repairs the tests that could never have passed as written. It also
 ends a false refusal of the runtime kit by the toolchain check, a check main does not hold, which reds the runtime
-suite.
+suite. Last, it mends the parity arm of the spec lint's suite, which the same manifest legs red and main's do not.
 
 ## 2. Scope (IN)
 
@@ -44,12 +45,16 @@ suite.
   other kit is graded as today. The file's header and the function's docstring, the floor comment in
   `tools/runtime/kit.toml` and the paragraph on this check in `help/runtime.md` say so. One planted arm joins the
   two `36 AC9` arms of `tools/runtime/selftest.py`. Observed by AC9 and AC10.
+- **S8** — The parity arm of `tools/check-spec-tokens.test.sh` exempts and prints two more kinds of leg. One is
+  any leg at or under the bound, whatever its words. The other is a leg over the bound whose whole argv is a
+  python launcher and one `*_fixture.py` script. Every other unmatched leg still reds the arm. The arm's comment
+  block states both rules, and why the shape is not graded. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
 - Arms 31 and 36 of the roles suite and the four mail cases of the position suite, which main fails the same way.
-- No raised ceiling, no new exemption, and no change to a role's source file.
-- No change to the bar join of `tools/check-spec-tokens.py`. It still reads direct-check forms alone, and the
+- No raised ceiling, no new exemption beyond the skips of S2 and S8, and no change to a role's source file.
+- No change to the bar join of `tools/check-spec-tokens.py`, for S8 either. It still reads direct-check forms alone, and the
   guard's header and the README name that difference.
 - No new key in any kit descriptor, and no `toolchain` list in the runtime kit's, where TOML admits one form of the key.
 - No wider launcher grammar. A bare script behind `"$PY"`, `python -u -B` or an `if` still walks past, as a
@@ -58,7 +63,7 @@ suite.
 ### Edges
 
 - **consumes-from** external — the two suites' printed reds and the toolchain check's refusal, taken by the main loop
-  on 2026-12-20
+  on 2026-12-20, and the spec lint's parity red, found by this unit's builder the same day
 
 ## 4. Design
 
@@ -73,6 +78,7 @@ Every cause below was reproduced, and every fix tried, in scratch copies on node
 | S5 | arm 50, the refusal after a spec append | the pack lacks both files the text renders from, and the check greps `fact: record:`, where the rendered text prints the key alone on its line | copy both, grep `record:$A50S@` |
 | S6 | arm 32, `ac3a` and `ac3b` | the answer's node clause took it from 151 to 265 bytes (PINNED 2026-12-20), and each static block carries that line | the shorter answer |
 | S7 | `36 AC9 --check-toolchain over the tree exits 0` | the check takes only a `toolchain` list as a declaration, the runtime kit holds the floor as a table, and unit 28 moved node-run fragments into it | the floor table counts as that kit's declaration |
+| S8 | the spec lint's parity arm: BAR matches every whole-suite argv | `check_bar` matches none of eight legs this build added: the seven bare fixture scripts of S1, and the hook-cap replay of S2 | two exemptions in the arm, below |
 
 **S1.** Two places change.
 
@@ -133,10 +139,25 @@ none. The runtime kit now joins `declared`, so an answer that names node is neve
 
 The last row keeps the floor declared once. The table speaks of the kit's own line, and not of the deploy answer's.
 
+**S8.** The reader is right to miss these scripts. A spec names one in prose, as `tools/runtime/waits_fixture.py`,
+and a reader with no command head cannot tell that mention from a run. The gate guard has the head, and S1 makes it
+refuse the run. So only the arm changes. Its loop asks, in this order, and the first yes decides:
+
+| a leg | the arm |
+|---|---|
+| whose script `PARITY_EXEMPT` names | exempt, printed, as today |
+| at or under `DIRECT_CHECK_BOUND` | exempt, printed with its ceiling |
+| of two words, `python` or `python3` and a path ending in `_fixture.py` | exempt, printed as a bare fixture script with its ceiling |
+| any other | graded by `check_bar`, and named when it does not match |
+
+The word test goes, so the arm's inline program no longer takes `DIRECT_CHECK_WORDS`. The variable stays, since the
+direct-check assertions below the arm read it. Over the tree the arm went from 74 graded and 46 exempt to 52 and 68,
+of 120 legs (PINNED 2026-12-20).
+
 ### Inventory
 
 `SCRIPT_FILE_RE`, a constant in `tools/runtime/gate-guard.js`, and the field `head` on a row D6 candidate. S7 adds
-the local name `holds` and no other.
+the local name `holds` and no other. S8 adds none.
 
 ### Files touched (estimate)
 
@@ -150,6 +171,7 @@ the local name `holds` and no other.
   `.claude/agents/gov-reviewer.md`, `.claude/agents/gov-skeptic.md`, `.claude/agents/gov-spec-writer.md`,
   `.claude/agents/gov-synthesizer.md`, `.claude/agents/gov-tester.md`
 - S7: `tools/runtime/conformance.py`, `tools/runtime/kit.toml`, `tools/runtime/selftest.py`, `help/runtime.md`
+- S8: `tools/check-spec-tokens.test.sh`
 
 ### Alternatives rejected
 
@@ -159,6 +181,8 @@ the local name `holds` and no other.
 - A direct-check word added to each fixture's argv. It moves seven manifest rows and leaves the next bare script open.
 - For S7, any kit's `[toolchain]` table read as a declaration. A second floor could then stand in another kit, where
   nothing reads it.
+- For S8, a `*_fixture.py` pattern in the reader. It would refuse every spec that cites such a file.
+- For S8, the eight scripts in `PARITY_EXEMPT`. The next fixture script would red the arm again.
 
 ## 5. Production-readiness checklist
 
@@ -168,7 +192,8 @@ the local name `holds` and no other.
 - error / empty / loading states — an absent or unreadable manifest still leaves row D6 unarmed.
 - observability — the deny names the leg and its ceiling, as today.
 - risks — a false deny on a command that only names a suite, which AC1 and a planted arm hold. S7 could
-  hide a kit that declares nothing, which AC10 holds.
+  hide a kit that declares nothing, which AC10 holds. S8 could hide a new suite convention, which AC11 holds for
+  a leg over the bound.
 - testing — the criteria in §6 and the arms in §7.
 - migration — N/A — no data or installed file changes shape.
 - user docs — the row D6 paragraph of `tools/unattended/README.md`, and the toolchain lines of `help/runtime.md`.
@@ -216,20 +241,33 @@ the local name `holds` and no other.
   which names the descriptor of the other kit, `fx`.
   Red when: the base check is read, which refuses the first row, or any kit's table counts, which passes the last.
   fixture: four small tool roots the probe writes in the run's scratchpad, each with its own deploy answer.
+- **AC11** — When the parity arm's block, cut from the spec lint's suite into a scratch script with its set-up, runs
+  over `tools/gate-legs.json`, it prints three `arm ok` lines, so nothing is unmatched and graded plus
+  exempt equals the manifest's count. Each of the eight legs is on a `skip:` line. Over a copy of the manifest with
+  two legs planted at ceiling 900, `planted_bare.py` alone and `planted_fixture.py one-case`, it names those two and
+  no other.
+  Red when: the base arm is cut, which names the eight; or the shape test drops the suffix or the argv length, which
+  hides a planted leg.
+  figure: eight is PINNED 2026-12-20; the counts are DERIVED from the manifest.
+  fixture: the planted manifest, written in the run's scratchpad and handed to the block as `LEGS`.
 
 ## 7. Gates
 
-`roles adopter self-test` · `roles catalogue` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `policy fixtures` · `runtime selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `docs` · `help page commands` · `instruction render (one renderer of record)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`roles adopter self-test` · `roles catalogue` · `roles render wiring` · `check-wiring self-test` · `spec-tokens self-test` · `govkit selftest` · `policy fixtures` · `runtime selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `docs` · `help page commands` · `instruction render (one renderer of record)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 New arm: tools/runtime/gate-guard.test.sh · covers AC1 · the three planted bare-script arms, the deny red against the base hook and the `cat` allow red against a match at any word · FLOOR_ASSERTIONS 259 to 262
 New arm: tools/runtime/gate-guard.test.sh · covers AC2 AC3 · the parity rule's failing case moves to `planted_bare.js`, red when row D6 reads it or names the bare `.py` · none
 New arm: tools/runtime/selftest.py · covers AC10 · the planted runtime kit of the `36 AC9` arms gains a node-run fragment and is not refused, red when the floor table is not read as a declaration · none
+New arm: tools/check-spec-tokens.test.sh · covers AC11 · the parity arm's exemptions change, red as the base arm over this tree's manifest, which names eight legs · none
 
 What these gates do not check: the gate-guard suite has no leg in the manifest, so no bar runs it. Its parity arm
 hands the hook the literal `{prefix}`, whose brace cuts the launcher off, so it does not grade a leg's launcher.
 It no longer grades a leg at or under the bound, one in a row D4 shape included.
 The new runtime arm plants the first row of S7's table alone. The suite's older arms hold the second and the third,
 and only AC10 observes the last.
+The spec lint's arm no longer grades 14 legs `check_bar` matches today, 12 at the bound and two under it (PINNED
+2026-12-20), so a pattern that stops matching one of them shows nowhere. A criterion that runs a bare fixture script
+passes the spec lint, and only the gate guard refuses it, at the run. No suite plants AC11's two legs.
 
 ## 8. Open questions
 
@@ -241,6 +279,8 @@ none
 - rev-2 · 2026-12-20 · S7 · §1, §3, §4, §5, §6 AC7 AC9 AC10, §7, §10 · the toolchain check's refusal of the kit that
   holds the floor joins the unit, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief. AC7's
   note said the command exits 1, which S7 ends.
+- rev-3 · 2026-12-20 · S8 · §1, §3, §4, §5, §6 AC11, §7, §10 · the spec lint's parity arm, red on eight legs this
+  build added, joins the unit, by the brief 2026-12-20-prompt-TOOL-dWellOiledMachine-1016-parity-brief.
 
 ## 10. Reuse audit
 
@@ -262,3 +302,10 @@ For S7: `python tools/memory-recall/query.py "the toolchain check refuses the ru
 
 It answered spec TOOL-dWellOiledMachine-36, whose S8 wrote the check, and spec TOOL-dWellOiledMachine-28, which moved
 the fragments.
+
+S8 extends the parity arm of `tools/check-spec-tokens.test.sh` in place, with S2's rule for a leg at or under the bound.
+
+For S8: `python tools/memory-recall/query.py "the spec lint's parity arm does not match bare fixture script legs of the gate manifest" --terms "check-spec-tokens check_bar parity arm PARITY_EXEMPT DIRECT_CHECK_BOUND derive_flag_suites selftests manifest bare fixture ceiling"`
+
+It answered spec TOOL-aClearedLedger-5, which wrote the ceiling rule S8 widens, and the ask TOOL-aNimbleMend-18, the
+same red over three playbook legs. The base arm is green over main's manifest at `4ee3c0113`, so that cause is gone.
