@@ -1,0 +1,6 @@
+name = "workflow-agent"
+kind = "workflow-agent"
+backend = "in-session"
+triggered = true
+binary-version = "2.1.332"
+recorded = "live workflow-agent-1, 2026-12-04"

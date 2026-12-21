@@ -1,0 +1,15 @@
+{
+  "name": "precompact",
+  "purpose": "checkpoints the work in flight and journals the compaction",
+  "event": "PreCompact",
+  "matcher": "*",
+  "marker": "precompact",
+  "hook_path": "{here}/session-binding.sh",
+  "interpreter": "bash",
+  "args": ["precompact"],
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none"
+}

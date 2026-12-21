@@ -1,0 +1,135 @@
+# harnesses/claude-code.toml — the claude-code harness adapter's install targets and capability rows.
+# `spike.py --write` (TOOL-dWellOiledMachine-1 S5) and `conformance.py run --write` (TOOL-dWellOiledMachine-36)
+# write the rows they measure through harness.py's `write_capability_rows`, the table's one writer: a row
+# replaces that name's row at its binary version and its `unmeasured` row, and every other row is kept.
+# `[binary]` names the binary and the globs of the application-bundled copies the fixture discovers;
+# `[detect]` is the environment variable whose prefix names a session this harness runs. `[sessions]` is the
+# argv that lists this harness's sessions as an id-to-status map, read by `session_node.py sessions`; an
+# `[inbox]` argv, read only where the `live-inbox` row reads `yes`, posts one line into a live session.
+
+[install]
+skill = ".claude/skills"
+agent = ".claude/agents"
+settings = ".claude/settings.json"
+roles = ".claude/roles.json"
+
+[binary]
+name = "claude"
+app-paths = ["~/AppData/Roaming/Claude/claude-code/*/claude.exe", "~/Library/Application Support/Claude/claude-code/*/claude"]
+
+[detect]
+env = "AI_AGENT"
+prefix = "claude-code_"
+
+[sessions]
+argv = ["claude", "agents", "--json"]
+
+[[capability]]
+name = "subagent-start"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-owner-stopped"
+value = "unmeasured"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-stalled"
+value = "unmeasured"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "subagent-stop-killed"
+value = "no"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "return-byte-match"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "schema-return"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "hook-hold-seconds"
+value = 600
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "hook-hold-timeout"
+value = "allow"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "permission-request"
+value = "yes"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "single-agent-backend"
+value = "headless"
+measured-on = "2026-12-04"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "prompt-submit"
+value = "unmeasured"
+
+[[capability]]
+name = "preset-session-id"
+value = "unmeasured"
+
+[[capability]]
+name = "start-event"
+value = "unmeasured"
+
+[[capability]]
+name = "headless-fork"
+value = "unmeasured"
+
+[[capability]]
+name = "live-inbox"
+value = "unmeasured"
+
+[[capability]]
+name = "browser"
+value = "unmeasured"
+
+[[capability]]
+name = "credential-read"
+value = "setup-token=env:CLAUDE_CODE_OAUTH_TOKEN; oauth-shared=harness-store; api-key=env:ANTHROPIC_API_KEY"
+measured-on = "2026-12-13"
+binary-version = "2.1.332"
+
+[[capability]]
+name = "on-failure"
+value = "unmeasured"
+
+[[capability]]
+name = "reattach-cap-bytes"
+value = "unmeasured"
+
+[[capability]]
+name = "bare-default"
+value = "no"
+measured-on = "2026-12-13"
+binary-version = "2.1.332"

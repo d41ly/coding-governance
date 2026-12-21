@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""model.py — one unattended run's sources joined into one account of it. gov:kit runlog@1.23
+"""model.py — one unattended run's sources joined into one account of it. gov:kit runlog@1.24
 
 A run's evidence is spread across its run-state file, three journals, git, its build folder and, where
 local, its session extracts. `build_run_model` joins them into ONE model of ONE run: a timeline, a
@@ -412,6 +412,21 @@ def derive_run_eras(runs) -> list:
 
 def check_in_era(t, era) -> bool:
     return t >= era["t0"] and (era["t1"] is None or t < era["t1"])
+
+
+# The one timeline engine (TOOL-dWellOiledMachine-34 S4), carried from the runtime kit's trace.py because
+# this kit is copy-installed and imports no sibling kit; `build_run_model`'s two sorts call it with `all`.
+# >>> timeline_py — canonical copy: trace.py in the runtime kit (byte-identical; gated)
+def derive_timeline(events, rows):
+    """`(kept, hidden)`: `events` ordered by `(t, source, kind)`, a stable sort, so events equal on
+    all three keep the order they came in. `rows` is `all`, keeping every one, or a number, keeping
+    the newest `rows`; `hidden` counts the earlier ones it cut, 0 under `all`."""
+    ordered = sorted(events, key=lambda e: (e["t"], e["source"], e["kind"]))
+    if rows == "all" or len(ordered) <= int(rows):
+        return ordered, 0
+    cut = len(ordered) - int(rows)
+    return ordered[cut:], cut
+# <<< timeline_py
 
 
 def check_in_window(t, window) -> bool:
@@ -1858,7 +1873,7 @@ def build_run_model(root, slug, run=None, journal_root=None, store=None, project
                 tools.append({"t": t, "end": ev.get("end"), "cls": ev.get("cls"), "bg": ev.get("bg"),
                               "rc": note.get("rc") if note else ev.get("rc"),
                               "flags": ev.get("flags") or []})
-    timeline.sort(key=lambda e: (e["t"], e["source"], e["kind"]))
+    timeline = derive_timeline(timeline, "all")[0]
     # ---- idle gaps (spec S6, rev-6), over EVERY source with a tool call covering its span, and never
     # with an owner turn as an event. Rev-5 read the timeline alone, which holds no tool call, so every
     # busy stretch read idle (H1), and an in-window owner turn became a gap's start or end, which the
@@ -1877,7 +1892,7 @@ def build_run_model(root, slug, run=None, journal_root=None, store=None, project
     else:
         idle["note"] = ("idleness is judged only where every named session's transcript is local, and "
                         f"the transcripts read {tr_state}")
-    timeline.sort(key=lambda e: (e["t"], e["source"], e["kind"]))
+    timeline = derive_timeline(timeline, "all")[0]
 
     # ---- the close, and the head it ran at. A close is an END reading rc=0 AND exit=clean (spec S5).
     # M3 of the closing review, round 1: an unclean END's rc is whatever `$?` its EXIT trap saw, often

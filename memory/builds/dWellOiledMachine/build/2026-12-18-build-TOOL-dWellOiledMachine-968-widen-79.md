@@ -1,0 +1,8 @@
+# TOOL-dWellOiledMachine-968 widen 79 — positional-refs widened
+
+**Serves:** widen TOOL-dWellOiledMachine-968
+
+- **Population:** positional-refs
+- **Keys:** `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-3-spec-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-4-prompt-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-5-spec-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-6-prompt-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-8-spec-writer.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-clause-cut-brief.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-grader-fallback-brief.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/prompts/2026-12-18-prompt-TOOL-dWellOiledMachine-968-line-split-brief.md	BUILD-METHOD M3`, `memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-968-widen-79.md	BUILD-METHOD M3`
+- **Reason:** the main loop's three revision briefs for unit 968 cite the build method's fork rule by its section name, the prompt-writer and spec-writer records rendered from them quote it as written, and this record names each
+- **Caused-by:** TOOL-dWellOiledMachine-968
