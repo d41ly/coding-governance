@@ -1,6 +1,6 @@
 # PLAY-dClosedLoop-41 — carries.py reads spec revisions only where used, in one batch
 
-**Status:** INPROGRESS · rev-2 · 2026-12-21 · node a · Tier-1 · base 2dd07553 · streams playbook
+**Status:** CLOSED · rev-2 · 2026-12-21 · node a · Tier-1 · base 2dd07553 · streams playbook
 
 <!-- gen:spec-records -->
 
