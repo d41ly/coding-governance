@@ -325,7 +325,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1405 bound to this build, across 4 record folder(s).
+Records: 1407 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -532,8 +532,8 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | red-fix | `2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-59.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-58.md` and 57 more under build/ |
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md` and 108 more under build/ |
-| leg-tail | `2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-9.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-8.md` and 8 more under build/ |
-| flake | `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-3.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-2.md` and 1 more under build/ |
+| leg-tail | `2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-9.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-8.md` and 9 more under build/ |
+| flake | `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-4.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-3.md` and 2 more under build/ |
 | research | `2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md`, `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md` and 12 more under build/ |
 | logs | `2026-12-21-build-TOOL-dWellOiledMachine-1-departures-build.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1015-seen-red.md` and 174 more under build/ |
 | open asks | `BACKLOG.md`, 16 open |
