@@ -782,6 +782,8 @@ Cite ids, never line numbers.
 | [TOOL-dScopedBuild-24](../builds/dScopedBuild/BACKLOG.md) | DEFERRED | MED | TOOL-dScopedBuild-14 | 2026-11-01 | GOV'S POLICY FILE DECLARES NO deviation.gate. TOOL-dScopedBuild-14… |
 | [TOOL-dScrubbedConduit-3](../builds/dScrubbedConduit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-23 | [[hole]] discharge probes are run by nothing on the bar.… |
 | [TOOL-dSealedTally-2](../builds/dSealedTally/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | THE UNATTENDED --checks RUNNER REDS EVERY RUN HERE: all four checks… |
+| [TOOL-dSettledFork-9](../builds/dSettledFork/BACKLOG.md) | OPEN | LOW | — | 2026-12-21 | A READER'S FALLBACK BRANCH CAN SHIP WITH NO ARM. The closing review of… |
+| [TOOL-dSettledFork-10](../builds/dSettledFork/BACKLOG.md) | OPEN | LOW | — | 2026-12-21 | A VERB'S DOCUMENTED EXIT LIST CAN LAG ITS FUNCTION. The closing review… |
 | [TOOL-dSettledRoster-1](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | AGENTS.md, the one file every session is pointed at, is reachable by no… |
 | [TOOL-dSettledRoster-4](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | check-verdict-epoch.sh's remediation message names THREE carriers to… |
 | [TOOL-dSettledRoster-6](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | THREE resolve_bash copies exist and two of them probe a weaker property… |

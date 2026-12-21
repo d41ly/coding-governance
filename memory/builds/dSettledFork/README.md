@@ -1,7 +1,7 @@
 ---
 slug: dSettledFork
 opened: 2026-12-20
-ids: TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
+ids: TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 TOOL-dSettledFork-9 TOOL-dSettledFork-10
 authorized-by: prompt
 ---
 
@@ -60,7 +60,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-20 · streams tooling
-ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
+ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 TOOL-dSettledFork-9 TOOL-dSettledFork-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -117,5 +117,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-21-build-TOOL-dSettledFork-6-widen-13.md`, `2026-12-21-build-TOOL-dSettledFork-5-widen-9.md` and 11 more under build/ |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md` and 4 more under build/ |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->
