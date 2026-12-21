@@ -185,3 +185,7 @@ target = "doc.charter#this-repository-s-own-rules"
 [[alias]]
 ref = "doc.charter#3-generated"
 target = "doc.charter#node-registry"
+
+[[alias]]
+ref = "doc.unattended-asks#4-owner-call-parking"
+target = "doc.unattended-asks#4-the-owner-call-hold"

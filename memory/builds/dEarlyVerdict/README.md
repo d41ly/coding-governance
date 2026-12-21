@@ -123,6 +123,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-20-build-TOOL-dEarlyVerdict-1-widen-10.md`, `2026-12-19-build-TOOL-dEarlyVerdict-10-widen-4.md` and 8 more under build/ |
 | research | `2026-12-19-build-TOOL-dEarlyVerdict-2-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dEarlyVerdict-1-runlog-306138f5.md`, `2026-12-19-build-TOOL-dEarlyVerdict-10-1-acceptance-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 4 open |
+| open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->

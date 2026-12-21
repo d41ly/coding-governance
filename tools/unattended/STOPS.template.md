@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.152 -->
+<!-- gov:kit unattended@1.153 -->
 [memory/guides/UNATTENDED-STOPS.md · Level 3 · Binding for an unattended run that stops without finishing; yields to levels 0 to 2]
 # The unattended stop contract — HELD, the hold codes and the lease
 
@@ -52,7 +52,11 @@ a run and a hold code pauses one, and a single list would let a pause be recorde
 **`owner-landing` and `owner-decision` are the HAND-OFF codes, and `--handoff` is their only
 producer.** A run whose work is sound and which an owner must land, or decide first, ends HELD under
 one of them rather than `ABORTED`, which from `HANDOFF_CUTOFF` means DISCARD. `owner-landing` says
-only the landing remains; `owner-decision` says a parked decision stands first. `--handoff` writes
+only the landing remains. `owner-decision` says an open decision row stands, withheld or legacy, and
+that the landing itself needs the act it withholds, or that the row is a `policy` one holding the
+whole build: the protocol's "What still waits for the owner" is the closed list. A fork the run may
+pick is no hand-off: it is picked and the run lands. Nor is a unit an open row holds: it is deferred
+against an ask the run files, and the run lands the rest. `--handoff` writes
 the landing recipe as a `handoff` row in the parked region, `units-at-landing`, and
 `asks-at-landing` wherever the freeze is non-empty, and prints the recipe after its HELD line. A
 `--hold` naming either code is refused, because a hold written without the guard, the recipe and the
@@ -108,9 +112,10 @@ of its own, each before any write:
 - **The attribution guard, on `owner-landing`.** The bar the record's `gates-run` fact names must
   read GREEN, on a clean tree that did not move, at HEAD or at a commit differing from HEAD in the
   run-state file alone; otherwise every red leg must read INHERITED, the refusal an override of
-  `gates-green` meets at `--close`. An OWN red is the run's to fix, or to hand off as
-  `owner-decision`.
-- **A parked decision, under `owner-decision`.** The row is the question the owner is handed.
+  `gates-green` meets at `--close`. An OWN red is the run's to fix.
+- **An OPEN decision, under `owner-decision`.** A row withheld or legacy that no disposition record
+  answers, or a pick the owner overruled, is the question the owner is handed. A record whose every
+  decision row is picked or answered is refused, and the refusal tells the run to land.
 - **The landing facts and the recipe.** A freeze that cannot be derived refuses, and so does a
   recipe naming no lander or no branch.
 
@@ -853,26 +858,28 @@ The driver did not start it, so it is not recorded and never reaped here.
 ## 15. The close-decision table
 
 *`TOOL-dUnstuckLanding-18`, by owner ruling `TOOL-dUnstuckLanding-23`, which supersedes D8 as
-`build-complete` applies it. The hand-off codes are §2's.*
+`build-complete` applies it, superseded by `TOOL-dSettledFork-2`, on the owner's words of 2026-12-20,
+wherever it handed a decision to the owner. The hand-off codes are §2's.*
 
 **At the close a park is never an abort.** A decision a run reaches at the close is recorded and
 then takes the exit this table names. The rows are CLOSED: each is one decision KIND the closing-time
-census found, with its exit and the record that exit writes.
+census found, with its exit and the record that exit writes; a pick is written by `--park --pick`.
 
 | Decision kind | Exit | Record |
 |---|---|---|
-| land a partial build | LAND, when `build-complete`'s carry-forward term meets; otherwise HAND OFF `owner-decision` | one `rescope · item defer` row per carried unit |
-| move a shrink-only pin | none owed: the kit's history legs grade only the run's own range, so they no longer ask it; a pin the run's own diff must move is HAND OFF `owner-decision` | the decision park row |
+| land a partial build | LAND, when `build-complete`'s carry-forward term meets; otherwise PICK AND LAND: build the unit the term names, retire it, or defer its consumer with it, until the term meets | one `rescope` row per act, `item defer` for each carried unit, and the decision row with its pick |
+| move a shrink-only pin | none owed: the kit's history legs grade only the run's own range, so they no longer ask it; where the run's own diff must move one, PICK AND LAND a fix that needs no move, or the move where the pin's file lets a run make it; a move that only weakens the check is `safety` | the decision row |
 | act on another run's record | no act: concurrent runs are permitted, and a landed record derives its terminal (§12) | none |
 | publish another session's commits | does not arise under `in-place`; under `primary`, HAND OFF `owner-landing` | the handoff row |
 | land in a dependency order across repositories | HAND OFF `owner-landing`, the recipe naming each repository in order | the handoff row |
 | land from a node `LANDING_NODES` does not declare able to land | HAND OFF `owner-landing`, after the close records the bar | the handoff row |
-| choose a fix where every option touches a carrier | HAND OFF `owner-decision` | the decision park row |
-| a question the default branch already answered | observe the advertised tip first, and take the exit the answer selects; unanswered, HAND OFF `owner-decision` | the park row |
+| choose a fix where every option touches a carrier | PICK AND LAND; the method's veto 2 ranks the option last and never out | the decision row with its pick |
+| a question the default branch already answered | observe the advertised tip first, and take the exit the answer selects; unanswered, PICK AND LAND | the decision row with its pick |
+| an act in a withheld class | LAND the rest with the row open, a unit it holds first deferred against an ask the run files, by `--rescope --act defer`; HAND OFF `owner-decision` only where the landing itself needs the act, or a `policy` row holds the whole build | the decision row ending in its class, and the `rescope` row of each unit deferred |
 
-**A kind this table does not list is a HAND OFF under `owner-decision`**, because the work is sound
-and only a turn is missing. **ABORT is reserved for work that must not land as it stands** — the
-halt codes, never a decision the owner could take in one read.
+**A kind this table does not list is the run's own pick: PICK AND LAND.** **ABORT is reserved for work
+that must not land as it stands** — the halt codes, and a partial build no pick makes the term meet,
+never a decision the owner could take in one read.
 
 **The carry-forward term.** `build-complete`'s fifth term carries a non-terminal unit forward, and
 prints one `carried forward` line naming it and its ask, only when ALL FIVE hold, checked in this
@@ -894,5 +901,5 @@ order and each unmet one named with its unit:
    build's slug, and `ASKS_CMD` reads that ask neither CLOSED nor WONTDO — a blank `ASKS_CMD` is
    unmet, naming the missing contract;
 5. no CLOSED unit's spec declares a `consumes-from` edge onto it, because a closed half that needs
-   the open half is not landable, and that build is a HAND OFF instead.
+   the open half is not landable, and that build takes the table's first row.
 [/memory/guides/UNATTENDED-STOPS.md]
