@@ -1,0 +1,472 @@
+{
+  "schema": 1,
+  "events": {
+    "PostToolUse": [
+      {
+        "name": "annotations-read",
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/annotations-read.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/hooks/annotations-read.fragment.json"
+      },
+      {
+        "name": "recall-opened",
+        "matcher": "Read",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\"",
+        "owner": "memory-recall",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/memory-recall/recall-opened.fragment.json"
+      },
+      {
+        "name": "procmon-report",
+        "matcher": "Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
+        "owner": "process-monitor",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/process-monitor/procmon-hook.fragment.json"
+      },
+      {
+        "name": "mail-notice",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/mail-notice.js\"",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/runtime/mail-notice.fragment.json"
+      },
+      {
+        "name": "map-reads",
+        "matcher": "Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/map-reads.js\"",
+        "owner": "dWellOiledMachine",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 3000,
+        "key": "memory.project-map",
+        "fragment": "tools/runtime/map-reads.fragment.json"
+      }
+    ],
+    "PreCompact": [
+      {
+        "name": "precompact",
+        "matcher": "*",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/session-binding.sh\" precompact",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "tools/runtime/precompact.fragment.json"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "name": "scratch-guard",
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "scratch-root",
+            "remedy": "write scratch under the session scratchpad or the temp root, spelled absolute",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "orientation-card",
+            "remedy": "run /session-kickoff in this tree before the session's first commit",
+            "actor": "self",
+            "remedy-call": {
+              "tool": "Skill",
+              "input": {
+                "skill": "session-kickoff"
+              }
+            }
+          },
+          {
+            "rule": "routed-path",
+            "remedy": "make one routed unit buildable, or route the unit that owns this write through /session-kickoff",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "role-writer",
+            "remedy": "route the write to a role whose class covers it, or leave it to the main loop",
+            "actor": "driver"
+          },
+          {
+            "rule": "policy-file",
+            "remedy": "change the policy through the loop kit's policy_edit.py, set at the owner's terminal",
+            "actor": "owner"
+          },
+          {
+            "rule": "payload-target",
+            "remedy": "name the target in tool_input.file_path, absolute or with a payload cwd",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "write-gate-conf",
+            "remedy": "make .memory-tree.conf readable with sound MEMORY_ROOT and ROUTED_PATHS",
+            "actor": "owner"
+          },
+          {
+            "rule": "shell-write",
+            "remedy": "re-scope the work order, or route the write to a role whose class and allowance cover it",
+            "actor": "driver"
+          },
+          {
+            "rule": "role-poll",
+            "remedy": "run the command with run_in_background and wait for its completion notification",
+            "actor": "self",
+            "remedy-call": {
+              "tool": "Bash",
+              "input": {
+                "command": "git status",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "rule": "role-gate",
+            "remedy": "return the need for the gate in the result, and verify with a fixture or a probe of your own code",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "driver-read",
+            "remedy": "dispatch a scout, the gov-researcher role, through a rendered handoff, and read what it returns",
+            "actor": "driver"
+          },
+          {
+            "rule": "free-action",
+            "remedy": "run the act inside the item that owns it, or file it as an intake",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "suite-grant",
+            "remedy": "leave the grant to the owner's typed phrase, which the UserPromptSubmit hook writes",
+            "actor": "owner"
+          },
+          {
+            "rule": "guard-threw",
+            "remedy": "fix the guard arm the refusal names: an arm that throws fails closed",
+            "actor": "owner"
+          },
+          {
+            "rule": "process-leak",
+            "remedy": "wait with the process-monitor kit's wait.py, or bound the tail",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/hooks/scratch-guard.fragment.json"
+      },
+      {
+        "name": "spawn-guard",
+        "matcher": "Workflow|Agent",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/roles/spawn-guard.js\"",
+        "owner": "roles",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "runtime.agents-in-flight",
+        "refusal": [
+          {
+            "rule": "role-handoff",
+            "remedy": "spawn the role from handoff.py render's output, or run a declared harness with handoff.py harness-args",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "effort-level",
+            "remedy": "pass the effort level the refusal's call prints for the role",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "settings-in-force",
+            "remedy": "render the settings with policy.py settings --write, then start a new session",
+            "actor": "owner"
+          },
+          {
+            "rule": "free-action",
+            "remedy": "run the act inside the item that owns it, or file it as an intake",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "guard-load",
+            "remedy": "install the hooks kit beside the roles kit: govkit apply --kits agent-cap",
+            "actor": "owner"
+          },
+          {
+            "rule": "spec-audit-pack",
+            "remedy": "install the review kit's spec-audit opt-in pack: govkit apply --kits review-harness",
+            "actor": "owner"
+          }
+        ],
+        "fragment": "tools/roles/spawn-guard.fragment.json"
+      },
+      {
+        "name": "gate-guard",
+        "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/gate-guard.js\"",
+        "owner": "runtime",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "gate-shapes",
+            "remedy": "observe the unit by the direct check its spec names, and leave the bar and the suites to the main loop",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "run-lease",
+            "remedy": "decide the question and record why, or park it with unattended.sh --park; a finished run is stamped with --landed",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/runtime/gate-guard.fragment.json"
+      },
+      {
+        "name": "spec-audit-optin",
+        "matcher": "Workflow",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/workflows/spec-audit-optin.js\"",
+        "owner": "review-harness",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "optin-undeclared",
+            "remedy": "the owner dates spec-audit: in the build README's front matter, or SPEC_AUDIT_DEFAULT in .unattended.conf",
+            "actor": "owner"
+          },
+          {
+            "rule": "reader-unloaded",
+            "remedy": "install the hooks kit at a place the refusal names",
+            "actor": "owner"
+          }
+        ],
+        "fragment": "tools/workflows/spec-audit-optin.fragment.json"
+      }
+    ],
+    "SessionStart": [
+      {
+        "name": "orientation-card",
+        "matcher": "startup|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --write",
+        "owner": "kickoff-manifest",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "skills/session-kickoff/orientation-card.fragment.json"
+      },
+      {
+        "name": "orientation-replay",
+        "matcher": "resume|compact|fork",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay",
+        "owner": "kickoff-manifest",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "skills/session-kickoff/orientation-replay.fragment.json"
+      },
+      {
+        "name": "check-wiring",
+        "matcher": "startup|resume|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/check-wiring.sh\" --session",
+        "owner": "check-wiring",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "tools/check-wiring.fragment.json"
+      },
+      {
+        "name": "procmon-session",
+        "matcher": "startup|resume|clear",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
+        "owner": "process-monitor",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/process-monitor/procmon-session.fragment.json"
+      },
+      {
+        "name": "session-binding",
+        "matcher": "startup|resume|clear|compact|fork",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/session-binding.sh\" bind",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/runtime/session-binding.fragment.json"
+      }
+    ],
+    "Stop": [
+      {
+        "name": "format-guard",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/format-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "micro-format",
+            "remedy": "re-send the final message ending with its state block in the charter's micro-format",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/hooks/format-guard.fragment.json"
+      },
+      {
+        "name": "stop-guard",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/stop-guard.js\"",
+        "owner": "runtime",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "run-open",
+            "remedy": "run the runtime kit's next.py and take the step its last next — line names, or --abort the run; never end the turn by asking",
+            "actor": "self",
+            "remedy-call": "none"
+          },
+          {
+            "rule": "landing-unstamped",
+            "remedy": "run unattended.sh --landed to stamp the finished run",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "witness": {
+          "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
+        },
+        "fragment": "tools/runtime/stop-guard.fragment.json"
+      }
+    ],
+    "StopFailure": [
+      {
+        "name": "stall-recorder",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/stall-recorder.js\"",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "witness": {
+          "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
+        },
+        "fragment": "tools/runtime/stall-recorder.fragment.json"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "name": "scratch-guard-subagent",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/hooks/scratch-guard-subagent.fragment.json"
+      }
+    ],
+    "SubagentStop": [
+      {
+        "name": "return-check",
+        "matcher": "*",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/roles/return-check.sh\"",
+        "owner": "roles",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "return-shape",
+            "remedy": "return one corrected json block holding every field of the role's return template",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/roles/return-check.fragment.json"
+      },
+      {
+        "name": "returns",
+        "matcher": "*",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/pyrun.sh\" returns.py stop",
+        "owner": "runtime",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 5000,
+        "key": "roles.retries",
+        "refusal": [
+          {
+            "rule": "return-unusable",
+            "remedy": "end with one StructuredOutput within the return cap",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "witness": {
+          "record": "returns",
+          "reader": "supervise.py"
+        },
+        "fragment": "tools/runtime/returns.fragment.json"
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "name": "scratch-guard-prompt",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/hooks/scratch-guard-prompt.fragment.json"
+      }
+    ]
+  }
+}

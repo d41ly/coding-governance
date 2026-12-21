@@ -1,0 +1,19 @@
+{
+  "name": "returns",
+  "purpose": "persists each act agent's return at its spawn site, for a relaunch to hand back",
+  "event": "SubagentStop",
+  "matcher": "*",
+  "marker": "returns.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["returns.py", "stop"],
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 5000,
+  "key": "roles.retries",
+  "refusal": [
+    {"rule": "return-unusable", "remedy": "end with one StructuredOutput within the return cap", "actor": "self", "remedy-call": "none"}
+  ],
+  "witness": {"record": "returns", "reader": "supervise.py"}
+}

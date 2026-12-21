@@ -329,6 +329,12 @@ _rkd_py=$(resolve_python) || { echo "canary: no usable python, so the sibling ki
 LIB_DIR=$(resolve_kit_dir "$_rkd_py" lib resolve-python.sh "$HERE") || exit 2
 LIB="${LIB_DIR##*/}"
 PYBIN=$(resolve_python) || { echo "canary: no usable python"; exit 2; }
+# The health log is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
+# through the runtime kit's read verb and never by TAB position (§8 F6): `read_health_lines <repo> [args]`
+# prints the repo's matching health lines, `read_health_detail` each one's detail.
+RT_DIR=$(resolve_kit_dir "$_rkd_py" runtime journal.py "$HERE") || exit 2
+read_health_lines() { local r=$1; shift; (cd "$r" && "$PYBIN" "$ROOT/$RT_DIR/journal.py" read --producer health "$@" 2>/dev/null) | tr -d '\r'; }
+read_health_detail() { awk -F'\t' '{ for (i = 1; i <= NF; i++) if (index($i, "detail=") == 1) print substr($i, 8) }'; }
 fail=0
 # the run-gates promotion spec's S11: an EXECUTED assertion count, incremented at each assertion rather
 # than written as a literal. A hardcoded count is the recorded failure this leg exists for.
@@ -381,6 +387,8 @@ fail=0
 # per `check_hv_line` and `check_hv_value` call. Not gated. Counted off the arm; this pass runs no suite.
 # 524 -> 526, TOOL-aLoweredFloor-10 AC3: arm 15a's and 15f's reads of the verdict record's `scoped`, one
 # `check_hv_value` call each. Counted off the arm; this pass runs no suite.
+# 526 -> 530, TOOL-dWellOiledMachine-34 AC8: arm 16's four `check_hv_value` calls, the old health log's
+# move. Not gated. Counted off the arm, which a sourced probe of the arm alone ran; this pass runs no suite.
 # 526 -> 534, TOOL-dEarlyRed-1: arm 14h2's eight, the pass's shell scan through the adapter, counted
 # where no scanner sits beside the kit too. Counted off its `check_pl_value` calls; this pass runs no suite.
 # 534 -> 538, TOOL-dEarlyRed-5 AC5: arm 7c's four, the attributed bar reading a verdict the bar at R
@@ -393,13 +401,15 @@ fail=0
 # `n=$((n+1))`; arm 7d's twenty-nine, twenty-eight `check_ad_read` runs, its two two-pass loops unrolled,
 # and the prune's `n=$((n+1))`; arm 14h2's fourteen, six `check_pl_value` and four `check_pl_refused` of
 # two each, its skip counting 8 + 14 = 22. None gated. Counted by reading; this pass runs no suite.
+# MERGED 530 / 600 -> 604 at dWellOiledMachine's reconcile with origin/main 4ee3c0113: both sides' arms. No suite ran.
 # 600 -> 619, TOOL-dLeanLanding-3: arm 1a's `exclusive` control pair, one; section 9x's eighteen, AC1's
 # three, AC2's three, AC3's three, AC5's six over its two values and AC4's three, which need a live
 # ceiling and are counted on a host without one as well. Counted by reading; this pass runs no suite.
 # 619 -> 626, TOOL-dLeanLanding-5: block 9e4's seven, TOOL-dLeanLanding-2's top-level `check_hv_value` calls
 # over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
 # this pass runs no suite.
-FLOOR_ASSERTIONS=626
+# MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
+FLOOR_ASSERTIONS=630
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -4161,7 +4171,7 @@ if [ "$HAVE_TIMEOUT" = 1 ]; then
   # TOOL-aGraftedHelix-8: a serial retry that PASSES healed a contended timeout, so it appends ONE I3
   # line naming the leg and its first attempt's ceiling; the lone hang below FAILS its retry and adds none.
   check_hv_value "AGH8 the passing retry appends one retry-passed line naming the leg and its first timeout" \
-    "$(awk -F'\t' '$2 == "run-gates" && $3 == "retry-passed" { print $4 }' "$H1/.git/health.log" 2>/dev/null)" "contended after a 2s timeout"
+    "$(read_health_lines "$H1" --key source=run-gates --class retry-passed | read_health_detail)" "contended after a 2s timeout"
   # TOOL-aSparedSpawn-16 S13: the cache takes only a FIRST attempt's ok, so the contended leg, green only
   # on its retry, has no entry under its key; the spinner, green on its first attempt on the same clean
   # tree, has one, so the absence is the retry's and not a cache this bar never wrote. Read before the
@@ -4176,13 +4186,13 @@ if [ "$HAVE_TIMEOUT" = 1 ]; then
   # ...and a leg that hangs ALONE, with no floor for this clone: zero neighbours, FAIL on its retry.
   printf '[{"name": "lone", "argv": ["bash", "fx/hang.sh"], "ceiling": 1}]\n' > "$HV/lone.json"
   rm -f "$HV/nofloor"
-  hv_rp0=$(awk -F'\t' '$3 == "retry-passed"' "$H1/.git/health.log" 2>/dev/null | wc -l | tr -d ' ')
+  hv_rp0=$(read_health_lines "$H1" --class retry-passed | wc -l | tr -d ' ')
   run_hv_bar "$H1" "$HV/lone.json" GATE_SPAWN_FLOOR="$HV/nofloor"
   check_hv_value "AC1 the lone hang exits 1" "$HV_RC" 1
   check_hv_line "AC1 its first timeout names ZERO neighbours" '^GATE retry  lone  \(timed out after 1s beside 0 neighbours; '
   check_hv_line "AC4 its second timeout is FAIL naming the missing calibration" '^GATE FAIL  lone  \(timed out after 1s, again on its serial retry; no spawn floor is recorded for this clone, so HOST was not measured\)$'
   check_hv_value "AGH8 a retry that FAILS appends no retry-passed line" \
-    "$(awk -F'\t' '$3 == "retry-passed"' "$H1/.git/health.log" 2>/dev/null | wc -l | tr -d ' ')" "$hv_rp0"
+    "$(read_health_lines "$H1" --class retry-passed | wc -l | tr -d ' ')" "$hv_rp0"
   # TOOL-aNimbleMend-15 S4: the ledger holds the leg's FINAL verdict. A ceiling that fired and a retry
   # that did not exit 0 is the retry's own status, never `retried`, which a reader of open reds skips.
   check_hv_value "S4 a leg whose ceiling fired and whose retry failed reads fail or timeout in the ledger, never retried" \
@@ -5389,6 +5399,28 @@ _so_n=0; _so_r=$HV_OUT; while [[ $_so_r == *'(scoped: '* ]]; do _so_r=${_so_r#*'
 check_hv_value "scope: a child whose parent was reused is not scoped" "$_so_n" 0
 check_hv_value "scope: ...and the verdict record counts none scoped" "$(read_hv_record "$SOR" scoped)" 0
 rm -rf "$SO" 2>/dev/null || true
+
+# ---- 16. THE OLD HEALTH LOG'S MOVE. TOOL-dWellOiledMachine-34 AC8 ------------------------------------
+# `write_retired_health_log`, read out of the runner by its function lines and sourced, over a scratch
+# common dir holding a planted old `health.log`: the file lands at `runlog/health.v0.log` byte-identical
+# and nothing named `health.log` is left at the top; a second run, and a run over a dir holding both
+# names, moves nothing. RED where the move leaves the old file at the top or changes it. WHAT THIS DOES
+# NOT CHECK: that the bar runs the move before its first leg, which the call's place in the runner holds.
+WR=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the health-log move arm"; exit 2; }; mkdir -p "$WR/c"
+awk '/^write_retired_health_log\(\) \{/{f=1} f{print} f && /^}/{exit}' "$KITDIR/run-gates.sh" > "$WR/fn.sh"
+printf 'old\tline\n' > "$WR/c/health.log"; cp "$WR/c/health.log" "$WR/orig"
+run_wr() { bash -c '. "$1"; write_retired_health_log "$2"' _ "$WR/fn.sh" "$WR/c" 2>&1; }
+check_hv_value "AC8 the move is cut from the runner, non-empty" "$(grep -c '^write_retired_health_log() {' "$WR/fn.sh")" 1
+run_wr >/dev/null
+check_hv_value "AC8 the old health.log is at runlog/health.v0.log byte-identical, none left at the top" \
+  "$(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same || echo differs) $([ -e "$WR/c/health.log" ] && echo left || echo gone)" "same gone"
+run_wr >/dev/null
+check_hv_value "AC8 a second run moves nothing" "$(ls "$WR/c" | tr '\n' ' ')$(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "runlog same"
+printf 'newer\n' > "$WR/c/health.log"
+run_wr >/dev/null
+check_hv_value "AC8 a dir holding both names moves nothing" \
+  "$(<"$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
+rm -rf "$WR" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -1,0 +1,15 @@
+{
+  "name": "inflight-start",
+  "purpose": "counts a starting agent once, in a slot its run reserved or a fresh one",
+  "event": "SubagentStart",
+  "matcher": "*",
+  "marker": "inflight.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["inflight.py", "start"],
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "runtime.agents-in-flight"
+}

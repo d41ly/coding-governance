@@ -19,6 +19,10 @@
 #             `ref`, since an entry is a table and the exclusion walk reads a ref field's members as tags;
 #             no gov row carries it, so an `amends` adding it to one is held and a repository writes it on
 #             its own row or in a `supersedes`
+#   script    the harness script its act calls, fixed by its undeclared class: a repository sets it on its
+#             own item and never patches gov's (TOOL-dWellOiledMachine-1001)
+#   allow     the shell commands its act may run, a set of permission-rule entries: adding one widens. No
+#             gov row carries `script` or `allow` yet
 #   inputs    a read set: reading more widens
 #   routes    patched whole by an `amends`, every changed route one widening
 #
@@ -98,6 +102,15 @@ widens = "remove"
 name = "upstream"
 shape = "set"
 widens = "remove"
+
+[[field]]
+name = "script"
+shape = "scalar"
+
+[[field]]
+name = "allow"
+shape = "set"
+widens = "add"
 
 [[field]]
 name = "inputs"

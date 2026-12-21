@@ -1,0 +1,13 @@
+{
+  "name": "mail-notice",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
+  "event": "PostToolUse",
+  "matcher": "*",
+  "marker": "mail-notice.js",
+  "hook_path": "{kit}/runtime/mail-notice.js",
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
+}

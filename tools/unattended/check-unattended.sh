@@ -60,7 +60,7 @@
 # THE CORE SETS ARE READ FROM THE DRIVER, never restated here. A second spelling of `PHASES_CORE` one
 # file away from the thing that enforces it is the drift this leg exists to catch.
 set -u
-KIT_UNATTENDED_VERSION=1.154 # gov:kit unattended@1.154 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.155 # gov:kit unattended@1.155 — must match unattended.sh; check-kit-versions.sh pairs them
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
 # only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
@@ -471,8 +471,6 @@ LANDING_NODES=""
 KICKOFF_ENGINE=""; KICKOFF_EXITS=""; DIRECTIVES_EXTRA=""; DIRECTIVES_FLOOR=""; DIRECTIVES_EXTRA_TABLE=""
 HALT_CODES_EXTRA=""; HALT_FLOOR=""; UNDECLARED_WRITE_BUDGET=""
 HOLD_CODES_EXTRA=""; HOLD_FLOOR=""
-RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE=""; RESUME_SCHEDULE_DELETE=""
-RESUME_SCHEDULE_DELAY=""; RESUME_SCHEDULE_LIMIT=""
 # TOOL-dDerivedDocket-20 - condition 3's two keys, which check 38 compares with each other. The
 # SENTINEL, not blank, for the driver's reason: an undeclared SHARED_RECORDS takes the kit default and
 # a declared blank is the empty set, and `resolve_shared_records` in the kit library tells the two
@@ -557,7 +555,6 @@ while IFS= read -r -d '' _ck; do
     PHASES_EXTRA|DOD_EXTRA|CORE_FLOOR|LANDED_ANCHOR_CUTOFF|LANDED_FACTS_CUTOFF|HANDOFF_CUTOFF|DISPOSITION_CUTOFF|SPEC_FOLD_CUTOFF|KICKOFF_ENGINE|\
     KICKOFF_EXITS|DIRECTIVES_EXTRA|DIRECTIVES_FLOOR|DIRECTIVES_EXTRA_TABLE|HALT_CODES_EXTRA|\
     HALT_FLOOR|UNDECLARED_WRITE_BUDGET|HOLD_CODES_EXTRA|HOLD_FLOOR|\
-    RESUME_SCHEDULE|RESUME_SCHEDULE_CREATE|RESUME_SCHEDULE_DELETE|RESUME_SCHEDULE_DELAY|RESUME_SCHEDULE_LIMIT|\
     RECALL_CLI|ASKS_CMD|SHARED_RECORDS|GENERATED_INDEXES|GATE_BOUND|GATE_WALL|GATE_PROFILE_CMD|\
     UNITS_REGION_CUTOFF|LANDING_NODES) eval "$_ck=\$_cv" ;;
     # gov:conf-allow-end
@@ -3853,51 +3850,8 @@ else
       fail 45 "LANDER_MODE is declared outside the driver's closed set, so every run in this project refuses at conf load and no landing is reachable at all, declared $LANDER_MODE against the set $_c45_set" ;;
   esac
 fi
-# ---- 46: THE DURABLE RESTART CARRIER, GRADED AND ANNOUNCED. TOOL-dDerivedDocket-5 S1 and S2.
-# ---- Three questions, and the first is the one a project gets wrong silently: the switch's value.
-# ----
-# ---- THE CLOSED SET AND THE DEFAULT COME FROM THE DRIVER, off its two marked lines, never retyped
-# ---- here — check 45's own rule for LANDER_MODE, applied to the sibling switch beside it. A marker
-# ---- that stops resolving is a REFUSAL, because a set read as empty makes every value legal.
-# ----
-# ---- WHAT THIS DOES NOT CHECK: that the declared tools EXIST, that the carrier is really durable,
-# ---- or that any restart was ever filed. No script reaches a harness scheduler store — that is the
-# ---- premise the whole feature rests on — so filing and reaping stay agent-attested, exactly as the
-# ---- keepalive's are. This grades the DECLARATION and nothing beyond it.
-_c46_line=$(grep -A1 -F 'gov:resume-schedule-set' "$DRIVER" 2>/dev/null | tail -1)
-_c46_set=$(printf '%s' "$_c46_line" | sed 's/[^a-z|]//g' | tr '|' ' ')
-_c46_def=$(grep -F 'gov:resume-schedule-default' "$DRIVER" 2>/dev/null | sed -n 's/.*RESUME_SCHEDULE=\([a-z]*\).*/\1/p' | head -1)
-if [ -z "${_c46_set// /}" ] || [ -z "$_c46_def" ]; then
-  fail 46 "this leg cannot read the closed RESUME_SCHEDULE set and its default off the driver's own marked lines, so the declared switch would be graded against an empty set and every value, a misspelling included, would read as legal: $DRIVER"
-else
-  _c46_eff="$RESUME_SCHEDULE"; _c46_src=declared
-  [ -n "$_c46_eff" ] || { _c46_eff="$_c46_def"; _c46_src=defaulted; }
-  case " $_c46_set " in
-    *" $_c46_eff "*)
-      echo "unattended: RESUME_SCHEDULE $_c46_eff ($_c46_src) — whether a hold that owes a restart prints one for the agent to file, graded against the driver's own set: $_c46_set" ;;
-    *)
-      fail 46 "RESUME_SCHEDULE is declared outside the driver's closed set, so every run in this project refuses at conf load and no verb is reachable at all, declared $RESUME_SCHEDULE against the set $_c46_set"
-      _c46_eff=refused ;;
-  esac
-  if [ "$_c46_eff" = on ]; then
-    # ---- THE PAIR IS REQUIRED WHILE THE SWITCH IS ON, and undeclared is not defaulted: a hold then
-    # ---- records `none · no carrier` and the run pauses with nothing filed to restart it. --hold
-    # ---- itself never refuses for this — the hold is the safe state — so the refusal lives here.
-    for _c46_k in RESUME_SCHEDULE_CREATE RESUME_SCHEDULE_DELETE; do
-      eval "_c46_v=\${$_c46_k}"
-      [ -n "$_c46_v" ] || fail 46 "RESUME_SCHEDULE is $_c46_eff ($_c46_src) and this key is undeclared, so every hold this project takes records 'none · no carrier' and pauses with nothing filed to restart it; declare the pair, or write RESUME_SCHEDULE=\"off\": $_c46_k"
-    done
-    # ---- THE CARRIER MAY NOT BE THE KEEPALIVE'S. Graded on the CREATE half, which is the one that
-    # ---- files the task: this project's own conf declares that store session-scoped, so a restart
-    # ---- filed there dies with the session it exists to outlive and every hold then reads as owing
-    # ---- a restart that can never fire.
-    if [ -n "$RESUME_SCHEDULE_CREATE" ] && [ "$RESUME_SCHEDULE_CREATE" = "$KEEPALIVE_CREATE" ]; then
-      fail 46 "the declared durable restart carrier is the keepalive's own create tool, and that store is session-scoped, so every restart filed there dies with the session it exists to outlive: RESUME_SCHEDULE_CREATE and KEEPALIVE_CREATE are both $RESUME_SCHEDULE_CREATE"
-    fi
-  elif [ "$_c46_eff" = off ]; then
-    echo "unattended: RESUME_SCHEDULE is off — no hold in this project owes a durable restart, and every held run waits for a person to type --resume"
-  fi
-fi
+# ---- 46: RETIRED by TOOL-dWellOiledMachine-28 S7, with the five restart-schedule keys it graded: the node tick
+# ---- launches a hold's restart, so no conf declares a carrier and a conf still naming a key is ignored here.
 
 # ---- ...and the self-test surface the move into VERIFYING derives its notice from, over the run's
 # ---- range from its pinned BASE, under every LANDER_MODE (TOOL-dAlignedCarrier-6). A DECLARED
@@ -5417,6 +5371,9 @@ for _fr_f in "$HERE"/*.sh "$HERE"/*.js; do
   case "$_fr_f" in *.test.sh) continue ;; esac
   [ -f "$_fr_f" ] && _fr_files+=("$_fr_f")
 done
+# The resume tick's `pid: ` row left with the tick (TOOL-dWellOiledMachine-79 S36), and `stop-guard.js`'s
+# `' + key` row with that hook (TOOL-dWellOiledMachine-90 S38): the moved hooks live in the runtime kit, outside
+# this check's population, so their keys are no longer derived here.
 IFS= read -r -d '' _fr_exempt <<'EXEMPT' || :
 unattended.sh	playbook:	the build README's front matter, a scan its `---` close bounds
 unattended.sh	pieces:	the build README's front matter, a scan its `---` close bounds
@@ -5429,8 +5386,6 @@ check-unattended.sh	asks:	the build README's front matter, a scan its `---` clos
 check-unattended.sh	may:	the build README's front matter or a commit's diff of it, never a run-state file
 check-unattended.sh	spec-audit:	the build README's front matter or a commit's diff of it, never a run-state file (TOOL-aWardedAudit-5)
 lib-unattended.sh	(keepalive|	check_lease_only_diff grades git diff -U0 hunk lines, which carry no section to scope to
-resume-tick.sh	pid: 	the driver's --liveness stdout, not a run-state file
-stop-guard.js	' + key	parseLiveness reads the driver's --liveness stdout, not a run-state file
 EXEMPT
 _fr_out=$(awk -v KEYS="$_fr_keys" -v EXEMPT="${_fr_exempt%$'\n'}" '
   BEGIN {
@@ -6274,10 +6229,24 @@ _c31_hit() { # <carrier> <path>...
 _c31_routes() { grep -oE '`[^`]+`' | tr -d '`' | grep -E '(^|/)workflows/[A-Za-z0-9_.-]+\.js$' | sort -u; }
 _c31_sec=$(printf '%s\n' ${core:-} | awk -F: -v h=passes-harnessed '$1 == h { print $2; exit }')
 _c31_bm="${M:-}/guides/BUILD-METHOD.md"
-# THE SKILL'S PATH IS THE ADOPTER'S, spelled the one way `adopt-unattended.sh` writes it. It is not a
-# kit path and carries no install prefix: `.claude/skills/` is the harness's own convention and is
-# the same at every prefix, which is why it can be named here at all.
-_c31_skill=".claude/skills/unattended/SKILL.md"
+# THE SKILL'S PATH IS THE ADOPTER'S, at the one `skill` target its harness adapters declare, as
+# `adopt-unattended.sh` writes it: `GOV_SKILL_HOME` where the adopter set one, else the runtime kit's
+# `harness.py install-target skill` over the target's `runtime.harnesses` (TOOL-dWellOiledMachine-90 S45,
+# -14 S5, S6), else `.claude/skills` where no runtime kit or no python answers.
+_c31_home="${GOV_SKILL_HOME:-}"
+if [ -z "$_c31_home" ]; then
+  _c31_py=$(resolve_python 2>/dev/null) || _c31_py=""
+  if [ -n "$_c31_py" ] && _c31_rt=$(resolve_kit_dir "$_c31_py" runtime harness.py "$HERE" 2>/dev/null); then
+    _c31_rt=${_c31_rt%$'\r'}
+    _c31_hs=""
+    _c31_pk=$(resolve_kit_dir "$_c31_py" policy policy.py "$HERE" 2>/dev/null) &&
+      _c31_hs=$("$_c31_py" "${_c31_pk%$'\r'}/policy.py" get runtime.harnesses 2>/dev/null | tr -d '\r[]",')
+    # shellcheck disable=SC2086 # the harness names are word-split on purpose, none where the policy is unread
+    _c31_home=$("$_c31_py" "$_c31_rt/harness.py" install-target skill $_c31_hs 2>/dev/null) || _c31_home=""
+    _c31_home=${_c31_home%$'\r'}
+  fi
+fi
+_c31_skill="${_c31_home:-.claude/skills}/unattended/SKILL.md"
 if [ ! -f "$_c31_skill" ]; then
   report "check 31 skipped for $_c31_skill — this tree carries no rendered Skill, so the carrier an agent actually reads states no route to resolve; the adopter renders it, and a tree without one has taken this kit only halfway"
 else
@@ -6346,7 +6315,9 @@ if check_selected 32; then
 # dir — is the driver suite's fixture, not this count.
 _sd_lib="$_LIB_DIR/lib-unattended.sh"
 _sd_n=0
-for _sd_f in "$DRIVER" "$_sd_lib" "$HERE/resume-tick.sh"; do
+# The resume tick is not scanned (TOOL-dWellOiledMachine-79 S36): it moved to the runtime kit, and
+# this check counts the unattended kit's own spellings.
+for _sd_f in "$DRIVER" "$_sd_lib"; do
   [ -f "$_sd_f" ] || continue
   _sd_n=$((_sd_n + $(grep -cE '^[^#]*rev-parse --git-dir' "$_sd_f" || true)))
 done
