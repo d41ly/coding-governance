@@ -1,6 +1,6 @@
 # TOOL-dSummedRow-1 — a ledger row both sides changed merges by its direction's reconcile rule, or conflicts
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -13,8 +13,11 @@
 | [2026-12-22-build-TOOL-dSummedRow-1-widen-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-widen-1.md) | widen | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md) | log | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-4-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-4-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-5-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-5-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-brief.md) | research | TOOL-dSummedRow-2 |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md) | research | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-fold.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-fold.md) | research | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md) | research | TOOL-dSummedRow-2 |
 
 <!-- /gen:spec-records -->
@@ -187,6 +190,13 @@ carried only when it is written more than once, so a summed row written once pas
 compares a key's written lines with its resolved entries, so a sum of zero writes none and passes.
 None of the four postconditions changes.
 
+A summed drain also needs one branch in `reconcile`'s `take`
+(`tools/memory-tree/merge-rows.py#reconcile`). The key's token survives in all three skeletons, and
+`take` read an empty resolution outside a region as a row one side moved and the other deleted, a
+scoped conflict (TOOL-aMendedLedger-9). So `take` returns no line for a key both `%A` and `%B` carry
+that the row plane resolved to none, before that moved-against-deleted branch. Only a reconcile rule
+resolves a key both sides carry to none, so the branch moves no other merge.
+
 ### Inventory
 
 | Name | Kind | Cell |
@@ -196,9 +206,15 @@ None of the four postconditions changes.
 | `read_row_count` | function, `merge-rows.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
 | `ledger_rule` | keyword parameter of `resolve_rows` | none |
 | `sum`, `lower`, `conflict` | rule words, values of `RECONCILE_RULES` | none |
+| `read_ledger_audit` | shell function, `merge-rows.test.sh` | the lexicon's `sh.function` cell (`--suggest --as sh.function`: OK) |
 
-Each new function carries a docstring whose first sentence is its purpose, so
-`tools/playbook/code_enrich.py --measure` lists neither.
+`read_ledger_audit` merges the three fixture files into a copy of `%A` and prints the driver's last
+`merge-rows:` stderr line, so arms 1l and 1n read the audit line and the `run` that follows merges
+the same inputs (`tools/memory-tree/merge-rows.test.sh#read_ledger_audit`).
+
+Each new Python function carries a docstring whose first sentence is its purpose, and
+`read_ledger_audit` a purpose comment, so `tools/playbook/code_enrich.py --measure` lists none of
+the three.
 
 ### What it does not check
 
@@ -327,6 +343,10 @@ none
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-dSummedRow-1-brief` A1 to A3 and
   `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief` unit 1, grounded at `83efb38c`.
+- rev-2 · 2026-12-22 · §4 · fold: §4 The postconditions names `reconcile`'s `take` branch for a key
+  both sides carry that a reconcile rule resolved to none, and §4 Inventory names the suite's
+  `read_ledger_audit` helper, as commit `e424d79c08` built them, per
+  2026-12-22-build-TOOL-dSummedRow-1-deviation-1, 2026-12-22-build-TOOL-dSummedRow-1-deviation-2.
 
 ## 10. Reuse audit
 
