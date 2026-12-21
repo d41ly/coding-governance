@@ -67,7 +67,7 @@ ids TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatc
 | [TOOL-aBatchedPacket-4 — the owner's `--repin` routed through the door's two in-process reads, the owner check unchanged](spec/2026-12-21-spec-TOOL-aBatchedPacket-4.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 16 bound to this build, across 4 record folder(s).
+Records: 17 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,6 +99,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-aBatchedPacket-4-brief.md`, `2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md` and 7 more under prompts/ |
 | reviews | `2026-11-13-review-TOOL-aBatchedPacket-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| deviation | `2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md` |
 | override | `2026-11-14-build-TOOL-aBatchedPacket-2-override-1.md` |
 | red-fix | `2026-11-14-build-TOOL-aBatchedPacket-2-red-fix-2.md`, `2026-11-14-build-TOOL-aBatchedPacket-1-red-fix-1.md` |
 | research | `2026-11-13-build-TOOL-aBatchedPacket-1-analysis.md` |

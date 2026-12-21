@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md) | deviation | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-brief.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-brief.md) | research | — |

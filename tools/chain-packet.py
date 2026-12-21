@@ -2,18 +2,19 @@
 """chain-packet.py — the front door for a chain build's packet (TOOL-aBatchedPacket-1).
 
 It runs the dClosedLoop packet instrument's own `main` with two of its reads answered in-process,
-so `--check` and `--write` stop spawning one git process per spec revision. No instrument byte
-moves, and every line printed on stdout is the instrument's own.
+so `--check`, `--write` and `--repin` stop spawning one git process per spec revision. No
+instrument byte moves, and every line printed on stdout is the instrument's own.
 
 Usage (from the worktree root, as the instrument is run):
-  python chain-packet.py --write <slug> | --check <slug> | --fixture [...]
-      the instrument's own arguments, handed to its own `main` with the two reads installed
+  python chain-packet.py --write <slug> | --check <slug> | --repin <instrument> | --fixture [...]
+      the instrument's own arguments, handed to its own `main` with the two reads installed.
+      `--repin`'s owner check is the instrument's own, on this process's environment and console
   python chain-packet.py --parity <slug>
       render the packet the instrument's way, then with the two reads installed, in one process,
       and compare path, bytes and any refusal; exit 0 identical, 1 different. It costs the
       instrument's walk once
   python chain-packet.py <anything else>
-      the instrument as a child with the same arguments (`--repin` goes this way, unchanged)
+      the instrument as a child with the same arguments
 
 The two reads:
   the coverage report  the instrument's child `carries.py --report <slug>` is answered by the
@@ -80,7 +81,8 @@ INSTRUMENT_BLOBS = {
     # The module names `subprocess`, `carries` and `schedule`; `INSTRUMENTS[0]`, the carries
     # instrument's path; the report call's argument shape in `derive_sources`,
     # `[sys.executable, INSTRUMENTS[0], "--report", slug]`, of whose result it reads `returncode`,
-    # `stderr` and `stdout.strip()`; `main`, `render_packet`, `Refusal`, `Unmeasured`; and the two
+    # `stderr` and `stdout.strip()`; `cmd_repin`, which reaches that call once per chain build
+    # through `derive_sources`; `main`, `render_packet`, `Refusal`, `Unmeasured`; and the two
     # `lru_cache` readers `read_tree` and `read_asks`.
     "packet": "cab3bff165a1bb61a5854f58d350912e79a7b34b",
     # `design()` returning `(builds, nodes, retired)`; `join(builds, nodes, retired, specs, only)`,
@@ -94,7 +96,7 @@ INSTRUMENT_BLOBS = {
     # (TOOL-dTrackedAtlas-18), so the rebound read answers no parent spec at this blob.
     "schedule": "6184e5717b5909ebff84695a6d317548b6ab2ff5",
 }
-FAST_MODES = ("--write", "--check", "--fixture")
+FAST_MODES = ("--write", "--check", "--fixture", "--repin")
 
 
 # >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
