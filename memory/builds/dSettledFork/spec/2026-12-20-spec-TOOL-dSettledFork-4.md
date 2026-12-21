@@ -12,6 +12,7 @@
 | [2026-12-20-build-TOOL-dSettledFork-4-widen-7.md](../build/2026-12-20-build-TOOL-dSettledFork-4-widen-7.md) | widen | — |
 | [2026-12-20-build-TOOL-dSettledFork-4-widen-8.md](../build/2026-12-20-build-TOOL-dSettledFork-4-widen-8.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md) | log | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 |
+| [2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md](../build/2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md) | log | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 |
 | [2026-12-21-build-TOOL-dSettledFork-4-red-fix-14.md](../build/2026-12-21-build-TOOL-dSettledFork-4-red-fix-14.md) | red-fix | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-brief.md) | research | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-5 TOOL-dSettledFork-6 |
 | [2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-4-spec-brief.md) | research | — |

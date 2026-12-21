@@ -27,6 +27,7 @@
 | [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-5.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-6.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-7.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-7.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md](../build/2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md) | log | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md) | log | — |

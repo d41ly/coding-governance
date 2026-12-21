@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md) | log | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-8 |
+| [2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md](../build/2026-12-21-build-TOOL-dSettledFork-1-runlog-cc1e3ce7.md) | log | TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-8 |
 | [2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md) | log | — |
 | [2026-12-21-build-TOOL-dSettledFork-7-widen-14.md](../build/2026-12-21-build-TOOL-dSettledFork-7-widen-14.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-7-widen-15.md](../build/2026-12-21-build-TOOL-dSettledFork-7-widen-15.md) | widen | — |
