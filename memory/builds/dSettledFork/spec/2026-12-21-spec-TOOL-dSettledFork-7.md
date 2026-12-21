@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits
 
-**Status:** OPEN · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
+**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 

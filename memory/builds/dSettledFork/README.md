@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 8 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
 
 <!-- gen:build-units -->
@@ -71,8 +71,8 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-20 |
 | [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits](spec/2026-12-21-spec-TOOL-dSettledFork-7.md) | 6 | 2 | OPEN | rev-1 | 2026-12-21 |
-| [TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does](spec/2026-12-21-spec-TOOL-dSettledFork-8.md) | 6 | 2 | OPEN | rev-1 | 2026-12-21 |
+| [TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits](spec/2026-12-21-spec-TOOL-dSettledFork-7.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
+| [TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does](spec/2026-12-21-spec-TOOL-dSettledFork-8.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
 Records: 71 bound to this build, across 4 record folder(s).

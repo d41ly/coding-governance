@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does
 
-**Status:** OPEN · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
+**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 

@@ -59,3 +59,11 @@ base: 218167411ae7f78c0984db4c5eb56d0fda7bbd06
 2026-12-20T23:36:55Z rescope · item add TOOL-dSettledFork-7 · reason closing review exit, round 1 CONVERGED: M1 and L1, the scratch-guard mediums and low, batched by write set
 
 2026-12-20T23:36:57Z rescope · item add TOOL-dSettledFork-8 · reason closing review exit, round 1 CONVERGED: M2, M3, M4, L2, L3 and L4, the driver and its pages, batched by write set
+
+2026-12-21T00:12:08Z dispatch · item 76adbe75 TOOL-dSettledFork-7 · reason tools/hooks/scratch-guard.js tools/hooks/actions-free.fixture.sh tools/hooks/scratch-guard.test.sh tools/hooks/README.md help/orientation-card.md memory/map/generated/symbols.json memory/builds/dSettledFork/build/2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-21-spec-TOOL-dSettledFork-7.md
+
+2026-12-21T00:13:38Z dispatch · item 76adbe75 TOOL-dSettledFork-8 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/red-fix-lane.md memory/gotchas/off-switch-leaves-new-output-standing.md memory/gotchas/rule-stated-with-no-check-that-fails.md memory/gotchas/INDEX.md memory/builds/dSettledFork/build/2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md memory/builds/dSettledFork/spec/2026-12-21-spec-TOOL-dSettledFork-8.md
+
+2026-12-21T00:13:39Z brief · item TOOL-dSettledFork-7 · reason 8bd8aee28328 memory/builds/dSettledFork/prompts/2026-12-21-prompt-TOOL-dSettledFork-7-spec-brief.md
+
+2026-12-21T00:13:41Z brief · item TOOL-dSettledFork-8 · reason d081f1bcf070 memory/builds/dSettledFork/prompts/2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief.md
