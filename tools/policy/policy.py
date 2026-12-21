@@ -19,9 +19,11 @@ namespaces no `[[namespace]]` row of the catalogue gives a purpose (KICK-dKeptSe
     python <this kit>/policy.py lists --write   # drain the four lists; none ever gains a row
     python <this kit>/policy.py lists --derive <population>   # a ledger list's seed: its key fields TAB 1
     python <this kit>/policy.py lists --marks legacy-homes    # each derived key's mark: <conf> TAB <key> TAB <mark>
+    python <this kit>/policy.py lists --check|--write <population> --derived <file>   # any plain-name shrink list
     python <this kit>/policy.py scaffold --preset <name>   # print the starter .governance/policy.toml
     python <this kit>/policy.py scaffold --preset <name> --kept <file>   # one line where <file>'s preset differs
     python <this kit>/policy.py get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]   # one key's value
+    python <this kit>/policy.py get <key> --row   # the key's catalogue row, one line of sorted JSON
     python <this kit>/policy.py check [--rev <rev>]   # the file at a revision, HEAD by default
     python <this kit>/policy.py mirror --write | --check | --print   # .governance/policy.json, rendered at HEAD
     python <this kit>/policy.py settings [--write|--check] [<file>]  # the harness's two concurrency settings
@@ -68,6 +70,7 @@ in the settings file in force, `GOV_SETTINGS_JSON` else `.claude/settings.json`,
 Exit 0 green, 1 red, 2 usage or a refused read.
 """
 import contextlib
+import functools
 import json
 import os
 import posixpath
@@ -79,7 +82,7 @@ import tomllib
 from collections import namedtuple
 from pathlib import Path
 
-KIT_POLICY_VERSION = "1.23"
+KIT_POLICY_VERSION = "1.24"
 KIT = Path(__file__).resolve().parent
 CATALOGUE = "catalogue.toml"
 POLICY_REL = ".governance/policy.toml"
@@ -174,9 +177,30 @@ def render_dotted(segs):
     return ".".join(s if BARE.fullmatch(s) else render_json(s) for s in segs)
 
 
+POINT_TAG = re.compile(r"point(?:\.[a-z0-9][a-z0-9-]*)+")
+POINTS_FILE = "points.toml"  # the runtime kit's point registry (I4, TOOL-dWellOiledMachine-20)
+
+
+@functools.lru_cache(maxsize=None)
+def read_point_names(point):
+    """The `name` of every `[[adapter]]` row at `point` in the installed runtime kit's point registry,
+    found by the inline `resolve_kit_dir` and read as TOML data, never imported -> a frozenset, empty
+    where no runtime kit resolves or its registry does not read (TOOL-dWellOiledMachine-55 S7)."""
+    try:
+        doc = tomllib.loads((resolve_kit_dir("runtime", POINTS_FILE, Path(__file__).parent) / POINTS_FILE)
+                            .read_text(encoding="utf-8"))
+    except (LookupError, OSError, ValueError):
+        return frozenset()
+    return frozenset(a["name"] for a in doc.get("adapter") or []
+                     if isinstance(a, dict) and a.get("point") == point and isinstance(a.get("name"), str))
+
+
 def check_value(row, value):
     """A reason `row` refuses `value`, or None when it admits it. Deny by default: a member outside
-    a closed list is refused even where the row's `registry` names members a registry will add."""
+    a closed list is refused even where the row's `registry` names members a registry will add.
+    THE REGISTRY ARM (TOOL-dWellOiledMachine-55 S7): an `enum` row whose `registry` is a point tag,
+    `point.doorbells` say, admits a name outside `of` that an `[[adapter]]` row at that point of the
+    installed runtime kit's `points.toml` registers; with no runtime kit, or no such row, it is refused."""
     allowed = row.get("allowed")
     if isinstance(allowed, list):
         return None if check_member(value, allowed) else f"{render_json(value)} is not one of {render_json(allowed)}"
@@ -189,6 +213,11 @@ def check_value(row, value):
         of = allowed.get("of", [])
         if check_member(value, of):
             return None
+        reg = allowed.get("registry")
+        if isinstance(reg, str) and POINT_TAG.fullmatch(reg):
+            if isinstance(value, str) and value in read_point_names(reg):
+                return None
+            return f"{render_json(value)} is not one of {render_json(of)}, and no [[adapter]] row at {reg} registers it"
         reg = f"; {allowed['registry']} is admitted once a registry adds it" if "registry" in allowed else ""
         return f"{render_json(value)} is not one of {render_json(of)}{reg}"
     if t in SET_TYPES:
@@ -204,7 +233,9 @@ def check_value(row, value):
             return f"member {render_json(m)} is not admitted"
         if len({render_json(m) for m in value}) != len(value):
             return f"{render_json(value)} repeats a member"
-        return None
+        # `last` (TOOL-dWellOiledMachine-37 S6): a member it names is followed by no other member
+        late = next((m for m in value[:-1] if check_member(m, allowed.get("last", []))), None)
+        return None if late is None else f"{render_json(late)} must be last"
     if t == "map":
         if not isinstance(value, dict):
             return f"{render_json(value)} is not a table"
@@ -620,10 +651,11 @@ def validate(text, rows=None, census=None):
     the decoder's line, key "". Text that parses yields one per leaf its catalogue row refuses, by
     `check_value`, and one per leaf no row matches, each at the line `derive_key_line` finds, then the
     `[budgets]` table's own rule, `budgets.check_budgets` over the cap census `census`, the working
-    directory's by default (TOOL-dGroundRules-9). Only for a file holding a top-level `presets` table,
+    directory's by default (TOOL-dGroundRules-9), then, for every file, the role models' rule,
+    `presets.check_role_models` (TOOL-dWellOiledMachine-54 S6). Only for a file holding a top-level `presets` table,
     a repository's declared presets, the presets' rule follows, `presets.check_repo_presets`, which
     then judges the `preset` leaf too, admitting a declared name; a file without the table is judged as
-    before it, and one holding it where `presets.py` does not import is one problem naming that module
+    before it. Where `presets.py` does not import, that is one problem naming the module, for every file
     (KICK-dKeptSession-1 S3, §8 F9). No pair rule runs here (§8 F10). `rows` is `load_catalogue`'s,
     this kit's by default. The module's one judge of a policy file."""
     text = derive_bomless_text(text)
@@ -641,15 +673,16 @@ def validate(text, rows=None, census=None):
             out.append(Problem(derive_key_line(text, segs), render_dotted(segs), why))
     import budgets  # the caps module beside this file; it imports this one, so never at the top
     out += budgets.check_budgets(doc, text, census)
+    try:
+        import presets  # the presets' module beside this file, imported alike, for every file (TOOL-dWellOiledMachine-54 S6)
+    except ImportError as exc:
+        first = next(iter(doc[PRESETS_TABLE]), None) if declares and isinstance(doc[PRESETS_TABLE], dict) else None
+        at = derive_key_line(text, (PRESETS_TABLE,) + ((first,) if first is not None else ())) if declares else 0
+        return out + [Problem(at, PRESETS_TABLE, f"presets.py, the presets' and the role models' rule, does not "
+                                                 f"import beside {(KIT / 'policy.py').as_posix()}: {exc}")]
+    out += presets.check_role_models(doc, text)
     if not declares:
         return out
-    try:
-        import presets  # the presets' module beside this file, imported alike, and only for a file declaring one
-    except ImportError as exc:
-        first = next(iter(doc[PRESETS_TABLE]), None) if isinstance(doc[PRESETS_TABLE], dict) else None
-        at = derive_key_line(text, (PRESETS_TABLE,) + ((first,) if first is not None else ()))
-        return out + [Problem(at, PRESETS_TABLE, f"the file declares presets and presets.py, their rule, does not "
-                                                 f"import beside {(KIT / 'policy.py').as_posix()}: {exc}")]
     return out + presets.check_repo_presets(doc, text, rows)
 
 
@@ -1130,15 +1163,35 @@ def check_mirror_text(want, have):
 
 SETTINGS_REL = ".claude/settings.json"
 # The harness's own two concurrency settings: a direct spawn over the first is refused, a Workflow
-# agent over the second queues. Both carry the one limit.
+# agent over the second queues. Both carry the one limit, unless the runtime kit's in-flight ledger
+# reads `split` and the limit divides between them (TOOL-dWellOiledMachine-43 S9).
 SETTINGS_VARS = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
+INFLIGHT_MODE_FILE = "inflight.mode"   # the runtime kit's one-line `ledger` or `split`, which inflight.py derives
 
 
-def render_settings(obj, n):
-    """A copy of the parsed settings object `obj` whose `env` sets both SETTINGS_VARS to the limit
-    `n` as a decimal string, every other key and its order kept, `env` created when absent."""
+def derive_settings_values(n):
+    """(direct, workflow), the values SETTINGS_VARS render for the limit `n`: `ceil(n / 2)` and the
+    rest where the runtime kit's `inflight.mode`, found by the inline `resolve_kit_dir` as this kit
+    already reaches that kit's point registry, reads `split`; `n` twice where it reads anything else
+    or no runtime kit resolves (TOOL-dWellOiledMachine-43 S9). WHAT IT DOES NOT CHECK: a limit of 1
+    under `split`, whose Workflow share is 0, a value the spawn guard's rule 7 refuses."""
+    try:
+        kit = resolve_kit_dir("runtime", INFLIGHT_MODE_FILE, Path(__file__).parent)
+        mode = (kit / INFLIGHT_MODE_FILE).read_text(encoding="utf-8").strip()
+    except (LookupError, OSError):
+        mode = ""
+    if mode != "split":
+        return n, n
+    direct = -(-n // 2)
+    return direct, n - direct
+
+
+def render_settings(obj, values):
+    """A copy of the parsed settings object `obj` whose `env` sets SETTINGS_VARS to `values`,
+    `derive_settings_values`' pair, as decimal strings, every other key and its order kept, `env`
+    created when absent."""
     out = dict(obj)
-    out["env"] = {**(out.get("env") or {}), **{v: str(n) for v in SETTINGS_VARS}}
+    out["env"] = {**(out.get("env") or {}), **{v: str(x) for v, x in zip(SETTINGS_VARS, values)}}
     return out
 
 
@@ -1146,7 +1199,9 @@ def cmd_settings(argv):
     """`settings [--write|--check] [<settings-file>]`, run in the repository: both SETTINGS_VARS of
     the settings file in force, resolved as `check-wiring.sh` resolves it: the file named, else
     `GOV_SETTINGS_JSON`, else `.claude/settings.json` under the repository root (TOOL-dGroundRules-21
-    S34), against the limit `resolve` gives for runtime.agents-in-flight at HEAD. The variable steers
+    S34), against the limit `resolve` gives for runtime.agents-in-flight at HEAD, split between them
+    by `derive_settings_values` where the runtime kit's in-flight mode reads `split`, a stale line then
+    ending `· split expects <value>` (TOOL-dWellOiledMachine-43 S9). The variable steers
     only a call naming no file, so the landing's `[[generated]]` row, which names the tracked file,
     never renders elsewhere; a declared `GOV_SETTINGS_JSON` that is not a file refuses, exit 2, as
     `check-wiring.sh` refuses it, never a fallthrough (TOOL-dGroundRules-25 S32). `--check`, the
@@ -1180,12 +1235,14 @@ def cmd_settings(argv):
     except Refusal as exc:
         print(exc, file=sys.stderr)
         return 2
-    env = obj.get("env", {})
-    stale = [v for v in SETTINGS_VARS if env.get(v) != str(n)]
+    env, values = obj.get("env", {}), derive_settings_values(n)
+    want = dict(zip(SETTINGS_VARS, values))
+    stale = [v for v in SETTINGS_VARS if env.get(v) != str(want[v])]
     if mode == "--check":
         for v in stale:
             have = f'"{env[v]}"' if v in env else "absent"
-            print(f"policy: settings · {rel} · env.{v} is {have}, {'.'.join(AGENTS_PATH)} resolves {n}")
+            split = f" · split expects {want[v]}" if want[v] != n else ""
+            print(f"policy: settings · {rel} · env.{v} is {have}, {'.'.join(AGENTS_PATH)} resolves {n}{split}")
         if not stale:
             print(f"policy: settings fresh · {rel}")
         return 1 if stale else 0
@@ -1194,12 +1251,13 @@ def cmd_settings(argv):
         fd, tmp = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=path.parent)
         try:
             with os.fdopen(fd, "wb") as f:
-                f.write((json.dumps(render_settings(obj, n), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+                f.write((json.dumps(render_settings(obj, values), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             os.replace(tmp, path)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
             raise
-        print(f"policy: settings written · {rel} · both variables at {n}")
+        print(f"policy: settings written · {rel} · " + (f"both variables at {n}" if values == (n, n) else
+              f"the variables at {values[0]} and {values[1]}, the split of {n}"))
     else:
         print(f"policy: settings fresh · {rel}")
     return 0
@@ -1492,6 +1550,26 @@ def read_shrink_base(repo, ll, reg):
         raise Refusal(reg.home, 0, f"the base compare did not run: {exc}") from None
 
 
+def read_shrink_registration(repo, kit, population):
+    """-> (the factory, the registration) of the plain-name ledger `population` at `repo`, through
+    `read_legacy_registration`: the one registration read `check_shrink_list`, `write_shrink_list`
+    and `cmd_shrink_list` share (TOOL-dWellOiledMachine-974 S3). A Refusal naming the population where
+    no `[[ledger]]` registration names it, where its `fields` hold more than one field, since the
+    plain-name drain keys a row by its first field alone and would drop the rest, or where its
+    `direction` is not `shrink-only`."""
+    found = read_legacy_registration(repo, kit, population)
+    if found is None:
+        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
+    ll, reg = found
+    if len(reg.fields) != 1:
+        raise Refusal(population, 0, f"its registration keys {len(reg.fields)} fields ({', '.join(reg.fields)}), "
+                                     f"and a plain-name list keys one, so nothing is graded or written")
+    if reg.direction != "shrink-only":
+        raise Refusal(population, 0, f"its registration's direction is {reg.direction}, not shrink-only, "
+                                     f"so nothing is graded or written")
+    return ll, reg
+
+
 def check_shrink_list(repo, kit, population, derived, unlisted):
     """-> ((name, why) findings, note) for the plain-name ledger `population` at `repo` against the
     `derived` names, through the baseline ledger factory's calls for its registration
@@ -1502,10 +1580,7 @@ def check_shrink_list(repo, kit, population, derived, unlisted):
     registration's direction through `compare_to_base`, a listed name the list at the base lacks with
     no `widened` disposition as added above the base. `note` carries the `compare_to_base` reason,
     and where it answers no findings it says only the derivation is compared."""
-    found = read_legacy_registration(repo, kit, population)
-    if found is None:
-        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
-    ll, reg = found
+    ll, reg = read_shrink_registration(repo, kit, population)
     try:
         first = Path(repo, reg.home).read_bytes().decode("utf-8").split("\n", 1)[0].rstrip("\r")
         declared, malformed = ll.read_ledger(repo, reg)
@@ -1544,10 +1619,7 @@ def write_shrink_list(repo, kit, population, derived):
     the rest leave, so the list shrinks by this verb and grows by none (KICK-dKeptSession-69 S6). It
     creates no home, only the factory's seed does, and a home holding a malformed row is a Refusal,
     since a rewrite would drop that row. -> the names drained, sorted."""
-    found = read_legacy_registration(repo, kit, population)
-    if found is None:
-        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
-    ll, reg = found
+    ll, reg = read_shrink_registration(repo, kit, population)
     try:
         declared, malformed = ll.read_ledger(repo, reg)
     except (OSError, UnicodeDecodeError) as exc:
@@ -1976,8 +2048,9 @@ def cmd_scaffold(argv):
 
 
 USAGE = ("usage: python policy.py lists --check | lists --write | lists --derive <population> | lists --marks legacy-homes"
+         " | lists --check|--write <population> --derived <file>"
          " | scaffold --preset <name> [--kept <file>] | get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]"
-         " | check [--rev <rev>] | mirror --write | mirror --check | mirror --print"
+         " | get <key> --row | check [--rev <rev>] | mirror --write | mirror --check | mirror --print"
          " | settings [--write|--check] [<settings-file>] | preset --diff [--section | --line] [--rev <rev>]")
 
 
@@ -1987,7 +2060,10 @@ def cmd_get(argv):
     per line; under `--json` one JSON object of the Resolution's three fields instead, the form the
     mirror helper reads through its shim. `--build` reads the key as that build reads it, under the
     slot of the scenarios it is placed under (KICK-dKeptSession-20). `--explain` adds `policy: <key> ·
-    <source> · <reason>` on stderr. A Refusal prints its line there, nothing on stdout, exit 2."""
+    <source> · <reason>` on stderr. A Refusal prints its line there, nothing on stdout, exit 2. `--row` prints
+    instead the catalogue row `read_catalogue_row` matches for the key, one line of sorted JSON, the one seam
+    through which a sibling kit reads a row's `direction` (TOOL-dWellOiledMachine-48 §8 F4); a key no row
+    matches is the matcher's Refusal, exit 2."""
     import argparse
     ap = argparse.ArgumentParser(prog="policy.py get")
     ap.add_argument("key")
@@ -1995,10 +2071,15 @@ def cmd_get(argv):
     ap.add_argument("--build")
     ap.add_argument("--explain", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--row", action="store_true")
     args = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", newline="\n")  # a shell reading the value gets no CR
     try:
+        if args.row:
+            print(json.dumps(read_catalogue_row(parse_key(args.key), load_catalogue(KIT)), sort_keys=True,
+                             ensure_ascii=False))
+            return 0
         hit = resolve(args.key, ".", args.rev, build=args.build)
         if args.json:
             check_json_value(args.key, hit.value)
@@ -2194,6 +2275,50 @@ def cmd_lists(argv):
     return 0
 
 
+SHRINK_WHY = "derived, and the list lacks it: a shrink-only list gains no name"
+
+
+def cmd_shrink_list(flag, population, derived_path):
+    """`lists --check|--write <population> --derived <file>`, run in the repository to grade
+    (TOOL-dWellOiledMachine-974): the plain-name population `read_shrink_registration` admits, graded
+    by `check_shrink_list` or drained by `write_shrink_list` onto the names `<file>` holds, one `<name>
+    TAB 1` row each, read by the factory's `read_rows`. `--check` exits 1 on any finding, 0 on none;
+    `--write` exits 0. No repository, a refused population, a file that does not read or holds a
+    malformed row, and the row writer's refusal each exit 2 on stderr, nothing graded or written."""
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", newline="\n")
+    top = (run_git(".", "rev-parse", "--show-toplevel") or "").strip()
+    try:
+        if not top:
+            raise Refusal(population, 0, "the working directory is in no git repository")
+        ll, reg = read_shrink_registration(top, KIT, population)
+        try:
+            rows, bad = ll.read_rows(derived_path, 1, tail=(), verbatim=(0,) if reg.fields[0] in reg.verbatim else ())
+        except (OSError, UnicodeDecodeError) as exc:
+            raise Refusal(derived_path, 0, f"the derived file does not read: {exc}") from None
+        if bad:
+            raise Refusal(derived_path, bad[0][0], f"the derived file holds {ll.render_malformed(bad[0])}")
+        names = [k[0] for k in rows]
+        if flag == "--check":
+            findings, note = check_shrink_list(top, KIT, population, names, SHRINK_WHY)
+        else:
+            removed = write_shrink_list(top, KIT, population, names)
+    except Refusal as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    except ValueError as exc:  # the factory's row writer refusing its home
+        print(f"policy: refused · {population} · {exc}", file=sys.stderr)
+        return 2
+    if flag == "--write":
+        print(f"policy lists: wrote {reg.home} · drained {len(removed)}: {', '.join(removed) or 'none'}")
+        return 0
+    print(f"policy lists: {population} · {note}")
+    for n, why in findings:
+        print(f"  {n}: {why}")
+    print(f"policy lists: {'RED' if findings else 'green'} · {len(findings)} finding(s)")
+    return 1 if findings else 0
+
+
 def main(argv):
     if argv[:1] == ["get"]:
         return cmd_get(argv[1:])
@@ -2211,6 +2336,8 @@ def main(argv):
         return cmd_lists(argv[1:])
     if argv[:1] == ["lists"] and len(argv) == 3 and argv[1] in ("--derive", "--marks"):
         return cmd_derive_list(argv[1], argv[2])
+    if argv[:1] == ["lists"] and len(argv) == 5 and argv[1] in ("--check", "--write") and argv[3] == "--derived":
+        return cmd_shrink_list(argv[1], argv[2], argv[4])
     print(USAGE, file=sys.stderr)
     return 2
 

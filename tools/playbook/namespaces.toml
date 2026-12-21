@@ -282,6 +282,44 @@ purpose-source = "{prefix}/playbook/record_extract.py"
 join-armed-by = "dTotalRecall"
 minted = "anywhere"
 
+# TOOL-dWellOiledMachine-20: every kit's own fragment mints its hook, an optional layer's kit among them, so
+# `hook` is minted anywhere; its purpose source is the fragment schema's reader, path-only until a `.json` arm
+# reads a fragment's `purpose` (its section 8 F4, F5).
+[[namespace]]
+ns = "hook"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "every tracked *.fragment.json, hook.<name> at its name line"
+extractor = "tag_index:extract_hook"
+role = "describes"
+purpose-source = "{prefix}/settings-merge.py"
+join-armed-by = "dWellOiledMachine"
+minted = "anywhere"
+
+# TOOL-dWellOiledMachine-21 S2: one member per `## <key>` section of the two message templates, which its
+# own units line selects, so a section renders only the units scoped to its own message (its section 8 F1).
+[[namespace]]
+ns = "message"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "each ## <key> section of {prefix}/playbook/templates/hook-message.template.md and harness-prompt.template.md, message.<key> at its heading"
+extractor = "tag_index:extract_message"
+role = "selects"
+purpose-source = "{prefix}/playbook/templates/hook-message.template.md"
+join-armed-by = "dWellOiledMachine"
+
+# TOOL-dWellOiledMachine-20: the point registry declares each point; each `declares` word of layers.toml is
+# read as a citation of it, never a declaration.
+[[namespace]]
+ns = "point"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "{prefix}/runtime/points.toml"
+extractor = "tag_index:extract_point"
+role = "describes"
+purpose-source = "{prefix}/runtime/points.toml#purpose"
+join-armed-by = "dWellOiledMachine"
+
 # The native-id classes (PLAY-dOrderedCharter-28 S2), read by edge_grammar.read_native_classes: one [[native]]
 # row per class, `class`, the word an edge row's `from` or `to` names it by; `owner`, the build that registered
 # it; `pattern`, the `<module>:<name>` that compiles its ids, never a second regex; `resolver`, what prints its
@@ -326,3 +364,26 @@ class = "record-key"
 owner = "dTotalRecall"
 pattern = "tree_lib:RECORD_KEY_RE"
 resolver = "record_causes:--print-record-keys"
+
+# TOOL-dWellOiledMachine-35 S1: an act and a session, read beside the index from the binding records and never
+# written into it; members are this clone's `refs/gov/bindings/<act>` and this node's session bindings.
+[[native]]
+class = "act"
+owner = "dWellOiledMachine"
+pattern = "record_causes:ACT_RE"
+resolver = "record_causes:--print-act-ids"
+
+[[native]]
+class = "session"
+owner = "dWellOiledMachine"
+pattern = "record_causes:SESSION_ID_RE"
+resolver = "record_causes:--print-session-ids"
+
+# TOOL-dWellOiledMachine-27 S5: a request's content key, which keys its intake record, so a build opened on or
+# after the interim roots' `root-until` names the request it answers; members are this node's intake records
+# and the request refs this clone holds.
+[[native]]
+class = "intake-key"
+owner = "dWellOiledMachine"
+pattern = "gen_build_index:PLACED_REQUEST_KEY"
+resolver = "record_causes:--print-intake-keys"

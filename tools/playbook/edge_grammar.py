@@ -5,6 +5,7 @@
     python edge_grammar.py --parse <file>
     python edge_grammar.py --check [--base <rev>]
     python edge_grammar.py --cardinality [--registry]
+    python edge_grammar.py --native-classes
     python edge_grammar.py --fixture --plant <case>
 
 THE REGISTRY is `edges.toml` beside this file: one `[[edge]]` row per type of one closed set, with
@@ -16,7 +17,10 @@ rows map each commit trailer key to the type it declares, so a key is registered
 NATIVE IDS. `namespaces.toml`'s `[[native]]` rows register each native-id class: `class`, `owner`,
 `pattern` (`<module>:<name>`, the memory-tree regex or grammar accessor that compiles it, never a second
 regex) and `resolver` (`<module>:--<flag>`, a script whose lines are the members, or `<module>:<function>`).
-A row's `from` and `to` may name a class beside the namespace words.
+A row's `from` and `to` may name a class beside the namespace words. `--native-classes`, read-only, prints
+each row `read_native_classes` reads and compiles as `native<TAB><class><TAB><pattern><TAB><resolver><TAB><owner>`,
+exit 0, or refuses exit 2 as every edge check does: the memory-tree kit's causes check reads the classes a
+`Caused-by` may name through it (TOOL-dWellOiledMachine-27 S5).
 
 THE GRAMMAR. At a Markdown site an edge is one line at column 0, `**Edges:** type=target[,target]`, one
 line per type, outside code fences. A target holds no space, comma or bracket and is one address form:
@@ -1445,8 +1449,13 @@ def main(argv=None) -> int:
     ap.add_argument("--plant", choices=FIXTURE_PLANTS)
     ap.add_argument("--cardinality", action="store_true")
     ap.add_argument("--registry", action="store_true")
+    ap.add_argument("--native-classes", action="store_true")
     a = ap.parse_args(argv)
     try:
+        if a.native_classes:   # TOOL-dWellOiledMachine-27 S5: the rows, read and compiled, for a reader in another kit
+            for c, row in read_native_classes(KIT_DIR / "namespaces.toml", resolve_repo_root()).items():
+                print(f"native\t{c}\t{row['pattern']}\t{row['resolver']}\t{row['owner']}")
+            return 0
         if a.cardinality:
             rc, lines = check_edge_cardinality(resolve_repo_root(), registry=a.registry)
             for ln in lines:
@@ -1474,7 +1483,8 @@ def main(argv=None) -> int:
             return run_check(resolve_repo_root(), a.base)
         if a.fixture and a.plant:
             return run_fixture(a.plant)
-        ap.error("--list, --parse <file>, --check [--base <rev>], --cardinality [--registry], or --fixture --plant <case>")
+        ap.error("--list, --parse <file>, --check [--base <rev>], --cardinality [--registry], --native-classes, or "
+                 "--fixture --plant <case>")
     except (EdgeError, ti.TagError) as exc:
         print(f"edges: refused · {exc}", file=sys.stderr)
         return 2

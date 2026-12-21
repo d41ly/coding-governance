@@ -1,0 +1,4 @@
+name = "credential-setup-token"
+binary-version = "2.1.332"
+variable = "CLAUDE_CODE_OAUTH_TOKEN"
+recorded = "a fake CLAUDE_CODE_OAUTH_TOKEN under an empty planted home, live 2026-12-13"

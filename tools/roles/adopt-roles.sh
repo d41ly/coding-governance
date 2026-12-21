@@ -282,7 +282,8 @@ MEMORY_ROOT=${MEMORY_ROOT%$'\r'}
 
 TEMPLATE="$KIT_DIR/SKILL.template.md"
 CATALOGUE="$KIT_DIR/workflows.toml"
-OUT=".claude/skills/build/SKILL.md"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+OUT="${GOV_SKILL_HOME:-.claude/skills}/build/SKILL.md"
 
 render_skill() { # -> the render on stdout; 1 a stage disagreement or a surviving token, 2 a dead probe
   [ -f "$TEMPLATE" ] && [ -f "$CATALOGUE" ] || { echo "roles: $KIT_REL lacks SKILL.template.md or workflows.toml" >&2; return 2; }

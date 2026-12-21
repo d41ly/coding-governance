@@ -72,7 +72,7 @@ to = "{kit}/{relpath}"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/lexicon/SKILL.md"
+to = "{skill_home}/lexicon/SKILL.md"
 placeholders = ["VERBS_TABLE", "SUGGEST_CLI", "GATE_CLI", "CONF", "KIT_VERSION"]
 
 [config]
@@ -113,7 +113,7 @@ argv = ["bash", "{kit}/adopt-lexicon.sh", "--check"]
 # been rendered. Closing review M1; `<prefix>/memory-recall/kit.toml` already has the right shape.
 [[outcome]]
 code = 0
-probe = { must_exist = ".claude/skills/lexicon/SKILL.md" }
+probe = { must_exist = "{skill_home}/lexicon/SKILL.md" }
 means = "adopted"
 
 # AN ACCEPTED STOP, not a failure. The argv above exits 1 with `no .lexicon.conf; nothing to render
@@ -143,7 +143,7 @@ means = "adopted"
 # happen here rather than only on the re-render path — the hole was open on an adopter-facing verb.
 [[outcome]]
 code = 1
-probe = { must_exist = ".claude/skills/lexicon/SKILL.md", must_not_exist = ".lexicon.conf" }
+probe = { must_exist = "{skill_home}/lexicon/SKILL.md", must_not_exist = ".lexicon.conf" }
 means = "no-project-layer"
 ok = true
 
@@ -211,5 +211,5 @@ why = "The offender pins are MEASURED against the adopting corpus at scaffold an
 discharge = { command = ["python", "{kit}/lexicon.py"] }
 
 [[lf_pin]]
-pattern = ".claude/skills/lexicon/SKILL.md"
+pattern = "{skill_home}/lexicon/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
