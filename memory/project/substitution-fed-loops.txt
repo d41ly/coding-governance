@@ -11,6 +11,7 @@ tools/memory-tree/merge-rows.test.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53
 tools/run-gates/adopt-run-gates.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.sh	<<<	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.test.sh	<<<	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/runtime/gate-guard.test.sh	PARITY	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	CANONEOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	<<<	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -27,7 +28,6 @@ tools/unattended/check-unattended.sh	TPLKEOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf8
 tools/unattended/check-unattended.sh	TPLSKEOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	WAIVERS	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	WDEOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/gate-guard.test.sh	PARITY	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	<<<	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	BRIEFED	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	BRIEFROWS	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

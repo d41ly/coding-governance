@@ -6,6 +6,9 @@ layer = "layer.memory.recall"
 scope = "repo"
 version_from = { file = "recall_conf.py", pattern = "^KIT_MEMORY_RECALL_VERSION = " }
 requires = ["memory-tree", "playbook-render"]
+# TOOL-dWellOiledMachine-36 S8: its fragment names no interpreter, so node runs it; the floor is the runtime
+# kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 
 [[files]]
 include = "**"
@@ -61,7 +64,7 @@ opt_in = "with_hook"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/memory-recall/SKILL.md"
+to = "{skill_home}/memory-recall/SKILL.md"
 placeholders = ["FAMILIES", "MEMORY_ROOT", "QUERY_CLI"]
 
 [config]
@@ -100,7 +103,7 @@ argv = ["bash", "{kit}/adopt-memory-recall.sh", "--check"]
 
 [[outcome]]
 code = 0
-probe = { must_exist = ".claude/skills/memory-recall/SKILL.md" }
+probe = { must_exist = "{skill_home}/memory-recall/SKILL.md" }
 means = "adopted"
 
 [[gate_leg]]
@@ -123,7 +126,7 @@ ceiling = 300
 # .gitattributes as one govkit-owned block; the renormalize that follows reads git's
 # answer about which paths they govern, never these pattern strings.
 [[lf_pin]]
-pattern = ".claude/skills/memory-recall/SKILL.md"
+pattern = "{skill_home}/memory-recall/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
 
 # NO `forked` RULE, since TOOL-aRepatriatedFork-36. DEPL-dCarriedReceipt-10 S7 declared

@@ -1,4 +1,4 @@
-<!-- gov:kit lexicon@1.34 -->
+<!-- gov:kit lexicon@1.35 -->
 # lexicon — a declared naming vocabulary, gated
 
 An OPT-IN kit that gates two naming predicates against a per-repo DECLARATION, and refuses an import

@@ -3794,8 +3794,10 @@ if [ -n "$_gru" ]; then
         run_record_door nr planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2)
   hit "wrote memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
   hit "exists memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
+  # TOOL-dWellOiledMachine-32 AC10: the node writer, a sessionless mint under its build run's own lease and no other
+  out=$("$_PY" "$HERE/build_records.py" --fixture --plant node-writer 2>&1); hit 'build-records: PASS node-writer'
 else
-  echo "skip the record door's lease and counter arms: no unattended kit beside this one, so its 12 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+12))
+  echo "skip the record door's lease and counter arms: no unattended kit beside this one, so its 13 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+13))
 fi
 
 # --- TOOL-dTotalRecall-9 (AC3, AC4, AC5, AC7, AC8, AC9) — the record finder and the read budget, each plant of
@@ -3813,6 +3815,12 @@ fi
 run_find_plant() { out=$("$_PY" "$HERE/record_find.py" --fixture --plant "$1" 2>&1); }
 run_find_plant cap; hit '41 rows match; narrow with --kind, --build or --paths'; hit 'record-find: fixture cap · exit 0'
 out_rows=$(grep -c ' · deviation · bFix · ' <<<"$out"); n=$((n+1)); [ "$out_rows" = 40 ] || { echo "FAIL record find printed $out_rows rows, not 40"; st=1; }
+# --- TOOL-dWellOiledMachine-1004 (AC1, AC2): `--all` prints all 41 records and no total line, and a question beside it is
+# --- refused before any index is read. Red on FIND_CAP kept under `--all`, and on the refusal cut.
+run_find_plant cap-all; miss 'rows match'; hit 'record-find: fixture cap-all · exit 0'
+out_rows=$(grep -c ' · deviation · bFix · ' <<<"$out"); n=$((n+1)); [ "$out_rows" = 41 ] || { echo "FAIL record find --all printed $out_rows rows, not 41"; st=1; }
+out=$(cd "$HERE" && "$_PY" "$HERE/gov_record.py" find "a question" --all 2>&1); rc=$?; hit 'refused find: --all lists every record its filters match, and a question ranks its nearest 200'
+n=$((n+1)); [ "$rc" = 2 ] || { echo "FAIL record find of a question with --all exited $rc, not 2"; st=1; }
 run_find_plant archive; hit 'DEC-tFix-1 · - · - · '; hit 'memory/archive/2025-01-01-decisions.md:3'
 run_find_plant superseded; hit 'DEC-tFix-2 · - · - · '; miss 'DEC-tFix-1 · '
 run_find_plant unheld-blob; hit 'the second'; miss 'the third'; hit 'record-find: fixture unheld-blob · exit 0'
@@ -3852,6 +3860,8 @@ hit 'record-find: fixture origin · show origin-a · exit 0'; hit 'record-find: 
 
 # --- TOOL-dTotalRecall-121 AC7 — the shape-run check's plants, one per red branch of `check_shape_runs` and a green
 # --- one, each `<case>|<exit>|<a line it must print>`. Red on each branch's red cut, whose plant then exits 0.
+# --- TOOL-dWellOiledMachine-962 AC1 to AC3 — the act form's three: red on a check joining an act form to a review,
+# --- a second door call writing `-2`, a form check grading no `Shape`, and a door admitting a field outside the form.
 if command -v git >/dev/null 2>&1; then
   while IFS='|' read -r _srp _srx _srw; do
     out=$("$_PY" "$HERE/shape_run.py" --fixture --plant "$_srp" 2>&1); _brc=$?
@@ -3866,9 +3876,12 @@ review-no-line|1|gives no parsed line: no column-0 review-shape line
 review-refused-line|1|gives no parsed line: round
 field-differs|1|-shape-run-1.md · Raw · record 4 · line 3
 field-absent|1|-shape-run-1.md · Merged · record absent · line 0
+act-equal|0|exists memory/builds/bFix/build/
+act-shape-absent|1|-shape-run-1.md · Shape is missing
+act-door-refused|0|refused shape-run: Round is outside the act form's fields
 SRP
 else
-  echo "skip the shape-run plants: no git on this host, so their 24 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+24))
+  echo "skip the shape-run plants: no git on this host, so their 33 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+33))
 fi
 
 # --- TOOL-dTotalRecall-19 (AC1 to AC8) — every record names its cause. The door's header plant: a `log` with
@@ -3901,6 +3914,17 @@ hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-f
 hit 'record causes: orphans · memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-cycle-b.md'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant claim-root 2>&1); hit 'record causes: 0 causeless · 0 orphan(s)'
 hit 'record causes: fixture claim-root · claim · refs/gov/remote/claims/fClaim'   # TOOL-dTotalRecall-119 AC2: the CLI's cache ref
+# --- TOOL-dWellOiledMachine-1005 (AC1 AC2) — an act id in `Made-by` resolves through the runtime kit's bindings: one
+# --- this clone holds and one only the remote holds are green, one neither holds and one that does not parse are
+# --- each red. Red on the `made-by` edge skipped by `check_causes`, and on `local` alone accepted.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant made-by-bound 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant made-by-bound exited $_brc, expected 0"; st=1; }
+hit 'record causes: 2 act id(s) in Made-by · 2 resolved'; miss 'record causes: causes ·'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant made-by-not-local 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant made-by-not-local exited $_brc, expected 1"; st=1; }
+hit 'TOOL-fRoot-1-absent.md · Made-by act-5e6f7a8b9c0d does not resolve: not-local'
+hit 'TOOL-fRoot-1-malformed.md · Made-by act-7c8d9e0f1a2b does not resolve: malformed'
+hit 'record causes: 2 act id(s) in Made-by · 0 resolved'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant none 2>&1)   # AC8's none
 hit 'record causes: record-kinds-legacy · 2 record row(s) (-), 0 section row(s) · memory.legacy-anchors none'; miss 'findings causes'
 # --- TOOL-dTotalRecall-36 AC6 — the writer census: a code file under the fixture's tool root spelling a Serves
@@ -4995,7 +5019,8 @@ run_lookup_case() { # case -> a fresh fixture staged as the case states, and the
           write_lookup_spec 2026-09-02 64 'The seam is in `2026-09-02-build-ARCH-tFixture-64-reuse-scout-a.md`.'
           git add -A
           run_dated_commit 2026-09-02T00:00:00 spec
-          git checkout -q side; git merge -q --no-ff --no-commit main ;;
+          git checkout -q side; git merge -q --no-ff --no-commit main
+          write_lookup_spec 2026-09-02 70 "$_lsl"; git add -A ;;
         held) write_lookup_spec 2026-09-02 65 'The seam is in `2026-09-02-build-ARCH-tFixture-65-reuse-scout-a.md`.'; git add -A ;;
         indel) git rm -q "$_lk"
           run_dated_commit 2026-09-01T00:00:00 deleted
@@ -5030,6 +5055,9 @@ out=$(run_lookup_case merge)
 hit  'lookup fixture merge: setup ok'
 hit  '2026-09-02-spec-tFixture-64.md is staged as A'
 miss 'tFixture-64.md (§10 Reuse audit'          # D8: the merge is graded as the tree it creates
+# TOOL-dWellOiledMachine-1011 S13: a spec staged beside the merge, citing only the lookup. Both reverse with the
+# engine's MERGE_HEAD line deleted: 64 is named and 70 is silent.
+hit  'tFixture-70.md (§10 Reuse audit does not record the probe result (a reuse scout record citation'
 out=$(run_lookup_case held)
 hit  'lookup fixture held: setup ok'
 hit  'tFixture-65.md (§10 Reuse audit does not record the probe result (a reuse_lookup citation'
@@ -6172,12 +6200,20 @@ done
 # RAISED 894 -> 903 by TOOL-dBoundRoles-11 on 2026-11-23, reconciled at dBoundRoles' merge of origin/main f0320427d:
 # the fork record arm's nine `n=$((n+1))`, eight over the armed fixture and one over its blank-cutoff control, each
 # top-level and never skipped, over main's 894. Counted by reading; OWED: observed at the close.
+# RAISED 903 -> 912 by TOOL-dWellOiledMachine-962 on 2026-12-13: three of each of the three act-form shape-run plants,
+# skipped aloud with n_skip carrying them. Counted by reading; OWED: observed at the close.
 # RAISED 903 -> 904 by TOOL-dQuickFold-1 on 2026-12-14: the fold plant's PASS line, one top-level hit, never
 # skipped. Counted by reading; OWED: observed at the close.
 # RAISED 904 -> 905 by TOOL-dQuickFold-5 on 2026-12-14: the fold arm split in two, the refusals' PASS line and
 # the replay's PASS line, or its SKIP counted in n_skip, which the floor adds. Counted by reading; OWED: observed
 # at the close.
-FLOOR_ASSERTIONS=905
+# RAISED 914 -> 919 by TOOL-dWellOiledMachine-1004 on 2026-12-19: the cap-all plant's three and the refused pair's two,
+# each top-level and never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 919 -> 926 by TOOL-dWellOiledMachine-1005 on 2026-12-19: the made-by-bound plant's three and the
+# made-by-not-local plant's four, each top-level and never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 926 -> 927 by TOOL-dWellOiledMachine-1011 on 2026-12-20: the lookup cutoff's merge case names the spec
+# staged beside the merge, one top-level hit, never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=927
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

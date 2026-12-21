@@ -47,7 +47,7 @@ commit_trailer = "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 worktree_script = "none yet — worktrees are created by hand under .claude/worktrees/"
 kind_factory_map = "kits are the kind: each is a directory under tools/ with a kit.toml descriptor and its own adopter"
 shared_primitives_location = "tools/lib/ — gov-internal, and every copy-installed kit carries its contents inline instead"
-toolchain_notes = "bash + python3 resolved by tools/lib/resolve-python.sh, which RUNS each candidate because the MS-Store python3 stub answers `command -v` and exits 9009"
+toolchain_notes = "bash + python3 by tools/lib/resolve-python.sh, which RUNS each candidate: the MS-Store stub exits 9009 · node 22 or newer, per tools/runtime/kit.toml"
 # TOOL-aRepatriatedFork-42: the memory-tree renders read these two through the playbook engine, so
 # gov states its own rather than the render guessing gov's layout for every tree. The manifest is
 # where manifest-check.sh finds gov's; the skill installs per machine as a junction to skills/.
@@ -57,3 +57,13 @@ user_skills = "~/.claude/skills"
 # SECTION 2 of the charter, one rule per line (PLAY-aDistilledCharter-4). Each is what the authored
 # wrapper around the rendered region carried until v4.0 and no practice, guide or answer states.
 [charter]
+
+# THE FOREIGN HOOKS (TOOL-dWellOiledMachine-10 S3, S4, §8 F8): a settings hook entry no fragment renders is
+# kept byte-unchanged beside the dispatcher entries, and check-wiring's `check_packs` reds every one not
+# declared here, deny by default. Each row is `<event> <script>`, the key the codebase map derives, its
+# owner and why; `settings-merge.py --resolve-foreign` is the one reader. A row on PermissionRequest reds.
+[[foreign-hook]]
+event = "PostToolUse"
+script = "memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js"
+owner = "TOOL-dTrackedAtlas-4"
+why = "regenerates the codebase map after a Bash or PowerShell call, wired by that unit's S4 behind its default-on switch"
