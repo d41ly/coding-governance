@@ -726,15 +726,17 @@ fi
 # CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: neither the door
 # nor the instrument's `carries.py --report` child reads history (PLAY-dClosedLoop-41), so the
 # revision moves neither path and parity must say identical. The arm reds if the report child
-# reads history again.
+# reads history again. A plant that never reached history would read identical too, so the arm
+# also asserts the revision under HEAD ends in the planted 0xFF byte.
 printf '\377\n' >> "$T/${keep[0]}"
 git -C "$T" add -- "${keep[0]}" >/dev/null 2>&1; git -C "$T" commit -qm 'a revision that is not UTF-8' --no-verify
 git -C "$T" checkout -q HEAD~1 -- "${keep[0]}"; git -C "$T" commit -qm restored --no-verify
+planted=$(git -C "$T" cat-file -p "HEAD~1:${keep[0]}" 2>/dev/null | tail -c 2 | od -An -tx1 | tr -d ' \n')
 run_in "$T" "$DOOR" --parity "$SLUG"
-if [ "$rc" = 0 ] && [[ $out == "chain-packet: parity $SLUG · identical"* ]]; then
+if [ "$planted" = ff0a ] && [ "$rc" = 0 ] && [[ $out == "chain-packet: parity $SLUG · identical"* ]]; then
   print_pass "CP7 a spec revision that is not UTF-8 makes --parity print identical and exit 0"
 else
-  print_fail "CP7 a spec revision that is not UTF-8 makes --parity print identical and exit 0" "rc $rc, stdout '${out:0:400}', stderr '${err:0:300}'"
+  print_fail "CP7 a spec revision that is not UTF-8 makes --parity print identical and exit 0" "planted '$planted', rc $rc, stdout '${out:0:400}', stderr '${err:0:300}'"
 fi
 
 total=$((pass+fail))
