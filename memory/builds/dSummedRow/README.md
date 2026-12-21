@@ -55,7 +55,7 @@ ids TOOL-dSummedRow-1 TOOL-dSummedRow-2
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,7 +78,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-22-prompt-TOOL-dSummedRow-1-brief.md`, `2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| briefs | `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md`, `2026-12-22-prompt-TOOL-dSummedRow-1-brief.md` and 2 more under prompts/ |
 | disposition | `2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dSummedRow/card` |
 <!-- /gen:build-routes -->
