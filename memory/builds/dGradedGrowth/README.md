@@ -127,6 +127,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-21-build-TOOL-dGradedGrowth-1-flake-3.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md` |
 | logs | `2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md` and 13 more under build/ |
-| open asks | `BACKLOG.md`, 11 open |
+| open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/dGradedGrowth/card` |
 <!-- /gen:build-routes -->

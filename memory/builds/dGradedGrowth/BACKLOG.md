@@ -35,4 +35,4 @@
 - SEV · TOOL-dGradedGrowth-19 · MED · every close that keeps a tail with a bare citation reds the next bar, and the red reads as the build's own
 - KEEP · TOOL-dGradedGrowth-19 · the writer sits in the unattended kit, which this build does not write; open for a later build
 - SEV · TOOL-dGradedGrowth-20 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dGradedGrowth-20 · filed by the close for the owner's review of a deviation; outside this build's goal
+- CLOSED · TOOL-dGradedGrowth-20 · by TOOL-dGradedGrowth-20 · the owner approved deviation 4 of TOOL-dGradedGrowth-5 on 2026-12-22; the decision row TOOL-dGradedGrowth-20 in DECISIONS.md records it, and the pass stays
