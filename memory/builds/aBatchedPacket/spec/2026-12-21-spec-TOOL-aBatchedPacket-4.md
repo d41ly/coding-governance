@@ -1,11 +1,12 @@
 # TOOL-aBatchedPacket-4 — the owner's `--repin` routed through the door's two in-process reads, the owner check unchanged
 
-**Status:** SPECCED · rev-1 · 2026-12-21 · node a · Tier-1 · base 7ed4584d26 · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-21 · node a · Tier-1 · base 7ed4584d26 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md) | journal | — |
 | [2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md) | deviation | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md) | log | — |
