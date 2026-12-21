@@ -50,6 +50,6 @@
 - SEV · TOOL-dGroundRules-111 · LOW · two waiver rows hold three [guards] hits on another build's live specs; no verdict moves
 - KEEP · TOOL-dGroundRules-111 · filed by TOOL-dGroundRules-20's build pass; the cure is another build's spec, outside this build's writes (README, Build-level rules)
 - SEV · TOOL-dGroundRules-112 · MED · every chain build's close pays the packet join's spawn cost on the spec tokens leg, which TOOL-dGroundRules-87 raised the ceiling of
-- KEEP · TOOL-dGroundRules-112 · filed at dGroundRules' close; the cure edits a pinned dClosedLoop instrument and needs the owner's repin outside a live chain run
+- CLOSED · TOOL-dGroundRules-112 · by PLAY-dClosedLoop-41 · carries.py --report reads no spec revision, so the packet join spawns 2 processes, not about 22,751 per chain build; TOOL-dClosedLoop-1 moved the door's pin and the owner re-pinned all 22 packets, landed at 70e4d30ffa
 - SEV · TOOL-dGroundRules-113 · LOW · a bug class's `platform:` value is checked for form only, not membership, until the mode lands
 - KEEP · TOOL-dGroundRules-113 · filed by dLinkedLibrary's build run for TOOL-dLinkedLibrary-22; the cure is a policy kit verb outside that build's writes
