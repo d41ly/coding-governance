@@ -1,11 +1,14 @@
 # TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits
 
-**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md) | log | — |
+| [2026-12-21-build-TOOL-dSettledFork-7-widen-14.md](../build/2026-12-21-build-TOOL-dSettledFork-7-widen-14.md) | widen | — |
+| [2026-12-21-build-TOOL-dSettledFork-7-widen-15.md](../build/2026-12-21-build-TOOL-dSettledFork-7-widen-15.md) | widen | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-7-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-7-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-7-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-7-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-7-spec-brief.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-7-spec-brief.md) | research | — |

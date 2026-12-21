@@ -71,11 +71,11 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-4 — the close lands a held leg a red fix names as OWED, named in the record](spec/2026-12-20-spec-TOOL-dSettledFork-4.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-20 |
 | [TOOL-dSettledFork-5 — a granted suite run pays its held leg, and a typed refusal of slow suites binds every grant](spec/2026-12-20-spec-TOOL-dSettledFork-5.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dSettledFork-6 — a fixture run that parks a delegated decision reaches landing with no owner turn](spec/2026-12-20-spec-TOOL-dSettledFork-6.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits](spec/2026-12-21-spec-TOOL-dSettledFork-7.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
+| [TOOL-dSettledFork-7 — the actions.free arm judges every write target that names no real device, and the card reader says what the arm admits](spec/2026-12-21-spec-TOOL-dSettledFork-7.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-21 |
 | [TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does](spec/2026-12-21-spec-TOOL-dSettledFork-8.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 71 bound to this build, across 4 record folder(s).
+Records: 74 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,9 +114,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md` and 11 more under build/ |
 | red-fix | `2026-12-21-build-TOOL-dSettledFork-6-red-fix-9.md`, `2026-12-21-build-TOOL-dSettledFork-6-red-fix-8.md` and 7 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
-| widen | `2026-12-21-build-TOOL-dSettledFork-6-widen-13.md`, `2026-12-21-build-TOOL-dSettledFork-5-widen-9.md` and 11 more under build/ |
+| widen | `2026-12-21-build-TOOL-dSettledFork-7-widen-15.md`, `2026-12-21-build-TOOL-dSettledFork-7-widen-14.md` and 13 more under build/ |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
-| logs | `2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-5-1-acceptance-ledger.md` and 4 more under build/ |
+| logs | `2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->
