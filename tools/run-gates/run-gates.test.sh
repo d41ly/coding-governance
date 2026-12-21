@@ -4372,8 +4372,9 @@ check_hv_value "WS2 AC10 ...and the 77 leg still holds the exit at 77" "$HV_RC" 
 
 # 9x. TOOL-dLeanLanding-3 AC1 to AC5 — AN EXCLUSIVE LEG RUNS ALONE AFTER THE POOL DRAINS. Every leg is a
 #     `bash -c` sleeper that appends EPOCHREALTIME to `<leg>.start` and `<leg>.end` under EX_IV; the
-#     exclusive leg `x` is first in manifest order, so the reader reaches it first. Intervals are read
-#     from those files, never from a clock the arm keeps. Red on a runner that ignores the key: `x`
+#     exclusive leg `x` is first in manifest order, so the reader reaches it first. AC1 and AC3 read
+#     intervals from those files and AC4 from the run record's `.leg` rows, never from a clock the arm
+#     keeps. Red on a runner that ignores the key: `x`
 #     starts in the crowd, sorts by its prior, its deferral counts neighbours, and a malformed value runs.
 #     Eighteen assertions; AC4's three need a live ceiling and are counted on a host without one as well.
 HX="$HV/rx"; build_hv_repo "$HX"
@@ -4427,28 +4428,37 @@ for _hxv in '"yes"|'"'yes'" "false|False"; do
 done
 if [ "$HAVE_TIMEOUT" = 1 ]; then
   # AC4 — an ordinary leg `o` and the exclusive `x`, each with a ceiling of 1, sleep past it on their
-  # first attempt and pass on any later one, beside a three-second sleeper `s`. `o`'s retry may run in
-  # the tail, before `x` starts, or after the drain; either way it overlaps no interval of `x`. `x`'s
-  # retry is the serial one after the final `wait`, and its deferral counts nobody beside it.
-  printf '%s\n' '[{"name": "x", "argv": ["bash", "-c", "bash fx/iv.sh x 0 once"], "ceiling": 1, "exclusive": true},' \
-    ' {"name": "o", "argv": ["bash", "-c", "bash fx/iv.sh o 0 once"], "ceiling": 1},' \
-    ' {"name": "s", "argv": ["bash", "-c", "bash fx/iv.sh s 3"]}]' > "$HV/excl-retry.json"
+  # first attempt and pass on the next, `o` at once and `x` after half a second. `o` is the ONLY
+  # ordinary leg, so both guards of `run_tail_retry` are entered (TOOL-dLeanLanding-3's fix pass, the
+  # closing review's H1). When `o` times out the pool is empty, so `x` starts and `o`'s `.defer` meets
+  # the hold, which keeps it until `x`'s first attempt ends; without the hold, `o`'s retry starts
+  # beside that attempt. Once `x` defers, `0.defer` globs first and meets the exclusive skip; without
+  # it, `x`'s retry is released in the tail, and `o`'s beside it, so `x`'s retry no longer follows
+  # every other attempt. `x`'s retry is the serial one after the final `wait`, and its deferral counts
+  # nobody beside it. EVERY BOUND IS ONE UNIT (the review's M3): fields 5 and 6 of a run-record `.leg`
+  # row, the start and end `runleg` stamps in nanoseconds, never an `iv.sh` reading in seconds, and
+  # each is asserted a nineteen-digit integer before any is compared, so equal lengths compare exactly
+  # as strings.
+  printf '%s\n' '[{"name": "x", "argv": ["bash", "-c", "bash fx/iv.sh x 0.5 once"], "ceiling": 1, "exclusive": true},' \
+    ' {"name": "o", "argv": ["bash", "-c", "bash fx/iv.sh o 0 once"], "ceiling": 1}]' > "$HV/excl-retry.json"
   rm -rf "$EX_IV"; mkdir -p "$EX_IV"
   run_hv_bar "$HX" "$HV/excl-retry.json" GATE_FULL=1 GATE_JOBS=4
   _hvrec=$(ls -1td "$HX"/.git/gate-run/*/ 2>/dev/null | head -1)
-  # x's first attempt was killed, so it wrote no end line: its end is its run-record row's sixth field.
-  _hxe1=$(awk -F'\t' '{ print $6 }' "${_hvrec}0.leg" 2>/dev/null)
-  _hxor=$( { sed -n 2p "$EX_IV/o.start"; head -1 "$EX_IV/o.end"; sed -n 1p "$EX_IV/x.start"; printf '%s\n' "$_hxe1"
-             sed -n 2p "$EX_IV/x.start"; head -1 "$EX_IV/x.end"; } 2>/dev/null | awk '
-    { v[NR] = $1 + 0; if ($1 == "") bad = 1 }
-    END { if (NR != 6 || bad) { print "unread"; exit }
+  # The start and end of o's retry, x's first attempt and x's retry, in that order, read by one awk.
+  _hxor=$(awk -F'\t' '{ v[++m] = "" $5; v[++m] = "" $6 }
+    $5 !~ /^[0-9]+$/ || length($5) != 19 || $6 !~ /^[0-9]+$/ || length($6) != 19 { bad = 1 }
+    END { if (m != 6 || bad) { print "unread"; exit }
           k = 0; for (i = 3; i <= 5; i += 2) if (v[1] < v[i + 1] && v[i] < v[2]) k++
-          print (k ? "overlaps" : "apart") }')
+          print (k ? "overlaps" : "apart") }' "${_hvrec}1.retry.leg" "${_hvrec}0.leg" "${_hvrec}0.retry.leg" 2>/dev/null)
   check_hv_value "dLL3 AC4 the ordinary leg's retry overlaps no interval of the exclusive leg" "$_hxor" apart
-  _hxrs=$(awk -F'\t' '{ print $5 }' "${_hvrec}0.retry.leg" 2>/dev/null)
-  _hxlast=$(cat "${_hvrec}"[0-9].leg 2>/dev/null | awk -F'\t' 'BEGIN { m = "" } { if (m == "" || $6 + 0 > m) m = $6 + 0 } END { print m }')
-  check_hv_value "dLL3 AC4 the exclusive leg's retry row starts after every first attempt's end ($_hxrs, $_hxlast)" \
-    "$(case "$_hxrs$_hxlast" in ''|*[!0-9]*) echo unread ;; *) [ "$_hxrs" -ge "$_hxlast" ] && echo after-drain || echo in-tail ;; esac)" after-drain
+  # x's retry start against the end of every other attempt, first attempts and o's retry alike.
+  _hxaft=$(awk -F'\t' '$5 !~ /^[0-9]+$/ || length($5) != 19 || $6 !~ /^[0-9]+$/ || length($6) != 19 { bad = 1 }
+    FILENAME ~ /\/0\.retry\.leg$/ { r = "" $5; next } { e[++m] = "" $6 }
+    END { if (r == "" || m < 3 || bad) { print "unread"; exit }
+          for (i = 1; i <= m; i++) if (r <= e[i]) { print "in-tail"; exit }
+          print "after-drain" }' "${_hvrec}"*.leg 2>/dev/null)
+  check_hv_value "dLL3 AC4 the exclusive leg's retry row starts after every first attempt's end and the ordinary leg's retry" \
+    "$_hxaft" after-drain
   check_hv_line "dLL3 AC4 its deferral counts no neighbour" '^GATE retry  x  \(timed out after 1s beside 0 neighbours; '
 else
   n=$((n+3))
