@@ -1,6 +1,7 @@
 # Acceptance ledger — TOOL-aBatchedPacket-4
 
 **Serves:** journal TOOL-aBatchedPacket-4
+**Caused-by:** TOOL-aBatchedPacket-4
 
 Built against spec rev-1 by the unit's builder as `90183c65a`. The main loop observed every line below on node a, 2026-12-21, in scratch trees cut from this repository. Each tree had every `memory/builds/*/RUN.md` removed in its working tree, so no chain run read as live and an agent could run `--repin`. Spec §4 says to append `phase: LANDED` instead; removing the file reaches the same `scan_live_run` result, and the instrument trees and the door tree carry the same edit. Every run is `--repin deviations.py`.
 

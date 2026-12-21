@@ -64,7 +64,7 @@ asks, 435 of them unlabelled. The owner's prompt is recorded verbatim under `pro
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node d · opened 2026-10-14 · streams playbook+tooling
+**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-10-14 · streams playbook+tooling
 ids PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15
 ids PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29
 ids PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-40 PLAY-dClosedLoop-41 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002
@@ -74,17 +74,18 @@ ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClos
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
+| [PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged](spec/2026-12-21-spec-PLAY-dClosedLoop-40.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 | [PLAY-dClosedLoop-41 — carries.py reads spec revisions only where used, in one batch](spec/2026-12-21-spec-PLAY-dClosedLoop-41.md) | — | 1 | CLOSED | rev-2 | 2026-12-21 |
 | [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 624 bound to this build, across 4 record folder(s).
+Records: 629 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: PLAY-dClosedLoop-41 TOOL-dClosedLoop-1.
+Ids no `spec-audit` record has ever named: PLAY-dClosedLoop-40 PLAY-dClosedLoop-41 TOOL-dClosedLoop-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -102,10 +103,12 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-21-prompt-TOOL-dClosedLoop-1-6-builder.md`, `2026-12-21-prompt-TOOL-dClosedLoop-1-5-prompt-writer.md` and 188 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dClosedLoop-1-6-builder.md`, `2026-12-21-prompt-TOOL-dClosedLoop-1-5-prompt-writer.md` and 191 more under prompts/ |
 | reviews | `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md` (BLOCKED), `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md` (BLOCKED) and 57 more under reviews/ |
 | deviation | `2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md` |
 | override | `2026-12-04-build-PLAY-dClosedLoop-1-override-3.md`, `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md` and 1 more under build/ |
+| red-fix | `2026-12-21-build-PLAY-dClosedLoop-40-red-fix-1.md` |
+| widen | `2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md` |
 | research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 25 open |
