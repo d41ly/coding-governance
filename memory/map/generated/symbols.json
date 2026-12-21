@@ -39023,6 +39023,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "render_park_clause",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "render_pass_field",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -47814,6 +47819,11 @@
     },
     {
       "id": "run_sf5_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_sf8_handoff",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },

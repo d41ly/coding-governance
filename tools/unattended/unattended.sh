@@ -11193,8 +11193,11 @@ render_handoff_recipe() { # slug · run-state file -> the recipe on stdout; 1 wh
 
 # TOOL-dSettledFork-2 - DOES ANY DECISION STILL WAIT. The position engine's `--open-decisions` is the one reader
 # of an open row, tails and disposition records both, so this reads its count and grades no record. Where the
-# loop kit does not resolve or does not answer, the tails alone are read, said on stderr: a pick the owner
-# overruled then reads settled, and an answered row open. It never reads that the landing needs the act.
+# loop kit does not resolve or does not answer, the tails alone are read, said on stderr. That fallback applies
+# `measure_decision`, the rule `measure_owed_parked` applies, so a later pick settles the untailed rows of its
+# whole item before it (TOOL-dSettledFork-8). The one divergence left from the position engine is that no
+# disposition record is read: a pick the owner overruled reads settled and still settles the untailed rows
+# before it, and an answered row reads open. It never reads that the landing needs the act.
 check_open_decision() { # slug · run-state file -> 0 where an open decision row stands; 1 with the reason in _od_note
   local _od_n=""
   _od_note="the record holds no decision row"
@@ -11207,8 +11210,8 @@ check_open_decision() { # slug · run-state file -> 0 where an open decision row
   fi
   echo "unattended: NOTE - the open decisions could not be read through the loop kit, so the tail of each decision row was read alone and no disposition record: $_bd_why" >&2
   awk "$AWK_DECISION_TAIL"'
-    /^[0-9][0-9-]*T[0-9:]*Z decision · item / { parse_row($0); if (kind != "pick") n++ }
-    END { exit !n }' "$2"
+    /^[0-9][0-9-]*T[0-9:]*Z decision · item / { parse_row($0); measure_decision() }
+    END { exit !(decisions - settled) }' "$2"
 }
 
 run_handoff() { # slug · code · reason · reaped · unreachable
@@ -11224,7 +11227,7 @@ run_handoff() { # slug · code · reason · reaped · unreachable
   # S5 - a decision hand-off hands the owner a QUESTION, and the question is a decision row still OPEN: a fork
   # the run picked is settled, and a run does not stop on it (TOOL-dSettledFork-2).
   if [ "$code" = owner-decision ] && ! check_open_decision "$slug" "$rel"; then
-    fail 91 "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: pick the fork, record it with --park --pick, and go on to land; what still waits for the owner is the protocol's section of that name: $_od_note"
+    fail 91 "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: record a fork with $(render_park_clause "$slug"); a picked row is settled and the run goes on to land; what still waits for the owner is the protocol's section of that name: $_od_note"
     return 1
   fi
   # S3 - owner-decision is NOT guarded: it waits on an open decision and claims nothing about the bar.
@@ -12698,7 +12701,7 @@ TASK_OPEN_AWK='{ sub(/\r$/, "") }
   END { for (i = 1; i <= n; i++) { k = ord[i]; if (o[k]) print k "\t" at[k] "\t" hb[k] } }'
 TA_DEAD=""; TA_OPEN=0; TA_STALLED=0
 print_task_audit() { # slug · now (epoch seconds) — sets TA_DEAD to the probe that answered nothing, TA_OPEN and TA_STALLED to its counts
-  local slug="$1" now="$2" dir reg rows name iso beat m since wtxt verdict n=0
+  local slug="$1" now="$2" dir reg rows name iso beat m since wtxt verdict n=0 _pc=""
   TA_DEAD=""; TA_OPEN=0; TA_STALLED=0
   dir=$(resolve_sidecar_dir) || dir=""
   reg="$dir/tasks.$slug.tsv"
@@ -12722,7 +12725,11 @@ print_task_audit() { # slug · now (epoch seconds) — sets TA_DEAD to the probe
     n=$((n+1)); TA_OPEN=$((TA_OPEN+1))
     if [ $((now - since)) -gt "$TASK_STALL_BOUND" ]; then verdict=STALLED; TA_STALLED=$((TA_STALLED+1)); else verdict=PROGRESSING; fi
     printf 'unattended-audit: task %s · registered %s · heartbeat %s · last-beat %s · %s\n' "$name" "$iso" "$beat" "$wtxt" "$verdict"
-    [ "$verdict" = STALLED ] && printf 'unattended-audit: remedy — read the heartbeat of task %s, stop the task, record why with --park or a Decided: line, release it with --release-task, then re-run it bounded or leave it parked\n' "$name"
+    if [ "$verdict" = STALLED ]; then
+      # TOOL-dSettledFork-8 S4 - the park form the policy admits, rendered once per call at the first STALLED task.
+      [ -n "$_pc" ] || _pc=$(render_park_clause "$slug")
+      printf 'unattended-audit: remedy — read the heartbeat of task %s, stop the task, record why with %s, or a Decided: line, release it with --release-task, then re-run it bounded or leave it parked\n' "$name" "$_pc"
+    fi
   done < <(printf '%s\n' "$rows")
   [ -n "$TA_DEAD" ] || [ "$n" -gt 0 ] || echo "unattended-audit: no heartbeat-bearing tasks registered"
   return 0
@@ -15341,7 +15348,7 @@ write_ledger_row() { # name · seconds · status · manifest blob · head -> 0 w
 # tracked tree moved meanwhile writes nothing and is refused, and a run that never started exits 2. It sets
 # neither GATE_FULL nor GATE_SELFTESTS. NOT CHECKED: who holds the run's lease, since it writes no record
 # of the run, and a held leg with no opt-in block, which runs with no grant.
-run_leg_payment() { # slug · leg -> 0 a green row or nothing owed, 1 a refusal or a red row, 77 the suite refused to start
+run_leg_payment() { # slug · leg -> 0 a green row or nothing owed, 1 a refusal or a red row, 2 the leg never started or a read or the row's write failed, 77 the suite refused to start
   local slug="$1" leg="$2" rel _rc _ln _rest _n=0 _bar=0 _owe=0 _dirty _head _after _blob _bound _row
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
@@ -15511,9 +15518,9 @@ write_close_commit() { # slug · run-state file
 
 # TOOL-dUnstuckLanding-20 S5 - AN OVERRIDE ON A HAND-OFF NODE IS A FREE REFUSAL (F5), asked of the
 # answer `resolve_landing_node` last gave: before the anchor round-trip, and again after it reads R.
-check_handoff_override() { # override count -> 0 when none is refused; 1 after fail 104
+check_handoff_override() { # override count · slug -> 0 when none is refused; 1 after fail 104
   [ "$LN_STATE" = handoff ] && [ "$1" -gt 0 ] || return 0
-  fail 104 "--close on a node LANDING_NODES does not declare able to land takes no --override, because this close lands nothing and an override would record a waiver for a landing the run never makes; park a decision with --park, or end the run with --handoff --code owner-landing once the Definition of Done is met: $LN_WHY"
+  fail 104 "--close on a node LANDING_NODES does not declare able to land takes no --override, because this close lands nothing and an override would record a waiver for a landing the run never makes; park a decision with $(render_park_clause "$2"), or end the run with --handoff --code owner-landing once the Definition of Done is met: $LN_WHY"
   return 1
 }
 
@@ -15591,7 +15598,7 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   if [ "$_lnrec" != "$_lnwant" ]; then
     echo "unattended: landing — this close resolves ${LN_STATE}${LN_TAG:+ · node $LN_TAG} and the record reads landing: ${_lnrec:-none}; the close's own answer decides"
   fi
-  check_handoff_override "$n" || return 1
+  check_handoff_override "$n" "$slug" || return 1
   # The SAME observation preflight made, made again here rather than read back from the record the
   # run wrote. Its refusals are not fatal to --close: authorization-reachable simply cannot be met without
   # an anchor, which is the honest outcome and is not overridable.
@@ -15625,7 +15632,7 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
     _lnwant=$LN_STATE
     resolve_landing_node "$rel" "$ASHA"
     [ "$LN_STATE" = "$_lnwant" ] || print_landing_line
-    check_handoff_override "$n" || return 1
+    check_handoff_override "$n" "$slug" || return 1
   fi
   # TOOL-aGraftedHelix-1 S8 - A RUN THAT DOES NOT HOLD ITS CLAIM DOES NOT CLOSE, and that is decided
   # before any Definition-of-Done item is graded: another session's claim, a foreign stale one
@@ -17367,6 +17374,9 @@ park_kinds_unowed() { # -> the kinds the owner is NOT owed an answer to, by DIFF
 # token is an OWED ACT. A `decision` row whose LAST tail token after ` · reason ` is ` · pick ` is settled, and
 # so is an earlier row of the same item with no tail; a withheld row is owed. The run-state file alone is read,
 # so a pick the owner overruled still counts settled here, and the position engine is what re-opens it.
+# TOOL-dSettledFork-8 S1 - THE SETTLE RULE HAS ONE COPY, `measure_decision`, called after `parse_row` by its two
+# callers, `measure_owed_parked` and the tails-only fallback of `check_open_decision`: it counts the row in
+# `decisions`, and a pick adds itself and the untailed rows of its whole item before it to `settled`.
 # shellcheck disable=SC2016
 AWK_DECISION_TAIL='
   function parse_row(s,   at, rest) { # sets item, why, kind (pick, withheld or legacy) and tail
@@ -17379,6 +17389,11 @@ AWK_DECISION_TAIL='
     }
     if (kind != "legacy") why = substr(why, 1, length(why) - length(tail) - length(" · " kind))
     sub(/^ /, "", why); gsub(/^ +| +$/, "", tail)
+  }
+  function measure_decision() { # after parse_row: counts the row, and a pick settles itself and the untailed rows of its item before it
+    decisions++
+    if (kind == "legacy") legacy[item]++
+    else if (kind == "pick") { settled += 1 + legacy[item]; legacy[item] = 0 }
   }'
 measure_owed_parked() { # run-state path -> OP_OWED and OP_SETTLED, called directly
   local _op
@@ -17387,9 +17402,7 @@ measure_owed_parked() { # run-state path -> OP_OWED and OP_SETTLED, called direc
     $0 !~ owed { next }
     { n++ }
     $2 != "decision" { next }
-    { parse_row($0) }
-    kind == "legacy" { legacy[item]++ }
-    kind == "pick" { settled += 1 + legacy[item]; legacy[item] = 0 }
+    { parse_row($0); measure_decision() }
     END { print n - settled, settled + 0 }' "$1" 2>/dev/null)
   OP_OWED=${_op%% *}; OP_SETTLED=${_op##* }
   OP_OWED=${OP_OWED:-0}; OP_SETTLED=${OP_SETTLED:-0}
@@ -20051,6 +20064,20 @@ read_owner_question() { # kind -> OQ_VALUE: resolve|park-item|park-build|stop-ru
   [ -n "$OQ_VALUE" ] && return 0
   OQ_VALUE="handoff.py owner-question printed no answer in its closed set: ${out//$'\n'/ }"
   return 1
+}
+# TOOL-dSettledFork-8 S4 - THE PARK FORM A REMEDY NAMES, built at print time from the answer `verb_park` asks
+# for, so following a remedy is never refused: under `resolve` a pick, or the withheld class in its place;
+# under any other answer neither flag; while the reader refuses the `--withheld` form alone, the one form
+# `--park` admits then. The reader's NOTE, where no roles kit resolves, passes through on stderr.
+render_park_clause() { # slug -> the park clause on stdout; 0
+  if ! read_owner_question fork; then
+    printf '%s' "--park $1 --item <the question> --reason <why> --withheld <class>, the one form --park admits while the reader of run.on-owner-question refuses; --pick, or neither flag, waits on its answer: $OQ_VALUE"
+  elif [ "$OQ_VALUE" = resolve ]; then
+    printf '%s' "--park $1 --item <the question> --reason <why> --pick <the resolution this run takes>, or --withheld <class> in its place for an act the protocol's section What still waits for the owner names"
+  else
+    printf '%s' "--park $1 --item <the question> --reason <why> and neither --pick nor --withheld, since run.on-owner-question answers $OQ_VALUE and the owner decides"
+  fi
+  return 0
 }
 check_edge_shape() { # unit spec ... -> 0, or 1 after check 49
   local _c_kind _c_what _c_bad="" _c_cycle=""

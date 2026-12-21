@@ -75,7 +75,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does](spec/2026-12-21-spec-TOOL-dSettledFork-8.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 74 bound to this build, across 4 record folder(s).
+Records: 76 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,12 +111,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief.md`, `2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md` and 25 more under prompts/ |
 | reviews | `2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md` |
-| deviation | `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md`, `2026-12-20-build-TOOL-dSettledFork-5-deviation-9.md` and 11 more under build/ |
+| deviation | `2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md`, `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md` and 12 more under build/ |
 | red-fix | `2026-12-21-build-TOOL-dSettledFork-6-red-fix-9.md`, `2026-12-21-build-TOOL-dSettledFork-6-red-fix-8.md` and 7 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
 | widen | `2026-12-21-build-TOOL-dSettledFork-7-widen-15.md`, `2026-12-21-build-TOOL-dSettledFork-7-widen-14.md` and 13 more under build/ |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |
-| logs | `2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dSettledFork-6-1-acceptance-ledger.md` and 5 more under build/ |
+| logs | `2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md`, `2026-12-21-build-TOOL-dSettledFork-7-1-acceptance-ledger.md` and 6 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dSettledFork/card` |
 <!-- /gen:build-routes -->

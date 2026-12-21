@@ -305,7 +305,9 @@ when it ran red or refused. It refuses, and writes nothing, before `VERIFYING` o
 a leg no red-fix record of the run's range names, for a leg the plain bar runs, and while the tracked
 tree differs from `HEAD`. A suite that refuses to start, with exit 77, writes no row: the verb exits
 77 and the leg stays `OWED`, so the close lands it named. A run that moves `HEAD` or leaves the tracked
-tree dirty writes no row either.
+tree dirty writes no row either. The verb exits 2 where the leg could not be started, where `HEAD` or
+the manifest could not be read, or where the ledger row could not be written. It then writes no row
+and leaves the leg as it read.
 
 At `VERIFYING` and `LANDING` the unattended kit's `gate-guard.js` grants the leg's suite to the
 session for this command, on the conditions it grants a touched kit's suite on;
@@ -344,6 +346,9 @@ The commit grader's limits pass grades every commit carrying the trailer and pri
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
 With the key `off` both still print, and both can still red. The `seen red-fix` verb and the
 close's reading of it ignore the key too: a red-fix record already in the range is graded either way.
+With the key `off` the `--pay-leg` verb still runs its leg and writes its ledger row. The move into
+`VERIFYING` still prints each `is payable here` line. The close still writes its `OWED` and paid
+`decision` rows. None of the three reads the key.
 
 The `commit-msg` hook's grading does not read the key either. With the key `off` it still prints
 its one `routed-commits` line for a message holding a `Red-fix:` line, and still refuses a value
