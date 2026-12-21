@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width
 
-**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
+**Status:** CLOSED · rev-3 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-2-reuse-scout.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-2-reuse-scout.md) | log | — |
+| [2026-12-21-prompt-TOOL-dLeanLanding-3-fold-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold-2.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold-2.md) | research | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-3-fold.md) | research | — |
@@ -268,8 +269,11 @@ order, carries `"exclusive": true`.
   Red when: the rollback changes a verdict or refuses the key.
 - **AC4** — When an ordinary leg with a ceiling of `1` sleeps past it on its first attempt and passes on
   its retry, beside an exclusive leg that does the same, the ordinary leg's `.retry` interval overlaps
-  no exclusive interval, and the exclusive leg's `.retry.leg` row starts after every first attempt's
-  end, and its `GATE retry` line reads `beside 0 neighbours`.
+  no exclusive interval; the exclusive leg's `.retry.leg` row starts after every other attempt's end,
+  the first attempts and the ordinary leg's tail retry alike; and its `GATE retry` line reads
+  `beside 0 neighbours`. Every bound is read from the start and end fields of the run record's `.leg`
+  rows, in nanoseconds, each asserted an integer of nineteen digits before any is compared, never from
+  the fixture's `EPOCHREALTIME` files.
   Red when: a tail retry starts beside an exclusive leg, or an exclusive leg's retry runs in the tail.
 - **AC5** — When the fixture's exclusive row carries `"exclusive": "yes"`, the runner exits 2, its
   stderr names the leg and `'yes'`, and no `start` file exists; the same holds for `false`. When
@@ -320,6 +324,9 @@ New arm: tools/run-gates/leg_factory.py · covers AC5 · a declaration carrying 
 - rev-2 · 2026-12-21 · §4 · folds `2026-12-21-build-TOOL-dLeanLanding-3-deviation-3`: Files touched
   names the kickoff guide's `last-audit` re-stamp and the codebase map's re-render, and the inventory
   names the suite's one new function.
+- rev-3 · 2026-12-21 · §6 · folds `2026-12-21-build-TOOL-dLeanLanding-3-deviation-9`: AC4 bounds the
+  exclusive leg's retry by every other attempt's end, the ordinary leg's tail retry included, read from
+  the `.leg` rows' nanosecond fields.
 
 ## 10. Reuse audit
 
