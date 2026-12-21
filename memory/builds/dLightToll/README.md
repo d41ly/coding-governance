@@ -73,7 +73,7 @@ ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL
 | [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | CLOSED | rev-4 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 44 bound to this build, across 4 record folder(s).
+Records: 45 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -110,7 +110,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-21-build-TOOL-dLightToll-6-deviation-4.md`, `2026-12-21-build-TOOL-dLightToll-6-deviation-3.md` and 11 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dLightToll-6-red-fix-1.md` |
-| widen | `2026-12-21-build-TOOL-dLightToll-6-widen-9.md`, `2026-12-21-build-TOOL-dLightToll-6-widen-10.md` and 8 more under build/ |
+| widen | `2026-12-21-build-TOOL-dLightToll-6-widen-9.md`, `2026-12-21-build-TOOL-dLightToll-6-widen-10.md` and 9 more under build/ |
 | research | `2026-12-20-build-TOOL-dLightToll-1-timings.md`, `2026-12-20-build-TOOL-dLightToll-1-baseline.md` |
 | logs | `2026-12-20-build-TOOL-dLightToll-6-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLightToll-5-1-acceptance-ledger.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
