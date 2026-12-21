@@ -1,6 +1,6 @@
 export const meta = {
   name: 'drift-audit-code',
-  version: '1.41',
+  version: '1.42',
   description:
     'Drift audit Tier 2, wave 1: dead / inefficient / unwired / duplicated code + instrument integrity. Project-agnostic; all repo facts arrive via args.',
   whenToUse:
@@ -12,7 +12,7 @@ export const meta = {
   ],
 }
 
-// gov:kit drift-audit@1.41
+// gov:kit drift-audit@1.42
 // --- bounded fan-out (inlined; workflow scripts cannot import) ------------
 // The cap is on CONCURRENCY *and*, for the verify stage, on TOTAL agents. Concurrency is not a
 // budget: N findings fanned one-skeptic-each still spawn N agents, a limit's worth at a time.
@@ -72,6 +72,148 @@ function chunk(a, n) {
   return out
 }
 
+// --- TOOL-dWellOiledMachine-970 — every text this script hands an agent, as `PROMPTS` ------------------------
+// One `harness.drift-audit-code.<name>` section of the playbook kit's harness-prompt template per text and per
+// fragment a text composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6), by the
+// migration rule of TOOL-dWellOiledMachine-968. Edit a unit or a section, then re-render: never edit the region.
+// The code below chooses a section and fills its slots; it holds no prompt prose (spec 968 R6). A value carried
+// inside a line renders once more on its own line at its section's end (R3), and a fixed line no value or
+// definition types carries one code span around one of its words (R4, F3). A value carried as whole lines
+// between fixed text splits its text there, the later section passed in as the `rest` slot.
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.drift-audit-code.find": {
+    "text": "\nYou are auditing the repo at {repo}. Treat {base} as \"what ships\".\n\nSTACK: {stack}\n\nPRODUCT SOURCE: {product}\n\nSCOPE: the WHOLE repo at {base}, not a diff. Ignore vendored/submodule trees — they have their own\nrecords and their own drift.\n\nMEASURED BASELINES (already established; do not re-derive, DO interrogate — a number that cannot move\nis the failure mode this audit exists to catch):\n{measured}\n{rest}\n{repo}\n{base}\n{stack}\n{product}",
+    "slots": [
+      "measured",
+      "rest",
+      "repo",
+      "base",
+      "stack",
+      "product"
+    ]
+  },
+  "harness.drift-audit-code.find-known": {
+    "text": "\nALREADY KNOWN — DO NOT RE-REPORT AS NEW. You MAY report that one is still live, got worse, or that\nits recorded description is now wrong:\n{by-design}\n{rest}",
+    "slots": [
+      "by-design",
+      "rest"
+    ]
+  },
+  "harness.drift-audit-code.find-rules": {
+    "text": "\nEVIDENCE RULES (these decide whether your finding survives the skeptic):\n- Every finding needs a real line you actually read, cited as the blob-pinned line <path>@<sha8>:<line> at the audited sha. Forward slashes only, never backslashes.\n- \"Dead\"/\"unused\" requires that you ACTUALLY searched for consumers across ALL of: direct imports,\n  re-exports through barrels/index files, dynamic imports, framework file-convention exports,\n  string-keyed registries, generated artifacts, decorators/annotations that register a symbol at\n  `import` time, CLI entrypoints, tests, and fixture/seed data. Say WHICH searches you ran. An\n  unsearched claim will be refuted.\n  Framework-referenced exports in this repo: {framework}\n- Prefer few high-confidence findings over many speculative ones. Precision is the metric.\n- Severity: blocker = breaks a merge-bar gate or ships a live defect; high = real user-visible or\n  data-integrity impact; medium = real debt with a concrete cost; low = tidy-up.\n\nCOST IS A VERDICT, AND THIS LENS HAS A BUDGET. Charter [cost]: every suite declares a wall-clock ceiling\nand one arriving without a ceiling reds by that fact. Yours is roughly 30 TOOL CALLS. If a question\ncannot be answered inside it, RECORD THE QUESTION AS UNANSWERED and move on — an unanswered question\non disk is worth more than a perfect one nobody ever receives.\n\nWRITE THE FILE FIRST, THEN APPEND. Create your writeup EARLY and incomplete, and add to it as you\nlearn. Do not hold the whole thing in your head and write at the end.\n\nWHY, and it is not hypothetical. A completeness lens on this exact harness ran 2 HOURS 10 MINUTES\nagainst siblings that finished in TWELVE, building end-to-end fixtures nobody asked it for. It was\nkilled with NOTHING on disk: 75 tool calls, zero durable output, and the whole workflow blocked\nbehind it because verify and synthesize cannot start until every lens returns. Had it written as it\nwent, two hours of real work would have survived instead of being discarded. Nothing here can\nenforce this — a script cannot time out its own agent — so it is a brief, and the brief is the only\ncontrol there is.\n\nOUTPUT: Write your full prose writeup (evidence, commands run, per-finding detail) to\n{out}/wave1-<yourLensSlug>.md and return ONLY the structured object. Keep each structured field\nunder ~300 chars; long detail belongs in the file.\nRequired keys on the returned object: lens, path, summary, findings.\nEach finding requires: file, line, severity, claim, impact, fix.\n\n\n{brief}\n{framework}\n{out}",
+    "slots": [
+      "brief",
+      "framework",
+      "out"
+    ]
+  },
+  "harness.drift-audit-code.framework-none": {
+    "text": "(`not` supplied — determine them yourself and list them)",
+    "slots": []
+  },
+  "harness.drift-audit-code.known-none": {
+    "text": "(`none` supplied — assume nothing is known and expect a lower precision)",
+    "slots": []
+  },
+  "harness.drift-audit-code.lens-dead-code": {
+    "text": "LENS 1 — DEAD CODE, trustworthy this time.\nAny fan-in / unused-export metric this repo reports is a HINT computed from a symbol table, and it is\nwrong in BOTH directions. Turn it into a list someone can act on.\nFirst read whatever computes it and learn exactly what it structurally cannot see. Then produce:\n (a) FALSE POSITIVES: classes of symbol the number wrongly includes, with counts and examples. If a\n     large fraction is framework-referenced, the number is decorative and THAT is the finding.\n (`b`) TRUE DEAD CODE you verified has no consumer by exhaustive search. Whole dead FILES and dead\n     FEATURES are worth far more than dead one-line exports.\nAlso hunt what a fan-in metric cannot see at all: branches behind a flag that no longer exists,\nretired-feature tombstones still carrying live paths, modules kept alive only by their own tests, and\nschema/migrations for columns nothing reads.",
+    "slots": []
+  },
+  "harness.drift-audit-code.lens-duplication": {
+    "text": "LENS 3 — duplication and reinvention beyond whatever is already recorded.\nClone detectors catch verbatim copies. The MODAL reinvention class is semantic near-duplication and\nORCHESTRATION duplication — differently-strung calls to the same primitives — which no clone detector\nand no name-keyed index can see. Leaf helpers get reused well; what stays duplicated is the\norchestration stringing them together.\nSo do NOT just run a clone detector.\n - Identify this repo's high-fan-in seams, then ask of each: does a second implementation of this\n   `BEHAVIOUR` exist that does not wire through the seam?\n - Concentrate where orchestration lives: service-layer flows, tool/command bodies, CRUD page\n   composition, router preludes (error/permission/flag handling), install/seed loops, fetch wrappers.\n - Report duplication that has DRIFTED (the copies now disagree) at HIGHER severity than duplication\n   that is merely repeated. Drift is a live bug; repetition is debt.",
+    "slots": []
+  },
+  "harness.drift-audit-code.lens-inefficient": {
+    "text": "LENS 4 — INEFFICIENT code, on paths that actually run.\n - N+1 queries and per-row awaits, especially on list/index paths;\n - blocking synchronous work on an async event loop (DNS, sockets, file IO, subprocess, crypto);\n - an index that cannot serve its query — an inequality-led composite or wrong column order cannot\n   seek or sort; read the migrations AND the query sites;\n - unbounded queries with no limit on a surface that grows;\n - render-path waste: a component defined inside a render body (new type per parent render, remount\n   `per` keystroke), missing memoization on an expensive list, effects that refetch every render,\n   client bundles pulling in code meant to stay server-side or editor-only;\n - the gate suite itself: is any leg redundant, vacuous, or pathologically slow for what it proves?\nPrefer measured or clearly-reasoned impact over \"this looks slow\". An unmeasured perf claim will be\ndowngraded, and rightly.",
+    "slots": []
+  },
+  "harness.drift-audit-code.lens-instruments": {
+    "text": "LENS 5 — ARE THE INSTRUMENTS LYING? (the highest-value lens — be ruthless)\nThe reason anyone commissions this audit is that state feels uncertain. Gates and metrics that report\ngreen or zero while BLIND are how that happens, and they are invisible by construction.\nKnown shapes of this failure, all observed in real repos:\n - a gate comparing two values neither of which is what ships (e.g. two tokens while the painted\n   surface is translucent), whose empty offender list reads as all-clear;\n - a --check freshness gate that is vacuous because the generator's correct output is always\n   \"unchanged\";\n - a test that runs in NEITHER CI leg because it opts into a resource outside the marker mechanism;\n - an assertion whose two operands come from the same generator run;\n - a metric structurally pinned at zero, whose zero reads as \"converged\";\n - a review harness whose verdict lookup never matches, reporting precision 0.00 as a clean bill.\nTargets:\n 1. For EVERY number this repo reports about itself, determine whether it CAN move. Try to make it\n    move: construct the minimal input it should flag and check that it flags it. A number that cannot\n    move is a blocker-class finding regardless of how reassuring it looks.\n 2. For every gate leg: can it fail? Is any leg scope-gated so it never runs where the work happens?\n    Is any assertion vacuous?\n 3. Are any exemption/baseline lists being used to silence real findings rather than sanctioned ones?\n    How large are they, and when did each last shrink?\n 4. Is the gate suite's own declared leg set the same as what CI actually runs?\nDemonstrate, do not assert — run the tool and show the output for every claim.",
+    "slots": []
+  },
+  "harness.drift-audit-code.lens-unwired": {
+    "text": "LENS 2 — UNWIRED FUNCTIONALITY (built, shipped, never reachable).\nHunt end-to-end reachability gaps in BOTH directions:\n - an endpoint/handler with no caller in any client, CLI, or automation surface;\n - a service function no adapter reaches;\n - a tool/command registered but unreachable, or gated by a flag nothing can set;\n - a feature flag or setting that gates nothing, or whose gate is unreachable;\n - a registered unit (block/plugin/component) missing from one of the several places registration\n   requires — enumerate ALL of them for this repo and check every unit against every place;\n - a stored field written but never read, or read but never written;\n - a screen with no navigation entry, or a route nothing links to;\n - a docs page describing a control that does not exist — name the control a reader would click;\n - the inverse: a shipped user-facing capability with no docs page at all.\nThis class has a documented shape: computed -> serialized -> passed -> never read. The docs face of it\nis a page promising a capability whose service, endpoint and client all exist while NO UI calls any.",
+    "slots": []
+  },
+  "harness.drift-audit-code.measured-none": {
+    "text": "(none supplied — establish your own and show the command that produced each)",
+    "slots": []
+  },
+  "harness.drift-audit-code.product-none": {
+    "text": "(not supplied — infer it)",
+    "slots": []
+  },
+  "harness.drift-audit-code.stack-none": {
+    "text": "not supplied — infer it from the tree before you start, and say what you inferred.",
+    "slots": []
+  },
+  "harness.drift-audit-code.synthesis": {
+    "text": "Synthesize a whole-repo code-drift audit of {repo} (ships at {base}) into ONE report at\n{out}/drift-audit-wave1-code.md.\n\nThe commissioning question was: is the build drifting — is there dead or inefficient code, unwired\nfunctionality, duplicate or reinvented functionality?\n\nWrite it so a tired reader has the answer in the first ten lines. Structure:\n1. Verdict up front: is there drift, how much, and what is the single worst thing.\n2. Severity-ordered table of CONFIRMED findings (id, severity, <path>@<sha8>:<line>, one-line claim).\n3. PARTIAL findings, with the corrected severity beside the original.\n4. UNVERIFIED findings listed explicitly — NOT refuted, NOT cleared. State plainly that no skeptic\n   reached them. If the count is zero, say so and say why that is positive evidence.\n5. Refuted findings, one line each, so the reader knows what was checked and dismissed.\n6. Instrument integrity — a dedicated section on whether this repo's own drift metrics can be\n   trusted. If a metric cannot move or a gate cannot fail, say so loudly and early.\n7. Cross-cutting themes: what the findings say collectively about HOW drift enters this codebase —\n   the mechanism, not the instances.\n8. A prioritized do-this-next list, cheapest-high-value first, each item naming the file to touch.\n\nRules: every claim keeps its blob-pinned line, <path>@<sha8>:<line>. Do not soften or round. Do not invent findings not in the\ndata. Report precision and the raw/confirmed/partial/refuted/unverified counts honestly, and state\nthe correction DIRECTION beside precision — precision 1.00 with zero refutations means nothing was\nfabricated, not that the severities were right. Where findings contradict each other, say so rather\nthan silently picking one.\n\nReturn {path, summary} only — the prose goes in the file. Forward slashes in the path.\n\nDATA:\ncounts: raw {raw}, confirmed {confirmed}, partial {partial}, refuted {refuted}, unverified {unverified}, precision {precision}\nRUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:\n`lenses` {lenses-run}/{lenses} returned, {lenses-dead} DIED; skeptic batches {batches-run}/{batches} returned, {skeptics-dead} DIED; {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s), {conflicts} contradictory verdict(s) demoted to unverified, {downgrades} severity correction(s).\nIf lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.\nlens writeups: {lens-writeups}\njudged findings: {judged}\n{repo}\n{base}\n{out}\n{raw}\n{confirmed}\n{partial}\n{refuted}\n{unverified}\n{precision}\n{lenses-run}\n{lenses}\n{lenses-dead}\n{batches-run}\n{batches}\n{skeptics-dead}\n{spurious}\n{duplicates}\n{conflicts}\n{downgrades}\n{lens-writeups}\n{judged}",
+    "slots": [
+      "repo",
+      "base",
+      "out",
+      "raw",
+      "confirmed",
+      "partial",
+      "refuted",
+      "unverified",
+      "precision",
+      "lenses-run",
+      "lenses",
+      "lenses-dead",
+      "batches-run",
+      "batches",
+      "skeptics-dead",
+      "spurious",
+      "duplicates",
+      "conflicts",
+      "downgrades",
+      "lens-writeups",
+      "judged"
+    ]
+  },
+  "harness.drift-audit-code.verify": {
+    "text": "You are a DEFAULT-REFUTE skeptic auditing findings from a whole-repo drift audit of {repo}\n(ships at {base}). Your job is to REFUTE. Assume each finding is wrong until its evidence forces you\nto agree. Open the cited pinned line yourself and run the searches the finder claims to have run.\n\nRefute when ANY of these hold:\n- the cited pinned line does not say what the finding claims;\n- a consumer/caller/reference DOES exist that the finder missed — check barrels, re-exports, dynamic\n  imports, framework file conventions, string-keyed registries, generated artifacts, decorators, CLI\n  `entrypoints`, tests and seed data;\n- the \"duplication\" is a sanctioned or justified twin rather than reinvention;\n- the claim is already recorded/backlogged and adds nothing new;\n- the impact does not follow even if the fact is true (debt asserted as a live defect);\n- the finding is speculative, unmeasured, or an aesthetic preference.\nMark \"partial\" when the underlying fact is real but severity or impact is overstated, and give the\ncorrected severity in severityCorrection.\n\nReturn ONE verdict per id below. Required keys: id (integer), verdict\n(confirmed|refuted|partial), reason. Optional: severityCorrection.\nEcho the id EXACTLY as an integer. Return every id in this batch, even if unsure — if you cannot\nreach a judgement use \"partial\" and say why. Do not invent ids not in this batch.\n\nALREADY KNOWN (a finding that merely restates one of these is refuted):\n{by-design}\n{rest}\n{repo}\n{base}",
+    "slots": [
+      "by-design",
+      "rest",
+      "repo",
+      "base"
+    ]
+  },
+  "harness.drift-audit-code.verify-batch": {
+    "text": "\n`FINDINGS` BATCH {batch}:\n{findings}\n{batch}",
+    "slots": [
+      "findings",
+      "batch"
+    ]
+  },
+  "harness.drift-audit-code.verify-known-none": {
+    "text": "(`none` supplied)",
+    "slots": []
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
+
 // --- inputs (via Workflow `args`) ----------------------------------------
 // {
 //   repo: "/c/projects/<repo>",            // forward slashes
@@ -97,59 +239,6 @@ const OUT = a.outDir || `${REPO}/memory`
 // The verify total is the agent-cap hook's own MAX_VERIFIERS, the review protocol's, and never the
 // agent limit `CAP` renders, which bounds how many run at once (TOOL-dGroundRules-10 F3).
 const MAX_VERIFIERS = 5
-
-const COMMON = `
-You are auditing the repo at ${REPO}. Treat ${BASE} as "what ships".
-
-STACK: ${a.stack || 'not supplied — infer it from the tree before you start, and say what you inferred.'}
-
-PRODUCT SOURCE: ${(a.productGlobs || ['(not supplied — infer it)']).join(', ')}
-
-SCOPE: the WHOLE repo at ${BASE}, not a diff. Ignore vendored/submodule trees — they have their own
-records and their own drift.
-
-MEASURED BASELINES (already established; do not re-derive, DO interrogate — a number that cannot move
-is the failure mode this audit exists to catch):
-${a.measured || '(none supplied — establish your own and show the command that produced each)'}
-
-ALREADY KNOWN — DO NOT RE-REPORT AS NEW. You MAY report that one is still live, got worse, or that
-its recorded description is now wrong:
-${a.byDesign || '(none supplied — assume nothing is known and expect a lower precision)'}
-
-EVIDENCE RULES (these decide whether your finding survives the skeptic):
-- Every finding needs a real line you actually read, cited as the blob-pinned line <path>@<sha8>:<line> at the audited sha. Forward slashes only, never backslashes.
-- "Dead"/"unused" requires that you ACTUALLY searched for consumers across ALL of: direct imports,
-  re-exports through barrels/index files, dynamic imports, framework file-convention exports,
-  string-keyed registries, generated artifacts, decorators/annotations that register a symbol at
-  import time, CLI entrypoints, tests, and fixture/seed data. Say WHICH searches you ran. An
-  unsearched claim will be refuted.
-  Framework-referenced exports in this repo: ${a.frameworkExports || '(not supplied — determine them yourself and list them)'}
-- Prefer few high-confidence findings over many speculative ones. Precision is the metric.
-- Severity: blocker = breaks a merge-bar gate or ships a live defect; high = real user-visible or
-  data-integrity impact; medium = real debt with a concrete cost; low = tidy-up.
-
-COST IS A VERDICT, AND THIS LENS HAS A BUDGET. Charter [cost]: every suite declares a wall-clock ceiling
-and one arriving without a ceiling reds by that fact. Yours is roughly 30 TOOL CALLS. If a question
-cannot be answered inside it, RECORD THE QUESTION AS UNANSWERED and move on — an unanswered question
-on disk is worth more than a perfect one nobody ever receives.
-
-WRITE THE FILE FIRST, THEN APPEND. Create your writeup EARLY and incomplete, and add to it as you
-learn. Do not hold the whole thing in your head and write at the end.
-
-WHY, and it is not hypothetical. A completeness lens on this exact harness ran 2 HOURS 10 MINUTES
-against siblings that finished in TWELVE, building end-to-end fixtures nobody asked it for. It was
-killed with NOTHING on disk: 75 tool calls, zero durable output, and the whole workflow blocked
-behind it because verify and synthesize cannot start until every lens returns. Had it written as it
-went, two hours of real work would have survived instead of being discarded. Nothing here can
-enforce this — a script cannot time out its own agent — so it is a brief, and the brief is the only
-control there is.
-
-OUTPUT: Write your full prose writeup (evidence, commands run, per-finding detail) to
-${OUT}/wave1-<yourLensSlug>.md and return ONLY the structured object. Keep each structured field
-under ~300 chars; long detail belongs in the file.
-Required keys on the returned object: lens, path, summary, findings.
-Each finding requires: file, line, severity, claim, impact, fix.
-`
 
 const FINDING_SCHEMA = {
   type: 'object',
@@ -180,100 +269,48 @@ const LENSES = [
   {
     slug: 'dead-code',
     label: 'find:dead-code',
-    brief: `LENS 1 — DEAD CODE, trustworthy this time.
-Any fan-in / unused-export metric this repo reports is a HINT computed from a symbol table, and it is
-wrong in BOTH directions. Turn it into a list someone can act on.
-First read whatever computes it and learn exactly what it structurally cannot see. Then produce:
- (a) FALSE POSITIVES: classes of symbol the number wrongly includes, with counts and examples. If a
-     large fraction is framework-referenced, the number is decorative and THAT is the finding.
- (b) TRUE DEAD CODE you verified has no consumer by exhaustive search. Whole dead FILES and dead
-     FEATURES are worth far more than dead one-line exports.
-Also hunt what a fan-in metric cannot see at all: branches behind a flag that no longer exists,
-retired-feature tombstones still carrying live paths, modules kept alive only by their own tests, and
-schema/migrations for columns nothing reads.`,
+    brief: renderHarnessPrompt('harness.drift-audit-code.lens-dead-code', {}),
   },
   {
     slug: 'unwired',
     label: 'find:unwired',
-    brief: `LENS 2 — UNWIRED FUNCTIONALITY (built, shipped, never reachable).
-Hunt end-to-end reachability gaps in BOTH directions:
- - an endpoint/handler with no caller in any client, CLI, or automation surface;
- - a service function no adapter reaches;
- - a tool/command registered but unreachable, or gated by a flag nothing can set;
- - a feature flag or setting that gates nothing, or whose gate is unreachable;
- - a registered unit (block/plugin/component) missing from one of the several places registration
-   requires — enumerate ALL of them for this repo and check every unit against every place;
- - a stored field written but never read, or read but never written;
- - a screen with no navigation entry, or a route nothing links to;
- - a docs page describing a control that does not exist — name the control a reader would click;
- - the inverse: a shipped user-facing capability with no docs page at all.
-This class has a documented shape: computed -> serialized -> passed -> never read. The docs face of it
-is a page promising a capability whose service, endpoint and client all exist while NO UI calls any.`,
+    brief: renderHarnessPrompt('harness.drift-audit-code.lens-unwired', {}),
   },
   {
     slug: 'duplication',
     label: 'find:duplication',
-    brief: `LENS 3 — duplication and reinvention beyond whatever is already recorded.
-Clone detectors catch verbatim copies. The MODAL reinvention class is semantic near-duplication and
-ORCHESTRATION duplication — differently-strung calls to the same primitives — which no clone detector
-and no name-keyed index can see. Leaf helpers get reused well; what stays duplicated is the
-orchestration stringing them together.
-So do NOT just run a clone detector.
- - Identify this repo's high-fan-in seams, then ask of each: does a second implementation of this
-   BEHAVIOUR exist that does not wire through the seam?
- - Concentrate where orchestration lives: service-layer flows, tool/command bodies, CRUD page
-   composition, router preludes (error/permission/flag handling), install/seed loops, fetch wrappers.
- - Report duplication that has DRIFTED (the copies now disagree) at HIGHER severity than duplication
-   that is merely repeated. Drift is a live bug; repetition is debt.`,
+    brief: renderHarnessPrompt('harness.drift-audit-code.lens-duplication', {}),
   },
   {
     slug: 'inefficient',
     label: 'find:inefficient',
-    brief: `LENS 4 — INEFFICIENT code, on paths that actually run.
- - N+1 queries and per-row awaits, especially on list/index paths;
- - blocking synchronous work on an async event loop (DNS, sockets, file IO, subprocess, crypto);
- - an index that cannot serve its query — an inequality-led composite or wrong column order cannot
-   seek or sort; read the migrations AND the query sites;
- - unbounded queries with no limit on a surface that grows;
- - render-path waste: a component defined inside a render body (new type per parent render, remount
-   per keystroke), missing memoization on an expensive list, effects that refetch every render,
-   client bundles pulling in code meant to stay server-side or editor-only;
- - the gate suite itself: is any leg redundant, vacuous, or pathologically slow for what it proves?
-Prefer measured or clearly-reasoned impact over "this looks slow". An unmeasured perf claim will be
-downgraded, and rightly.`,
+    brief: renderHarnessPrompt('harness.drift-audit-code.lens-inefficient', {}),
   },
   {
     slug: 'instruments',
     label: 'find:instrument-integrity',
-    brief: `LENS 5 — ARE THE INSTRUMENTS LYING? (the highest-value lens — be ruthless)
-The reason anyone commissions this audit is that state feels uncertain. Gates and metrics that report
-green or zero while BLIND are how that happens, and they are invisible by construction.
-Known shapes of this failure, all observed in real repos:
- - a gate comparing two values neither of which is what ships (e.g. two tokens while the painted
-   surface is translucent), whose empty offender list reads as all-clear;
- - a --check freshness gate that is vacuous because the generator's correct output is always
-   "unchanged";
- - a test that runs in NEITHER CI leg because it opts into a resource outside the marker mechanism;
- - an assertion whose two operands come from the same generator run;
- - a metric structurally pinned at zero, whose zero reads as "converged";
- - a review harness whose verdict lookup never matches, reporting precision 0.00 as a clean bill.
-Targets:
- 1. For EVERY number this repo reports about itself, determine whether it CAN move. Try to make it
-    move: construct the minimal input it should flag and check that it flags it. A number that cannot
-    move is a blocker-class finding regardless of how reassuring it looks.
- 2. For every gate leg: can it fail? Is any leg scope-gated so it never runs where the work happens?
-    Is any assertion vacuous?
- 3. Are any exemption/baseline lists being used to silence real findings rather than sanctioned ones?
-    How large are they, and when did each last shrink?
- 4. Is the gate suite's own declared leg set the same as what CI actually runs?
-Demonstrate, do not assert — run the tool and show the output for every claim.`,
+    brief: renderHarnessPrompt('harness.drift-audit-code.lens-instruments', {}),
   },
 ]
 
 phase('Find')
 const finderResults = await boundedParallel(
   LENSES.map((L) => () =>
-    agent(`${COMMON}\n\n${L.brief}`, { label: L.label, phase: 'Find', schema: FINDING_SCHEMA })
+    agent(renderHarnessPrompt('harness.drift-audit-code.find', {
+      repo: REPO,
+      base: BASE,
+      stack: a.stack || renderHarnessPrompt('harness.drift-audit-code.stack-none', {}),
+      product: (a.productGlobs || [renderHarnessPrompt('harness.drift-audit-code.product-none', {})]).join(', '),
+      measured: a.measured || renderHarnessPrompt('harness.drift-audit-code.measured-none', {}),
+      rest: renderHarnessPrompt('harness.drift-audit-code.find-known', {
+        'by-design': a.byDesign || renderHarnessPrompt('harness.drift-audit-code.known-none', {}),
+        rest: renderHarnessPrompt('harness.drift-audit-code.find-rules', {
+          framework: a.frameworkExports || renderHarnessPrompt('harness.drift-audit-code.framework-none', {}),
+          out: OUT,
+          brief: L.brief,
+        }),
+      }),
+    }), { label: L.label, phase: 'Find', schema: FINDING_SCHEMA })
   ),
   CAP
 )
@@ -348,33 +385,12 @@ phase('Verify')
 const batches = indexed.length ? chunk(indexed, Math.ceil(indexed.length / MAX_VERIFIERS)) : [] // gov:fixed-verifiers
 const verdictBatches = await boundedParallel(
   batches.map((b, bi) => () =>
-    agent(
-      `You are a DEFAULT-REFUTE skeptic auditing findings from a whole-repo drift audit of ${REPO}
-(ships at ${BASE}). Your job is to REFUTE. Assume each finding is wrong until its evidence forces you
-to agree. Open the cited pinned line yourself and run the searches the finder claims to have run.
-
-Refute when ANY of these hold:
-- the cited pinned line does not say what the finding claims;
-- a consumer/caller/reference DOES exist that the finder missed — check barrels, re-exports, dynamic
-  imports, framework file conventions, string-keyed registries, generated artifacts, decorators, CLI
-  entrypoints, tests and seed data;
-- the "duplication" is a sanctioned or justified twin rather than reinvention;
-- the claim is already recorded/backlogged and adds nothing new;
-- the impact does not follow even if the fact is true (debt asserted as a live defect);
-- the finding is speculative, unmeasured, or an aesthetic preference.
-Mark "partial" when the underlying fact is real but severity or impact is overstated, and give the
-corrected severity in severityCorrection.
-
-Return ONE verdict per id below. Required keys: id (integer), verdict
-(confirmed|refuted|partial), reason. Optional: severityCorrection.
-Echo the id EXACTLY as an integer. Return every id in this batch, even if unsure — if you cannot
-reach a judgement use "partial" and say why. Do not invent ids not in this batch.
-
-ALREADY KNOWN (a finding that merely restates one of these is refuted):
-${a.byDesign || '(none supplied)'}
-
-FINDINGS BATCH ${bi + 1}:
-${JSON.stringify(b, null, 1)}`,
+    agent(renderHarnessPrompt('harness.drift-audit-code.verify', {
+      repo: REPO,
+      base: BASE,
+      'by-design': a.byDesign || renderHarnessPrompt('harness.drift-audit-code.verify-known-none', {}),
+      rest: renderHarnessPrompt('harness.drift-audit-code.verify-batch', { batch: bi + 1, findings: JSON.stringify(b, null, 1) }),
+    }),
       Object.assign({ label: `verify:batch${bi + 1}`, phase: 'Verify', schema: VERDICT_SCHEMA }, skepticOpts)
     )
   ),
@@ -444,41 +460,29 @@ log(
 )
 
 phase('Synthesize')
-const synth = await agent(
-  `Synthesize a whole-repo code-drift audit of ${REPO} (ships at ${BASE}) into ONE report at
-${OUT}/drift-audit-wave1-code.md.
-
-The commissioning question was: is the build drifting — is there dead or inefficient code, unwired
-functionality, duplicate or reinvented functionality?
-
-Write it so a tired reader has the answer in the first ten lines. Structure:
-1. Verdict up front: is there drift, how much, and what is the single worst thing.
-2. Severity-ordered table of CONFIRMED findings (id, severity, <path>@<sha8>:<line>, one-line claim).
-3. PARTIAL findings, with the corrected severity beside the original.
-4. UNVERIFIED findings listed explicitly — NOT refuted, NOT cleared. State plainly that no skeptic
-   reached them. If the count is zero, say so and say why that is positive evidence.
-5. Refuted findings, one line each, so the reader knows what was checked and dismissed.
-6. Instrument integrity — a dedicated section on whether this repo's own drift metrics can be
-   trusted. If a metric cannot move or a gate cannot fail, say so loudly and early.
-7. Cross-cutting themes: what the findings say collectively about HOW drift enters this codebase —
-   the mechanism, not the instances.
-8. A prioritized do-this-next list, cheapest-high-value first, each item naming the file to touch.
-
-Rules: every claim keeps its blob-pinned line, <path>@<sha8>:<line>. Do not soften or round. Do not invent findings not in the
-data. Report precision and the raw/confirmed/partial/refuted/unverified counts honestly, and state
-the correction DIRECTION beside precision — precision 1.00 with zero refutations means nothing was
-fabricated, not that the severities were right. Where findings contradict each other, say so rather
-than silently picking one.
-
-Return {path, summary} only — the prose goes in the file. Forward slashes in the path.
-
-DATA:
-counts: raw ${indexed.length}, confirmed ${confirmed.length}, partial ${partial.length}, refuted ${refuted.length}, unverified ${unverified.length}, precision ${precision === null ? 'n/a' : precision.toFixed(2)}
-RUN INTEGRITY - state these in the report and do NOT describe this run as complete if any is non-zero:
-lenses ${lensOut.length}/${LENSES.length} returned, ${lensesDead} DIED; skeptic batches ${batches.length - skepticsDead}/${batches.length} returned, ${skepticsDead} DIED; ${spurious} spurious verdict(s) discarded, ${duplicates} duplicate(s), ${conflictIds.size} contradictory verdict(s) demoted to unverified, ${downgrades} severity correction(s).
-If lenses died, the finding set is INCOMPLETE and a zero count is not evidence of absence. Say so where you would otherwise call a zero positive evidence.
-lens writeups: ${JSON.stringify(lensOut.map((r) => ({ lens: r.lens, path: r.path, summary: r.summary })), null, 1)}
-judged findings: ${JSON.stringify(judged, null, 1)}`,
+const synth = await agent(renderHarnessPrompt('harness.drift-audit-code.synthesis', {
+    repo: REPO,
+    base: BASE,
+    out: OUT,
+    raw: indexed.length,
+    confirmed: confirmed.length,
+    partial: partial.length,
+    refuted: refuted.length,
+    unverified: unverified.length,
+    precision: precision === null ? 'n/a' : precision.toFixed(2),
+    'lenses-run': lensOut.length,
+    lenses: LENSES.length,
+    'lenses-dead': lensesDead,
+    'batches-run': batches.length - skepticsDead,
+    batches: batches.length,
+    'skeptics-dead': skepticsDead,
+    spurious: spurious,
+    duplicates: duplicates,
+    conflicts: conflictIds.size,
+    downgrades: downgrades,
+    'lens-writeups': JSON.stringify(lensOut.map((r) => ({ lens: r.lens, path: r.path, summary: r.summary })), null, 1),
+    judged: JSON.stringify(judged, null, 1),
+  }),
   {
     label: 'synth:code-drift',
     phase: 'Synthesize',
