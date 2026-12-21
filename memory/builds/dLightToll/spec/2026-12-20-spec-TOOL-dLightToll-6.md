@@ -16,11 +16,15 @@
 | [2026-12-20-build-TOOL-dLightToll-6-widen-3.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-3.md) | widen | — |
 | [2026-12-20-build-TOOL-dLightToll-6-widen-6.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-6.md) | widen | — |
 | [2026-12-20-build-TOOL-dLightToll-6-widen-8.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-8.md) | widen | — |
+| [2026-12-21-build-TOOL-dLightToll-6-deviation-3.md](../build/2026-12-21-build-TOOL-dLightToll-6-deviation-3.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLightToll-6-widen-10.md](../build/2026-12-21-build-TOOL-dLightToll-6-widen-10.md) | widen | — |
+| [2026-12-21-build-TOOL-dLightToll-6-widen-9.md](../build/2026-12-21-build-TOOL-dLightToll-6-widen-9.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-fix.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fix.md) | research | — |
+| [2026-12-21-prompt-TOOL-dLightToll-6-fold.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fold.md) | research | — |
 | [2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md](../reviews/2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md) | diff-review | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 
 <!-- /gen:spec-records -->

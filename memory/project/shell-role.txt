@@ -160,6 +160,6 @@ tools/lib/launcher-owner.sh	12	6a683c7ead765015bcbcf5dc294fef3fa95ab952	widened:
 tools/lib/suite-grant.sh	40	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-driver-populations.sh	59	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-driver-populations.test.sh	68	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/hooks/annotations-read.test.sh	167	5d48ce2e2a042c7068cc5fa95ff8055d1272bd9c	widened:2026-12-20-build-TOOL-dLightToll-6-widen-3
+tools/hooks/annotations-read.test.sh	172	9bea2c4daefe9a813f447151431eb4a496cbdea4	widened:2026-12-21-build-TOOL-dLightToll-6-widen-9
 tools/lib/region.sh	23	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
 tools/memory-tree/annotations.sh	153	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
