@@ -1,6 +1,6 @@
 # TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from
 
-**Status:** CLOSED · rev-3 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
+**Status:** CLOSED · rev-4 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -23,6 +23,8 @@
 | [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dLightToll-6-3-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-3-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dLightToll-6-4-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-4-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-fix.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fix.md) | research | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-fold.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fold.md) | research | — |
 | [2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md](../reviews/2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md) | diff-review | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
@@ -207,11 +209,13 @@ inputs.
 - `memory/map/generated/symbols.json`, re-rendered because the hook gains functions
 - this unit's acceptance ledger under `memory/builds/dLightToll/build/`, which holds the AC7 timings
 
-Two shared rows are left to the close: the suite's row in `memory/project/shell-role.txt`, whose
-code-line count the new arms pass, and its row in `tools/run-gates/selftest-budgets.txt`, whose
-estimate predates them. AC8 admits no other file under `tools/`, and other passes of the build may
-run beside this one, so a shared ledger is the main loop's to widen. The figures are in
-`2026-12-20-build-TOOL-dLightToll-6-deviation-2`.
+Three shared rows are left to the close: the suite's row in `memory/project/shell-role.txt`, whose
+code-line count the new arms pass; its row in `tools/run-gates/selftest-budgets.txt`, whose estimate
+predates them; and its `pure-fn-subst` row in `memory/project/spawn-idiom-sites.txt`, whose site
+count the AC9 arm's `read_kept_path` command substitution raises. AC8 admits no other file under
+`tools/`, and other passes of the build may run beside this one, so a shared ledger is the main loop's
+to widen. The figures are in `2026-12-20-build-TOOL-dLightToll-6-deviation-2` and
+`2026-12-21-build-TOOL-dLightToll-6-deviation-3`.
 
 ### Alternatives rejected
 
@@ -335,6 +339,9 @@ none
   because a top-level `annotations/` entry in the shared common dir reds record-kinds on a branch that
   homes none; AC2 to AC6 and AC8 read the new path, AC9 observes the move, and §7 gains its arm and
   `record-kinds`.
+- rev-4 · 2026-12-21 · §4 · folds `2026-12-21-build-TOOL-dLightToll-6-deviation-3`: Files touched
+  leaves a third shared row to the close, the suite's `pure-fn-subst` row in
+  `memory/project/spawn-idiom-sites.txt`, which the AC9 arm's command substitution raises.
 
 ## 10. Reuse audit
 
