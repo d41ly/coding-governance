@@ -16,6 +16,12 @@
 | [2026-12-20-build-TOOL-dSettledFork-1-widen-3.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-3.md) | widen | — |
 | [2026-12-20-build-TOOL-dSettledFork-1-widen-4.md](../build/2026-12-20-build-TOOL-dSettledFork-1-widen-4.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-1-agent-ledger.md) | log | TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8 |
+| [2026-12-21-build-TOOL-dSettledFork-1-flake-1.md](../build/2026-12-21-build-TOOL-dSettledFork-1-flake-1.md) | flake | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-1.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-2.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-3.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-4.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dSettledFork-1-leg-tail-5.md](../build/2026-12-21-build-TOOL-dSettledFork-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dSettledFork-1-3-prompt-writer.md) | log | — |

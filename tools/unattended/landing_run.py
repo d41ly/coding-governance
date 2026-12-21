@@ -4,7 +4,7 @@
     python landing_run.py --fixture [--kits <rev>]
 
 `--fixture` builds a throwaway repository in the system temp directory, a bare `o.git` beside it as
-`origin`, copies in the kits of `KIT_HOMES` at the tool root the calling repository has, plants one
+its one remote `fxr`, copies in the kits of `KIT_HOMES` at the tool root the calling repository has, plants one
 build `tRun` of one Tier-1 unit `TOOL-tRun-1` and one broken product file, and drives one unattended
 run through `STEPS`: the preflight, a delegated decision parked with `--park --pick`, the position read,
 the unit dispatched, built and closed, a red fix of a held leg through the scratch-guard hook at a card
@@ -94,7 +94,7 @@ PICKED_ROW = re.compile(r"^[0-9][0-9-]*T[0-9:]*Z decision · item .* · pick [^�
 FX_LANDER = '''#!/usr/bin/env bash
 for a in "$@"; do
   case "$a" in
-    --land) git push -q origin HEAD:main || exit 3 ;;
+    --land) git push -q fxr HEAD:main || exit 3 ;;
     --prepare|--prepared|--carry) ;;
   esac
 done
@@ -272,7 +272,7 @@ def build_landing_repo(scratch, kits) -> dict:
     for key, value in (("user.email", "fx@example.invalid"), ("user.name", "fx"), ("core.autocrlf", "false"),
                        ("commit.gpgsign", "false"), ("tag.gpgsign", "false"), ("core.hooksPath", str(hooks))):
         run_fixture_git(fx, "config", key, value)
-    run_fixture_git(fx, "remote", "add", "origin", str(origin))
+    run_fixture_git(fx, "remote", "add", "fxr", str(origin))
     write_kit_files(repo, top, prefix, sha)
     files = {
         ".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tool:TOOL"\nLEG_MANIFEST="legs.json"\nROUTED_PATHS="product/"\n',
@@ -291,8 +291,8 @@ def build_landing_repo(scratch, kits) -> dict:
     exclude.parent.mkdir(parents=True, exist_ok=True)
     exclude.write_text("__pycache__/\n.claude/\n", encoding="utf-8")
     fx["base"] = write_fixture_commit(fx, "fixture")
-    run_fixture_git(fx, "push", "-q", "origin", "main")
-    run_fixture_git(fx, "fetch", "-q", "origin")
+    run_fixture_git(fx, "push", "-q", "fxr", "main")
+    run_fixture_git(fx, "fetch", "-q", "fxr")
     run_fixture_git(fx, "checkout", "-q", "-b", "unit")
     return fx
 
