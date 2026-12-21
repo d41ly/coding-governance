@@ -77,7 +77,7 @@ ids PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005
 | [PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged](spec/2026-12-21-spec-PLAY-dClosedLoop-40.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 617 bound to this build, across 4 record folder(s).
+Records: 619 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,6 +104,8 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | briefs | `2026-12-21-prompt-PLAY-dClosedLoop-40-brief.md`, `2026-12-21-prompt-PLAY-dClosedLoop-40-2-spec-writer.md` and 182 more under prompts/ |
 | reviews | `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md` (BLOCKED), `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md` (BLOCKED) and 57 more under reviews/ |
 | override | `2026-12-04-build-PLAY-dClosedLoop-1-override-3.md`, `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md` and 1 more under build/ |
+| red-fix | `2026-12-21-build-PLAY-dClosedLoop-40-red-fix-1.md` |
+| widen | `2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md` |
 | research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 25 open |

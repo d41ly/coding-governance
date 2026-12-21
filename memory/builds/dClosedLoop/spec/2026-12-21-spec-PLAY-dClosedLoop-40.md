@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-PLAY-dClosedLoop-40-red-fix-1.md](../build/2026-12-21-build-PLAY-dClosedLoop-40-red-fix-1.md) | red-fix | — |
+| [2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md](../build/2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md) | widen | — |
 | [2026-12-21-prompt-PLAY-dClosedLoop-40-1-prompt-writer.md](../prompts/2026-12-21-prompt-PLAY-dClosedLoop-40-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-PLAY-dClosedLoop-40-2-spec-writer.md](../prompts/2026-12-21-prompt-PLAY-dClosedLoop-40-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-PLAY-dClosedLoop-40-brief.md](../prompts/2026-12-21-prompt-PLAY-dClosedLoop-40-brief.md) | research | — |
