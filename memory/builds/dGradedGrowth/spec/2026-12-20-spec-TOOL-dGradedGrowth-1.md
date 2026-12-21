@@ -15,6 +15,7 @@
 | [2026-12-21-build-TOOL-dGradedGrowth-1-disposition-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-disposition-2.md) | disposition | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-flake-1.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-flake-1.md) | flake | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md) | flake | — |
+| [2026-12-21-build-TOOL-dGradedGrowth-1-flake-3.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-flake-3.md) | flake | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-1.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md) | leg-tail | — |

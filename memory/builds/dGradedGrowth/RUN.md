@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dGradedGrowth-6=OPEN TOOL-dGradedGrowth-7=OPEN TOOL-dGradedGrowth-8=OPEN TOOL-dGradedGrowth-9=OPEN TOOL-dGradedGrowth-13=OPEN TOOL-dGradedGrowth-14=OPEN TOOL-dGradedGrowth-15=OPEN TOOL-dGradedGrowth-16=OPEN TOOL-dGradedGrowth-18=OPEN TOOL-dGradedGrowth-19=OPEN
+units-at-landing: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-17
 parked-surfaced: yes
 keepalive-reaped: yes
 hold-run: 
@@ -20,10 +22,10 @@ hold-until: owner
 hold-code: host-owner-action
 held-from: VERIFYING
 refreshed-at: 5de5f342fef17ab851b9e309c4eb4b304af725ad · park · 0 touching
-gates-run: unattended-179780897369862524242-1411743 32acce20
+gates-run: unattended-179781422852569826378-1681461 81403975
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 09d6cbc39ad3b0582c6216e96e29e6ac2dc726b0
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/adoring-poincare-531d9e

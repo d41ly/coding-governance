@@ -1,7 +1,7 @@
 ---
 slug: dGradedGrowth
 opened: 2026-12-20
-ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13 TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-18 TOOL-dGradedGrowth-19
+ids: TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13 TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-18 TOOL-dGradedGrowth-19 TOOL-dGradedGrowth-20
 authorized-by: prompt
 ---
 
@@ -66,7 +66,7 @@ none
 <!-- gen:build-index -->
 **Build status:** CLOSED · 9 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-6 TOOL-dGradedGrowth-7 TOOL-dGradedGrowth-8 TOOL-dGradedGrowth-9 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-13
-ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-18 TOOL-dGradedGrowth-19
+ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-18 TOOL-dGradedGrowth-19 TOOL-dGradedGrowth-20
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -82,7 +82,7 @@ ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGrad
 | [TOOL-dGradedGrowth-17 — the quote reader carries what `case` and `trap` mean as it walks, and an arm cuts every rule of the walk and reds where no row turns](spec/2026-12-20-spec-TOOL-dGradedGrowth-17.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 68 bound to this build, across 4 record folder(s).
+Records: 69 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -124,9 +124,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | disposition | `2026-12-21-build-TOOL-dGradedGrowth-1-disposition-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-1-disposition-1.md` |
 | widen | `2026-12-20-build-TOOL-dGradedGrowth-2-widen-2.md`, `2026-12-20-build-TOOL-dGradedGrowth-11-widen-3.md` and 1 more under build/ |
 | leg-tail | `2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-4.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md` and 2 more under build/ |
-| flake | `2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-flake-1.md` |
+| flake | `2026-12-21-build-TOOL-dGradedGrowth-1-flake-3.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md` |
 | logs | `2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md` and 12 more under build/ |
-| open asks | `BACKLOG.md`, 10 open |
+| open asks | `BACKLOG.md`, 11 open |
 | card ref | `refs/gov/builds/dGradedGrowth/card` |
 <!-- /gen:build-routes -->
