@@ -75,10 +75,10 @@ ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClos
 |---|---|---|---|---|---|
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
 | [PLAY-dClosedLoop-41 — carries.py reads spec revisions only where used, in one batch](spec/2026-12-21-spec-PLAY-dClosedLoop-41.md) | — | 1 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | OPEN | rev-1 | 2026-12-21 |
+| [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 621 bound to this build, across 4 record folder(s).
+Records: 624 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -102,8 +102,9 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-21-prompt-TOOL-dClosedLoop-1-4-spec-writer.md`, `2026-12-21-prompt-TOOL-dClosedLoop-1-3-prompt-writer.md` and 186 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dClosedLoop-1-6-builder.md`, `2026-12-21-prompt-TOOL-dClosedLoop-1-5-prompt-writer.md` and 188 more under prompts/ |
 | reviews | `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md` (BLOCKED), `2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md` (BLOCKED) and 57 more under reviews/ |
+| deviation | `2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md` |
 | override | `2026-12-04-build-PLAY-dClosedLoop-1-override-3.md`, `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md` and 1 more under build/ |
 | research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |

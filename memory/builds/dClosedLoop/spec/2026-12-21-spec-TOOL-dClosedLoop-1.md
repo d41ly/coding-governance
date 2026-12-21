@@ -1,16 +1,19 @@
 # TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob
 
-**Status:** OPEN · rev-1 · 2026-12-21 · node a · Tier-1 · base 23232c52 · streams tooling · ratified 2026-12-21
+**Status:** INPROGRESS · rev-1 · 2026-12-21 · node a · Tier-1 · base 23232c52 · streams tooling · ratified 2026-12-21
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md](../build/2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md) | deviation | — |
 | [2026-12-21-prompt-PLAY-dClosedLoop-41-brief.md](../prompts/2026-12-21-prompt-PLAY-dClosedLoop-41-brief.md) | research | PLAY-dClosedLoop-41 |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-3-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-3-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-4-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-4-spec-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dClosedLoop-1-5-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-5-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dClosedLoop-1-6-builder.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-6-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
