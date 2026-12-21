@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-8 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0282@328da93b whole
 **Carries:** node:item.entry.intake
@@ -12,15 +12,24 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-48 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-8-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-59 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-4-deviation-41.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-4-deviation-41.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-4-deviation-42.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-4-deviation-42.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-4-deviation-43.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-4-deviation-43.md) | deviation | — |
+| [2026-12-06-build-TOOL-dWellOiledMachine-4-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-4-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1441.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1441.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1442.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1442.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1443.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1443.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1444.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-4-deviation-1444.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-4-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-4-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-4-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
+| [2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md](../reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) | diff-review | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 TOOL-dWellOiledMachine-975 TOOL-dWellOiledMachine-976 TOOL-dWellOiledMachine-977 TOOL-dWellOiledMachine-978 TOOL-dWellOiledMachine-979 TOOL-dWellOiledMachine-980 TOOL-dWellOiledMachine-981 TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-984 TOOL-dWellOiledMachine-990 TOOL-dWellOiledMachine-991 TOOL-dWellOiledMachine-992 TOOL-dWellOiledMachine-993 |
 
 <!-- /gen:spec-records -->
 
@@ -44,7 +53,7 @@ than lose it when it cannot write.
   loop kit's verb `python request.py key` prints for the prompt as typed (TOOL-dPlacedRequest-19 S1,
   pr19:33-36), run as a bounded subprocess and found through the inlined `resolve_kit_dir` block,
   since a kit imports no sibling kit (PLAY-dOrderedCharter-7, oc7:202-205); the prompt reaches
-  the verb on stdin, `request.py key -`, which S8 builds (§8 F3). A prompt and a later `--request` of the same words key alike, and any
+  the verb on stdin, `request.py key -`, the read §8 F3 asks dPlacedRequest for. A prompt and a later `--request` of the same words key alike, and any
   failure of the verb is a write error (S5). The `.md` is written once, the first copy kept as `--request` keeps it; a prompt typed
   again appends a receipt. I27's fields are refined here, as its owner: the record is the two files,
   and `redacted`, `bytes` and `capped` sit on the receipt. Observed by AC1.
@@ -76,8 +85,8 @@ than lose it when it cannot write.
   fact the build pass records. Observed by AC5.
 - **S6** — The kind's registry row: `[[record-kind]]` `intake` in
   `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1), `tag = "record.intake"`, `layer =
-  "layer.runtime"`, `home = "<git-common-dir>/requests/*"`, `id-rule = "<content key>.md and <content
-  key>.intake under <git-common-dir>/requests/"`, `schema = { form = "rows" }`, `writer =
+  "layer.runtime"`, `home = "<git-common-dir>/requests/*.intake"`, `id-rule = "<content key>.intake
+  under <git-common-dir>/requests/"`, `schema = { form = "rows" }`, `writer =
   "intake.py"`, `readers = []` with `readers-none = "read by intake.py show and log and by the
   placement readers' code, never through a role's work-order read key"`, `lifecycle =
   "append-only"`, `check = "runtime selftest"`, and `purpose` last, `{ text, source }`, one line of at
@@ -89,35 +98,12 @@ than lose it when it cannot write.
   `record_kinds.py new` refuses a `--form` other than `fields`, `fence` or `generated` (the record
   2026-11-22-build-TOOL-dTotalRecall-25-deviation-253), so the `rows` row is appended by hand and the
   registry's rendered view re-written by `record_kinds.py --write`. The landed `request-records` row
-  already names this home; §8 F4 settles how the two rows stand. And the item: `item.entry.intake`'s witness is the receipt this pack writes,
+  already names this home and keeps it, with the `.md` both writers write, and `intake` declares only
+  the receipts its writer alone makes (§8 F4). And the item: `item.entry.intake`'s witness is the receipt this pack writes,
   named in the pack's `witness` field as `{"record": "requests/<key>.intake", "reader":
   "intake.py show"}`. Observed by AC6.
 - **S7** — The page `help/runtime.md` gains the intake record, its two files, the cap, the owner
   scoping and what a failing pack does to the prompt. Observed by AC7.
-- **S8** — The content key read from stdin. `tools/loop/request.py#main`'s `key` arm admits `-` as its
-  file, and `tools/loop/request.py#read_request_text` reads the bytes from stdin for `-`, decoded
-  strictly as `utf-8-sig` as a file's are, so a prompt piped in and the same bytes in a file key
-  alike; a file named `-` is reached as `./-`. Bytes that do not decode are refused as a file's are,
-  exit 2, naming `<stdin>`. `request.py`'s fixture gains the plant `stdin`. Observed by AC8.
-- **S9** — The item's declaration. `tools/loop/loop.toml`'s entry program gains, above
-  `item.entry.orient`, the row `[[item]] tag = "item.entry.intake"` in that row's shape: `step =
-  "none"`, `actor = "hook:UserPromptSubmit"`, `needs = []`, `outcomes = ["recorded", "skipped",
-  "refused"]`, `witness = { class = "hook-record", by = "the receipt intake.py hook appends to
-  <git-common-dir>/requests/<key>.intake, read by intake.py show" }`, the receipt S6 names, `owner =
-  "dWellOiledMachine"` and `routes = { recorded = "item.entry.orient", skipped = "item.entry.orient",
-  refused = "item.entry.intake" }`. `skipped` is S4's act or unbound session, and `refused` S5's
-  refused prompt, which the owner types again. Since a non-role item declares its own
-  (`tools/loop/loop_lib.py#check_item_declarations`), the row also carries `inputs =
-  ["layer.runtime:the owner's prompt and session id from the UserPromptSubmit payload"]`, `allowance =
-  "the request's .md and .intake files under <git-common-dir>/requests/"` and `returns = "the intake
-  receipt"`. `item.entry.orient`'s `needs` becomes `["item.entry.intake"]`, and the entry program's
-  comment drops "when dWellOiledMachine declares it" for a sentence naming this row as the one
-  `entry.orient` needs. The row is what TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names, which
-  `tools/loop/loop_items.py#check_item_composition` refuses while no item declares it.
-  **Readers:** by name: `tools/loop/loop.toml`, whose entry-program comment is the only text under
-  `tools/` that spells the dropped words; by value: NO VALUE READERS, since a TOML comment is read by
-  no parser. Observed by
-  AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -139,8 +125,7 @@ than lose it when it cannot write.
 - **consumes-from** `TOOL-dWellOiledMachine-8` — `pyrun.sh`, the shim the pack runs its Python through
 - **hands-off** `TOOL-dWellOiledMachine-27` — `requests/`, the record and `write_intake`, which that unit gives the mailbox and cadence origins
 - **hands-off** `TOOL-dWellOiledMachine-5` — `requests/`, the record and `read_intake`, which the re-pointed readers read the ratifying receipt from
-- **consumes-from** external — TOOL-dPlacedRequest-19's `request.py key` verb, whose stdin form `-` S8 builds, and the `requests/` directory, and TOOL-dTotalRecall-1's `record-kinds.toml` with TOOL-dTotalRecall-18's required cells
-- **hands-off** external — TOOL-dRankedPlan-10 S9, a child build under edge E2, which writes the `[[fixed-row]]` of `item.entry.intake` in `tools/loop/item-schema.toml` over the row S9 declares
+- **consumes-from** external — TOOL-dPlacedRequest-19's `request.py key` verb, its stdin form `-` asked by §8 F3, and the `requests/` directory, and TOOL-dTotalRecall-1's `record-kinds.toml` with TOOL-dTotalRecall-18's required cells
 - **hands-off** `TOOL-dWellOiledMachine-75` — `intake.py hook` and its pack, whose write-error exit that unit makes a failed pack (finding 60)
 - **hands-off** `TOOL-dWellOiledMachine-79` — `intake.py`'s writer, reader and hook (findings 31, 61), which the spec audit's minors batch repairs
 
@@ -180,8 +165,6 @@ UserPromptSubmit -> dispatch.js -> pyrun.sh intake.py hook
 
 - `tools/runtime/intake.py` — S1, S2, S3, S4 (new)
 - `tools/runtime/intake.fragment.json` — S5 (new)
-- `tools/loop/request.py` — S8
-- `tools/loop/loop.toml` — S9's `[[item]]` row, `item.entry.orient`'s `needs` and the entry program's comment
 - `tools/memory-tree/record-kinds.toml` — S6
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S7
@@ -244,29 +227,15 @@ repository with a planted session binding, feeding the pack the payload the case
 - **AC7** — When `grep -n "INTAKE_CAP_BYTES\|65536" runtime.md` runs over the runtime help page, it
   names the cap, and the page names the owner scoping and the refused prompt.
   Red when: the page omits the cap or the failure behaviour.
-- **AC8** — When `printf 'please land dFoo' | python tools/loop/request.py key -` runs, it prints the
-  key `python tools/loop/request.py key <file>` prints for a file holding those bytes, exit 0; a piped
-  cp1252 byte exits 2 naming not UTF-8; and `python tools/loop/request.py --fixture --plant stdin`
-  exits 0.
-  Red when: the two keys differ, or `-` is opened as a file name.
-- **AC9** — When `python tools/loop/loop_items.py check` runs over this tree with S9's row, it exits 0;
-  in a scratch copy whose `tools/loop/item-schema.toml` carries TOOL-dRankedPlan-10 S9's `[[fixed-row]]
-  tag = "item.entry.intake"`, it exits 0 too; and in that copy with the `[[item]]` row removed, it
-  exits non-zero printing `the [[fixed-row]] item.entry.intake` and `names no declared item`.
-  `grep -n 'needs = \["item.entry.intake"\]' tools/loop/loop.toml` prints `item.entry.orient`'s line, and
-  `grep -c "when dWellOiledMachine declares it" tools/loop/loop.toml` prints 0.
-  Red when: the fixed row's copy passes with no declared item, `item.entry.orient` needs nothing, or
-  the comment still defers the item.
 
 ## 7. Gates
 
-`loop request fixtures` · `loop item kind` · `loop definition` · `memory hygiene`
+`memory hygiene` · `runtime selftest` · `runtime points registry`
 
 `tools/memory-tree/record-kinds.toml` sits under a broad guard the checker's floor excludes; the bar
 at the close runs the memory-tree legs with the rest.
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture case, staged by its planted break: the text rewritten on a repeat, the redaction skipped, the cap skipped, the binding check skipped · none
-New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged against a `key` arm that opens `-` as a path · none
 
 ## 8. Open questions
 
@@ -287,9 +256,11 @@ New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged agains
   to read its text from stdin, `request.py key -`, which the hook pipes the prompt into; (c) a
   declared `requires_if` row on `tools/runtime/kit.toml` naming `loop`, admitting the in-process call.
   (a) writes the very secret S2 exists to keep off disk, and (c) widens the import surface for one
-  hash. Recommendation: (b), the ask the build run would file to dPlacedRequest (TOOL-dPlacedRequest-19).
+  hash. Recommendation: (b), the ask the build run files to dPlacedRequest (TOOL-dPlacedRequest-113).
   RESOLVED (owner, 2026-10-29): (b) the ask to dPlacedRequest for `request.py key -`, the prompt
-  piped on stdin. The ask is withdrawn: this unit builds the stdin form, S8.
+  piped on stdin. The ask is filed as TOOL-dPlacedRequest-113: at HEAD the verb keys a file only
+  (`tools/loop/request.py#main` declares `key.add_argument("file")`), and unit
+  TOOL-dWellOiledMachine-984 builds `request.py key -` ahead of this unit.
 
 - **F4 — Does the `intake` row replace, narrow or sit beside `request-records`?** As built,
   `tools/memory-tree/record-kinds.toml` holds `request-records` with `home =
@@ -302,8 +273,12 @@ New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged agains
   `<git-common-dir>/requests/*.intake`, the receipts it alone writes, and `request-records` keeps the
   directory and the `.md` both writers keep; (c) replace: one row for the directory, its writer, schema
   and lifecycle re-decided, which edits a landed row of dTotalRecall's. Recommendation: (b), each file
-  declared once by the row whose writer makes it, with the pocket arm's match unchanged. OPEN, for the
-  owner.
+  declared once by the row whose writer makes it, with the pocket arm's match unchanged. RESOLVED
+  (agent, 2026-12-04, delegated): (b), rung 3, (c) re-decides a landed row whose `purpose` is still
+  dTotalRecall's pending TOOL-dTotalRecall-110, and (a) declares the receipts twice; (b) passes AC6 as
+  written, `check_home` admits a `<git-common-dir>/<glob>` narrower than another row's, as the `code`
+  row's `<git-common-dir>/gov/index-s*.db` sits inside the `<git-common-dir>/gov/*` row, and
+  `check_pockets` still matches the `requests` entry by its first segment. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -322,21 +297,14 @@ New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged agains
   written, re-cites tr1 and tr18 by section, and F4 opens how `intake` stands beside the landed
   `request-records` row, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 5, 6, 7.
-- rev-6 · 2026-12-04 · §2 S1, S8 · §3 Edges · §4 Files touched · §6 AC8 · §7 · §8 F3 · §10 · the ask to
-  dPlacedRequest for `request.py key -` withdrawn: S8 builds the stdin read in
-  `tools/loop/request.py#read_request_text`, by the brief
-  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
-  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 4.
-- rev-7 · 2026-12-04 · §2 S9 · §3 Edges · §4 Files touched · §6 AC9 · §7 · S9 declares the
-  `item.entry.intake` `[[item]]` row in `tools/loop/loop.toml`, joins it to `item.entry.orient`'s needs
-  and drops the comment's deferral, so TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names a declared item
-  under edge E2, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 832.
+- rev-6 · 2026-12-04 · §2 S6 · §8 F4 · F4 resolved (agent, delegated) to (b), the `intake` row's `home` and `id-rule` narrowed to the `.intake` receipts, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-8 · 2026-12-14 · §7 · §8 F3 · names the runtime points registry leg that §4's `tools/runtime/intake.py` trips; §8 F3's ask re-pointed to TOOL-dPlacedRequest-113, which unit TOOL-dWellOiledMachine-984 builds ahead of this unit, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dPlacedRequest-19's `requests/` directory and its content key, read
-through its verb `request.py key` (pr19:36), the request's existing node-local home, S8 extending
-`tools/loop/request.py#read_request_text` and the verb's `key` arm; I12's `render_redacted` and `scan_secrets`, moved by
+through its verb `request.py key` (pr19:36), the request's existing node-local home; I12's `render_redacted` and `scan_secrets`, moved by
 TOOL-dWellOiledMachine-16 into `tools/runtime/redaction.py` from `tools/runlog/runlog_lib.py:522,553`;
 the dispatcher and pack contract (TOOL-dWellOiledMachine-10); the hook pattern of
 `tools/memory-recall/recall-opened.js`, which appends under the git common dir and never writes the

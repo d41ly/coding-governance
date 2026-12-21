@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""spawn_guard_pack.py — the upgrade step `agent-cap/spawn-guard-to-roles-pack` (TOOL-dBoundRoles-25, S7).
+"""spawn_guard_pack.py — the upgrade step `agent-cap/spawn-guard-to-roles-pack-2` (TOOL-dBoundRoles-25,
+S7). It stands in for the row that landed without the suffix, whose up and witness predate the pack table
+(TOOL-dWellOiledMachine-1019).
 
     python <gov tool root>/govkit/steps/spawn_guard_pack.py up|down|witness <target> <prefix>
 
@@ -10,30 +12,32 @@ the receipt first, and the target's own `settings-merge.py` at `<prefix>/setting
 its receipt row records.
 
 THE UP. No command in the target's `.claude/settings.json` naming `agent-cap.js`: exit 0, nothing written.
-Otherwise it writes the before-image of that file through the step reader's `write_before_image`, the
-after-state computed first by the same two merges run over a scratch copy, so a re-run over a killed up
-converges on the first image. Then, where the target installs the roles kit, it runs the target's
-`settings-merge.py --fragment <roles kit>/spawn-guard.fragment.json`, and only then `settings-merge.py
---fragment <tmp> --unwire` once per group carrying the old command, `<tmp>` a fragment for that entry
+A command is read in that file and in the pack table, `.claude/hook-packs.json`, alike. Otherwise it writes
+the before-image of both files through the step reader's `write_before_image`, the after-state computed first
+by the same two merges run over scratch copies, so a re-run over a killed up converges on the first image.
+Then, where the target installs the roles kit, it runs the target's `settings-merge.py --fragment <roles
+kit>/spawn-guard.fragment.json`, and only then `settings-merge.py --fragment <tmp> --unwire` once per event
+and matcher carrying the old command, `<tmp>` a fragment for that entry
 written under `tempfile.mkdtemp`: the marker `agent-cap.js`, the group's event and matcher, and the hook
 path the target's receipt records. Wiring first means a killed up leaves both hooks wired, never neither,
 the order the hooks kit's descriptor records for a moved security guard. A target with neither the roles
 kit nor the policy kit loses the guard, which matches what it had: rule 6 is armed only by a role index and
 rule 7 only by the policy kit. A target installing the policy kit and no roles kit is refused before any
 write, exit 1, naming the roles kit as rule 7's home and govkit's command installing it, the old hook left
-wired, since the move would drop the agent limit (TOOL-dBoundRoles-43 S41). The settings file then
-holds the image's after-bytes, or the up refuses naming the drift.
+wired, since the move would drop the agent limit (TOOL-dBoundRoles-43 S41). Both files then hold the
+image's after-bytes, or the up refuses naming the drift.
 
 THE WITNESS exits 0 when no command naming `agent-cap.js` is wired and, where the roles kit is installed,
-the `Workflow|Agent` group of `PreToolUse` carries a command naming `spawn-guard.js`; 1 otherwise, the
-not-applied line naming rule 7's home and its install command where the up would refuse. It reads
-the working tree and runs no target code.
+a `PreToolUse` group or pack row whose matcher is `Workflow|Agent` carries a command naming `spawn-guard.js`,
+in either file; 1 otherwise, the not-applied line naming rule 7's home and its install command where the up
+would refuse. It reads the working tree and runs no target code.
 
-THE DOWN restores `.claude/settings.json` from the before-image (`write_from_before_image`): byte-identical,
-or a refusal, exit 1, naming the file where it was edited since the up, nothing restored.
+THE DOWN restores both files from the before-image (`write_from_before_image`): byte-identical, or a
+refusal, exit 1, naming the file where it was edited since the up, nothing restored.
 
 WHAT IT DOES NOT CHECK: a hand-written command naming the old hook by another file name, and the old hook
-file itself, which govkit's withdrawn arm removes under `--write-withdrawals` once the command has moved.
+file itself, which govkit's withdrawn arm removes under `--write-withdrawals` once the command has moved; nor
+whether the dispatcher is wired for a pack row's event, which `check-wiring.sh` grades.
 
 Exit 0 done, 1 refused or not applied, naming why, 2 a usage error.
 """
@@ -47,10 +51,14 @@ import subprocess
 import sys
 import tempfile
 
-STEP_ID = "agent-cap/spawn-guard-to-roles-pack"
+STEP_ID = "agent-cap/spawn-guard-to-roles-pack-2"
 SAY = "spawn-guard-pack"
 SETTINGS = ".claude/settings.json"
+PACKS = ".claude/hook-packs.json"
 OLD_MARKER = "agent-cap.js"
+# The retired hook's fragment fields: the unwire reads its name alone, and settings-merge grades the rest.
+OLD_PACK = {"name": "agent-cap", "owner": "agent-cap", "class": "record", "failure": "open", "budget-ms": 1000,
+            "key": "none"}
 NEW_MARKER = "spawn-guard.js"
 FRAGMENT = "spawn-guard.fragment.json"
 ROLES_HOME = "roles"
@@ -80,16 +88,21 @@ STEPS = load_steps()
 Refusal = STEPS.Refusal
 
 
-def read_settings(data: bytes | None) -> dict:
-    """The settings document `data` holds, {} where there is none; text that is not a JSON object refuses."""
+def read_file(path: pathlib.Path) -> bytes | None:
+    """The bytes of `path`, None where no file is there."""
+    return path.read_bytes() if path.is_file() else None
+
+
+def read_settings(data: bytes | None, rel: str = SETTINGS) -> dict:
+    """The JSON document `data` of the file `rel`, {} where there is none; text that is no JSON object refuses."""
     if data is None:
         return {}
     try:
         doc = json.loads(data.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError) as e:
-        raise Refusal(f"{SETTINGS}: does not parse as JSON ({e}), so its hooks cannot be read") from None
+        raise Refusal(f"{rel}: does not parse as JSON ({e}), so its hooks cannot be read") from None
     if not isinstance(doc, dict):
-        raise Refusal(f"{SETTINGS}: is not a JSON object, so its hooks cannot be read")
+        raise Refusal(f"{rel}: is not a JSON object, so its hooks cannot be read")
     return doc
 
 
@@ -105,6 +118,16 @@ def read_groups(doc: dict, marker: str) -> list[tuple[str, str]]:
                 if key not in out:
                     out.append(key)
     return out
+
+
+def read_wired(target: pathlib.Path, marker: str) -> list[tuple[str, str]]:
+    """Each `(event, matcher)` under which a command naming `marker` is wired in `target`: by a group of the
+    settings file, or by a row of the pack table, read as a group holding its one command."""
+    out = read_groups(read_settings(read_file(target / SETTINGS)), marker)
+    events = read_settings(read_file(target / PACKS), PACKS).get("events")
+    rows = {ev: [{"matcher": r.get("matcher"), "hooks": [r]} for r in rs if isinstance(r, dict)]
+            for ev, rs in (events if isinstance(events, dict) else {}).items() if isinstance(rs, list)}
+    return out + [k for k in read_groups({"hooks": rows}, marker) if k not in out]
 
 
 def read_receipt_path(target: pathlib.Path, name: str) -> str | None:
@@ -152,11 +175,12 @@ def run_merges(target: pathlib.Path, merger: pathlib.Path, settings: pathlib.Pat
         calls.append([str(fragment.relative_to(target).as_posix())])
     for n, (event, matcher) in enumerate(groups):
         frag = scratch / f"old-{n}.fragment.json"
-        frag.write_text(json.dumps({"name": "agent-cap", "event": event, "matcher": matcher,
+        frag.write_text(json.dumps({**OLD_PACK, "event": event, "matcher": matcher,
                                     "marker": OLD_MARKER, "hook_path": old_path}) + "\n", encoding="utf-8")
         calls.append([str(frag), "--unwire"])
     for extra in calls:
-        p = subprocess.run([sys.executable, "-I", str(merger), str(settings), "--fragment", *extra],
+        argv = STEPS.build_merge_argv(merger, settings, settings != target / SETTINGS)
+        p = subprocess.run([*argv, "--fragment", *extra],
                            cwd=str(target), env=build_env(), stdin=subprocess.DEVNULL, capture_output=True,
                            encoding="utf-8", errors="replace")
         if p.returncode != 0:
@@ -188,9 +212,8 @@ def check_rule_home(target: pathlib.Path, prefix: str) -> str | None:
 
 
 def cmd_up(target: pathlib.Path, prefix: str) -> int:
-    path = target / SETTINGS
-    if not read_groups(read_settings(path.read_bytes() if path.is_file() else None), OLD_MARKER):
-        print(f"{SAY}: up · no command in {SETTINGS} names {OLD_MARKER}, so there is nothing to move")
+    if not read_wired(target, OLD_MARKER):
+        print(f"{SAY}: up · no command in {SETTINGS} or {PACKS} names {OLD_MARKER}, so there is nothing to move")
         return 0
     why = check_rule_home(target, prefix)
     if why:
@@ -201,23 +224,25 @@ def cmd_up(target: pathlib.Path, prefix: str) -> int:
     scratch = pathlib.Path(tempfile.mkdtemp(prefix="spawn-guard-pack-"))
     try:
         def derive_after(before):
-            data = (before or {}).get(SETTINGS) if before is not None else path.read_bytes()
-            copy = scratch / "settings.json"
-            copy.write_bytes(data)
-            run_merges(target, merger, copy, fragment, read_groups(read_settings(data), OLD_MARKER), scratch, old_path)
-            return {SETTINGS: copy.read_bytes()}
+            (scratch / SETTINGS).parent.mkdir()
+            for rel in (SETTINGS, PACKS):
+                data = read_file(target / rel) if before is None else before.get(rel)
+                if data is not None:
+                    (scratch / rel).write_bytes(data)
+            run_merges(target, merger, scratch / SETTINGS, fragment, read_wired(scratch, OLD_MARKER), scratch, old_path)
+            return {rel: read_file(scratch / rel) for rel in (SETTINGS, PACKS)}
 
         after = STEPS.write_before_image(target, STEP_ID, derive_after)
-        groups = read_groups(read_settings(path.read_bytes()), OLD_MARKER)
-        run_merges(target, merger, path, fragment, groups, scratch, old_path)
+        run_merges(target, merger, target / SETTINGS, fragment, read_wired(target, OLD_MARKER), scratch, old_path)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    if path.read_bytes() != after[SETTINGS]:
-        raise Refusal(f"{SETTINGS}: the merges wrote other bytes than the before-image records; remedy: run the "
-                      f"step's down, which restores the file or names why it cannot")
-    print(f"{SAY}: up · {SETTINGS} " + (f"wires {NEW_MARKER} from {fragment.relative_to(target).as_posix()} and "
-                                         if fragment is not None else "holds no roles kit's pack to wire, and ")
-          + f"no longer wires {OLD_MARKER}")
+    for rel in (SETTINGS, PACKS):
+        if read_file(target / rel) != after[rel]:
+            raise Refusal(f"{rel}: the merges wrote other bytes than the before-image records; remedy: run the "
+                          f"step's down, which restores the file or names why it cannot")
+    print(f"{SAY}: up · {SETTINGS} and {PACKS} " + (
+        f"wire {NEW_MARKER} from {fragment.relative_to(target).as_posix()} and " if fragment is not None
+        else "hold no roles kit's pack to wire, and ") + f"no longer wire {OLD_MARKER}")
     return 0
 
 
@@ -228,17 +253,16 @@ def cmd_down(target: pathlib.Path, prefix: str) -> int:
 
 
 def cmd_witness(target: pathlib.Path, prefix: str) -> int:
-    path = target / SETTINGS
-    doc = read_settings(path.read_bytes() if path.is_file() else None)
-    if read_groups(doc, OLD_MARKER):
+    if read_wired(target, OLD_MARKER):
         why = check_rule_home(target, prefix)
-        print(f"{SAY}: witness · {SETTINGS} still wires {OLD_MARKER}: not applied" + (f" — {why}" if why else ""))
+        print(f"{SAY}: witness · {SETTINGS} or {PACKS} still wires {OLD_MARKER}: not applied" + (f" — {why}" if why else ""))
         return 1
-    if read_fragment(target, prefix) is not None and (EVENT, MATCHER) not in read_groups(doc, NEW_MARKER):
-        print(f"{SAY}: witness · the roles kit is installed and the {EVENT} {MATCHER} group of {SETTINGS} carries no "
-              f"{NEW_MARKER} command: not applied")
+    if read_fragment(target, prefix) is not None and (EVENT, MATCHER) not in read_wired(target, NEW_MARKER):
+        print(f"{SAY}: witness · the roles kit is installed and no {EVENT} {MATCHER} group of {SETTINGS} or row of "
+              f"{PACKS} carries a {NEW_MARKER} command: not applied")
         return 1
-    print(f"{SAY}: witness · no command names {OLD_MARKER}, and the pack is wired wherever the roles kit is: applied")
+    print(f"{SAY}: witness · no command of {SETTINGS} or {PACKS} names {OLD_MARKER}, and the pack is wired wherever "
+          f"the roles kit is: applied")
     return 0
 
 

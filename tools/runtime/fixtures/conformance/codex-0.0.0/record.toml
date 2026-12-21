@@ -1,0 +1,17 @@
+adapter = "codex"
+binary-version = "0.0.0"
+
+# The rows this record states; `run --replay` derives each from the launches and compares.
+[claims]
+program-launch = "unmeasured"
+preset-session-id = "unmeasured"
+resume = "unmeasured"
+headless-fork = "unmeasured"
+schema-return = "unmeasured"
+hook-events = "unmeasured"
+on-failure = "unmeasured"
+hook-trust = "skipped-after-edit"
+live-inbox = "unmeasured"
+transcript-home = "~/.codex/sessions"
+transcript-retention = "unmeasured"
+hook-bash = "unmeasured"

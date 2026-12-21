@@ -627,11 +627,97 @@ def read_spec_edges(text, verb):
     return [tuple(x) for x in out]
 
 
+# The Gates walk, canonical here: the spec-token checker binds `extract_gates` from this kit, so its
+# covers join and the build-order write set read one slice (TOOL-dWellOiledMachine-97 S15).
+# >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
+# The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
+# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
+GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)
+
+
+def extract_gates(text):
+    """Section 7 by its HEADING TEXT, never by its ordinal.
+
+    TOOL-aJoinedCanon-7. A Tier-1 spec under the light profile may legally drop
+    `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
+    read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
+    VERDICT that becomes a red on a spec the format permits. The pattern is check 12's
+    acceptance-witness regex with one word changed: bracketed dot, tab class and end anchor intact.
+
+    Returns None when the spec carries NO Gates heading at all. That is a different fact from an
+    empty section and the report keeps the two apart, because they have different remedies.
+    """
+    m = GATES_HEAD.search(text)
+    if not m:
+        return None
+    rest = text[m.end():]
+    nxt = re.search(r"^## ", rest, re.M)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def scan_arm_lines(gates):
+    """`gates`' `New arm:` lines, `gates` a Gates section `extract_gates` returned, each joined with its
+    indented continuation lines into one string: a line opening `New arm:` starts an arm, an indented
+    non-blank line continues the open one, and any other line closes it (TOOL-dWitnessedBar-51 S20)."""
+    arms, cur = [], None
+    for line in gates.splitlines():
+        if line.startswith("New arm:"):
+            cur = [line.strip()]
+            arms.append(cur)
+        elif cur is not None and line[:1] in (" ", "\t") and line.strip():
+            cur.append(line.strip())
+        else:
+            cur = None
+    return [" ".join(arm) for arm in arms]
+# <<< arm_walk
+
+
+def read_spec_arm_lines(text):
+    """Every `New arm:` line of a spec's Gates section, each joined with its indented continuation lines,
+    in order; `[]` with no Gates heading or no arm line (TOOL-dWellOiledMachine-93 S1). The spec-token
+    checker's covers join and the build-order write set both read arm lines here."""
+    return scan_arm_lines(extract_gates(text.replace("\r", "")) or "")
+
+
+def read_arm_fields(line):
+    """The fields of one `New arm:` line: its text after `New arm:`, split on ` · `, each field stripped
+    (TOOL-dWellOiledMachine-96 S1). The spec-token checker's covers join and the build-order write set
+    split an arm line here, one way."""
+    return [f.strip() for f in line.removeprefix("New arm:").split(" · ")]
+
+
+#: the interpreter words `derive_arm_suite_path` skips before an arm's suite path
+ARM_INTERPRETERS = ("python", "python3", "bash", "sh", "node")
+
+
+def derive_arm_suite_path(line):
+    """The suite path of one `New arm:` line, or None (TOOL-dWellOiledMachine-96 S2): the first
+    whitespace-delimited token of the line's first field, backticks removed and after one leading
+    interpreter word, one trailing comma stripped, returned without a trailing `/` when it is a path of
+    two or more segments by `check_dir_shaped`. A line with fewer than two fields, `none`, a bare filename
+    and a prose phrase that names its path only later join nothing to the build-order write set."""
+    fields = read_arm_fields(line)
+    if len(fields) < 2:
+        return None
+    words = fields[0].replace("`", "").split()
+    if words[:1] and words[0] in ARM_INTERPRETERS:
+        words = words[1:]
+    if not words:
+        return None
+    tok = words[0].removesuffix(",").rstrip("/")
+    return tok if check_dir_shaped(tok + "/") else None
+
+
 def extract_spec_head(text, _arg=None):
-    """The `spec-head` leg reader (TOOL-dTotalRecall-23 S2), beside the two readers it calls: a spec's first
-    five unfenced lines, its `read_spec_writes` words and its `read_spec_edges` consumes targets, the
+    """The `spec-head` leg reader (TOOL-dTotalRecall-23 S2), beside the readers it calls: a spec's first
+    five unfenced lines, its build-order write set and its `read_spec_edges` consumes targets, the
     path-independent half of the index generator's `parse_spec_text`; `{"undecodable": true}` for a blob
-    that is not UTF-8."""
+    that is not UTF-8. The write set is `read_spec_writes`' words followed by each `New arm:` line's suite
+    path, without repeats, and None stays None (TOOL-dWellOiledMachine-93 S3): the first path-shaped token
+    of two or more segments in a `New arm:` line's first field, after one interpreter word, joins the
+    build-order write set, and a bare filename joins nothing (`derive_arm_suite_path`,
+    TOOL-dWellOiledMachine-96 S3). The arm paths join here, never in `read_spec_writes`, the token read
+    the spec-token checker's guard-legs join shares, which keeps an arm path out of the leg join."""
     if text is None:
         return {"undecodable": True}
     head = []
@@ -639,7 +725,13 @@ def extract_spec_head(text, _arg=None):
         if len(head) == 5:
             break
         head.append(line)
-    return {"head": head, "writes": read_spec_writes(text),
+    writes = read_spec_writes(text)
+    if writes is not None:
+        for arm in read_spec_arm_lines(text):
+            suite = derive_arm_suite_path(arm)
+            if suite and suite not in writes:
+                writes.append(suite)
+    return {"head": head, "writes": writes,
             "consumes": [t for t, _b in read_spec_edges(text, "consumes-from")]}
 
 

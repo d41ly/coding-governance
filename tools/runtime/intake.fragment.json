@@ -1,0 +1,16 @@
+{
+  "name": "intake",
+  "purpose": "writes each owner prompt, redacted and capped, to its intake record under requests/",
+  "event": "UserPromptSubmit",
+  "matcher": "*",
+  "marker": "intake.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["intake.py", "hook"],
+  "owner": "dWellOiledMachine",
+  "class": "record",
+  "failure": "closed",
+  "budget-ms": 5000,
+  "key": "none",
+  "witness": {"record": "requests/<key>.intake", "reader": "intake.py show"}
+}

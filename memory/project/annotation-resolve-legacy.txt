@@ -20,9 +20,6 @@ tools/unattended/check-brief-recorded.sh	memory/gotchas/msys-mangles-rev-colon-d
 tools/unattended/check-pass-order.sh	memory/gotchas/id-matched-as-a-substring	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	TOOL-dUnstalledConvoy-22	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	memory/gotchas/id-matched-as-a-substring	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/resume-tick.sh	memory/gotchas/bounded-through-a-pipe-is-unbounded	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/resume-tick.test.sh	memory/gotchas/bounded-through-a-pipe-is-unbounded	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/resume-tick.test.sh	memory/gotchas/destructive-step-before-its-precondition	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.sh	memory/builds/x/	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.sh	memory/builds/x/spec/s.md	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.sh	memory/gotchas/heredoc-escape-reaches-the-regex	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded

@@ -1,8 +1,8 @@
 ---
 name: build
-description: Drive an ATTENDED code build through the harness pipeline an unattended run uses - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - with every agent spawned as its rendered role. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
+description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.33 -->
+<!-- gov:kit roles@1.34 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -10,16 +10,85 @@ description: Drive an ATTENDED code build through the harness pipeline an unatte
 This Skill is a ROUTER. The procedure is `{{MEMORY_ROOT}}/guides/BUILD-METHOD.md`: read it WHOLE
 before stage 3, and it wins any difference. The stages below are the workflows of
 `{{KIT_DIR}}/workflows.toml`, in the order the loop kit's definition, `loop.toml`, gives them. Every `handoff.py` here is
-`python {{KIT_DIR}}/handoff.py`, and every `unattended.sh` is `bash {{TOOL_ROOT}}unattended/unattended.sh`.
+`python {{KIT_DIR}}/handoff.py`, every `unattended.sh` is `bash {{TOOL_ROOT}}unattended/unattended.sh`, and every
+`run.py` is `python {{TOOL_ROOT}}runtime/run.py`.
 
 ## Before stage 3
 
 - The orientation card carries a READY line and a `## task` whose eight fields are filled, the brief
   sits under `{{MEMORY_ROOT}}/builds/<slug>/prompts/`, and the owner's go is quoted under its
   `## Owner confirmation`. Any of the three missing: stop, and run `/session-kickoff`.
+- Then start the build: `run.py <slug>`, once. It takes the build lease and hands the build to the
+  node's supervisor, the only driver, printing `run — <slug> · supervisor · epoch <n>`; this session is
+  its client and drives nothing. Show the build with `run.py <slug> --follow`, which prints each
+  `step —` announcement and each new `next —` line until `next — none · terminal`; an interrupt ends
+  the client, never the supervisor. The owner's pause, resume, withdraw and supersede are the guarded
+  command its first line names.
+- Where `run.py <slug>` prints `hosted in session` instead, the act harness cannot carry a headless act
+  yet, and this session hosts the driver: follow `## When run hosts in session` below, and nothing else
+  in it.
+- Merge and push each wait for the owner's explicit ask.
+
+## Stage 1 — orient
+
+`/session-kickoff` ran it, before `run`. When you spawned the orientation scout, `gov-orienter`, from a rendered work order to
+place a request and it returned `outcome: placed`, write its return unchanged to the request's return file, `<file>`, then record it,
+bound to the scout's agent id its call returned, so a file that is not the scout's own last text is refused:
+`python {{TOOL_ROOT}}loop/placement.py place --request <content key> --return <file> --agent <agent id>`, then check it:
+`python {{TOOL_ROOT}}loop/placement.py check --request <content key>`.
+Act only on a check that passes. A return reading `outcome: refused` goes through
+`handoff.py route-refusal --return <file>`, which prints the route of the actor it names. The scout is spawned again
+from its work order only on a `self` route, a malformed return or a refusal of either command, never replaced by a
+placement of your own.
+
+## Stage 2 — reuse
+
+A card carrying a `## reuse` section had its scout run at kickoff, and the spec writers read it.
+Otherwise they read the card's `**Reuse:**` field. This Skill spawns no scout.
+
+## Stage 3 — spec-write
+
+The supervisor runs the spec writers as act sessions, one per unit its position engine names; this
+session shows `run.py <slug> --follow`.
+
+## Stage 4 — spec-review
+
+The supervisor runs the spec audit, and only where the build README declares `spec-audit:` (M4); this
+session shows `run.py <slug> --follow`.
+
+## Stage 5 — build
+
+The supervisor runs one builder act per READY unit, until the position engine answers
+`next — none · terminal`; this session shows `run.py <slug> --follow`. A fork or an owner item it
+raises reaches you as an owner item, answered through its command.
+
+## Stage 6 — closing-review
+
+The supervisor runs the closing review as M8 composes it, and each blocker's fix as a pass of the unit
+it lands in; this session shows `run.py <slug> --follow`.
+
+## Stage 7 — gate-bar
+
+The supervisor runs the merge bar as its command item, once, after the last unit is terminal; this
+session shows `run.py <slug> --follow`.
+
+## Wrap-up
+
+M9's derivation. Then ask before any merge or push.
+
+## When run hosts in session
+
+Followed only when `run.py <slug>` printed `hosted in session`: the session keeps its owner binding
+and drives the harness pipeline below. Before EACH harness call, run `run.py --host-act <slug>`: it
+mints the act and binds it to the lease's epoch, prints the `step —` line while you attend with
+`announce`, and prints the harness args with `act` set as its LAST line. Pass those args unchanged,
+adding only what a step below adds beside them, and call the script its `script` names. A refusal
+(exit 2) starts nothing: a `supervisor <pid> drives it` refusal means the supervisor took the build, so
+follow it instead.
+
 - No run-state file exists, so this run is ATTENDED: the driver verbs used are
   `unattended.sh --plan <slug> --paths`, plus `--record-round` and `--chain-verdict` where a
-  hand-out's `nextAction` orders them. Merge and push each wait for the owner's explicit ask.
+  hand-out's `nextAction` orders them.
 - A fork goes to the owner through `AskUserQuestion`, never to a park: no mandate delegates it (M3).
 - You write no freeform agent prompt. A direct spawn is an `Agent` call whose `subagent_type` is the
   role rendered, whose `prompt` is the render's output, unchanged, and whose `description` is the name
@@ -44,24 +113,7 @@ before stage 3, and it wins any difference. The stages below are the workflows o
   `--write`, which writes nothing mid-pass. Add the complete lines to the build's agent ledger with
   `--write` only at a bookkeeping step, when no pass is running.
 
-## Stage 1 — orient
-
-`/session-kickoff` ran it. When you spawned the orientation scout, `gov-orienter`, from a rendered work order to
-place a request and it returned `outcome: placed`, write its return unchanged to the request's return file, `<file>`, then record it,
-bound to the scout's agent id its call returned, so a file that is not the scout's own last text is refused:
-`python {{TOOL_ROOT}}loop/placement.py place --request <content key> --return <file> --agent <agent id>`, then check it:
-`python {{TOOL_ROOT}}loop/placement.py check --request <content key>`.
-Act only on a check that passes. A return reading `outcome: refused` goes through
-`handoff.py route-refusal --return <file>`, which prints the route of the actor it names. The scout is spawned again
-from its work order only on a `self` route, a malformed return or a refusal of either command, never replaced by a
-placement of your own.
-
-## Stage 2 — reuse
-
-A card carrying a `## reuse` section had its scout run at kickoff, and the spec writers read it.
-Otherwise they read the card's `**Reuse:**` field. This Skill spawns no scout.
-
-## Stage 3 — spec-write
+### Hosted spec-write and spec-review
 
 Read `unattended.sh --plan <slug> --paths`, then call `{{TOOL_ROOT}}workflows/unattended-build.js` by
 `scriptPath` as the verbs guide's "Drive the build as ONE program" bullet composes it
@@ -71,15 +123,12 @@ READY line's; `roles` from `handoff.py harness-args unattended-build`; `efforts`
 `handoff.py stage-efforts spec-write --model <id>`;
 beside `efforts`, `retries` from `policy.py get roles.retries`; `specAudit` only where the build
 README declares `spec-audit:`; `disposal` beside it, the value on that read's
-`spec-disposal:` line, omitted on `absent`. Act on its `nextAction`.
+`spec-disposal:` line, omitted on `absent`. Act on its `nextAction`. Its AUDIT stage is the spec
+review, and runs only where `specAudit` was passed (M4).
 
-## Stage 4 — spec-review
+### Hosted build
 
-Stage 3's harness runs it as its AUDIT stage, and only where `specAudit` was passed (M4).
-
-## Stage 5 — build
-
-Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for the next READY unit:
+Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · terminal`, for the next READY unit:
 
 1. set its spec's status to INPROGRESS and its date to today, an edit touching nothing else: the
    owner's go is the approval INPROGRESS records;
@@ -98,10 +147,12 @@ Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for
 6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
-   prompt=<that record>`; then dispatch the unit again. On any other `committed: false`, stop and bring
-   the `why` to the owner.
+   prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
+   returned nothing: dispatch the unit again ONCE with identical args, and on a second
+   `deferred-platform` hold, as a deferred review is held. On any other `committed: false`, stop and
+   bring the `why` to the owner.
 
-## Stage 6 — closing-review
+### Hosted closing review and bar
 
 Call `{{TOOL_ROOT}}workflows/tier2-review.js` as M8 composes it, adding `roles` from
 `handoff.py harness-args tier2-review`, `efforts` from
@@ -109,25 +160,18 @@ Call `{{TOOL_ROOT}}workflows/tier2-review.js` as M8 composes it, adding `roles` 
 and beside `efforts`, `retries` from `policy.py get roles.retries`. Each blocker's fix is a pass of the unit it lands in: write
 the finding into a fix record under `prompts/`, set that unit back to INPROGRESS by the same
 status-only edit, and dispatch it with that record as `briefPath`. Then re-review the fix (M8).
-
-## Stage 7 — gate-bar
-
-`bash {{TOOL_ROOT}}run-gates/run-gates.sh`, once, after the last unit is terminal; the governing
+Then `bash {{TOOL_ROOT}}run-gates/run-gates.sh`, once, after the last unit is terminal; the governing
 doc's merge-bar section decides its flags.
-
-## Wrap-up
-
-M9's derivation. Then ask before any merge or push.
 
 ## Shared with /unattended
 
 | Stage | Shared carrier | Here, and why |
 |---|---|---|
 | orient | `/session-kickoff` | it ran before this Skill; a mandated run runs it after preflight |
-| spec-write, spec-review | the build harness, M4 | `mode: 'attended'`, because no run-state file exists |
-| build | the unit harness, M6 | no recording verbs; the main loop flips INPROGRESS and routes each unit |
+| spec-write, spec-review | the supervisor; hosted, the build harness, M4 | hosted: `mode: 'attended'`, because no run-state file exists |
+| build | the supervisor; hosted, the unit harness, M6 | hosted: no recording verbs; the main loop flips INPROGRESS and routes each unit |
 | closing-review | M8 | identical, roles included |
-| gate-bar | the merge bar | the main loop runs it; under a mandate the run's close does |
+| gate-bar | the merge bar | the supervisor runs it; hosted, the main loop; under a mandate the run's close does |
 | wrap-up | M9 | identical |
 | landing | the charter's `[land]` rule | the owner's ask; a mandate lands by its protocol |
 [/.claude/skills/build/SKILL.md]

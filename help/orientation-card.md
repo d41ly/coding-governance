@@ -1,10 +1,20 @@
 # The orientation card
 
-**What it is.** Every session start writes an orientation card: one file per session under the git
-common directory's `orientation/` folder, written by the kickoff engine `manifest-check.sh --card`.
+**What it is.** Every session start writes an orientation card: one per session, stored in the session's
+binding `<git common dir>/gov/session-bindings/<session id>.md` after its `<!-- card -->` line, written by the
+kickoff engine `manifest-check.sh --card`, and read back by `session_binding.py read <session id> --card`. A
+card a session wrote before this release, at `<git common dir>/orientation/<session id>.md`, is still read
+where the binding holds none, until the upgrade row `kickoff-manifest/card-into-binding` closes.
+
+**The legacy home, where the runtime kit is not installed.** The binding is the runtime kit's, and that kit
+is optional: an install that selects the kickoff engine without it has no binding to store into. There the
+card is written and read at its legacy home `<git common dir>/orientation/<session id>.md`, as before the
+binding store, the first write in a run prints `card — legacy home · runtime kit not installed`, and
+`manifest-check.sh --card --path` prints that file. So that file is retired as a write home only where the
+runtime kit is installed, and closing the upgrade row above keeps it wherever the kit is not.
 Its cells say where the session stands, the tree, the worktrees, the drift, the overlaps, the claims,
-the health log and the retrofit's progress, then `recent —`, the last commits, and the kickoff's
-`READY` line once one is appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
+the health log and the retrofit's progress, then `recent —`, the last commits, and the kickoff's `READY` line once one is
+appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
 nothing on the card is typed by hand.
 
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
@@ -343,6 +353,38 @@ next writer; each break appends a `card-lock-broken` line to the health log, whi
 If you update from an engine older than this, two things change: a lookup over a card that holds a
 kickoff's `READY` line no longer replaces its task and route with the build's, and `--card --write`
 no longer resets such a card.
+
+## What loads with the card
+
+At startup, after `/clear`, at a resume and after a compaction, the card is followed by the set the policy
+key `memory.default-load` names, for the owner's own session only; a launched act session gets the card
+alone. `card` loads nothing more. `card-and-map`, the default, adds the level-0 memory map, which the
+memory-tree kit's `gov_map.py` prints; `card-and-live` adds `memory/LIVE.md`. The extra prints under one
+line, after the card and before the replay's `now —` line:
+
+```text
+load — card-and-map · 18211 bytes
+```
+
+The extra is armed only once the harness's output cap for a SessionStart hook is measured: the
+`session-start-output-cap` row of `tools/runtime/harnesses/claude-code.toml`, which `conformance.py run
+--live --write` writes. Until then, and whenever the extra cannot load, the card loads alone and one line
+says why:
+
+- `load — card only: the hook output cap is unmeasured for claude-code`
+- `load — card only: no map renderer`, while no `gov_map.py` is in the tree
+- `load — card only: the map renderer did not answer`, a renderer that fails or runs past 5 seconds
+- `load — card only: memory.default-load refused`, a policy read that refused
+
+Everything the run prints is summed before it prints. Over the measured cap the extra is withheld,
+never cut: `load — over cap · 40112 bytes · cap 32768 · withheld map`. When the card and its closing
+lines alone are over, only that line, the `now —` line and the `next —` line print. The text the
+`check-wiring` and `procmon-session` hooks add after the card is not in that sum.
+
+Every one of these runs ends with one `next —` line, the runtime kit's `next.py --tail` for your session's
+build: `next — item.build.unit · unit TOOL-x-1 · actor builder · key …`, or `next — none · unbound · no
+build named` where the session names no build, or `next — none · unanswered · next verb did not answer
+in 10s` when the verb takes more than 10 seconds. Nothing prints after it.
 
 ## When a session resumes
 

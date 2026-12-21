@@ -1,0 +1,15 @@
+{
+  "name": "inflight-stop",
+  "purpose": "returns a stopping agent's slot to its run's reservation, or clears it",
+  "event": "SubagentStop",
+  "matcher": "*",
+  "marker": "inflight.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["inflight.py", "stop"],
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "runtime.agents-in-flight"
+}

@@ -85,8 +85,8 @@ st=0; n=0
 hit()  { n=$((n+1)); grep -qF -- "$2" <<<"$1" || { echo "FAIL missing: $2"; st=1; }; }
 miss() { n=$((n+1)); if grep -qF -- "$2" <<<"$1"; then echo "FAIL unexpected: $2"; st=1; fi; }
 same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]"; st=1; }; }
-# THE LEG'S ANNOUNCEMENTS ARE NOT OUTPUT A SILENT LEG WITHHOLDS. Checks 45 and 46 print the effective
-# LANDER_MODE, RESUME_SCHEDULE and SELFTESTS_OWED_PATHS on the DEFAULT channel on every run, by
+# THE LEG'S ANNOUNCEMENTS ARE NOT OUTPUT A SILENT LEG WITHHOLDS. Check 45 and its neighbour print the effective
+# LANDER_MODE and SELFTESTS_OWED_PATHS on the DEFAULT channel on every run, by
 # design - the checker header's THREE, TOOL-dDerivedDocket-3 S1 and TOOL-dDerivedDocket-5 S1/S2 - so
 # every whole-output control below that expects nothing compares through this filter, which removes
 # exactly those shapes and nothing else: a FAILED line, or any other line, still reaches the arm. It
@@ -96,7 +96,7 @@ same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]
 # leg; arm 3b redded on it from its landing until TOOL-aGraftedHelix-34 S4 added it here and asserted
 # it in that arm instead.
 remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |RESUME_SCHEDULE [^ ]+ \((declared|defaulted)\) — |RESUME_SCHEDULE is off — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
 }
 
 # ---- THE KIT RUNNER'S PARSER, before the fixture because it needs none: --checks takes no mode,
@@ -154,7 +154,6 @@ mkdir -p "${PFX}${_lk_src##*/}" \
   && cp "$_lk_src/loop_lib.py" "$_lk_src/loop.toml" "$_lk_src/actor-witnesses.txt" "${PFX}${_lk_src##*/}/"
 sed -e 's|{{MEMORY_ROOT}}|memory|g' -e 's|{{KIT_DIR}}|'"${PFX}unattended"'|g' \
     -e 's|{{KEEPALIVE_CREATE}}|CronCreate|g' -e 's|{{KEEPALIVE_DELETE}}|CronDelete|g' \
-    -e 's|{{RESUME_SCHEDULE_CREATE}}|TheScheduleCreate|g' -e 's|{{RESUME_SCHEDULE_DELETE}}|TheScheduleDelete|g' \
     -e 's|{{KEEPALIVE_INTERVAL}}|every 10 minutes|g' -e 's|{{LANDER}}|bash '"${PFX}push-main.sh"'|g' \
     -e 's|{{ANCHOR_SCOPE}}|published|g' -e 's|{{TOOL_ROOT}}|'"${PFX}"'|g' -e 's|{{MEMORY_TREE_DIR}}|'"${PFX}memory-tree"'|g' -e 's|{{AUTH_PARAM}}|--prompt|g'     "$HERE/SKILL.template.md" > .claude/skills/unattended/SKILL.md
 # TOOL-aNamedGesture-1 - this chain is a SECOND hand-kept renderer, and nothing downstream reads the
