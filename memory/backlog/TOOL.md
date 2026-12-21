@@ -227,7 +227,6 @@ Cite ids, never line numbers.
 | [TOOL-aPairedSlots-18](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite memory-hygiene self-test red at 9b743831 on the daily… |
 | [TOOL-aPairedSlots-19](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
 | [TOOL-aPairedSlots-20](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
-| [TOOL-aPiecewiseGrade-9](../builds/aPiecewiseGrade/BACKLOG.md) | OPEN | MED | — | 2026-11-16 | THE CARRIES JOIN STILL READS HISTORY ON EVERY RUN. The spec-token… |
 | [TOOL-aPooledSweep-4](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THREE HELD SUITES ARE RED AT HEAD AND THIS BUILD DID NOT CAUSE ANY OF… |
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
@@ -648,6 +647,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-54](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dIndexedDesign-16 cites… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
+| [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
 | [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
 | [TOOL-dLinkedLibrary-29](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A [[retired]] ROW CANNOT NAME A PART OF A LIVE ENTRY.… |
@@ -669,7 +669,6 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
-| [TOOL-dLinkedLibrary-125](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE DISPATCH SPEC-TOKEN CHECK RE-RENDERS THE CHAIN PACKET. Each… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
 | [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
 | [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |

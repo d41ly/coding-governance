@@ -194,6 +194,11 @@ after each Read, Grep, Bash and PowerShell call: <!-- usage: hook:annotations-re
 - **When it says nothing.** Under any other value, where the policy kit or the memory-tree kit is
   absent, where no bash resolves, or where the lookup runs past its 4-second bound. It never blocks the
   call it follows.
+- **What it keeps.** The landed value of `annotations.grammar` is kept per worktree under the git common
+  dir, in `gov/annotations-grammar-<id>.json`, so a call under another value ends without starting a process.
+  The hook reads the policy again on the next call after any input of that answer moves: git's config
+  files, the worktree's `HEAD`, the refs the landed revision can be, the `GOV_*` and `GIT_*` variables, or
+  a file of the policy kit. A refused read is not kept. Deleting the file is safe and forces a read.
 
 It is wired by merging its fragment, `tools/hooks/annotations-read.fragment.json`, into
 `.claude/settings.json` with `settings-merge.py --fragment`.

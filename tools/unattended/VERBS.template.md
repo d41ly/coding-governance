@@ -314,6 +314,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
   live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its
   own build commit, and this verb is the one point that sees a spec before its unit builds.
+  Its packet join checks this build's packet alone, because a red in another build's never refuses here.
   It is started just before the open-pass reader and read after condition 1, because it costs a tree-wide
   scan: it runs beside the reader, a refusal between the two waits for it and discards its answer,
   and its own refusal still prints after every refusal above it — the order gate, the edge and hold
@@ -323,12 +324,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   It skips the run when its inputs match the last check it admitted for this build, keyed on the
   slug, the checker, the launcher and
   a digest of every file and git answer its last admitted run read,
-  recorded under the sidecar root only when the tree and HEAD held still while it ran; with no
+  recorded under the sidecar root only when the tree and HEAD held still while it ran, and never for
+  a run that checked a packet, whose replay would render it again; with no
   fingerprint it announces that the cache is off and runs the checker.
   On a miss it runs the checker's incremental mode, which reuses each live spec's findings from a
   per-spec cache under the sidecar root while that spec's own inputs hold,
   re-grades the rest and runs every cross-build join whole,
-  so its output is the whole-tree run's; a new generation of that cache goes live only where the key is recorded.
+  so its output is the whole-tree run's but for that packet scope; a new generation of that cache goes live only where the key is recorded.
   One dispatch of a build at a time holds that cache, under a lock in the sidecar root; a dispatch
   that cannot take the lock says so, runs the checker whole and records nothing, and a dispatch
   breaks a lock whose driver is gone and whose checker has ended.
