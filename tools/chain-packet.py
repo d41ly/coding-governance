@@ -62,9 +62,9 @@ Exit: the instrument's own, or `--parity`'s 0 and 1; 2 when no packet instrument
 one, sits under the instrument folder (one line on stdout, nothing run), and when `--parity` meets
 a moved role.
 
-What it does not check: a chain spec REVISION in history that is not UTF-8, on which the
-instrument's child raises and the packet refuses, while the door reads no history and renders
-(`--parity` reports that case as DIFFERENT); the instrument's Python child failing to start; a
+What it does not check: a chain spec REVISION in history, which neither the door nor the
+instrument's `carries.py --report` child reads (PLAY-dClosedLoop-41), so one that is not UTF-8
+moves neither render; the instrument's Python child failing to start; a
 spec path that is not valid Unicode; `read_blobs_at`'s decode, which no blob binds and only the
 suite's equality arms and `--parity` see; a CR-only difference in an instrument file, since the
 blob comparison folds CRLF; an object format other than SHA-1, where every role reads as moved;
@@ -118,9 +118,12 @@ INSTRUMENT_BLOBS = {
     # `design()` returning `(builds, nodes, retired)`; `join(builds, nodes, retired, specs, only)`,
     # whose second result is the carriers and whose one read of a revision list sits under
     # `if revs:` and feeds findings alone; `report(b, builds, nodes, specs, carriers)`;
-    # `real_specs`'s sorted `*.md` glob of each build's `spec/` folder, read as UTF-8; and `main`'s
-    # `--report` branch, which prints `report` and returns 0.
-    "carries": "0b5fab9cc06d7b03c50ab94522092e2b9e266ce3",
+    # `real_specs`'s sorted `*.md` glob of each build's `spec/` folder, read as UTF-8;
+    # `real_specs(builds, history)`, which with `history` off returns every revision list empty; and
+    # `main`'s `--report` branch, which passes `history` off, prints `report` and returns 0. Loading
+    # the module imports neither `concurrent.futures` nor the kit, both imported inside `real_specs`
+    # with `history` on only, so the door's load runs no git.
+    "carries": "2c306f2b9f3165658ef9f25e981fd32b1f52f84e",
     # `git(*args, check=True)` returning stdout decoded `text=True, encoding="utf-8"`, which
     # `set_reads` rebinds. `tree_state` reads the chain build-state derivation and calls no `git`
     # (TOOL-dTrackedAtlas-18), so the rebound read answers no parent spec at this blob.
