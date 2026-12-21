@@ -40,3 +40,7 @@ base: 83efb38c74eba69b61da7ff2f6f4075f3244ad6a
 2026-12-21T23:13:35Z draw · re-dispatch · TOOL-dSummedRow-1 · 2/8 · 20261221T231335Z-312c1d
 
 2026-12-21T23:13:35Z dispatch · item 847971ea TOOL-dSummedRow-1 · reason memory/map/generated/symbols.json memory/builds/dSummedRow/build/2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md memory/builds/dSummedRow/spec/2026-12-22-spec-TOOL-dSummedRow-1.md tools/memory-tree/README.md tools/memory-tree/merge-rows.py tools/memory-tree/merge-rows.test.sh
+
+2026-12-21T23:20:59Z brief · item TOOL-dSummedRow-2 · reason dc3c01cefe59 memory/builds/dSummedRow/prompts/2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md
+
+2026-12-21T23:21:20Z dispatch · item 87c5c2f0 TOOL-dSummedRow-2 · reason tools/memory-tree/merge-rows.py,tools/memory-tree/merge-rows.test.sh,memory/map/generated/symbols.json,memory/builds/dSummedRow/spec/2026-12-22-spec-TOOL-dSummedRow-2.md,memory/builds/dSummedRow/build/2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md
