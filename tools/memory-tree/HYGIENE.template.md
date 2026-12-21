@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.199 -->
+<!-- gov:kit memory-tree@2.200 -->
 [{{MEMORY_ROOT}}/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # {{MEMORY_ROOT}}/ retention & hygiene
 
@@ -732,7 +732,10 @@ carry it too:
   written by `gov_record.py new shape-run`, TOOL-dTotalRecall-11) · `mailbox-message` (one
   mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
   `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
-  kit's transition writer) · `census` (one practice an adoption's census found, written by `core.py adopt
+  kit's transition writer) · `act` (one role act's identity, cost and duration, written once at its
+  exit by `gov_record.py new act`, TOOL-dWellOiledMachine-32) · `quiesce` (one `--quiesce` of a build,
+  fields `Build`, `Request`, `Unit-leases` and `Ceiling-hours`, written by `gov_record.py new quiesce`
+  and read by the record door's tombstone rule, TOOL-dWellOiledMachine-58) · `census` (one practice an adoption's census found, written by `core.py adopt
   census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision or legacy
   paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
   TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
@@ -893,7 +896,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-67 kinds · 28 purposes pending
+74 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -901,7 +904,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `build-readme` | `record.build-readme` | `memory/builds/*/README.md` | `gov_record.py new build-readme` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the build README's declared front-matter schema, with unknown keys refused; writer item not named |
 | `spec-audit` | `record.spec-audit` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
 | `diff-review` | `record.diff-review` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
-| `log` | `record.log` | `memory/builds/*/prompts/*.md` | `gov_record.py new log` | `gov-architect`, `gov-builder`, `gov-orienter`, `gov-planner`, `gov-researcher`, `gov-reviewer`, `gov-session`, `gov-spec-writer` | `gov-architect`, `gov-planner` | `memory hygiene` | the journal grammar moved into the core; writer item not named |
+| `log` | `record.log` | `memory/builds/*/prompts/*.md` | `gov_record.py new log` | `gov-architect`, `gov-builder`, `gov-orienter`, `gov-planner`, `gov-researcher`, `gov-reviewer`, `gov-spec-writer` | `gov-architect`, `gov-planner` | `memory hygiene` | the journal grammar moved into the core; writer item not named |
 | `research` | `record.research` | `memory/builds/*/build/*.md` | `gov_record.py new research` | `item.adopt.decisions-ratify` | `gov-architect`, `gov-planner`, `item.adopt.decisions` | `memory hygiene` | — |
 | `run-record` | `record.run-record` | `memory/builds/*/build/*-runlog-*.md` | `runlog.py record --write` | — | `gov-architect`, `gov-planner` | `runlog record schema` | observability's journal reader writes it when the journal shows a run closed, as `observability.run-record` says |
 | `backlog-row` | `record.backlog-row` | `memory/backlog/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the ask register's row store; the memory contract declares it; writer item not named |
@@ -930,13 +933,13 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `instrument` | `record.instrument` | `memory/builds/*/build/*.py`, `memory/builds/*/build/*.sh`, `memory/builds/*/build/*.js`, `memory/builds/*/build/*.json`, `memory/builds/*/build/*.tsv`, `memory/builds/*/build/*.txt`, `memory/builds/*/build/*.svg`, `memory/builds/*/build/*.html`, `memory/builds/*/build/*.log`, `memory/builds/*/build/*.out` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a script, table or drawing kept beside the record it serves (the away pass); writer item not named: the session that |
 | `witness` | `record.witness` | `refs/gov/**` | `gov-ref.sh` | — | — | `record-kinds` | a declared pocket outside the tree, such as a transcript, a Codex rollout, the auto-memory, the live inbox or a |
 | `claim` | `record.claim` | `refs/gov/claims/**` | `gov-claim.sh` | — | — | `build-index selftest` | the claim ref on the remote and the ask-family counter ref (`gap-mem-13`); `entry.claim` writes the claim |
-| `orientation-cards` | `record.orientation-cards` | `<git-common-dir>/orientation/*` | `manifest-check.sh --card` | `gov-architect`, `gov-builder`, `gov-planner`, `gov-reuse-scout`, `gov-session`, `gov-spec-writer` | — | `record-kinds` | — |
+| `orientation-cards` | `record.orientation-cards` | `<git-common-dir>/orientation/*` | `manifest-check.sh --card` | `gov-architect`, `gov-builder`, `gov-planner`, `gov-reuse-scout`, `gov-spec-writer` | — | `record-kinds` | — |
 | `unattended-sidecars` | `record.unattended-sidecars` | `<git-common-dir>/unattended/*`, `<git-common-dir>/unattended-landed` | `unattended.sh` | — | — | `record-kinds` | — |
 | `runlog-journal` | `record.runlog-journal` | `<git-common-dir>/runlog/*`, `<git-common-dir>/runlog-stamp-*` | `runlog.py` | — | — | `record-kinds` | — |
 | `drift-history` | `record.drift-history` | `<git-common-dir>/drift-history.tsv` | `drift_report.py` | — | — | `record-kinds` | — |
 | `gate-ledger` | `record.gate-ledger` | `<git-common-dir>/gate-*`, `<git-common-dir>/pre-push-*`, `<git-common-dir>/selftest-baseline` | `run-gates.sh` | — | — | `record-kinds` | — |
 | `history-verdicts` | `record.history-verdicts` | `<git-common-dir>/history-verdicts/*` | `history_store.py` | — | — | `record-kinds` | — |
-| `health-logs` | `record.health-logs` | `<git-common-dir>/health.log`, `<git-common-dir>/procmon-stamp` | `health-log.sh` | — | — | `record-kinds` | — |
+| `health-logs` | `record.health-logs` | `<git-common-dir>/procmon-stamp`, `<git-common-dir>/health.log` | `procmon-hook.js` | — | — | `record-kinds` | — |
 | `hook-state` | `record.hook-state` | `<git-common-dir>/agent-cap/*`, `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | — |
 | `recall-cache` | `record.recall-cache` | `<git-common-dir>/recall/*` | `query.py` | — | — | `record-kinds` | — |
 | `review-lenses` | `record.review-lenses` | `<git-common-dir>/review-lenses/*` | `tier2-review.js` | — | — | `record-kinds` | — |
@@ -952,10 +955,17 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `shape-run` | `record.shape-run` | `memory/builds/*/build/*-build-*-shape-run-*.md` | `gov_record.py new shape-run` | — | `gov-architect`, `gov-planner` | `shape-run records (each record equals its review line)` | one review exit's review-shape line as typed fields, compared back to that line by shape_run.py |
 | `code` | `record.code` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/playbook/code_record.py` | — | — | `code record` | what a tree's code defines, calls, invokes and registers, derived per blob and cached by tree hash |
 | `request-records` | `record.request-records` | `<git-common-dir>/requests/*` | `request.py` | — | — | `record-kinds` | — |
+| `intake` | `record.intake` | `<git-common-dir>/requests/*.intake` | `intake.py` | — | — | `runtime selftest` | one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text |
 | `session-registry` | `record.session-registry` | `<git-common-dir>/procmon/*` | `tether.py` | — | — | `record-kinds` | — |
 | `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
+| `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
+| `workspace` | `record.workspace` | `<git-common-dir>/gov/workspaces/*/*.toml` | `workspace.py` | — | — | `runtime workspace fixtures` | one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep |
+| `quiesce` | `record.quiesce` | `memory/builds/*/build/*-quiesce-*.md` | `gov_record.py new quiesce` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule |
+| `return` | `record.return` | `<git-common-dir>/gov/returns/*` | `returns.py` | — | — | `runtime selftest` | one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness |
+| `lifecycle-request` | `record.lifecycle-request` | `refs/gov/life/*` | `lifecycle.py` | — | — | `runtime selftest` | one owner request to pause, resume, withdraw or supersede a build, on its life ref, applied by lifecycle.py |
+| `attendance-override` | `record.attendance-override` | `refs/gov/attendance` | `lifecycle.py` | — | — | `runtime selftest` | one attend or unattend of the owner: the attendance value in force for a session, a build or the repository |
 | `gotcha` | `record.gotcha` | `memory/gotchas/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `gotchas selftest` | a bug class or ruling, its cause, language, platform and source finding in its front matter |
 | `research-return` | `record.research-return` | `memory/builds/*/*/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a research record's final return, selected by its declared kind line for the research view |
 | `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |

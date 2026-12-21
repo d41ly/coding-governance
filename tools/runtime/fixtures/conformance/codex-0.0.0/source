@@ -1,0 +1,6 @@
+synthetic
+Composed from Codex's documented hook and session shapes; no Codex binary was launched, so its version reads
+0.0.0. `hook-trust` holds a session whose control hook fired and whose hook, edited after Codex trusted it,
+did not: the documented skip, not a measurement. `transcript` names Codex's documented home, ~/.codex, whose
+rollouts live under sessions/. Every other row reads unmeasured. A synthetic record is never written into a
+table; the first node with Codex on PATH records a live one, which replaces this directory.

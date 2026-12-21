@@ -1,0 +1,4 @@
+name = "credential-api-key"
+binary-version = "2.1.332"
+variable = "ANTHROPIC_API_KEY"
+recorded = "a fake ANTHROPIC_API_KEY under an empty planted home, live 2026-12-13"

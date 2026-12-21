@@ -988,10 +988,11 @@ def check_framing_arm(state):
 
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a
 #: framed item's work order handed inputs, an allowance and upstream rows; the `### inputs` block's own sub-heading
-#: is left out of the comparison.
-FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### inputs", "### allowance",
-               "### framing:population", "### upstream:rows", "### row contract", "### framing:added",
-               "### framing:no-stop", "### return", "### witness")
+#: is left out of the comparison. `### task:reuse` is the slot block every named unit's order carries
+#: (TOOL-dLinkedLibrary-2 S8); `### script` and `### allow` follow the allowance (TOOL-dWellOiledMachine-1001).
+FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### task:reuse", "### inputs", "### allowance",
+               "### script", "### allow", "### framing:population", "### upstream:rows", "### row contract",
+               "### framing:added", "### framing:no-stop", "### return", "### witness")
 
 
 def check_frame_arm(state):

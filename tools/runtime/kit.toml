@@ -1,0 +1,646 @@
+# kit.toml — this entry, declared as data. Read by <prefix>/govkit/.
+# Contract: memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md
+
+id = "runtime"
+home = "runtime"
+layer = "layer.runtime"
+scope = "repo"
+
+# Pinned at the launcher, which lands in the same unit as this descriptor.
+version_from = { file = "launch.py", pattern = "^KIT_RUNTIME_VERSION = " }
+
+# The launcher reads `runtime.spawn-backend` through the policy kit's `get` verb at each act's launch,
+# found by the inline resolve_kit_dir block; a kit imports no sibling kit (PLAY-dOrderedCharter-7).
+requires = ["policy"]
+# `settings-merge` is a DECLARATION, never a plain `requires` (TOOL-dWellOiledMachine-28 fix pass): settings-merge
+# requires this kit, since every entry it renders runs dispatch.js, so the plain edge closed a cycle `govkit` refuses
+# to order. Nothing here needs it first: `run_fragment_merges` wires every landed fragment after all kits land.
+requires_if = [{ kit = "settings-merge", why = "TOOL-dWellOiledMachine-28 S1: this kit ships the four hook fragments the unattended kit shipped before it dissolved (gate-guard, stop-guard, stall-recorder, mail-notice), and govkit's run_fragment_merges wires them through the target's own settings-merge.py once every kit has landed, so the install order needs no edge. Where settings-merge is not selected each fragment lands UNWIRED and govkit says so, as the roles and memory-recall fragments do. A DECLARATION `govkit selfcheck` grades: it SELECTS no kit, and a plain `requires` closed a cycle with settings-merge's own edge to this kit" }]
+
+# The layer check reads the word `runlog` in journal.py as a probe of the kit of that name (TOOL-dWellOiledMachine-1010 S6).
+optional = [
+  { part = "journal.py", point = "point.runtime.reading", fallback = "the word is the journal pocket's directory name in the common git dir, and no runlog kit is read" },
+]
+
+# THE NODE FLOOR, declared once (TOOL-dWellOiledMachine-36 S8, §8 F1): node runs every hook fragment that names no
+# interpreter, and 22 is the lowest major a node ran the hook suites green on. Each kit shipping such a fragment
+# declares `toolchain = ["node"]`, and this table is this kit's own declaration, since TOML admits one form of the
+# key; `conformance.py --check-toolchain` checks both ways, and `unattended.sh --preflight` refuses a measured node
+# below this floor.
+[toolchain]
+node = "22"
+
+[[files]]
+include = "**"
+role = "engine"
+
+# THIS KIT'S SELF-TEST AND ITS FIXTURES ARE WITHHELD, as the runlog descriptor withholds its suite: the
+# suite's subject is the code in this directory, so it has a job only where that code changes. The
+# `runtime selftest` leg is an [[exempt_leg]] row of the deployer's registry, never a [[gate_leg]]
+# here: govkit selfcheck 7j3 reds a descriptor leg running a path its own descriptor withholds. Each
+# fixture is NAMED, because a list include claims literal paths only; the self-test asserts this list
+# equals the files under `fixtures/`, so a new fixture reds there instead of shipping.
+[[files]]
+include = ["selftest.py"]
+role = "project-owned"
+
+# THE FOUR SUITES TOOL-dWellOiledMachine-28 S1 and S4 moved here from the unattended kit, withheld on the ruling that
+# kit's descriptor records (TOOL-aQuenchedHarness-3): each stages a break into a copy of a file in this directory, so
+# its subject is that file and it has a job only where the file changes.
+[[files]]
+include = ["gate-guard.test.sh", "resume-tick.test.sh", "stall-recorder.test.sh", "stop-guard.test.sh"]
+role = "project-owned"
+
+[[files]]
+include = [
+  "fixtures/conformance/claude-code-2.1.332/bare/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/bare/result.json",
+  "fixtures/conformance/claude-code-2.1.332/browser/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/browser/result.json",
+  "fixtures/conformance/claude-code-2.1.332/browser/stream.jsonl",
+  "fixtures/conformance/claude-code-2.1.332/credential-api-key/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-api-key/result.json",
+  "fixtures/conformance/claude-code-2.1.332/credential-none/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-none/result.json",
+  "fixtures/conformance/claude-code-2.1.332/credential-setup-token/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-setup-token/result.json",
+  "fixtures/conformance/claude-code-2.1.332/main/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/main/result.json",
+  "fixtures/conformance/claude-code-2.1.332/main/stream.jsonl",
+  "fixtures/conformance/claude-code-2.1.332/record.toml",
+  "fixtures/conformance/claude-code-2.1.332/source",
+  "fixtures/conformance/codex-0.0.0/hook-trust/case.toml",
+  "fixtures/conformance/codex-0.0.0/hook-trust/hooks.jsonl",
+  "fixtures/conformance/codex-0.0.0/record.toml",
+  "fixtures/conformance/codex-0.0.0/source",
+  "fixtures/conformance/codex-0.0.0/transcript/case.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-cut/record.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-cut/session-start-cap/case.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-cut/session-start-cap/transcript.jsonl",
+  "fixtures/hook-cap/claude-code-2.1.330-cut/source",
+  "fixtures/hook-cap/claude-code-2.1.330-none/record.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-none/session-start-cap/case.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-none/session-start-cap/transcript.jsonl",
+  "fixtures/hook-cap/claude-code-2.1.330-none/source",
+  "fixtures/hook-cap/claude-code-2.1.330-whole/record.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-whole/session-start-cap/case.toml",
+  "fixtures/hook-cap/claude-code-2.1.330-whole/session-start-cap/transcript.jsonl",
+  "fixtures/hook-cap/claude-code-2.1.330-whole/source",
+  "fixtures/spike/green/workflow-agent/case.toml",
+  "fixtures/spike/green/workflow-agent/hooks.jsonl",
+  "fixtures/spike/green/workflow-agent/result.json",
+  "fixtures/spike/green/workflow-agent/stream.jsonl",
+  "fixtures/spike/hold/hold-120/case.toml",
+  "fixtures/spike/hold/hold-120/hooks.jsonl",
+  "fixtures/spike/hold/hold-120/result.json",
+  "fixtures/spike/hold/hold-120/stream.jsonl",
+  "fixtures/spike/hold/hold-30/case.toml",
+  "fixtures/spike/hold/hold-30/hooks.jsonl",
+  "fixtures/spike/hold/hold-30/result.json",
+  "fixtures/spike/hold/hold-30/stream.jsonl",
+  "fixtures/spike/hold/hold-300/case.toml",
+  "fixtures/spike/hold/hold-300/hooks.jsonl",
+  "fixtures/spike/hold/hold-300/result.json",
+  "fixtures/spike/hold/hold-300/stream.jsonl",
+  "fixtures/spike/hold/hold-60/case.toml",
+  "fixtures/spike/hold/hold-60/hooks.jsonl",
+  "fixtures/spike/hold/hold-60/result.json",
+  "fixtures/spike/hold/hold-60/stream.jsonl",
+  "fixtures/spike/hold/hold-timeout/case.toml",
+  "fixtures/spike/hold/hold-timeout/hooks.jsonl",
+  "fixtures/spike/hold/hold-timeout/result.json",
+  "fixtures/spike/hold/hold-timeout/stream.jsonl",
+  "fixtures/spike/red-bytes/workflow-agent/case.toml",
+  "fixtures/spike/red-bytes/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-bytes/workflow-agent/result.json",
+  "fixtures/spike/red-bytes/workflow-agent/stream.jsonl",
+  "fixtures/spike/red-no-structured/workflow-agent/case.toml",
+  "fixtures/spike/red-no-structured/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-no-structured/workflow-agent/result.json",
+  "fixtures/spike/red-no-structured/workflow-agent/stream.jsonl",
+  "fixtures/spike/red-stop-killed/killed/case.toml",
+  "fixtures/spike/red-stop-killed/killed/hooks.jsonl",
+  "fixtures/spike/red-stop-killed/killed/result.json",
+  "fixtures/spike/red-stop-killed/killed/stream.jsonl",
+  "fixtures/spike/red-stop-owner/owner-stopped/case.toml",
+  "fixtures/spike/red-stop-owner/owner-stopped/hooks.jsonl",
+  "fixtures/spike/red-stop-owner/owner-stopped/result.json",
+  "fixtures/spike/red-stop-owner/owner-stopped/stream.jsonl",
+  "fixtures/spike/red-stop-stalled/stalled/case.toml",
+  "fixtures/spike/red-stop-stalled/stalled/hooks.jsonl",
+  "fixtures/spike/red-stop-stalled/stalled/result.json",
+  "fixtures/spike/red-stop-stalled/stalled/stream.jsonl",
+  "fixtures/spike/red-stop-workflow/workflow-agent/case.toml",
+  "fixtures/spike/red-stop-workflow/workflow-agent/hooks.jsonl",
+  "fixtures/spike/red-stop-workflow/workflow-agent/result.json",
+  "fixtures/spike/red-stop-workflow/workflow-agent/stream.jsonl",
+  "fixtures/spike/repo/.claude/agents/spike-role.md",
+  "fixtures/spike/repo/.claude/settings.json",
+  "fixtures/spike/repo/capture.py",
+  "fixtures/spike/repo/spike.workflow.js",
+  "fixtures/stall/limit-transcript.jsonl",
+  "fixtures/visual/page/app.js",
+  "fixtures/visual/page/index.html",
+  "fixtures/visual/recorded.json",
+  "fixtures/visual/replay-driver.js",
+]
+role = "project-owned"
+
+[adopt]
+argv = ["bash", "{kit}/adopt-runtime.sh", "--scaffold"]
+mutates_index = false
+why_no_regenerate = "the adopter writes nothing: it reports the kit wired, so there is no artifact to go a vintage stale"
+
+[check]
+argv = ["bash", "{kit}/adopt-runtime.sh", "--check"]
+
+# THE `runtime points registry` LEG (TOOL-dWellOiledMachine-20 S4): `points.py check` over the tree's point
+# registry, every point and adapter row; it ships, since an adopter's registry is graded the same way.
+
+[[gate_leg]]
+name = "runtime points registry"
+tag = "leg.runtime.runtime-points-registry"
+tests = ["feature.runtime"]
+purpose = "checks every point and adapter row of the point registry"
+argv = ["python", "{kit}/points.py", "check"]
+guard = ["{kit}/"]
+subject = "repo"
+enforces = ["principle.p16"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 60
+
+# THE `next` LAGGARDS (TOOL-dWellOiledMachine-2 S6): each declared command that neither ends with the
+# `next.py --tail` call nor declares `terminal = true`, a shrink-only list drained to empty, so no later
+# command joins it. `next.py --check-commands` grades it and `--write` drains it, both through the policy
+# kit's `lists --check|--write next-laggards --derived <file>`; the seed is the check's own `--derive`.
+# Its home sits under the memory root as every plain-name list's does: a home under this kit's own
+# directory would spell a kit path in a shipped file.
+[[ledger]]
+population = "next-laggards"
+leg = "runtime next tails"
+seed = ["python", "{prefix}/runtime/next.py", "--check-commands", "--derive"]
+key = "key"
+fields = ["name"]
+drain = "key"
+direction = "shrink-only"
+home = "memory/project/next-laggards.txt"
+
+[[gate_leg]]
+name = "runtime next tails"
+tag = "leg.runtime.runtime-next-tails"
+tests = ["feature.runtime"]
+purpose = "checks each declared command ends with the next tail"
+argv = ["python", "{kit}/next.py", "--check-commands"]
+subject = "repo"
+enforces = ["principle.p15"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 60
+
+[[command]]
+verb = "next"
+run = "next.py"
+
+# `gov run <build>` (TOOL-dWellOiledMachine-25 S1): the build lease taken and the build handed to the node's
+# supervisor, or hosted in the owner's session where the act harness's spike rows do not read `yes`; it ends with
+# the `next —` tail.
+[[command]]
+verb = "run"
+run = "run.py"
+
+# `gov trace <key>` and `gov why <key>` (TOOL-dWellOiledMachine-34 S2, S5): reads that name no next step.
+[[command]]
+verb = "trace"
+run = "trace.py"
+terminal = true
+
+[[command]]
+verb = "why"
+run = "trace.py"
+terminal = true
+
+# `gov spend` (TOOL-dWellOiledMachine-51 S3): each build's spend from its act records and the trend over the closed
+# builds, a read that names no next step; setting `build.spend-cap` from it stays the owner's.
+[[command]]
+verb = "spend"
+run = "spend.py"
+terminal = true
+
+# THE `runtime bindings fixtures` LEG (TOOL-dWellOiledMachine-39 S10): `bindings.py --fixture` plants every
+# binding case in a bare remote and its clones under the temp dir. It enforces principle.p35 (§8 F6): what
+# lives on one node only reads `not-local`, never passed.
+#
+# The guards of this leg and of the session-binding, workspace and commit-keys legs below name every runtime module
+# that `py_reads.py --guards "<leg>"` prints and each sibling kit it reaches; a new import is re-read from there.
+# That verb walks Python imports only. What a subprocess reaches is read by hand, from the `resolve_kit_dir` homes of
+# the shell and Python files the fixture runs: for this leg the memory-tree kit (the record door), the playbook kit
+# (the key table) and the policy kit (`bindings.sh` reads `trace.identity`), and this kit's `redaction.tsv`, which
+# the payload scan opens (TOOL-dWellOiledMachine-999 S1).
+[[gate_leg]]
+name = "runtime bindings fixtures"
+tag = "leg.runtime.runtime-bindings-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each act binding case in a bare remote"
+argv = ["python", "{kit}/bindings.py", "--fixture"]
+guard = [
+  "{kit}/bindings.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/launch.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/redaction.py",
+  "{kit}/secret_scan.py",
+  "{kit}/bindings.sh",
+  "{kit}/redaction.tsv",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+]
+subject = "kit"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 180
+
+# THE `runtime session-binding fixtures` LEG (TOOL-dWellOiledMachine-12 S11): `session_binding.py --fixture` plants
+# every session binding case in scratch repositories, the card cases in a local clone running the kickoff kit's
+# card writer, which only gov tracks beside this kit; an adopter's run says those three plants skipped. It
+# enforces principle.p22 (§8 F5): a binding on every source and a card never silently undelivered.
+[[gate_leg]]
+name = "runtime session-binding fixtures"
+tag = "leg.runtime.runtime-session-binding-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each session binding case in scratch repositories"
+argv = ["python", "{kit}/session_binding.py", "--fixture"]
+guard = [
+  "{kit}/act.py",
+  "{kit}/act_binding.py",
+  "{kit}/admission.py",
+  "{kit}/bindings.py",
+  "{kit}/cadence.py",
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/conformance.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/inflight.py",
+  "{kit}/journal.py",
+  "{kit}/launch.py",
+  "{kit}/ledgers.py",
+  "{kit}/lifecycle.py",
+  "{kit}/locks.py",
+  "{kit}/next.py",
+  "{kit}/owner_items.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/profile.py",
+  "{kit}/progress.py",
+  "{kit}/redaction.py",
+  "{kit}/returns.py",
+  "{kit}/secret_scan.py",
+  "{kit}/session_binding.py",
+  "{kit}/shape.py",
+  "{kit}/slots.py",
+  "{kit}/spend.py",
+  "{kit}/spike.py",
+  "{kit}/step.py",
+  "{kit}/supervise.py",
+  "{kit}/tickets.py",
+  "{kit}/trace.py",
+  "{kit}/unit_holder.py",
+  "{kit}/visual_capture.py",
+  "{kit}/wait_graph.py",
+  "{kit}/waits.py",
+  "{kit}/workspace.py",
+  "{kit}/session-binding.sh",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/unattended/",
+]
+subject = "kit"
+enforces = ["principle.p22"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 600
+guard = [
+  "{kit}/act.py",
+  "{kit}/act_binding.py",
+  "{kit}/admission.py",
+  "{kit}/bindings.py",
+  "{kit}/cadence.py",
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/conformance.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/inflight.py",
+  "{kit}/journal.py",
+  "{kit}/launch.py",
+  "{kit}/ledgers.py",
+  "{kit}/lifecycle.py",
+  "{kit}/locks.py",
+  "{kit}/next.py",
+  "{kit}/owner_items.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/profile.py",
+  "{kit}/progress.py",
+  "{kit}/redaction.py",
+  "{kit}/returns.py",
+  "{kit}/secret_scan.py",
+  "{kit}/session_binding.py",
+  "{kit}/shape.py",
+  "{kit}/slots.py",
+  "{kit}/spend.py",
+  "{kit}/spike.py",
+  "{kit}/step.py",
+  "{kit}/supervise.py",
+  "{kit}/tickets.py",
+  "{kit}/trace.py",
+  "{kit}/unit_holder.py",
+  "{kit}/visual_capture.py",
+  "{kit}/wait_graph.py",
+  "{kit}/waits.py",
+  "{kit}/workspace.py",
+  "{kit}/session-binding.sh",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/unattended/",
+  "skills/session-kickoff/manifest-check.sh",
+]
+
+# THE `runtime workspace fixtures` LEG (TOOL-dWellOiledMachine-11 S10): `workspace.py --fixture` plants every
+# workspace case, the allocator under each `build.worktree` value, the commit queue, integration before release,
+# a second node and the sweep, in a bare remote and its clones under the temp dir. It enforces principle.p5
+# (§8 F5): concurrency by lease inside the flow, which the lease-bound sweep and integration before release are.
+[[gate_leg]]
+name = "runtime workspace fixtures"
+tag = "leg.runtime.runtime-workspace-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each workspace case in a bare remote and its clones"
+argv = ["python", "{kit}/workspace.py", "--fixture"]
+guard = [
+  "{kit}/act.py",
+  "{kit}/act_binding.py",
+  "{kit}/admission.py",
+  "{kit}/bindings.py",
+  "{kit}/cadence.py",
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/conformance.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/inflight.py",
+  "{kit}/journal.py",
+  "{kit}/launch.py",
+  "{kit}/ledgers.py",
+  "{kit}/lifecycle.py",
+  "{kit}/locks.py",
+  "{kit}/next.py",
+  "{kit}/owner_items.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/profile.py",
+  "{kit}/progress.py",
+  "{kit}/redaction.py",
+  "{kit}/returns.py",
+  "{kit}/secret_scan.py",
+  "{kit}/session_binding.py",
+  "{kit}/shape.py",
+  "{kit}/slots.py",
+  "{kit}/spend.py",
+  "{kit}/spike.py",
+  "{kit}/step.py",
+  "{kit}/supervise.py",
+  "{kit}/tickets.py",
+  "{kit}/trace.py",
+  "{kit}/unit_holder.py",
+  "{kit}/visual_capture.py",
+  "{kit}/wait_graph.py",
+  "{kit}/waits.py",
+  "{kit}/workspace.py",
+  "{kit}/bindings.sh",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/unattended/",
+]
+subject = "kit"
+enforces = ["principle.p5"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 180
+
+# THE `commit keys name their act` LEG (TOOL-dWellOiledMachine-33 S8): `commit_keys.py --check` over the range
+# the binding reader gives every reader, `<current default>..HEAD` with `--no-merges`: the act binding reader's
+# verdicts, then one line per `Gov-Session` finding under `trace.identity`; under `commits.edge-check: off` it
+# prints the off line and passes. It enforces principle.p35 (§8 F4): an act-made commit names its act.
+[[gate_leg]]
+name = "commit keys name their act"
+tag = "leg.runtime.commit-keys-name-their-act"
+tests = ["feature.runtime"]
+purpose = "requires each act-made commit to name its act and session"
+argv = ["python", "{kit}/commit_keys.py", "--check"]
+reads = { history = "its verdict is a function of the commit graph and its messages, not of the tree alone (TOOL-dWellOiledMachine-33).", remote = "it reads the range from the default branch's tracking ref and fetches the act binding namespace once where a binding is missing locally." }
+subject = "repo"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 120
+
+# THE `commit-keys selftest` LEG (TOOL-dWellOiledMachine-33 §7): `commit_keys.py --selftest` plants the queue's
+# trailers, each check rule, the stub salt store, `off`, an unregistered key and, where this repository tracks
+# them, the filler and strict's `commit-msg` arm, in a bare remote and its clones under the temp dir.
+[[gate_leg]]
+name = "commit-keys selftest"
+tag = "leg.runtime.commit-keys-selftest"
+tests = ["feature.runtime"]
+purpose = "plants each commit-key case in a bare remote and its clones"
+argv = ["python", "{kit}/commit_keys.py", "--selftest"]
+guard = [
+  "{kit}/act.py",
+  "{kit}/act_binding.py",
+  "{kit}/admission.py",
+  "{kit}/bindings.py",
+  "{kit}/cadence.py",
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/conformance.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/inflight.py",
+  "{kit}/journal.py",
+  "{kit}/launch.py",
+  "{kit}/ledgers.py",
+  "{kit}/lifecycle.py",
+  "{kit}/locks.py",
+  "{kit}/next.py",
+  "{kit}/owner_items.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/profile.py",
+  "{kit}/progress.py",
+  "{kit}/redaction.py",
+  "{kit}/returns.py",
+  "{kit}/secret_scan.py",
+  "{kit}/session_binding.py",
+  "{kit}/shape.py",
+  "{kit}/slots.py",
+  "{kit}/spend.py",
+  "{kit}/spike.py",
+  "{kit}/step.py",
+  "{kit}/supervise.py",
+  "{kit}/tickets.py",
+  "{kit}/trace.py",
+  "{kit}/unit_holder.py",
+  "{kit}/visual_capture.py",
+  "{kit}/wait_graph.py",
+  "{kit}/waits.py",
+  "{kit}/workspace.py",
+  "{kit}/bindings.sh",
+  "{prefix}/lib/",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+]
+subject = "kit"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 300
+guard = [
+  "{kit}/act.py",
+  "{kit}/act_binding.py",
+  "{kit}/admission.py",
+  "{kit}/bindings.py",
+  "{kit}/cadence.py",
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/conformance.py",
+  "{kit}/facts.py",
+  "{kit}/grants.py",
+  "{kit}/harness.py",
+  "{kit}/hosts.py",
+  "{kit}/inflight.py",
+  "{kit}/journal.py",
+  "{kit}/launch.py",
+  "{kit}/ledgers.py",
+  "{kit}/lifecycle.py",
+  "{kit}/locks.py",
+  "{kit}/next.py",
+  "{kit}/owner_items.py",
+  "{kit}/points.py",
+  "{kit}/preflight.py",
+  "{kit}/profile.py",
+  "{kit}/progress.py",
+  "{kit}/redaction.py",
+  "{kit}/returns.py",
+  "{kit}/secret_scan.py",
+  "{kit}/session_binding.py",
+  "{kit}/shape.py",
+  "{kit}/slots.py",
+  "{kit}/spend.py",
+  "{kit}/spike.py",
+  "{kit}/step.py",
+  "{kit}/supervise.py",
+  "{kit}/tickets.py",
+  "{kit}/trace.py",
+  "{kit}/unit_holder.py",
+  "{kit}/visual_capture.py",
+  "{kit}/wait_graph.py",
+  "{kit}/waits.py",
+  "{kit}/workspace.py",
+  "{kit}/bindings.sh",
+  "{prefix}/lib/",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  ".githooks/",
+]
+
+# THE `gov_returns_js` BLOCK's parity is the resolve-python self-test's row (TOOL-dWellOiledMachine-79 S29), which
+# replaced this kit's `runtime returns block parity` leg and `returns.py --check-block`.
+
+# THE KIT DISSOLVED (TOOL-dWellOiledMachine-28 S10): two steps carry an adopter across the unattended kit's hooks and
+# its tick moving here. U1 takes out every wired entry, per-fragment settings entry and pack row alike, whose command
+# names one of the four hooks at `<prefix>/unattended/`, through govkit's `remove_wired_fragments`, then re-renders
+# through `run_fragment_merges`, so the dispatcher entries carry the packs at `<prefix>/runtime/`; its down restores
+# the two settings files byte-identical from the before-image. U2 writes nothing: the forwarder at the old tick path
+# ships as an engine file, and its witness reads the two paths' `--dry-run` lines equal, so its surface is the
+# deprecation window's member the forwarder is deleted by. Both run the target's own code, so both need the target.
+# The program is gov's, run by its own argv until the walk lands. Once landed these rows are frozen: a correction is
+# a new step, a retirement a `[[retired]]` row in the registry.
+[[upgrade]]
+id = "runtime/unattended-hooks-to-packs"
+up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "witness", "{target}", "{prefix}"]
+surfaces = ["file:.claude/settings.json", "file:.claude/hook-packs.json"]
+needs-target = true
+
+[[upgrade]]
+id = "runtime/resume-tick-to-runtime"
+up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "witness", "{target}", "{prefix}"]
+surfaces = ["file:{prefix}/unattended/resume-tick.sh"]
+needs-target = true
+
+# THE NODE SALT'S MOVE (TOOL-dWellOiledMachine-992 S4): TOOL-dWellOiledMachine-79 S7 moved the salt from unit 33's
+# store names to the secret reference `node_salt`; the up copies an old keychain entry to the new name and keeps it,
+# so the down writes nothing. It loads the target's own `secret_scan.py`, so it needs the target.
+[[upgrade]]
+id = "runtime/node-salt-to-secret-ref"
+up = ["python", "{gov}/govkit/steps/node_salt.py", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/node_salt.py", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/node_salt.py", "witness", "{target}", "{prefix}"]
+surfaces = ["secret:node_salt"]
+needs-target = true

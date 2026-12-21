@@ -72,7 +72,9 @@ THE ONE RENDERER OF RECORD (PLAY-dOrderedCharter-20). `--render-scope <scope>` w
 `instruction_units.check_legacy_pairs`, each `gov:legacy` pair of the charter's tail beside its row of the
 legacy list (TOOL-dLinkedLibrary-23 S5), so every install's wiring leg grades it. `entry-files` is `CLAUDE.md` and each
 other harness alias, the pointer or copy pointing at AGENTS.md, taking `--aliases`, `--mode` and `--force`
-and with no `--aliases` the ones `renderers.toml` assigns it. `claims`, check only, runs the parity gate
+and with no `--aliases` the ones `renderers.toml` assigns it. `messages` is each hook kit's `messages.json` and
+each harness script's prompt region, from the message templates under `templates/` and the units their
+sections select (TOOL-dWellOiledMachine-21). `claims`, check only, runs the parity gate
 until the charter's stated values render from sourced fact units. `--check-render` with no scope is the
 render gate: every scope, then `renderers.toml` (each instruction file has exactly one renderer of record),
 the status arm, and the legacy list under the policy key `instructions.legacy`. A template's
@@ -520,9 +522,25 @@ CODEX_MAX = 32768
 ARGV_TOKEN_RE = re.compile(r'(?<!\$)\{([a-z_]+)\}')
 ARGV_DERIVED_TOKENS = {'prefix', 'kit_id', 'kit', 'relpath', 'memory_root'}
 # PLAY-dOrderedCharter-20: the scopes of the one renderer, and the entry files' wiring.
-RENDER_SCOPES = ('charter', 'entry-files')
+RENDER_SCOPES = ('charter', 'entry-files', 'messages')
 CHECK_SCOPES = (*RENDER_SCOPES, 'claims')
 UNIT_SLOT_RE = re.compile(r'^[ \t]*<!--\s*units:\s*(\S+)\s*-->[ \t]*$', re.M)
+# TOOL-dWellOiledMachine-21 S1, S4: the message templates under this kit's `templates/`, by the key lead
+# each holds; a section's value slot line, in the work-order slot grammar; the table a hook kit ships; and
+# the region a harness script carries, between its two marker lines.
+MESSAGE_TEMPLATES = {'hooks': 'hook-message.template.md', 'harness': 'harness-prompt.template.md'}
+MESSAGE_SLOT_RE = re.compile(r'^<!-- slot: ([a-z-]+) -->$')
+MESSAGES_TABLE = 'messages.json'
+HARNESS_OPEN, HARNESS_CLOSE = '/* gov:harness-prompts */', '/* /gov:harness-prompts */'
+HARNESS_RENDER = '''function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}'''
 CANON = 'AGENTS.md'
 ALIAS_PATHS = {'claude': 'CLAUDE.md', 'gemini': 'GEMINI.md', 'copilot': '.github/copilot-instructions.md',
                'cursor': '.cursorrules', 'windsurf': '.windsurfrules'}
@@ -533,6 +551,9 @@ IMPORT_LINE_RE = re.compile(rf'^@\.*/?([^/\n]*/)*{re.escape(CANON)}[^\S\n]*$', r
 CARD = '.claude/orientation-card.md'
 CARD_IMPORT_RE = re.compile(rf'^@{re.escape(CARD)}[^\S\n]*$', re.M)
 CARD_LISTED_RE = re.compile(rf'"fileName"[^\S\n]*:[^\S\n]*\[[^\]]*"{re.escape(CARD)}"')
+# TOOL-dWellOiledMachine-12 S9: the claude pointer's keep-list section, the units this selector selects.
+COMPACT_SLOT = 'unit.compact-instructions'
+COMPACT_HEADING = '# Compact instructions'
 PARITY_GATE = 'check-playbook-parity.sh'
 PRACTICES_LINE_RE = re.compile(r'^[ \t]*\{\{PRACTICES\}\}[ \t]*$', re.M)
 # PLAY-dOrderedCharter-6: the drive section, one line per `[[drive]]` row of the selected kits' descriptors.
@@ -1536,8 +1557,22 @@ def read_kits(dep: Path, cfg: dict, entries: set[str], retired: list) -> set[str
     return kits
 
 
-def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
-                    keys: list[str]) -> dict:
+def resolve_worktree_answer(engine_dir: Path, target: Path, stated: str | None, user: str, node: str,
+                            fleet: Path | None = None) -> str:
+    """This node's worktree root (TOOL-dWellOiledMachine-1008): its `[nodes.<tag>]` override, else the STATED
+    answer, else the probe. `user` or `node` names the node as `--fleet-tag` reads them, and one the registry does
+    not hold refuses; with neither given no override is read."""
+    if user.strip() or node.strip():
+        path = fleet or engine_dir / FLEET_NAME
+        tag = read_fleet_tag(path, user, node)
+        own = resolve_node_overrides(target, {r['tag'] for r in read_fleet(path)}).get(tag, {})
+        if own.get('worktree_root'):
+            return own['worktree_root']
+    return stated or derive_worktree_root(target, {})
+
+
+def resolve_answers(engine_dir: Path, gov_root: Path, target: Path, keys: list[str],
+                    user: str = '', node: str = '', fleet: Path | None = None) -> dict:
     """TOOL-aRepatriatedFork-42. The value this engine would use for each of KEYS, for a SIBLING
     renderer that must state the same answer rather than read deploy.toml a second time.
 
@@ -1546,6 +1581,8 @@ def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
     `kit.<entry>.<key>` is the value govkit's `target_context` interpolates for that entry's
     `{<key>}` token: the `[kit.<entry>]` value over the `[answers]` value, or None when neither
     table answers it, where govkit falls back to its own default (`memory` for `memory_root`).
+    `worktree_root` is this node's, `user` and `node` naming it: its `[nodes.<tag>]` override, else the
+    `[answers]` or top-level value, else the primary tree's `.claude/worktrees` (`resolve_worktree_answer`).
     Any other key is the `[answers]` value, then the file's top-level value, or None when it has
     neither — the caller owns what an absent answer means, because only it knows whether it needs one.
 
@@ -1579,6 +1616,8 @@ def resolve_answers(engine_dir: Path, gov_root: Path, target: Path,
         else:
             val = answers.get(low, top.get(low))
         out[key] = val if isinstance(val, str) and val else None
+        if low == 'worktree_root':
+            out[key] = resolve_worktree_answer(engine_dir, target, out[key], user, node, fleet)
     return out
 
 
@@ -2249,6 +2288,25 @@ def check_scope_arms(check_arm) -> None:
                          '--mode', mode, '--force', *card)
                 check_arm(not (tgt / 'AGENTS.override.md').exists(),
                           f'no override file under --mode {mode} {" ".join(card)}', mode)
+
+        # TOOL-dWellOiledMachine-12 S9: a unit scoped to the compact slot renders as the claude pointer's
+        # `# Compact instructions` section, the one-line pointer rewritten without --force, then current.
+        kit = tgt / load_units_module().derive_kit_prefix() / 'fxkit'
+        kit.mkdir(parents=True, exist_ok=True)
+        (kit / 'kit.toml').write_text('id = "fxkit"\n', encoding='utf-8')
+        (kit / 'instructions.toml').write_text(
+            f'[[unit]]\ntag = "unit.fxkit.keep"\nlevel = 1\ntype = "directive"\nscope = ["{COMPACT_SLOT}"]\n'
+            'trigger = "At a compaction"\nbudget = "block"\ntext = "Keep every handle as written."\n'
+            'owner = "fx"\nhelp = "A summary drops handles."\n', encoding='utf-8')
+        read_git(tgt, 'add', '--', kit.relative_to(tgt).as_posix())
+        (tgt / 'CLAUDE.md').unlink()
+        (tgt / 'CLAUDE.md').write_bytes(f'@{CANON}\n'.encode('utf-8'))
+        rc, said = run_main('--render-scope', 'entry-files', '--target', tgt, '--aliases', 'claude')
+        want = f'@{CANON}\n\n{COMPACT_HEADING}\n\nKeep every handle as written.\n'.encode('utf-8')
+        check_arm(rc == 0 and (tgt / 'CLAUDE.md').read_bytes() == want,
+                  'a unit scoped to the compact slot renders the pointer\'s Compact instructions section', said)
+        rc, said = run_main('--render-scope', 'entry-files', '--target', tgt, '--aliases', 'claude')
+        check_arm(rc == 0 and '(pointer, current)' in said, 'the pointer holding its section reads current', said)
 
         gate = tgt / load_units_module().derive_kit_prefix() / PARITY_GATE
         rc, said = run_main('--check-render', '--scope', 'claims', '--target', tgt)
@@ -3603,6 +3661,30 @@ def run_selftest() -> int:
         print(f'  arm FAIL --answers is case-insensitive and applies the per-entry overlay — '
               f'got {got!r}')
 
+    # TOOL-dWellOiledMachine-1008 AC1 — `worktree_root` answers this node's override, else the stated answer,
+    # else the probe; a user the registry does not hold refuses naming it, and with no node no override is read.
+    with tempfile.TemporaryDirectory() as td:
+        eng, tgt = _write_fixture(Path(td), ok_kits, ok_var)
+        reg, dep = Path(td) / 'registry.toml', tgt / '.governance' / 'deploy.toml'
+        reg.write_text(build_fleet_text(fleet_rows), encoding='utf-8')
+        own, probe = '\n[nodes.b]\nworktree_root = "D:/w"\n', derive_worktree_root(tgt, {})
+        got = []
+        for text, key, who in ((f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {'user': 'BOB'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'Worktree_Root', {'node': 'b'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {'user': 'ann'}),
+                               (f'[answers]\nworktree_root = "E:/s"\n{own}', 'worktree_root', {}),
+                               (own, 'worktree_root', {'user': 'ann'}),
+                               (own, 'worktree_root', {'user': 'nobody-here'})):
+            dep.write_text(text, encoding='utf-8')
+            try:
+                got.append(resolve_answers(eng, Path(td), tgt, [key], fleet=reg, **who)[key])
+            except Refusal as e:
+                got.append(f'refused {reg.name in str(e)}')
+    check_arm(got == ['D:/w', 'D:/w', 'E:/s', 'E:/s', probe, 'refused True']
+              and probe.endswith('/.claude/worktrees'),
+              '--answers worktree_root is this node\'s override, else the stated answer, else the probe',
+              f'got {got!r}')
+
     # TOOL-aRepatriatedFork-38 — a conf value keeps no trailing comment, quoted or not.
     with tempfile.TemporaryDirectory() as td:
         (Path(td) / '.memory-tree.conf').write_text(
@@ -3833,15 +3915,37 @@ def check_card_import(target: Path, aliases: list[str]) -> int:
     return 1 if reds else 0
 
 
+def render_claude_pointer(target: Path, back: str, card: bool = False) -> str:
+    """A claude pointer's bytes: the `@<canonical>` import, under `card` the card's, then a `# Compact
+    instructions` section of the lines `render_unit_slots` expands for a COMPACT_SLOT slot, only where it
+    selects a unit (TOOL-dWellOiledMachine-12 S9): the harness re-reads root `CLAUDE.md` after a compaction.
+    A unit the slot reaches only through `reader.every` is left out, since `AGENTS.md` already loads it, so
+    the section is the units scoped to it and their amendments. With none the pointer is its imports alone."""
+    import overlay
+    imports = f'@{back}\n' + (f'@{CARD}\n' if card else '')
+    placed: list = []
+    render_unit_slots(f'<!-- units: {COMPACT_SLOT} -->', target, [], placed)
+    if not placed:
+        return imports
+    iu = load_units_module()
+    every = {u.tag for u in (*iu.read_units(target), *overlay.read_overlay(target).units)
+             if COMPACT_SLOT not in u.scope and not overlay.derive_edge_targets(u)}
+    lines = [line for tag, line in placed if tag not in every]
+    return imports + (f'\n{COMPACT_HEADING}\n\n' + '\n'.join(lines) + '\n' if lines else '')
+
+
 def write_pointer_or_copy(target: Path, name: str, rel: str, back: str, card: bool = False) -> None:
-    """A claude alias's `@<canonical>` import, then under `card` the card's, and any other alias's copy of
-    the canonical's bytes."""
+    """A claude alias's pointer, `render_claude_pointer`'s bytes, and any other alias's copy of the
+    canonical's bytes."""
     path = target / rel
-    path.unlink(missing_ok=True)
     if name == 'claude':
-        path.write_bytes((f'@{back}\n' + (f'@{CARD}\n' if card else '')).encode('utf-8'))
-        print(f'  + {rel} (@{back} import{" and the card" if card else ""})')
+        text = render_claude_pointer(target, back, card)
+        path.unlink(missing_ok=True)
+        path.write_bytes(text.encode('utf-8'))
+        print(f'  + {rel} (@{back} import{" and the card" if card else ""}'
+              f'{" and the compact instructions" if COMPACT_HEADING in text else ""})')
     else:
+        path.unlink(missing_ok=True)
         shutil.copyfile(target / CANON, path)
         print(f'  + {rel} (copy — no native pointer; drift re-syncs with --force)')
 
@@ -3871,6 +3975,19 @@ def write_entry_file(target: Path, name: str, mode: str, force: bool, card: bool
         if path.exists() and check_link_target(path):
             print(f'  = {rel} (symlink, current)')
             return rel
+    elif name == 'claude' and path.is_file() and check_import_line(path):
+        # S9: a claude pointer is current only holding its render's bytes, the compact section included; one
+        # holding the scope's imports alone, or them with a prior section, is rewritten without --force.
+        want = render_claude_pointer(target, back, card).encode('utf-8')
+        have = path.read_bytes()
+        if have == want:
+            print(f'  = {rel} (pointer, current)')
+            return rel
+        head = have.split(f'\n{COMPACT_HEADING}\n'.encode('utf-8'), 1)[0]
+        one_line = head in (want.split(f'\n{COMPACT_HEADING}\n'.encode('utf-8'), 1)[0], f'@{back}\n'.encode('utf-8'))
+        if not one_line and not force:
+            return print_refusal(f'{rel} imports {CANON} but holds lines its render does not: move them into '
+                                 f'{CANON}, then pass --force, which replaces the file')
     elif path.is_file() and check_import_line(path) and not (
             card and not CARD_IMPORT_RE.search(path.read_text(encoding='utf-8', errors='replace'))):
         print(f'  = {rel} (pointer, current)')
@@ -3943,6 +4060,182 @@ def run_claims_scope(target: Path) -> int:
     return subprocess.run([bash, gate.as_posix()], cwd=target, stdin=subprocess.DEVNULL).returncode
 
 
+# ------------------------------------------------------------------------- the messages scope
+def read_message_sections(template: Path, lead: str, target: Path) -> list[tuple[str, list[str]]]:
+    """TOOL-dWellOiledMachine-21 S1: `(key, lines)` per `## <key>` section of `template`, its non-blank lines,
+    none where the template is absent. A key outside `<lead>.<a>.<b>[.<c>]` (`harness.<script>.<stage>`
+    exactly), a key twice, and a line that is neither a heading, blank, a units line nor a slot line refuse."""
+    if not template.is_file():
+        return []
+    rel = Path(os.path.relpath(template, target)).as_posix()
+    iu, out = load_units_module(), []
+    for n, line in enumerate(template.read_text(encoding='utf-8').splitlines(), 1):
+        line = line.rstrip()
+        if not line:
+            continue
+        if line.startswith('## '):
+            key = line[3:].strip()
+            segs = key.split('.')
+            fault = iu.check_tag_entry(f'message.{key}')
+            if fault or segs[0] != lead or not (3 <= len(segs) <= (3 if lead == 'harness' else 4)):
+                raise Refusal(f'{rel}:{n}: `{key}` is no {lead} message key '
+                              f'({fault or f"spell it {lead}." + ("<script>.<stage>" if lead == "harness" else "<pack>.<rule>[.<site>]")})')
+            if any(k == key for k, _l in out):
+                raise Refusal(f'{rel}:{n}: the section `{key}` is written twice')
+            out.append((key, []))
+        elif out and (UNIT_SLOT_RE.fullmatch(line) or MESSAGE_SLOT_RE.fullmatch(line)):
+            out[-1][1].append(line)
+        else:
+            raise Refusal(f'{rel}:{n}: a message template holds only `## <key>` headings, units lines and slot '
+                          f'lines, not `{line}`')
+    return out
+
+
+def render_message_section(key: str, lines: list[str], units: list, records: list, read_key, target: Path) -> tuple:
+    """S4: one section's `(text, slots, kit)`: each units line, which selects the section's own `message.<key>`,
+    as `render_units` over the units whose `scope` holds that selector, in `derive_unit_selection`'s order, no
+    overlay and no `reader.every` unit among them (section 8 F5); each slot line as `{<name>}`. A retired
+    unit, a section selecting no unit, units of two kits and a slot named twice refuse."""
+    iu = load_units_module()
+    out, slots, kits = [], [], set()
+    for line in lines:
+        slot = MESSAGE_SLOT_RE.fullmatch(line)
+        if slot:
+            if slot.group(1) in slots:
+                raise Refusal(f'the section `{key}` declares the slot `{slot.group(1)}` twice')
+            slots.append(slot.group(1))
+            out.append('{%s}' % slot.group(1))
+            continue
+        selector = UNIT_SLOT_RE.fullmatch(line).group(1)
+        if selector != f'message.{key}':
+            raise Refusal(f'the section `{key}` selects `{selector}`; a section selects its own message.{key}')
+        chosen = iu.derive_unit_selection([u for u in units if selector in u.scope], selector)
+        for u in chosen:
+            status = iu.derive_status(u.tag, records)
+            if status != 'active':
+                raise Refusal(f'the section `{key}` selects {u.tag}, whose status is {status}: a template '
+                              f'selects active units only')
+        try:
+            out += [iu.render_unit(u, read_key, target) for u in chosen]
+        except iu.UnitRowError as e:
+            raise Refusal(str(e)) from None
+        kits |= {Path(u.path).parent.as_posix() for u in chosen}
+    if not kits:
+        raise Refusal(f'the section `{key}` selects no unit: scope a unit of its kit to message.{key}')
+    if len(kits) > 1:
+        raise Refusal(f'the section `{key}` selects units of {len(kits)} kits, {", ".join(sorted(kits))}: '
+                      f'a message is one kit\'s')
+    return '\n'.join(out), slots, kits.pop()
+
+
+def read_harness_scripts(target: Path) -> dict[str, str]:
+    """S4: `{script: path}` of the tracked `*.js` files holding a HARNESS_OPEN line, a script's `.template.js`
+    before its render. Two scripts of one name and kind refuse."""
+    done = subprocess.run(['git', '-C', str(target), 'grep', '-l', '-z', '-F', '-e', HARNESS_OPEN, '--', '*.js'],
+                          capture_output=True, stdin=subprocess.DEVNULL)
+    if done.returncode not in (0, 1):
+        raise Refusal(f'git grep for the harness regions failed: {done.stderr.decode("utf-8", "replace").strip()}')
+    found = {}
+    for rel in sorted(p for p in done.stdout.decode('utf-8', 'replace').split('\0') if p):
+        lines = (target / rel).read_text(encoding='utf-8').splitlines()
+        if not any(ln.strip() == HARNESS_OPEN for ln in lines):
+            continue
+        name = Path(rel).name
+        tpl = name.endswith('.template.js')
+        script = name[:-len('.template.js')] if tpl else name[:-len('.js')]
+        held = found.get(script)
+        if held and held.endswith('.template.js') == tpl:
+            raise Refusal(f'{held} and {rel} both hold the harness region of a script named {script}')
+        if held is None or tpl:
+            found[script] = rel
+    return found
+
+
+def read_fill_block(engine_dir: Path) -> str:
+    """S5: the hooks kit's `// >>> fillSlots` block of `render-message.js`, which each harness region carries."""
+    try:
+        hooks = resolve_kit_dir('hooks', 'render-message.js', engine_dir)
+    except LookupError as e:
+        raise Refusal(f'a harness region carries the fill of render-message.js, and {e}') from None
+    text = (hooks / 'render-message.js').read_text(encoding='utf-8').replace('\r\n', '\n')
+    m = re.search(r'^// >>> fillSlots\n.*?^// <<< fillSlots$', text, re.M | re.S)
+    if not m:
+        raise Refusal(f'{(hooks / "render-message.js").as_posix()} holds no `// >>> fillSlots` block')
+    return m.group(0)
+
+
+def build_message_region(text: str, prompts: dict, fill: str, rel: str) -> str:
+    """S4, S6: `text` with its harness region rewritten: `PROMPTS`, the fill block and `renderHarnessPrompt`."""
+    lines = text.replace('\r\n', '\n').split('\n')
+    a = next(i for i, ln in enumerate(lines) if ln.strip() == HARNESS_OPEN)
+    b = next((i for i in range(a + 1, len(lines)) if lines[i].strip() == HARNESS_CLOSE), None)
+    if b is None:
+        raise Refusal(f'{rel}: its harness region opens with {HARNESS_OPEN} and never closes with {HARNESS_CLOSE}')
+    body = [HARNESS_OPEN, 'const PROMPTS = ' + json.dumps(dict(sorted(prompts.items())), indent=2, ensure_ascii=False),
+            fill, HARNESS_RENDER, HARNESS_CLOSE]
+    return '\n'.join(lines[:a] + body + lines[b + 1:])
+
+
+def run_messages_scope(engine_dir: Path, target: Path, check: bool) -> int:
+    """The `messages` scope (TOOL-dWellOiledMachine-21 S4): each `hooks.` section of the hook-message template into
+    its kit's `messages.json`, and each `harness.<script>.` section of the harness-prompt template into that
+    script's region; written, or with `check` compared, exit 1 naming each file that differs. A tracked table
+    no section fills, and a region no section names, are rendered empty both ways: deleted, or red."""
+    iu = load_units_module()
+    tdir = resolve_tree_engine_dir(target) / 'templates'
+    sections = {lead: read_message_sections(tdir / name, lead, target) for lead, name in MESSAGE_TEMPLATES.items()}
+    tables, prompts = {}, {}
+    if any(sections.values()):
+        from policy_value import read_policy_value
+        read_key = functools.partial(read_policy_value, root=target)
+        try:
+            units, records = iu.read_units(target), iu.read_change_records(target)
+        except (ValueError, OSError) as e:   # UnitRowError, LevelError
+            raise Refusal(f'the units a message selects are unreadable: {e}') from None
+        for lead, secs in sections.items():
+            for key, lines in secs:
+                text, slots, kit = render_message_section(key, lines, units, records, read_key, target)
+                if lead == 'hooks':
+                    tables.setdefault(f'{kit}/{MESSAGES_TABLE}', {})[key] = {'text': text, 'slots': slots}
+                else:
+                    prompts.setdefault(key.split('.')[1], {})[key] = {'text': text, 'slots': slots}
+    want = {rel: json.dumps({'schema': 1, 'messages': dict(sorted(rows.items()))}, indent=2, ensure_ascii=False) + '\n'
+            for rel, rows in tables.items()}
+    prefix = iu.derive_kit_prefix()
+    held = [p for p in iu.run_git(target, 'ls-files', '-z', '--', f':(glob){prefix + "/" if prefix else ""}*/{MESSAGES_TABLE}')
+            .split('\0') if p]
+    orphans = sorted(p for p in held if p not in want)
+    scripts = read_harness_scripts(target)
+    gone = sorted(s for s in prompts if s not in scripts)
+    if gone:
+        raise Refusal(f'the harness section(s) of {", ".join(gone)} name a script holding no {HARNESS_OPEN} region')
+    fill = read_fill_block(engine_dir) if scripts else ''
+    for script, rel in sorted(scripts.items()):
+        want[rel] = build_message_region((target / rel).read_text(encoding='utf-8'), prompts.get(script, {}), fill, rel)
+    if not want and not orphans:
+        print('render-playbook: messages · unarmed: no message section, table or harness region in this tree')
+        return 0
+    drift = [rel for rel, text in sorted(want.items()) if not (target / rel).is_file()
+             or (target / rel).read_text(encoding='utf-8').replace('\r\n', '\n') != text]
+    if check:
+        for rel in drift:
+            print(f'render-playbook: messages · DRIFT {rel}: it differs from a render of the message templates and '
+                  f'their units; run --render-scope messages')
+        for rel in orphans:
+            print(f'render-playbook: messages · ORPHAN {rel}: no message section selects a unit of its kit; run '
+                  f'--render-scope messages')
+        print(f'render-playbook: messages · {len(want)} file(s) checked · {len(drift) + len(orphans)} drifted')
+        return 1 if drift or orphans else 0
+    for rel in drift:
+        (target / rel).parent.mkdir(parents=True, exist_ok=True)
+        (target / rel).write_text(want[rel], encoding='utf-8', newline='\n')
+    for rel in orphans:
+        (target / rel).unlink()
+    print(f'render-playbook: messages · wrote {len(drift)} of {len(want)} file(s)'
+          + ''.join(f'\n  wrote   {rel}' for rel in drift) + ''.join(f'\n  removed {rel}' for rel in orphans))
+    return 0
+
+
 def run_check_render(engine_dir: Path, gov_root: Path, target: Path, charter_path: Path,
                      scope: str | None, aliases: str | None, card: bool = False) -> int:
     """`--check-render`: one scope's compare, or with no scope the render gate: every scope, each instruction
@@ -3955,10 +4248,12 @@ def run_check_render(engine_dir: Path, gov_root: Path, target: Path, charter_pat
         return check_entry_scope()
     if scope == 'claims':
         return run_claims_scope(target)
+    if scope == 'messages':
+        return run_messages_scope(engine_dir, target, True)
     iu = load_units_module()
     from policy_value import PolicyRefused, read_policy_value
     rc = max(run_charter_scope(engine_dir, gov_root, target, charter_path, True),
-             check_entry_scope(), run_claims_scope(target))
+             check_entry_scope(), run_claims_scope(target), run_messages_scope(engine_dir, target, True))
     reds = iu.check_renderers(target)
     try:
         iu.read_change_records(target)
@@ -4318,7 +4613,8 @@ def main(argv: list[str]) -> int:
 
     if a.answers:
         try:
-            print(json.dumps(resolve_answers(engine_dir, gov_root, target, a.answers)))
+            print(json.dumps(resolve_answers(engine_dir, gov_root, target, a.answers,
+                                             a.user, a.node, a.fleet)))
         except Refusal as e:
             print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
             return 1
@@ -4329,6 +4625,8 @@ def main(argv: list[str]) -> int:
             return run_check_render(engine_dir, gov_root, target, charter_path, a.scope, a.aliases, a.card)
         if a.render_scope == 'entry-files':
             return run_entry_files(target, derive_entry_aliases(target, a.aliases), a.mode, a.force, a.card)
+        if a.render_scope == 'messages':
+            return run_messages_scope(engine_dir, target, False)
     except (Refusal, ValueError, OSError) as e:   # ValueError: the lock module's LevelError, LockError, UnitRowError
         print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
         return 1
@@ -4449,4 +4747,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.66"  # gov:kit playbook-render@1.66
+KIT_PLAYBOOK_RENDER_VERSION = "1.67"  # gov:kit playbook-render@1.67

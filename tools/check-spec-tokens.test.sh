@@ -1134,6 +1134,20 @@ git -C "$d" add -A >/dev/null
 arm "a waiver row keyed on the bare leg name does not consume a guards hit" 1 "$d" '[guards] `guarded leg <- '"${PFX}x/thing.sh"'`'
 git -C "$d" reset -q --hard "$clean"
 
+# TOOL-dWellOiledMachine-93 AC3 — a `New arm:` suite path stays OUT of the guards join: the arm path
+#       trips `guarded leg`, the leg line omits it, and Files touched names nothing under `<prefix>x/`,
+#       so no [guards] hit prints, while the covers join still reads the arm line through
+#       `design_lib.read_spec_arm_lines` and reds its dangling AC9. Staged red by having
+#       `read_spec_writes` return arm paths: the arm path joins the guard-legs join and [guards] prints.
+printf '%s\n' "$GUARD_LEGS" > "$d/${PFX}gate-legs.json"
+printf 'SPEC_GUARD_LEGS_CUTOFF="2026-09-01"\n' > "$d/.memory-tree.conf"
+write_files_touched '### Files touched (estimate)' '`'"${PFX}y/other.sh"'`'
+printf '\nNew arm: %sx/thing.sh · covers AC1 AC9 · a dangling id · none\n' "$PFX" >> "$spec"
+git -C "$d" add -A >/dev/null
+arm "TOOL-dWellOiledMachine-93 AC3 an arm path tripping an omitted guard is no [guards] hit, and its covers line is read" \
+  1 "$d" '`covers <- memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md AC9`' '[guards]'
+git -C "$d" reset -q --hard "$clean"
+
 # closing review F10's rule, for the new key — a non-ISO value is REFUSED, never armed.
 printf 'SPEC_GUARD_LEGS_CUTOFF="2026-9-8"\n' > "$d/.memory-tree.conf"
 git -C "$d" add -A >/dev/null
@@ -1220,13 +1234,15 @@ git -C "$d" reset -q --hard "$clean"
 #      assertion over the population, so the floor does not move with the manifest, one that the
 #      population is non-empty, and one that the graded count plus the PRINTED exemptions equals the
 #      manifest's own count — so no unannounced skip is left to grow.
-#      THE ONE EXEMPTION RULE is a ceiling, not a word: a leg whose argv carries a direct-check
-#      word (`--selftest`, `--fixture`, `fixture`) and whose manifest `ceiling` is at or under
-#      DIRECT_CHECK_BOUND is the seconds-long direct check the child prompt admits, exempt by that
-#      fact and printed with its ceiling. Such a leg ABOVE the bound is a suite by cost and is
-#      GRADED like every other leg: `check_bar` reads it from the set `derive_flag_suites` takes
-#      from the same manifest (TOOL-aClearedLedger-5), so no flag-form suite is declared by name
-#      and none is left uncounted. The bound is the manifest's own default ceiling, because a
+#      TWO EXEMPTION RULES, each printed with the leg's ceiling (TOOL-dWellOiledMachine-1016). ONE: a
+#      leg whose manifest `ceiling` is at or under DIRECT_CHECK_BOUND is the direct check the child
+#      prompt admits, whatever its words. TWO: a leg above the bound whose whole argv is `python` or
+#      `python3` and one `*_fixture.py` path. `check_bar` must not match that shape: a spec names such
+#      a script in prose, and a reader with no command head cannot tell the mention from a run. The
+#      gate guard has the head, and its row D6 refuses the run. Every other leg above the bound is a
+#      suite by cost and is GRADED: `check_bar` reads a flag form from the set `derive_flag_suites`
+#      takes from the same manifest (TOOL-aClearedLedger-5), so no flag-form suite is declared by
+#      name and none is left uncounted. The bound is the manifest's own default ceiling, because a
 #      bound under it exempts nothing and names every direct-check form. Declared:
 #        test_recall_floor.py — the pytest `test_*.py` convention, gov-only; a `test_*.py` shape
 #          would hit an adopter's single-file pytest run, which is exactly the direct check a spec
@@ -1242,7 +1258,7 @@ PARITY_EXEMPT="test_recall_floor.py"
 parity=$("$PY" -c 'import importlib.util, json, sys
 spec = importlib.util.spec_from_file_location("cst", sys.argv[1])
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-exempt = set(sys.argv[3].split()); bound = int(sys.argv[4]); words = set(sys.argv[5].split())
+exempt = set(sys.argv[3].split()); bound = int(sys.argv[4])
 rows = json.load(open(sys.argv[2], encoding="utf-8"))
 flags = m.derive_flag_suites(rows)
 legs = [l for l in rows if l.get("chunk") == "selftests"]
@@ -1252,12 +1268,14 @@ for l in legs:
     script = next((a.rsplit("/", 1)[-1] for a in l["argv"] if "/" in a), "")
     if script in exempt:
         seen.add(script); skipped.append("declared exempt (ceiling %ss): %s" % (ceil, cmd)); continue
-    if words & set(l["argv"]) and ceil <= bound:
-        skipped.append("a direct check at or under the %ss bound (ceiling %ss): %s" % (bound, ceil, cmd)); continue
+    if ceil <= bound:
+        skipped.append("a leg at or under the %ss bound (ceiling %ss): %s" % (bound, ceil, cmd)); continue
+    if len(l["argv"]) == 2 and l["argv"][0] in ("python", "python3") and l["argv"][1].endswith("_fixture.py"):
+        skipped.append("a bare fixture script (ceiling %ss): %s" % (ceil, cmd)); continue
     graded += 1
     if not m.check_bar(cmd, flags): bad.append(cmd)
 bad += ["(stale exemption: " + x + ")" for x in exempt - seen]
-print(len(legs)); print(graded); print(len(skipped)); print("\n".join(skipped)); print("--"); print("\n".join(bad))' "$LINT" "$LEGS" "$PARITY_EXEMPT" "$DIRECT_CHECK_BOUND" "$DIRECT_CHECK_WORDS")
+print(len(legs)); print(graded); print(len(skipped)); print("\n".join(skipped)); print("--"); print("\n".join(bad))' "$LINT" "$LEGS" "$PARITY_EXEMPT" "$DIRECT_CHECK_BOUND")
 parity=$(printf '%s\n' "$parity" | tr -d '\r')
 legn=$(printf '%s\n' "$parity" | sed -n 1p); popn=$(printf '%s\n' "$parity" | sed -n 2p); skipn=$(printf '%s\n' "$parity" | sed -n 3p)
 printf '%s\n' "$parity" | sed -n '4,/^--$/p' | sed '$d' | sed 's/^/          skip: /'

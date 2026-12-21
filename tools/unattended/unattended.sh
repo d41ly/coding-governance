@@ -26,12 +26,13 @@
 #   unattended.sh --trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...   # fire a review: print its call's pin, trigger and review policy
 #   unattended.sh --recommend <slug> --stage <s> [--reason <text> --verdict review|no-review]   # score a stage exit's review, or record its role's reason
 #   unattended.sh --fix-pass <slug> --unit <id> --reds <N>   # record one fix pass against a unit's acceptance, N its criteria still red
-#   unattended.sh --exhausted <slug>                       # end a build whose rework budget is spent: park its ending, print its act
+#   unattended.sh --exhausted <slug> [--by <cause>]        # end a build whose rework budget is spent, or with --by spend-cap one its spend cap ended: park its ending, print its act
 #   unattended.sh --abort <slug> --reason <text>           # end it, with the reason on the record
 #   unattended.sh --hold <slug> --code <c> --until <cond> --reason <text> --reaped <id>|--keepalive-unreachable <node> [--pending-run <runId>]
 #   unattended.sh --handoff <slug> --code owner-landing|owner-decision --reason <text> --reaped <id>|--keepalive-unreachable <node>   # HELD for an owner to land or decide
 #   unattended.sh --settle <slug>                          # write what git proves: a landed hand-off LANDED, or where an ended run's work landed
-#   unattended.sh --resume <slug> --scheduled <held-at> --keepalive-id <id>   # the restart a durable schedule files
+#   unattended.sh --resume <slug> --scheduled <held-at> --keepalive-id <id>   # the restart the node tick launches for a hold
+#   unattended.sh --restart-prompt <slug>                  # the three prompt lines of a HELD run's restart, for the node tick
 #   unattended.sh --attest <slug> --item <item> [--value <text>]  # the agent-checked DoD items
 #   unattended.sh --record-piece <slug> --path <p> --leg <n> --verdict <PASS|FAIL|NA> [--records-root <dir> [--playbook-sha <sha>] [--run <id>]]
 #   unattended.sh --record-set <slug> --leg <n> --verdict <PASS|FAIL|NA> [--records-root <dir> [--run <id>] [--set <hashes>]]
@@ -45,21 +46,27 @@
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
+#   unattended.sh --lease fields <key>...                          # the named record keys of every lease, read-only, one TAB-separated line each, its name first; or `lease — none`
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
-#   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>
+#   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
+#   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, 2 refused or not done
+#   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>; `unit <slug> <id>` fences a unit branch's push on its unit lease
 #   unattended.sh --register decision <build> <item> <fork> <file> # one create-only decision on the remote, keyed by item and fork; 0 written, 1 exists, 2 not written
 #   unattended.sh --register problem <subject> <item> <file>       # one create-only problem on the remote, its id from the filing and its text; the same exits
-#   unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] <body file>   # one message on this session's own mail ref; 0 posted, 1 duplicate or lost, 2 not written; `mail — off` exit 2 while RUN_CLAIMS is not on
+#   unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] [--deadline <utc>] <body file>   # one message on this session's own mail ref, --deadline its own UTC deadline in whole seconds; 0 posted, 1 duplicate or lost, 2 not written; `mail — off` exit 2 while RUN_CLAIMS is not on
 #   unattended.sh --mail read <who> [--open] [--ids] [--local] [--sent]   # the mailbox of a build or a recipient, one TAB row per message; --open the open rows, --ids their ids on one line or none, --local the node's cache with no fetch, --sent a build's own sent messages, whoever they were addressed to
 #   unattended.sh --mail ack <slug> [<id> ...]                     # an ack of each message addressed to <slug>, posted to its sender's build, every ack landing in one ref update or none; an already-acked id skipped on stderr; 0 posted, or no id left and nothing written; 1 a lost write; 2 a refusal, a duplicate among them
 #   unattended.sh --mail answer <slug> <question id> <body file> [--cite <path>@<sha>]...   # an answer to a question addressed to <slug>, posted to its asker's build; 1 the question no longer open, else the post's exits
 #   unattended.sh --mail notice <slug> [--item <instance key>] [--local] [--ring <ref> <id>]   # the build's unread mail as mailbox.notice says, one line, its stamp rewritten after a fetch; 0 shown, off or the local copy, 2 not read
+#   unattended.sh --mail landing <slug> <landed sha>               # the landed notice to each dependent, built for the lander's one atomic push and written to no ref; one `notice —` line; 0 built or none, 2 not built
 #   unattended.sh --card-ref write <slug> --message <file>         # the build card's ref on the remote, by compare-and-swap; `card-ref — off` while RUN_CLAIMS is not on; 0 written, 1 lost, 2 not written
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
-#   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote
+#   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
+#   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
 #   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
 #   unattended.sh --request-consent <content key>                  # the consent predicate, read-only: 0 this session typed the request here, 1 relayed
+#   unattended.sh --request-check <content key>                    # the request ref's proof checked after one bounded fetch: 0 proven, 1 unproven, 2 not read
 #   unattended.sh --beat <slug>                                    # the tick's heartbeat: renew a LIVE run's own claim when due
 #   unattended.sh --feed check [<file>]                            # the node's change feed held to the governance refs this clone holds; exit 1 naming each finding
 #   unattended.sh --feed rebuild                                   # write that feed from those refs where none is present; exit 2 naming one that is
@@ -98,7 +105,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.152 # gov:kit unattended@1.152 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.153 # gov:kit unattended@1.153 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -143,10 +150,10 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
+VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-draw --entry-claim --request-consent --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -632,9 +639,10 @@ TASK_STALL_BOUND_DEFAULT=5400
 # gap at which a restarted session is not simply re-asking the question the hold just answered.
 # 6 holds: the no-progress ceiling. A run that has held six times with nothing changed but its own
 # records is not waiting on anything a seventh session will find. Both are the owner's figures,
-# TOOL-dDerivedDocket-5.
-RESUME_SCHEDULE_DELAY_DEFAULT=1800
-RESUME_SCHEDULE_LIMIT_DEFAULT=6
+# TOOL-dDerivedDocket-5. Kit constants since TOOL-dWellOiledMachine-28 S7 retired the conf keys that
+# carried them, PINNED at the defaults those keys had: the node tick is the restart's carrier.
+HOLD_FIRE_DELAY_SECONDS=1800
+HOLD_STREAK_LIMIT=6
 # EVERY remote observation goes through here, and the source-level arm asserts that no `ls-remote`
 # appears outside it. Three bounds, because no single mechanism covers every transport: the outer
 # wall clock catches blackholed packets, `http.lowSpeed*` catches an HTTP server that accepts and
@@ -744,7 +752,7 @@ MEMORY_ROOT=memory; LANDER=""; LANDER_MODE=""; SELFTESTS_OWED_PATHS=""; BYPASS_B
 KEEPALIVE_CREATE=""; KEEPALIVE_DELETE=""; KEEPALIVE_INTERVAL=""; PHASES_EXTRA=""; DOD_EXTRA=""; DIRECTIVES_EXTRA=""; ANCHOR_SCOPE=""; UNITS_REGION_CUTOFF=""; SHARED_RECORDS="$SHARED_RECORDS_UNDECLARED"; GENERATED_INDEXES=""; SPEC_THIN_CUTOFF=""
 HALT_CODES_EXTRA=""; HALT_FLOOR=""; LANDER_MARKER=""; RECALL_CLI=""; MAP_CLI=""; SPEC_TOKENS_CLI=""
 ASKS_CMD=""; HELD_CI_WORKFLOW=""; HOLD_CODES_EXTRA=""; HOLD_FLOOR=""; LANDED_FACTS_CUTOFF=""; GATE_POLICY_FILE=""; PROCMON_CMD=""; HANDOFF_CUTOFF=""
-RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE=""; RESUME_SCHEDULE_DELETE=""; RESUME_SCHEDULE_DELAY=""; RESUME_SCHEDULE_LIMIT=""; RUN_CLAIMS=""
+RUN_CLAIMS=""
 GATE_BOUND=""; GATE_WALL=""; GATE_PROFILE_CMD=""; UNIT_STALL_BOUND=""; TASK_STALL_BOUND=""; RESUME_STALE_BOUND=""; RESUME_ATTEMPTS=""; RESUME_TURNS=""
 DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES=""; PROMPT_BRIEF_CUTOFF=""; PROMPT_BRIEF_SKELETON_CUTOFF=""; RUNLOG_SESSION_VARS=""; RUNLOG_SWITCH=${GOV_RUNLOG:-}
 # TOOL-dLoggedFlight-2 - the run log's two inputs, on the init block's LAST line so
@@ -756,7 +764,7 @@ DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES
 # SPEC_AUDIT_DEFAULT (TOOL-aBlindedTrial-7) is defaulted here like its neighbours so
 # check-driver-populations.sh sees it, but the value THIS source binds decides nothing: check_authorization re-reads the key
 # from the conf blob at the pinned BASE, because a run could blank its working copy to opt out.
-# ASKS_CMD, the HOLD pair, LANDED_FACTS_CUTOFF and the RESUME_SCHEDULE keys sit on the block's own
+# ASKS_CMD, the HOLD pair and LANDED_FACTS_CUTOFF sit on the block's own
 # lines as well, and the reason each carried on a comment beside its line is kept here instead: a
 # comment inside the block ends check-driver-populations.sh's contiguous read, and every key under it
 # would then read as undefaulted.
@@ -769,10 +777,6 @@ DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES
 #   * HOLD_CODES_EXTRA and HOLD_FLOOR - the HOLD vocabulary's project half, and its shrink-only
 #     floor. Spelled beside the halt keys and never merged with them: a halt code ENDS a run and a
 #     hold code PAUSES one, and one list would let a pause be recorded as an ending.
-#   * RESUME_SCHEDULE and the four keys beside it (TOOL-dDerivedDocket-5) - the DURABLE RESUME
-#     SCHEDULE. A switch, a declared carrier tool pair and two numeric bounds. The pair is NAMED and
-#     never called: the driver records and prints what the agent files, exactly as it does for the
-#     keepalive, because no script reaches a harness scheduler.
 #   * LANDED_FACTS_CUTOFF (TOOL-dDerivedDocket-22 S10) - the date from which the landed fact-set
 #     arm grades a record, read here because `--preflight` refuses to retire a record that arm
 #     would red. Blank turns both halves off.
@@ -836,22 +840,6 @@ if [ "$LANDER_MODE" = in-place ] && [ -z "$LANDER" ]; then
   echo "unattended: REFUSING - LANDER_MODE is 'in-place' and this project declares no LANDER, but every step of that mode is a call into one: there is nothing to prepare the merge, nothing to ask about it and nothing to push it." >&2
   RUNLOG_CLEAN=1; exit 2
 fi
-# TOOL-dDerivedDocket-5 - THE AUTO-RESUME SWITCH, written on the marked pattern above it so the kit
-# gate READS the closed set and the default off these two lines instead of retyping them. A value
-# outside the set is a REFUSAL and never a fallback, for LANDER_MODE's reason: a misspelling falling
-# through to `off` would silently un-owe every restart in a fleet that declared one.
-#
-# BLANK IS `on` AND SAYS SO. The owner ruled this feature on in the kit and in this repo, overriding
-# charter section 9's default-off gate for it alone, and a defaulted switch nobody announced would be
-# that override happening silently - which is the one shape the ruling refused.
-case "$RESUME_SCHEDULE" in
-  "") RESUME_SCHEDULE=on   # gov:resume-schedule-default
-      echo "unattended: NOTE - this project declares no RESUME_SCHEDULE, so it takes the kit default 'on': a hold that owes a restart prints one for the agent to file. Declare one in $CONF to change it." >&2 ;;
-  # gov:resume-schedule-set
-  on|off) ;;
-  *) echo "unattended: REFUSING - RESUME_SCHEDULE is declared as '$RESUME_SCHEDULE', which is outside the closed set 'on off'. A switch that cannot be resolved is a restart policy nobody declared." >&2
-     RUNLOG_CLEAN=1; exit 2 ;;
-esac
 # TOOL-aGraftedHelix-1 S16 - THE RUN-CLAIM SWITCH, and it lands DARK. The charter's [small] practice
 # puts risky behaviour behind a default-off switch, and no owner ruling of TOOL-dDerivedDocket-5's
 # shape turns this one on in the kit, so BLANK OR ABSENT IS `off`: an adopter whose conf predates
@@ -879,8 +867,6 @@ esac
 # `RESUME_ATTEMPTS` and `RESUME_TURNS` through the same function, and a bound read spelled twice is
 # two answers to one question. The calls below stay here; the contract they rely on — the
 # caller has sourced its conf into THIS shell and named it in `CONF` — is stated on the function.
-read_bound_key RESUME_SCHEDULE_DELAY "$RESUME_SCHEDULE_DELAY_DEFAULT" seconds "a probe hold fires its restart at the kit default of ${RESUME_SCHEDULE_DELAY_DEFAULT}s after it was taken"
-read_bound_key RESUME_SCHEDULE_LIMIT "$RESUME_SCHEDULE_LIMIT_DEFAULT" holds "a run that cannot move stops owing restarts after the kit default of $RESUME_SCHEDULE_LIMIT_DEFAULT consecutive holds"
 read_bound_key GATE_BOUND "$GATE_BOUND_DEFAULT" seconds "a declared command is bounded at the kit default of ${GATE_BOUND_DEFAULT}s"
 # TOOL-aBriskPreflight-7 - THE TWO WALL-CLOCK CEILINGS, and the per-spawn cost both were derived to
 # tolerate. FILE CONSTANTS on REMOTE_BOUND's argument: a ceiling raisable from the environment leaves
@@ -936,7 +922,7 @@ PLAN_PATHS=""
 PLAN_ASKS=""
 RV_SUBJECT=""; RV_BLOCKERS=""; RV_DISPOSITION=""; RV_HIGHS=""; RV_MINORS=""; RV_FOLDED=""; RV_PROMOTED=""
 RV_RHIGHS=""; RV_RMINORS=""; FP_REDS=""
-TR_CAUSE=""; TR_PINS=(); RC_STAGE=""
+TR_CAUSE=""; TR_PINS=(); RC_STAGE=""; EX_BY=""; EX_BY_SET=""
 M="$MEMORY_ROOT"
 # SHARED_RECORDS's DEFAULT IS RESOLVED HERE, not in the block above, because it is expressed in terms
 # of MEMORY_ROOT and the conf is what sets that. Computed before the source it baked in this kit's own
@@ -983,6 +969,15 @@ check_run_state() { # run-state file · what there is no run for -> 0 when the f
   [ -f "$rsf" ] && return 0
   # NAMED, never positional, in the message: check-arms drops `$what` from the signature and not `$2`.
   fail 10 "no run-state file, so there is no $what: $rsf"
+  return 1
+}
+# TOOL-dWellOiledMachine-36 - THE PHASELESS RECORD'S ONE REFUSAL, shared by --report and --resume, whose two
+# byte-identical sites merged here to pay for the node-floor refusal under the driver's refusal ceiling.
+check_phase_declared() { # run-state file · its phase -> 0 when the phase is non-empty, else check 10 and 1
+  local rsf="$1"
+  [ -n "$2" ] && return 0
+  # NAMED, never positional, in the message, for check_run_state's reason.
+  fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rsf"
   return 1
 }
 # TOOL-aSparedSpawn-14 S8 - THE REQUIRED FLAGS, DECLARED ONCE: one row per verb, the verb and then
@@ -1257,6 +1252,9 @@ REVIEW_BLOCKS_DEFAULT="every-review"
 # THE CAUSES A REVIEW FIRES ON (TOOL-dDeclaredLoop-20 S2), the closed set `--trigger --cause` takes and
 # `tier2-review.js` checks as `TRIGGERS`: owed by the method, an opt-in, a recommendation, a placement.
 TRIGGER_CAUSES="owed opt-in recommendation placement"
+# THE CAUSES A BUILD ENDS ON WHILE REWORK BUDGET REMAINS (TOOL-dWellOiledMachine-990 S1), the closed set
+# `--exhausted --by` takes: the spend cap, whose check calls the form once it reports the cap reached.
+EXHAUSTED_CAUSES="spend-cap"
 # THE CHAIN RECORD'S GRAMMAR, ONE SPELLING EACH (TOOL-dFoldedAudit-15 S22): `_ids_of`, `write_chain_round`
 # and `derive_chain_verdict` read these, the awk through `-v` and dynamic regexes. Which two severities
 # are major stays in that awk, because it asks a different question from which four exist.
@@ -1457,7 +1455,7 @@ resolve_resume_fire() { # release condition · held-at
       want=$(date -u -d "${cond#after }" +%s 2>/dev/null) || want=""
       case "$want" in ""|*[!0-9]*) RS_DEAD="date -u -d over the release condition"; return 1 ;; esac
       [ "$want" -le "$base" ] && want=$(( base + 60 )) ;;
-    *) want=$(( base + RESUME_SCHEDULE_DELAY )) ;;
+    *) want=$(( base + HOLD_FIRE_DELAY_SECONDS )) ;;
   esac
   RS_FIRE=$(date -u -d "@$want" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) || RS_FIRE=""
   [ -n "$RS_FIRE" ] || { RS_DEAD="date -u -d @<epoch>"; return 1; }
@@ -1485,18 +1483,15 @@ resolve_hold_streak() { # slug · run-state file · HEAD sha -> prints the strea
   [ -n "$changed" ] && { printf '1\n'; return 0; }
   printf '%s\n' "$(( n + 1 ))"
 }
-# THE REAP LIST the keepalive-reaped attestation is made over, DERIVED from the record's own hold
-# rows and never a second fact. An agent attests over a list it was SHOWN, because a durable task
-# outliving the run under a green attestation is the exact failure that item exists to catch.
+# THE REAP LIST the keepalive-reaped attestation is made over. An agent attests over a list it was
+# SHOWN, because a scheduled job outliving the run under a green attestation is the exact failure that
+# item exists to catch.
 print_reap_targets() { # run-state file · slug
-  local rel="$1" slug="$2" ka owed
+  local rel="$1" ka
   fact "$rel" keepalive >/dev/null; ka=$_fact
-  owed=$(grep -cE '^[0-9][0-9-]*T[0-9:]*Z hold · item .* · resume unattended-resume-' "$rel" 2>/dev/null || true)
-  if [ "${owed:-0}" -gt 0 ]; then
-    printf 'unattended: the reap list this attestation is made over — keepalive %s · durable schedule %s, owed by %s hold row(s) of this run\n' "${ka:-none}" "$(resume_schedule_name "$slug")" "$owed"
-  else
-    printf 'unattended: the reap list this attestation is made over — keepalive %s · no durable schedule: no hold of this run owed one\n' "${ka:-none}"
-  fi
+  # The keepalive alone since TOOL-dWellOiledMachine-28 S7: a hold's restart is the node tick's, and
+  # no agent files a durable task to reap.
+  printf 'unattended: the reap list this attestation is made over — keepalive %s\n' "${ka:-none}"
 }
 # TOOL-aMendedFleet-49 - THE DRIFT DELTA the close's bar left behind, BASE..HEAD, read by the drift
 # kit's own `--delta` from the history its `--check` appends. REPORT ONLY: it never writes, never
@@ -2087,7 +2082,8 @@ write_grant_authority() { # slug · run-branch · phase · base -> 0 when the ru
 # REMOTE_BOUND's argument that a bound raisable from the environment leaves no diff behind.
 REAP_BOUND=120
 # `read_proc_token` and `check_proc_gone`, the procfs readers this ledger and the directory lock share,
-# are defined in the `gov_feed_sh` block below (TOOL-dPlacedRequest-24).
+# are defined in the `gov_feed_sh` block of `lib-unattended.sh`, sourced above (TOOL-dPlacedRequest-24,
+# TOOL-dWellOiledMachine-83).
 resolve_procs_path() { # slug -> the process ledger's path on this node, beside the landed log
   local _pp; _pp=$(resolve_landed_log "$1") || return 1
   printf '%s/%s.procs\n' "${_pp%/*}" "$1"
@@ -2460,6 +2456,9 @@ CLAIM_NS="refs/gov/runs"
 CLAIM_CACHE="refs/gov/remote/runs"
 LEASE_NS="refs/gov/leases"
 LEASE_CACHE="refs/gov/remote/leases"
+# The node beat's keys, `NODE_BEAT_KEYS` of the runtime kit's beat.py in its order: `read_claims` keeps
+# them as fields 21 to 27 and `print_lease_fields` admits them (TOOL-dWellOiledMachine-1007).
+LEASE_NODE_KEYS="node-capacity node-free-slots node-load node-load-source node-hold node-plan node-unaccounted"
 LEASE_REF=""
 CR_NAME=""; CR_URL=""
 CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""; CL_QUEUED=""; GQ_HOLD=""; GQ_DIR=""
@@ -2531,13 +2530,18 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
 # TOOL-dPlacedRequest-16: `released` joins the status set with the verdict `released`, a hand-over
 # any mode takes; and the walk's renewing beat leaves as a NINETEENTH field, `beat-sha`, after the
 # eighteen above, so the draw's hold is aged over the same beat with no second walk.
+# TOOL-dWellOiledMachine-15 S5: the walk also reads that beat's `clock-offset` and `beat-utc`, the offset
+# leaving as a TWENTIETH field, and a `live` row is `stale` too once its corrected age exceeds the bound.
 # TOOL-dPlacedRequest-41 S1: a `cached` read handed CL_QUEUED, `<ref> TAB <commit>`, the newest
 # queued commit of the one ref an offline write is about to build on, reads that commit's record in
 # place of the ref's cached tip, one `git cat-file`, and moves no ref: the commit stays a local object.
 # TOOL-dPlacedRequest-19 S4: a lease tail `request/<content key>` is kind `request`, slug `-`, named by
 # its tail as a cadence lease is; the fetch's refspecs are unchanged, so no request record is read here.
+# TOOL-dWellOiledMachine-1007 S1: the keys of LEASE_NODE_KEYS leave as fields TWENTY-ONE to TWENTY-SEVEN,
+# in that order, read from the row's own tip and `-` where it holds none. A key the record repeats, as
+# `node-hold` and `node-plan` do, keeps every value, joined by `; `.
 read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WHY
-  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" own=- _st=$status _nc=${#RUNLOG_CHECKS[@]}
   CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""
   # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
   # count's own refusal is swallowed, status and run-log entry included, and reaches CL_WHY instead.
@@ -2554,7 +2558,9 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   elif ! d=$(mktemp -d); then
     CL_WHY="cannot create a scratch directory to bound the claim read in"
   elif [ "$pol" != cached ]; then
-    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$LEASE_NS/*:$LEASE_CACHE/*" && rc=0 || rc=$?
+    # TOOL-dWellOiledMachine-55 S6: the lease half of the fetch reads where `derive_store_ref` writes.
+    derive_store_ref "$LEASE_NS/*" >/dev/null
+    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$STORE_REF:$LEASE_CACHE/*" && rc=0 || rc=$?
     case "$rc" in
       0) ;;
       124) CL_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL"; CL_OFFLINE=1 ;;
@@ -2579,10 +2585,10 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   # a queued record's `last-fetch`, which `write_gov_queue` ages.
   if [ "$pol" != cached ] && [ -n "${GOVFEED_DIR%$'\r'}" ]; then
     TZ=UTC printf -v lf '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-    CL_LFT=""
+    unset CL_LFT
     { derive_temp_path CL_LFT "${GOVFEED_DIR%$'\r'}/gov-last-fetch" && printf '%s\n' "$lf" >"$CL_LFT" \
       && mv -f "$CL_LFT" "${GOVFEED_DIR%$'\r'}/gov-last-fetch"; } 2>/dev/null \
-      || { [ -z "$CL_LFT" ] || rm -f "$CL_LFT"; }
+      || { [ -z "${CL_LFT:-}" ] || rm -f "$CL_LFT"; }
   fi
   GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "$CLAIM_CACHE/" "$LEASE_CACHE/" >"$d/refs" 2>/dev/null
   if [ "$pol" = cached ] && [ -n "${CL_QUEUED#*$'\t'}" ]; then
@@ -2594,9 +2600,9 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   fi
   # PATHS REACH awk THROUGH THE ENVIRONMENT: `-v` processes escapes, and a Windows TMPDIR's
   # backslashes turned `\Users` into `Users` and the stamps into a file nobody read.
-  CL_TIPS="$d/tips" awk -v rns="$CLAIM_CACHE/" -v lns="$LEASE_CACHE/" -v rfe="$CLAIM_NS/" -v lfe="$LEASE_NS/" "$CLAIM_KV_AWK"'
+  CL_TIPS="$d/tips" awk -v rns="$CLAIM_CACHE/" -v lns="$LEASE_CACHE/" -v rfe="$CLAIM_NS/" -v lfe="$LEASE_NS/" -v nks="$LEASE_NODE_KEYS" "$CLAIM_KV_AWK"'
     function dash(x) { return x == "" ? "-" : x }
-    function flush(  k, ok, st, i, nm, kd, sl, f2, ep, ko) {
+    function flush(  k, ok, st, i, nm, kd, sl, f2, ep, ko, nc) {
       if (ref == "") return
       ok = 1
       for (k in want) if (!(k in v)) ok = 0
@@ -2616,18 +2622,22 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
         if (v["slug"] != nm) ok = 0
         f2 = v["node"]; ep = ("epoch" in v ? v["epoch"] : "0"); ko = "-"
       }
-      row[++nr] = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", nm, dash(f2), dash(st), sha, dash(v["session"]), dash(v["keepalive"]), dash(v["host"]), dash(v["lease-utc"]), dash(v["beat-utc"]), ok, (lease ? lfe : rfe) tail, dash(ep), ko, dash(v["renews"]), dash(v["witness"]), dash(v["offer"]), dash(v["offer-deadline"]), dash(v["last-fetch"]))
+      nc = ""; for (i = 1; i <= nn; i++) nc = nc "\t" dash(nv[N[i]])
+      row[++nr] = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s%s", nm, dash(f2), dash(st), sha, dash(v["session"]), dash(v["keepalive"]), dash(v["host"]), dash(v["lease-utc"]), dash(v["beat-utc"]), ok, (lease ? lfe : rfe) tail, dash(ep), ko, dash(v["renews"]), dash(v["witness"]), dash(v["offer"]), dash(v["offer-deadline"]), dash(v["last-fetch"]), nc)
       old[nr] = !lease; who[nr] = nm; tip[nr] = sha
     }
     BEGIN { split("slug node host session keepalive status lease-utc beat-utc", K, " "); for (j in K) want[K[j]] = 1
             split("epoch kind fleet-tag renews witness offer offer-deadline last-fetch", E, " "); for (j in E) more[E[j]] = 1
-            for (j in want) rk[j] = 1; for (j in more) rk[j] = 1 }
+            for (j in want) rk[j] = 1; for (j in more) rk[j] = 1
+            nn = split(nks, N, " "); for (j = 1; j <= nn; j++) nk[N[j]] = 1 }
     /^\001/ { flush(); split(substr($0, 2), a, "\t"); ref = a[1]; sha = a[2]
               lease = (index(ref, lns) == 1); tail = substr(ref, length(lease ? lns : rns) + 1)
-              split("", v); hdr = ""; head = 1; next }
+              split("", v); split("", nv); hdr = ""; head = 1; next }
     { sub(/\r$/, "")
       if (head) { hdr = $0; head = 0; next }
-      read_kv($0, rk, v, 0) }
+      read_kv($0, rk, v, 0)
+      split("", one); read_kv($0, nk, one, 0)
+      for (k in one) nv[k] = (k in nv) ? nv[k] "; " one[k] : one[k] }
     END { flush(); for (j = 1; j <= nr; j++) if (!(old[j] && (who[j] in lb))) { print row[j]; print tip[j] > ENVIRON["CL_TIPS"] } }' "$d/refs" >"$d/rows"
   if [ -s "$d/rows" ]; then
     read_lease_bound expiry >/dev/null || LB_VALUE=""
@@ -2661,7 +2671,7 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
     [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
     [ -z "${GOVFEED_DIR%$'\r'}" ] || fd="${GOVFEED_DIR%$'\r'}/gov-feed.log"
     { GIT log --first-parent --format='%x01%H %P%n%B' --stdin <"$d/tips" 2>/dev/null; printf '\002%s\n' "$?"; } 2>/dev/null \
-      | CL_ROWS="$d/rows" CL_FEED="$fd" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_PAIRS="$d/pairs" CL_WALK="$d/walk" \
+      | CL_ROWS="$d/rows" CL_FEED="$fd" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_PAIRS="$d/pairs" CL_WALK="$d/walk" CL_SKEW="$d/skew" \
         awk -v thr="$thr" "$CLAIM_KV_AWK"'
       function stop(i, b) { if (i in bt) return; bt[i] = b; nd++ }
       function step(i, c) {
@@ -2679,11 +2689,12 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
       function read_commit(  n, w, j) {
         if (cc == "") return
         kn[cc] = 1; par[cc] = cp; ep[cc] = cv["epoch"] + 0; if ("renews" in cv) rn[cc] = cv["renews"]
+        if ("clock-offset" in cv) co[cc] = cv["clock-offset"]; if ("beat-utc" in cv) bu[cc] = cv["beat-utc"]
         w = wt[cc]; delete wt[cc]; n = split(w, ws, " ")
         for (j = 1; j <= n; j++) step(ws[j] + 0, cc)
         cc = ""
       }
-      BEGIN { wk["epoch"] = 1; wk["renews"] = 1
+      BEGIN { wk["epoch"] = 1; wk["renews"] = 1; wk["clock-offset"] = 1; wk["beat-utc"] = 1
               while ((getline l < ENVIRON["CL_ROWS"]) > 0) {
                 sub(/\r$/, "", l); split(l, f, "\t"); nr++; tp[nr] = f[4]; rf[nr] = f[11]; od[nr] = f[4]; want[f[11]] = 1
                 if (f[10] != 1) stop(nr, f[4]); else wt[f[4]] = wt[f[4]] " " nr }
@@ -2702,29 +2713,47 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
             print ((nd == nr || rc == "0") ? "ok" : "dead") > ENVIRON["CL_WALK"]
             for (i = 1; i <= nr; i++) { b = (i in bt) ? bt[i] : od[i]
               print rf[i] "\t" tp[i] > ENVIRON["CL_PAIRS"]; print rf[i] "\t" b > ENVIRON["CL_PAIRS"]
-              print ((b in rn) && rn[b] == "-") > ENVIRON["CL_NEVER"]; print b > ENVIRON["CL_BEATS"] } }'
+              print ((b in rn) && rn[b] == "-") > ENVIRON["CL_NEVER"]; print b > ENVIRON["CL_BEATS"]
+              print ((b in co) ? co[b] : "-") "\t" ((b in bu) ? bu[b] : "-") > ENVIRON["CL_SKEW"] } }'
     CL_WALK=""; [ ! -f "$d/walk" ] || CL_WALK=$(<"$d/walk"); [ "$CL_WALK" = ok ] || alive=0
     read_first_seen <"$d/pairs" >"$d/seen"
-    awk 'BEGIN { print "now" } $0 != "-"' "$d/seen" >"$d/stamps"
+    # THE CORRECTED STAMP (TOOL-dWellOiledMachine-15 S5): only where some renewing beat carries a numeric
+    # `clock-offset` and a `beat-utc` of the one shape is this node's own offset read, one facts spawn;
+    # each such beat's `beat-utc` then joins the one `date` after the sightings, in row order.
+    own=-
+    if [ -f "$d/skew" ] && awk -F'\t' '{ sub(/\r$/, "") } $1 ~ /^-?[0-9]+$/ && $2 ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/ { f = 1 } END { exit !f }' "$d/skew"; then
+      own=$(run_node_facts offset) || own=-
+      own=${own%$'\r'}; [[ $own =~ ^-?[0-9]+$ ]] || own=-
+    fi
+    CL_SKEW="$d/skew" awk -v own="$own" '
+      BEGIN { print "now" } $0 != "-"
+      END { if (own != "-") while ((getline l < ENVIRON["CL_SKEW"]) > 0) { sub(/\r$/, "", l); split(l, s, "\t")
+              if (s[1] ~ /^-?[0-9]+$/ && s[2] ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) print s[2] } }' "$d/seen" >"$d/stamps"
     date -u -f "$d/stamps" +%s >"$d/ages" 2>/dev/null || alive=0
     nask=$(grep -c '' "$d/stamps"); ngot=$(grep -c '' "$d/ages")
     [ "$nask" = "$ngot" ] || alive=0
-    CL_AGES="$d/ages" CL_SEEN="$d/seen" CL_NEVER="$d/never" CL_BEATS="$d/beats" awk -F'\t' -v OFS='\t' -v alive="$alive" -v bound="$LB_VALUE" '
+    # THE TWO RULES (TOOL-dWellOiledMachine-15 S5, v2:1160): a row is `stale` when the observer age of its
+    # renewing beat OR its corrected age, (now + own offset) - (beat-utc + holder offset), exceeds the
+    # bound; with either offset `-` the observer rule judges alone. The holder's offset leaves as field 20.
+    CL_AGES="$d/ages" CL_SEEN="$d/seen" CL_NEVER="$d/never" CL_BEATS="$d/beats" CL_SKEW="$d/skew" awk -F'\t' -v OFS='\t' -v alive="$alive" -v bound="$LB_VALUE" -v own="$own" '
       BEGIN { if (alive) while ((getline l < ENVIRON["CL_AGES"]) > 0) age[++na] = l
               m = 1; while ((getline l < ENVIRON["CL_SEEN"]) > 0) { sub(/\r$/, "", l); at[++ns] = (l == "-" ? 0 : ++m) }
               while ((getline l < ENVIRON["CL_NEVER"]) > 0) nv[++nn] = l + 0
-              while ((getline l < ENVIRON["CL_BEATS"]) > 0) { sub(/\r$/, "", l); bs[++nb] = l } }
-      { a = "-"; t = at[2 * NR - 1]; r = at[2 * NR]
-        if (alive && $10 == 1 && t > 0 && r > 0) { a = age[1] - age[t]; if (a < 0) a = 0; ra = age[1] - age[r]; if (ra < 0) ra = 0 }
+              while ((getline l < ENVIRON["CL_BEATS"]) > 0) { sub(/\r$/, "", l); bs[++nb] = l }
+              while ((getline l < ENVIRON["CL_SKEW"]) > 0) { sub(/\r$/, "", l); split(l, s, "\t"); ho[++nk] = (s[1] ~ /^-?[0-9]+$/ ? s[1] : "-")
+                if (own != "-" && ho[nk] != "-" && s[2] ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) ci[nk] = ++m } }
+      { a = "-"; t = at[2 * NR - 1]; r = at[2 * NR]; ca = ""
+        if (alive && $10 == 1 && t > 0 && r > 0) { a = age[1] - age[t]; if (a < 0) a = 0; ra = age[1] - age[r]; if (ra < 0) ra = 0
+          if (ci[NR] > 0) ca = (age[1] + own) - (age[ci[NR]] + ho[NR]) }
         if ($10 != 1 || a == "-") { vd = "unknown"; a = "-" }
         else if ($3 == "held") vd = "held"
         else if ($3 == "released") vd = "released"
         else if ($3 == "landed" || $3 == "aborted" || $3 == "withdrawn") vd = "terminal"
         else if (nv[NR]) vd = "live"
         else if (bound == "") vd = "unknown"
-        else if (ra + 0 <= bound + 0) vd = "live"
+        else if (ra + 0 <= bound + 0 && (ca == "" || ca + 0 <= bound + 0)) vd = "live"
         else vd = "stale"
-        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]) }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
+        print $1, $2, $3, a, vd, $4, $5, $6, $7, $8, $9, $12, $13, $14, $15, $16, $17, $18, (bs[NR] == "" ? "-" : bs[NR]), (ho[NR] == "" ? "-" : ho[NR]), $19, $20, $21, $22, $23, $24, $25 }' "$d/rows" | LC_ALL=C sort -t $'\t' -k1,1 >"$d/claims"
     IFS= read -r -d '' CLAIM_ROWS <"$d/claims" || :
     CLAIM_ROWS=${CLAIM_ROWS%$'\n'}
   fi
@@ -2794,6 +2823,20 @@ derive_claim_keys() { # CLAIM_ROWS, CR_NAME -> one key per row on stdout
     { split(b[NR], f, " "); print $1 "\trunstate=" (f[2] == "blob" && $2 != "-" ? f[1] : "?") }' \
     | "$py" "$d/claims.py" key --stdin
 }
+
+# THE NODE'S FACTS (TOOL-dWellOiledMachine-15 S4, S5): one verb of the runtime kit's `facts.py`, found as
+# `resolve_position_engine` finds the loop kit's scripts, its stdout printed and its stderr dropped:
+# `offset` prints this node's `[clock] offset-seconds` or `-`, `measure-clock` measures it. Returns 1
+# printing nothing where python or the runtime kit does not resolve beside this kit.
+run_runtime_tool() { # script · args... -> that runtime-kit script's stdout; its exit, or 1 where it does not resolve
+  local py d r=$KIT_DIR s="$1"; shift
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
+  d=$(resolve_kit_dir "$py" runtime "$s" "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+  while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
+  [ -f "${r:-.}/$d/$s" ] || return 1
+  "$py" "${r:-.}/$d/$s" "$@" </dev/null 2>/dev/null
+}
+run_node_facts() { run_runtime_tool facts.py "$@"; } # verb -> facts.py's stdout; its exit, or 1 where it does not resolve
 
 # THE TABLE'S TWO AXES, declared once (TOOL-aGraftedHelix-19): the claim-read classes the function
 # below derives, in the table's row order, and the modes its callers pass, the table's four columns
@@ -3021,7 +3064,8 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
 # THE DIRECTORY LOCK (TOOL-aGraftedHelix-37), a factory (TOOL-aPiecewiseGrade-6): the spec-token
 # start half takes `spec-tokens.<slug>.lock` for `GATE_BOUND` plus 60 s with the stem `spec-tokens`,
 # and the node locks take theirs with the stem `node`. The factory and its rule are defined in the
-# `gov_feed_sh` block below (TOOL-dPlacedRequest-24), the one definition every carrier of it shares.
+# `gov_feed_sh` block of `lib-unattended.sh`, sourced above (TOOL-dPlacedRequest-24,
+# TOOL-dWellOiledMachine-83), the one definition every carrier of it shares.
 
 # >>> gov_ref_sh — canonical copy: gov-ref.sh in gov's lib dir (byte-identical; gated)
 # I1 AND I2, ONE WRITER FOR EVERY GOVERNANCE REF (TOOL-dPlacedRequest-11): a run claim, the bar-red
@@ -3058,6 +3102,13 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
 # `add_feed_event` in the order given before the source's own event, so this node's feed holds a first
 # sighting of every commit the write landed. Nothing is walked: a caller naming none appends the one
 # event, whatever history lies under its source.
+# THE DOOR (TOOL-dWellOiledMachine-58 S2, -992 S3): before the push of EVERY ref under `refs/gov/` but
+# one, `"${GOVREF_DOOR[@]}" <ref> <expected> <src>` runs, the caller's array naming the record door,
+# which judges the writer where its namespace has a writer rule and scans every payload; its exit 1 or 2
+# returns 2 with GOVREF_WHY its last stdout line, pushing nothing, and an empty array refuses `door — not
+# wired`. Its stderr is the caller's, so the owner's terminal reaches it. THE ONE EXEMPT ROW is
+# `refs/gov/bar-red`: the post-merge hook writes it from no session, and its payload is the bar's own
+# verdict fields.
 # WHAT THIS DOES NOT CHECK: a token written in the stamp's own filesystem tick reads as stale and is
 # omitted; a token another push wrote during this call reads as fresh and is printed beside this
 # push's own cause, never as it.
@@ -3074,6 +3125,15 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   local ref="$1" exp="$2" src="$3" s f rc l line rf="" tok="" hd="" lc
   GOVREF_WHY=""
   if [ -z "$src" ] && [ "${FUNCNAME[1]:-}" != remove_gov_ref ]; then GOVREF_WHY="no source"; return 2; fi
+  case "$ref" in
+    refs/gov/bar-red) ;;
+    refs/gov/*)
+      [ -n "${GOVREF_DOOR[0]:-}" ] || { GOVREF_WHY="door — not wired"; return 2; }
+      if ! l=$("${GOVREF_DOOR[@]}" "$ref" "$exp" "$src"); then
+        l=${l//$'\r'/}; GOVREF_WHY=${l##*$'\n'}; [ -n "$GOVREF_WHY" ] || GOVREF_WHY="door — refused · $ref · the door printed nothing"
+        return 2
+      fi ;;
+  esac
   s=$(mktemp) || { GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   f=$(mktemp) || { rm -f "$s"; GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   "$GOVREF_RUNNER" "$f" push --porcelain "--force-with-lease=$ref:$exp" "$GOVREF_REMOTE" "$src:$ref" && rc=0 || rc=$?
@@ -3093,7 +3153,7 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   if [ "$rc" = 2 ]; then
     [ -z "${GOVREF_GITDIR:-}" ] || rf="$GOVREF_GITDIR/pre-push-refusal"
     if [ -n "$rf" ] && [ "$rf" -nt "$s" ]; then
-      { IFS=$'\t' read -r tok _ <"$rf"; } 2>/dev/null || :
+      { IFS= read -r tok <"$rf"; } 2>/dev/null || :; tok=${tok%%$'\t'*}
       GOVREF_WHY="$GOVREF_WHY · a pre-push refusal was recorded during this push: ${tok:-an empty refusal file}"
     fi
     hd=$(git symbolic-ref -q "refs/remotes/$GOVREF_REMOTE/HEAD" 2>/dev/null) || hd=""
@@ -3112,502 +3172,6 @@ remove_gov_ref() {   # ref · expected sha -> as write_gov_ref, pushing the ref'
   write_gov_ref "$1" "$2" ""
 }
 # <<< gov_ref_sh
-# >>> gov_feed_sh — canonical copy: gov-feed.sh in gov's lib dir (byte-identical; gated)
-# THE NODE LOCKS (TOOL-dPlacedRequest-24): a node-local file two sessions of this node write, the
-# feed's log and the offline queue's, is read and written only under a lock directory beside it in
-# the common dir, taken through `write_dir_lock_wait` with the stem `node`, so a stale break appends
-# `node-lock-broken` or `node-guard-cleared`. NODE_LOCK_BOUND is the seconds a node lock may hold,
-# a pinned literal over every section it covers (TOOL-dPlacedRequest-49 S33): the feed append,
-# `write_feed_lines`, for `add_feed_event` and for `add_record_events`, whose walk runs under the lock
-# (TOOL-dTotalRecall-24); the queue's append, `add_gov_queue`, and its flush's two file passes,
-# `write_gov_queue`, which pushes with no lock held; the offline write's hold through
-# `write_gov_queue_hold`, from its read of the queue through its append, which builds the commit but
-# never pushes; and `write_request_record`'s compare, copy and `.typed` append. The offline write's
-# hold, measured once on node d on 2026-11-20 over the lease fixture: 1.412 s, PINNED. The longest is
-# a node's first record walk, over gov's whole history to 55f322f29 (69,097 events), measured once on
-# 2026-11-23 by TOOL-dTotalRecall-24's pass: 4.01 s, PINNED, under this bound.
-NODE_LOCK_BOUND=10
-# THE DIRECTORY LOCK (TOOL-aGraftedHelix-37), a factory (TOOL-aPiecewiseGrade-6), moved into this
-# block (TOOL-dPlacedRequest-24) so every carrier holds the one definition. `write_dir_lock` takes the
-# lock with `mkdir`, sets `_fl_mine=1` in the caller's shell, then writes the caller's token into
-# `owner` and only then its deadline into `until` (TOOL-dPlacedRequest-49 S5), so a taken lock always
-# carries the token `remove_dir_lock` matches, even where an abort stops the take. A lock it cannot
-# make is broken only when `check_dir_lock_stale` reads it stale - a deadline already passed,
-# or none and a directory older than two minutes - and only by the writer that takes the guard
-# `<lock>.break` with `mkdir`. Holding the guard it re-reads the rule, breaks a lock still stale,
-# makes it again and writes both files before it releases the guard; a re-read finding the lock live,
-# or a re-make losing to a plain `mkdir`, releases the guard and reports busy. So no breaker removes
-# a lock another breaker made. A guard older than one minute was left by a crash: the writer finding
-# it removes it and reports busy, never taking it in the same call, and the next call breaks the
-# lock. Each self-heal appends a health event, named from the caller's stem, once the guard is
-# released. `write_dir_lock_wait` is the one retrying take: it calls `write_dir_lock` every 50 ms
-# until it takes or its ceiling in seconds passes, read on the whole-second clock. `remove_dir_lock`
-# clears the lock only while its `owner` reads the caller's token, the turnstile's nonce pattern, so
-# a release never removes the fresh lock of a writer that broke it. `until` stays a bare epoch.
-# WHAT THIS DOES NOT CHECK: removing an abandoned guard is itself unguarded, so two writers removing
-# one at once while a third takes a fresh guard between them can admit two breakers; that needs a
-# writer to die or stall for a minute inside the break, then four writers in one git dir in one
-# window. An owner that outlives its recorded deadline (no runnable `timeout -k`) is breakable while
-# it pushes, and its own release can land between a breaker's re-read and its removal. Both the
-# deadline and the age are wall-clock reads, so a clock stepped forward breaks a live lock.
-# A writer in another git dir takes another lock. Each event goes through the `health_log_sh` block
-# every carrier holds beside this one (TOOL-dPlacedRequest-36), to `resolve_health_log` of `ROOT`
-# where the driver sets it, so its spec-tokens lock in the sidecar dir logs to the repository's log,
-# else of the lock's parent, which for a node lock is the common dir: no unset name under `set -u`.
-# THE OWNER'S PROCESSES, read as data in the lock (TOOL-aPiecewiseGrade-6 S9). A holder may write one
-# `pid.<role>` file per process with `write_dir_lock_pid`: the pid, its procfs start token or `-`, the
-# writer's runtime as `$HOSTNAME:$OSTYPE`, and an optional end file, last because a path may carry a
-# space. `check_dir_lock_stale` also reads a lock stale when it holds at least one such file and every
-# one names a process gone: a digit pid, this runtime, `check_proc_gone` answering gone, and an end
-# file that exists or whose directory is gone, or none recorded. An empty file, the pending `-`, a
-# foreign runtime or a missing stamp reads live. A lock with no pid file keeps the deadline and age
-# rule alone. The procfs read is `${PROCFS_ROOT:-/proc}`: the driver sets PROCFS_ROOT from its fixture
-# seam, and a carrier with no driver reads `/proc`.
-# WHAT THIS DOES NOT CHECK: two process tables printing one `$HOSTNAME:$OSTYPE`, such as two MSYS
-# installs on one host, read each other's pids gone and can break a live lock; and a reused pid with
-# no token reads live, so its lock waits for the deadline.
-PT_TOKEN=""
-read_proc_token() { # pid -> sets PT_TOKEN to its procfs start token, or `-` when procfs cannot say
-  local _l="" _r
-  local -a _f
-  PT_TOKEN=-
-  case "${1:-}" in ""|*[!0-9]*) return 0 ;; esac
-  { IFS= read -r _l < "${PROCFS_ROOT:-/proc}/$1/stat" || [ -n "$_l" ]; } 2>/dev/null || return 0
-  # EVERY FIELD AFTER THE LAST `)` IS NUMERIC OR ONE LETTER. The command name inside the parentheses
-  # may carry spaces and parentheses of its own, so the split starts after it: field 3 is `_f[0]`.
-  _r=${_l##*) }
-  read -r -a _f <<<"$_r"
-  [ "${#_f[@]}" -ge 20 ] || return 0
-  case "${_f[19]}" in ""|*[!0-9]*) return 0 ;; esac
-  PT_TOKEN=${_f[19]}
-  return 0
-}
-# Is the RECORDED process still there? Dead, or its pid now carrying another start token, is gone.
-check_proc_gone() { # pid · recorded token -> 0 when that process no longer exists
-  kill -0 "$1" 2>/dev/null || return 0
-  [ "${2:--}" != - ] || return 1
-  read_proc_token "$1"
-  [ "$PT_TOKEN" != - ] && [ "$PT_TOKEN" != "$2" ] && return 0
-  return 1
-}
-check_dir_lock_stale() { # lock dir -> 0 when its deadline passed, or it has none and is older than two minutes, or every process it records is gone
-  local lu="" f p t w e n=0; { read -r lu <"$1/until"; } 2>/dev/null || :
-  case "$lu" in *[!0-9]*) lu="" ;; esac
-  for f in "$1"/pid.*; do
-    [ -f "$f" ] || continue
-    p=""; t=""; w=""; e=""; { read -r p t w e <"$f"; } 2>/dev/null || :
-    case "$p" in ""|*[!0-9]*) n=-1; break ;; esac
-    [ "$w" = "${HOSTNAME:-}:${OSTYPE:-}" ] && check_proc_gone "$p" "$t" \
-      && { [ -z "$e" ] || [ -e "$e" ] || [ ! -d "${e%/*}" ]; } || { n=-1; break; }
-    n=$((n + 1))
-  done
-  [ "$n" -le 0 ] || return 0
-  if [ -n "$lu" ]; then [ "$lu" -lt "$EPOCHSECONDS" ]; return; fi
-  [ -n "$(find "$1" -maxdepth 0 -mmin +2 2>/dev/null)" ]
-}
-write_dir_lock_pid() { # lock dir · role · pid, or - for pending · end file, optional -> <lock>/pid.<role> written; always 0
-  read_proc_token "$3"
-  printf '%s %s %s %s\n' "$3" "$PT_TOKEN" "${HOSTNAME:-}:${OSTYPE:-}" "${4:-}" >"$1/pid.$2" 2>/dev/null || :
-  return 0
-}
-write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem -> 0 taken, 1 busy
-  local lk="$1" g="$1.break" broke=""
-  if ! mkdir "$lk" 2>/dev/null; then
-    check_dir_lock_stale "$lk" || return 1
-    if ! mkdir "$g" 2>/dev/null; then
-      if [ -n "$(find "$g" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
-        rm -rf "$g"
-        add_health_event "$(resolve_health_log "${ROOT:-${1%/*}}")" unattended "$4-guard-cleared" "$g"
-      fi
-      return 1
-    fi
-    if ! check_dir_lock_stale "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
-    rm -rf "$lk"
-    mkdir "$lk" 2>/dev/null || { rmdir "$g" 2>/dev/null; return 1; }
-    broke=1
-  fi
-  _fl_mine=1
-  printf '%s\n' "$2" >"$lk/owner" 2>/dev/null || :
-  printf '%s\n' "$(( $EPOCHSECONDS + $3 ))" >"$lk/until" 2>/dev/null || :
-  if [ -n "$broke" ]; then
-    rmdir "$g" 2>/dev/null
-    add_health_event "$(resolve_health_log "${ROOT:-${1%/*}}")" unattended "$4-lock-broken" "$lk"
-  fi
-  return 0
-}
-write_dir_lock_wait() { # lock dir · owner token · seconds it may hold · health-event stem · seconds to wait -> 0 taken, 1 busy
-  local end=$(( EPOCHSECONDS + ${5:-0} ))
-  until write_dir_lock "$1" "$2" "$3" "$4"; do
-    [ "$EPOCHSECONDS" -lt "$end" ] || return 1
-    sleep 0.05
-  done
-  return 0
-}
-remove_dir_lock() { # lock dir · owner token -> removes it only while its owner file reads that token
-  local o=""; { read -r o <"$1/owner"; } 2>/dev/null || :
-  [ -n "$2" ] && [ "$o" = "$2" ] && rm -rf "$1"
-  return 0
-}
-# I4, THE CHANGE FEED (TOOL-dPlacedRequest-13): `<git-common-dir>/gov-feed.log`, node-local and never
-# pushed, one LF-terminated line per governance ref write this node made or saw, six TAB fields:
-# seq (a positive integer rising across refs), ref (the remote ref name), kind (the segment after
-# `refs/gov/`), blob (the commit's tree, `-` on a deletion), commit (40 hex, 40 zeros on a deletion)
-# and seen-utc (`2026-10-25T14:03:07Z`, this node's clock at the append). The key is ref, blob and
-# commit. `write_gov_ref`'s success exit calls `write_feed_success`, which calls `add_feed_event`, so every
-# writer joins by construction.
-# APPENDING ONCE: under the feed's node lock (above, a 5 s wait) an event whose blob and commit
-# equal the newest line of its ref appends nothing (TOOL-dPlacedRequest-27), so a retry appends nothing and a repeat with another
-# event of the ref between, a second clear of `bar-red` say, appends again; `seq` is one more
-# than the larger of the counter `gov-feed.seq` and the last all-digit first field of the log, so a
-# lagging counter never repeats a `seq`; a last byte that is not LF is closed with one first, so a
-# torn line stays for `check_feed` to name. A failure prints ONE `feed: NOTE -` line on stderr and
-# returns 0, as the health log's appender does: the governance write already landed.
-# THE CONTAINED APPEND (TOOL-dPlacedRequest-39): the clock test, the common dir and the git reads run
-# in the caller's shell; the lock, the key check, the counter and the append run in a subshell, which
-# `write_feed_lines` holds for both appenders since TOOL-dTotalRecall-24, whose
-# `EXIT` trap is armed BEFORE the take (TOOL-dPlacedRequest-49 S6) and acts only once `write_dir_lock`
-# has set `_fl_mine`, which the subshell empties first: it then releases the lock directory where its
-# `owner` reads this call's token, and clears one with no `owner` only while no `gov-feed.lock.break`
-# guard exists (TOOL-dPlacedRequest-52 S20); every other lock it leaves. A breaker in `write_dir_lock`
-# holds that guard from before its `rm -rf` until after it writes `owner`, so a breaker's window is
-# never cleared. So an abort anywhere after the `mkdir`, an unbound
-# name under a carrier's `set -u`, a function no carrier defines or a failed write, ends the subshell
-# alone: the append prints `feed: NOTE - <ref>: the append exited <rc>` and returns 0, and no lock is
-# left for the next writer to wait out; a busy take, exit 3, finds the flag empty and leaves the
-# holder's lock. The subshell sets no global a caller reads. WHAT THIS DOES NOT CHECK: the one window
-# left is a third writer's own `mkdir`-to-`owner` window, after a peer broke this writer's lock and
-# released it, which a holder that outlives NODE_LOCK_BOUND and a full peer cycle can find at its exit
-# and clear; an abort after the line is written reads as a NOTE all the same.
-# THE BASH FLOOR (TOOL-dPlacedRequest-37): a node lock's deadline reads `EPOCHSECONDS`, bash 5's,
-# and this is the one take a carrier with no driver reaches, so where it is unset the append prints
-# one `feed: NOTE -` line naming it and returns 0, before it touches the lock, the log or git.
-# THE CACHE `refs/gov/remote/<tail>` mirrors `refs/gov/<tail>` on the remote: what this node fetched
-# and, through `write_gov_ref`, what it wrote. `add_feed_sightings` appends, oldest first, the unseen
-# first-parent chain of every cached ref whose tip is not the commit of the feed's newest line for
-# that ref, stopping at that commit or at the first commit not authored `gov-claim`, appended as a
-# lone event, so a ref another node set back to a commit an older line holds is sighted again.
-# `derive_feed_events` is the same walk with no feed to stop at; `check_feed` holds a feed to it per
-# ref git still holds (`missing`, `duplicate` for two consecutive events of one ref with one blob and
-# commit, `extra` on a ref whose tip is a `gov-claim` commit, `order`, `torn`), and `write_feed`
-# writes it as a fresh feed where none is present.
-# GOVFEED_DIR names the common dir; unset, the first call resolves it once for the process.
-# WHAT THIS DOES NOT CHECK: two breakers the guard's own blind spots (above) admit can both append, which
-# gives two events one `seq` and loses none; `seq` and `seen-utc` are node-local and never compared; a
-# ref's events from before a deletion of it are outside every chain git holds and are not compared;
-# a retry made after another event of its ref landed appends again, an event that did happen.
-# RECORD EVENTS, I17 (TOOL-dTotalRecall-24): every landed commit that touches a record joins the feed
-# as one line per distinct key: `ref` the landed branch's remote name, `refs/heads/<default>`, `kind`
-# `record`, `blob` the record file's blob at that commit (`-` where the file is absent after it) and
-# `commit` the commit, so two files of one commit sharing a blob give one event. A record is any
-# tracked path under MEMORY_ROOT, read by `read_record_root` from the top level's `.memory-tree.conf`,
-# sourced in a subshell with MEMORY_ROOT unset first; none declared reads `memory`, and a value that is
-# no plain relative path (a byte outside `A-Za-z0-9_./-`, a leading `/`, a `..` segment) is refused:
-# the appender prints one `feed: NOTE -` line, the check `unread <ref> MEMORY_ROOT <value>`.
-# `derive_record_events` is ONE `git log --reverse --topo-order --no-merges --raw --no-abbrev` over
-# `<from>..<tip>`, a parent's events before its child's. `add_record_events`, which the lander calls
-# on each landing's success, walks from the feed's newest `record` commit of the ref, read under the
-# lock, so a landing another node made and this one only fetched joins too. THE SHARED CORE,
-# `write_feed_lines`, is the one append path: under the node lock it runs the caller's row builder
-# against the log, numbers its rows from one more than the larger of the counter and the log's last
-# `seq`, closes a torn last byte, appends every row in one write and writes the counter once.
-# `add_feed_event`'s builder is its append-once read, `derive_feed_row`; a record range's is
-# `derive_record_rows`, which leaves out every row whose ref, blob and commit a `record` line already
-# holds, so a merge landing, whose walk re-lists commits the start does not dominate, appends each key
-# once (TOOL-dTotalRecall-115). `check_feed`'s record arm walks from every `record` commit of the ref
-# any branch or remote-tracking branch reaches, and compares the keys that walk derives with the feed's
-# keys as SETS, `missing` and `extra`, and prints `duplicate` for a key a second line holds.
-# WHAT THIS DOES NOT CHECK: records outside MEMORY_ROOT; a landing pushed past the lander until a
-# later landing's walk appends it; a planted line naming a side branch's commit, which makes that
-# branch's record commits read `missing`.
-# A staging name beside <dest> that nobody can know before it is written: <dest>.<SRANDOM twice>.tmp, or
-# mktemp -u's where bash has no SRANDOM; 1 when neither names one. The run-gates runner carries the same line.
-derive_temp_path() { if [ -n "${SRANDOM:-}" ]; then printf -v "$1" '%s.%s%s.tmp' "$2" "$SRANDOM" "$SRANDOM"; else printf -v "$1" '%s' "$(mktemp -u "$2.XXXXXXXX" 2>/dev/null)"; [ -n "${!1}" ]; fi; }
-write_feed_lines() { # common dir · what the rows are, for a NOTE · row builder… -> the contained append's exit: 0, 3 the lock busy, 4 the builder refused, else aborted
-  local d="$1" what="$2" tok rows text s=0 l n m now rc=0
-  shift 2
-  tok="$BASHPID.$RANDOM"
-  ( _fl_mine=
-    trap '[ -z "$_fl_mine" ] || { [ -s "$d/gov-feed.lock/owner" ] || [ -e "$d/gov-feed.lock.break" ] || rm -rf "$d/gov-feed.lock"; remove_dir_lock "$d/gov-feed.lock" "$tok"; }' EXIT
-    write_dir_lock_wait "$d/gov-feed.lock" "$tok" "$NODE_LOCK_BOUND" node 5 || exit 3
-    rows=$("$@" "$d/gov-feed.log") || exit 4
-    [ -n "$rows" ] || exit 0
-    if [ -f "$d/gov-feed.seq" ]; then { read -r s <"$d/gov-feed.seq"; } 2>/dev/null || :; fi
-    s=${s%$'\r'}
-    case "$s" in ""|*[!0-9]*) s=0 ;; esac
-    l=0
-    if [ -s "$d/gov-feed.log" ]; then
-      l=$(awk -F'\t' '$1 ~ /^[0-9]+$/ { s = $1 } END { print s + 0 }' "$d/gov-feed.log" 2>/dev/null) || l=0
-      case "$l" in ""|*[!0-9]*) l=0 ;; esac
-      [ -z "$(tail -c1 "$d/gov-feed.log" 2>/dev/null)" ] || printf '\n' >>"$d/gov-feed.log"
-    fi
-    n=$(( (10#$s > 10#$l ? 10#$s : 10#$l) + 1 ))
-    TZ=UTC printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-    text=$(printf '%s\n' "$rows" | awk -v n="$n" -v now="$now" '{ sub(/\r$/, "") } NF { print n++ "\t" $0 "\t" now }') || exit 5
-    m=${text##*$'\n'}; m=${m%%$'\t'*}
-    if ! printf '%s\n' "$text" >>"$d/gov-feed.log" 2>/dev/null; then
-      printf 'feed: NOTE - %s/gov-feed.log could not be written, so %s is not in the feed\n' "$d" "$what" >&2
-    elif st=""; ! { derive_temp_path st "$d/gov-feed.seq" && printf '%s\n' "$m" >"$st" && mv -f "$st" "$d/gov-feed.seq"; } 2>/dev/null; then
-      [ -z "$st" ] || rm -f "$st" 2>/dev/null
-      printf 'feed: NOTE - %s/gov-feed.seq could not be written; the next append reads the log past it\n' "$d" >&2
-    fi
-    exit 0 ) || rc=$?
-  return "$rc"
-}
-# The append-once read (TOOL-dPlacedRequest-27): nothing where the ref's newest line holds this key.
-derive_feed_row() {  # ref · kind · blob · commit · feed log -> `ref TAB kind TAB blob TAB commit`, or nothing
-  if [ -f "$5" ] && FEED_EV="$1"$'\t'"$3"$'\t'"$4" awk -F'\t' '
-      BEGIN { split(ENVIRON["FEED_EV"], ev, "\t") }
-      $2 == ev[1] { p = $4 "\t" $5 }
-      END { exit !(p == ev[2] "\t" ev[3]) }' "$5" 2>/dev/null; then
-    return 0
-  fi
-  printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"
-}
-add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the event appended once
-  local ref="$1" c="${2:-}" d k t=- r rc=0
-  [ -n "${EPOCHSECONDS:-}" ] || { printf 'feed: NOTE - no EPOCHSECONDS, bash 5 or later is required\n' >&2; return 0; }
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  d=${GOVFEED_DIR%$'\r'}
-  [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so this write of %s is not in the feed\n' "$ref" >&2; return 0; }
-  k=${ref#refs/gov/}; k=${k%%/*}
-  if [ -z "$c" ]; then
-    c=0000000000000000000000000000000000000000
-  else
-    r=$(git rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
-    r=${r//$'\r'/}; c=${r%%$'\n'*}; t=${r#*$'\n'}
-    [ "${#c}:${#t}" = 40:40 ] || c=""
-    case "$c$t" in *[!0-9a-f]*|"") printf 'feed: NOTE - %s names no commit this clone holds, so the write is not in the feed\n' "$ref" >&2; return 0 ;; esac
-  fi
-  write_feed_lines "$d" "this write of $ref at $c" derive_feed_row "$ref" "$k" "$t" "$c" || rc=$?
-  case "$rc" in
-    0) ;;
-    3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so this write of %s at %s is not in the feed\n' "$d" "$ref" "$c" >&2 ;;
-    *) printf 'feed: NOTE - %s: the append exited %s\n' "$ref" "$rc" >&2 ;;
-  esac
-  return 0
-}
-# THE ONE SUCCESS EXIT (TOOL-dPlacedRequest-34 S5): a governance write that landed sets this node's cache
-# ref `refs/gov/remote/<tail>` to the commit it wrote, or clears it on a deletion, then appends the event,
-# so the cache always names what this node last wrote or fetched. `write_gov_ref` calls it, and so does a
-# carrier whose push is no `write_gov_ref` call, the lander's fenced beat (S6). A cache ref git cannot
-# move prints ONE `feed: NOTE -` line and the event is appended all the same: the write already landed.
-write_feed_success() { # ref · commit, or empty for a deletion -> 0 always; the cache ref set or cleared, the event appended
-  if [ -n "${2:-}" ]; then git update-ref "refs/gov/remote/${1#refs/gov/}" "$2" 2>/dev/null
-  else git update-ref -d "refs/gov/remote/${1#refs/gov/}" 2>/dev/null; fi \
-    || printf 'feed: NOTE - the cache ref refs/gov/remote/%s was not set to this write\n' "${1#refs/gov/}" >&2
-  add_feed_event "$1" "${2:-}"
-  return 0
-}
-read_record_root() { # -> the memory root, `memory` where no conf declares one; rc 1 printing the value when it is no plain relative path
-  local top v=""
-  top=$(git rev-parse --show-toplevel 2>/dev/null) || top=""
-  top=${top%$'\r'}
-  if [ -n "$top" ] && [ -f "$top/.memory-tree.conf" ]; then
-    v=$( set +u; unset MEMORY_ROOT; . "$top/.memory-tree.conf" >/dev/null 2>&1; printf '%s' "${MEMORY_ROOT-}" )
-  fi
-  v=${v%$'\r'}
-  [ -n "$v" ] || v=memory
-  case "/$v/" in *[!A-Za-z0-9_./-]*|//*|*/../*) printf '%s' "$v"; return 1 ;; esac
-  while [ "${v%/}" != "$v" ]; do v=${v%/}; done
-  printf '%s' "$v"
-}
-derive_record_events() { # ref · tip · [from] -> `ref TAB record TAB blob TAB commit` per distinct key, parents first; rc 1 git refused the walk, 2 MEMORY_ROOT refused
-  local root top out
-  root=$(read_record_root) || return 2
-  top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
-  top=${top%$'\r'}
-  out=$(git -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
-    --root --no-color --format=%H "${3:+$3..}$2" -- "$root/" 2>/dev/null) || return 1
-  [ -n "$out" ] || return 0
-  printf '%s\n' "$out" | awk -v ref="$1" '
-    { sub(/\r$/, "") }
-    length($0) == 40 && $0 !~ /[^0-9a-f]/ { c = $0; next }
-    substr($0, 1, 1) == ":" && c != "" {
-      split($0, t, "\t"); split(t[1], m, " "); b = m[4]
-      if (b !~ /[^0]/) b = "-"
-      if ((c SUBSEP b) in seen) next
-      seen[c, b] = 1; printf "%s\trecord\t%s\t%s\n", ref, b, c }'
-}
-# The record range's builder: the walk from the newest `record` line of <ref>, in file order, less every key the log holds.
-derive_record_rows() { # ref · tip · feed log -> derive_record_events' rows the log does not hold, walked from that line's commit, the whole history where none
-  local from="" rows
-  if [ -f "$3" ]; then
-    from=$(awk -F'\t' -v ref="$1" '{ sub(/\r$/, "") } NF == 6 && $2 == ref && $3 == "record" { c = $5 } END { print c }' "$3" 2>/dev/null) || return 1
-  fi
-  rows=$(derive_record_events "$1" "$2" ${from:+"$from"}) || return 1
-  [ -n "$rows" ] || return 0
-  FEED_FILE="$3" awk -F'\t' '
-    BEGIN { f = ENVIRON["FEED_FILE"]; while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
-              if (split(ln, x, "\t") == 6 && x[3] == "record") k[x[2] SUBSEP x[4] SUBSEP x[5]] = 1 } }
-    !(($1 SUBSEP $3 SUBSEP $4) in k)' <<<"$rows"
-}
-add_record_events() { # ref · tip -> 0 always; the record events of every commit after the feed's newest one of <ref> to <tip> appended once
-  local ref="$1" c d r rc=0
-  [ -n "${EPOCHSECONDS:-}" ] || { printf 'feed: NOTE - no EPOCHSECONDS, bash 5 or later is required\n' >&2; return 0; }
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  d=${GOVFEED_DIR%$'\r'}
-  [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so the record events of %s are not in the feed\n' "$ref" >&2; return 0; }
-  r=$(read_record_root) || { printf 'feed: NOTE - MEMORY_ROOT %s is no plain relative path, so no record event of %s was appended\n' "$r" "$ref" >&2; return 0; }
-  c=$(git rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
-  c=${c%$'\r'}
-  case "$c" in *[!0-9a-f]*) c="" ;; esac
-  [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
-  write_feed_lines "$d" "the record events of $ref to $c" derive_record_rows "$ref" "$c" || rc=$?
-  case "$rc" in
-    0) ;;
-    3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so the record events of %s to %s are not in the feed\n' "$d" "$ref" "$c" >&2 ;;
-    4) printf 'feed: NOTE - git could not walk the records of %s to %s, so no record event was appended\n' "$ref" "$c" >&2 ;;
-    *) printf 'feed: NOTE - %s: the record append exited %s\n' "$ref" "$rc" >&2 ;;
-  esac
-  return 0
-}
-derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob TAB commit` per event, per ref oldest first
-  local pre="${1%/}/" feed="${2:-}" rows r t g s
-  rows=$(git for-each-ref --format='%(refname) %(objectname)' "$pre" 2>/dev/null | FEED_FILE="$feed" FEED_PRE="$pre" awk '
-    BEGIN { f = ENVIRON["FEED_FILE"]
-            if (f != "") while ((getline ln < f) > 0) {
-              sub(/\r$/, "", ln)
-              if (split(ln, x, "\t") < 5) continue
-              newest[x[2]] = x[5] } }
-    { sub(/\r$/, ""); g = "refs/gov/" substr($1, length(ENVIRON["FEED_PRE"]) + 1)
-      if ((g in newest) && newest[g] == $2) next
-      print $2, g, (g in newest ? newest[g] : "-") }')
-  [ -n "$rows" ] || return 0
-  printf '%s\n' "$rows" | while read -r t g s; do
-    git log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
-      { sub(/\r$/, "") }
-      $1 == stop { exit }
-      { a = $0; sub(/^[^ ]+ [^ ]+ /, "", a); n++; h[n] = $1; tr[n] = $2; if (a != "gov-claim") exit }
-      END { k = ref; sub(/^refs\/gov\//, "", k); sub(/\/.*$/, "", k)
-            for (i = n; i >= 1; i--) printf "%s\t%s\t%s\t%s\n", ref, k, tr[i], h[i] }'
-  done
-  return 0
-}
-add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
-  done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
-  return 0
-}
-check_feed() {       # cache prefix · [feed file, the node's by default] -> one line per finding and rc 1, or rc 0
-  local pre="${1%/}/" f="${2:-}" dv au rc=0 rf root rr g tips dr
-  if [ -z "$f" ]; then
-    [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-    f="${GOVFEED_DIR%$'\r'}/gov-feed.log"
-  fi
-  dv=$(derive_feed_events "$pre")
-  au=$(git for-each-ref --format='%(refname) %(authorname)' "$pre" 2>/dev/null)
-  FEED_FILE="$f" FEED_PRE="$pre" FEED_DV="$dv" FEED_AU="$au" awk '
-    BEGIN {
-      np = length(ENVIRON["FEED_PRE"])
-      m = split(ENVIRON["FEED_AU"], a, "\n")
-      for (i = 1; i <= m; i++) { ln = a[i]; sub(/\r$/, "", ln); if (ln == "") continue
-        r = ln; sub(/ .*$/, "", r); au = ln; sub(/^[^ ]* /, "", au)
-        g = "refs/gov/" substr(r, np + 1); held[g] = 1; if (au == "gov-claim") chain[g] = 1 }
-      m = split(ENVIRON["FEED_DV"], a, "\n")
-      for (i = 1; i <= m; i++) { if (split(a[i], x, "\t") != 4) continue
-        dn[x[1]]++; ds[x[1], dn[x[1]]] = x[4]; inch[x[1] SUBSEP x[4]] = 1 }
-      f = ENVIRON["FEED_FILE"]; bad = 0
-      while ((getline ln < f) > 0) {
-        sub(/\r$/, "", ln)
-        if (split(ln, x, "\t") != 6) { print "torn " ln; bad = 1; continue }
-        if (x[3] == "record") continue
-        k = x[4] SUBSEP x[5]
-        if ((x[2] in last) && last[x[2]] == k) { print "duplicate " x[2] " " x[5]; bad = 1; continue }
-        last[x[2]] = k
-        if (!(x[2] in held)) continue
-        if ((x[2] SUBSEP x[5]) in inch) { fn[x[2]]++; fs[x[2], fn[x[2]]] = x[5]; got[x[2] SUBSEP x[5]] = 1 }
-        else if (x[2] in chain) { print "extra " x[2] " " x[5]; bad = 1 }
-      }
-      for (g in dn) {
-        j = 0; off = ""
-        for (i = 1; i <= dn[g]; i++) {
-          c = ds[g, i]
-          if (!((g SUBSEP c) in got)) { print "missing " g " " c; bad = 1; continue }
-          j++; if (off == "" && fs[g, j] != c) off = fs[g, j]
-        }
-        if (off != "") { print "order " g " " off; bad = 1 }
-      }
-      exit bad }' || rc=1
-  # THE RECORD ARM (TOOL-dTotalRecall-24 S6): per ref carrying `record` lines, the walk from
-  # every such line's commit a branch or remote-tracking branch reaches, compared as sets.
-  [ -f "$f" ] || return "$rc"
-  rf=$(awk -F'\t' '{ sub(/\r$/, "") } NF == 6 && $3 == "record" && !($2 in s) { s[$2] = 1; print $2 }' "$f" 2>/dev/null)
-  [ -n "$rf" ] || return "$rc"
-  if ! root=$(read_record_root); then
-    for g in $rf; do printf 'unread %s MEMORY_ROOT %s\n' "$g" "$root"; done
-    return 1
-  fi
-  rr=$(git rev-list --branches --remotes 2>/dev/null)
-  for g in $rf; do
-    tips=$(FEED_FILE="$f" awk -F'\t' -v ref="$g" '
-      { sub(/\r$/, ""); r[$0] = 1 }
-      END { f = ENVIRON["FEED_FILE"]
-            while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
-              if (split(ln, x, "\t") == 6 && x[2] == ref && x[3] == "record" && (x[5] in r) && !(x[5] in t)) {
-                t[x[5]] = 1; print x[5] } } }' <<<"$rr")
-    dr=""
-    if [ -n "$tips" ] && ! dr=$(derive_record_events "$g" --stdin <<<"$tips"); then
-      printf 'unread %s walk\n' "$g"; rc=1; continue
-    fi
-    printf '%s\n' "$dr" | FEED_FILE="$f" awk -F'\t' -v ref="$g" '
-      { sub(/\r$/, "") } NF == 4 { d[$3 SUBSEP $4] = 1; dc[$3 SUBSEP $4] = $4; o[++n] = $3 SUBSEP $4 }
-      END { f = ENVIRON["FEED_FILE"]; bad = 0
-            while ((getline ln < f) > 0) { sub(/\r$/, "", ln)
-              if (split(ln, x, "\t") != 6 || x[2] != ref || x[3] != "record") continue
-              k = x[4] SUBSEP x[5]
-              if (k in got) { print "duplicate " ref " " x[5]; bad = 1; continue }
-              got[k] = 1
-              if (!(k in d) && !(("extra " x[5]) in said)) { said["extra " x[5]] = 1; print "extra " ref " " x[5]; bad = 1 } }
-            for (i = 1; i <= n; i++) if (!(o[i] in got) && !(("missing " dc[o[i]]) in said)) {
-              said["missing " dc[o[i]]] = 1; print "missing " ref " " dc[o[i]]; bad = 1 }
-            exit bad }' || rc=1
-  done
-  return "$rc"
-}
-write_feed() {       # cache prefix -> rc 0 the derived feed written, rc 2 naming a feed already present
-  local pre="${1%/}/" d now n=0 l lt="" st=""
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  d=${GOVFEED_DIR%$'\r'}
-  [ -n "$d" ] || { printf 'feed: no git common dir resolves here, so no feed was rebuilt\n'; return 2; }
-  if [ -e "$d/gov-feed.log" ]; then printf 'feed: a feed is present, so nothing was rebuilt over it: %s\n' "$d/gov-feed.log"; return 2; fi
-  TZ=UTC printf -v now '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-  derive_temp_path lt "$d/gov-feed.log" && derive_temp_path st "$d/gov-feed.seq" \
-    || { printf 'feed: no staging name resolves beside %s, so no feed was rebuilt\n' "$d/gov-feed.log"; return 2; }
-  { while IFS= read -r l; do n=$((n + 1)); printf '%s\t%s\t%s\n' "$n" "$l" "$now"; done < <(derive_feed_events "$pre"); } >"$lt" \
-    && printf '%s\n' "$n" >"$st" && mv -f "$st" "$d/gov-feed.seq" && mv -f "$lt" "$d/gov-feed.log" \
-    || { rm -f "$lt" "$st"; printf 'feed: %s could not be written, so no feed was rebuilt\n' "$d/gov-feed.log"; return 2; }
-  printf 'feed: rebuilt %s event(s) from %s into %s\n' "$n" "$pre" "$d/gov-feed.log"
-  return 0
-}
-print_feed() {       # [seq] -> every event whose seq is at or after it, in file order
-  local from="${1:-0}" d
-  case "$from" in ""|*[!0-9]*) printf 'feed: a replay starts at a sequence number, not %s\n' "$from"; return 2 ;; esac
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  d=${GOVFEED_DIR%$'\r'}
-  [ -f "$d/gov-feed.log" ] || return 0
-  awk -F'\t' -v from="$from" 'NF == 6 && $1 ~ /^[0-9]+$/ && $1 + 0 >= from + 0' "$d/gov-feed.log"
-}
-# THE OBSERVER CLOCK, I8 (TOOL-dPlacedRequest-17): the one reader of a first sighting. Per
-# `ref TAB commit` pair on stdin, in order, the `seen-utc` of the oldest feed line of that ref and
-# commit, or `-` where the feed holds none, has none of that shape, or cannot be read. Every lease
-# deadline is now minus that stamp, both read on this node's clock, never the holder's `beat-utc`.
-read_first_seen() {  # `ref TAB commit` pairs on stdin -> one `seen-utc` or `-` per pair
-  local f=""
-  [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
-  [ -z "${GOVFEED_DIR%$'\r'}" ] || f="${GOVFEED_DIR%$'\r'}/gov-feed.log"
-  FEED_FILE="$f" awk -F'\t' '
-    BEGIN { f = ENVIRON["FEED_FILE"]
-            if (f != "") while ((getline ln < f) > 0) {
-              sub(/\r$/, "", ln)
-              if (split(ln, x, "\t") != 6 || x[6] !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/) continue
-              if (!((x[2] SUBSEP x[5]) in seen)) seen[x[2], x[5]] = x[6] } }
-    { sub(/\r$/, ""); print (($1 SUBSEP $2) in seen ? seen[$1, $2] : "-") }'
-}
-# <<< gov_feed_sh
 
 # THE EPOCH FOR LIFE (TOOL-dPlacedRequest-16 S5), read once for every create (TOOL-dPlacedRequest-28
 # S1): the newest commit this node's feed holds for a lease ref the remote does not hold, one awk and
@@ -3678,7 +3242,7 @@ read_feed_lease_tip() { # lease ref -> nothing, `unreadable <commit>`, `tombston
 # `offer` and `offer-deadline` for `write_lease_offer` (TOOL-dPlacedRequest-20) and are `-` on every
 # other write, so an acquisition of an offered lease carries no stale offer.
 write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [run-state file] · [lease stamp] -> 0 written, 1 lost, 2 not completed, 3 a feed tombstone; WC_WHY
-  local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt
+  local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt co
   WC_WHY=""; WC_BEAT=$(read_utc_now); WC_EPOCH=""
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
   if [ -n "$rel" ]; then
@@ -3726,6 +3290,10 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
     [[ $lf =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || lf=-
   fi
   derive_lease_renews "$er" "$ep" "$rv" "$wv" >/dev/null; ren=$LR_RENEWS
+  # THE CLOCK OFFSET (TOOL-dWellOiledMachine-15 S4): this node's `[clock] offset-seconds`, read from its
+  # facts file with no network call, `-` where unmeasured or unread, so an observer can correct the stamp.
+  co=$(run_node_facts offset) || co=-
+  co=${co%$'\r'}; [[ $co =~ ^-?[0-9]+$ ]] || co=-
   if [ -z "$ref" ]; then
     WC_WHY="no lease ref derives for $slug: $LEASE_WHY"; rc=2
   elif [ "${ft%% *}" = tombstone ]; then
@@ -3733,9 +3301,12 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
   elif [ "${ft%% *}" = unreadable ]; then
     WC_WHY="the remote no longer holds it, and this node's feed names ${ft#unreadable }, which this clone cannot read, so the epoch a create would continue is unknown"; rc=1
   else
-    printf -v msg 'gov-claim %s\n\nslug: %s\nnode: %s\nhost: %s\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s\nepoch: %s\nkind: %s\nfleet-tag: %s\nrenews: %s\nwitness: %s\noffer: %s\noffer-deadline: %s\nlast-fetch: %s' \
+    printf -v msg 'gov-claim %s\n\nslug: %s\nnode: %s\nhost: %s\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s\nepoch: %s\nkind: %s\nfleet-tag: %s\nrenews: %s\nwitness: %s\noffer: %s\noffer-deadline: %s\nlast-fetch: %s\nclock-offset: %s' \
       "${ref#"$LEASE_NS"/}" "$sl" "${node//[$'\n\r\t']/ }" "${host:-absent}" "${sid//[$'\n\r\t']/ }" "${ka//[$'\n\r\t']/ }" "$st" "$lease" "$WC_BEAT" \
-      "$ep" "$kd" "${tag:--}" "${ren:--}" "${wit:--}" "${WL_OFFER:--}" "${WL_ODL:--}" "$lf"
+      "$ep" "$kd" "${tag:--}" "${ren:--}" "${wit:--}" "${WL_OFFER:--}" "${WL_ODL:--}" "$lf" "$co"
+    # THE NODE BEAT (TOOL-dWellOiledMachine-52 S4): the `node-` lines `write_claim_beat` rendered, on that
+    # beat's record and on no other write's, after every key above.
+    [ -z "${WC_NODE:-}" ] || msg+=$'\n'"${WC_NODE//$'\r'/}"
     msg=${msg%"${msg##*[!$'\n']}"}
     if ! c=$(build_gov_commit "$pt" "$msg"); then
       WC_WHY="the claim commit could not be built in this clone"; rc=2
@@ -3748,7 +3319,7 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
         *) WC_WHY="the offline queue could not be written"; rc=2 ;;
       esac
     else
-      GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+      resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
       write_gov_ref "$ref" "$exp" "$c" && rc=0 || rc=$?
       WC_WHY=$GOVREF_WHY
     fi
@@ -3800,12 +3371,21 @@ write_claim_beat() { # slug -> exactly one `beat —` line
   fact "$rel" host >/dev/null; case "$_fact" in ""|absent|"$me") ;; *) echo "unattended: beat — $slug · skipped: leased on $_fact, not this host ${me:-unknown}"; return 0 ;; esac
   read_claims quiet || { echo "unattended: beat — $slug · skipped: the remote did not answer: $CL_WHY"; return 0; }
   fact "$rel" keepalive >/dev/null; ka=$_fact
+  export GOV_DOOR_VERB=lease.beat   # TOOL-dWellOiledMachine-57 S2: the door scans this write as population `beat`
   fact "$rel" session >/dev/null; check_claim_writable "$slug" beat "$ka" "$_fact" "$ka" "$rel"
   case "$?" in
     1) echo "unattended: beat — $slug · skipped: the claim write table refused the call"; return 0 ;;
     2) echo "unattended: beat — $slug · skipped: the beat is not yet due, a quarter of ${RESUME_STALE_BOUND}s"; return 0 ;;
     3) echo "unattended: beat — $slug · skipped: the claim is not this run's: $CW_WHO"; return 0 ;;
   esac
+  # THE OFFSET, MEASURED AT EACH BEAT (TOOL-dWellOiledMachine-15 S4): `facts.py measure-clock` writes this
+  # node's `[clock]` before the write, whose record then carries it as `clock-offset`; a miss leaves the
+  # last measurement, or `-`, and never stops the beat.
+  run_node_facts measure-clock >/dev/null || :
+  # THE NODE BEAT (TOOL-dWellOiledMachine-52 S4): `beat.py render`'s lines, kept only on its exit 0, so a
+  # refused payload carries no node line and the renewal stands; `local` keeps them off every other write.
+  local WC_NODE
+  WC_NODE=$(run_runtime_tool beat.py render) || WC_NODE=""
   LR_WAIT=""; write_claim "$slug" live "$ka" quiet "$rel"
   case "$?" in
     0) echo "unattended: beat — $slug · renewed $WC_BEAT${LR_WAIT:+ · wait question $LR_WAIT}" ;;
@@ -3937,6 +3517,24 @@ check_mail_duplicate() { # build · id -> 0 no cached ref holds it, 1 printing `
   return 1
 }
 
+# THE RECORD DOOR'S ARGV (TOOL-dWellOiledMachine-58 S2): `write_gov_ref` runs `"${GOVREF_DOOR[@]}" <ref>
+# <expected> <src>` before every coordination write, and this sets the array once per shell, beside each
+# writer's GOVREF_ names: the memory-tree kit's `gov_record.py door`, found by `resolve_kit_dir`, or an empty
+# array where no python or no kit resolves, which refuses every coordination write `door — not wired`. An
+# array already declared, an empty one included, is kept, so a fixture's plant stands. THE NODE
+# (TOOL-dWellOiledMachine-63 S1): `--node <tag>`, this node's `resolve_fleet_tag`, follows `door`, so a write
+# with no session id is judged as the node writer's; a node with no fleet row gets no `--node`.
+resolve_gov_door() { # -> GOVREF_DOOR set once
+  local py d t
+  declare -p GOVREF_DOOR >/dev/null 2>&1 && return 0
+  GOVREF_DOOR=()
+  py=$(resolve_python 2>/dev/null) || py=""
+  [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 0
+  [ -f "$d/gov_record.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  GOVREF_DOOR=("$py" "$d/gov_record.py" door)
+  t=$(resolve_fleet_tag 2>/dev/null) && [ -n "$t" ] && GOVREF_DOOR+=(--node "$t") || :
+}
+
 # A MAIL REF (KICK-dKeptSession-5 S1, I16), one per writing session, so writers never contend:
 # `refs/gov/mail/<slug>/<tag>/<segment>`, the namespace's one spelling for a write. <slug> is the
 # SENDER's build (§8 F1), held to the silent `check_slug_shape`; <tag> this node's fleet tag, one
@@ -3963,19 +3561,30 @@ derive_mail_ref() { # slug · tag · session -> the ref on stdout and in MAIL_RE
 # Message k's `seq` is its caller's to derive, that tip's first-parent count plus k, chain commit k-1
 # being message k's tip read (KICK-dKeptSession-63 S12). THE CHAIN'S FEED LINES (S16): the commits
 # below the last are named to `write_gov_ref`, oldest first, whose success exit appends one feed line
-# per landed commit, the last's after them; this writer appends none of its own.
-write_mail_ref() { # ref · tip read or empty · message [message ...] -> 0 written, 1 lost, 2 not completed with GOVREF_WHY
-  local c="${2:-}" m
-  local -a msgs=("${@:3}") made=()
-  GOVREF_WHY=""
+# per landed commit, the last's after them; this writer appends none of its own. THE CHAIN ITSELF is
+# `build_mail_chain`'s (TOOL-dWellOiledMachine-60 S1), cut from here at its second caller, the landing
+# notice, which hands its chain to the lander's push rather than to `write_gov_ref`.
+# `build_mail_chain` builds one commit per message through `build_gov_commit`, the first on the tip
+# read and each later one on the commit before it, prints every commit oldest first, one per line, and
+# writes no ref; no message builds one commit of an empty message, as this writer always did.
+build_mail_chain() { # tip read or empty · message [message ...] -> 0 printing each commit, oldest first; 1 when one cannot be built
+  local c="${1:-}" m
+  local -a msgs=("${@:2}")
   [ "${#msgs[@]}" -gt 0 ] || msgs=("")
   for m in "${msgs[@]}"; do
-    c=$(build_gov_commit "$c" "$m") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
-    made+=("$c")
+    c=$(build_gov_commit "$c" "$m") || return 1
+    printf '%s\n' "$c"
   done
+}
+write_mail_ref() { # ref · tip read or empty · message [message ...] -> 0 written, 1 lost, 2 not completed with GOVREF_WHY
+  local out
+  local -a made=()
+  GOVREF_WHY=""
+  out=$(build_mail_chain "${2:-}" "${@:3}") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
+  mapfile -t made <<<"${out//$'\r'/}"
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
-  write_gov_ref "${1:-}" "${2:-}" "$c" "${made[@]:0:${#made[@]}-1}"
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  write_gov_ref "${1:-}" "${2:-}" "${made[${#made[@]}-1]}" "${made[@]:0:${#made[@]}-1}"
 }
 
 # The loop kit's closed `[mail]` kind set, as its `--mail-kinds` prints it (KICK-dKeptSession-79 S1): one
@@ -4000,7 +3609,9 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 # `confirm-request` refused and on any other kind `ack`; `check_mail_recipient`; the body and the
 # values, the default among them, built by `build_gov_message` and held to the record factory's field
 # shapes (§8 F7), so a disposal can never be refused by a line of the body; the deadline, the hours
-# `read_lease_policy flow.wait-ceiling` reads (KICK-dKeptSession-24 S1), a refused read writing nothing;
+# `read_lease_policy flow.wait-ceiling` reads (KICK-dKeptSession-24 S1), a refused read writing nothing,
+# or the post's own UTC stamp where MAIL_DEADLINE carries the one `--mail post --deadline <utc>` took,
+# which that arm held to `check_mail_stamp` before anything was read (TOOL-dWellOiledMachine-48 S13);
 # the interface (KICK-dKeptSession-27 S3): a `confirmed` or `changed` post names the file of the
 # interface it announces, the ninth argument, and no other kind names one, the word `none` where
 # absent; the one remote (check 24); ONE bounded, pruned fetch of the sender build's mail refs into
@@ -4032,7 +3643,7 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 # WHAT THIS DOES NOT CHECK: the body for secrets (gap-rt-44); that the recipient exists.
 write_mail_post() { # slug · to · kind · subject · item · pass · answers · body file · interface file or none · [default] · [to · subject · answers]... -> 0 posted, 1 duplicate or lost, 2 not written
   local slug="${1:-}" to="${2:-}" kind="${3:-}" sub="${4:-}" it="${5:-none}" ps="${6:-none}" an="${7:-none}" f="${8:-}" ifc="${9:-none}"
-  local sid="${CLAUDE_CODE_SESSION_ID:-}" tag d kinds n v id tip rc ref ck=none seq=1 aft=none t dl df=ack k
+  local sid="${CLAUDE_CODE_SESSION_ID:-}" tag d kinds n v id tip rc ref ck=none seq=1 aft=none dl df=ack k
   local forged='^[[:space:]]*[*][*][A-Za-z][A-Za-z-]*( [a-z]+)?:[*][*]'
   local -a tos=("$to") subs=("$sub") ans=("$an") ids=() msgs=()
   MAIL_DUPLICATE=""
@@ -4064,8 +3675,11 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   done
   n=$(LC_ALL=C awk '$0 == "~~~~" || /^[[:space:]]*[*][*][A-Za-z][A-Za-z-]*( [a-z]+)?:[*][*]/ || /^- [*][*][A-Z][a-z-]+( [a-z]+)?:[*][*] ./ { print NR; exit }' "$f")
   [ -z "$n" ] || { echo "mail — not written · the body's line $n would read as a record field or its fence once the message is disposed: $f"; return 2; }
-  read_lease_policy flow.wait-ceiling >/dev/null || { echo "mail — not written · $LP_VALUE"; return 2; }
-  dl=$LP_VALUE
+  if [ -n "${MAIL_DEADLINE:-}" ]; then dl=$MAIL_DEADLINE   # `--mail post --deadline`, checked by its arm (TOOL-dWellOiledMachine-48 S13)
+  else
+    read_lease_policy flow.wait-ceiling >/dev/null || { echo "mail — not written · $LP_VALUE"; return 2; }
+    dl=$LP_VALUE
+  fi
   case "$kind:$ifc" in
     confirmed:none|changed:none) echo "mail — not written · a $kind post names the interface it announces: --interface <file>"; return 2 ;;
     confirmed:*|changed:*) ck=$(derive_gov_id --file "$ifc") || { echo "mail — not written · the interface file cannot be read: $ifc"; return 2; } ;;
@@ -4092,25 +3706,8 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
     esac
     ids+=("$id")
   done
-  tip=$(GIT rev-parse --verify -q "refs/gov/remote/${ref#refs/gov/}^{commit}" 2>/dev/null) || tip=""; tip=${tip%$'\r'}
-  if [ -n "$tip" ]; then
-    seq=$(GIT rev-list --first-parent --count "$tip" 2>/dev/null) && seq=${seq%$'\r'} && [[ $seq =~ ^[0-9]+$ ]] \
-      || { echo "mail — not written · the mail cache could not be read, so the message's sequence number cannot be derived"; return 2; }
-    seq=$((seq + 1))
-  else
-    t=$(GIT for-each-ref --format='%(refname)%09%(objectname)%09%(subject)' "refs/gov/remote/mail/$slug/" 2>/dev/null) \
-      || { echo "mail — not written · the mail cache could not be read, so the session's predecessor cannot be named"; return 2; }
-    t=$(MP_OWN="refs/gov/remote/${ref#refs/gov/}" MP_HDR="gov-mail $slug/" awk -F'\t' -v pre="refs/gov/remote/" '
-      { sub(/\r$/, ""); h = ENVIRON["MP_HDR"]; x = substr($3, length(h) + 1) }
-      $1 != ENVIRON["MP_OWN"] && substr($3, 1, length(h)) == h && length(x) == 12 && x ~ /^[0-9a-f]+$/ {
-        print "refs/gov/" substr($1, length(pre) + 1) "\t" $2 "\t" x }' <<<"$t")
-    # read_first_seen keys on the first two fields of each line, so the id rides along as the third.
-    [ -z "$t" ] || aft=$(MP_SEEN=$(read_first_seen <<<"$t") awk -F'\t' '
-      BEGIN { split(ENVIRON["MP_SEEN"], s, "\n") }
-      { n++; k = s[n]; sub(/\r$/, "", k); if (k == "" || k == "-") k = "~"
-        if (b == "" || k > bk || (k == bk && $1 < br)) { b = $3; bk = k; br = $1 } }
-      END { print (b == "" ? "none" : b) }' <<<"$t")
-  fi
+  read_mail_order "$slug" "$ref" || { echo "mail — not written · $MO_WHY"; return 2; }
+  tip=$MO_TIP; seq=$MO_SEQ; aft=$MO_AFTER
   for k in "${!tos[@]}"; do
     id=${ids[$k]}
     build_gov_message "gov-mail $slug/$id" "$f" id "$id" build "$slug" from-tag "$tag" from-session "$sid" to "${tos[$k]}" \
@@ -4129,23 +3726,124 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   case "$rc" in 0|1) return "$rc" ;; *) return 2 ;; esac
 }
 
+# THE ORDER OF A SESSION'S NEXT POST (KICK-dKeptSession-5 S1, S2), cut from `write_mail_post` at its
+# second caller, the landing notice (TOOL-dWellOiledMachine-60 S2): the tip read from this session's
+# cache ref; `seq` 1 where that tip is empty, else its first-parent count plus one; and on `seq` 1
+# `after` the id of the tip of the build's other cached ref first sighted last, an unsighted tip newest,
+# ties to the lesser ref, or `none`. Its caller has fetched. Sets MO_TIP, MO_SEQ and MO_AFTER; rc 2 with
+# MO_WHY, the cache unread.
+read_mail_order() { # slug · mail ref -> 0 with MO_TIP, MO_SEQ and MO_AFTER; 2 with MO_WHY
+  local slug="${1:-}" ref="${2:-}" t
+  MO_TIP=""; MO_SEQ=1; MO_AFTER=none; MO_WHY=""
+  MO_TIP=$(GIT rev-parse --verify -q "refs/gov/remote/${ref#refs/gov/}^{commit}" 2>/dev/null) || MO_TIP=""; MO_TIP=${MO_TIP%$'\r'}
+  if [ -n "$MO_TIP" ]; then
+    MO_SEQ=$(GIT rev-list --first-parent --count "$MO_TIP" 2>/dev/null) && MO_SEQ=${MO_SEQ%$'\r'} && [[ $MO_SEQ =~ ^[0-9]+$ ]] \
+      || { MO_WHY="the mail cache could not be read, so the message's sequence number cannot be derived"; return 2; }
+    MO_SEQ=$((MO_SEQ + 1))
+  else
+    t=$(GIT for-each-ref --format='%(refname)%09%(objectname)%09%(subject)' "refs/gov/remote/mail/$slug/" 2>/dev/null) \
+      || { MO_WHY="the mail cache could not be read, so the session's predecessor cannot be named"; return 2; }
+    t=$(MP_OWN="refs/gov/remote/${ref#refs/gov/}" MP_HDR="gov-mail $slug/" awk -F'\t' -v pre="refs/gov/remote/" '
+      { sub(/\r$/, ""); h = ENVIRON["MP_HDR"]; x = substr($3, length(h) + 1) }
+      $1 != ENVIRON["MP_OWN"] && substr($3, 1, length(h)) == h && length(x) == 12 && x ~ /^[0-9a-f]+$/ {
+        print "refs/gov/" substr($1, length(pre) + 1) "\t" $2 "\t" x }' <<<"$t")
+    # read_first_seen keys on the first two fields of each line, so the id rides along as the third.
+    [ -z "$t" ] || MO_AFTER=$(MP_SEEN=$(read_first_seen <<<"$t") awk -F'\t' '
+      BEGIN { split(ENVIRON["MP_SEEN"], s, "\n") }
+      { n++; k = s[n]; sub(/\r$/, "", k); if (k == "" || k == "-") k = "~"
+        if (b == "" || k > bk || (k == bk && $1 < br)) { b = $3; bk = k; br = $1 } }
+      END { print (b == "" ? "none" : b) }' <<<"$t")
+  fi
+  return 0
+}
+
+# --mail landing <slug> <landed sha>, THE LANDING'S NOTICE, BUILT AND NEVER PUSHED (TOOL-dWellOiledMachine-60
+# S2): the `landed` messages `write_landed_notices` posts after a landing, built before it, so the lander
+# carries them in its one atomic push beside the branch and the lease beat (P5's orphan closed). One
+# message per dependent `loop_transition.py dependents` lists, read through `run_loop_verb` as that
+# function reads them, each to `build:<dependent>`, kind `landed`, subject `landing <slug>`, `pass` the
+# sha's first eight hex digits and its body the sha, so its id is `derive_message_id` over the eight
+# fields that post's is and its record carries `write_mail_post`'s keys, built by `build_gov_message`.
+# One bounded, pruned fetch of the build's mail refs into this node's cache, as the post's; a message
+# whose id a cached ref already holds is not built again; the rest are chained by `build_mail_chain` on
+# this session's mail ref tip read. It pushes nothing and writes no ref. ONE LINE: `notice — <mail ref>
+# <tip read or 0> <chain tip>` exit 0; `notice — none · <why>` exit 0 for RUN_CLAIMS off, no session
+# id, no dependent, a dependents read that did not answer (where `write_landed_notices` posts nothing
+# either) or every message already held; `notice — not built · <why>` exit 2 for a refused message or a
+# read that did not answer, on which the lander pushes nothing.
+build_landing_notice() { # slug · landed sha -> 0 with one `notice —` line; 2 with `notice — not built · <why>`
+  local slug="${1:-}" sha="${2:-}" sid="${CLAUDE_CODE_SESSION_ID:-}" tag ref d rc dep id dl out f ps k=0
+  local -a deps=() msgs=()
+  [ "$RUN_CLAIMS" = on ] || { echo "notice — none · leases are off"; return 0; }
+  check_slug_shape "$slug" || { echo "notice — not built · the build is no build-folder name: $slug"; return 2; }
+  [[ $sha =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || { echo "notice — not built · the landed sha is no full sha: $sha"; return 2; }
+  ps=${sha:0:8}
+  [ -n "$sid" ] || { echo "notice — none · no session id"; return 0; }
+  if ! run_loop_verb loop_transition.py dependents "--build=$slug" || [ "$_bd_rc" != 0 ]; then
+    echo "notice — none · the dependents did not read: $_bd_why"; return 0
+  fi
+  for dep in ${_bd_out//$'\r'/}; do deps+=("$dep"); done
+  [ "${#deps[@]}" -gt 0 ] || { echo "notice — none · no dependent"; return 0; }
+  tag=$(resolve_fleet_tag) || { echo "notice — not built · $tag"; return 2; }
+  derive_mail_ref "$slug" "$tag" "$sid" >/dev/null || { echo "notice — not built · $MAIL_WHY"; return 2; }
+  ref=$MAIL_REF
+  read_lease_policy flow.wait-ceiling >/dev/null || { echo "notice — not built · $LP_VALUE"; return 2; }
+  dl=$LP_VALUE
+  resolve_claim_remote || { echo "notice — not built · the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp -d) || { echo "notice — not built · no scratch directory to bound the read in"; return 2; }
+  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
+  rm -rf "$d"
+  [ "$rc" = 0 ] || { echo "notice — not built · the remote did not answer, git fetch exited $rc: $CR_URL"; return 2; }
+  add_feed_sightings refs/gov/remote/
+  read_mail_order "$slug" "$ref" || { echo "notice — not built · $MO_WHY"; return 2; }
+  f=$(mktemp) || { echo "notice — not built · no scratch file for the body"; return 2; }
+  printf '%s\n' "$sha" > "$f"
+  for dep in "${deps[@]}"; do
+    check_mail_recipient "build:$dep" || { rm -f "$f"; echo "notice — not built · the recipient build:$dep is refused"; return 2; }
+    id=$(derive_message_id "$slug" none "$ps" landed "landing $slug" none "build:$dep" none) \
+      || { rm -f "$f"; echo "notice — not built · the message id did not derive"; return 2; }
+    check_mail_duplicate "$slug" "$id" >/dev/null; rc=$?
+    case "$rc" in
+      0) ;;
+      1) continue ;;
+      *) rm -f "$f"; echo "notice — not built · the mail cache could not be read, so a held notice cannot be told apart"; return 2 ;;
+    esac
+    build_gov_message "gov-mail $slug/$id" "$f" id "$id" build "$slug" from-tag "$tag" from-session "$sid" to "build:$dep" \
+      kind landed item none pass "$ps" subject "landing $slug" answers none seq "$((MO_SEQ + k))" after "$MO_AFTER" \
+      content-key none deadline "$dl" default ack || { rm -f "$f"; echo "notice — not built · $GOVMSG_WHY"; return 2; }
+    msgs+=("$GOVMSG"); MO_AFTER=none; k=$((k + 1))
+  done
+  rm -f "$f"
+  [ "${#msgs[@]}" -gt 0 ] || { echo "notice — none · every dependent already holds this landing's notice"; return 0; }
+  out=$(build_mail_chain "$MO_TIP" "${msgs[@]}") || { echo "notice — not built · the commit could not be built in this clone"; return 2; }
+  out=${out//$'\r'/}
+  echo "notice — $ref ${MO_TIP:-0} ${out##*$'\n'}"
+}
+
 # THE RING POINT (KICK-dKeptSession-6 S1 to S4, coordination item 7): live delivery after the mailbox.
 # `write_mail_post` calls it once `write_mail_ref` has written the message, and only then, with the mail
 # ref and the message's id and nothing else, the payload `--mail notice --ring` takes, so a lost ring
 # costs latency alone. `deps.messaging`, read through `read_lease_policy`, picks the channels: under
 # `mailbox-only` it rings nothing and prints `ring — off (deps.messaging: mailbox-only)`; under
-# `live-and-mailbox` and `live-only` it rings each live channel the harness offers, none in this
-# harness, and prints `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`,
-# the doorbell point dWellOiledMachine's Runtime declares in its `[extend]` joining here. The mailbox
+# `live-and-mailbox` and `live-only` it rings the live inbox (TOOL-dWellOiledMachine-35 S5): the runtime
+# kit's `session_node.py ring <ref> <id>`, run through `run_runtime_tool`, posts `mail — <id> · <ref>`
+# into each session bound to the message's recipient whose harness's `live-inbox` row reads `yes`, and
+# its one `ring —` line is printed. Where it prints none, because no python or no runtime kit resolves,
+# the line is `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`. The mailbox
 # is written first under every value. A refused read takes `live-and-mailbox` under one `unattended:
 # NOTE -` line on stderr naming the refusal. A ring never fails a post: 0 on every path.
 run_mail_ring() { # mail ref · message id -> 0, its one `ring —` line on stdout
-  local v=live-and-mailbox
+  local v=live-and-mailbox line
   if read_lease_policy deps.messaging >/dev/null; then v=$LP_VALUE
   else echo "unattended: NOTE - deps.messaging did not read, so the ring takes live-and-mailbox: $LP_VALUE" >&2
   fi
   case "$v" in
-    mailbox-only) echo "ring — off (deps.messaging: mailbox-only)" ;;
+    mailbox-only) echo "ring — off (deps.messaging: mailbox-only)"; return 0 ;;
+  esac
+  line=$(run_runtime_tool session_node.py ring "${1:-}" "${2:-}") || :
+  line=${line%%$'\n'*}; line=${line%$'\r'}
+  case "$line" in
+    "ring — "*) printf '%s\n' "$line" ;;
     *) echo "ring — none · no live channel in this harness (stand-in dWellOiledMachine)" ;;
   esac
   return 0
@@ -4156,15 +3854,38 @@ run_mail_ring() { # mail ref · message id -> 0, its one `ring —` line on stdo
 # is spelled as the feed keys it, a leading `refs/gov/remote/` re-spelled `refs/gov/`; <hours> becomes
 # whole seconds through `derive_bound_seconds`, so a fraction of an hour is kept. rc 0 passed, 1 not
 # yet, 2 not sighted or <hours> no non-negative number, so an unsighted message never expires (§8 F4).
-check_mail_deadline() { # ref · commit · hours -> rc 0 passed, 1 not yet, 2 not sighted or the hours malformed
-  local r="${1:-}"
+# A PER-POST DEADLINE (TOOL-dWellOiledMachine-48 S13): a <hours> that `check_mail_stamp` passes, the UTC
+# stamp `--mail post --deadline` wrote, has passed once this node's feed has sighted <commit> at <ref>
+# and this node's clock reads past the stamp; unsighted it is rc 2 as above. WHAT THIS DOES NOT CHECK:
+# the raiser's clock offset from this node's, which moves a stamp's expiry by that offset.
+check_mail_deadline() { # ref · commit · hours or utc stamp -> rc 0 passed, 1 not yet, 2 not sighted or the deadline malformed
+  local r="${1:-}" s t
   case "$r" in refs/gov/remote/*) r="refs/gov/${r#refs/gov/remote/}" ;; esac
+  if check_mail_stamp "${3:-}"; then
+    s=$(printf '%s\t%s\n' "$r" "${2:-}" | read_first_seen); s=${s%$'\r'}
+    case "$s" in ""|-) return 2 ;; esac
+    t=$(date -u +%s 2>/dev/null) || return 2
+    [ "${t%$'\r'}" -gt "$MS_EPOCH" ] && return 0
+    return 1
+  fi
   derive_bound_seconds "${3:-}" 3600 >/dev/null || return 2
   check_deadline_passed "$r" "${2:-}" "$DB_VALUE"
 }
 
-# THE ONE MAILBOX READER (KICK-dKeptSession-5 S6, I20). <who> is a slug `check_slug_shape` passes, read
-# as `build:<slug>`, or a recipient `check_mail_recipient` passes; any other exits 2 unfetched. Then
+# A MAIL STAMP (TOOL-dWellOiledMachine-48 S13): <utc> spelled `YYYY-MM-DDTHH:MM:SSZ`, whole seconds, that
+# `date -u` reads. -> rc 0 with MS_EPOCH its epoch seconds; 1 on any other text, MS_EPOCH empty.
+check_mail_stamp() { # utc -> 0 with MS_EPOCH, 1 not a stamp
+  MS_EPOCH=""
+  [[ ${1:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
+  MS_EPOCH=$(date -u -d "$1" +%s 2>/dev/null) || { MS_EPOCH=""; return 1; }
+  MS_EPOCH=${MS_EPOCH%$'\r'}
+  case "$MS_EPOCH" in ""|*[!0-9]*) MS_EPOCH=""; return 1 ;; esac
+}
+
+# THE ONE MAILBOX READER (KICK-dKeptSession-5 S6, I20). <who> is the recipient word `project`, tested
+# first and read as itself (TOOL-dWellOiledMachine-48 S13), so a build slugged `project` reads its own
+# mail as `build:project`; a slug `check_slug_shape` passes, read as `build:<slug>`; or a recipient
+# `check_mail_recipient` passes; any other exits 2 unfetched. Then
 # the one remote (check 24, quiet as a soft claim read is); ONE bounded, pruned fetch of every build's
 # mail refs into this node's cache, sighted into the feed; ONE `git log --first-parent --source` over
 # the cached mail refs, none run where none is cached, split by `CLAIM_KV_AWK`'s strict `read_kv` in one
@@ -4205,6 +3926,7 @@ read_mailbox() { # who · soft|strict|local · [sent] -> 0 with one TAB row per 
   [ "$RUN_CLAIMS" = on ] || return 0
   if [ "$sel" = sent ]; then
     check_slug_shape "$who" || { echo "mail — not read · --sent reads one build's own mail refs, and '$who' is no build's slug"; return 2; }
+  elif [ "$who" = project ]; then :   # the recipient word before the slug shape (TOOL-dWellOiledMachine-48 S13)
   elif check_slug_shape "$who"; then who="build:$who"
   elif ! check_mail_recipient "$who" 2>/dev/null; then echo "mail — not read · '$who' is neither a build's slug nor a recipient"; return 2
   fi
@@ -4238,33 +3960,7 @@ read_mailbox() { # who · soft|strict|local · [sent] -> 0 with one TAB row per 
   [ "${#kept[@]}" -gt 0 ] || { rm -rf "$d"; return 0; }
   GIT log --first-parent --source --format='%x01%S%x09%H%n%B' "${kept[@]}" -- >"$d/log" 2>/dev/null \
     || { rm -rf "$d"; echo "mail — not read · git log over the cached mail refs failed"; return 2; }
-  MB_PAIRS="$d/pairs" awk -v pre="refs/gov/remote/" -v mk="${kinds//$'\n'/ }" "$CLAIM_KV_AWK"'
-    function flush(   k, ok, sg) {
-      if (src == "") return
-      ok = (hdr == "gov-mail " v["build"] "/" v["id"])
-      for (k in want) if (!(k in v) || v[k] == "") ok = 0
-      # KICK-dKeptSession-79 S1: an id of twelve lower-case hex digits, a kind of the closed set, and a
-      # build equal to the slug segment of the ref the record sits on
-      split(substr(src, length(pre) + 1), sg, "/")
-      if (length(v["id"]) != 12 || v["id"] ~ /[^0-9a-f]/ || !(v["kind"] in mkind) || v["build"] != sg[2]) ok = 0
-      if (ok) {
-        r = "refs/gov/" substr(src, length(pre) + 1)
-        printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", v["id"], v["kind"], v["to"], v["build"], v["subject"], v["answers"], r, sha
-        for (k = 1; k <= 5; k++) printf "\t%s", ((O[k] in v) && v[O[k]] != "" ? v[O[k]] : "-")
-        printf "\n"
-        printf "%s\t%s\n", r, sha > ENVIRON["MB_PAIRS"]
-      }
-      src = ""
-    }
-    BEGIN { split("id build to kind subject answers", K, " "); for (j in K) want[K[j]] = rd[K[j]] = 1
-            split("seq after content-key deadline default", O, " "); for (j in O) rd[O[j]] = 1
-            split(mk, M, " "); for (j in M) mkind[M[j]] = 1 }
-    /^\001/ { flush(); split(substr($0, 2), a, "\t"); src = a[1]; sha = a[2]; sub(/\r$/, "", sha); split("", v); st = 0; next }
-    { sub(/\r$/, "")
-      if (st == 0) { hdr = $0; st = 1; next }
-      if (st == 1) { st = ($0 == "" ? 2 : 3); next }
-      if (st == 2) { if ($0 == "") { st = 3; next } read_kv($0, rd, v, 0) } }
-    END { flush() }' "$d/log" >"$d/rows"
+  derive_mail_rows "$d/log" refs/gov/remote/ "${kinds//$'\n'/ }" "$d/pairs" >"$d/rows"
   if [ ! -s "$d/rows" ]; then rm -rf "$d"; return 0; fi
   read_first_seen <"$d/pairs" >"$d/seen"
   while IFS= read -r line; do
@@ -4372,9 +4068,9 @@ write_mail_ack() { # slug · [id ...] -> 0 posted or no id left, writing nothing
 # while no `next` dispatches it. <slug> is the answering build. In order: dark while RUN_CLAIMS is not
 # `on`; each `--cite` split at its last `@` into a non-empty path and a sha of 7 to 40 lower-case hex
 # digits, before any read; `read_mailbox <slug> soft` once; the row whose id is <id> and whose kind is
-# `question` is the question, and one reading `answered`, `acked` or `expired` prints `answer — <id> ·
-# <state>`, exit 1; each cite held by `git cat-file -e <sha>:<path>`; a scratch body, the body file and
-# one `cites <path>@<sha>` line per cite in flag order; then the post `write_mail_ack` makes, of kind
+# `question` is the question, and one reading `answered` prints `answer — <id> · answered`, exit 1, while
+# one reading `acked` or `expired` still takes this answer (TOOL-dWellOiledMachine-48 S13); each cite
+# held by `git cat-file -e <sha>:<path>`; a scratch body, the body file and one `cites <path>@<sha>` line per cite in flag order; then the post `write_mail_ack` makes, of kind
 # `answer`, so its lines and exits are the answer's. Every other refusal is one `mail — not written ·
 # <why>` line, exit 2, writing nothing. WHAT THIS DOES NOT CHECK: that the answering session owns the
 # asked interface or item, `next`'s once dWellOiledMachine lands it; what a cited file says.
@@ -4398,7 +4094,8 @@ write_mail_answer() { # slug · id · body file · [cite]... -> 0 posted, 1 no l
     st=${row[3]:-}; fb=${row[5]:-}; sub=${row[6]:-}; break
   done
   [ -n "$fb" ] || { echo "mail — not written · $id is no question addressed to $slug"; return 2; }
-  case "$st" in answered|acked|expired) echo "answer — $id · $st"; return 1 ;; esac
+  # an acked or expired question still takes one answer, which then reads `answered` (TOOL-dWellOiledMachine-48 S13)
+  case "$st" in answered) echo "answer — $id · $st"; return 1 ;; esac
   for c in ${cites[@]+"${cites[@]}"}; do
     GIT cat-file -e "${c##*@}:${c%@*}" 2>/dev/null \
       || { echo "mail — not written · the cite ${c%@*}@${c##*@} names no file this clone holds at that commit"; return 2; }
@@ -4443,6 +4140,40 @@ derive_mail_answer_outcome() { # slug · id -> answered|defaulted|awaiting on st
 # the selection `sent`, the messages the build <who> wrote, whoever they were addressed to
 # (KICK-dKeptSession-61 S1), passed on to `read_mailbox` beside the mode, `soft` where `--local` is absent.
 # While RUN_CLAIMS is not `on` it prints `mail — off`, exit 0 and no row; a refused read exits 2.
+# THE MAIL PARSE, read_mailbox's (KICK-dKeptSession-79 S1), over a stream of `\001<source ref>\t<commit>` lines each
+# followed by its commit's `%B`: one row per valid `gov-mail` record, its ref the source less <prefix> under
+# `refs/gov/`, and one `ref TAB commit` pair per row to <pairs file>. The mirror's mail read parses its held
+# messages here too (TOOL-dWellOiledMachine-44 S6), so the two readers apply one rule.
+derive_mail_rows() { # stream file · source prefix · kinds, space-joined · pairs file -> rows on stdout
+  MB_PAIRS="$4" awk -v pre="$2" -v mk="$3" "$CLAIM_KV_AWK"'
+    function flush(   k, ok, sg) {
+      if (src == "") return
+      ok = (hdr == "gov-mail " v["build"] "/" v["id"])
+      for (k in want) if (!(k in v) || v[k] == "") ok = 0
+      # KICK-dKeptSession-79 S1: an id of twelve lower-case hex digits, a kind of the closed set, and a
+      # build equal to the slug segment of the ref the record sits on
+      split(substr(src, length(pre) + 1), sg, "/")
+      if (length(v["id"]) != 12 || v["id"] ~ /[^0-9a-f]/ || !(v["kind"] in mkind) || v["build"] != sg[2]) ok = 0
+      if (ok) {
+        r = "refs/gov/" substr(src, length(pre) + 1)
+        printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", v["id"], v["kind"], v["to"], v["build"], v["subject"], v["answers"], r, sha
+        for (k = 1; k <= 5; k++) printf "\t%s", ((O[k] in v) && v[O[k]] != "" ? v[O[k]] : "-")
+        printf "\n"
+        printf "%s\t%s\n", r, sha > ENVIRON["MB_PAIRS"]
+      }
+      src = ""
+    }
+    BEGIN { split("id build to kind subject answers", K, " "); for (j in K) want[K[j]] = rd[K[j]] = 1
+            split("seq after content-key deadline default", O, " "); for (j in O) rd[O[j]] = 1
+            split(mk, M, " "); for (j in M) mkind[M[j]] = 1 }
+    /^\001/ { flush(); split(substr($0, 2), a, "\t"); src = a[1]; sha = a[2]; sub(/\r$/, "", sha); split("", v); st = 0; next }
+    { sub(/\r$/, "")
+      if (st == 0) { hdr = $0; st = 1; next }
+      if (st == 1) { st = ($0 == "" ? 2 : 3); next }
+      if (st == 2) { if ($0 == "") { st = 3; next } read_kv($0, rd, v, 0) } }
+    END { flush() }' "$1"
+}
+
 print_mailbox() { # who · open 0|1 · ids 0|1 · [soft|local] · [sent] -> 0 read or off, 2 not read
   local rows line st ids=""
   local -a lines=()
@@ -4482,6 +4213,40 @@ write_mail_notice() { # file · notice · fetch-seconds · [id kind to]... -> 0 
   } > "$t" 2>/dev/null && mv -f "$t" "$f" 2>/dev/null && return 0
   rm -f "$t"
   return 1
+}
+
+# THE MIRROR'S MAIL (TOOL-dWellOiledMachine-44 S6): the runtime kit's `mirror.py get refs/gov/mail/`, the held
+# mail events whose commit this clone lacks, parsed by `derive_mail_rows` and kept where `check_mail_addressed`
+# admits `build:<slug>`, leaving out a reply kind and an id a local or held row already holds or answers. The
+# notice adds each as `<id> (via mirror: <subject>)`; where the mirror answers nothing it prints one
+# ` · mirror absent (<why>)` line on stderr, so its own line, which the kickoff engine reads, keeps its bytes.
+read_mirror_mail() { # slug · the local rows -> 0 printing `id TAB subject` per held row; 1 printing why none was read
+  local f rc kinds line skip=" "
+  local -a row=()
+  f=$(mktemp -d) || { echo "no scratch directory to hold the mirror's answer"; return 1; }
+  run_runtime_tool mirror.py get refs/gov/mail/ >"$f/log"; rc=$?
+  case "$rc" in
+    0) ;;
+    3) sed -n '1s/^mirror absent (\(.*\))$/\1/p' "$f/log"; rm -rf "$f"; return 1 ;;
+    *) echo "mirror.py get exited $rc, or no runtime kit holding it resolves beside this kit"; rm -rf "$f"; return 1 ;;
+  esac
+  kinds=$(read_mail_kinds) || { echo "$kinds"; rm -rf "$f"; return 1; }
+  derive_mail_rows "$f/log" refs/gov/ "${kinds//$'\n'/ }" /dev/null >"$f/rows"
+  while IFS= read -r line; do   # the local ids, and every id a local or held row answers: a local row's eighth field
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"
+    [ -z "${row[0]:-}" ] || skip+="${row[0]} "; [ "${row[7]:-none}" = none ] || skip+="${row[7]} "
+  done <<<"${2:-}"
+  while IFS= read -r line; do   # a held row's answers is its sixth field, `derive_mail_rows`'s order
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"; [ "${row[5]:-none}" = none ] || skip+="${row[5]} "
+  done <"$f/rows"
+  while IFS= read -r line; do
+    IFS=$'\x1f' read -r -a row <<<"${line//$'\t'/$'\x1f'}"
+    case "${row[1]:-}" in answer|ack) continue ;; esac
+    case "$skip" in *" ${row[0]:-} "*) continue ;; esac
+    check_mail_addressed "${row[2]:-}" "build:$1" || continue
+    printf '%s\t%s\n' "${row[0]}" "${row[4]:-}"
+  done <"$f/rows"
+  rm -rf "$f"
 }
 
 # --mail notice, THE BUILD'S UNREAD MAIL AS `mailbox.notice` SAYS (KICK-dKeptSession-21 S1 to S3, S7, S8).
@@ -4551,6 +4316,14 @@ print_mail_notice() { # slug · item or empty · local 0|1 · ring ref or empty 
         [ "${row[3]:-}" = open ] || continue
         n=$((n + 1)); ids="${ids:+$ids }${row[0]}"; keep+=("${row[0]}" "${row[1]:-}" "${row[2]:-}")
       done
+      if m=$(read_mirror_mail "$slug" "$rows"); then   # TOOL-dWellOiledMachine-44 S6: what this clone lacks
+        while IFS= read -r line; do
+          [ -n "${line%%$'\t'*}" ] || continue
+          n=$((n + 1)); ids="${ids:+$ids }${line%%$'\t'*} (via mirror: ${line#*$'\t'})"
+        done <<<"$m"
+      else
+        printf 'mail — notice for %s · mirror absent (%s)\n' "$slug" "${m%%$'\n'*}" >&2
+      fi
       if [ -n "$why" ]; then
         if m=$(stat -c %Y -- "$st" 2>/dev/null) && [[ $m =~ ^[0-9]+$ ]]; then
           m=$((EPOCHSECONDS - m)); [ "$m" -ge 0 ] || m=0; why=" · local copy ${m}s old ($why)"
@@ -4645,6 +4418,54 @@ derive_lease_ref() { # build <slug> | unit <slug> <id> | run <cadence> <period> 
   printf '%s\n' "$LEASE_REF"
 }
 
+# THE STORE REF (TOOL-dWellOiledMachine-55 S6): where the lease store writes a lease ref on the host
+# `run.host` names. The runtime kit's `lease_store.py mode` answers once per process, `refs`, `branch`
+# or `none`, from that host's row at `point.host-adapters`: `branch` maps `refs/gov/leases/<rest>` to
+# `refs/heads/gov/leases/<rest>` for a remote that refuses custom refs, and `refs` and `none` map
+# nothing. Where python, the runtime kit, `run.host` or the row does not answer, it is `refs`, this
+# driver's behaviour before the point existed. Sets STORE_REF, STORE_MODE and STORE_HOST, and prints
+# STORE_REF. The ref writer and the claim fetch apply it through `run_store_remote` and `read_claims`;
+# the cache and the feed keep the canonical name. WHAT THIS DOES NOT MAP: mail and binding refs, and
+# the lander's fenced landing push, which pushes the lease ref its fence line names.
+STORE_MODE=""; STORE_HOST=""; STORE_REF=""
+derive_store_ref() { # ref -> STORE_REF on stdout, mapped by the run host's fallback
+  local out
+  # ponytail: one runtime-kit read per process, about 1 s (PINNED 2026-12-08), paid only where leases are on.
+  if [ -z "$STORE_MODE" ]; then
+    out=$(run_runtime_tool lease_store.py mode) || out=""
+    out=${out%$'\r'}
+    case "$out" in
+      *$'\t'refs|*$'\t'branch|*$'\t'none) STORE_HOST=${out%%$'\t'*}; STORE_MODE=${out##*$'\t'} ;;
+      *) STORE_MODE=refs ;;
+    esac
+  fi
+  STORE_REF=$1
+  case "$STORE_MODE:$1" in branch:"$LEASE_NS"/*) STORE_REF="refs/heads/gov/leases/${1#"$LEASE_NS"/}" ;; esac
+  printf '%s\n' "$STORE_REF"
+}
+
+# THE STORE'S PUSH (S6): the GOVREF_RUNNER of every lease write. Under `branch` each argument naming a
+# lease ref has it mapped by `derive_store_ref`, and the push's porcelain output is mapped back, so
+# `write_gov_ref` reads its own ref's status line; under `none` a push naming a lease ref is not run,
+# returning 1 with an empty output, which `write_gov_ref` reads as not completed. Any other push is
+# `observe_remote`'s, unchanged.
+run_store_remote() { # <outfile> · <git args…> -> observe_remote's rc (124 = the bound fired)
+  local out="$1" a rc lr
+  local -a args=()
+  shift
+  derive_store_ref "$LEASE_NS/" >/dev/null
+  case "$STORE_MODE" in
+    branch) lr=$STORE_REF ;;
+    none) for a in "$@"; do case "$a" in *"$LEASE_NS/"*) : >"$out"; return 1 ;; esac; done
+          observe_remote "$out" "$@"; return ;;
+    *) observe_remote "$out" "$@"; return ;;
+  esac
+  for a in "$@"; do args+=("${a//"$LEASE_NS/"/"$lr"}"); done
+  observe_remote "$out" "${args[@]}" && rc=0 || rc=$?
+  sed -i "s#$lr#$LEASE_NS/#g" "$out" 2>/dev/null || :
+  return "$rc"
+}
+
 # THE FIVE LEASE KEYS (S12), read once per process each, on `read_spec_audit_switch`'s pattern: the
 # policy kit found by `resolve_kit_dir`, a closed `case`, and one literal `get` line per key, which the
 # policy kit's reader coverage counts. Only an unresolved policy kit reads the catalogue default, with
@@ -4660,7 +4481,7 @@ derive_lease_ref() { # build <slug> | unit <slug> <id> | run <cadence> <period> 
 # (60), the seconds the tool-call hook lets its local copy age, a number under the bounds' rule.
 # KICK-dKeptSession-6 S2 adds `deps.messaging` (`live-and-mailbox`), the closed set `live-and-mailbox`,
 # `live-only` and `mailbox-only`, read by `run_mail_ring`, which takes `live-and-mailbox` on a refusal.
-read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|leases.offline|leases.expiry-hours|leases.queued-claim-days|leases.offer-seconds|flow.wait-ceiling|mailbox.notice|mailbox.fetch-seconds|deps.messaging -> LP_VALUE on stdout; 1 with the refusal in LP_VALUE
+read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|leases.offline|leases.expiry-hours|leases.queued-claim-days|leases.offer-seconds|flow.wait-ceiling|mailbox.notice|mailbox.fetch-seconds|deps.messaging|runtime.act-ceiling -> LP_VALUE on stdout; 1 with the refusal in LP_VALUE
   local key="${1:-}" def py d out v
   case "$key" in
     leases) def=warn ;;
@@ -4675,6 +4496,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
     mailbox.notice) def=every-item ;;
     mailbox.fetch-seconds) def=60 ;;
     deps.messaging) def=live-and-mailbox ;;
+    runtime.act-ceiling) def=1.5 ;;
     *) LP_VALUE="read_lease_policy reads leases, leases.granularity, leases.renewal, leases.overlap, leases.offline, leases.expiry-hours, leases.queued-claim-days, leases.offer-seconds, flow.wait-ceiling, mailbox.notice, mailbox.fetch-seconds or deps.messaging, and was asked for '$key'"
        printf '%s\n' "$LP_VALUE"; return 1 ;;
   esac
@@ -4702,6 +4524,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
       mailbox.notice) out=$("$py" "$d/policy.py" get mailbox.notice 2>&1) ;;
       mailbox.fetch-seconds) out=$("$py" "$d/policy.py" get mailbox.fetch-seconds 2>&1) ;;
       deps.messaging) out=$("$py" "$d/policy.py" get deps.messaging 2>&1) ;;
+      runtime.act-ceiling) out=$("$py" "$d/policy.py" get runtime.act-ceiling 2>&1) ;;
     esac || { LP_VALUE=${out//$'\r'/}; LP_VALUE=${LP_VALUE//$'\n'/ }; printf '%s\n' "$LP_VALUE"; return 1; }
     out=${out%$'\r'}
   fi
@@ -4712,7 +4535,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
     leases.offline:warn|leases.offline:refuse|leases.offline:follow-leases) ;;
     mailbox.notice:every-tool-call|mailbox.notice:every-item|mailbox.notice:off) ;;
     deps.messaging:live-and-mailbox|deps.messaging:live-only|deps.messaging:mailbox-only) ;;
-    leases.expiry-hours:*|leases.queued-claim-days:*|leases.offer-seconds:*|flow.wait-ceiling:*|mailbox.fetch-seconds:*)
+    leases.expiry-hours:*|leases.queued-claim-days:*|leases.offer-seconds:*|flow.wait-ceiling:*|mailbox.fetch-seconds:*|runtime.act-ceiling:*)
       [[ $out =~ ^[0-9]+(\.[0-9]+)?$ ]] || { LP_VALUE="$key answered '$out', which is not the non-negative number this driver ages a lease or a message by"
         printf '%s\n' "$LP_VALUE"; return 1; } ;;
     *) LP_VALUE="$key answered '$out', which is outside the closed set this driver branches on"
@@ -4830,13 +4653,42 @@ read_transition_witness() { # slug -> LT_SHA; 0 when one was found
   LT_SHA=$c
 }
 
+# THE PROGRESS ARMS (TOOL-dWellOiledMachine-46 S8), the witness rule `leases.renewal: progress` hands the runtime
+# kit's progress ledger: `progress` where a `new: yes` row of <slug>'s node-local ledger,
+# `<git-common-dir>/gov/progress/<slug>.tsv`, names <full> as its witness or its unit commit; `wait` where <full> is
+# the declaration commit of an `open` wait of <slug> in this node's wait cache, `refs/gov/remote/waits/<slug>/`, that
+# `check_deadline_passed` reads rc 1, inside its deadline. A `wait` renews even where it equals the record's
+# witness; how often is the supervisor's, at most once per its WAIT_RENEW_SECONDS. Sets LW_VERDICT.
+# WHAT THIS DOES NOT CHECK: another node's ledger, and a wait the cache has not fetched.
+check_progress_witness() { # slug · full sha -> 0 progress|wait in LW_VERDICT, 1 neither
+  local slug="$1" full="$2" common_git_dir row ref tip secs
+  common_git_dir=$(GIT rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common_git_dir=""
+  common_git_dir=${common_git_dir%$'\r'}
+  if [ -n "$common_git_dir" ] && [ -f "$common_git_dir/gov/progress/$slug.tsv" ] \
+     && PW_FULL="$full" awk -F'\t' '{ sub(/\r$/, "") } $10 == "yes" && ($5 == ENVIRON["PW_FULL"] || $6 == ENVIRON["PW_FULL"]) { f = 1 } END { exit !f }' \
+        "$common_git_dir/gov/progress/$slug.tsv"; then
+    LW_VERDICT=progress; return 0
+  fi
+  while IFS= read -r row; do
+    row=${row%$'\r'}; ref=${row%%$'\t'*}; tip=${row##*$'\t'}
+    [ "$tip" = "$full" ] || continue
+    row=$(GIT log -1 --format=%B "$tip" 2>/dev/null) || continue
+    case $'\n'"${row//$'\r'/}"$'\n' in *$'\nstate: open\n'*) ;; *) continue ;; esac
+    secs=$(printf '%s\n' "$row" | sed -n 's/^deadline-seconds: \([0-9][0-9]*\)\r*$/\1/p' | head -n 1)
+    [ -n "$secs" ] || continue
+    check_deadline_passed "refs/gov/${ref#refs/gov/remote/}" "$tip" "$secs"
+    [ "$?" = 1 ] && { LW_VERDICT=wait; return 0; }
+  done < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/waits/$slug/" 2>/dev/null)
+  return 1
+}
+
 # THE ONE WITNESS CHECK (S8, the design record's "The question witness"), run by `--lease renew` and the
 # no-write probe KICK-dKeptSession-25 calls. In one order: first the mailbox is read, its fetch the
 # check's one remote read; then <sha> is resolved to the full sha `git rev-parse --verify --quiet
 # <sha>^{commit}` prints, an unresolvable one exiting 2 whatever the mailbox printed; then the commit is
 # classified: a transition of the build is `transition`, a mailbox row of kind `question` whose commit
-# is that full sha is `question` when `open` and `question-closed` (exit 1) in any other state. Anything
-# else exits 2. Prints the verdict, sets LW_VERDICT to it and LW_SHA to the full sha. A mailbox row is
+# is that full sha is `question` when `open` and `question-closed` (exit 1) in any other state; then
+# `check_progress_witness`'s `progress` or `wait` (TOOL-dWellOiledMachine-46 S8). Anything else exits 2. Prints the verdict, sets LW_VERDICT to it and LW_SHA to the full sha. A mailbox row is
 # read as KICK-dKeptSession-5 S6 prints it: id, kind, to, state, first-seen, from-build, subject,
 # answers, ref, commit, TAB-separated.
 check_lease_witness() { # slug · sha -> transition|question|question-closed|why; rc 0, 0, 1, 2
@@ -4862,7 +4714,8 @@ check_lease_witness() { # slug · sha -> transition|question|question-closed|why
       *) LW_VERDICT=question-closed; printf '%s\n' "$LW_VERDICT"; return 1 ;;
     esac
   fi
-  LW_VERDICT="the witness $full records no transition of $slug and is no open question to it"
+  if check_progress_witness "$slug" "$full"; then printf '%s\n' "$LW_VERDICT"; return 0; fi
+  LW_VERDICT="the witness $full records no transition of $slug, is no open question to it, and no progress row or open wait of it names it"
   printf '%s\n' "$LW_VERDICT"; return 2
 }
 
@@ -5042,7 +4895,7 @@ write_gov_queue() { # -> one line per queued write; 0 the queue is empty after, 
       GQ_PUSHED=1; echo "lease refused — epoch-fence · ${ref#"$LEASE_NS"/} · queued with last fetch ${lf:--}, older than leases.queued-claim-days or none"
       n=${rs["$l"]:-0}; rs["$l"]=$((n + 1)); continue
     fi
-    GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+    resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
     write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
     case "$rc" in
       0) GQ_PUSHED=1; echo "lease — ${ref#"$LEASE_NS"/} · flushed · epoch ${ep:--}" ;;
@@ -5112,6 +4965,10 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     tail=$act; ! derive_lease_ref "$kind" "$name" "$sub" >/dev/null 2>&1 || tail=${LEASE_REF#"$LEASE_NS"/}
     echo "lease — off · $tail"; return 0
   fi
+  # A HOST THAT WRITES NO REFS (TOOL-dWellOiledMachine-55 S6): `fallback = "none"` acquires nothing, and
+  # every act of this verb prints its line and exits 2 before any read or write.
+  derive_store_ref "$LEASE_NS/" >/dev/null
+  [ "$STORE_MODE" != none ] || { echo "lease — not acquired · host $STORE_HOST writes no refs"; return 2; }
   case "$act" in
     prune|flush|fence|status) ;;
     acquire|take-over|renew|release|offer|*)
@@ -5188,6 +5045,14 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
       1) echo "lease refused — no-record · $tail · $RQ_WHY"; return 1 ;;
       *) echo "lease not written — $RQ_WHY"; return 2 ;;
     esac
+    # AN UNPROVEN REQUEST IS NEVER CLAIMED (TOOL-dWellOiledMachine-57 S6, F3): its one text commit is proven
+    # against its root before any write; `check_request_proof` prints the `unproven:` line.
+    check_request_proof "$name"; rc=$?
+    case "$rc" in
+      0) ;;
+      1) return 1 ;;
+      *) echo "lease not written — $RQ_WHY"; return 2 ;;
+    esac
   fi
   WL_QUEUE=""
   if read_claims quiet; then
@@ -5249,7 +5114,8 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   fi
   case "$wk" in
     question) wv=question; wit=$LW_SHA ;;
-    transition) [ "$LW_SHA" = "$wit" ] || wv=new; wit=$LW_SHA ;;
+    transition|progress) [ "$LW_SHA" = "$wit" ] || wv=new; wit=$LW_SHA ;;
+    wait) wv=new; wit=$LW_SHA ;;   # TOOL-dWellOiledMachine-46 S8: a wait inside its deadline renews on its own witness
   esac
   WL_REF=$ref; WL_KIND=$kind; WL_SLUG=$sl; WL_TAG=$tag; WL_VERDICT=$wv; WL_WITNESS=$wit
   [ "$CW_CLS" != mine ] || [ -z "$CW_TAG" ] || WL_TAG=$CW_TAG
@@ -5324,6 +5190,38 @@ print_lease_witness() { # slug -> 0 the witness or `-` on one line, 2 not read
   return 0
 }
 
+# --lease fields, NAMED KEYS OF EVERY LEASE (TOOL-dWellOiledMachine-1007 S2): read-only, beside `--lease
+# show`. One `read_claims quiet`, then one TAB-separated line per row of CLAIM_ROWS: its name, `--claims`'s
+# first field, then each named key's column in the order named, `-` where the record holds none. The keys
+# are fields 10 to 18 and the seven of LEASE_NODE_KEYS, fields 21 to 27; any other, the holder's `host`,
+# `session` and `keepalive` among them, is refused, exit 2, whether RUN_CLAIMS is on or not. `lease —
+# none` where the remote holds no lease and `lease — off` with RUN_CLAIMS off, exit 0; `lease not
+# written — <why>`, exit 2, for a read that does not answer. WHAT THIS DOES NOT CHECK: the age of a
+# `node-` value, which only a beat writes, so a lease whose tip is another write reads `-`.
+print_lease_fields() { # <key>... -> 0 one line per lease, 2 refused or not read
+  local keys="lease-utc beat-utc epoch kind renews witness offer offer-deadline last-fetch" k n=10 cols=""
+  local -A col=()
+  for k in $keys; do col[$k]=$n; n=$((n + 1)); done
+  n=21; for k in $LEASE_NODE_KEYS; do col[$k]=$n; n=$((n + 1)); done
+  [ $# -gt 0 ] || set -- -   # no key is refused as an option is
+  for k in "$@"; do
+    case "$k" in -*) echo "lease not written — --lease fields takes <key>... and nothing else"; return 2 ;; esac
+  done
+  for k in "$@"; do
+    if [ -z "$k" ] || [ -z "${col[$k]:-}" ]; then
+      echo "lease not written — --lease fields prints no '$k'; it prints $keys $LEASE_NODE_KEYS"; return 2
+    fi
+    cols+=" ${col[$k]}"
+  done
+  [ "$RUN_CLAIMS" = on ] || { echo "lease — off"; return 0; }
+  read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
+  [ -n "$CLAIM_ROWS" ] || { echo "lease — none"; return 0; }
+  printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v cols="$cols" '
+    BEGIN { n = split(cols, c, " ") }
+    { o = $1; for (i = 1; i <= n; i++) o = o "\t" $(c[i]); print o }'
+  return 0
+}
+
 # THE OFFER WRITE (TOOL-dPlacedRequest-20 S1): the record `released`, `offer` the target and
 # `offer-deadline` the window `read_lease_bound offer` read at this write, a window in seconds and
 # never a timestamp, by `write_claim` through the one compare-and-swap writer on the tip
@@ -5338,6 +5236,203 @@ write_lease_offer() { # name · target · window seconds -> write_claim's rc, WC
   write_claim "$1" released absent quiet "" ""; rc=$?
   WL_OFFER=""; WL_ODL=""
   return "$rc"
+}
+
+# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn`,
+# in `write_lease_offer`'s shape, and only `--unlease` calls it. `read_claims quiet`, a read that does not
+# answer printing `lease not written — <why>`, exit 2, nothing queued; then `check_claim_writable <tail>
+# lease <fleet tag> <session> release`, its table unchanged: its rc 0, and its rc 1 with CW_CAUSE
+# `live-holder`, write the record through `write_claim`, CW_ACT `write`, WL_QUEUE empty, the WL_ names as
+# `run_lease_verb` sets them; another refusal prints `lease refused — <cause> · <tail>`, exit 1; rc 3
+# prints `lease — none · <tail>`, exit 0. A write prints `lease — <tail> · released withdrawn · epoch
+# <n>`, exit 0, or `lease not written — <WC_WHY>`, exit 2. It neither sets nor reads GOV_DOOR_VERB, so
+# the record door's tombstone rule (S4) is its one gate over another session's lease.
+write_lease_tombstone() { # slug · unit id -> 0 written or none, 1 refused, 2 not written
+  local slug="${1:-}" id="${2:-}" ref tail tag sid rc
+  derive_lease_ref unit "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
+  ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
+  read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
+  tag=$(resolve_fleet_tag) || { echo "lease not written — this node has no row in fleet.toml, so it writes no lease: $tag"; return 2; }
+  FLEET_TAG=$tag; sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  check_claim_writable "$tail" lease "$tag" "$sid" release; rc=$?
+  case "$rc:$CW_CAUSE" in
+    0:*|1:live-holder) ;;
+    1:*) echo "lease refused — $CW_CAUSE · $tail"; return 1 ;;
+    3:*) echo "lease — none · $tail"; return 0 ;;
+    *) echo "lease not written — the claim table declined $tail"; return 2 ;;
+  esac
+  CW_ACT=write; WL_QUEUE=""
+  WL_REF=$ref; WL_KIND=unit; WL_SLUG=$slug; WL_TAG=$tag; WL_VERDICT=none; WL_WITNESS=${CW_WIT:--}
+  [ "$CW_CLS" != mine ] || [ -z "$CW_TAG" ] || WL_TAG=$CW_TAG
+  CW_NODE=""
+  write_claim "$tail" withdrawn absent quiet "" ""; rc=$?
+  WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""
+  [ "$rc" = 0 ] || { echo "lease not written — $WC_WHY"; return 2; }
+  echo "lease — $tail · released withdrawn · epoch $WC_EPOCH"
+}
+
+# THE CLOSING WRITER (TOOL-dWellOiledMachine-58 S7, S9): whether this session may quiesce or unlease
+# <slug>: it holds the build lease, `--lease status build <slug>` naming this node's fleet tag and this
+# session at a `live` or `held` verdict, or at a `landed` status its own close left; or it acts as the
+# owner's guarded command, its session binding's `owner` `yes` and stderr a terminal, the owner proof
+# `.githooks/pre-commit` reads. Sets CC_STATUS, the lease's status or `-`; 1 with CC_WHY.
+check_closing_writer() { # slug -> 0 the holder or the owner; 1 neither, CC_WHY
+  local slug="$1" out tag sid l_tail="" l_tag="" l_sess="" l_st="" l_vd="" l_ep py d b
+  CC_WHY=""; CC_STATUS=-
+  sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  out=$(print_lease_status build "$slug") || { CC_WHY="the build lease of $slug did not read: ${out##*$'\n'}"; return 1; }
+  out=${out%%$'\n'*}; out=${out%$'\r'}
+  tag=$(resolve_fleet_tag 2>/dev/null) || tag=-
+  case "$out" in *$'\t'*) IFS=$'\x1f' read -r l_tail l_tag l_sess l_st l_vd l_ep <<<"${out//$'\t'/$'\x1f'}"; CC_STATUS=$l_st ;; esac
+  if [ "$sid" != absent ] && [ "$l_sess" = "$sid" ] && [ "$l_tag" = "$tag" ] \
+    && { [ "$l_vd" = live ] || [ "$l_vd" = held ] || [ "$l_st" = landed ]; }; then return 0; fi
+  if [ -t 2 ] && [ "$sid" != absent ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ] \
+    && d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ]; then
+    [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+    b=$("$py" "$d/session_binding.py" read "$sid" 2>/dev/null) && [[ $'\n'"${b//$'\r'/}" == *$'\n'"owner: yes"$'\n'* ]] && return 0
+  fi
+  CC_WHY="this session holds no build lease of $slug ($out) and acts as no owner's guarded command"
+  return 1
+}
+
+# THE CLOSING BUILD ON THE BINDING (TOOL-dWellOiledMachine-58 S5): the record door reads the closing build
+# as the writer's session binding's `build`, so a mail ref of any other build is `delete-refused` before
+# any holder check; `--unlease` names its slug there, through the runtime kit's one binding writer, once
+# `check_closing_writer` admits it. 1 where the writer does not resolve or refuses.
+write_binding_build() { # slug -> 0 set; 1 not set
+  local py d
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
+  d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+  [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  "$py" "$d/session_binding.py" set "${CLAUDE_CODE_SESSION_ID:-absent}" build "$1" >/dev/null 2>&1
+}
+
+# The unit leases of <slug> the claim read holds and no tombstone ends, one `<tail> TAB <fleet tag> TAB
+# <session>` row each, from CLAIM_ROWS, which its caller read.
+read_quiesce_leases() { # slug -> the rows on stdout
+  printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v pre="$1/unit/" '
+    { sub(/\r$/, "") }
+    $13 == "unit" && substr($1, 1, length(pre)) == pre && $3 != "landed" && $3 != "withdrawn" { print $1 "\t" $2 "\t" $7 }'
+}
+
+# --quiesce <slug> [--request <id>], life.quiesce (TOOL-dWellOiledMachine-58 S7, §8 F4): refused unless
+# `check_closing_writer` admits this session, `quiesce — refused · not-holder · <why>` exit 2. A run-state
+# file's run not already HELD is held through `run_hold` under `host-owner-action`. For each unit lease of
+# <slug> another session or node holds it posts once a `question` with subject `quiesce <ref>` to
+# `unit:<id>`, a re-run's post a duplicate, then judges each from the build's sent mail: `ack` where an
+# `ack` or `answer` settles that post, `ceiling` where `check_deadline_passed` reads the post older than
+# `runtime.act-ceiling` hours, `waiting` otherwise. `quiesce — waiting · <n> unit lease(s)` exit 3 while
+# any waits; else the `quiesce` record (S8) is written through `gov_record.py new quiesce` under the
+# build's record anchor, its `Unit-leases` one `<ref> ack <id>` or `<ref> ceiling <utc>` per lease, `; `
+# between them, or `none`, and `quiesce — done · <slug>` exit 0. 2 for a read or write that did not answer.
+run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refused or not done
+  local slug="${1:-}" req="${2:-}" h secs f out rc mid row l_tail l_tag l_sess n=0 py d rel tag sid ents="" st reply mref mc
+  local -a posts=() refs=() rows=()
+  check_slug_shape "$slug" || { echo "quiesce — not done · the build is no build-folder name: $slug"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "quiesce — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
+  check_closing_writer "$slug" || { echo "quiesce — refused · not-holder · $CC_WHY"; return 2; }
+  runmd_of "$slug" >/dev/null; rel=$_runmd
+  if [ -f "$rel" ]; then
+    read_derived_phase "$rel"
+    case "$DP_PHASE" in
+      HELD|LANDED|ABORTED|"") ;;
+      *) run_hold "$slug" host-owner-action owner "quiesce $slug: its unit leases are asked to stop" "" "" "" \
+           || { echo "quiesce — not done · the run of $slug did not hold"; return 2; } ;;
+    esac
+  fi
+  read_lease_policy runtime.act-ceiling >/dev/null || { echo "quiesce — not done · runtime.act-ceiling refused: $LP_VALUE"; return 2; }
+  h=$LP_VALUE; derive_bound_seconds "$h" 3600 >/dev/null || { echo "quiesce — not done · runtime.act-ceiling is no number: $h"; return 2; }
+  secs=$DB_VALUE
+  read_claims quiet || { echo "quiesce — not done · $CL_WHY"; return 2; }
+  tag=$(resolve_fleet_tag 2>/dev/null) || tag=-; sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  f=$(mktemp) || { echo "quiesce — not done · no scratch file for the question's body"; return 2; }
+  while IFS= read -r row; do
+    IFS=$'\x1f' read -r l_tail l_tag l_sess <<<"${row//$'\t'/$'\x1f'}"; [ -n "$l_tail" ] || continue
+    [ "$l_tag" != "$tag" ] || [ "$l_sess" != "$sid" ] || continue
+    printf 'quiesce %s: the build %s is closing; ack this question to stop, or its holder is tombstoned past runtime.act-ceiling\n' "$LEASE_NS/$l_tail" "$slug" >"$f"
+    out=$(write_mail_post "$slug" "unit:${l_tail##*/}" question "quiesce $LEASE_NS/$l_tail" none none none "$f" none ceiling); rc=$?
+    mid=""
+    case "$rc:$out" in
+      0:"mail — posted "*|1:"mail — duplicate "*) mid=${out#mail — * }; mid=${mid%% *} ;;
+    esac
+    [ -n "$mid" ] || { rm -f "$f"; echo "quiesce — not done · $LEASE_NS/$l_tail · ${out%%$'\n'*}"; return 2; }
+    posts+=("$mid"); refs+=("$LEASE_NS/$l_tail")
+  done < <(read_quiesce_leases "$slug")
+  rm -f "$f"
+  if [ "${#posts[@]}" -gt 0 ]; then
+    out=$(read_mailbox "$slug" soft sent 2>/dev/null) || { echo "quiesce — not done · the build's sent mail did not read"; return 2; }
+    mapfile -t rows <<<"${out//$'\r'/}"
+  fi
+  for d in "${!posts[@]}"; do
+    st=""; reply=""; mref=""; mc=""
+    for row in "${rows[@]}"; do
+      [ "${row%%$'\t'*}" = "${posts[$d]}" ] || continue
+      IFS=$'\x1f' read -r _ _ _ st _ _ _ _ mref mc reply _ <<<"${row//$'\t'/$'\x1f'}"; break
+    done
+    if [ "$st" = acked ] || [ "$st" = answered ]; then ents="${ents:+$ents; }${refs[$d]} ack $reply"
+    elif [ -n "$mref" ] && check_deadline_passed "$mref" "$mc" "$secs"; then ents="${ents:+$ents; }${refs[$d]} ceiling $(read_utc_now)"
+    else n=$((n + 1)); fi
+  done
+  [ "$n" = 0 ] || { echo "quiesce — waiting · $n unit lease(s)"; return 3; }
+  derive_review_signals "$slug" build >/dev/null 2>&1 || :
+  [ -n "$_rs_anchor" ] || { echo "quiesce — not done · the build's README names no unit, so its record has no anchor"; return 2; }
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] \
+    || { echo "quiesce — not done · no memory-tree kit resolves to write the quiesce record"; return 2; }
+  [ -f "$d/gov_record.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  out=$("$py" "$d/gov_record.py" new quiesce --build "$slug" --unit "$_rs_anchor" --title "quiesce $slug" --caused-by "$_rs_anchor" \
+    --field "Build=$slug" --field "Request=${req:-none}" --field "Unit-leases=${ents:-none}" --field "Ceiling-hours=$h" 2>&1) \
+    || { echo "quiesce — not done · the quiesce record was not written: ${out//$'\n'/ }"; return 2; }
+  echo "quiesce — done · $slug"
+}
+
+# --unlease <slug>, life.unlease (TOOL-dWellOiledMachine-58 S9), every write under GOV_DOOR_VERB
+# `life.unlease`, in this order: refused unless `check_closing_writer` admits this session, `unlease —
+# refused · not-holder · <why>` exit 2; a build lease that is a `landed` tombstone prints `unlease — <slug>
+# · landed: its close ends at the lander until deploy.unlease lands`, exit 0; the binding's `build` named
+# (`write_binding_build`); each unit lease written `withdrawn` through `write_lease_tombstone` (§8 F8),
+# a refusal ending the verb with nothing pruned; each message the build wrote given a `mailbox-message`
+# record by `loop_transition.py mail-records`, run through `run_loop_verb` (§8 F6); only then each ref
+# under `refs/gov/mail/<slug>/`, read by one bounded, pruned fetch, deleted through `remove_gov_ref <ref>
+# <tip read>`, a ref the fetch no longer finds done; then the build lease through `--lease release build
+# <slug> --as withdrawn`. `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease
+# withdrawn` exit 0; `unlease — not done · <why>` exit 2, re-runnable.
+run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
+  local slug="${1:-}" out rc n=0 m=0 l_tail ref tip d
+  local -a units=() mails=()
+  check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
+  check_closing_writer "$slug" || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
+  [ "$CC_STATUS" != landed ] || { echo "unlease — $slug · landed: its close ends at the lander until deploy.unlease lands"; return 0; }
+  write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
+  read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
+  while IFS= read -r l_tail; do l_tail=${l_tail%%$'\t'*}; [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
+  for l_tail in ${units[@]+"${units[@]}"}; do
+    out=$(write_lease_tombstone "$slug" "$l_tail"); rc=$?
+    printf '%s\n' "$out"
+    [ "$rc" = 0 ] || { echo "unlease — not done · the unit lease $slug/unit/$l_tail was not withdrawn"; return 2; }
+    n=$((n + 1))
+  done
+  run_loop_verb loop_transition.py mail-records "--build=$slug" || { echo "unlease — not done · $_bd_why"; return 2; }
+  [ "$_bd_rc" = 0 ] || { echo "unlease — not done · the mail records were not written: $_bd_why"; return 2; }
+  resolve_claim_remote >/dev/null || { echo "unlease — not done · the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp -d) || { echo "unlease — not done · no scratch directory to bound the read in"; return 2; }
+  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
+  rm -rf "$d"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the mail refs of $slug did not read, git fetch exited $rc: $CR_URL"; return 2; }
+  add_feed_sightings refs/gov/remote/
+  mapfile -t mails < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/mail/$slug/" 2>/dev/null | tr -d '\r')
+  [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+  for out in ${mails[@]+"${mails[@]}"}; do
+    [ -n "$out" ] || continue
+    ref=${out%%$'\t'*}; ref="refs/gov/${ref#refs/gov/remote/}"; tip=${out#*$'\t'}
+    resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+    remove_gov_ref "$ref" "$tip" || { echo "unlease — not done · $ref · $GOVREF_WHY"; return 2; }
+    m=$((m + 1))
+  done
+  out=$(run_lease_verb release build "$slug" "" "" withdrawn "" ""); rc=$?
+  printf '%s\n' "$out"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not withdrawn"; return 2; }
+  echo "unlease — $slug · $n unit lease(s) · $m mail ref(s) · build lease withdrawn"
 }
 
 # --lease prune, ONLY A RUN'S TOMBSTONE (TOOL-dPlacedRequest-16 S7): each cadence `run` lease and each
@@ -5368,7 +5463,7 @@ write_lease_prune() { # [<kind> <name> [<sub>]] -> one line per prune; 0, 1 refu
   mapfile -t cand < <(printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v lns="$LEASE_NS/" -v rns="$CLAIM_NS/" -v want="$want" '
     { sub(/\r$/, "") }
     $5 == "terminal" && ($13 == "run" || $13 == "-") { r = ($13 == "run" ? lns : rns) $1; if (want == "" || r == want) print r "\t" $6 }')
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   for l in "${cand[@]}"; do
     [ -n "$l" ] || continue
     ref=${l%%$'\t'*}; sha=${l#*$'\t'}
@@ -5400,20 +5495,24 @@ write_lease_prune() { # [<kind> <name> [<sub>]] -> one line per prune; 0, 1 refu
 # A later epoch, a tip off that chain, leases off and no lease on the remote are each `lease refused
 # — epoch-fence`, exit 1; a foreign holder keeps its own cause word. The lander reads a fence line
 # as `refenced` and retries, anything else as `fenced`.
-write_fence_beat() { # slug · [--after tip] -> one line; 0 a fence or none, 1 refused, 2 not written
-  local slug="$1" after="${2:-}" ref tail tag sid rel rc cause body beat ae
+# THE UNIT FENCE (TOOL-dWellOiledMachine-992 S1): `unit <slug> <id>` fences a unit branch's push on the
+# unit lease `refs/gov/leases/<slug>/unit/<id>` as `build <slug>` fences the build branch's, its claim row
+# keyed by the lease name `run_lease_verb` keys a write by, the ref tail; the run-state file stays the slug's.
+write_fence_beat() { # kind · slug · [id] · [--after tip] -> one line; 0 a fence or none, 1 refused, 2 not written
+  local kind="$1" slug="$2" id="${3:-}" after="${4:-}" ref tail lname tag sid rel rc cause body beat ae
   if [ -n "$after" ] && ! [[ $after =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
     echo "lease not written — --after takes the full sha of the lease tip a fence read: $after"; return 2
   fi
   [ "$RUN_CLAIMS" = on ] || [ -n "$after" ] || { echo "fence — none · leases are off"; return 0; }
-  derive_lease_ref build "$slug" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
+  derive_lease_ref "$kind" "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
   ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
+  lname=$slug; [ "$kind" != unit ] || lname=$tail
   [ "$RUN_CLAIMS" = on ] || { echo "lease refused — epoch-fence · $tail · leases are off, so no lease re-fences"; return 1; }
   tag=$(resolve_fleet_tag) || { echo "lease not written — this node has no row in fleet.toml, so it holds no lease: $tag"; return 2; }
   sid=${CLAUDE_CODE_SESSION_ID:-absent}
   runmd_of "$slug" >/dev/null; rel=$_runmd
   read_claims quiet || { echo "lease refused — offline · $tail · $CL_WHY"; return 1; }
-  check_claim_writable "$slug" lease "$tag" "$sid" fence "$rel"; rc=$?
+  check_claim_writable "$lname" lease "$tag" "$sid" fence "$rel"; rc=$?
   case "$CW_CLS:$CW_KIND" in
     none:*|*:-|*:)
       [ -z "$after" ] || { echo "lease refused — epoch-fence · $tail · no lease on the remote"; return 1; }
@@ -5464,7 +5563,7 @@ write_fence_beat() { # slug · [--after tip] -> one line; 0 a fence or none, 1 r
 # loose ref's name is 255 bytes. The body is refused over 4096 bytes, or carrying a NUL or a control
 # byte other than tab and newline (a CR included), before any commit is built.
 # THE RECORD: `gov-decision <build>/<key>` or `gov-problem <encoded subject>/<id>`, a blank line, the
-# `key: value` lines (`build`, `item`, `fork`, `session`; or `subject`, the raw one, `item`,
+# `key: value` lines (`build`, `item`, `fork`, `session`, `fleet-tag`, this node's or `-`; or `subject`, the raw one, `item`,
 # `session`), a blank line and the body's text, built by `build_gov_message`, which holds the body's
 # bound and bytes.
 # ONE LINE PER OUTCOME: `register — written <ref>` exit 0; `register — exists <ref>` exit 1, followed
@@ -5537,7 +5636,7 @@ build_gov_message() { # header · body file · key · value … -> 0 with GOVMSG
   GOVMSG=$msg
 }
 write_register() { # decision <build> <item> <fork> <file> | problem <subject> <item> <file> -> 0 written, 1 exists, 2 not written
-  local kind="${1:-}" b="" it="" fk="" sub="" f="" comp ref sid n bad msg c rc d LC_ALL=C
+  local kind="${1:-}" b="" it="" fk="" sub="" f="" comp ref sid n bad msg c rc d tag LC_ALL=C
   [ "$RUN_CLAIMS" = on ] || { echo "register — off"; return 2; }
   case "$kind:$#" in
     decision:5) b=$2; it=$3; fk=$4; f=$5 ;;
@@ -5563,7 +5662,9 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
   sid=${CLAUDE_CODE_SESSION_ID:-absent}; sid=${sid//[[:cntrl:]]/ }
   if [ "$kind" = decision ]; then
     ref="refs/gov/decisions/$b/$comp"
-    build_gov_message "gov-decision $b/$comp" "$f" build "$b" item "$it" fork "$fk" session "$sid" \
+    # TOOL-dWellOiledMachine-992 S3: `fleet-tag`, this node's, which the record door's fleet-tag rule judges.
+    tag=$(resolve_fleet_tag 2>/dev/null) && [ -n "$tag" ] || tag=-
+    build_gov_message "gov-decision $b/$comp" "$f" build "$b" item "$it" fork "$fk" session "$sid" fleet-tag "$tag" \
       || { echo "register — not written · $GOVMSG_WHY"; return 2; }
   else
     c=$(derive_problem_id "$sid" "$it" "$sub" "$f") || { echo "register — not written · the problem id did not derive"; return 2; }
@@ -5575,7 +5676,7 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
   resolve_claim_remote || { echo "register — not written $ref · the clone does not declare exactly one remote, check 24"; return 2; }
   c=$(build_gov_commit "" "$msg") || { echo "register — not written $ref · the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "$ref" "" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) echo "register — written $ref"; return 0 ;;
@@ -5626,7 +5727,7 @@ write_card_ref() { # slug · message file -> 0 written, 1 lost, 2 not written
   tip=$(GIT rev-parse --verify -q "refs/gov/remote/$tail^{commit}" 2>/dev/null) || tip=""; tip=${tip%$'\r'}
   c=$(build_gov_commit "$tip" "$msg") || { rm -rf "$d"; echo "card-ref not written — the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) rm -rf "$d"; echo "card-ref — $tail · ${c:0:8}"; return 0 ;;
@@ -5691,9 +5792,9 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # exit 2, nothing written, the node lock busy past its wait (TOOL-dPlacedRequest-43 S30); or the key's own `request — refused:` line, exit 2,
 # before any write. Every refusal precedes the local copy, and the copy precedes the push.
 # WHAT THIS DOES NOT CHECK: that the file holds the owner's words, which the verb trusts its caller
-# for until the intake hook lands, a non-goal of this unit; the text is never scanned, because it never
-# leaves this node.
-RQ_WHY=""
+# for until the intake hook lands, a non-goal of this unit; the text is never scanned here, because only
+# `--request-publish` takes it off this node, redacted (TOOL-dWellOiledMachine-57).
+RQ_WHY=""; RQ_KEY=""; RQ_TIP=""
 # THE FOLD the collision compare applies to both texts (TOOL-dPlacedRequest-30 §4): the key's own
 # whitespace fold and nothing more, so a CRLF, BOM, final-newline or re-wrapped copy of the same words
 # folds alike. A leading UTF-8 BOM dropped, every run of space, tab, CR, LF, form feed or vertical tab
@@ -5718,7 +5819,7 @@ write_request_record() { # file -> 0 recorded or already recorded, 2 not written
   if [ "$rc" != 0 ] || ! [[ $out =~ ^[0123456789abcdef]{12}$ ]]; then
     printf '%s\n' "${out:-request — refused: $f did not key, request.py exited $rc}"; return 2
   fi
-  key=$out
+  key=$out; RQ_KEY=$key
   tag=$(resolve_fleet_tag) || { echo "request — $key · not written · this node has no row in fleet.toml: $tag"; return 2; }
   sid=${CLAUDE_CODE_SESSION_ID:-absent}
   [[ $sid =~ ^[A-Za-z0-9-]+$ ]] || { echo "request — $key · not written · the session id is not letters, digits and dashes"; return 2; }
@@ -5757,7 +5858,7 @@ write_request_record() { # file -> 0 recorded or already recorded, 2 not written
   resolve_claim_remote || { echo "request — $key · not written, the text kept · the clone does not declare exactly one remote, check 24"; return 2; }
   c=$(build_gov_commit "" "$msg") || { echo "request — $key · not written, the text kept · the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "refs/gov/requests/$key" "" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) echo "request — $key · recorded refs/gov/requests/$key"; return 0 ;;
@@ -5832,7 +5933,7 @@ run_request_draw() { # content key · cause · item -> 0 drawn, 3 exhausted, 2 n
   esac
   s=$(mktemp) || { echo "request-draw — $key · not drawn · cannot create a scratch file for the rows"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   while :; do
     observe_remote "$s" fetch --no-tags --no-write-fetch-head --no-auto-maintenance "$CR_URL" "+refs/gov/requests/$key:refs/gov/remote/requests/$key" && rc=0 || rc=$?
     [ "$rc" = 0 ] || { rm -f "$s"; echo "request-draw — $key · not drawn, contention · the record fetch exited $rc: $CR_URL"; return 2; }
@@ -5932,7 +6033,7 @@ run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 c
   status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
   [ "$rc" = 0 ] || { echo "claim not written — the clone does not declare exactly one remote, check 24"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   f=$(mktemp) || { echo "claim not written — cannot create a scratch file to bound the claim read"; return 2; }
   observe_remote "$f" ls-remote --exit-code "$CR_URL" "$ref" && rc=0 || rc=$?
   while IFS= read -r line; do case "${line%$'\r'}" in *$'\t'"$ref") hit=1 ;; esac; done <"$f"
@@ -6048,6 +6149,123 @@ check_request_consent() { # content key -> 0 this session typed it here, 1 relay
   fi
   echo "request — ${key:--} · relayed: data with provenance, never consent"
   return 1
+}
+
+# THE RUNTIME KIT'S SECRET SCAN (TOOL-dWellOiledMachine-57), `secret_scan.py <args>` found by `resolve_kit_dir`
+# as `session_binding.py` is: its stdout and exit, or one line and exit 2 where no python or kit resolves.
+run_secret_scan() { # secret_scan.py args -> its exit; 2 where it does not resolve
+  local py d
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || { echo "no python resolves, so no secret scan runs"; return 2; }
+  d=$(resolve_kit_dir "$py" runtime secret_scan.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] \
+    || { echo "no runtime kit holding secret_scan.py resolves beside this kit"; return 2; }
+  [ -f "$d/secret_scan.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  "$py" "$d/secret_scan.py" "$@"
+}
+
+# THE REQUEST'S CHAIN READ (TOOL-dWellOiledMachine-57 S6): ONE bounded fetch of `refs/gov/requests/<key>` into
+# its cache ref, as `run_request_draw` fetches it, its first-parent chain written to <file> for
+# `secret_scan.py request-check`, one record per commit opened by \001, its author and committer name and email
+# and message \002-separated. Needs CR_URL from `resolve_claim_remote`. -> 0 read, RQ_TIP the tip; 1 the
+# remote holds no such ref; 2 not read; the cause in RQ_WHY.
+read_request_chain() { # content key · file -> 0 read, 1 no record, 2 not read; RQ_TIP, RQ_WHY
+  local key="$1" s rc
+  RQ_WHY=""; RQ_TIP=""
+  s=$(mktemp) || { RQ_WHY="cannot create a scratch file to bound the record fetch"; return 2; }
+  observe_remote "$s" fetch --no-tags --no-write-fetch-head --no-auto-maintenance "$CR_URL" "+refs/gov/requests/$key:refs/gov/remote/requests/$key" && rc=0 || rc=$?
+  rm -f "$s"
+  case "$rc" in
+    0) ;;
+    124) RQ_WHY="the record fetch was killed by this kit's own ${REMOTE_BOUND}s bound: $CR_URL"; return 2 ;;
+    *) check_request_recorded "$key" >/dev/null; [ "$?" = 1 ] && return 1
+       RQ_WHY="the record fetch exited $rc: $CR_URL"; return 2 ;;
+  esac
+  add_feed_sightings refs/gov/remote/
+  RQ_TIP=$(GIT rev-parse -q --verify "refs/gov/remote/requests/$key^{commit}" 2>/dev/null) && RQ_TIP=${RQ_TIP%$'\r'} || RQ_TIP=""
+  [ -n "$RQ_TIP" ] && GIT log --first-parent --format='%x01%an%x02%ae%x02%cn%x02%ce%x02%B' "$RQ_TIP" -- >"$2" 2>/dev/null \
+    || { RQ_WHY="the fetched record does not read in this clone"; return 2; }
+}
+
+# THE CLAIMING NODE'S CHECK (TOOL-dWellOiledMachine-57 S6), run by `--lease acquire request <key>` after the
+# record's existence read and before any write: the request ref's chain, read by `read_request_chain`, must hold
+# exactly one `text ·` commit whose `session` and `fleet-tag` are the root record's, both commits by the
+# `gov-claim` identity, its body's SHA-256 its `text ·` digest, its body clean under `secret_scan.py payload
+# request`, and its `proof` what `derive_request_proof` derives over its own values; `secret_scan.py
+# request-check` judges. -> 0 proven; 1 printing `request — <key> · unproven: <reason>`, the reasons `no text`,
+# `two texts`, `session`, `fleet-tag`, `identity`, `redacted-sha`, `token-shape` and `proof`; 2 not read, RQ_WHY.
+# THE LIMIT: a writer outside the door holding push rights who computes the proof is not stopped; a request
+# recorded before this check carries no text and stays unclaimable until its typing session publishes it.
+check_request_proof() { # content key -> 0 proven, 1 unproven, 2 not read; RQ_WHY
+  local key="$1" f out rc
+  f=$(mktemp) || { RQ_WHY="cannot create a scratch file for the request's chain"; return 2; }
+  read_request_chain "$key" "$f"; rc=$?
+  case "$rc" in
+    0) ;;
+    1) rm -f "$f"; echo "request — $key · unproven: no record"; return 1 ;;
+    *) rm -f "$f"; return 2 ;;
+  esac
+  out=$(run_secret_scan request-check "$key" "$f") && rc=0 || rc=$?
+  rm -f "$f"; out=${out//$'\r'/}
+  case "$rc" in
+    0) return 0 ;;
+    1) echo "request — $key · ${out##*$'\n'}"; return 1 ;;
+    *) RQ_WHY="the request's proof was not judged: ${out##*$'\n'}"; return 2 ;;
+  esac
+}
+
+# --request-publish, THE REQUEST TEXT (TOOL-dWellOiledMachine-57 S4), which `--request` runs last. In order: the
+# writer's I17 binding (TOOL-dWellOiledMachine-12 S1) must read `owner: yes`, else `request — <key> · not
+# published: not the owner's session`, exit 2, nothing written; the session must pass `check_request_consent`;
+# the request ref is read by `read_request_chain`, a chain `request-check` proves already published (`request —
+# <key> · already published · <redacted-sha>`, exit 0), one already holding a text or naming another session or
+# fleet tag on its root refused, since a second text or a stranger's would never prove; then the kept copy
+# `<git-common-dir>/requests/<key>.md` is rendered by `secret_scan.py request-text` through the core's
+# `render_redacted`, its rows `text · <redacted-sha>`, `intake-sha`, `session`, `fleet-tag` and `proof`, a blank
+# line and the redacted text, built by `build_gov_commit` on the tip read and written by `write_gov_ref` under
+# the caller's `GOV_DOOR_VERB=request.publish`, so the door scans it too. Prints `request — <key> · published ·
+# <redacted-sha>` exit 0, or `request — <key> · not published: <why>` exit 2; a lost race is that line and a
+# re-run retries.
+write_request_text() { # content key -> 0 published or already published, 2 not published
+  local key="${1:-}" sid tag cdir py d b f rc out msg c rsha
+  [[ $key =~ ^[0123456789abcdef]{12}$ ]] || { echo "request — ${key:--} · not published: no content key of 12 hex digits"; return 2; }
+  sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  b=""
+  if [ "$sid" != absent ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ] \
+    && d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ]; then
+    [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+    b=$("$py" "$d/session_binding.py" read "$sid" 2>/dev/null) || b=""
+  fi
+  [[ $'\n'"${b//$'\r'/}" == *$'\n'"owner: yes"$'\n'* ]] || { echo "request — $key · not published: not the owner's session"; return 2; }
+  check_request_consent "$key" || { echo "request — $key · not published: no consent in this session"; return 2; }
+  tag=$(resolve_fleet_tag) || { echo "request — $key · not published: this node has no row in fleet.toml: $tag"; return 2; }
+  cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && cdir=${cdir%$'\r'} && [ -n "$cdir" ] \
+    || { echo "request — $key · not published: no git common dir resolves for the local store"; return 2; }
+  resolve_claim_remote >/dev/null || { echo "request — $key · not published: the clone does not declare exactly one remote, check 24"; return 2; }
+  f=$(mktemp) || { echo "request — $key · not published: cannot create a scratch file for the request's chain"; return 2; }
+  read_request_chain "$key" "$f"; rc=$?
+  [ "$rc" = 0 ] || { rm -f "$f"; echo "request — $key · not published: ${RQ_WHY:-no request record: record it first with --request <file>}"; return 2; }
+  out=$(run_secret_scan request-check "$key" "$f") && rc=0 || rc=$?
+  out=${out//$'\r'/}; out=${out##*$'\n'}
+  if [ "$rc" = 0 ]; then rm -f "$f"; echo "request — $key · already published · ${out#proven · }"; return 0; fi
+  [ "$out" = "unproven: no text" ] || { rm -f "$f"; echo "request — $key · not published: the record is already $out"; return 2; }
+  rm -f "$f"
+  out=$(GIT log -1 --format=%B "$(GIT rev-list --first-parent --max-parents=0 "$RQ_TIP" 2>/dev/null | tail -n 1)" 2>/dev/null) || out=""
+  out=${out//$'\r'/}
+  [[ $'\n'"$out"$'\n' == *$'\n'"session: $sid"$'\n'* && $'\n'"$out"$'\n' == *$'\n'"fleet-tag: $tag"$'\n'* ]] \
+    || { echo "request — $key · not published: its record names another session or fleet tag than $tag/$sid, so a text from here would never prove"; return 2; }
+  [ -f "$cdir/requests/$key.md" ] || { echo "request — $key · not published: no kept text at $cdir/requests/$key.md"; return 2; }
+  msg=$(run_secret_scan request-text "$key" "$cdir/requests/$key.md" "$sid" "$tag") \
+    || { echo "request — $key · not published: ${msg##*$'\n'}"; return 2; }
+  msg=${msg//$'\r'/}
+  rsha=$(printf '%s\n' "$msg" | sed -n 's/^text · //p' | head -n 1)
+  c=$(build_gov_commit "$RQ_TIP" "$msg") || { echo "request — $key · not published: the commit could not be built in this clone"; return 2; }
+  [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  write_gov_ref "refs/gov/requests/$key" "$RQ_TIP" "$c" && rc=0 || rc=$?
+  case "$rc" in
+    0) echo "request — $key · published · $rsha"; return 0 ;;
+    1) echo "request — $key · not published: lost the race on the record, a re-run retries · $GOVREF_WHY"; return 2 ;;
+    *) echo "request — $key · not published: $GOVREF_WHY"; return 2 ;;
+  esac
 }
 
 # The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
@@ -9798,10 +10016,10 @@ read_exhausted_row() { # run-state file -> sets _ex_row to the newest exhaustion
   _ex_row=$(grep -E '^[0-9][0-9-]*T[0-9:]*Z decision · item flow[.]on-exhausted · reason ending ' "$1" 2>/dev/null | tail -n 1)
   _ex_row=${_ex_row#* · reason ending }; _ex_row=${_ex_row%% *}; _ex_row=${_ex_row%$'\r'}
 }
-read_exhausted_ending() { # slug -> sets _ex_end _ex_state _ex_open _ex_disp and _ex_why from the ending line; 1 where the module does not answer
+read_exhausted_ending() { # slug · [--any-state] -> sets _ex_end _ex_state _ex_open _ex_disp and _ex_why from the ending line; 1 where the module does not answer
   local _el
   _ex_end=""; _ex_state=""; _ex_open=""; _ex_disp=""
-  run_budget_verb ending "--build=$1"
+  run_budget_verb ending "--build=$1" ${2:+"$2"}
   _ex_why=$_bd_why
   [ "$_bd_rc" = 0 ] || return 1
   case "$_bd_why" in "loop: budget · ending · "*" · open "*" · disposed "*) ;; *) return 1 ;; esac
@@ -9812,26 +10030,42 @@ read_exhausted_ending() { # slug -> sets _ex_end _ex_state _ex_open _ex_disp and
   [ "$_ex_open" != none ] || _ex_open=""
   return 0
 }
-run_exhausted() { # slug
-  local slug="$1" rel _xe
+run_exhausted() { # slug · [--by given · its value]
+  local slug="$1" bset="${2:-}" by="${3:-}" rel _xe _xc="" _xok=""
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to end on a spent rework budget" || return 1
   refuse_if_terminal "$rel" --exhausted || return 1
+  # THE CAUSE (TOOL-dWellOiledMachine-990 S2), tested before the standing row, so an unknown cause is refused
+  # whether or not a row stands; a value with a character outside [a-z-] never matches, as run_trigger's.
+  if [ -n "$bset" ]; then
+    case "$by" in ''|*[!a-z-]*) ;; *) case " $EXHAUSTED_CAUSES " in *" $by "*) _xok=1 ;; esac ;; esac
+    if [ -z "$_xok" ]; then
+      fail 37 "--exhausted names a cause outside the closed set, so nothing is recorded; legal causes: $EXHAUSTED_CAUSES, and the call named $by"
+      return 1
+    fi
+    _xc=" · cause $by"
+  fi
   # A STANDING ROW is printed and nothing is written: the first ending stands, a second exhaustion after the
-  # owner's raise included.
+  # owner's raise included, and a `--by` call after either.
   read_exhausted_row "$rel"; _xe=$_ex_row
   if [ -n "$_xe" ]; then
     echo "unattended: the build's ending is already recorded, unchanged — $_xe"
   else
-    if ! read_exhausted_ending "$slug" || [ "${_ex_state%% *}" != spent ]; then
+    if [ -n "$bset" ]; then
+      # a cause outside the rework budget skips the spent-state test, and the ending is read in any state
+      if ! read_exhausted_ending "$slug" --any-state; then
+        fail 37 "--exhausted records nothing for a cause outside the rework budget, because budget.py ending --any-state does not answer: $_ex_why"
+        return 1
+      fi
+    elif ! read_exhausted_ending "$slug" || [ "${_ex_state%% *}" != spent ]; then
       fail 37 "--exhausted ends a build only once its rework budget is spent, and budget.py ending reads otherwise or does not answer, so nothing is recorded: $_ex_why"
       return 1
     fi
     _xe=$_ex_end
-    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}" || return 1
+    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}$_xc" || return 1
     stage_or_fail "$rel" || return 1
-    echo "unattended: exhausted — ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}"
+    echo "unattended: exhausted — ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}$_xc"
   fi
   case "$_xe" in
     close-incomplete) echo "unattended: next — file each open unit with --rescope $slug --act defer --item <id> --reason <text>, attest keepalive-reaped and parked-decisions-surfaced, then --abort $slug --code budget-exhausted --reason <text>" ;;
@@ -10783,9 +11017,7 @@ verb_abort() { # slug · reason · code
   # BOTH agent-attested items, read back from the record exactly as --close reads them. This is an
   # ATTESTATION and not a machine verdict, and the message says so wherever it reports - counting an
   # attestation as a verdict is what makes an override look like a check that failed.
-  # TOOL-dDerivedDocket-5 - S9. The attestation is asked for over a list the agent was SHOWN, and
-  # the durable restart schedule is on it beside the keepalive: a one-shot filed by a hold outlives
-  # the run under a green `keepalive-reaped` unless the ask names it.
+  # TOOL-dDerivedDocket-5 - S9. The attestation is asked for over a list the agent was SHOWN.
   print_reap_targets "$rel" "$slug"
   for item in keepalive-reaped parked-decisions-surfaced; do
     ck=$(checker_of "$item")
@@ -11027,17 +11259,12 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   heldat=$(read_utc_now)
   [ -n "$heldat" ] || print_env_failure 56 "the clock answered nothing, so this hold has no held-at to record and every later reader — the release condition, the scheduled restart's own refusal and the fire instant — joins on exactly that field"
   streak=$(resolve_hold_streak "$slug" "$rel" "$head")
+  # The node tick is the carrier (TOOL-dWellOiledMachine-28 S7): an adopter opts out by not registering
+  # `gov-resume-tick`, so no switch and no carrier pair is read here.
   owed=""; owedwhy=""
-  if [ "$RESUME_SCHEDULE" != on ]; then
-    owedwhy=off
-  elif [ "$until" = owner ]; then
+  if [ "$until" = owner ]; then
     owedwhy=owner
-  elif [ -z "$RESUME_SCHEDULE_CREATE" ] || [ -z "$RESUME_SCHEDULE_DELETE" ]; then
-    # NOT A REFUSAL, and that is the whole of section 4's rollout argument: the hold is the safe
-    # state, and refusing it for a missing declaration would push the run back toward the ABORTED
-    # ending HELD exists to replace. The kit gate and the adopter check red the declaration instead.
-    owedwhy="no carrier"
-  elif [ "$streak" -ge "$RESUME_SCHEDULE_LIMIT" ]; then
+  elif [ "$streak" -ge "$HOLD_STREAK_LIMIT" ]; then
     owedwhy=limit
   else
     resolve_resume_fire "$until" "$heldat" \
@@ -11114,25 +11341,36 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   if [ -n "$unpushed" ]; then
     echo "unattended: the branch tip is UNPUBLISHED and recorded as hold-unpushed — it exists only on this node until a take-over pushes it: $unpushed"
   fi
-  # ---- THE OWED RESTART, printed for the agent to file VERBATIM. The driver records and prints; it
-  # ---- never calls the carrier, exactly as it never schedules the keepalive, because no script
-  # ---- reaches a harness scheduler store. Every interpolated value has a validated shape — the slug
-  # ---- passed check_slug, the toplevel came from git, held-at matched the hold's own grammar — and
-  # ---- the hold REASON is free text and never reaches this prompt, because a durable prompt executes
-  # ---- later in a session nobody watches.
+  # ---- THE OWED RESTART is the node tick's (TOOL-dWellOiledMachine-28 S6): its HELD row reads
+  # ---- `resume-owed` and, once the fire instant has passed, launches one fresh session with the lines
+  # ---- `--restart-prompt` prints. Nothing is printed here for an agent to file.
   echo "unattended: hold-streak $streak · at $(printf '%.8s' "$head") — consecutive holds between which nothing but this run's own records changed"
   if [ -z "$owed" ]; then
-    echo "unattended: resume-owed none · $owedwhy — no durable restart is owed by this hold, so nothing is filed and a manual --resume is the way out"
+    echo "unattended: resume-owed none · $owedwhy — no restart is owed by this hold, so the node tick launches none and a manual --resume is the way out"
     return 0
   fi
-  echo "unattended: resume-owed $rsname · fire $owed — file this ONE-SHOT with your DURABLE scheduler, under this exact name and instant:"
-  echo "unattended:   name  $rsname"
-  echo "unattended:   fire  $owed"
-  echo "unattended:   prompt, verbatim — three lines:"
+  echo "unattended: resume-owed $rsname · fire $owed — the node tick launches it"
+  return 0
+}
+
+# TOOL-dWellOiledMachine-28 S6 - THE RESTART PROMPT, the three lines a HELD run's restart is launched
+# with, printed for the node tick that launches it. Every interpolated value has a validated shape: the
+# slug passed check_slug, the toplevel came from git, held-at is the record's own fact. The hold REASON
+# is free text and never reaches this prompt, because the prompt executes in a session nobody watches.
+# A record that is not HELD, or carries no held-at, prints nothing and refuses, so the tick launches none.
+print_restart_prompt() { # slug
+  local slug="$1" rel heldat
+  check_slug "$slug" || return 1
+  runmd_of "$slug" >/dev/null; rel=$_runmd
+  check_run_state "$rel" "held run whose restart is prompted" || return 1
+  fact "$rel" held-at >/dev/null; heldat=$_fact
+  if [ "$(read_recorded_phase "$rel")" != HELD ] || [ -z "$heldat" ]; then
+    echo "unattended: --restart-prompt reads a HELD record and its held-at, and this one is not HELD or carries no held-at, so there is no hold to restart and nothing is printed: ${heldat:-no held-at}" >&2
+    return 1
+  fi
   printf 'Resume the unattended run for build %s. Work only in the git worktree at %s.\n' "$slug" "$ROOT"
   printf 'Load the unattended skill and follow its Resume section with: --resume %s --scheduled %s --keepalive-id <the id of the keepalive you schedule first>.\n' "$slug" "$heldat"
-  printf 'If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler'"'"'s jobs to confirm it is gone, leave the scheduled task named %s in place because a later hold may have filed it, and stop.\n' "$rsname"
-  echo "unattended: delete $rsname with the declared delete tool FIRST and go on when no task has it, then file it — a fired one-shot can still hold the name"
+  printf 'If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler'"'"'s jobs to confirm it is gone, and stop.\n'
   return 0
 }
 
@@ -11400,7 +11638,7 @@ check_settled_abandoned() { # run-state file -> 0 when it carries both
 }
 
 verb_preflight() { # slug · keepalive-id
-  local slug="$1" kid="$2" rel base src payload tmp arch="" rotate=0 _pf_first="" _pf_ka _pf_miss _pf_fix _pf_gbt="" _pf_cv _pf_tr _pf_cka _pf_lu="" _pf_ab="" _pf_left _pf_p _pf_act
+  local slug="$1" kid="$2" rel base src payload tmp arch="" rotate=0 _pf_first="" _pf_ka _pf_miss _pf_fix _pf_gbt="" _pf_cv _pf_tr _pf_cka _pf_lu="" _pf_ab="" _pf_left _pf_p _pf_act _pf_rt _pf_rc _pf_l _pf_nf
   # TOOL-dDerivedDocket-16 S6 - THE IDS TEST RUNS FIRST, before `check_slug` and before any anchor
   # work, because it needs no tree. `check_slug`'s own grammar ADMITS an id - letters, digits and
   # dashes, opening on a letter - so an id reached the folder lookup and was refused with a message
@@ -11555,6 +11793,18 @@ verb_preflight() { # slug · keepalive-id
   # used. It joins the other preconditions through `status` rather than returning, so an operator
   # reads every unmet precondition in one pass.
   check_lander_mode "$slug" || true
+  # TOOL-dWellOiledMachine-36 S7 and S8 - THE RUNTIME KIT'S TWO PREFLIGHT READS, in one call: a `warn` line per
+  # harness whose measured transcript retention is shorter than `runtime.journal`, or unmeasured, which refuses
+  # nothing; and the node the node facts measured against the floor the runtime kit declares, refused here
+  # while the tree is untouched, naming both versions. No runtime kit, and no measured node, refuse nothing.
+  # Two filters over the tool's stdout, never a loop fed by it: a heredoc holding it reads until an EOF that
+  # never arrives (the shell hygiene leg's class).
+  _pf_rt=$(run_runtime_tool conformance.py preflight); _pf_rc=$?
+  printf '%s\n' "$_pf_rt" | sed -n 's/^\(preflight — warn · .*\)$/unattended: \1/p'
+  _pf_nf=$(printf '%s\n' "$_pf_rt" | sed -n 's/^preflight — refuse · \(node .*\)$/\1/p' | head -n 1)
+  if [ "$_pf_rc" = 4 ] && [ -n "$_pf_nf" ]; then
+    fail 120 "the node this node's facts measured is below the floor the runtime kit declares, so every hook fragment that names no interpreter runs on a node no hook suite was seen green on; install a node at or above the floor, then re-measure with conformance.py run --live --write: $_pf_nf"
+  fi
   # TOOL-dDerivedDocket-27 S4 and S6 - THE BAR'S BACKSTOP, derived through the declared profile
   # command, and the conf check on that same answer. A wall below the largest leg ceiling fires on a
   # healthy bar that dispatches that leg, so it refuses HERE, while the tree is untouched. A profile
@@ -12260,7 +12510,7 @@ verb_status() { # slug
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to report on" || return 1
   read_derived_phase "$rel"; p="$DP_PHASE"; fact "$rel" witness >/dev/null; w=$_fact
-  [ -n "$p" ] || { fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rel"; return 1; }
+  check_phase_declared "$rel" "$p" || return 1
   # TOOL-dDerivedDocket-22 S3 - THE DERIVED PHASE CARRIES ITS EVIDENCE, and a LANDING that stays
   # LANDING carries its reason. A bare LANDED here would be indistinguishable from one `--landed`
   # wrote, and a bare LANDING from a record nobody has pushed.
@@ -13024,7 +13274,7 @@ print_liveness() { # slug
 LV_STATE=""; LV_DREF=""; LV_SID=""; LV_PID=""; LV_KID=""; LV_ALIVE=""; LV_MOVE=""; LV_SRC=""; LV_TP=""
 LV_LAST=""; LV_STALE=""; LV_VERDICT=""; LV_DEAD=""
 derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1 with LV_DEAD
-  local slug="$1" rel="$2" ph="$3" state d dref w sid pid kid alive newest src dead sidecar f tp last stale verdict lc hw
+  local slug="$1" rel="$2" ph="$3" state d dref w sid pid kid alive newest src dead tp last stale verdict lc hw
   LV_STATE=""; LV_VERDICT=""; LV_DEAD=""
   # THE REF THE ANCESTRY TEST USES, resolved whether or not the test runs, so a skipped test is
   # announced as `unresolved` rather than read as `live`. The remote-tracking ref when it exists,
@@ -13041,8 +13291,8 @@ derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1
   # The log line is matched by this record's own landing commit (`read_landing_commit`, offline), so
   # an earlier run's observation never finishes a new landing; the log is the common dir's, so every
   # worktree on the node reads the one `--landed` wrote. HELD is tested BEFORE finished-unstamped and
-  # reads `held`, so a paused run is never graded STALE by its silence: its restart is the durable
-  # schedule `--hold` printed, and the stop-guard and the tick key on this verdict.
+  # reads `held`, so a paused run is never graded STALE by its silence: its restart is the node tick's
+  # HELD row (TOOL-dWellOiledMachine-28 S6), and the stop-guard and the tick key on this verdict.
   lc=""
   [ "$ph" = LANDING ] && lc=$(read_landing_commit "$rel" 2>/dev/null)
   if is_terminal "$ph"; then
@@ -13077,22 +13327,21 @@ derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1
   # THE SIGNALS are `derive_last_move`'s — commit, write, gate log, the queue's heartbeat, the
   # transcript and the session's sub-agent transcripts — the one clock this verb,
   # `check_lease_fresh` and `--status` share, so a bar queued at the turnstile and a session waiting
-  # on its Workflow read LIVE here and in the matrix at once. The stall log below still needs the
-  # sidecar root, derived again here: a dead derivation is already named by the clock, so this one
-  # only has to be empty.
+  # on its Workflow read LIVE here and in the matrix at once.
   derive_last_move "$sid"
   dead="$LM_DEAD"; newest="$LM_NEWEST"; src="$LM_SOURCE"; tp="$LM_TRANSCRIPT"
-  sidecar=$(resolve_sidecar_dir) || sidecar=""
   # TOOL-dDerivedDocket-62 S2 - WHICH WORKTREE HOLDS THE SLUG. A HEAD this worktree cannot read is a
   # dead probe like the clocks' own: whether this copy is the run's is then unanswerable, and a
   # verdict printed over it would be a guess an actor that kills then acts on.
   hw=0; resolve_holder_worktree "$rel" || hw=$?
   if [ "$hw" = 1 ] && [ "$HW_HEAD" = unreadable ] && [ -z "$dead" ]; then dead="git symbolic-ref -q HEAD"; fi
   if [ -n "$dead" ]; then LV_DEAD="$dead"; return 1; fi
-  # THE LAST RECORDED STALL, verbatim and uninterpreted: the stall-recorder writes the file and this
-  # verb reads its last line. Absent or empty is `none`, a value and not a refusal.
-  last=none; f="$sidecar/stall.$slug.log"
-  if [ -s "$f" ]; then last=$(tail -n 1 -- "$f"); last=${last%$'\r'}; fi
+  # THE LAST RECORDED STALL, uninterpreted: the stall-recorder writes a `class=stall` journal line
+  # keyed `slug=` and this verb reads the slug's newest one through the runtime kit's read verb
+  # (TOOL-dWellOiledMachine-34 S7), its TABs printed as spaces. None, or no runtime kit, is `none`, a
+  # value and not a refusal.
+  last=$(cd "$ROOT" && run_runtime_tool journal.py read --producer runtime --class stall --key "slug=$slug" --last 1) || last=""
+  last=${last%$'\r'}; last=${last//$'\t'/ }; [ -n "$last" ] || last=none
   stale=no; [ $((TC_NOW - newest)) -gt "$RESUME_STALE_BOUND" ] && stale=yes
   # ELSEWHERE SECOND, after TERMINAL alone: a recorded or observed terminal reads the same in every
   # copy, while a sibling copy of an acting verdict is B1's double drive, and a sibling copy holds
@@ -13340,12 +13589,24 @@ check_lease_current() { # lease-utc · session · pid -> 0 when the lease is thi
 }
 verb_resume() { # slug
   local slug="$1" rel p cond age bound rhc rc ka _rs_at _rs_bt _rs_rc ok os op
-  local ls_utc ls_sid ls_pid ls_hat live me rb cur restart lu cw cas ps pv
+  local ls_utc ls_sid ls_pid ls_hat live me rb cur restart lu cw cas ps pv ho_tag ho_row
   check_slug "$slug" || return 1
+  # TOOL-dWellOiledMachine-47 S3 - A BUILD THIS NODE HANDED OVER HAS NOTHING TO RESUME HERE. The supervisor's
+  # limit hold past runtime.hold-ceiling releases the build lease with no --as, so its newest record reads
+  # `released` under this node's fleet tag; a resume schedule still firing then launches, holds and schedules
+  # nothing, so no wake re-arms another. Above every row, the HELD take-over's --keepalive-id refusal included,
+  # since the schedule that fires here holds no keepalive. A claim read that does not complete falls through.
+  if [ "$RUN_CLAIMS" = on ] && read_claims quiet && ho_tag=$(resolve_fleet_tag 2>/dev/null); then
+    ho_row=$(printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v s="$slug" '$1 == s { print $2 " " $3; exit }')
+    if [ "$ho_row" = "$ho_tag released" ]; then
+      echo "resume — $slug · handed over at runtime.hold-ceiling: nothing to resume on this node"
+      return 0
+    fi
+  fi
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to resume" || return 1
   read_derived_phase "$rel"; p="$DP_PHASE"
-  [ -n "$p" ] || { fail 10 "the run-state file declares no phase, and a run with no phase is not resumable: $rel"; return 1; }
+  check_phase_declared "$rel" "$p" || return 1
   # TOOL-dUnstuckLanding-14, implementation review round 1 M8 - A SETTLED RUN IS NOT REVIVED. `--settle`
   # writes `abandoned` only over a dead lease whose work landed, and both live counts drop the record
   # for it; a take-over here would drive a run those counts no longer see, under a `work-landed-at`
@@ -15433,6 +15694,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # TOOL-dDeclaredLoop-19 S6 - AN OWNER GATE THE POLICY PLACES HOLDS THE CLOSE until the owner's disposition
   # record of its item, free and before the anchor round-trip, as the HELD refusal above is.
   check_owner_gates "$slug" || return 1
+  # TOOL-dWellOiledMachine-51 S4 - SPEND NOT RECORDED HOLDS THE CLOSE, free and before the anchor round-trip as
+  # the owner gates are: a build whose spend is unknown does not close.
+  check_spend_close "$slug" || return 1
   # TOOL-dUnstuckLanding-20 S5 - THIS NODE'S OWN ANSWER DECIDES, resolved again here: a run resumed
   # on another node carries the first node's `landing` fact, and trusting it would land from a node
   # nobody declared. A disagreement is printed. On a hand-off node an override is a free refusal,
@@ -15692,6 +15956,21 @@ read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads h
     [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question>, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
+}
+# TOOL-dWellOiledMachine-51 S4 - THE CLOSE'S SPEND CHECK: the runtime kit's `spend.py check <slug>` through
+# `run_runtime_tool`, its lines printed. Its exit 1 refuses, the lines under the refusal: one per act whose spend
+# went unrecorded, or the cap set while `trace.cost` reads `none`. `run_runtime_tool`'s own 1, where python or
+# the runtime kit does not resolve beside this kit, prints nothing and refuses nothing.
+check_spend_close() { # slug -> 0 where the spend check admits or does not resolve; 1 after its one fail 121
+  local slug="$1" _sc_out _sc_rc
+  _sc_out=$(run_runtime_tool spend.py check "$slug"); _sc_rc=$?
+  if [ "$_sc_rc" != 1 ] || [ -z "$_sc_out" ]; then
+    [ -z "$_sc_out" ] || printf '%s\n' "$_sc_out"
+    return 0
+  fi
+  fail 121 "--close is refused while the runtime kit's spend check finds an act of this build whose spend went unrecorded, or a spend cap set under trace.cost none, so the build would close with its spend unknown; each line below names one: $slug"
+  sed 's/^/    /' <<<"$_sc_out"
+  return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82
   local _og_why=""
@@ -20840,6 +21119,8 @@ while [ $# -gt 0 ]; do
     --round-minors) RV_RMINORS="${2:-}"; shift 2 || shift ;;
     --reds)         FP_REDS="${2:-}"; shift 2 || shift ;;
     --cause)        TR_CAUSE="${2:-}"; shift 2 || shift ;;
+    # SET is recorded apart from the value, as --fix-of's, so `--by` with an empty value meets the closed set.
+    --by)           EX_BY="${2:-}"; EX_BY_SET=1; shift 2 || shift ;;
     --stage)        RC_STAGE="${2:-}"; shift 2 || shift ;;
     --pin)          TR_PINS+=("${2:-}"); shift 2 || shift ;;
     --audited)     RR_AUDITED="${2:-}"; shift 2 || shift ;;
@@ -20918,7 +21199,11 @@ while [ $# -gt 0 ]; do
     # cadence lease is named by its kind and segments, and `flush` names none.
     --lease)        refuse_waive_unless_preflight --lease
                     shift; LV_ACT=${1:-}; [ $# -eq 0 ] || shift
+                    export GOV_DOOR_VERB="lease.$LV_ACT"   # TOOL-dWellOiledMachine-58: the verb the record door reads
                     LV_POS=(); LV_WIT=""; LV_AS=""; LV_FOR=""; LV_TO=""; LV_AFTER=""; _rl_rc=""
+                    # TOOL-dWellOiledMachine-1007 S2 - named keys of every lease, read-only; it takes no option, so
+                    # it reads its own words before the options below are parsed.
+                    if [ "$LV_ACT" = fields ]; then print_lease_fields "$@"; _rl_rc=$?; set --; fi
                     while [ $# -gt 0 ]; do
                       case "$1" in
                         --witness|--as|--for|--to|--after)
@@ -20954,14 +21239,29 @@ while [ $# -gt 0 ]; do
                     elif [ "$LV_ACT" = fence ]; then
                       # TOOL-dPlacedRequest-15 S2 - the fence read of a build lease, one line; TOOL-dPlacedRequest-29
                       # S1 - `--after <tip>`, the re-fence after a fenced push failed on a moved tip.
-                      if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || [ "${#LV_POS[@]}" != 2 ] || [ "${LV_POS[0]}" != build ]; then
-                        echo "lease not written — --lease fence takes build <slug> [--after <tip>] and nothing else"; _rl_rc=2
-                      else write_fence_beat "${LV_POS[1]}" "$LV_AFTER"; _rl_rc=$?; fi
+                      # TOOL-dWellOiledMachine-992 S1 - `unit <slug> <id>`, a unit branch's push fenced on its unit lease.
+                      if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || ! { { [ "${#LV_POS[@]}" = 2 ] && [ "${LV_POS[0]}" = build ]; } \
+                        || { [ "${#LV_POS[@]}" = 3 ] && [ "${LV_POS[0]}" = unit ]; }; }; then
+                        echo "lease not written — --lease fence takes build <slug> or unit <slug> <id> [--after <tip>] and nothing else"; _rl_rc=2
+                      else write_fence_beat "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_AFTER"; _rl_rc=$?; fi
                     elif [ "${#LV_POS[@]}" -lt 2 ] || [ "${#LV_POS[@]}" -gt 3 ]; then
                       echo "lease not written — --lease <act> <kind> <name> [<sub>]: build <slug>, unit <slug> <id>, run <cadence> <period> or request <content key>"; _rl_rc=2
                     else
                       run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO"; _rl_rc=$?
                     fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-58 S7 and S9 - the two closing items the record door admits, life.quiesce and
+    # life.unlease, each verb's writes under its own GOV_DOOR_VERB.
+    --quiesce)      refuse_waive_unless_preflight --quiesce
+                    export GOV_DOOR_VERB=life.quiesce
+                    if [ $# = 2 ]; then run_quiesce_verb "$2" ""; _rl_rc=$?
+                    elif [ $# = 4 ] && [ "${3:-}" = --request ]; then run_quiesce_verb "$2" "$4"; _rl_rc=$?
+                    else echo "quiesce — not done · the form is --quiesce <slug> [--request <id>]"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    --unlease)      refuse_waive_unless_preflight --unlease
+                    export GOV_DOOR_VERB=life.unlease
+                    if [ $# = 2 ]; then run_unlease_verb "$2"; _rl_rc=$?
+                    else echo "unlease — not done · the form is --unlease <slug>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-12 - one create-only decision or problem on the remote; no slug, because a
     # problem names a subject and a decision names its build among its own positional words.
@@ -20970,15 +21270,17 @@ while [ $# -gt 0 ]; do
     # KICK-dKeptSession-5 - the mailbox: a post on this session's own mail ref, a read of a build's or a
     # recipient's messages, or with `--sent` of the messages one build wrote (KICK-dKeptSession-61), an
     # ack, an answer to a question (KICK-dKeptSession-25), the notice of a build's unread mail
-    # (KICK-dKeptSession-21); no slug verb, because `post`, `read`, `ack`, `answer` or `notice` comes first.
+    # (KICK-dKeptSession-21), the landing's notice built for the lander (TOOL-dWellOiledMachine-60); no
+    # slug verb, because `post`, `read`, `ack`, `answer`, `notice` or `landing` comes first.
     --mail)         refuse_waive_unless_preflight --mail
                     shift; MV_ACT=${1:-}; [ $# -eq 0 ] || shift
-                    MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
+                    export GOV_DOOR_VERB="mail.$MV_ACT"
+                    MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DL=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
                     while [ $# -gt 0 ]; do
                       case "$1" in
-                        --to|--kind|--subject|--item|--pass|--answers|--interface|--default|--cite)
+                        --to|--kind|--subject|--item|--pass|--answers|--interface|--default|--deadline|--cite)
                           if [ $# -lt 2 ]; then echo "mail — not written · $1 takes a value"; _rl_rc=2; break; fi
-                          case "$1" in --to) MV_TO=$2 ;; --kind) MV_KIND=$2 ;; --subject) MV_SUB=$2 ;; --item) MV_ITEM=$2 ;; --pass) MV_PASS=$2 ;; --interface) MV_IFC=$2 ;; --default) MV_DEF=("$2") ;; --cite) MV_CITE+=("$2") ;; *) MV_ANS=$2 ;; esac
+                          case "$1" in --to) MV_TO=$2 ;; --kind) MV_KIND=$2 ;; --subject) MV_SUB=$2 ;; --item) MV_ITEM=$2 ;; --pass) MV_PASS=$2 ;; --interface) MV_IFC=$2 ;; --default) MV_DEF=("$2") ;; --deadline) MV_DL=$2 ;; --cite) MV_CITE+=("$2") ;; *) MV_ANS=$2 ;; esac
                           MV_FLAGS="$MV_FLAGS $1"; shift 2 ;;
                         --open) MV_OPEN=1; MV_FLAGS="$MV_FLAGS $1"; shift ;;
                         --ids)  MV_IDS=1; MV_FLAGS="$MV_FLAGS $1"; shift ;;
@@ -20987,7 +21289,7 @@ while [ $# -gt 0 ]; do
                         --ring)
                           if [ $# -lt 3 ]; then echo "mail — not read · --ring takes a ref and an id"; _rl_rc=2; break; fi
                           MV_RING=("$2" "$3"); MV_FLAGS="$MV_FLAGS $1"; shift 3 ;;
-                        --*) echo "mail — not written · --mail takes --to, --kind, --subject, --item, --pass, --answers, --interface, --default, --cite, --open, --ids, --local, --sent or --ring, not $1"; _rl_rc=2; break ;;
+                        --*) echo "mail — not written · --mail takes --to, --kind, --subject, --item, --pass, --answers, --interface, --default, --deadline, --cite, --open, --ids, --local, --sent or --ring, not $1"; _rl_rc=2; break ;;
                         *) MV_POS+=("$1"); shift ;;
                       esac
                     done
@@ -21000,10 +21302,12 @@ while [ $# -gt 0 ]; do
                         echo "mail — not written · --mail post takes no --kind $MV_KIND: post it with --mail $MV_KIND, which reads the row it replies to"; _rl_rc=2
                       elif [ "${#MV_POS[@]}" != 2 ] || [ "$MV_OPEN$MV_IDS$MV_LOCAL$MV_SENT" != 000 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ] || [[ " $MV_FLAGS " != *" --to "* ]] \
                           || [[ " $MV_FLAGS " != *" --kind "* ]] || [[ " $MV_FLAGS " != *" --subject "* ]]; then
-                        echo "mail — not written · the form is --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] <body file>"; _rl_rc=2
-                      else write_mail_post "${MV_POS[0]}" "$MV_TO" "$MV_KIND" "$MV_SUB" "${MV_ITEM:-none}" "${MV_PASS:-none}" "${MV_ANS:-none}" "${MV_POS[1]}" "${MV_IFC:-none}" ${MV_DEF[@]+"${MV_DEF[@]}"}; _rl_rc=$?; fi
+                        echo "mail — not written · the form is --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] [--deadline <utc>] <body file>"; _rl_rc=2
+                      elif [ -n "$MV_DL" ] && ! check_mail_stamp "$MV_DL"; then
+                        echo "mail — not written · --deadline takes a UTC stamp in whole seconds, such as 2026-12-15T09:30:00Z, that date -u reads, not $MV_DL"; _rl_rc=2
+                      else MAIL_DEADLINE=$MV_DL write_mail_post "${MV_POS[0]}" "$MV_TO" "$MV_KIND" "$MV_SUB" "${MV_ITEM:-none}" "${MV_PASS:-none}" "${MV_ANS:-none}" "${MV_POS[1]}" "${MV_IFC:-none}" ${MV_DEF[@]+"${MV_DEF[@]}"}; _rl_rc=$?; fi
                     elif [ "$MV_ACT" = read ]; then
-                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_ITEM$MV_PASS$MV_ANS$MV_IFC" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ]; then
+                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_ITEM$MV_PASS$MV_ANS$MV_IFC$MV_DL" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ]; then
                         echo "mail — not read · the form is --mail read <who> [--open] [--ids] [--local] [--sent]"; _rl_rc=2
                       elif [ "$MV_LOCAL" = 1 ]; then print_mailbox "${MV_POS[0]}" "$MV_OPEN" "$MV_IDS" local "$MV_SENT"; _rl_rc=$?
                       else print_mailbox "${MV_POS[0]}" "$MV_OPEN" "$MV_IDS" soft "$MV_SENT"; _rl_rc=$?; fi
@@ -21016,11 +21320,16 @@ while [ $# -gt 0 ]; do
                         echo "mail — not written · the form is --mail answer <slug> <question id> <body file> [--cite <path>@<sha>]..."; _rl_rc=2
                       else write_mail_answer "${MV_POS[0]}" "${MV_POS[1]}" "${MV_POS[2]}" ${MV_CITE[@]+"${MV_CITE[@]}"}; _rl_rc=$?; fi
                     elif [ "$MV_ACT" = notice ]; then
-                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_PASS$MV_ANS$MV_IFC" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "$MV_OPEN$MV_IDS$MV_SENT" != 00 ]; then
+                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_PASS$MV_ANS$MV_IFC$MV_DL" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "$MV_OPEN$MV_IDS$MV_SENT" != 00 ]; then
                         echo "mail — not read · the form is --mail notice <slug> [--item <instance key>] [--local] [--ring <ref> <id>]"; _rl_rc=2
                       else print_mail_notice "${MV_POS[0]}" "$MV_ITEM" "$MV_LOCAL" "${MV_RING[0]:-}" "${MV_RING[1]:-}"; _rl_rc=$?; fi
+                    elif [ "$MV_ACT" = landing ]; then
+                      # TOOL-dWellOiledMachine-60 S2: the landing's notice, built for the lander's one push
+                      if [ "${#MV_POS[@]}" != 2 ] || [ -n "${MV_FLAGS// /}" ]; then
+                        echo "notice — not built · the form is --mail landing <slug> <landed sha>"; _rl_rc=2
+                      else build_landing_notice "${MV_POS[0]}" "${MV_POS[1]}"; _rl_rc=$?; fi
                     else
-                      echo "mail — not written · --mail takes post, read, ack, answer or notice, not ${MV_ACT:-nothing}"; _rl_rc=2
+                      echo "mail — not written · --mail takes post, read, ack, answer, notice or landing, not ${MV_ACT:-nothing}"; _rl_rc=2
                     fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-33 - the build card's remote ref, written for the kickoff engine; no slug
@@ -21033,14 +21342,26 @@ while [ $# -gt 0 ]; do
     # TOOL-dPlacedRequest-19 - an owner's request recorded by its content key; no slug, because a
     # request is not yet a build.
     --request)      refuse_waive_unless_preflight --request
-                    shift; write_request_record "$@"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+                    export GOV_DOOR_VERB=request.record
+                    shift; write_request_record "$@"; _rl_rc=$?
+                    # TOOL-dWellOiledMachine-57 S4: the text published last, its own line; the exit stays the record's.
+                    if [ "$_rl_rc" = 0 ]; then export GOV_DOOR_VERB=request.publish; write_request_text "$RQ_KEY" || :; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-57 S4 - the owner-bound session's redacted request text on the request ref.
+    --request-publish) refuse_waive_unless_preflight --request-publish
+                    export GOV_DOOR_VERB=request.publish
+                    if [ $# = 2 ]; then write_request_text "$2"; _rl_rc=$?
+                    else echo "request — not published · the form is --request-publish <content key>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-14 - one row on a request's pre-claim budget; no slug, because no build exists yet.
     --request-draw) refuse_waive_unless_preflight --request-draw
+                    export GOV_DOOR_VERB=request.draw
                     if [ $# = 6 ] && [ "${3:-}" = --cause ] && [ "${5:-}" = --item ]; then run_request_draw "$2" "$4" "$6"; _rl_rc=$?
                     else echo "request-draw — not drawn · the form is --request-draw <content key> --cause <cause> --item <item>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-21 - entry.claim: a placed request claimed as a build, no run-state file needed.
     --entry-claim)  refuse_waive_unless_preflight --entry-claim
+                    export GOV_DOOR_VERB=entry.claim
                     if [ "${3:-}" = --request ] && [ $# = 4 ]; then run_entry_claim "$2" "$4" 0 ""; _rl_rc=$?
                     elif [ "${3:-}" = --request ] && [ $# = 6 ] && [ "${5:-}" = --pieces ]; then run_entry_claim "$2" "$4" 1 "$6"; _rl_rc=$?
                     else echo "claim not written — the form is --entry-claim <slug> --request <content key> [--pieces <n>]"; _rl_rc=2; fi
@@ -21051,6 +21372,21 @@ while [ $# -gt 0 ]; do
                     if [ $# = 2 ]; then
                       check_request_consent "$2" && echo "request — $2 · typed here: this session's own words"; _rl_rc=$?
                     else echo "request — not read · the form is --request-consent <content key>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-27 S3 - the owner binding's proof on a request ref, read-only, for the intake's
+    # ratification of a mailbox receipt: `check_request_proof` after its one bounded fetch, its line printed.
+    --request-check) refuse_waive_unless_preflight --request-check
+                    if [ $# = 2 ] && [[ $2 =~ ^[0123456789abcdef]{12}$ ]]; then
+                      if ! resolve_claim_remote >/dev/null; then
+                        echo "request — $2 · not read: the clone does not declare exactly one remote, check 24"; _rl_rc=2
+                      else
+                        check_request_proof "$2"; _rl_rc=$?
+                        case "$_rl_rc" in
+                          0) echo "request — $2 · proven" ;;
+                          2) echo "request — $2 · not read: ${RQ_WHY:-the proof was not judged}" ;;
+                        esac
+                      fi
+                    else echo "request — not read · the form is --request-check <content key of 12 hex digits>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-13 - this node's change feed, held to, rebuilt from or replayed over the cache
     # of governance refs this clone holds; no slug, because the feed is the node's.
@@ -21120,6 +21456,7 @@ case "$VERB" in
   --register-task) write_task_register "$SLUG" "$TK_NAME" "$TK_BEAT" ;;
   --release-task)  write_task_release "$SLUG" "$TK_NAME" ;;
   --liveness)  print_liveness "$SLUG" ;;
+  --restart-prompt) print_restart_prompt "$SLUG" ;;
   --resume)    verb_resume "$SLUG" "$KID" ;;
   --close)     verb_close "$SLUG" ;;
   --authorization) print_authorization "$SLUG" ;;
@@ -21136,7 +21473,7 @@ case "$VERB" in
   --trigger)   run_trigger "$SLUG" "$RV_SUBJECT" "$TR_CAUSE" ${TR_PINS[@]+"${TR_PINS[@]}"} ;;
   --recommend) run_recommend "$SLUG" "$RC_STAGE" "$REASON" "$VERDICT" ;;
   --fix-pass)  run_fix_pass "$SLUG" "$BR_UNIT" "$FP_REDS" ;;
-  --exhausted) run_exhausted "$SLUG" ;;
+  --exhausted) run_exhausted "$SLUG" "$EX_BY_SET" "$EX_BY" ;;
   --attest)    verb_attest "$SLUG" "$PK_ITEM" "$AT_VALUE" ;;
   --record-piece) verb_record_piece "$SLUG" "$RP_PATH" "$RP_LEG" "$VERDICT" ;;
   --record-set)   verb_record_set "$SLUG" "$RP_LEG" "$VERDICT" ;;
