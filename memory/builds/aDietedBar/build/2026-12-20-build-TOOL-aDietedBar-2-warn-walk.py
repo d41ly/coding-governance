@@ -1,4 +1,5 @@
 # **Serves:** research TOOL-aDietedBar-2
+# **Caused-by:** TOOL-aDietedBar-4
 """Answer every warned subject of one bar's verdict in one process, and compare with that verdict.
 
 Usage: python <this file> <run dir of a bar>, from the root of a checkout. Read-only.

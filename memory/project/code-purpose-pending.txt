@@ -1154,7 +1154,7 @@ tools/gate-lint/ps-hygiene.py::_selftest.run_quiet	none	1	a052fc6b1c3de8f630a8aa
 tools/gate-lint/ps-hygiene.py::case_collisions	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/ps-hygiene.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/ps-hygiene.py::missing_bom	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/gate-lint/sh_hygiene.py::derive_literal_map.build_frame	none	1	0430fb436ad4c0495643c9423f811e9e2edcd7ba	seeded
+tools/gate-lint/sh_hygiene.py::derive_literal_map.build_frame	none	1	aadd5f11b0d73df0180b47238c5419fb50b5b345	seeded
 tools/gate-lint/sh_hygiene.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::print_populations	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::print_probe_populations	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3510,7 +3510,7 @@ tools/roles/adopt-roles.test.sh::write_fixture_policy	none	1	2c97cf8dc77e74b5666
 tools/roles/check_roles.py::check_roles.add_defect	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::check_roles.check_twin_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/roles/check_roles.py::read_base_source.run_git	none	1	0430fb436ad4c0495643c9423f811e9e2edcd7ba	seeded
+tools/roles/check_roles.py::read_base_source.run_git	none	1	aadd5f11b0d73df0180b47238c5419fb50b5b345	seeded
 tools/roles/handoff.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_agent_lines.load_resolved	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_agent_lines.resolve_repo_path	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

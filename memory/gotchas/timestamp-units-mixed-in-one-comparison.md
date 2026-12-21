@@ -37,3 +37,9 @@ stamps and asserts each is a nineteen-digit integer.
 
 No machine gate for the class: which fields of a record are which unit is not declared anywhere a scan
 could read. This record is the checklist entry.
+
+## Related
+
+- It coexists-with `refusal-message-prints-a-figure-its-check-does-not-compare`: both leave a check
+  comparing two figures that count different things, but there the refusal prints a figure its check
+  never compares, and here the check itself compares readings taken in two units.

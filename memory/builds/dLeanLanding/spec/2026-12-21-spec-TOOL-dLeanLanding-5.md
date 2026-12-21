@@ -9,6 +9,7 @@
 | [2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-21-build-TOOL-dLeanLanding-5-deviation-10.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-deviation-10.md) | deviation | — |
 | [2026-12-21-build-TOOL-dLeanLanding-5-disposition-1.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-disposition-1.md) | disposition | — |
+| [2026-12-21-build-TOOL-dLeanLanding-5-red-fix-1.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-red-fix-1.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dLeanLanding-5-widen-6.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-widen-6.md) | widen | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md) | log | — |
