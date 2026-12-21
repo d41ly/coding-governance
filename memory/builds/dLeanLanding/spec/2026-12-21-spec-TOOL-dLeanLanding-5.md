@@ -1,11 +1,13 @@
 # TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected
 
-**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-21-build-TOOL-dLeanLanding-5-deviation-10.md](../build/2026-12-21-build-TOOL-dLeanLanding-5-deviation-10.md) | deviation | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md) | research | — |

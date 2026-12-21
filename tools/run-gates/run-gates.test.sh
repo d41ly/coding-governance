@@ -396,7 +396,10 @@ fail=0
 # 600 -> 619, TOOL-dLeanLanding-3: arm 1a's `exclusive` control pair, one; section 9x's eighteen, AC1's
 # three, AC2's three, AC3's three, AC5's six over its two values and AC4's three, which need a live
 # ceiling and are counted on a host without one as well. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=619
+# 619 -> 626, TOOL-dLeanLanding-5: block 9e4's seven, TOOL-dLeanLanding-2's top-level `check_hv_value` calls
+# over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
+# this pass runs no suite.
+FLOOR_ASSERTIONS=626
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.

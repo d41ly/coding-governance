@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5
 
 <!-- gen:build-units -->
@@ -69,10 +69,10 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk](spec/2026-12-20-spec-TOOL-dLeanLanding-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-21 |
 | [TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width](spec/2026-12-20-spec-TOOL-dLeanLanding-3.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-21 |
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
+| [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 39 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -105,9 +105,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md`, `2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md` and 15 more under prompts/ |
 | reviews | `2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md`, `2026-12-21-build-TOOL-dLeanLanding-4-deviation-7.md` and 9 more under build/ |
+| deviation | `2026-12-21-build-TOOL-dLeanLanding-5-deviation-10.md`, `2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md` and 10 more under build/ |
 | widen | `2026-12-21-build-TOOL-dLeanLanding-4-widen-5.md`, `2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md` and 3 more under build/ |
 | research | `2026-12-21-build-TOOL-dLeanLanding-3-reuse-scout.md` |
-| logs | `2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/dLeanLanding/card` |
 <!-- /gen:build-routes -->
