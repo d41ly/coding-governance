@@ -42,8 +42,10 @@
 # HERMETIC: both fixtures are scratch copies under mktemp -d and the real tree is only cloned,
 # never written. Their content is this tree's records at HEAD.
 #
-# What it does not check: the full tree, speed, the `--fixture` route, and a moved `carries` or
-# `packet` role on real bytes, which CP6 shows for the schedule role only. Nor
+# What it does not check: the full tree, speed, the `--fixture` route, the `--repin` route (no arm
+# runs either; `--repin`'s one shortcut-touched read, `derive_sources`, is the one CP3 to CP9 grade),
+# and a moved `carries` or `packet` role on real bytes, which CP6 shows for the schedule role
+# only. Nor
 # (TOOL-aBatchedPacket-2): a git variable outside `tree_lib.GIT_ENV_LEAKS`, a graft file among
 # them, under which the batch reader and the instrument's git still run under different
 # environments; a leak variable that is set and harmless, on which the door declines by presence,
