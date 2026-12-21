@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 83efb38c74eba69b61da7ff2f6f4075f3244ad6a
 
 ## Parked
+
+2026-12-21T22:58:56Z brief · item TOOL-dSummedRow-1 · reason 485b37ce477b memory/builds/dSummedRow/prompts/2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md
+
+2026-12-21T22:59:11Z dispatch · item f5e966d7 TOOL-dSummedRow-1 · reason tools/memory-tree/merge-rows.py tools/memory-tree/merge-rows.test.sh tools/memory-tree/README.md memory/builds/dSummedRow/spec/2026-12-22-spec-TOOL-dSummedRow-1.md memory/builds/dSummedRow/build/2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md
