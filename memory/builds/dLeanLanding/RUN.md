@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 5de5f342fef17ab851b9e309c4eb4b304af725ad · park · 0 touching
 hold-run: 
 hold-streak: 1 · at 89bee747
 resume-owed: unattended-resume-dleanlanding · fire 2026-12-21T02:17:44Z
@@ -85,3 +86,5 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-21T01:02:46Z dispatch · item 7c5d1d8e TOOL-dLeanLanding-5 · reason tools/unattended/unattended.test.sh tools/run-gates/run-gates.test.sh tools/run-gates/selftest-budgets.txt memory/gotchas/timestamp-units-mixed-in-one-comparison.md memory/gotchas/INDEX.md memory/map/features/run-gates.md memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json memory/builds/dLeanLanding/build/2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-21-spec-TOOL-dLeanLanding-5.md memory/builds/dLeanLanding/README.md memory/LIVE.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/project/code-purpose-pending.txt
 
 2026-12-21T01:47:45Z hold · item host-degraded · reason until probe gate · reaped 91ad595c · resume unattended-resume-dleanlanding
+
+2026-12-21T01:48:59Z decision · item the durable one-shot restart unattended-resume-dleanlanding (fire 2026-12-21T02:17:44Z) is unfiled: options are the owner approving the scheduler's create tool in this session, or the owner running --resume dLeanLanding by hand once the node's bar slot frees · reason auto mode's permission classifier refused both the scheduler's delete and its create tool; no delegated resolver can grant a tool permission
