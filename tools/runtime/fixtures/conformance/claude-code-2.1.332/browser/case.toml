@@ -1,0 +1,4 @@
+name = "browser"
+binary-version = "2.1.332"
+sha = "c508c5e9d7b9cf736fb7d938770877fd8f1c97d7"
+recorded = "composed 2026-12-16: the tool_result is the live output of bash visual-capture.sh (HeadlessChrome 148.0.7778.96 on node a); the act session that would carry it was not launched, its nested claude 2.1.332 refused with an expired OAuth session"

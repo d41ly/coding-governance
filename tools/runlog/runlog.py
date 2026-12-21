@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""runlog.py — the runlog kit's command line. gov:kit runlog@1.23
+"""runlog.py — the runlog kit's command line. gov:kit runlog@1.24
 
     python <this kit>/runlog.py journal --producer driver|gates|pushes
     python <this kit>/runlog.py journal --producer gates --by-leg [--legs <gate-leg manifest>]
@@ -28,8 +28,10 @@ assertion, and 2 when it cannot run. What it does not check is stated at `record
 build folder and prints the two follow-ups it cannot run: re-render the build index, and commit under a
 subject naming the slug and no unit id. Without `--write` it prints the record and writes nothing. A run
 that served no spec-defined unit gets a `no spec-defined unit` line, no file, and exit 0. `verify`
-recomputes a record's journal commitment on this machine: exit 0 when it matches or the record commits
-`none`, 1 when the journal changed after the render, 2 when the record or its journals cannot be read.
+recomputes a record's journal commitment on this machine: exit 0 when it matches, the record commits
+`none`, or it reads `pruned` because retention removed the lines the commitment hashed, since neither of
+the last two is a verdict on the record's integrity; 1 when the journal changed after the render, 2 when
+the record or its journals cannot be read.
 
 `memory` is the acceptance re-measure (TOOL-dTotalRecall-12): memory bytes per memory-reading agent
 over every read channel, per agent type and pooled, every figure derived at the run, and with
@@ -545,11 +547,13 @@ def cmd_record(args) -> int:
             if not rec.derive_serves(model):
                 print(unbound)
                 return 0
-            sys.stdout.write(rec.render_record(model, mr, rec.measure_commitment(model, journals)))
+            sys.stdout.write(rec.render_record(model, mr, rec.measure_commitment(model, journals),
+                                               acts=rec.read_run_acts(root, model)))
             print("runlog: record not written; pass --write to write it into the build folder",
                   file=sys.stderr)
             return 0
-        path = rec.write_record(root, model, journal_root=journals, memory_root=mr)
+        path = rec.write_record(root, model, journal_root=journals, memory_root=mr,
+                                acts=rec.read_run_acts(root, model))
     except (OSError, ValueError) as exc:
         print(f"runlog: the record was not written: {exc}", file=sys.stderr)
         return 2

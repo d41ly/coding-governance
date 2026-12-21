@@ -1,0 +1,1 @@
+{"hook_event_name": "SessionStart", "probe": "control", "keys": ["cwd", "hook_event_name", "model", "session_id", "source", "transcript_path"]}

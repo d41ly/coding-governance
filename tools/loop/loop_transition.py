@@ -6,6 +6,7 @@
     python loop_transition.py check --build <slug> [--root <path>]
     python loop_transition.py check --selftest
     python loop_transition.py dependents --build <slug> [--root <path>]
+    python loop_transition.py mail-records --build <slug> [--root <path>]
     python loop_transition.py progress --build <slug> --event <park|landing|transition> --detail <text> [--root <path>]
     python loop_transition.py --fixture --plant <case>
 
@@ -726,6 +727,30 @@ def write_mail_records(root, build, anchor, rows):
     return out
 
 
+def write_undisposed_records(root, build):
+    """`mail-records --build=<slug>` (TOOL-dWellOiledMachine-58 S9, §8 F6): one `mailbox-message` record, its
+    `State` `undisposed`, per message the build wrote (`read_mail_rows` with `sent`) whose id no record of the
+    build carries, through `write_mail_records` under the build's anchor, so a mail ref is copied before
+    `--unlease` prunes it. -> the records' paths. ValueError where the mailbox is unarmed, the build names no
+    anchor, or a record does not write.
+    WHAT IT DOES NOT CHECK: a message on another build's ref addressed to this one, which is never pruned here."""
+    rows, unarmed = read_mail_rows(root, build, sent=True)
+    if unarmed:
+        raise ValueError("the mailbox of %s is not read: %s" % (build, unarmed))
+    folder = pathlib.Path(root, resolve_memory_root(root), "builds", build, "build")
+    held = set()
+    for rec in sorted(folder.glob("*-%s-*.md" % MAIL_KIND)) if folder.is_dir() else []:
+        held.update(ln[len("**Id:**"):].strip() for ln in rec.read_bytes().decode("utf-8", "replace").splitlines()
+                    if ln.startswith("**Id:**"))
+    owed = [dict(r, state="undisposed") for r in rows if r["id"] not in held]
+    if not owed:
+        return []
+    anchor = resolve_build_anchor(build, root)
+    if anchor is None:
+        raise ValueError("no tracked spec under %s names a unit, so its records have no anchor" % build)
+    return write_mail_records(root, build, anchor, owed)
+
+
 def render_fixture_mail(build, mid, to, kind, subject, answers="none", deadline=None, default=None, content_key=None,
                         seq=None, after=None):
     """A mail commit's message as `KICK-dKeptSession-5`'s post recorded it, with no deadline, for a plant that puts
@@ -773,7 +798,9 @@ def read_dependents(root, build):
     read_memory_tree("gen_build_index.py")
     from gen_build_index import GEN_REGIONS, render_edges
     mo, mc = next((o, c) for n, o, c in GEN_REGIONS if n == "build-edges")
-    lead = next(ln for ln in render_edges({"parents": [], "children": ["x"]}).split("\n") if "[x]" in ln)
+    # TOOL-dTotalRecall-6 made `render_edges` read `relations` and `relation_types` too (TOOL-dWellOiledMachine-58)
+    lead = next(ln for ln in render_edges({"parents": [], "children": ["x"], "relations": [],
+                                           "relation_types": []}).split("\n") if "[x]" in ln)
     lead = lead[:lead.index("[x]")]
     readme = pathlib.Path(root) / resolve_memory_root(root) / "builds" / build / "README.md"
     try:
@@ -2388,6 +2415,10 @@ def main(argv):
                                             "as its child builds, one per line")
     dep.add_argument("--build", required=True)
     dep.add_argument("--root", default=".")
+    mrc = sub.add_parser("mail-records", help="a mailbox-message record, State undisposed, for each message --build "
+                                              "wrote that no record of the build carries (TOOL-dWellOiledMachine-58)")
+    mrc.add_argument("--build", required=True)
+    mrc.add_argument("--root", default=".")
     pro = sub.add_parser("progress", help="print the owner's progress line where notify.owner selects the event")
     pro.add_argument("--build", required=True)
     pro.add_argument("--event", required=True, help="park, landing or transition")
@@ -2399,7 +2430,7 @@ def main(argv):
     if args.fixture:
         return run_transition_fixture(args.plant)
     if args.verb is None:
-        ap.error("a verb, record, check, dependents or progress, or --fixture --plant <case>")
+        ap.error("a verb, record, check, dependents, mail-records or progress, or --fixture --plant <case>")
     if args.verb == "check" and args.selftest != (args.build is None):
         ap.error("check takes --build <slug>, or --selftest alone")
     if args.verb == "check" and args.selftest:
@@ -2417,6 +2448,12 @@ def main(argv):
         if args.verb == "dependents":   # KICK-dKeptSession-7 S9: the builds a landing or Design's exit notifies
             for slug in read_dependents(root, args.build):
                 print(slug)
+            return 0
+        if args.verb == "mail-records":   # TOOL-dWellOiledMachine-58 S9: the copy before --unlease prunes
+            wrote = write_undisposed_records(root, args.build)
+            for rel in wrote:
+                print("%s: wrote %s" % (SAY, rel))
+            print("%s: mail-records · %s · %d record(s)" % (SAY, args.build, len(wrote)))
             return 0
         if args.verb == "progress":   # KICK-dKeptSession-11 S3: the event checked before any policy read
             known = tuple(dict.fromkeys(e for events in NOTIFY_OWNER_EVENTS.values() for e in events))

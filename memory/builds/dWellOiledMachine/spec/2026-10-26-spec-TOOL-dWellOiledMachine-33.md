@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-10 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0311@d9f33c79 whole
 **Carries:** node:policy-key.commits.edge-check
@@ -11,27 +11,36 @@
 |---|---|---|
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-c.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 |
 | [2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dWellOiledMachine-1-spec-stage-returns.md) | journal | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-331.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-331.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-332.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-332.md) | deviation | — |
 | [2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-333.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-33-deviation-333.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-33-deviation-334.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-33-deviation-334.md) | deviation | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-33-deviation-335.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-33-deviation-335.md) | deviation | — |
+| [2026-12-06-build-TOOL-dWellOiledMachine-33-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-33-acceptance-ledger.md) | journal | — |
+| [2026-12-07-build-TOOL-dWellOiledMachine-33-red-fix-45.md](../build/2026-12-07-build-TOOL-dWellOiledMachine-33-red-fix-45.md) | red-fix | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1409.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1409.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1410.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1410.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1411.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1411.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1412.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1412.md) | deviation | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1413.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-33-deviation-1413.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
+| [2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md](../reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) | diff-review | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 TOOL-dWellOiledMachine-975 TOOL-dWellOiledMachine-976 TOOL-dWellOiledMachine-977 TOOL-dWellOiledMachine-978 TOOL-dWellOiledMachine-979 TOOL-dWellOiledMachine-980 TOOL-dWellOiledMachine-981 TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-984 TOOL-dWellOiledMachine-990 TOOL-dWellOiledMachine-991 TOOL-dWellOiledMachine-992 TOOL-dWellOiledMachine-993 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-No commit names the act or session that made it: the trailers in the last 500 commits are
-`Co-Authored-By`, `Pass:`, `Decided:` and `manifest-audit` only, and no `Gov-*` key appears in
-`tools/` or `.githooks/` (gap-rt-25, gap-rt-27). This unit writes the `Gov-*` trailers at every commit
+No commit names the act or session that made it: no trailer of the last 500 commits is a `Gov-*`
+key, the commonest being `Co-Authored-By`, `Pass:`, `Decided:` and `Red-fix:` (re-read 2026-12-06),
+and the only `Gov-*` keys in `tools/` or `.githooks/` are the registry rows of
+`tools/playbook/edges.toml`, which nothing writes (gap-rt-25, gap-rt-27). This unit writes the `Gov-*` trailers at every commit
 site from the binding the site runs under (the commit queue, a `prepare-commit-msg` filler in the
-owner's session, and the lander's four commits) and checks them at the push and, where
+owner's session, and the lander's commits) and checks them at the push and, where
 `commits.edge-check` says, in `commit-msg`, `Gov-Session` written as `trace.identity` says (AP-8,
 SA-4; memory-plan `[doors]`).
 
@@ -51,9 +60,12 @@ SA-4; memory-plan `[doors]`).
   it makes, beside `Pass:` and the attribution trailer. Observed by AC1.
 - **S3** — The lander, a commit site of its own: `tools/push-main.sh` asks `commit_keys.py trailers`
   once per run, under the binding it runs under, an act's or the owner's, and writes the lines into
-  the prepared merge's message (`git merge --no-ff` at `:881` and the `commit-tree` rewrite at
-  `:921` share `msg`), the reconcile merge (`:1070`), and the `mint:` (`:1092`) and `regen:`
-  (`:1111`) commits, in the same trailer paragraph as their `Pass: none`. No binding found prints
+  every commit it makes. The prepared path's one merge: `write_prepared_merge`
+  (`tools/push-main.sh#write_prepared_merge`) builds its message `msg` and merges with it, and each
+  `write_merge_fold` (`tools/push-main.sh#write_merge_fold`) rewrite reuses `msg`, so the lines join
+  `msg` once, as its trailer paragraph. The attended landing's four: the reconcile merge, and the
+  `mint:`, `steps:` and `regen:` commits, the last three in the same trailer paragraph as their
+  `Pass: none`, the merge in a trailer paragraph of its own. No binding found prints
   `push-main: no binding to take Gov-* trailers from (<why>)` and writes none. Observed by AC2.
 - **S4** — The filler: a new `.githooks/prepare-commit-msg` that, in a session whose I17 session
   binding reads `owner: yes`, appends the missing `Gov-*` lines from `commit_keys.py trailers` to
@@ -67,15 +79,18 @@ SA-4; memory-plan `[doors]`).
   lowercase hex, the value `derive_session_digest(session)` returns and the shape
   TOOL-dWellOiledMachine-39 S2 validates for the binding's `digest:`. Observed by AC1, AC6.
 - **S6** — The node salt: `read_node_salt()` reads a per-node salt from the node's credential store
-  and never from a file: Windows Credential Manager through `ctypes` `CredReadW` and `CredWriteW` on
-  the target `gov-node-salt`; a Linux desktop's libsecret through
+  and never from a file: Windows Credential Manager on the target `gov-node-salt`, read through
+  `read_credential_manager` (`tools/runtime/secret_scan.py#read_credential_manager`), which takes any
+  generic target, and written through `ctypes` `CredWriteW`; a Linux desktop's libsecret through
   `secret-tool lookup service gov key node-salt` and `secret-tool store`; and, where
   `runtime.secret-home` reads `env-injected`, the variable `GOV_NODE_SALT` the service manager hands
   the process. A store holding none is written once with 32 random bytes from `secrets.token_hex`.
   No store reachable is exit 2, `commit keys — salted needs a node salt: <why>`. The binding's
   `digest:` (I16) is this function's value, which `write_binding`'s caller passes as its digest
   argument (TOOL-dWellOiledMachine-39 S1), printed for a shell caller by
-  `commit_keys.py digest <session>`. Observed by AC7.
+  `commit_keys.py digest <session>`. The names stay these until TOOL-dWellOiledMachine-79 S7
+  re-points `read_node_salt` at `read_secret_ref` and TOOL-dWellOiledMachine-85 carries the salt to
+  that reader's names (§8 F5). Observed by AC7.
 - **S7** — The check, `check_commit_keys(repo, rng, identity)`, in two halves. The `Gov-Act:` half
   is TOOL-dWellOiledMachine-39's `check_bindings` over the act-made commits `read_act_commits` reads
   (a `Gov-Act:` trailer or the committer email `<act>@gov-act.invalid`), called and never copied:
@@ -90,18 +105,21 @@ SA-4; memory-plan `[doors]`).
 - **S8** — The commit-key leg at the push: `python <prefix>/runtime/commit_keys.py --check` reads
   the commits of the range TOOL-dWellOiledMachine-39's `derive_act_range` gives every binding
   reader, `<current default>..HEAD` with `--no-merges`, its `Gov-Session` trailers through
-  `read_commits(repo, revs, keys)` (TOOL-dDeclaredLoop-23 S3), and runs S7; exit 1 on a finding, 0
+  `read_commits(repo, revs, keys)` (`tools/lib/commit_trailers.py#read_commits`, TOOL-dDeclaredLoop-23
+  S3), carried as the runtime kit's own `tools/runtime/commit_trailers.py`, the `commit_trailers_py`
+  block inline and byte-identical as the memory-tree and unattended kits carry it, under a new row of
+  `tools/lib/resolve-python.test.sh`'s parity table; and runs S7; exit 1 on a finding, 0
   clean, 2 on a refusal. It is a new leg, `commit keys name their act`, declared once as a
-  `[[gate_leg]]` row of `tools/runtime/kit.toml` holding every manifest key, `enforces = ["principle.p35"]` among them (§8
-  F4), and made with `python tools/run-gates/leg_factory.py new`. `leg_factory.py --write` renders it
+  `[[gate_leg]]` row of `tools/runtime/kit.toml`, `enforces = ["principle.p35"]` (§8 F4), made with
+  `python tools/run-gates/leg_factory.py new "commit keys name their act" --kit runtime --argv
+  '["python", "{kit}/commit_keys.py", "--check"]' --subject repo …`. `leg_factory.py --write` renders it
   into `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3), and `--check` reds a manifest that
   differs. PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. `commit-keys selftest` is declared the
-  same way. `tools/run-gates/leg_factory.py` is not in the tree at this base, so until
-  TOOL-dWitnessedBar-11 lands the pass records that a hand edit of the manifest, equal to the
-  declaration, stands in for `--write`. The leg's row is in `tools/govkit/subject-pins.tsv`. Observed
-  by AC4.
+  same way, its argv `--selftest` and its subject `kit`. Each leg's row of the generated
+  `tools/govkit/subject-pins.tsv` is written by `python tools/govkit/govkit.py selfcheck --write`.
+  Observed by AC4.
 - **S9** — `commits.edge-check` (`push-leg`, `commit-msg`, `off`; default `push-leg`; strict's cell
-  `commit-msg`, v2:1474-1722): `push-leg` runs S8 only; `commit-msg` runs S8 and arms
+  `commit-msg`, v2's preset table, `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1711`): `push-leg` runs S8 only; `commit-msg` runs S8 and arms
   `.githooks/commit-msg` to run `commit_keys.py --message "$1"`, S7 over the one commit being made,
   its act-made mark read from `git var GIT_COMMITTER_IDENT` and the message's `Gov-Act:`; `off` runs
   neither and each prints `commit keys — off (commits.edge-check: off)`, exit 0 (§8 F1). Observed by
@@ -123,7 +141,7 @@ SA-4; memory-plan `[doors]`).
 - The minimal binding record, its ref, `read_binding`, `check_bindings` and the range:
   TOOL-dWellOiledMachine-39; this unit derives the `digest:` value its caller passes (§8 F2).
 - The session binding: TOOL-dWellOiledMachine-12.
-- The run log's closed-schema leg reading the act key (`tools/runlog/record.py:8`): it is
+- The run log's closed-schema leg reading the act key (`tools/runlog/record.py#RECORD_SCHEMA`): it is
   TOOL-dWellOiledMachine-32's clause, "the run log's closed-schema leg reading the same key".
 - The commit adapter that turns trailers into edges, and the `[[trailer]]` rows:
   PLAY-dOrderedCharter-28's. The one trailer reader: TOOL-dDeclaredLoop-23's.
@@ -148,21 +166,26 @@ SA-4; memory-plan `[doors]`).
 
 ### Evidence
 
-- The lander's four commit sites append `Pass: none` and nothing else: the prepared merge's message
-  `msg` (`tools/push-main.sh:880`) used by `git merge` (`:881`) and the `commit-tree` rewrite
-  (`:921`); the reconcile merge (`:1070`); `mint:` (`:1092`) and `regen:` (`:1111`), each
-  `-m "Pass: none"`.
+- The lander's commit sites write no `Gov-*` line. The prepared merge's message `msg`, which
+  `write_prepared_merge` merges with and each `write_merge_fold` rewrite reuses, carries a subject and
+  no trailer. In the attended landing the reconcile merge carries a subject alone, and the `mint:`,
+  `steps:` and `regen:` commits each `-m "Pass: none"`; `steps:`, gov first's commit, is a site rev-7
+  did not count (DERIVED: `grep -n -e 'merge --no-ff' -e 'commit-tree' -e 'Pass: none' tools/push-main.sh`).
 - `.githooks/commit-msg` runs `unattended.sh --check-commit "$1"` on every commit before its
-  merge-only exit, finding the kit by probing `$top/$tool_root/<kit>` and announcing an absent kit;
+  merge-only exit (its header, TOOL-aWindowedPass-3), finding the kit by probing `$top/$tool_root/<kit>` and announcing an absent kit;
   there is no `prepare-commit-msg` hook in `.githooks/`.
-- The catalogue rows exist: `commits.edge-check` (`tools/policy/catalogue.toml:1554`) and
-  `trace.identity` (`:1566`), owner dWellOiledMachine; strict's `commits.edge-check` cell is
-  `commit-msg` and the other three presets' `push-leg` (v2's preset table, v2:1474-1722).
+- The catalogue rows exist: the `[[key]]` rows `commits.edge-check` and `trace.identity` of
+  `tools/policy/catalogue.toml`, owner dWellOiledMachine; strict's `commits.edge-check` cell is
+  `commit-msg` and the other three presets' `push-leg`
+  (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1711`).
 - `git grep -i -E "cmdkey|libsecret|secret-tool|CredRead|keyring"` over `tools`, `skills` and
-  `.githooks` finds nothing: no credential-store reader exists to extend.
-- The routed-commits leg is the shape of a history leg: argv in `tools/gate-legs.json:1095`, a
-  `[[gate_leg]]` row in `tools/memory-tree/kit.toml:334`, its pin row in
-  `tools/govkit/subject-pins.tsv:113`.
+  `.githooks` finds one reader, TOOL-dWellOiledMachine-17's: `read_secret_ref`
+  (`tools/runtime/secret_scan.py#read_secret_ref`), which reads a secret by reference at the target
+  `gov:<name>` or libsecret's `service gov name <name>`, over `read_credential_manager` and
+  `read_secret_tool`, and writes nothing. S6 reads its Windows target through the first (§8 F5).
+- The routed-commits leg is the shape of a history leg: `routed commits name a specced unit`, a
+  `[[gate_leg]]` row of `tools/memory-tree/kit.toml` running `routed_commits.py` with subject `repo`,
+  rendered into `tools/gate-legs.json`, its pin row in the generated `tools/govkit/subject-pins.tsv`.
 
 ### The trailer block
 
@@ -220,17 +243,31 @@ names strict or sets the key.
 
 ### Files touched (estimate)
 
-- `tools/runtime/commit_keys.py`
-- `tools/runtime/commit_queue.py`
-- `tools/runtime/act.py`
+- `tools/runtime/commit_keys.py` (new)
+- `tools/runtime/commit_trailers.py` (new): the inline `commit_trailers_py` copy
+- `tools/lib/resolve-python.test.sh`: the copy's parity row
+- `tools/runtime/commit_queue.py` (created by TOOL-dWellOiledMachine-11, order 20)
+- `tools/runtime/act.py` (created by TOOL-dWellOiledMachine-32, order 15)
 - `tools/runtime/kit.toml`: the two legs' `[[gate_leg]]` rows
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
-- `.githooks/prepare-commit-msg`
+- `.githooks/prepare-commit-msg` (new)
 - `.githooks/commit-msg`
-- `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited once that factory lands
-- `tools/govkit/subject-pins.tsv`
 - `help/runtime.md`
+- `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
+- `tools/govkit/subject-pins.tsv` (rendered by `govkit.py selfcheck --write`, never edited)
+- `tools/run-gates/selftest-budgets.txt`: the two held legs' budget rows
+- `tools/runtime/bindings.py`: `derive_act_verdict` drawn out so S7 calls the Gov-Act half rather than copying it,
+  and `read_act_commits` reading an empty `Gov-Act` field without stripping its separator
+- `tools/govkit/registry.toml`: an `[[exempt]]` row for `.githooks/prepare-commit-msg`, as `commit-msg` has
+- `memory/map/generated/CARDS.md` (re-rendered when the dossier claims the legs)
+- `memory/map/features/runtime.md`: the runtime dossier claims the two legs
+- `memory/guides/SESSION-KICKOFF.md`: the last-audit re-stamp, since `tools/gate-legs.json` is watched
+- `.lexicon.conf`: `VERB_OFFENDER_PIN` re-measured where a new name the spec fixes offends
+- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md` and
+  `memory/map/generated/symbols.json` (re-rendered at the close for the new modules)
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
+  closing this spec
 
 ### Alternatives rejected
 
@@ -253,7 +290,7 @@ names strict or sets the key.
 - risks — a commit made outside any binding carries no trailer and is graded only if act-made.
 - testing — the fixture cases AC1 to AC9 and the arms in §7.
 - migration — none.
-- user docs — `help/runtime.md`'s section (S11).
+- user docs — `help/runtime.md`'s section (S12).
 
 ## 6. Acceptance criteria
 
@@ -267,11 +304,13 @@ for `CLAUDE_CODE_SESSION_ID`, and a stub credential store reached through `GOV_N
   `Gov-Unit:`, `Gov-Item:` and `Gov-Session: <sid>` in one trailer block with `Pass:`.
   Red when: any of the four is missing, or the block is split from `Pass:`.
 - **AC2** — When `bash push-main.sh --prepare` runs in the clone under the owner's binding, the
-  prepared merge, the reconcile merge, and the `mint:` and `regen:` commits each carry
-  `Gov-Session:` and no `Gov-Act:` in the paragraph holding `Pass: none`; run again under the act
-  binding with the act's committer identity, each carries `Gov-Act: act-0a1b2c3d4e5f` too; both read
-  by `git log --format=%(trailers)`.
-  Red when: a site writes `Pass: none` alone.
+  prepared merge carries `Gov-Session:` and no `Gov-Act:` in its trailer paragraph; when the attended
+  landing runs in the clone's primary tree with a reconcile, a mint, a gov-first step and a
+  regeneration owed, the reconcile merge carries the same in its trailer paragraph and the `mint:`,
+  `steps:` and `regen:` commits in the paragraph holding `Pass: none`; run again under the act binding
+  with the act's committer identity, each carries `Gov-Act: act-0a1b2c3d4e5f` too; all read by
+  `git log --format=%(trailers)`.
+  Red when: a site writes `Pass: none` alone, or a merge carries no `Gov-*` line.
 - **AC3** — When `git commit -m x` runs in the owner's session with the filler installed, the
   commit carries `Gov-Session: <sid>` and no `Gov-Act:`; with a `Gov-Session:` already in the
   message, the message is unchanged byte for byte.
@@ -281,7 +320,7 @@ for `CLAUDE_CODE_SESSION_ID`, and a stub credential store reached through `GOV_N
   over the lander's commits of AC2 and the queue's of AC1 it exits 0. `grep -n -A16 'commit keys name
   their act' kit.toml` over the runtime kit's descriptor prints the leg's `[[gate_leg]]` row with
   `enforces = ["principle.p35"]`, the same grep for `commit-keys selftest` prints its row with the
-  same tag, and `python leg_factory.py --check` exits 0 once that factory is in the tree.
+  same tag, and `python tools/run-gates/leg_factory.py --check` exits 0.
   Red when: the planted commit passes, the clean range reds, or the leg is declared outside its kit row
   or with an `enforces` other than `["principle.p35"]`.
 - **AC5** — When the policy file names `preset = "strict"` and a planted act commit with no
@@ -314,13 +353,14 @@ for `CLAUDE_CODE_SESSION_ID`, and a stub credential store reached through `GOV_N
 
 ## 7. Gates
 
-`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene`
+`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `backlog migration selftest` · `branch-guard self-test` · `branch-reconcile selftest` · `build-index selftest` · `chain-packet self-test` · `check-arms selftest` · `check-wiring self-test` · `codebase-map adopter e2e` · `codebase-map kit selftest` · `corpus-ids selftest` · `dead-path carriers self-test` · `drift-audit selftest` · `foreign-prefix parity (every self-test at three prefixes)` · `format-guard self-test` · `gotchas selftest` · `install-prefix self-test` · `kit-placeholders self-test` · `kit/dogfood doc parity` · `leak shapes (every leftover ends within its bound)` · `manifest-check self-test` · `memory-hygiene self-test` · `memory-recall kit selftest` · `pre-push bar self-test` · `pre-push run-log line` · `pre-push self-test` · `pytest-guardrails self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `review-join self-test` · `routed-commits selftest` · `row-grammar selftest` · `row-keyed merge driver replay` · `run-gates evidence` · `run-gates turnstile` · `runtime points registry` · `scratch-guard self-test` · `settings-merge selftest` · `spawn-guard self-test` · `spec-tokens self-test` · `straggler-guard arms` · `transition-audit arms` · `verdict-epoch self-test` · `verifier fan-out self-test` · `runtime workspace fixtures` · `runtime bindings fixtures` · `profile-bar selftest` · `run-gates adopter e2e` · `run-gates run-log line` · `commit-keys selftest` · `commit keys name their act`
 
-The new legs `commit keys name their act` and `commit-keys selftest` are declared as `[[gate_leg]]` rows of `tools/runtime/kit.toml` in this unit and rendered into the manifest (S8).
+The legs `commit keys name their act` and `commit-keys selftest` are declared as `[[gate_leg]]` rows of `tools/runtime/kit.toml` in this unit, and the pass rendered them into the manifest (2d7048055, S8).
 
-New arm: tools/runtime/commit_keys.py · covers AC1 AC4 AC6 AC7 AC8 AC9 AC11 · the `--selftest` fixture's planted commits, staged against a checker that reads no `Gov-*` key · none
-New arm: tools/push-main.test.sh · covers AC2 · the four lander commits, staged against the base lander that writes `Pass: none` alone · none
+New arm: tools/runtime/commit_keys.py · covers AC1 AC4 AC6 AC7 AC8 AC9 · the `--selftest` fixture's planted commits, staged against a checker that reads no `Gov-*` key · none
+New arm: tools/push-main.test.sh · covers AC2 · the prepared merge and the attended landing's four commits, staged against the base lander that writes `Pass: none` alone · none
 New arm: tools/runtime/commit_keys.py · covers AC3 AC5 · the filler and the strict commit-msg arm in a fixture clone, staged with the hooks unset · none
+New arm: tools/runtime/act.py · covers AC11 · the `--fixture` salted row, staged against a `write_act_record` that writes the raw session id · none
 
 ## 8. Open questions
 
@@ -342,12 +382,23 @@ New arm: tools/runtime/commit_keys.py · covers AC3 AC5 · the filler and the st
   widens: none · relaxes: none
 - **F4 — Which tag do `commit keys name their act` and `commit-keys selftest` carry in `enforces`?** No
   v2 `[enforcement]` row names `cl-dClosedLoop-0311`, so the tag cannot be read off the clause
-  (architecture-v2 :1813 onward). Options: (a) `principle.p35`, "Every record names its cause", which a
+  (v2's section `[enforcement] What enforces each principle`, `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1813`). Options: (a) `principle.p35`, "Every record names its cause", which a
   commit naming the act that made it is; (b) `principle.p33`, since the act id is a key `gov trace`
   addresses; (c) `principle.p36`, since the trailers come from the binding the harness adapter runs
   under. (b) and (c) describe what the trailer feeds or comes from, while (a) is what the leg reds: an
   act-made commit that does not name its act. Recommendation: (a). RESOLVED (owner, 2026-10-29): (a) `principle.p35`, on both legs' rows.
   widens: none · relaxes: none
+- **F5 — Whose credential reader does S6 use?** TOOL-dWellOiledMachine-17 built `read_secret_ref`,
+  the one reader of a secret by reference, at the names `gov:<name>`, `service gov name <name>` and
+  `GOV_SECRET_<NAME>` (`tools/runtime/secret_scan.py#read_secret_ref`). Options: (a) keep S6's names,
+  reading the Windows target through `read_credential_manager`, which takes any target, and libsecret
+  by its own `secret-tool` call, since `read_secret_tool` fixes the attribute `name`; (b) read through
+  `read_secret_ref("node_salt")` now. (b) takes TOOL-dWellOiledMachine-79 S7's re-point into this unit
+  and leaves TOOL-dWellOiledMachine-85 no old names to carry, a change to two siblings' scope this pass
+  may not make. RESOLVED (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -360,18 +411,38 @@ New arm: tools/runtime/commit_keys.py · covers AC3 AC5 · the filler and the st
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-94.
 - rev-5 · 2026-10-28 · S8, §4 Inventory and Files touched, AC4, §7 and §8 (F4 added) moved. The two legs are each declared once, as a `[[gate_leg]]` row of the runtime kit's descriptor with `enforces`, and rendered into `tools/gate-legs.json` by `leg_factory.py --write` instead of a hand edit beside the row (TOOL-dWitnessedBar-11 S1 to S3; PLAY-dOrderedCharter-7 S3). F4 leaves the tag open. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, row 77.
 - rev-6 · 2026-10-29 · §8 F4 RESOLVED (owner) to (a), `principle.p35`, as it recommends. S8 and AC4 moved: both legs' rows carry `enforces = ["principle.p35"]`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
+- rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-8 · 2026-12-06 · §1 · §2 S3, S6, S8, S9 · §3 · §4 Evidence and Files touched · §5 · §6 AC2, AC4 ·
+  §7 · §8 F4, F5 · §10 · aligned with the base units 10 and 17 built and the lander as it stands: the
+  lander's sites re-derived, the prepared merge folded once through `msg` and a `steps:` commit
+  counted; S6 reads its Windows target through unit 17's `read_credential_manager`, its names kept
+  until units 79 and 85 move them (F5); S8 reads trailers through an inline `commit_trailers.py` copy
+  under the parity table, and uses `leg_factory.py`, now in the tree, its argv stated; Files touched
+  names the copy, the parity row, renders and index files; §7 is re-derived by `--legs-for`; every
+  bare line citation is re-cited by symbol or blob-pinned line; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+- rev-9 · 2026-12-07 · §4 Files touched · §7 · Files touched adds the budget rows, the runtime dossier, the kickoff manifest's
+  re-stamp and `.lexicon.conf`, the paths the commit hooks grade a pass that adds a held leg against, as
+  unit 11's builder found at its hand-back (run wf_994cc085-571); §7 adds `runtime workspace fixtures`,
+  whose guard `tools/runtime/commit_queue.py` trips since unit 11 built it (a7aebcb98). No design moves.
+- rev-10 · 2026-12-07 · §4 Files touched · §7 · after the builder's hand-back (run wf_a5aeba74-e2d): Files
+  touched adds `tools/runtime/bindings.py`, `tools/govkit/registry.toml` and the CARDS render; §7 names the legs
+  those paths trip, and moves AC11 to the arm of `act.py`'s fixture that observes it. S8's inline
+  `commit_trailers_py` block is already carried by `tools/runtime/bindings.py`, and `leg_factory.py` has no
+  `new` verb, so the pass reads trailers through that copy and writes the rows by hand, folded by M3 and named
+  in its commit. No design moves.
 
 ## 10. Reuse audit
 
-The seams extended are the lander's four commit sites (`tools/push-main.sh:880-921`, `:1070`,
-`:1092`, `:1111`), the commit-time hook `.githooks/commit-msg`, the one trailer reader
-`read_commits` (TOOL-dDeclaredLoop-23 S3), the commit queue `commit_queue.py`
-(TOOL-dWellOiledMachine-11), and the history-leg shape of `routed_commits.py`
-(`tools/gate-legs.json:1095`). For the credential store no existing seam fits: the grep in §4
-Evidence finds no reader. The probe `python tools/codebase-map/reuse_lookup.py "write commit trailers
+The seams extended are the lander's commit sites (`tools/push-main.sh#write_prepared_merge`,
+`tools/push-main.sh#write_merge_fold` and the attended landing's four), the commit-time hook
+`.githooks/commit-msg`, the one trailer reader `read_commits`
+(`tools/lib/commit_trailers.py#read_commits`, TOOL-dDeclaredLoop-23 S3) carried inline, the commit
+queue `commit_queue.py` (TOOL-dWellOiledMachine-11), the history-leg shape of `routed_commits.py`'s
+leg, and unit 17's `read_credential_manager` for the Windows salt read (§8 F5). The probe `python tools/codebase-map/reuse_lookup.py "write commit trailers
 naming the act and session and check them at push and in a commit-msg hook"` ranked `check`,
 `write`, `build_commit` (`tools/unattended/lib-unattended.sh`) and `pass_commit` by name stem; none
-writes or reads a `Gov-*` trailer. Scout C's line cites at `push-main.sh` hold at this base, and its
+writes or reads a `Gov-*` trailer. Scout C's line cites at `push-main.sh` have drifted, and §4 re-derives the sites by symbol; its
 proposal to touch `tools/runlog/record.py` disagrees with the clause split, as §3 records.
 
 Recall terms used: `python tools/memory-recall/query.py "how are Gov trailers written and checked

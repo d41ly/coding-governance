@@ -38,8 +38,58 @@
 # things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
 # the pass at the close.
 set -u
+# SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
+# signalled hook exits 128 plus the signal's number with one line naming it, and writes no witness. git
+# reads a hook that died by a signal as success on Git for Windows, which is what these traps close.
+# Inline, as every copy-installed hook carries its own. WHAT THEY CANNOT CATCH: KILL and a
+# TerminateProcess, which run no handler; bash runs a trap only once its foreground child returns.
+write_signal_refusal() { # signal name · exit status -> the refusal line, then exit
+  trap '' HUP INT QUIT PIPE TERM
+  echo "commit-msg: REFUSING — this hook was sent SIG$1, so no verdict exists. Run it again." >&2
+  exit "$2"
+}
+trap 'write_signal_refusal HUP 129' HUP
+trap 'write_signal_refusal INT 130' INT
+trap 'write_signal_refusal QUIT 131' QUIT
+trap 'write_signal_refusal PIPE 141' PIPE
+trap 'write_signal_refusal TERM 143' TERM
+# THE COMMIT WITNESS (TOOL-dWellOiledMachine-10 S11): one line `<utc> <hook> <tree8> <message8>` appended to
+# `<git-common-dir>/gov/commit-witness.log` at this hook's one success exit and nowhere else, `<tree8>` the
+# index's `git write-tree` and `<message8>` the message file's SHA-1 prefix, `-` where there is none. The
+# supervisor counts a commit item done only with it (TOOL-dWellOiledMachine-6). A write that fails is
+# silent: the witness is evidence, never a gate on the commit.
+write_commit_witness() { # hook name · message file or "" -> the one witness line
+  local c t m="-" at; TZ=UTC printf -v at '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+  c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+  t=$(git write-tree 2>/dev/null) || t="-"
+  if [ -n "$2" ] && [ -f "$2" ]; then
+    m=$( { sha1sum "$2" 2>/dev/null || shasum "$2" 2>/dev/null; } | cut -c1-8)
+  fi
+  mkdir -p "$c/gov" 2>/dev/null && printf '%s %s %s %s\n' "$at" "$1" "${t:0:8}" "${m:--}" >> "$c/gov/commit-witness.log" 2>/dev/null
+  return 0
+}
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+# The ONE success exit: every path below that admits the commit leaves through it.
+finish_ok() { write_commit_witness commit-msg "$1"; exit 0; }
+# THE REFUSAL JOURNAL (TOOL-dWellOiledMachine-49 S3): each refusing exit below runs the runtime kit's `breaker.py
+# refusal` once, `--pack git:commit-msg --actor self`, naming the check that refused, through the python
+# `load_python` resolves, then exits with that check's status. With neither GOV_ACT nor CLAUDE_CODE_SESSION_ID
+# nothing is run, so a commit typed at a terminal is refused exactly as before.
+write_refusal_exit() { # rule · exit status -> the journal line where a kit and python resolve, then the exit
+  if [ -n "${GOV_ACT:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
+    local base
+    for base in "$top/$tool_root/runtime" "$top/runtime"; do
+      if [ -f "$base/breaker.py" ]; then
+        load_python && "$py" "$base/breaker.py" refusal --pack git:commit-msg --rule "$1" --actor self \
+          --remedy "fix what the refusing check names and commit again" \
+          ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
+        break
+      fi
+    done
+  fi
+  exit "$2"
+}
 # The kits and the tool root, as VALUES. Assembled rather than spelled, for the reason the header
 # gives; the probe answers "where is it actually installed", which is the only correct answer at
 # both the `tools/` prefix this repo uses and the bare prefix a copy-install produces.
@@ -62,7 +112,7 @@ for base in "$top/$tool_root/$un_name" "$top/$un_name"; do
     un_ran=1
     [ -n "$un_named" ] || break
     bash "$base/unattended.sh" --check-commit "$1"; rc=$?
-    [ "$rc" = 1 ] && exit 1
+    [ "$rc" = 1 ] && write_refusal_exit check-commit 1
     [ "$rc" = 0 ] || echo "commit-msg: the unattended commit-time check could not run (exit $rc); check 23 still grades this commit at the close."
     break
   fi
@@ -72,14 +122,14 @@ if [ -z "$un_ran" ] && [ -f "$top/.unattended.conf" ]; then
   echo "commit-msg: .unattended.conf is here but the unattended kit is not, so the commit-time check did NOT run; check 23 still grades this commit at the close."
 fi
 
-git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
-
 # The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
 # carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
 # gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
-# One lookup for both callers below; each prints its own lines on rc 1 and rc 2.
-resolve_hook_python() { # -> py; rc 1 no resolver beside this tree, rc 2 no usable launcher
-  resolver=""
+# Loaded once, by whichever arm below needs it first.
+py=""
+load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
+  [ -n "$py" ] && return 0
+  local base resolver=""
   for base in "$top/$tool_root/lib" "$top/lib"; do
     if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
   done
@@ -87,9 +137,34 @@ resolve_hook_python() { # -> py; rc 1 no resolver beside this tree, rc 2 no usab
   # shellcheck source=/dev/null
   . "$resolver"
   . "${resolver%/*}/refuse-wrong-shell.sh"
-  refuse_wrong_shell || exit 2
-  py=$(resolve_python) || return 2
+  refuse_wrong_shell || return 2
+  py=$(resolve_python) || { py=""; return 3; }
 }
+
+# THE COMMIT-KEY ARM (TOOL-dWellOiledMachine-33 S9), on every commit ahead of the merge-only exit: where
+# `commits.edge-check` reads `commit-msg`, strict's cell, the runtime kit's `commit_keys.py --message` grades
+# the commit being made and a finding refuses it; `push-leg` and `off` answer 0 there. The policy file is
+# read for the words first, so a repository whose policy names neither strict nor the key starts no python:
+# the key can be `commit-msg` only where the file says one of them. A missing kit or python is said and
+# lets the commit through, since the push leg grades the same commits.
+policy_file="$top/.governance/policy.toml"
+if [ -f "$policy_file" ] && grep -qE 'strict|edge-check' "$policy_file"; then
+  ck=""
+  for base in "$top/$tool_root/runtime" "$top/runtime"; do
+    if [ -f "$base/commit_keys.py" ]; then ck="$base/commit_keys.py"; break; fi
+  done
+  if [ -z "$ck" ]; then
+    echo "commit-msg: the runtime kit is not installed under '$top', so the commit-key arm did NOT run; the push leg still grades this commit."
+  elif ! load_python; then
+    echo "commit-msg: no usable python launcher, so the commit-key arm did NOT run; the push leg still grades this commit."
+  else
+    (cd "$top" && "$py" "$ck" --message "$1"); rc=$?
+    [ "$rc" = 1 ] && write_refusal_exit commit-keys 1
+    [ "$rc" = 0 ] || echo "commit-msg: the commit-key arm could not run (exit $rc); the push leg still grades this commit."
+  fi
+fi
+
+git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
 
 # THE RED-FIX TRAILER, at the commit that writes it (TOOL-dEarlyVerdict-1). The RANGE half's own
 # predicate over this message and the index. No `Red-fix:` line starts no python.
@@ -101,16 +176,16 @@ if [ ! -f "$git_dir/MERGE_HEAD" ] && grep -qiE '^red-fix[[:space:]]*:' "$1" 2>/d
   done
   if [ -z "$rf_module" ]; then
     echo "commit-msg: the memory-tree kit is not under '$top', so the Red-fix: trailer was not graded here; the push still grades it."
-  elif ! resolve_hook_python; then
+  elif ! load_python; then
     echo "commit-msg: no python launcher resolves, so the Red-fix: trailer was not graded here; the push still grades it."
   else
     "$py" "$rf_module" --red-fix-message "$1"; rc=$?
-    [ "$rc" = 1 ] && exit 1
+    [ "$rc" = 1 ] && write_refusal_exit red-fix-trailer 1
     [ "$rc" = 0 ] || echo "commit-msg: the Red-fix: trailer check could not run (exit $rc); the push still grades it."
   fi
 fi
 
-[ -f "$git_dir/MERGE_HEAD" ] || exit 0
+[ -f "$git_dir/MERGE_HEAD" ] || finish_ok "$1"
 
 module=""
 for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
@@ -119,19 +194,19 @@ done
 if [ -z "$module" ]; then
   echo "commit-msg: the memory-tree kit is not installed under '$top', so the transition audit did"
   echo "commit-msg: NOT run over this merge. Check 26 still binds at the push boundary."
-  exit 0
+  finish_ok "$1"
 fi
 
-resolve_hook_python; prc=$?
-if [ "$prc" = 1 ]; then
-  echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
-  echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
-  exit 0
-fi
-if [ "$prc" = 2 ]; then
-  echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
-  echo "commit-msg: Check 26 still binds at the push boundary."
-  exit 0
-fi
+load_python; rc=$?
+case "$rc" in
+  1) echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
+     echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
+     finish_ok "$1" ;;
+  2) exit 2 ;;
+  3) echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
+     echo "commit-msg: Check 26 still binds at the push boundary."
+     finish_ok "$1" ;;
+esac
 
-"$py" "$module" --staged
+"$py" "$module" --staged || write_refusal_exit transition-audit $?
+finish_ok "$1"

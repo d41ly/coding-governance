@@ -1,0 +1,17 @@
+{
+  "name": "breaker",
+  "purpose": "refuses every gated call of an act the refusal breaker ended, naming its typed refusal return",
+  "event": "PreToolUse",
+  "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Agent|Workflow",
+  "marker": "breaker-gate.js",
+  "hook_path": "{here}/breaker-gate.js",
+  "interpreter": "node",
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 5000,
+  "key": "runtime.refusal-repeats",
+  "refusal": [
+    {"rule": "breaker-open", "remedy": "return the typed refusal in the reason as the act's final answer, which the driver routes to its actor", "actor": "driver", "remedy-call": "none"}
+  ]
+}

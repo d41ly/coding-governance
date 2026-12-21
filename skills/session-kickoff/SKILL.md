@@ -26,7 +26,8 @@ this is a launchpad, not a meeting.
 **Efficiency rules (non-negotiable):**
 - Run the whole of Step 1 as **ONE batched shell command**, not a call per check.
 - **Never re-derive what's already in context** — `CLAUDE.md` is auto-loaded; a SessionStart
-  hook may already have reported worktree/branch state. Consume, don't recompute.
+  hook may already have reported worktree/branch state (what it prints: `help/runtime.md`,
+  "The card at a kickoff"). Consume, don't recompute.
 - Read the manifest **exactly once**; grep/offset large files instead of re-reading whole.
 - **Skip inapplicable steps silently-but-stated** (no remote → no fetch; no id scheme → no
   slug; say so in one clause, don't ceremonialize).
@@ -52,8 +53,8 @@ this is a launchpad, not a meeting.
 One shell call in `<repo>`: `git branch --show-current` · `status --short` · fetch +
 `merge --ff-only <remote>/<default>` (only on the default branch with a clean tree; report if
 it moved) · `rev-parse HEAD` → report as **BASE** (the immutable SHA for diff-scoping, never a
-moving ref) · `worktree list` when multi-tree. **With a card in context**, `RESUME.md` beside this file
-is the call, the already-oriented path, Step 2b's `## pockets` repair and Step 5's resume act.
+moving ref) · `worktree list` when multi-tree. **With a card in context**: `help/runtime.md`,
+"The card at a kickoff".
 
 If the ff moved the default branch AND the project has a codebase map (manifest-declared, or
 `.codebase-map.conf` at the repo root): run the manifest's map-diff command over
