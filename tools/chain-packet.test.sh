@@ -16,8 +16,8 @@
 #              and yes, depends on those specs' text. The door and the instrument must print the
 #              same stdout and exit alike on a stale packet and on a green one, the packet the
 #              door wrote must hold the parent's line, `--parity` must say identical, a moved
-#              instrument must fall back, and a spec revision the instrument refuses on must make
-#              `--parity` say DIFFERENT.
+#              instrument must fall back, and a spec revision that is not UTF-8 must move neither
+#              path, so `--parity` says identical.
 #   CP8        the parent read's cache, graded against git's own. A probe loads the door, installs
 #              the reads, makes the instrument's git raise, and compares the answer for each kept
 #              parent path, one holding a lone CR, with a `git show` the probe ran itself.
@@ -723,18 +723,20 @@ else
   print_fail "CP11 the asks child's answer is given once, a child nobody read is ended at exit, and GIT_DIR installs no stand-in" "asks rc $a_rc '${a_out:0:200}' '${a_err:0:300}', unread rc $u_rc '${u_out:0:300}' '${u_err:0:200}', leak rc $rc '${out:0:200}' '${err:0:200}'"
 fi
 
-# CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: the instrument's
-# child raises on that revision and the packet refuses, the door reads no history and renders, so
-# parity must say DIFFERENT. This is the one known difference, and the arm that shows parity
-# compares two renders rather than one with itself.
+# CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: neither the door
+# nor the instrument's `carries.py --report` child reads history (PLAY-dClosedLoop-41), so the
+# revision moves neither path and parity must say identical. The arm reds if the report child
+# reads history again. A plant that never reached history would read identical too, so the arm
+# also asserts the revision under HEAD ends in the planted 0xFF byte.
 printf '\377\n' >> "$T/${keep[0]}"
 git -C "$T" add -- "${keep[0]}" >/dev/null 2>&1; git -C "$T" commit -qm 'a revision that is not UTF-8' --no-verify
 git -C "$T" checkout -q HEAD~1 -- "${keep[0]}"; git -C "$T" commit -qm restored --no-verify
+planted=$(git -C "$T" cat-file -p "HEAD~1:${keep[0]}" 2>/dev/null | tail -c 2 | od -An -tx1 | tr -d ' \n')
 run_in "$T" "$DOOR" --parity "$SLUG"
-if [ "$rc" = 1 ] && [[ $out == "chain-packet: parity $SLUG · DIFFERENT · the instrument refused: "*" · the door packet "*" bytes" ]]; then
-  print_pass "CP7 a spec revision that is not UTF-8 makes --parity print DIFFERENT and exit 1"
+if [ "$planted" = ff0a ] && [ "$rc" = 0 ] && [[ $out == "chain-packet: parity $SLUG · identical"* ]]; then
+  print_pass "CP7 a spec revision that is not UTF-8 makes --parity print identical and exit 0"
 else
-  print_fail "CP7 a spec revision that is not UTF-8 makes --parity print DIFFERENT and exit 1" "rc $rc, stdout '${out:0:400}', stderr '${err:0:300}'"
+  print_fail "CP7 a spec revision that is not UTF-8 makes --parity print identical and exit 0" "planted '$planted', rc $rc, stdout '${out:0:400}', stderr '${err:0:300}'"
 fi
 
 total=$((pass+fail))

@@ -40,6 +40,7 @@ lists; and specs outside the chain builds.
 """
 import hashlib
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -124,14 +125,28 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8").stdout
 
 
-def real_specs(builds):
-    """{build: [(path, text, [its text at every commit of it since its first])]} from each chain build's spec folder."""
+def real_specs(builds, history=True):
+    """{build: [(path, text, [its text at every commit of it since its first])]} from each chain build's spec folder,
+    each revision list in `git log` order, newest first, and empty with history off, as the --report branch reads it.
+    The per-spec logs run in deviation_join's bounded pool, and every revision is read in one `git cat-file --batch`
+    through tree_lib.read_blobs_at (PLAY-dClosedLoop-41), its lone CRs folded to LF as `text=True` folds them, and a
+    revision it answers None for, the spec deleted at that commit, read as the empty text `git show` printed."""
+    paths = {b: [p.as_posix() for p in sorted(Path(f"memory/builds/{b}/spec").glob("*.md"))] for b in builds}
+    flat = [p for ps in paths.values() for p in ps]
+    shas, blobs = {p: [] for p in flat}, {}
+    if history:
+        import concurrent.futures   # here, not at module scope: --report and the door's load import none of it
+        sys.path.insert(0, "tools/memory-tree")
+        from deviation_join import PICKAXE_JOBS_MAX
+        from tree_lib import read_blobs_at
+        with concurrent.futures.ThreadPoolExecutor(min(PICKAXE_JOBS_MAX, os.cpu_count() or 1)) as pool:
+            shas = dict(zip(flat, pool.map(lambda p: git("log", "--format=%H", "--", p).split(), flat)))
+        blobs = read_blobs_at(".", [(sha, p) for p in flat for sha in shas[p]])
     out = {}
     for b in builds:
-        for p in sorted(Path(f"memory/builds/{b}/spec").glob("*.md")):
-            shas = git("log", "--format=%H", "--", p.as_posix()).split()
-            revs = [git("show", f"{sha}:{p.as_posix()}") for sha in shas]
-            out.setdefault(b, []).append((p.as_posix(), p.read_text(encoding="utf-8"), revs))
+        for p in paths[b]:
+            revs = [(blobs[(sha, p)] or "").replace("\r", "\n") for sha in shas[p]]
+            out.setdefault(b, []).append((p, Path(p).read_text(encoding="utf-8"), revs))
     return out
 
 
@@ -327,7 +342,7 @@ def main(argv):
         specs = fixture(builds, nodes, build, plant)
         exit_mode, only = True, None        # every build the fixture measures, a moved clause's owner included
     else:
-        specs = real_specs(builds)
+        specs = real_specs(builds, history="--report" not in argv)   # the report reads no revision
         exit_mode, only = "--exit" in argv, build
     if opt("--report"):
         b = opt("--report")
