@@ -482,7 +482,7 @@ def run_landing(fx) -> list:
 
     # The closing review's record names the range it read, which `closing-review-recorded` joins by ancestry.
     write_fixture_file(fx, f"memory/builds/{FX_BUILD}/reviews/2026-01-01-review-{FX_UNIT}-closing.md",
-                       f"# {FX_BUILD} — closing review\n\n**Serves:** diff-review {FX_UNIT}\n\n## Verdict: CLEAN\n\n"
+                       f"# {FX_BUILD} — closing review\n\n**Serves:** diff-review {FX_UNIT}\n**Caused-by:** {FX_UNIT}\n\n## Verdict: CLEAN\n\n"
                        f"Read {fx['base'][:12]}..{tip[:12]}; no finding.\n")
 
     calls = (("--review", FX_BUILD, "--subject", FX_BUILD, "--verdict", "CLEAN", "--blockers", "0", "--highs", "0",
