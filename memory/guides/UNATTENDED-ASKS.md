@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.149 -->
+<!-- gov:kit unattended@1.153 -->
 [memory/guides/UNATTENDED-ASKS.md · Level 3 · Binding for an unattended run pointed at filed asks; yields to levels 0 to 2]
 # Unattended runs — the asks
 
@@ -78,19 +78,20 @@ Before any spec, each mandated ask ends in exactly one of four states, and the r
      when the unit answers only part of it. One unit per ask by default; grouping is M2's rule.
    - **stale** — the locator no longer shows the defect: `- WONTDO · <id> · stale: <locator> no
      longer shows it`, or `- CLOSED · <id> · by <pre-BASE sha or foreign id> · <why>`, and a
-     `--park` decision naming the ask, because §6 T5 surfaces both.
-   - **duplicate** — `- WONTDO · <id> · duplicate of <other id>`, and the same park.
+     `--park --pick` row naming the ask, because §6 T5 surfaces both.
+   - **duplicate** — `- WONTDO · <id> · duplicate of <other id>`, and the same row.
    - **not ready** — §4.
 4. **A mandated id already terminal at `m-base:`** grades `no` on R2. If its locator still shows the
-   defect, write `- REOPEN · <id> · of <the closing record> · still observed at <locator>`, park it,
-   and treat it as live: closing it again needs NEW evidence, which this run's unit supplies.
+   defect, write `- REOPEN · <id> · of <the closing record> · still observed at <locator>`, record
+   it with `--park --pick`, and treat it as live: closing it again needs NEW evidence, which this
+   run's unit supplies.
 
-## 4. Owner-call parking
+## 4. The owner-call hold
 
-An ask that is not ready is PARKED, never guessed. A run never invents an acceptance, widens a
-grant, or picks past the build method's vetoes 2 and 3. For each `no` ask, and for each `legacy` ask
-whose acceptance proves underivable at orientation, write these four rows in ONE commit in this
-build's own `BACKLOG.md`, minting `<own>` under this build's slug:
+An ask that is not ready is HELD on an owner call, never guessed. A run never invents an acceptance,
+widens a grant, or picks an act under the protocol's "What still waits for the owner". For each `no`
+ask, and for each `legacy` ask whose acceptance proves underivable at orientation, write these four
+rows in ONE commit in this build's own `BACKLOG.md`, minting `<own>` under this build's slug:
 
 ```
 - <own> · filed <today> · owner call: <id> is not ready (<rules>) · accept a SCOPE row naming <id> carries accept, and this ask is CLOSED
@@ -99,24 +100,25 @@ build's own `BACKLOG.md`, minting `<own>` under this build's slug:
 - KEEP · <own> · awaiting the owner
 ```
 
-Then `--park --item <id> --reason "not ready: <rules>; held on <own>"`. The owner answers with a
-SCOPE row and closes `<own>`; the hold releases, and the next run finds the ask graded `yes`. A hold
-of this shape is admitted at `--close` only for an ask graded `no` or `legacy` (§6).
+Then `--park <slug> --item <id> --pick "hold it on <own>" --reason "not ready: <rules>"`, and the
+run goes on. The owner answers with a SCOPE row and closes `<own>`; the hold releases, and the next
+run finds the ask graded `yes`. A hold of this shape is admitted at `--close` only for an ask graded
+`no` or `legacy` (§6).
 
 ## 5. Discovery filing
 
-Protocol §11 decides WHETHER a discovery is adopted, filed or parked. This is how each is written.
-Every record lands in this build's own folder under its own slug, as protocol §2 requires of
-every ask, disposition and header verb a run writes.
+Protocol §11 decides WHETHER a discovery is adopted or filed, and its closing section what is
+withheld. This is how each is written. Every record lands in this build's own folder under its own
+slug, as protocol §2 requires of every ask, disposition and header verb a run writes.
 
 - **Adopted** — `--rescope <slug> --act add --item <unit-id>`, and a spec that `closes` any
   pre-existing ask it answers.
-- **Declined** — an ask row carrying `seen` and `accept`, so the next run finds it runnable, and its
-  `SEV` row in the SAME commit. It carries a disposition, KEEP at the latest, no later than the commit
-  closing this build's last unit: from that commit the build derives terminal and an undisposed ask
-  of its own reds.
-- **Parked** — an owner-call ask with its `SEV` row, a `BLOCKED` row on it for every mandated ask it
-  blocks, and `--park`.
+- **Declined**, one that only trips a veto included — an ask row carrying `seen` and `accept`, so
+  the next run finds it runnable, and its `SEV` row in the SAME commit. It carries a disposition,
+  KEEP at the latest, no later than the commit closing this build's last unit: from that commit the
+  build derives terminal and an undisposed ask of its own reds.
+- **Withheld**, one that needs an act of a withheld class — an owner-call ask with its `SEV` row, a
+  `BLOCKED` row on it for every mandated ask it blocks, and `--park --withheld <class>`.
 - **A pre-existing ask found stale, duplicated or already fixed** — §3's rows.
 
 **Decide AT ONCE.** A discovery adopted late costs a second pass over the same code; a discovery
@@ -143,17 +145,20 @@ The thirteenth Definition-of-Done item. Its scope is **M**, the pinned `asks:` s
 **The end states T3 admits for an ask in M:** derived CLOSED or WONTDO; live and held by this build's
 own `BLOCKED … on` or `DEFERRED … until` row; or KEPT, under the KEEP rule below.
 
-**The F3 hardening, for an ask whose pinned grade is `yes`:** a hold must be named by a `decision` park
-whose reason names the tripped veto, spelled `veto 2` or `veto 3`; a hold on an owner-call ask this
-run filed is not admitted at all; and a WONTDO this run wrote after `m-base:` is unmet unless its
-reason carries `stale:` and a `decision` park names the ask. Without these a run could meet the item
-having delivered nothing.
+**The F3 hardening, for an ask whose pinned grade is `yes`:** a hold must be named by a `decision`
+row ending ` · withheld <class>`, or, on a row written before picks, by one whose reason names the
+tripped veto, spelled `veto 2` or `veto 3`, and no later pick of its item settled. A picked row
+never holds a READY ask, whatever its reason names. A hold on an owner-call ask this run filed is
+not admitted at all; and a WONTDO this run wrote after `m-base:` is unmet unless its reason carries
+`stale:` and a `decision` park names the ask. Without these a run could meet the item having
+delivered nothing.
 
 **The KEEP rule.** KEEP on a mandated ask is admitted only when a CLOSED spec of this build carries
 `advances <id>`: a delivered partial, never a silent way not to do the work.
 
-**The owed park T5 reads** is a `decision` park naming the ask, or a `rescope` park whose act the
-driver declares owed. A build may resolve its own scope; it may not abandon it unrecorded.
+**The owed park T5 reads** is a `decision` row naming the ask, picked or withheld, or a `rescope`
+park whose act the driver declares owed. A build may resolve its own scope; it may not abandon it
+unrecorded.
 
 **The override route.** The item IS overridable, by owner ruling: `--close --override asks-disposed
 --reason "<text>"`, through the same loop every overridable item takes. The reason lands as an

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import io
 import json
 import os
 import pathlib
@@ -404,22 +405,13 @@ def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
 def read_positional(root, handed=None) -> list[str]:
     """`<path>\\t<ref>` for every positional reference in tracked Markdown that an alias row could key, less
     each on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
-    record path) (TOOL-dFreeFlow-15 S4)."""
-    try:
-        out = subprocess.run(["git", "-C", str(root), "grep", "-I", "-n", "-E",
-                              r"(BUILD-METHOD|HYGIENE)(\.md)?`? (M[0-9]+|check [0-9]+)", "--", "*.md"],
-                             capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-    except OSError as exc:
-        raise ti.TagError(f"git grep could not run: {exc}") from None
-    hits = []
-    for rec in out.splitlines():
-        path, _, rest = rec.partition(":")
-        line, _, text = rest.partition(":")
-        hits.append((path, int(line), text))
-    copies = {}
-    if any("/prompts/" in path for path, _n, _t in hits):
-        import positional
-        copies = positional.read_handed_lines(root, {path for path, _n, _t in hits}, positional.read_memory_root(root))
+    record path) (TOOL-dFreeFlow-15 S4). The hits are `positional.read_git_grep`'s, the one reader of `git
+    grep` records, so a failed grep is a refusal and never a tree with no citation (TOOL-dGradedGrowth-3 S1)."""
+    import positional
+    memory_root = positional.read_memory_root(root)
+    hits = positional.read_git_grep(root, r"(BUILD-METHOD|HYGIENE)(\.md)?`? (M[0-9]+|check [0-9]+)", memory_root,
+                                    ("*.md",), numbered=True)
+    copies = positional.read_handed_lines(root, {path for path, _n, _t in hits}, memory_root)
     rows = set()
     for path, n, text in hits:
         for m in POSITIONAL_RE.finditer(text):
@@ -514,14 +506,16 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "registry-ghost", "registry-missing", "registry-joined", "new-no-purpose", "two-versions",
           "served-across", "positional-seed", "positional-new", "positional-stale", "positional-listed",
           "positional-symbol", "positional-pinned", "positional-pin", "positional-forked-before",
-          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "positional-handed", "bundle-manifest", "bundle-fold",
+          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "positional-handed",
+          "positional-line-break", "positional-handed-listed", "positional-no-roles", "bundle-manifest", "bundle-fold",
           "bundle-rows-values", "bundle-inline", "bundle-mode-values", "bundle-unregistered-type",
           "bundle-dangling-target", "bundle-empty-sections", "unclosed-fence", "unclosed-record", "git-env",
           "toml-row", "dirty-rename", "charter-warm", "charter-dirty", "retired-section",
           "retired-section-aliased", "retired-section-reminted", "reference-row", "reference-no-h1",
           "foreign-native", "held-native", "positional-no-tree", "positional-absent", "dirty-revert",
           "worktree-recreate", "helper-edit", "held-open", "extractor-removed", "worktree-spelling",
-          "positional-spec-revbump", "positional-bulk-move", "positional-archived", "queued-writers",
+          "positional-spec-revbump", "positional-bulk-move", "positional-archived", "positional-forked-return",
+          "positional-grep-fails", "queued-writers",
           "policy-ns-word", "policy-catalogue", "policy-family", "loop-rows", "loop-bad-seg", "command-rows",
           "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
@@ -2278,6 +2272,38 @@ def derive_cite(n, oid=None) -> str:
     return f"{POS_CODE}{'@' + oid if oid else ''}:{n}"
 
 
+#: TOOL-dFreeFlow-15 S7: the planted handoff and the records of its unit, whose layout three functions below hold
+HANDED_STEM = "memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1"
+HANDED_BRIEF, HANDED_PATH = f"{HANDED_STEM}-brief.md", f"{HANDED_STEM}-2-spec-writer.md"
+NULL_STAMP = "0" * 12
+
+
+def derive_handed_block(content, bar="```") -> str:
+    """`content` as a heading's block handed from the planted brief, laid out as the renderer lays it out."""
+    return f"<!-- gov:fact key=record:{HANDED_BRIEF}@{NULL_STAMP} class=claimed -->\n\n{bar}\n{content}\n{bar}\n"
+
+
+def derive_handoff_head() -> list[str]:
+    """The planted handoff's first lines, its own marker among them, up to its first heading's block."""
+    return ["**Serves:** log PLAY-x-1", "",  # census: kept cause-writer fixture: a planted handoff's head, read by no record reader
+            f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={HANDED_PATH} "
+            f"role-sha={NULL_STAMP} task-sha={NULL_STAMP} -->", "", "## Task", "", "### brief:goal", ""]
+
+
+def derive_handoff_files() -> dict:
+    """{path: text}: the code file, a brief, its markerless fold, and a handoff rendered from the brief with one
+    copy handed bare, one nested in a work order's `cmd:` block, and two citations of its own."""
+    m9 = "BUILD-METHOD M9"
+    lines = [*derive_handoff_head(), derive_handed_block(f"see {derive_cite(1)}, per {m9}"),
+             "### input:work-order", "", f"<!-- gov:fact key=cmd:{NULL_STAMP}:{NULL_STAMP} class=witnessed -->", "",
+             "````", "### brief:items", "", derive_handed_block(f"see {derive_cite(1)}"),
+             f"and {derive_cite(2)}, the work order's own line", "````", "",
+             f"and {derive_cite(3)}, outside every handed block", ""]
+    return {POS_CODE: POS_MOD, HANDED_BRIEF: f"see {derive_cite(1)}, per {m9}\n",
+            f"{HANDED_STEM}-fold.md": "### brief:goal\n\n" + derive_handed_block(f"see {derive_cite(1)} again"),
+            HANDED_PATH: "\n".join(lines)}
+
+
 def write_forked_record(root, kit, records: dict) -> None:
     """PLAY-dOrderedCharter-47 S4's history: `records`, path to text, committed on a branch forked before the
     check's module lands on main, then that branch merged."""
@@ -2375,29 +2401,62 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         say(f"without the live bad pins: rc={check()}")
         return rc
     if plant == "positional-handed":  # TOOL-dFreeFlow-15 S7: a handed record's copy is graded at its source
-        folder, m9 = "memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1", "BUILD-METHOD M9"
-        brief, fold, handoff = f"{folder}-brief.md", f"{folder}-fold.md", f"{folder}-2-spec-writer.md"
-        zeros = "0" * 12
-        fact = f"<!-- gov:fact key=record:{brief}@{zeros} class=claimed -->"
-
-        def derive_block(content, bar="```"):  # a heading's handed block as the renderer lays it out
-            return f"{fact}\n\n{bar}\n{content}\n{bar}\n"
-        lines = ["**Serves:** log PLAY-x-1", "",  # census: kept cause-writer fixture: a planted handoff's head, read by no record reader
-                 f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={handoff} "
-                 f"role-sha={zeros} task-sha={zeros} -->", "", "## Task", "", "### brief:goal", "",
-                 derive_block(f"see {derive_cite(1)}, per {m9}"),
-                 "### input:work-order", "", f"<!-- gov:fact key=cmd:{zeros}:{zeros} class=witnessed -->", "",
-                 "````", "### brief:items", "", derive_block(f"see {derive_cite(1)}"),
-                 f"and {derive_cite(2)}, the work order's own line", "````", "",
-                 f"and {derive_cite(3)}, outside every handed block", ""]
-        write_commit(root, {POS_CODE: POS_MOD, brief: f"see {derive_cite(1)}, per {m9}\n",
-                            fold: "### brief:goal\n\n" + derive_block(f"see {derive_cite(1)} again"),
-                            handoff: "\n".join(lines)}, "a brief, its fold, and a handoff rendered from it")
+        write_commit(root, derive_handoff_files(), "a brief, its fold, and a handoff rendered from it")
         rc = check()
         rows = pos.read_file_line_rows(root, mem) | pos.read_section_rows(root)
         say("the handoff's rows: " + ", ".join(sorted(r.partition("\t")[2] for r in rows
-                                                       if r.partition("\t")[0] == handoff)))
+                                                       if r.partition("\t")[0] == HANDED_PATH)))
         return rc
+    if plant == "positional-line-break":  # TOOL-dGradedGrowth-3 S5: a record ends at a newline and nowhere else
+        head = derive_handoff_head()
+        # one carriage return on each of two lines: a block's fenced lines still cover its content at a shift of one
+        head[0], head[4] = head[0] + "\rserved", head[4] + "\rhanded"
+        write_commit(root, {guide: GUIDE + "\nper BUILD-METHOD M1\u2028and HYGIENE check 2\n",
+                            "memory/guides/BETA.md": "# Beta\n\nper BUILD-METHOD M3\rand HYGIENE check 4\n",
+                            HANDED_PATH: "\n".join([*head, derive_handed_block("per BUILD-METHOD M9")])},
+                     "a Unicode break, a lone carriage return, and a handoff whose head holds two")
+        hit = run_git(root, "grep", "-n", "BUILD-METHOD M9", "--", HANDED_PATH)
+        say(f"git grep counts the copy at line {hit.split(':')[1]}")
+        return check()
+    if plant == "positional-handed-listed":  # TOOL-dGradedGrowth-3 S5: a row listed before its copy was handed
+        write_commit(root, derive_handoff_files(), "a brief, its fold, and a handoff rendered from it")
+        graded = pos.read_file_line_rows(root, mem) | pos.read_section_rows(root)
+        pos.write_list(root, list_path, graded | {f"{HANDED_PATH}\t{derive_cite(1)}"})
+
+        def run_noted():
+            """(the check's exit, whether it printed the listed-copy note), its output echoed."""
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                rc = check()
+            print(out.getvalue(), end="")
+            return rc, "positional — listed copy: " in out.getvalue()
+        rc1, noted = run_noted()
+        pos.run_shrink(root, mem)
+        rc2, kept = run_noted()
+        say(f"listed: rc={rc1}, the note {'printed' if noted else 'absent'}; "
+            f"after shrink: rc={rc2}, the note {'printed' if kept else 'absent'}")
+        return 0 if (rc1, noted, rc2, kept) == (0, True, 0, False) else 1
+    if plant == "positional-no-roles":  # TOOL-dGradedGrowth-3 S6: a handoff, and no roles kit to read it through
+        import policy_value
+        files, found = derive_handoff_files(), policy_value.resolve_kit_dir
+
+        def resolve_without_roles(home, anchor, here):
+            """`resolve_kit_dir` in an install that holds every kit but the roles kit."""
+            if home == "roles":
+                raise LookupError(f"no {home} kit holding {anchor} in this install: the plant refuses it")
+            return found(home, anchor, here)
+        write_commit(root, {p: t for p, t in files.items() if p != HANDED_PATH}, "a brief and its fold")
+        pos.run_seed(root, mem)
+        ti.load_roles_lib.cache_clear()
+        try:
+            with unittest.mock.patch.object(policy_value, "resolve_kit_dir", resolve_without_roles):
+                rc = check()
+                say(f"the tree without a handoff: rc={rc}")
+                if rc:
+                    return 1
+                write_commit(root, {HANDED_PATH: files[HANDED_PATH]}, "a handoff rendered from the brief")
+                return check()
+        finally:
+            ti.load_roles_lib.cache_clear()
     record, cite = "memory/builds/x/build/record.md", "see x.py:{}\n"
     if plant == "positional-spec-revbump":  # PLAY-dOrderedCharter-55 S24: a spec added before the check, bumped after
         spec = "memory/builds/x/spec/spec.md"
@@ -2406,6 +2465,16 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         return check()
     if plant == "positional-archived":  # TOOL-aFlattenedSeed-4: archive/ is frozen as builds/ is
         write_forked_record(root, kit, {"memory/archive/x/record.md": cite.format(1)})
+        return check()
+    if plant == "positional-forked-return":  # TOOL-dGradedGrowth-12 S1: a grandfathered line at git's own number
+        write_forked_record(root, kit, {record: "a line cut\rby a lone carriage return\n" + cite.format(1)})
+        return check()
+    if plant == "positional-grep-fails":  # TOOL-dGradedGrowth-12 S2: a grep git fails is no empty answer
+        run_git(root, "config", "grep.threads", "none")  # git's own failure, and of `git grep` alone
+        try:
+            say(f"the section reader answered {len(read_positional(root))} rows")
+        except ti.TagError as exc:
+            say(f"the section reader refused: {exc}")
         return check()
     if plant == "positional-bulk-move":  # PLAY-dOrderedCharter-55 S25: three records moved, a line edited in each
         filler = "".join(f"a line of record {{n}} that the move keeps, the {w}\n" for w in

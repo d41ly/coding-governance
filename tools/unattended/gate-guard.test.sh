@@ -753,7 +753,7 @@ print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": ti}
   else echo "FAIL $name (exit $got, want $want; an allow wants an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
 run_ask "Q1 the leaseholder asks at BUILDING -> deny" 2 "$B" tSess-1
-for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' 'Raise the ceiling?' '17408' '20480'; do
+for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' '--pick' '--withheld' 'What still waits for the owner' 'Raise the ceiling?' '17408' '20480'; do
   case "$(cat "$TMP/err")" in *"$tok"*) echo "ok   Q1 the deny names $tok"; pass=$((pass+1)) ;; *) echo "FAIL Q1 the deny does not name $tok"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
 done
 run_ask "Q2 another session asks at BUILDING -> allow" 0 "$B" tSess-2
@@ -912,6 +912,181 @@ case "$unmatched" in
 esac
 rm -f "$TMP/gate-legs.json"
 
+# ---- TOOL-dEarlyRed-4: the grant arm, a touched kit's suite at VERIFYING ---------------------------
+# A REAL repository this time, since the arm reads `git diff <base> HEAD`: branch b, two kits each a
+# kit.toml and a suite carrying the block (copied out of this kit's own unattended.test.sh, which
+# carries it inline), and a second commit touching kit ka and adding the run-gates kit's runner,
+# which GR4 needs to exist to be able to fail; kb stays untouched. The record's base is the first
+# commit. G is the grant file the block reads. What these arms do not check: a linked worktree's
+# common dir, row D6's script word, and LANDING, each the same code path with another input.
+run_grant_git() { env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR git -C "$GR" "$@"; }
+GR=$(mktemp -d "$TMP/grant.XXXXXX")
+run_grant_git init -q -b b . && run_grant_git config user.email g@x && run_grant_git config user.name g && run_grant_git config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$GR/.unattended.conf"
+GR_BLOCK=$(sed -n '/^# >>> check_suite_grant /,/^# <<< check_suite_grant$/p' "$HERE/unattended.test.sh")
+for k in ka kb; do
+  mkdir -p "$GR/tools/$k"
+  printf 'id = "%s"\n' "$k" > "$GR/tools/$k/kit.toml"
+  printf '#!/usr/bin/env bash\n%s\ncheck_suite_grant "${0##*/}" "kit %s"\necho ran\n' "$GR_BLOCK" "$k" > "$GR/tools/$k/$k.test.sh"
+done
+mkdir -p "$GR/memory/builds/x"; printf '# x\n' > "$GR/memory/builds/x/RUN.md"
+run_grant_git add -A && run_grant_git commit -q -m one
+GR_BASE=$(run_grant_git rev-parse HEAD)
+printf 'id = "ka"\n# touched\n' > "$GR/tools/ka/kit.toml"
+# TOOL-dEarlyRed-10: the run-gates kit's runner, a real file carrying the block under a kit.toml and
+# added after GR_BASE, so every grant condition holds for it but the hook's `suite` filter and GR4's
+# absence is that filter's, not a missing file's.
+mkdir -p "$GR/tools/$RUN_GATES"
+printf 'id = "%s"\n' "$RUN_GATES" > "$GR/tools/$RUN_GATES/kit.toml"
+printf '#!/usr/bin/env bash\n%s\ncheck_suite_grant "${0##*/}" "kit %s"\necho ran\n' "$GR_BLOCK" "$RUN_GATES" > "$GR/tools/$RUN_GATES/run-selftests.sh"
+run_grant_git add -A
+run_grant_git commit -q -am two
+GR_G="$GR/.git/suite-grants/s1.tsv"
+# TOOL-dEarlyRed-12: the driver's grant authority sits beside every record the fixture writes, holding
+# the record's three facts, so a grant needs both; `set_grant_authority <phase> <branch> <base>` writes
+# it alone. Since it lives under suite-grants/, an absence check reads "no `.tsv` file there".
+set_grant_authority() { mkdir -p "$GR/.git/suite-grants/runs"; printf 'run-branch: %s\nphase: %s\nbase: %s\n' "$2" "$1" "$3" > "$GR/.git/suite-grants/runs/x"; }
+set_grant_phase() { printf '# x\n\n## Run facts\nphase: %s\nrun-branch: refs/heads/b\nbase: %s\n' "$1" "$GR_BASE" > "$GR/memory/builds/x/RUN.md"; rm -rf "$GR/.git/suite-grants"; set_grant_authority "$1" refs/heads/b "$GR_BASE"; }
+check_grant_absent() { local f; for f in "$GR/.git/suite-grants/"*.tsv; do [ -e "$f" ] && return 1; done; return 0; }
+# run_grant <name> <expected_exit> <session_id> <command> — run's payload with a session_id, BUILT.
+run_grant() {
+  local payload got
+  payload=$("$TESTPY" -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"session_id":sys.argv[2],"tool_input":{"command":sys.argv[3]}}))' "$(resolve_native "$GR")" "$3" "$4")
+  case "$payload" in *'"command"'*) ;; *) echo "FAIL $1 (the payload builder produced nothing)"; fail=$((fail+1)); return;; esac
+  printf '%s' "$payload" | node "$HOOK" >/dev/null 2>"$TMP/err"
+  got=$?
+  if [ "$got" = "$2" ]; then echo "ok   $1 (exit $got)"; pass=$((pass+1))
+  else echo "FAIL $1 (exit $got, want $2)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+}
+run_grant_suite() { CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=s1 bash "$GR/tools/$1/$1.test.sh" 2>&1; }
+# Arm 1 (AC1 AC2 AC3): at VERIFYING the touched kit's suite is granted and runs, the untouched
+# kit's is not and still refuses, and at BUILDING the deny fires and nothing is written.
+set_grant_phase VERIFYING
+run_grant "GR1 ka's suite at VERIFYING -> allow" 0 s1 'bash tools/ka/ka.test.sh'
+if grep -q '^gate-guard: granted ka.test.sh to session s1 ' "$TMP/err"; then echo "ok   GR1 stderr names the grant"; pass=$((pass+1))
+else echo "FAIL GR1 stderr does not name the grant"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+if [ -f "$GR_G" ] && awk -F '\t' '$2 == "s1" && $3 == "ka.test.sh" { f = 1 } END { exit !f }' "$GR_G"; then echo "ok   GR1 G holds ka.test.sh for s1"; pass=$((pass+1))
+else echo "FAIL GR1 G holds no line for ka.test.sh"; fail=$((fail+1)); fi
+case "$(run_grant_suite ka)" in *ran*) echo "ok   GR1 ka's suite runs under an agent"; pass=$((pass+1)) ;; *) echo "FAIL GR1 ka's suite did not run under an agent"; fail=$((fail+1)) ;; esac
+set_grant_phase VERIFYING
+run_grant "GR2 kb's suite at VERIFYING -> allow" 0 s1 'bash tools/kb/kb.test.sh'
+if [ ! -f "$GR_G" ] || ! grep -q 'kb\.test\.sh' "$GR_G"; then echo "ok   GR2 G holds no line for kb.test.sh"; pass=$((pass+1))
+else echo "FAIL GR2 an untouched kit's suite was granted"; fail=$((fail+1)); fi
+run_grant_suite kb >/dev/null; if [ "$?" = 77 ]; then echo "ok   GR2 kb's suite still refuses with 77"; pass=$((pass+1))
+else echo "FAIL GR2 kb's suite did not refuse with 77"; fail=$((fail+1)); fi
+set_grant_phase BUILDING
+run_grant "GR3 ka's suite at BUILDING -> deny" 2 s1 'bash tools/ka/ka.test.sh'
+if grep -qF 'memory/builds/x/RUN.md' "$TMP/err"; then echo "ok   GR3 the deny names the record"; pass=$((pass+1))
+else echo "FAIL GR3 the deny does not name the record"; fail=$((fail+1)); fi
+if check_grant_absent; then echo "ok   GR3 nothing is granted at BUILDING"; pass=$((pass+1))
+else echo "FAIL GR3 a grant was written at BUILDING"; fail=$((fail+1)); fi
+# Arm 2 (AC4 AC5): the self-test runner and an unshaped session write nothing, every line written
+# parses in the block's three-field grammar, and SUITE_GRANT_DIR is scratch-guard's spelling. The
+# liveness check ahead of GR4 scores either way: a fixture that lost the runner's plant reds here
+# instead of passing GR4 by finding nothing to grant (TOOL-dEarlyRed-10).
+if [ -f "$GR/tools/$RUN_GATES/run-selftests.sh" ] && grep -q 'check_suite_grant' "$GR/tools/$RUN_GATES/run-selftests.sh" \
+   && run_grant_git diff --name-only "$GR_BASE" HEAD -- "tools/$RUN_GATES" | grep -q .; then
+  echo "ok   GR4 the planted runner is a file carrying the block under a touched kit"; pass=$((pass+1))
+else echo "FAIL GR4 the planted runner is absent, lacks the block or its kit is untouched, so GR4 cannot fail"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING
+run_grant "GR4 the self-test runner at VERIFYING writes nothing" 0 s1 "bash tools/${RUN_GATES}/run-selftests.sh"
+check_grant_absent || { echo "FAIL GR4 the runner wrote a grant"; fail=$((fail+1)); }
+run_grant "GR4 an unshaped session id writes nothing" 0 '../x' 'bash tools/ka/ka.test.sh'
+check_grant_absent || { echo "FAIL GR4 an unshaped session id wrote a grant"; fail=$((fail+1)); }
+# GR5 sends the same payload twice (closing review round 1, L3: the label said twice and it sent once),
+# and G must then hold exactly two lines, each in the block's grammar.
+run_grant "GR5 ka's suite at VERIFYING, first send" 0 s1 'bash tools/ka/ka.test.sh' >/dev/null
+run_grant "GR5 ka's suite at VERIFYING, second send" 0 s1 'bash tools/ka/ka.test.sh' >/dev/null
+gr_parse=$("$TESTPY" -c 'import re,sys
+lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
+bad = [l for l in lines if not re.fullmatch(r"\d+\ts1\t[^\t/\\\s]+", l)]
+print("ok" if len(lines) == 2 and not bad else "bad %r" % (bad or lines))' "$GR_G" 2>&1)
+if [ "$gr_parse" = ok ]; then echo "ok   GR5 two grant lines, each parsing in the block's grammar"; pass=$((pass+1))
+else echo "FAIL GR5 not two grant lines the block would read: $gr_parse"; fail=$((fail+1)); fi
+# ---- TOOL-dEarlyRed-12: the ownership check and the driver's authority -------------------------------
+# GR6 and GR7 (AC2 AC3, round 1's M2): a decoy under the touched kit ka, named like kb's suite and
+# carrying the block, untracked and then committed, grants nothing, since the block keys a grant by
+# file name alone and kb.test.sh would then run kb's suite. GR8 (AC4 AC5, round 1's M3): with the
+# record at VERIFYING, no authority file, and one disagreeing on its phase, its base or its branch, each
+# grants nothing. GR1 is their positive control: the same record with its authority grants ka's suite.
+# What these do not check: a tree listing over the bound, and a decoy beside a deleted kb suite.
+printf '#!/usr/bin/env bash\n%s\ncheck_suite_grant "${0##*/}" "decoy"\necho ran\n' "$GR_BLOCK" > "$GR/tools/ka/kb.test.sh"
+set_grant_phase VERIFYING
+run_grant "GR6 an untracked decoy under ka named like kb's suite -> allow" 0 s1 'bash tools/ka/kb.test.sh'
+if [ ! -f "$GR_G" ] || ! grep -q 'kb\.test\.sh' "$GR_G"; then echo "ok   GR6 G holds no line for the untracked decoy"; pass=$((pass+1))
+else echo "FAIL GR6 an untracked decoy was granted another kit's suite name"; fail=$((fail+1)); fi
+run_grant_git add tools/ka/kb.test.sh && run_grant_git commit -q -m decoy
+set_grant_phase VERIFYING
+run_grant "GR7 the decoy committed -> allow" 0 s1 'bash tools/ka/kb.test.sh'
+if [ ! -f "$GR_G" ] || ! grep -q 'kb\.test\.sh' "$GR_G"; then echo "ok   GR7 G holds no line for a tracked name kb's suite shares"; pass=$((pass+1))
+else echo "FAIL GR7 a tracked decoy was granted a name another kit's tracked suite shares"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING; rm -f "$GR/.git/suite-grants/runs/x"
+run_grant "GR8 the record at VERIFYING with no authority file -> allow" 0 s1 'bash tools/ka/ka.test.sh'
+if check_grant_absent; then echo "ok   GR8 no authority file grants nothing"; pass=$((pass+1))
+else echo "FAIL GR8 a record with no driver authority granted"; fail=$((fail+1)); fi
+gr_other=$(run_grant_git rev-parse HEAD)
+for gr_case in "BUILDING refs/heads/b $GR_BASE phase" "VERIFYING refs/heads/b $gr_other base" "VERIFYING refs/heads/c $GR_BASE branch"; do
+  read -r gr_ph gr_br gr_bs gr_what <<<"$gr_case"
+  set_grant_phase VERIFYING; set_grant_authority "$gr_ph" "$gr_br" "$gr_bs"
+  run_grant "GR8 the authority's $gr_what disagrees with the record -> allow" 0 s1 'bash tools/ka/ka.test.sh'
+  if check_grant_absent; then echo "ok   GR8 an authority whose $gr_what disagrees grants nothing"; pass=$((pass+1))
+  else echo "FAIL GR8 an authority whose $gr_what disagrees with the record granted"; fail=$((fail+1)); fi
+done
+GG_ROOT="${HERE%/"$KIT_REL"}"
+HK_DIR=$(resolve_kit_dir "$TESTPY" hooks scratch-guard.js "$HERE") || HK_DIR=""
+gr_want=$(sed -n "s/^const SUITE_GRANT_DIR = '\\([^']*\\)'.*/\\1/p" "$GG_ROOT/$HK_DIR/scratch-guard.js" 2>/dev/null)
+gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_GRANT_DIR" "$HOOK" 2>/dev/null | tr -d '\r')
+if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_GRANT_DIR equals scratch-guard's: $gr_got"; pass=$((pass+1))
+else echo "FAIL SUITE_GRANT_DIR [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
+# ---- TOOL-dSettledFork-5: the driver's `--pay-leg` verb, and the owner's refusal --------------------
+# GR9 (AC6): a stub driver at the unattended kit's driver path and a manifest beside the kits, whose
+# `held-leg` runs ka's suite through the tool-root token and whose `shared-leg` runs the decoy GR7
+# committed under ka. The verb's command at VERIFYING grants ka.test.sh; at BUILDING it writes nothing
+# and is not denied; the decoy, a name kb's tracked suite shares, is granted nothing. GR10 (AC7 AC8):
+# a refusal row for the session, then one for the branch under another session, each grant nothing and
+# print the no-grant line; a later lift row grants again; a directory in the log's place grants nothing.
+# RED on the hook at 21816741: GR9's verb is no candidate there, and no refusal is read. What these do
+# not check: a manifest the conf places away from the kits, and a driver outside the repository.
+mkdir -p "$GR/$KIT_REL"
+printf '#!/usr/bin/env bash\necho stub\n' > "$GR/$KIT_REL/unattended.sh"
+printf '%s\n' '[{"name": "held-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/ka.test.sh"]},' \
+  ' {"name": "shared-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/kb.test.sh"]}]' > "$GR/${PFX}gate-legs.json"
+GR_PAY="bash $KIT_REL/unattended.sh --pay-leg x --leg \"held-leg\""
+GR_L="$GR/.git/suite-grants/refusals.log"
+set_grant_phase VERIFYING
+run_grant "GR9 the verb's command at VERIFYING -> allow" 0 s1 "$GR_PAY"
+if [ -f "$GR_G" ] && awk -F '\t' '$2 == "s1" && $3 == "ka.test.sh" { f = 1 } END { exit !f }' "$GR_G"; then echo "ok   GR9 the verb's leg grants ka.test.sh"; pass=$((pass+1))
+else echo "FAIL GR9 the verb's leg granted nothing"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+set_grant_phase BUILDING
+run_grant "GR9 the verb's command at BUILDING -> allow" 0 s1 "$GR_PAY"
+if check_grant_absent; then echo "ok   GR9 nothing is granted at BUILDING"; pass=$((pass+1))
+else echo "FAIL GR9 the verb's leg was granted at BUILDING"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING
+run_grant "GR9 the verb naming the shared decoy -> allow" 0 s1 "bash $KIT_REL/unattended.sh --pay-leg x --leg shared-leg"
+if check_grant_absent; then echo "ok   GR9 a leg whose suite name kb's tracked suite shares grants nothing"; pass=$((pass+1))
+else echo "FAIL GR9 a shared suite name was granted through the verb"; fail=$((fail+1)); fi
+for gr_case in "s1|-|this session" "s9|refs/heads/b|this branch"; do
+  IFS='|' read -r gr_sid gr_ref gr_for <<<"$gr_case"
+  set_grant_phase VERIFYING; printf '1\trefuse\t%s\t%s\n' "$gr_sid" "$gr_ref" > "$GR_L"
+  run_grant "GR10 a refusal for $gr_for -> allow" 0 s1 "$GR_PAY"
+  if check_grant_absent && grep -qF "gate-guard: no grant — the owner refused slow suites for $gr_for" "$TMP/err"; then
+    echo "ok   GR10 a refusal for $gr_for grants nothing and says so"; pass=$((pass+1))
+  else echo "FAIL GR10 a refusal for $gr_for still granted, or said nothing"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+done
+printf '2\tlift\ts9\trefs/heads/b\n' >> "$GR_L"
+run_grant "GR10 the refusal lifted -> allow" 0 s1 "$GR_PAY"
+if [ -f "$GR_G" ] && grep -q 'ka\.test\.sh' "$GR_G"; then echo "ok   GR10 a lift row grants again"; pass=$((pass+1))
+else echo "FAIL GR10 a lifted refusal still withholds the grant"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING; mkdir -p "$GR_L"
+run_grant "GR10 a log that does not read -> allow" 0 s1 "$GR_PAY"
+if check_grant_absent && grep -qF 'gate-guard: no grant' "$TMP/err"; then echo "ok   GR10 a log that does not read grants nothing"; pass=$((pass+1))
+else echo "FAIL GR10 a log that does not read was taken for no refusal"; fail=$((fail+1)); fi
+rm -rf "$GR_L"
+gr_want=$(sed -n "s/^const SUITE_REFUSAL_LOG = '\\([^']*\\)'.*/\\1/p" "$GG_ROOT/$HK_DIR/scratch-guard.js" 2>/dev/null)
+gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_REFUSAL_LOG" "$HOOK" 2>/dev/null | tr -d '\r')
+if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_REFUSAL_LOG equals scratch-guard's: $gr_got"; pass=$((pass+1))
+else echo "FAIL SUITE_REFUSAL_LOG [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
+
 # ---- the meta-arm: prove the liveness guard itself fires ------------------------------------------
 if [ "${GG_META:-}" != "1" ]; then
   # The copy runs from $TMP, outside every repository, so its HERE is pinned to this suite's own:
@@ -930,7 +1105,24 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=230
+FLOOR_ASSERTIONS=274
+# RAISED 259 -> 274 at TOOL-dSettledFork-5, by the static count of the assertions it added, fifteen:
+# GR9's three sends and three grant checks; GR10's two refusal sends and checks, the lift's send and
+# check, the unreadable log's send and check; and the SUITE_REFUSAL_LOG pin. Counted by reading; no
+# suite ran, and the arms' RED-first observation against the hook at 21816741 is the close's.
+# RAISED 252 -> 259 at the dEarlyRed reconcile with origin/main: TOOL-aMutedBox-1 added seven
+# assertions to the question arm on main while this build added thirteen; the floor is the sum.
+# RAISED 239 -> 252 at TOOL-dEarlyRed-12, by the static count of the assertions it added, thirteen:
+# GR5's second send; GR6's exit and absent line; GR7's exit and absent line; and GR8's four sends,
+# each an exit and an absent grant file. Counted by reading; no suite ran, and the arms' RED-first
+# observation against the hook at 79b244c0 is the close's.
+# RAISED 238 -> 239 at TOOL-dEarlyRed-10, by the static count of the assertion it added, one: the
+# liveness check ahead of GR4 that the planted runner is a file carrying the block under a touched
+# kit, which scores on pass and on failure.
+# RAISED 223 -> 238 at TOOL-dEarlyRed-4, by the static count of the assertions the grant arm's two
+# arms added, fifteen: GR1's exit, stderr line, grant line and suite run; GR2's exit, absent line
+# and refusal; GR3's exit, record name and absent directory; GR4's two exits; GR5's exit and line
+# grammar; and the SUITE_GRANT_DIR pin. GR4's two absence checks score only when they fail.
 # RAISED 223 -> 230 at TOOL-aMutedBox-1, by the static count of the assertions it added to the
 # question arm, seven: Q13's deny and its two token checks, Q14, Q15, Q16 and the Q17 parity arm.
 # RAISED 221 -> 223 at TOOL-aClearedLedger-16, by the static count of the assertions it added to the

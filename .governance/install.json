@@ -2021,6 +2021,12 @@
       "source": "tools/unattended/playbook.fixture.template.md"
     },
     {
+      "path": "tools/unattended/replay.py",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/replay.py"
+    },
+    {
       "path": "tools/unattended/resume-tick.sh",
       "kit": "unattended",
       "role": "engine",

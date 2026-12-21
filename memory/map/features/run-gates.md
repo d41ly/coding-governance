@@ -41,7 +41,8 @@ gotcha-classes = ["bounded-through-a-pipe-is-unbounded.md", "a-runner-knob-owes-
   "canary-waits-on-a-rendezvous-not-a-clock.md", "sweep-issues-no-cost-verdict.md",
   "changed-mode-selection-ignores-doc-reads.md",
   "fail-count-reads-a-pattern-the-row-never-prints.md",
-  "hand-typed-count-of-an-enumerated-population.md", "inherited-env-retargets-a-check.md"]
+  "hand-typed-count-of-an-enumerated-population.md", "inherited-env-retargets-a-check.md",
+  "timestamp-units-mixed-in-one-comparison.md"]
 guides = ["MERGE-BAR.md"]
 backlog-shards = []
 lexicon-verbs = []
@@ -78,6 +79,8 @@ globs = [
   "tools/run-gates/post-merge.sh",
   "tools/run-gates/owed_rows.py",
   "tools/run-gates/py_reads.py",
+  "tools/run-gates/pass_shell.py",
+  "tools/run-gates/attr_cache.py",
 ]
 ```
 

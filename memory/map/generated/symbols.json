@@ -308,6 +308,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "LandingRefused",
+      "kind": "class",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "LateSlugPattern",
       "kind": "class",
       "file": "tools/memory-tree/backlog.py"
@@ -703,6 +708,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "ReplayRefused",
+      "kind": "class",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "Report",
       "kind": "class",
       "file": "tools/govkit/govkit.py"
@@ -851,6 +861,11 @@
       "id": "Stop",
       "kind": "class",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "StoreError",
+      "kind": "class",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "StructureDrift",
@@ -1018,6 +1033,11 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "add_attr_worktree",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
       "id": "add_bad_mode",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -1031,6 +1051,11 @@
       "id": "add_boot_start",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "add_cache_b",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "add_card_body",
@@ -3048,6 +3073,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "buildGrantGitEnv",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "buildHarnessKey",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -3105,6 +3135,11 @@
     {
       "id": "buildRefusal",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "buildRefusal",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -3131,6 +3166,11 @@
       "id": "buildTaskDigest",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "buildTreeKey",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "buildUnjudgedRow",
@@ -3346,6 +3386,11 @@
       "id": "build_broken_kit",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_cache_fixture",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "build_cap_repo",
@@ -3808,6 +3853,11 @@
       "file": "tools/run-gates/owed_rows.py"
     },
     {
+      "id": "build_fixture_repo",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "build_fixture_result",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -3906,6 +3956,11 @@
       "id": "build_gitfixture",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
+      "id": "build_glob_re",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "build_gov_commit",
@@ -4173,6 +4228,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_landing_repo",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "build_lang_mode_findings",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -4256,6 +4316,11 @@
       "id": "build_live_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_ll_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "build_ll_ledger",
@@ -5161,6 +5226,11 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "build_scratch_dir",
@@ -6093,6 +6163,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkFreeRoutes",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkGateLeg",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -6104,6 +6179,11 @@
     },
     {
       "id": "checkGateSuite",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkGit",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -6146,6 +6226,11 @@
       "id": "checkItemBoundary",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkKitTouched",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
     },
     {
       "id": "checkLane",
@@ -6348,6 +6433,11 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
+      "id": "checkSuiteOwned",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "checkThrottled",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -6406,6 +6496,11 @@
       "id": "checkWalk",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "checkWhen",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "checkWriteClass",
@@ -6613,6 +6708,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "check_ad_read",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "check_admit",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -6766,6 +6866,11 @@
       "id": "check_ask_filed",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "check_ask_listed",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_ask_live",
@@ -7046,6 +7151,11 @@
       "id": "check_byp_refused",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "check_cache_wt",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "check_cadence_segment",
@@ -7343,6 +7453,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "check_cited_pairs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_claim_args",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -7593,6 +7708,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "check_cutoff_count",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "check_cutoff_relation",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -7818,6 +7938,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_dod_items",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_door_header_plant",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -7908,6 +8033,11 @@
       "file": "tools/run-gates/check-receipt.py"
     },
     {
+      "id": "check_entry_bound",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "check_entry_files",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -7996,6 +8126,11 @@
       "id": "check_exit0_grandchild_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_exit_arm",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
     },
     {
       "id": "check_exit_fold",
@@ -8488,6 +8623,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "check_grant_absent",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "check_grant_suite",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -8654,6 +8794,11 @@
     },
     {
       "id": "check_hold_condition_met",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_hold_decision",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -9051,6 +9196,11 @@
       "id": "check_landed_facts_due",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "check_lander_mint",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_lander_mode",
@@ -9753,6 +9903,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_open_decision",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_open_fence",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -9863,6 +10018,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "check_owner_free",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "check_owner_gates",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9936,6 +10096,11 @@
       "id": "check_parity",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
+    },
+    {
+      "id": "check_park_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "check_pass",
@@ -10086,6 +10251,11 @@
       "id": "check_pins",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "check_pl_refused",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "check_pl_value",
@@ -10656,6 +10826,11 @@
       "id": "check_red_fix_join",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_red_fix_legs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_red_fix_limits",
@@ -11603,6 +11778,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_source_owned",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "check_source_rows",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -11713,6 +11893,11 @@
       "file": "tools/loop/guard.py"
     },
     {
+      "id": "check_staged_arms",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_staged_backlog",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -11723,9 +11908,19 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_staged_names",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "check_staged_render",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_staged_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_staged_write",
@@ -12864,6 +13059,11 @@
     },
     {
       "id": "check_widen_rewrite",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "check_widened_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
@@ -14408,6 +14608,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "derivePathRoute",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "deriveReadRev",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -14496,6 +14701,11 @@
       "id": "deriveSubjectPair",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveTargetRoute",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "deriveTwinFigures",
@@ -14883,6 +15093,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "derive_candidate_words",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "derive_candidates",
       "kind": "function",
       "file": "tools/lexicon/scaffold_lexicon.py"
@@ -15046,6 +15261,11 @@
       "id": "derive_cite",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_cited_form",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "derive_claim_ago",
@@ -15298,6 +15518,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "derive_cutoff_pin",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
       "id": "derive_dead_streaks",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -15533,9 +15758,19 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_entry_blob",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "derive_entry_fact",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "derive_entry_key",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "derive_entry_ops",
@@ -15576,6 +15811,11 @@
       "id": "derive_evidence",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "derive_exhausted_tail",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "derive_extended_rows",
@@ -15913,6 +16153,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "derive_frozen_class",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "derive_fx_composition",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -16073,9 +16318,24 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_handed_block",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "derive_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "derive_handoff_files",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_handoff_head",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "derive_harness_kind",
@@ -16176,6 +16436,11 @@
       "id": "derive_held_key",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_held_units",
+      "kind": "function",
+      "file": "tools/loop/position.py"
     },
     {
       "id": "derive_hold_lines",
@@ -16843,6 +17108,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_literal_map",
+      "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
       "id": "derive_liveness",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -17216,6 +17486,11 @@
       "id": "derive_outcome_set",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_output_digest",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "derive_outside_probe_plant",
@@ -17803,6 +18078,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "derive_record_cause",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -18031,6 +18311,11 @@
       "id": "derive_release_engine",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "derive_remedy",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "derive_rename_map",
@@ -19591,6 +19876,11 @@
       "id": "derive_withheld_names",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_worktree_blob",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "derive_worktree_key",
@@ -21658,6 +21948,11 @@
       "file": "tools/memory-recall/extract.py"
     },
     {
+      "id": "load_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "load_backlog",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -22381,6 +22676,11 @@
       "id": "load_unit_id",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "load_unit_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "load_units_module",
@@ -23355,6 +23655,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
     },
     {
@@ -23391,6 +23696,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "main",
@@ -23475,12 +23785,22 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/unattended/mail-notice.js"
     },
     {
       "id": "main",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "main",
@@ -23763,6 +24083,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "measure_ex_overlaps",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "measure_execs",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -23978,6 +24303,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "measure_owed_parked",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "measure_parity",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -24071,6 +24401,11 @@
       "id": "measure_rise_noise",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "measure_role_growth",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "measure_round_count",
@@ -24211,6 +24546,11 @@
       "id": "measure_vocab_cells",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "measure_widened_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "merge",
@@ -24813,6 +25153,21 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "parse_args",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "parse_args",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
+      "id": "parse_ask_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "parse_baseline",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -24928,9 +25283,19 @@
       "file": "tools/process-monitor/census.py"
     },
     {
+      "id": "parse_cutoff_day",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "parse_dead_path",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "parse_decision_tail",
+      "kind": "function",
+      "file": "tools/loop/position.py"
     },
     {
       "id": "parse_dossier",
@@ -24951,6 +25316,11 @@
       "id": "parse_edge_target",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "parse_entry",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "parse_escaped",
@@ -25703,6 +26073,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_call_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_canon_posture",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -25876,6 +26251,11 @@
       "id": "print_feed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_fixture_log",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "print_follow_fixture",
@@ -26118,6 +26498,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "print_pick_lines",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_pin_rows",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -26346,6 +26731,11 @@
       "id": "print_stale_dossiers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_step",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "print_summary",
@@ -26633,6 +27023,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readCommonDir",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "readConfKey",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -26673,6 +27068,16 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readGeneratedIndexes",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readGrantAuthority",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "readHandoffLines",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -26691,6 +27096,11 @@
       "id": "readHeadBranch",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "readHeadRef",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readHeadRef",
@@ -26736,6 +27146,11 @@
       "id": "readLandedRevision",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "readLine",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
     },
     {
       "id": "readLiveSlugs",
@@ -26828,6 +27243,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readRedLane",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readRegion",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -26893,6 +27313,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readStagedPaths",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readStatusCells",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -26929,6 +27354,11 @@
     },
     {
       "id": "readSuiteLegs",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "readSuiteRefusal",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
     },
@@ -27398,6 +27828,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "read_base_source",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "read_base_version",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -27456,6 +27891,11 @@
       "id": "read_bindings",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_blank_cutoff",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
     },
     {
       "id": "read_blind_ab_arms",
@@ -27533,6 +27973,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_blob_types",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "read_blobs",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -27576,6 +28021,11 @@
       "id": "read_block_lines",
       "kind": "function",
       "file": "tools/lib/region.py"
+    },
+    {
+      "id": "read_block_start",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "read_body_ceiling",
@@ -28503,6 +28953,11 @@
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
+      "id": "read_count_kind",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -28931,6 +29386,11 @@
       "id": "read_enrich_value",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "read_entry",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "read_entry_lines",
@@ -29778,6 +30238,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "read_h9b_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_handed_allowance",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -29816,6 +30281,11 @@
       "id": "read_head_blob",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "read_head_change",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_head_comment",
@@ -30523,6 +30993,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "read_last_line",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "read_last_seconds",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -30686,6 +31161,11 @@
       "id": "read_leg_payloads",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_leg_row",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "read_leg_tests",
@@ -30941,6 +31421,11 @@
       "id": "read_liveness",
       "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "read_ll_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_ln_fact",
@@ -31228,6 +31713,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "read_memory_rows",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -31414,6 +31904,11 @@
     },
     {
       "id": "read_newest_unit",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "read_newest_units",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
@@ -31668,6 +32163,11 @@
       "file": "tools/govkit/docs_leg.py"
     },
     {
+      "id": "read_paid_leg",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_pairs",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
@@ -31731,6 +32231,11 @@
       "id": "read_path_tokens",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_path_unit",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_paths_record",
@@ -32478,6 +32983,11 @@
       "file": "tools/playbook/tag_bundle.py"
     },
     {
+      "id": "read_range",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "read_raw_output",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -32546,6 +33056,11 @@
       "id": "read_record",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "read_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "read_record_cells",
@@ -32693,6 +33208,16 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_red_fixes_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_red_line",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "read_red_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -32701,6 +33226,11 @@
       "id": "read_ref_card",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "read_ref_state",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "read_refreshed",
@@ -32926,6 +33456,11 @@
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_rename_sources",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
     },
     {
       "id": "read_renames",
@@ -33213,6 +33748,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_role_parts",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_role_reads",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -33483,6 +34023,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "read_run_rows",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "read_run_state",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -33531,6 +34076,11 @@
       "id": "read_scan_overlaps",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "read_scan_rows",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "read_scenario_policy",
@@ -33751,6 +34301,26 @@
       "id": "read_settled",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "read_sf4_picks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_reds",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_sf5_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_sg_tip",
@@ -34583,6 +35153,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_text",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "read_text_exact",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -34713,6 +35288,11 @@
       "file": "tools/policy/guard.py"
     },
     {
+      "id": "read_touched_shell",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
+    },
+    {
       "id": "read_tracked",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -34771,6 +35351,11 @@
       "id": "read_tracked_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tracked_text",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_tracked_views",
@@ -36193,6 +36778,11 @@
       "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
+      "id": "remove_aged",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "remove_announcements",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -36206,6 +36796,11 @@
       "id": "remove_arm_dir",
       "kind": "function",
       "file": "tools/govkit/fixtures/release-0/arms/arm_step.py"
+    },
+    {
+      "id": "remove_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "remove_bg_key",
@@ -36691,6 +37286,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "remove_tree",
@@ -38488,6 +39088,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "render_open_decisions",
+      "kind": "function",
+      "file": "tools/loop/position.py"
+    },
+    {
       "id": "render_order",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -38521,6 +39126,11 @@
       "id": "render_ownership",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "render_park_clause",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "render_pass_field",
@@ -38751,6 +39361,11 @@
       "id": "render_readme",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "render_readme",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "render_ready_line",
@@ -39178,6 +39793,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_spec",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "render_spec_records",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -39403,6 +40023,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "render_unruled_tail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "render_utc",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -39411,6 +40036,11 @@
       "id": "render_value",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
+    },
+    {
+      "id": "render_verb_detail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
     },
     {
       "id": "render_verb_set",
@@ -39658,6 +40288,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "resolvePaidLeg",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "resolvePolicyHelper",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -39721,6 +40356,11 @@
       "id": "resolveStamp",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "resolveSuiteKit",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
     },
     {
       "id": "resolveTargetPlace",
@@ -40046,6 +40686,11 @@
       "id": "resolve_commit_build",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "resolve_commit_trailers",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "resolve_commits",
@@ -40991,6 +41636,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_source",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "resolve_landed_log",
@@ -42243,6 +42893,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "resolve_run_record",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "resolve_run_sessions",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -42336,6 +42991,11 @@
       "id": "resolve_shim_landing",
       "kind": "function",
       "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "resolve_sibling_file",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "resolve_sidecar_dir",
@@ -43283,6 +43943,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_cache_case",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_callers_probe",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -43563,6 +44228,11 @@
       "file": "tools/run-gates/regen.py"
     },
     {
+      "id": "run_child",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "run_child_walk",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -43721,6 +44391,11 @@
       "id": "run_cov29_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_cutoff_dates",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "run_dated_commit",
@@ -43891,6 +44566,11 @@
       "id": "run_driver_bounded",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "run_driver_verb",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_edge_arm",
@@ -44263,6 +44943,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "run_fixture_acts",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
@@ -44363,6 +45048,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "run_fixture_git",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "run_fixture_govkit",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -44426,6 +45116,11 @@
       "id": "run_fixture_selection_rows",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_fixture_staged",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "run_fixtures_guard_census",
@@ -44745,6 +45440,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
     },
     {
@@ -44863,9 +45563,24 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_grant",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "run_grant_git",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "run_grant_hook",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_grant_suite",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
     },
     {
       "id": "run_grant_tool",
@@ -44914,6 +45629,11 @@
     },
     {
       "id": "run_h9",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_h9b",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -44986,6 +45706,11 @@
       "id": "run_hook",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
+      "id": "run_hook_call",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_hook_gate",
@@ -45208,6 +45933,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_landing",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "run_layout",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -45236,6 +45966,11 @@
       "id": "run_leg_cli",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_leg_payment",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_leg_reap",
@@ -45723,6 +46458,11 @@
       "file": "tools/govkit/shims.py"
     },
     {
+      "id": "run_park_plant",
+      "kind": "function",
+      "file": "tools/loop/position.py"
+    },
+    {
       "id": "run_parked_plant",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -45953,6 +46693,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_cutoff_row",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "run_plant_deleted_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -46069,6 +46814,11 @@
     },
     {
       "id": "run_plant_untracked_conf",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_widen_measured",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
@@ -46583,6 +47333,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "run_replay",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "run_report",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -46786,6 +47541,11 @@
       "id": "run_scan",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "run_scenario_plant",
@@ -47163,6 +47923,21 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "run_sf4_steps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_sf5_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_sf8_handoff",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_sg_signal",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -47341,6 +48116,11 @@
       "id": "run_stage_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "run_staging",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "run_stale_plant",
@@ -47683,6 +48463,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_warn_once",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_warn_slice",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -47969,6 +48754,11 @@
     },
     {
       "id": "scanCommandHeads",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanCommitShape",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -48323,6 +49113,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "scan_cited_keys",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "scan_claimed_paths",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -48656,6 +49451,11 @@
       "id": "scan_file_stems",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "scan_filed_asks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "scan_filed_days",
@@ -49988,6 +50788,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "set_ad_field",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "set_ak_pristine",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -50001,6 +50806,11 @@
       "id": "set_bg_remote",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "set_branch",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "set_builds_mode",
@@ -50088,9 +50898,24 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "set_grant_authority",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "set_grant_phase",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "set_group",
       "kind": "function",
       "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "set_hashes",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "set_ih_tip",
@@ -53548,9 +54373,34 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "writeSuiteGrant",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "writeSuiteRefusal",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "writeTouchedSuiteGrants",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "write_acceptance",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_ad_header",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_ad_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "write_after",
@@ -54278,6 +55128,11 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "write_entries",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "write_entry_file",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -54583,9 +55438,19 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "write_fixture_file",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
+    },
+    {
+      "id": "write_fixture_file",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
     },
     {
       "id": "write_fixture_files",
@@ -54616,6 +55481,11 @@
       "id": "write_fixture_lease",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "write_fixture_leg",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "write_fixture_lines",
@@ -54671,6 +55541,11 @@
       "id": "write_fixture_round",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_fixture_routes",
+      "kind": "function",
+      "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
       "id": "write_fixture_schema_step",
@@ -54871,6 +55746,11 @@
       "id": "write_grade_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_grant_authority",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_grant_case",
@@ -55078,6 +55958,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "write_kit_files",
+      "kind": "function",
+      "file": "tools/unattended/landing_run.py"
+    },
+    {
       "id": "write_kit_restore",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -55193,6 +56078,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "write_ledger_row",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_leg_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -55296,6 +56186,11 @@
       "id": "write_live_run",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "write_ll_attestation",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_ll_commit",
@@ -55601,6 +56496,11 @@
       "id": "write_pl_orphan",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_pl_scan_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "write_placement",
@@ -55953,6 +56853,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_red_fix_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_red_ref",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
@@ -56008,6 +56913,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "write_remap",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "write_remote_main",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
@@ -56026,6 +56936,11 @@
       "id": "write_replace",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "write_replaced",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "write_repo",
@@ -56071,6 +56986,11 @@
       "id": "write_rev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_rewrite",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "write_rf31_commit",
@@ -56341,6 +57261,21 @@
       "id": "write_settle_claim",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_sf4_case",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sf4_ledger",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sf5_case",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_sgib_card",

@@ -3447,6 +3447,7 @@
     "chunk": "product",
     "subject": "repo",
     "ceiling": 600,
+    "exclusive": true,
     "enforces": [
       "practice.gate"
     ],
@@ -3473,7 +3474,10 @@
       "{prefix}/lexicon/lexicon_conf.py",
       "{prefix}/lexicon/scaffold_lexicon.py",
       "{prefix}/lexicon/subtokens.py",
-      "{prefix}/memory-tree/backlog.py"
+      "{prefix}/memory-tree/backlog.py",
+      "{prefix}/memory-tree/ratchet.py",
+      "{prefix}/memory-tree/legacy_ledger.py",
+      "{prefix}/memory-tree/coverage_join.py"
     ],
     "chunk": "selftests",
     "subject": "kit",

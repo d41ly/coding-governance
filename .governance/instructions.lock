@@ -3,9 +3,9 @@
 
 [[target]]
 path = "AGENTS.md"
-blob = "4c4d3422a5cd1bf7ea2f5edc501e19b892d305d9"
+blob = "d13adc64c09834b71fb61b60a9bc5ea53599c80a"
 units = []
-renderer = "playbook-render@1.62"
+renderer = "playbook-render@1.67"
 template = "coding-governance-agents.template.md@v5.0"
 
 [[target]]

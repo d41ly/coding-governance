@@ -46,6 +46,13 @@ role index closes it, and so does a missing one where `.claude/agents/` still ho
 the roles kit rendered; a missing index in a repository that never adopted the roles kit leaves the
 lane open.
 
+The lane also opens with no item in flight. While your session's card reads `item — none`, the
+`actions.free` key refuses most writes and commits, and an open red admits the fix and its commit there
+too, by the same three tests. Stage the fix in one call and commit it in the next. That check covers any
+file of the tree outside the builds' records, such as a page or a test, where the write gate asks the
+lane for product paths alone.
+[The orientation card](orientation-card.md) says what else it admits.
+
 ## What the commit owes
 
 A `Red-fix:` trailer naming the leg, one leg name per trailer line, in the final trailer block
@@ -63,6 +70,31 @@ manifest in that commit's own tree. A value that names no leg, and a commit whos
 manifest, are violations that say so, and the grader's summary line counts the admitted commits as
 `<n> red-fix`. A commit that names a unit as well is routed by its unit as ever, and its trailer is
 still graded against the limits.
+
+The trailer is graded at the commit that writes it, too. Where a message holds a `Red-fix:` line,
+the `commit-msg` hook runs `routed_commits.py --red-fix-message` over it, asking the push's question
+of the message and the index. It grades only a message that names no unit and a commit where the
+index or HEAD's own change writes a path under `ROUTED_PATHS`, and reads the manifest the index holds.
+A value that names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is
+not made:
+
+```text
+routed-commits FAILED — `Red-fix: docs (the stale anchor)` names no leg of tools/gate-legs.json at the index
+```
+
+Git does not tell the hook that a commit is a `git commit --amend`, so the check reads the paths
+HEAD's own commit changed against its first parent beside the staged ones, every time. A message-only
+`git commit --amend -m <text>` of a routed commit is graded, where the staged set alone holds nothing.
+A fresh commit made over a routed HEAD is graded the same way, though the push would not grade it;
+the remedy is a trailer naming a leg. A commit where neither writes a routed path prints:
+
+```text
+routed-commits: red-fix message · neither the index nor HEAD's own change writes a path under ROUTED_PATHS, so its trailer is not graded
+```
+
+The hook lets the commit through, and says so, where the kit or a python launcher is missing or the
+verb cannot run; the push still grades the trailer then. A message with no `Red-fix:` line starts no
+python, and a merge's message is not graded at the commit.
 
 The grader finds the manifest by the conf key `LEG_MANIFEST` of `.memory-tree.conf`. With the key
 blank it falls back to `gate-legs.json` beside the run-gates kit installed beside the memory-tree
@@ -216,19 +248,71 @@ leg the manifest no longer holds reads `bar`. The verb exits 0 when every record
 any is `OWED` or `RED`. It exits 2, naming the cause, when git, a record of the build or the leg
 manifest cannot be read.
 
-The unattended close reads the verb after its bar has run. Its `gates-green` item is unmet while
-any record is `OWED` or `RED`, with one remedy line for each state it found:
+The unattended close reads the verb after its bar has run. What its `gates-green` item does depends
+on what the verb found:
 
-- A held `OWED` leg is paid by the flagged bar, exported into the one `--close` only on the
-  owner's typed opt-in. Without that opt-in, the run parks the question and hands off with
-  `--handoff <slug> --code owner-decision`.
-- A `RED` leg, or an `OWED` leg the plain bar runs, is the run's to fix. Its fix goes through the
-  lane again.
+- Every record `SEEN`: the item is met.
+- Every record that is not `SEEN` is a held `OWED` leg: the item is met, and the close lands that
+  leg OWED. It prints the verb's lines and this line:
 
-The move into VERIFYING, and a resume at VERIFYING, print the same list beside the owed-bar notice,
-so the owner is asked about a held leg before the close. A verb that cannot run prints that the
-answer is unknown. Where no memory-tree kit resolves, the close stays met and says that no red-fix
-record can exist.
+  ```text
+  unattended: red-fix seen — a held OWED leg can be paid by its own granted suite run before the close; unpaid, the close lands it OWED, with one decision row naming it
+  ```
+
+- Any `RED` leg, or any `OWED` leg the plain bar runs: the item is unmet. That leg is the run's to
+  fix, and its fix goes through the lane again. The summary's counts decide this, so a record the
+  close could not place blocks too.
+
+A held leg landed OWED is written in the run-state file as one `decision` row, the run's own pick,
+which stops nothing. The row is written with the close's other records, so a close that another item
+refuses writes none:
+
+```text
+decision · item <record stem> leg <leg> · reason no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED
+```
+
+A close that reads the same thing again writes no second row. If the leg runs green before a later
+close, that close writes one more row for the same item, ending `· pick land with the leg seen green`,
+and the item's last row is the one that stands. A leg paid after the last close gets no row, and
+the ledger holds its green. Landing a leg OWED runs nothing, so an owner who typed a refusal of slow
+suites is never overridden by it.
+
+The move into VERIFYING, and a resume at VERIFYING, print the same lines beside the owed-bar notice
+and write nothing, so the run can pay a held leg with its own granted suite run before the close. A
+verb that cannot run prints that the answer is unknown, and the item is then unmet. Where no
+memory-tree kit resolves, the close stays met and says that no red-fix record can exist.
+
+### Paying a held OWED leg
+
+Those lines end with one more line for each distinct held leg that reads `OWED` or `RED`, naming the
+command that pays it:
+
+```text
+unattended: red-fix seen — <leg> is payable here: bash <driver> --pay-leg <slug> --leg "<leg>"
+```
+
+The driver's `--pay-leg` verb runs that one leg, as the gate manifest spells it and under the leg's
+own ceiling, and writes its row to the worktree's gate ledger in the bar's own form: <!-- usage: verb:unattended.sh:--pay-leg b1489d28 -->
+
+<!-- run: no — runs the driver against a live run's state, and carries placeholders -->
+```bash
+bash tools/unattended/unattended.sh --pay-leg <slug> --leg "<leg name>"
+```
+
+After a green run the record reads `SEEN`; after a red one it reads `RED`, and the leg is the run's to
+fix. The verb exits 0 when the leg ran green or every record naming it already reads `SEEN`, and 1
+when it ran red or refused. It refuses, and writes nothing, before `VERIFYING` or after `LANDING`, for
+a leg no red-fix record of the run's range names, for a leg the plain bar runs, and while the tracked
+tree differs from `HEAD`. A suite that refuses to start, with exit 77, writes no row: the verb exits
+77 and the leg stays `OWED`, so the close lands it named. A run that moves `HEAD` or leaves the tracked
+tree dirty writes no row either. The verb exits 2 where the leg could not be started, where `HEAD` or
+the manifest could not be read, or where the ledger row could not be written. It then writes no row
+and leaves the leg as it read.
+
+At `VERIFYING` and `LANDING` the unattended kit's `gate-guard.js` grants the leg's suite to the
+session for this command, on the conditions it grants a touched kit's suite on;
+[slow suites](slow-suites.md) says which. An owner's typed refusal of slow suites withholds that grant too, and the leg then lands
+`OWED`.
 
 The verb runs no leg. It reads the worktree's own ledger, so a green from an earlier bar in this
 worktree counts. It does not check that a `SEEN` leg is still green at `HEAD`, and it does not see a
@@ -262,6 +346,14 @@ The commit grader's limits pass grades every commit carrying the trailer and pri
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
 With the key `off` both still print, and both can still red. The `seen red-fix` verb and the
 close's reading of it ignore the key too: a red-fix record already in the range is graded either way.
+With the key `off` the `--pay-leg` verb still runs its leg and writes its ledger row. The move into
+`VERIFYING` still prints each `is payable here` line. The close still writes its `OWED` and paid
+`decision` rows. None of the three reads the key.
+
+The `commit-msg` hook's grading does not read the key either. With the key `off` it still prints
+its one `routed-commits` line for a message holding a `Red-fix:` line, and still refuses a value
+that names no leg. It refuses nothing the push would admit: with the key `off` the push refuses
+every pushed `Red-fix:` commit that names no unit.
 
 ## What it does not check
 
@@ -292,3 +384,6 @@ close's reading of it ignore the key too: a red-fix record already in the range 
   path-less commit should carry the trailer at all: nothing refuses it at commit time.
 - A leg manifest moved since a `Red-fix:` commit is looked for at the path `HEAD`'s conf names, and
   reads as absent.
+- The `commit-msg` hook's grading does not read the switch or the limits, which the push grades. It
+  does not see a merge's message, a commit made with `--no-verify`, a message whose comment character
+  is not `#`, or a cleanup mode that keeps comment lines.

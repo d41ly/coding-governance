@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 194 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 199 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -367,6 +367,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `a-runner-knob-owes-a-push-class.md` | run-gates |
 | `a-spec-run-close-owes-the-closing-review-override.md` | unattended-stops |
 | `a-spelling-change-strands-its-readers.md` | install-prefix |
+| `a-suite-types-a-count-the-tree-grows.md` | govkit |
 | `a-terminal-spec-named-by-a-pass-splits-the-waiver-joins.md` | spec-tokens |
 | `a-view-fix-trades-one-blindness-for-another.md` | agent-cap |
 | `ab-arm-never-did-the-work.md` | run-gates |
@@ -397,6 +398,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `check-format-grades-two-populations.md` | build-readme-surface |
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
 | `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
+| `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
 | `conf-value-interpolated-into-a-regex.md` | agent-cap |
@@ -427,6 +429,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `foreign-code-runs-on-the-ambient-credential.md` | build-method |
 | `format-derived-from-arity.md` | run-gates |
 | `forwarded-arg-opens-an-unhandled-return-shape.md` | memory-tree-hygiene |
+| `front-matter-key-matched-over-the-whole-file.md` | roles |
 | `gate-green-by-accident-on-generated-bytes.md` | baseline |
 | `git-rm-cached-refuses-a-diverged-index-blob.md` | agent-cap |
 | `global-set-and-never-read.md` | session-kickoff |
@@ -514,6 +517,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `signal-trap-runs-the-exit-handler-twice.md` | run-gates |
 | `sourced-conf-blank-overrides-the-default.md` | memory-tree-hygiene |
 | `spec-names-code-its-base-lacks.md` | unattended |
+| `splitlines-cuts-a-record-at-a-unicode-break.md` | playbook |
 | `staged-break-runs-stale-bytecode.md` | runlog |
 | `staged-break-substitutes-a-synthetic-value.md` | unattended |
 | `status-set-in-a-subshell.md` | unattended |
@@ -529,6 +533,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `task-handed-as-the-spec-is-reviewed-not-done.md` | build-method |
 | `test-oracle-read-from-a-historical-sha.md` | review-harnesses |
 | `text-mode-read-eats-a-bare-cr.md` | unattended |
+| `timestamp-units-mixed-in-one-comparison.md` | run-gates |
 | `topology-sweep.md` | review-harnesses |
 | `trace-profile-measures-itself.md` | unattended |
 | `trailer-parse-reads-only-the-final-block.md` | unattended |

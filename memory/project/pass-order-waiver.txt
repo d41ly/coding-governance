@@ -5,3 +5,4 @@ TOOL-dMuffledSentinel-1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 TOOL-dMergedTally-1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 TOOL-aRepatriatedFork-46	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 TOOL-aMendedFleet-39	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+TOOL-dEarlyVerdict-1	1	258cba77202440269396e6311fbb917bb7fefc0f	widened:2026-12-20-build-TOOL-dEarlyVerdict-1-widen-10
