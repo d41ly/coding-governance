@@ -72,7 +72,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 37 bound to this build, across 4 record folder(s).
+Records: 38 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -103,7 +103,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md`, `2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md` and 13 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md`, `2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md` and 14 more under prompts/ |
 | reviews | `2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-21-build-TOOL-dLeanLanding-4-deviation-8.md`, `2026-12-21-build-TOOL-dLeanLanding-4-deviation-7.md` and 9 more under build/ |
 | widen | `2026-12-21-build-TOOL-dLeanLanding-4-widen-5.md`, `2026-12-21-build-TOOL-dLeanLanding-3-widen-4.md` and 3 more under build/ |
