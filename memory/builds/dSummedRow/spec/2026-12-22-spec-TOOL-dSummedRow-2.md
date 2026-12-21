@@ -1,6 +1,6 @@
 # TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -13,7 +13,10 @@
 | [2026-12-22-build-TOOL-dSummedRow-2-widen-2.md](../build/2026-12-22-build-TOOL-dSummedRow-2-widen-2.md) | widen | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-brief.md) | research | TOOL-dSummedRow-1 |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md) | research | TOOL-dSummedRow-1 |
+| [2026-12-22-prompt-TOOL-dSummedRow-2-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-2-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-2-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-2-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md) | research | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-2-fold.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-2-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -107,15 +110,18 @@ predicates:
    header does not parse, so the driver would merge it on the generic plane.
 4. Else `("generic", "")`.
 
-`check_reconcile_rules(root, tracked, rules)` takes the paths `read_merge_attrs(root, tracked)` answers
-`rows` for. It reads each with `read`, the driver's own reader, from the working tree under `root`, and
-classes it. A path that cannot be read is a finding naming it. It returns `(findings, tally)`, where
-`tally` maps each class to its count and `"rules"` to a map from every rule word of `rules` to its
-count of ledger homes.
+`check_reconcile_rules(root, tracked, rules, *, attrs=None)` takes the paths `attrs` answers `rows`
+for, where `attrs` is a `read_merge_attrs(root, tracked)` answer the caller already holds. With
+`attrs` absent it reads that answer itself, so the three-argument form AC3's probe calls still holds
+(`tools/memory-tree/merge-rows.py#check_reconcile_rules`). It reads each path with `read`, the
+driver's own reader, from the working tree under `root`, and classes it. A path that cannot be read
+is a finding naming it. It returns `(findings, tally)`, where `tally` maps each class to its count
+and `"rules"` to a map from every rule word of `rules` to its count of ledger homes.
 
 `read_merge_attrs(root, paths)` runs `git check-attr -z merge --stdin` once through `_git` and returns
 `{path: value}`, keyed by each triple's own path field as today. `cmd_check` calls it once over every
-tracked path, and its governed half reads its paths' values from that map.
+tracked path, its governed half reads its paths' values from that map, and it passes the same map to
+`check_reconcile_rules` as `attrs`, so the leg makes one `check-attr` call.
 
 ### Output
 
@@ -145,12 +151,26 @@ population first, and every governed path must already read `rows`. A tree with 
 | `read_reconcile_class` | function, `merge-rows.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
 | `check_reconcile_rules` | function, `merge-rows.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
 | `read_merge_attrs` | function, `merge-rows.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
+| `write_staged_driver` | shell function, `merge-rows.test.sh` | the lexicon's `sh.function` cell (`--suggest --as sh.function`: OK) |
+| `write_ledger_home` | shell function, `merge-rows.test.sh` | the lexicon's `sh.function` cell (`--suggest --as sh.function`: OK) |
+
+Group 53 of `merge-rows.test.sh` defines the two shell helpers, each with a purpose comment.
+`write_staged_driver` is the `cmp`-guarded `sed` rewrite of a fixture's driver copy, which arm (g)
+stages twice over the real table (`tools/memory-tree/merge-rows.test.sh#write_staged_driver`).
+`write_ledger_home` plants and commits `memory/project/zprobe.txt` with a given first line, which arms
+(h) and (i) plant three times in one repository
+(`tools/memory-tree/merge-rows.test.sh#write_ledger_home`).
 
 ### Files touched (estimate)
 
 - `tools/memory-tree/merge-rows.py`
 - `tools/memory-tree/merge-rows.test.sh`
 - `memory/map/generated/symbols.json`, re-rendered for the four new functions
+- `memory/project/shell-role.txt`, its `tools/memory-tree/merge-rows.test.sh` row: §7's arms land in
+  the suite over the count that row held, so the portability leg owes a widening. The pass leaves the
+  shrink-only ledger, shared across builds and outside its write set, as it stands; the main loop
+  widens the row, recorded as `2026-12-22-build-TOOL-dSummedRow-2-widen-2`
+  (`memory/project/shell-role.txt@2c5dc7d725:84`).
 
 ### Rollout
 
@@ -261,6 +281,11 @@ none
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief` unit 2 and
   the prompt record's A4, grounded at `83efb38c`.
+- rev-2 · 2026-12-22 · §4 · fold: §4 The two grades gives `check_reconcile_rules` its keyword-only
+  `attrs`, §4 Inventory names the suite's `write_staged_driver` and `write_ledger_home` helpers, and
+  §4 Files touched names the `shell-role.txt` row the main loop widens, as commit `7bf7ca3ea8` built
+  them, per 2026-12-22-build-TOOL-dSummedRow-2-deviation-3,
+  2026-12-22-build-TOOL-dSummedRow-2-deviation-4, 2026-12-22-build-TOOL-dSummedRow-2-deviation-5.
 
 ## 10. Reuse audit
 

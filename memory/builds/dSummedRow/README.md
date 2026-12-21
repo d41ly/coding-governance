@@ -54,10 +54,10 @@ ids TOOL-dSummedRow-1 TOOL-dSummedRow-2
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dSummedRow-1 — a ledger row both sides changed merges by its direction's reconcile rule, or conflicts](spec/2026-12-22-spec-TOOL-dSummedRow-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-22 |
-| [TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions](spec/2026-12-22-spec-TOOL-dSummedRow-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-22 |
+| [TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions](spec/2026-12-22-spec-TOOL-dSummedRow-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 19 bound to this build, across 3 record folder(s).
+Records: 22 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md`, `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md` and 7 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dSummedRow-2-fold.md`, `2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md` and 10 more under prompts/ |
 | deviation | `2026-12-22-build-TOOL-dSummedRow-2-deviation-5.md`, `2026-12-22-build-TOOL-dSummedRow-2-deviation-4.md` and 3 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md` |
 | widen | `2026-12-22-build-TOOL-dSummedRow-2-widen-2.md`, `2026-12-22-build-TOOL-dSummedRow-1-widen-1.md` |
