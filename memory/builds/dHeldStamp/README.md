@@ -34,13 +34,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dHeldStamp-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
 Records: 8 bound to this build, across 3 record folder(s).

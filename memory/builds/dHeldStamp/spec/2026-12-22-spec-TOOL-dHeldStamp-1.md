@@ -1,6 +1,6 @@
 # TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node d · Tier-2 · base f3807716 · streams tooling · order 1 · ratified 2026-12-22
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base f3807716 · streams tooling · order 1 · ratified 2026-12-22
 
 <!-- gen:spec-records -->
 
