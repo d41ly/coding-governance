@@ -822,7 +822,7 @@ fixture() { git add -A >/dev/null && git commit -q -m fixture --no-verify; }
 # INHERITED, at HEAD, on a clean tree that did not move. S7's own refusals are graded in its block.
 # TOOL-dLeanLanding-5 S4: the run-state file is an optional argument, the tRun record when none is given,
 # so the tLn fixture's one-pass arm seeds its own record through this one body.
-seed_gates_run() { # [run-state file, memory/builds/tRun/RUN.md by default]
+seed_gates_run() { # [run-state file, the tRun fixture's by default]
   local d id r=${1:-memory/builds/tRun/RUN.md}; id="plant-$RANDOM$RANDOM"; d="$(git rev-parse --git-dir)/gate-run/$id"; mkdir -p "$d"
   printf 'head\t%s\ntree_clean\tyes\n' "$(git rev-parse HEAD)" > "$d/header"
   printf 'verdict\tRED\nfailed\t1\ntree_moved\tno\n' > "$d/verdict"
