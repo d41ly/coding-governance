@@ -394,7 +394,9 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // `label:` line before its `agent:` line; every other line and the returns lookup key on the
       // stage after its last ` · `, so a read names the stage and the `label:` line tells two spawns of
       // one stage apart. A returns key spelling a whole label answers that one spawn, before any prefix.
-      const full = (opts && opts.label) || "(unlabelled)"
+      // TOOL-dWellOiledMachine-74 - every spawn label ends in ` #<input print>`; the trace keys on the label
+      // the print joins, so every read of a `label:` or `agent:` line reads what it read before.
+      const full = ((opts && opts.label) || "(unlabelled)").replace(/ #[0-9a-f]{8}$/, "")
       const label = full.split(" · ").pop()
       trace.push("label:" + full)
       trace.push("agent:" + label)
@@ -988,10 +990,10 @@ cw1=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-2 · spec-write'
 o=$(run_wf "$CL_NONE" "$CL_RET")
 cn0=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-1 · spec-write' | grep '^prompt:')
 cn1=$(printf '%s\n' "$o" | grep -A4 -Fx 'label:tBFix · A-tBFix-2 · spec-write' | grep '^prompt:')
-has    "closes: the unit's ids reach its own writer" "$cw0" "A-tBFix-1: this unit closes EXMP-aFoo-3 EXMP-aFoo-4"
+has    "closes: the unit's ids reach its own writer" "$cw0" "A-tBFix-1: \`this\` unit closes EXMP-aFoo-3 EXMP-aFoo-4"
 hasnt_ "closes: the other unit's writer is not handed them" "$cw1" "EXMP-aFoo-3"
 same   "closes: a unit with no closes gets its prompt unchanged" "$cw1" "$cn1"
-hasnt_ "closes: with no closes anywhere, no writer is told of any" "$cn0" "this unit closes"
+hasnt_ "closes: with no closes anywhere, no writer is told of any" "$cn0" "unit closes"
 n=$((n+1)); if [ -n "$cw1" ] && [ -n "$cn1" ]; then echo "ok   closes: both controls captured a prompt"; else echo "FAIL closes: a control captured no prompt, so the byte comparison above compared two empty strings"; st=1; fi
 o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","closes":"EXMP-aFoo-3"}]}' "$CL_RET")
 has "closes: a string in place of a list THROWS by name" "$o" "carries a \`closes\` that is not a non-empty array of ask ids"
@@ -1430,11 +1432,13 @@ has "scratch: the child prompt opens with the ground that names it" "$childU" "p
 # driver steps and the no-gate paragraph (the two joins pin both neighbours) and a log line names it;
 # attended mode gets the paragraph and still no recording-verb order. Without it nothing appears:
 # the base child read no such key, so its absence is the base prompt. The value is refused before
-# any spawn unless it is a non-empty one-line string with no backtick.
+# any spawn unless it is a non-empty one-line string with no backtick. TOOL-dWellOiledMachine-972 - each join reads
+# the rendered prompt: the steps section ends on its value lines, the driver, slug, unit and brief, and the
+# paragraph on its command's (spec 968 R3). Staged break: a prompt whose prebuild paragraph loses a line reds both.
 CHILD_PB='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","prebuild":%s,"mode":"%s"}'
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' unattended)" '{}' "$C")
-has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
-has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. NO GATE, SUITE OR BAR RUNS"
+has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. bash drv.sh tBFix A-tBFix-1 b1 Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
+has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. PB --for-paths NO GATE, SUITE OR BAR RUNS"
 has "prebuild: the log names the unit and the command" "$o" "log:unit A-tBFix-1: prebuild checklist \`PB --for-paths\`"
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' attended)" '{}' "$C")
 has "prebuild: the ATTENDED prompt carries the paragraph" "$o" "Once your write set is written down, and before you write any code, run \`PB --for-paths\`"
@@ -1578,7 +1582,9 @@ has "TP1 T1 the result carries the worktree" "$tp_rs" '"worktree":"/w/.claude/wo
 has "TP1 T1 the log names passBase and the declared writes" "$o" 'log:unit A-tBFix-1: own worktree from `fedcba9`, declared writes `P1 P2`'
 # T2 — the attended prompt moves by its one paragraph alone, cut out by a fixed-string sed: the
 # paragraph's regex metacharacters are escaped first, so the pattern matches only its own bytes.
-TP_PARA="  THIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run \`git reset --hard fedcba9\` there, then confirm \`git rev-parse HEAD\` prints a sha beginning with \`fedcba9\`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed. Run every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as \`branch\`, as \`git branch --show-current\` prints it, and the worktree's path as \`worktree\`, as \`git rev-parse --show-toplevel\` prints it."
+# TOOL-dWellOiledMachine-972 - the paragraph is the rendered `worktree` section, its value line `fedcba9` last
+# (spec 968 R3); its R4 cut reads as a space here. Staged break: a paragraph that loses a line reds both arms.
+TP_PARA="  THIS PASS BUILDS IN A WORKTREE OF ITS OWN, which the runtime cut for this agent and which may sit on another commit. BEFORE ANY OTHER COMMAND, run \`git reset --hard fedcba9\` there, then confirm \`git rev-parse HEAD\` prints a sha beginning with \`fedcba9\`, the commit this pass was dispatched from; if it does not, commit nothing and return committed:false with a why naming what it printed. Run every shell command with its working directory there, resolve every relative path in this message under it, the brief and the spec included, and write and commit only there, on the branch it has checked out, never in any other tree. Return that branch as \`branch\`, as \`git branch --show-current\` prints it, and the worktree's path as \`worktree\`, as \`git rev-parse --show-toplevel\` prints it. fedcba9"
 tp_re=$(printf '%s' "$TP_PARA" | sed 's/[][\.*^$/]/\\&/g')
 printf -v _wfj "$CHILD_ARGS" attended
 o=$(run_wf "${_wfj%\}}"',"passBase":"fedcba9"}' "$TP_OK" "$C")
@@ -3459,15 +3465,15 @@ has    "OC4 AC2 typed: the disposal spawns as its type" "$OC_TYPED" "type:dispos
 has    "OC4 AC2 typed: the resolver keeps today's spawn" "$OC_TYPED" "type:subjects:-"
 has    "OC4 AC2 typed: the round recorder keeps today's spawn" "$OC_TYPED" "type:record:-"
 OC_P=$(printf '%s' "$OC_TYPED" | grep '^prompt:spec-write:')
-has    "OC4 AC2 typed: the spec prompt carries the stamp" "$OC_P" "This stage runs as the gov-spec-writer agent type: your role is your system prompt"
+has    "OC4 AC2 typed: the spec prompt carries the stamp" "$OC_P" "\`This\` stage runs as the gov-spec-writer agent type: your role is your system prompt"
 hasnt_ "OC4 AC2 typed: the spec prompt leaves out the criterion craft" "$OC_P" "stalls for hours"
 hasnt_ "OC4 AC2 typed: ...and the no-code order" "$OC_P" "DO NOT WRITE PRODUCT CODE"
 hasnt_ "OC4 AC2 typed: ...and the reuse craft" "$OC_P" "real probe rather than a claim"
 has    "OC4 AC2 typed: the spec prompt keeps the order sentence, rejoined" "$OC_P" "Otherwise author it, and give its status header the \`order\` verb this roster names."
 has    "OC4 AC2 typed: ...and the id sentence" "$OC_P" "Name every unit in"
-has    "OC4 AC2 typed: the commit prompt carries its stamp" "$(printf '%s' "$OC_TYPED" | grep '^prompt:commit:')" "This stage runs as the gov-x agent type"
+has    "OC4 AC2 typed: the commit prompt carries its stamp" "$(printf '%s' "$OC_TYPED" | grep '^prompt:commit:')" "\`This\` stage runs as the gov-x agent type"
 OC_P=$(printf '%s' "$OC_TYPED" | grep '^prompt:dispose:')
-has    "OC4 AC2 typed: the disposal prompt carries its stamp" "$OC_P" "This stage runs as the gov-spec-writer agent type"
+has    "OC4 AC2 typed: the disposal prompt carries its stamp" "$OC_P" "\`This\` stage runs as the gov-spec-writer agent type"
 hasnt_ "OC4 AC2 typed: ...and leaves out the edge join's rationale" "$OC_P" "the whole reason that join exists"
 has    "OC4 AC2 typed: ...and still asks for edges" "$OC_P" "Return in \`edges\` EVERY §3 edge bullet"
 OC_P=$(printf '%s' "$OC_UNTYPED" | grep '^prompt:spec-write:')
@@ -3475,7 +3481,7 @@ has    "OC4 AC2 untyped: the spans stand in an untyped prompt" "$OC_P" "real pro
 has    "OC4 AC1 untyped: the spec prompt keeps the criterion craft" "$OC_P" "stalls for hours"
 has    "OC4 AC1 untyped: ...and the no-code order" "$OC_P" "DO NOT WRITE PRODUCT CODE"
 has    "OC4 AC1 untyped: the disposal prompt keeps the edge join's rationale" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:dispose:')" "the whole reason that join exists"
-hasnt_ "OC4 AC1 untyped: no prompt carries a role stamp" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:')" "This stage runs as the"
+hasnt_ "OC4 AC1 untyped: no prompt carries a role stamp" "$(printf '%s' "$OC_UNTYPED" | grep '^prompt:')" "stage runs as the"
 same   "OC4 AC2 typed: the audit forwards its three review roles" "$(printf '%s' "$OC_TYPED" | grep '^wfroles:' | sort -u)" 'wfroles:{"skeptic":"gov-skeptic","specFinder":"gov-reviewer","synthesis":"gov-synthesizer"}'
 has    "OC4 AC2 typed: ...beside workerType none" "$(printf '%s' "$OC_TYPED" | grep '^wargs:' | head -1)" '"workerType":"none"'
 has    "OC4 AC2 typed: the builder type travels to the child" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"roles":{"builder":"gov-builder"}'
@@ -3520,7 +3526,7 @@ for m in unattended attended; do
   has    "aLightenedLoop-4 AC3 child $m untyped: it checks its spec can be built first" "$o" "check that the spec can be built as written"
   hasnt_ "OC4 AC1 child $m untyped: ...and not to hand a divergence back" "$o" "a why that opens DIVERGENCE:"
   hasnt_ "OC4 AC1 child $m untyped: ...nor the status-only flip" "$o" "changes nothing else in the spec"
-  hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "This stage runs as the"
+  hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "stage runs as the"
 done
 # TOOL-dBoundRoles-13 S6 - a typed child carries `facts`, the list `handoff.py facts` prints for its brief b1
 # and its spec s1; every typed child arm below passes it. TOOL-dFreeFlow-2 S2 - and `divergence`, which a
@@ -3529,7 +3535,7 @@ OC_FACTS='"divergence":"hand-back","facts":[{"name":"input:prompt","key":"record
 OC_CT=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'"$OC_FACTS"}
 o=$(run_wf "$OC_CT" '{}' "$C")
 same   "OC4 AC4 the typed child spawns as gov-builder" "$(printf '%s\n' "$o" | grep '^type:')" "type:build:gov-builder"
-has    "OC4 AC4 ...stamped" "$o" "This stage runs as the gov-builder agent type"
+has    "OC4 AC4 ...stamped" "$o" "\`This\` stage runs as the gov-builder agent type"
 has    "OC4 AC4 ...handing a divergence back" "$o" "a why that opens DIVERGENCE:"
 has    "OC4 AC4 ...with the status-only flip" "$o" "changes nothing else in the spec"
 hasnt_ "OC4 AC4 ...and never told to edit its spec" "$o" "CHANGE THE SPEC FIRST"
@@ -3557,7 +3563,8 @@ has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "t
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
 # ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
 # ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
-# ---- and the spawn options are the base harness's, blob 231cd419, byte for byte; a typed call with no
+# ---- and the spawn options are the base harness's, blob 763faf6e, byte for byte, the text
+# ---- TOOL-dWellOiledMachine-972 left before the divergence rule joined it; a typed call with no
 # ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
 # ---- `deviations` holds only the unit's own record paths in its own build. Against the typed branch with
 # ---- the base sentence restored, AC2's hand-back row reds; each refusal cut, its AC4 rows; the shape test
@@ -3571,10 +3578,10 @@ for _n in 'gov_record.py new deviation' 'spec-to-code' 'builder discovery' 'usag
 done
 hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
-_ff2b=$(mktemp); git -C "$ROOT" cat-file -p 231cd419 > "$_ff2b" 2>/dev/null
+_ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
 o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
-has    "FF2 AC3 the base harness 231cd419 is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "This stage runs as the gov-builder agent type"
+has    "FF2 AC3 the base harness 763faf6e is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "\`This\` stage runs as the gov-builder agent type"
 same   "FF2 AC3 hand-back: the prompt is the base harness's, byte for byte" "$(printf '%s\n' "$o" | grep '^promptjson:')" "$(printf '%s\n' "$_b" | grep '^promptjson:')"
 # the schema reached through the strict double: a return lacking `deviations` survives under both
 _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
@@ -3886,7 +3893,7 @@ has    "FA3 AC1 ...and the row counts the fold" "$(printf '%s\n' "$o" | grep '^p
 has    "FA3 AC1 ...and the log names the rule" "$o" "disposing by nature, on CONVERGED too"
 p=$(printf '%s\n' "$o" | grep '^prompt:dispose:')
 for fa3 in 'BY NATURE, independent of severity' 'a section 9 line naming `r` and the finding id.' \
-  'PROMOTE every NEW MECHANISM finding:' 'Each NEW MECHANISM BLOCKER or HIGH id is its own unit' \
+  'PROMOTE every NEW MECHANISM finding:' 'Each NEW MECHANISM `BLOCKER` or HIGH id is its own unit' \
   'PROMOTE every NEW MECHANISM MEDIUM and LOW too, BATCHED:' 'Return in `dispositions` one entry per finding per spec' \
   '`**Specs:**` line'; do
   has  "FA3 AC1 the by-nature prompt carries: $fa3" "$p" "$fa3"
@@ -3986,7 +3993,10 @@ has    "FA3 AC7 ...the retry is today's" "$(printf '%s\n' "$o" | grep '^prompt:r
 o=$(run_wf "$FA3_BAD" '{}')
 has    "FA3 AC8 a value outside the pair refuses by name" "$o" 'THROW unattended-build: `disposal` must be one of by-nature, promote-all'
 hasnt_ "FA3 AC8 ...before any agent spawns" "$o" "agent:"
-same   "FA3 AC9 the render states the rule on one line" "$(grep -c 'disposes a spec audit BY NATURE' "$F")" "1"
+# TOOL-dWellOiledMachine-969 - the rule is the units of the by-nature host-line sections, one line each in PROMPTS
+# (spec 968 R9), so the lines spelling it are exactly those sections, and at least one.
+fa3_n=$(grep -c '"harness\.unattended-build\.dispose-[a-z]*-nature-[a-z]*": {' "$F")
+same   "FA3 AC9 the render states the rule in its by-nature sections alone" "$(grep -c 'disposes a spec audit BY NATURE' "$F") $([ "$fa3_n" -ge 1 ] && echo floor)" "$fa3_n floor"
 
 # ================================================== TOOL-dFoldedAudit-4 — A REPAIR EDITS ITS UNBUILT SIBLING
 # The FA3 doubles, so every run is strict and a schema that loses `siblingEdits` loses it here. The staged

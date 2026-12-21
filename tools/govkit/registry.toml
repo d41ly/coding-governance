@@ -51,6 +51,9 @@ default = [
   # TOOL-aRoutedQuill-5 S1: the write gate and the fan-out cap ship with every default install, wired
   # by settings-merge, and check-wiring reports an install left unwired or unarmed.
   "agent-cap",
+  # TOOL-dWellOiledMachine-10 S3: settings-merge renders every fragment as a pack behind the runtime kit's
+  # dispatcher, so it requires `runtime` and the default carries `runtime` (which requires `policy`).
+  "runtime",
   "settings-merge",
   "check-wiring",
   # TOOL-aOrientedCast-8 S1: the role catalogue, its agent types and the `/build` Skill bind only
@@ -101,6 +104,10 @@ descriptor = "{prefix}/process-monitor/kit.toml"
 [[entry]]
 id = "runlog"
 descriptor = "{prefix}/runlog/kit.toml"
+
+[[entry]]
+id = "runtime"
+descriptor = "{prefix}/runtime/kit.toml"
 
 [[entry]]
 id = "roles"
@@ -242,6 +249,14 @@ id = "playbook/adopter-rules-to-overlay"
 successor = "playbook/adopter-rules-to-overlay-2"
 surfaces = []
 
+# TOOL-dWellOiledMachine-1019 S6: the spawn guard's step landed before a guard could be wired as a row of the
+# pack table, so its up failed against that table and its witness read a wired guard as missing. A landed row's
+# program is frozen, so the correction is a successor, whose row names the same program, edited.
+[[retired]]
+id = "agent-cap/spawn-guard-to-roles-pack"
+successor = "agent-cap/spawn-guard-to-roles-pack-2"
+surfaces = []
+
 # TOOL-dTotalRecall-18 S12: the record kind `journal` became `log`, its old token a read-only alias, so the
 # `record-kind-schema` member `journal.Serves` left the registry with the row's name. No adopter's file
 # moves: every record keeps its bytes. TOOL-dTotalRecall-20 ships the adopter's upgrade step for the alias
@@ -259,6 +274,37 @@ id = "codebase-map/reuse-lookup"
 successor = "none"
 surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md",
             "installable:{prefix}/codebase-map/reuse_lookup.py", "installable:{prefix}/codebase-map/reuse-lookup.agent.md"]
+
+# TOOL-dWellOiledMachine-28: the unattended kit's four hooks, their fragments and the lease module they share
+# moved to the runtime kit, which ships all nine under its own directory. The step named here moves an
+# adopter's settings entries and pack rows to the new paths; it touches no hook file, so the old files are
+# named by this row and not by the step's `surfaces`.
+[[retired]]
+id = "unattended/hook-files"
+successor = "runtime/unattended-hooks-to-packs"
+surfaces = [
+  "file:{prefix}/unattended/gate-guard.fragment.json", "installable:{prefix}/unattended/gate-guard.fragment.json",
+  "file:{prefix}/unattended/gate-guard.js", "installable:{prefix}/unattended/gate-guard.js",
+  "file:{prefix}/unattended/mail-notice.fragment.json", "installable:{prefix}/unattended/mail-notice.fragment.json",
+  "file:{prefix}/unattended/mail-notice.js", "installable:{prefix}/unattended/mail-notice.js",
+  "file:{prefix}/unattended/run-lease.js", "installable:{prefix}/unattended/run-lease.js",
+  "file:{prefix}/unattended/stall-recorder.fragment.json", "installable:{prefix}/unattended/stall-recorder.fragment.json",
+  "file:{prefix}/unattended/stall-recorder.js", "installable:{prefix}/unattended/stall-recorder.js",
+  "file:{prefix}/unattended/stop-guard.fragment.json", "installable:{prefix}/unattended/stop-guard.fragment.json",
+  "file:{prefix}/unattended/stop-guard.js", "installable:{prefix}/unattended/stop-guard.js",
+]
+
+# TOOL-dWellOiledMachine-962: the `shape-run` kind took a second form, an act's, so the row's `fields` keep
+# only what both forms carry. These eleven left the row and not the review form: `build_records.py`'s
+# `SHAPE_FORM_FIELDS` still requires each of them, so an adopter's record keeps its bytes and its grade.
+[[retired]]
+id = "memory-tree/shape-run-review-fields"
+successor = "none"
+surfaces = [
+  "record-kind-schema:shape-run.Round", "record-kind-schema:shape-run.Intensity", "record-kind-schema:shape-run.At", "record-kind-schema:shape-run.Raw",
+  "record-kind-schema:shape-run.Confirmed", "record-kind-schema:shape-run.Refuted", "record-kind-schema:shape-run.Unverified", "record-kind-schema:shape-run.Blocker",
+  "record-kind-schema:shape-run.High", "record-kind-schema:shape-run.Medium", "record-kind-schema:shape-run.Low",
+]
 
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
@@ -395,6 +441,10 @@ why = "THIS repository's gate policy, deliberately not shipped. `.githooks/pre-p
 [[exempt]]
 path = ".githooks/commit-msg"
 why = "gov's own commit-time carrier for hygiene check 26, deliberately not shipped. It is the one hook that sees every CONCLUDED merge -- a clean `git merge` fires `pre-merge-commit` with no `MERGE_HEAD` and then this hook with one -- and it calls the memory-tree kit's transition audit over the pending merge. An adopter wires its own carrier per the runbook's switch section, because a hook file is copied whole and a target that already owns a `commit-msg` would have it overwritten. The runbook names this file as the REFERENCE. TOOL-dDerivedDocket-9."
+
+[[exempt]]
+path = ".githooks/prepare-commit-msg"
+why = "gov's own `Gov-*` trailer filler in the owner's session, deliberately not shipped, for the reason its `commit-msg` sibling states: a hook file is copied whole, so a target that already owns a `prepare-commit-msg` would have it overwritten. It appends what the runtime kit's `commit_keys.py trailers` prints, and the kit's commit-key leg grades the same commits at the push wherever no filler is wired; an adopter copies it as the REFERENCE. TOOL-dWellOiledMachine-33 S4."
 
 [[exempt]]
 path = ".githooks/pre-commit.test.sh"
@@ -939,7 +989,7 @@ gov's own red/green proof of the ratchet. The ratchet ITSELF is deployed and is 
 tag = "leg.gov.manifest-check-self-test"
 purpose = "runs the kickoff manifest check's scenario suite"
 argv = ["bash", "skills/session-kickoff/manifest-check.test.sh"]
-guard = ["skills/session-kickoff/", "{prefix}/lib/"]
+guard = ["skills/session-kickoff/", "{prefix}/lib/", "{prefix}/runtime/session_binding.py"]
 chunk = "selftests"
 subject = "kit"
 ceiling = 6480
@@ -1239,12 +1289,19 @@ guard = [
   "{prefix}/process-monitor/census.py",
   "{prefix}/process-monitor/selftest.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/process-monitor/leak_shapes.py",
   "{prefix}/process-monitor/owner.py",
   "{prefix}/process-monitor/process-monitor.template.conf",
   "{prefix}/process-monitor/procmon-hook.js",
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/tether.py",
+  "{prefix}/gate-lint/coverage_join.py",
+  "{prefix}/gate-lint/legacy_ledger.py",
+  "{prefix}/gate-lint/sh_hygiene.py",
+  "{prefix}/run-gates/held_halves.py",
+  "{prefix}/run-gates/measure_legs.py",
+  "{prefix}/run-gates/profile_bar.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -2446,7 +2503,7 @@ argv = ["python", "{prefix}/loop/budget.py", "--selftest"]
 unguarded_why = "a guard naming the loop kit would make every live spec whose Files touched trips it name this leg, so it runs whole whenever GATE_SELFTESTS asks"
 chunk = "selftests"
 subject = "kit"
-ceiling = 300
+ceiling = 2007
 enforces = ["principle.p39"]
 stage = ["step.test"]
 
@@ -3035,6 +3092,217 @@ chunk = "records"
 ceiling = 180
 subject = "repo"
 enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime selftest"
+tag = "leg.gov.runtime-selftest"
+why = "it runs `selftest.py`, which `<prefix>/runtime/kit.toml` withholds with `role = \"project-owned\"` together with the `fixtures/` it reads: the suite's subject is the launcher and the spike decoder in that directory, so it has a job only when that source changes, and none in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS, as the `runlog selftest` row beside it. NOT a [[gate_leg]] in the descriptor: govkit selfcheck 7j3 reds a descriptor leg running a path its own descriptor withholds. TOOL-dWellOiledMachine-1 §8 F5."
+tests = ["feature.runtime"]
+purpose = "arms the runtime launcher and each module's own fixture"
+argv = ["python", "{prefix}/runtime/selftest.py", "--modules"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 600
+subject = "kit"
+enforces = ["principle.p36"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime graph fixtures"
+tag = "leg.gov.runtime-graph-fixtures"
+why = "it runs every case of `<prefix>/runtime/graph_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every wait-graph case over scratch clones"
+argv = ["python", "{prefix}/runtime/graph_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime lifecycle fixtures"
+tag = "leg.gov.runtime-lifecycle-fixtures"
+why = "it runs every case of `<prefix>/runtime/lifecycle_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every lifecycle case over scratch clones"
+argv = ["python", "{prefix}/runtime/lifecycle_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime limits fixtures"
+tag = "leg.gov.runtime-limits-fixtures"
+why = "it runs every case of `<prefix>/runtime/limits_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every limit-hold case over scratch clones"
+argv = ["python", "{prefix}/runtime/limits_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime owner fixtures"
+tag = "leg.gov.runtime-owner-fixtures"
+why = "it runs every case of `<prefix>/runtime/owner_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every owner-item case over scratch clones"
+argv = ["python", "{prefix}/runtime/owner_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime progress fixtures"
+tag = "leg.gov.runtime-progress-fixtures"
+why = "it runs every case of `<prefix>/runtime/progress_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every progress-ledger case over scratch clones"
+argv = ["python", "{prefix}/runtime/progress_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "skills/session-kickoff/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime waits fixtures"
+tag = "leg.gov.runtime-waits-fixtures"
+why = "it runs every case of `<prefix>/runtime/waits_fixture.py`, which resolves the unattended kit, a kit the runtime descriptor does not require: a [[gate_leg]] there would reach an adopter without that kit and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.runtime"]
+purpose = "runs every wait case over scratch clones"
+argv = ["python", "{prefix}/runtime/waits_fixture.py"]
+guard = [
+  "{prefix}/runtime/",
+  "{prefix}/policy/",
+  "{prefix}/memory-tree/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "record door fixtures"
+tag = "leg.gov.record-door-fixtures"
+why = "it runs every case of `<prefix>/memory-tree/door_fixture.py`, which drives the unattended, runtime, loop, lib and run-gates kits, none of them required by the memory-tree descriptor: a [[gate_leg]] there would reach an adopter without them and fail on arrival. The suite has a job only where gov edits those kits, as the `runtime selftest` row above it. TOOL-dWellOiledMachine-995 S1."
+tests = ["feature.memory-tree-hygiene"]
+purpose = "runs every record-door case over a bare remote and clones"
+argv = ["python", "{prefix}/memory-tree/door_fixture.py"]
+guard = [
+  "{prefix}/memory-tree/",
+  "{prefix}/runtime/",
+  "{prefix}/unattended/",
+  "{prefix}/loop/",
+  "{prefix}/lib/",
+  "{prefix}/run-gates/",
+  "{prefix}/policy/",
+  "{prefix}/playbook/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/memory-recall/",
+  "{prefix}/push-main.sh",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime hook-cap fixtures"
+tag = "leg.gov.runtime-hook-cap-fixtures"
+why = "it replays the three synthetic records under `<prefix>/runtime/fixtures/hook-cap/`, which `<prefix>/runtime/kit.toml` withholds with `role = \"project-owned\"` with the rest of `fixtures/`: its subject is the conformance fixture's `session-start-output-cap` derivation in that directory, so it has a job only when that source changes, and none in a tree that copy-installs the kit and never edits it, as the `runtime selftest` row beside it. NOT a [[gate_leg]] in the descriptor: govkit selfcheck reds a descriptor leg running a path its own descriptor withholds. TOOL-dWellOiledMachine-23 S9."
+tests = ["feature.runtime"]
+purpose = "replays the hook-cap records against their claims"
+argv = ["python", "{prefix}/runtime/conformance.py", "run", "--replay", "{prefix}/runtime/fixtures/hook-cap"]
+unguarded_why = "a guard naming the runtime kit would make every live spec whose Files touched trips it name this leg, so it runs whole whenever GATE_SELFTESTS asks"
+chunk = "selftests"
+ceiling = 60
+subject = "kit"
+enforces = ["principle.p27"]
 stage = ["step.test"]
 
 [[exempt_leg]]

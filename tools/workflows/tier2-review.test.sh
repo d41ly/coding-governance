@@ -706,7 +706,9 @@ async function runReview(args, stubs, source) {
   const agent = async (prompt, opts) => {
     // TOOL-aOrientedCast-27 - a label is `<slug> · <scope> · <stage>`: the whole one is kept as `full`,
     // and `label` is the stage after its last ` · `, which every stub and stage read keys on as before.
-    const full = (opts && opts.label) || '(unlabelled)'
+    // TOOL-dWellOiledMachine-74 - every spawn's label ends in ` #<input print>`; the runner reads the label the
+    // print joins, so each stub and stage read keys on it as before.
+    const full = ((opts && opts.label) || '(unlabelled)').replace(/ #[0-9a-f]{8}$/, '')
     const label = full.split(' · ').pop()
     // TOOL-aOrientedCast-10 - the effort each spawn asked for, and whether its options carry the key at all.
     trace.push({ label: label, full: full, prompt: String(prompt), schema: opts && opts.schema, agentType: opts && opts.agentType,
@@ -880,21 +882,21 @@ async function runWholeScriptArms() {
   const pinRun = await runReview(Object.assign({}, SPEC, { subjects: [{ path: 'memory/builds/dXFix/spec/m.md', blob: 'abc1234', id: 'TOOL-xFix-1', rev: 3 }, { path: 'memory/builds/dXFix/spec/u.md', blob: 'abc9999', id: 'TOOL-xFix-2', rev: 1 }] }), ALL_OK)
   if (checkNoThrow(pinRun, 'pin: spec-audit synthesis')) {
     const pinSynth = pinRun.trace.filter((t) => t.label === 'synth').map((t) => t.prompt)
-    ck(pinSynth.length === 1 && pinSynth[0].indexOf('<<<SERVES\n**Serves:** spec-audit TOOL-xFix-1@rev-3 TOOL-xFix-2@rev-1\n**Caused-by:** TOOL-xFix-1\nSERVES>>>') !== -1 &&
+    ck(pinSynth.length === 1 && pinSynth[0].indexOf('<<<`SERVES`\n**Serves:** spec-audit TOOL-xFix-1@rev-3 TOOL-xFix-2@rev-1\n**Caused-by:** TOOL-xFix-1\n`SERVES`>>>') !== -1 &&
       pinSynth[0].indexOf('the reviewed spec set defines') === -1,
       'pin: the spec-audit synthesis prompt carries the rendered, pinned binding line and no composing sentence: ' + pinSynth.length + ' synthesis prompt(s)')
     // TOOL-dTrueNorth-13 AC2 — the subjects line is rendered too, between its own markers, and the
     // sentence asking the agent to compose one is gone. Against the harness TOOL-dTrueNorth-5 left, both red.
     ck(pinSynth.length === 1 &&
-      pinSynth[0].indexOf('<<<REVIEWED\nReviewed: memory/builds/dXFix/spec/m.md@abc1234, memory/builds/dXFix/spec/u.md@abc9999\nREVIEWED>>>') !== -1 &&
+      pinSynth[0].indexOf('<<<REVIEWED\nReviewed: memory/builds/dXFix/spec/m.md@abc1234, memory/builds/dXFix/spec/u.md@abc9999\n`REVIEWED`>>>') !== -1 &&
       pinSynth[0].indexOf('naming each reviewed subject') === -1,
       'design: the spec-audit synthesis prompt carries the rendered Reviewed: line and no composing sentence: ' + pinSynth.length + ' synthesis prompt(s)')
   }
   const designRun = await runReview(Object.assign({}, SPEC, { subjects: [DESIGN_A, DESIGN_B] }), ALL_OK)
   if (checkNoThrow(designRun, 'design: spec-audit synthesis')) {
     const ds = designRun.trace.filter((t) => t.label === 'synth').map((t) => t.prompt)
-    ck(ds.length === 1 && ds[0].indexOf('<<<SERVES\n**Serves:** spec-audit PLAY-dXFix-1\n**Caused-by:** PLAY-dXFix-1\nSERVES>>>') !== -1 &&
-      ds[0].indexOf('<<<REVIEWED\nReviewed: memory/builds/dXFix/build/a.md@abc1234, memory/builds/dXFix/build/b.md@def5678\nREVIEWED>>>') !== -1,
+    ck(ds.length === 1 && ds[0].indexOf('<<<`SERVES`\n**Serves:** spec-audit PLAY-dXFix-1\n**Caused-by:** PLAY-dXFix-1\n`SERVES`>>>') !== -1 &&
+      ds[0].indexOf('<<<REVIEWED\nReviewed: memory/builds/dXFix/build/a.md@abc1234, memory/builds/dXFix/build/b.md@def5678\n`REVIEWED`>>>') !== -1,
       'design: a design audit runs whole, its synthesis copying the bare id and both design subjects: ' + ds.length + ' synthesis prompt(s)')
   }
   const rs = await runReview(SPEC, ALL_OK)
@@ -913,7 +915,7 @@ async function runWholeScriptArms() {
     // ---- TOOL-aEvidencedLens-2 AC1/AC4 — the probe policy and the evidence field, spec kind only.
     ck(sf.length === 5 && sf.every((t) => {
       const at = t.prompt.indexOf('PROBE POLICY')
-      return at !== -1 && t.prompt.indexOf('PROBE POLICY', at + 1) === -1 && at > t.prompt.indexOf('LENS: ') && t.prompt.indexOf('LENS: ') !== -1 &&
+      return at !== -1 && t.prompt.indexOf('PROBE POLICY', at + 1) === -1 && at > t.prompt.indexOf('`LENS`: ') && t.prompt.indexOf('`LENS`: ') !== -1 &&
         ['scratch directory /tmp/s.', '120 seconds', 'DURABILITY', '--selftest'].every((w) => t.prompt.indexOf(w, at) !== -1)
     }) && rs.trace.filter((t) => t.label === 'synth').length === 1 && rs.trace.filter((t) => t.label === 'synth').every((t) => t.prompt.indexOf('PROBE POLICY') === -1),
       'the probe policy sits once under LENS: in every spec find: prompt, naming the scratch, the bound, the DURABILITY exception and --selftest, and not in synth')
@@ -923,11 +925,13 @@ async function runWholeScriptArms() {
       'the spec finding schema requires evidence and its return line names it; the diff schema and prompts carry neither')
     // AC6 - the rules are in the print and `scratch` is not.
     const rs2 = await runReview(Object.assign({}, SPEC, { scratch: '/tmp/s2' }), ALL_OK)
-    const ruleRe = /'Time a stated wall-clock goal once, when one run of it is bounded\.'/
-    const ruled = whole.replace(ruleRe, "'Time a stated wall-clock goal twice.'")
+    // TOOL-dWellOiledMachine-968 S5 - the rule is a unit of the section `harness.tier2-review.probe-policy`, so the
+    // reworded copy edits the rendered region, and the key moves because the print hashes that section's text.
+    const ruleRe = /Time a stated wall-clock goal once, when one run of it is bounded\./
+    const ruled = whole.replace(ruleRe, 'Time a stated wall-clock goal twice.')
     const rs3 = await runReview(SPEC, ALL_OK, ruled)
     ck(!rs2.threw && rs2.result.key === rs.result.key && ruleRe.test(whole) && ruled !== whole && !rs3.threw && rs3.result.key !== rs.result.key,
-      'the review key moves with a PROBE_RULES edit and not with scratch')
+      'the review key moves with an edit of the probe-policy section and not with scratch')
     const rw = await runReview(Object.assign({}, SPEC, { scratch: 'C:\\t\\s' }), ALL_OK)
     ck(!rw.threw && rw.trace.filter((t) => t.label.indexOf('find:') === 0).every((t) => t.prompt.indexOf('PROBE POLICY — repository /tmp/r, scratch directory C:/t/s.') !== -1) &&
       rw.trace.some((t) => t.label.indexOf('find:') === 0), 'a Windows scratch reaches the PROBE POLICY line folded to C:/t/s')
@@ -1273,7 +1277,7 @@ async function runWholeScriptArms() {
     if (!checkNoThrow(r, 'shared brief ' + what)) continue
     const bf = scanPrompts(r, 'find:')
     const bp = bf.concat(scanPrompts(r, 'verify:'))
-    const ctxLines = new Set(bp.map((t) => t.prompt.split('\n').find((l) => l.indexOf('CONTEXT: ') === 0) || '(no CONTEXT line)'))
+    const ctxLines = new Set(bp.map((t) => t.prompt.split('\n').find((l) => l.indexOf('`CONTEXT`: ') === 0) || '(no CONTEXT line)'))
     ck(bf.length > 0 && bp.length > bf.length && bp.every((t) => t.prompt.indexOf('REPO: /tmp/r') === 0) && ctxLines.size === 1 && !ctxLines.has('(no CONTEXT line)'),
       'every finder and skeptic prompt opens with the shared brief: ' + what + ' run, ' + bp.length + ' prompts, ' + ctxLines.size + ' distinct CONTEXT line(s)')
   }
@@ -1421,7 +1425,7 @@ async function runWholeScriptArms() {
     const sp = rcl.trace.find((t) => t.label === 'synth')
     const ri = sp ? sp.prompt.slice(sp.prompt.indexOf('RUN INTEGRITY')) : ''
     ck(cl.length === 1 && / — security C1 C6; correctness C2 C7; seams C3; verification C4; intent C5$/.test(cl[0]) &&
-      ri.indexOf('Checklist: 7 item(s)') !== -1,
+      ri.indexOf('`Checklist`: 7 item(s)') !== -1,
       'checklist: the log names every lens\'s share')
   }
   r = await runReview(Object.assign({}, DIFF, { checklist: ['one', 'two', 'three'] }), ALL_OK)
@@ -1462,7 +1466,7 @@ async function runWholeScriptArms() {
   r = await runReview(Object.assign({}, SPEC, { checklist: CL_STR }), ALL_OK)
   if (checkNoThrow(r, 'spec-audit checklist')) {
     const fp = scanPrompts(r, 'find:')
-    ck(scanSplit(r, SPEC_ORDER) && fp.every((t) => t.prompt.indexOf('against the spec set') !== -1),
+    ck(scanSplit(r, SPEC_ORDER) && fp.every((t) => t.prompt.indexOf('against `the` spec set') !== -1),
       'spec-audit: the checklist splits over the spec lenses')
   }
 
@@ -1528,7 +1532,7 @@ async function runWholeScriptArms() {
     const ri = sp ? sp.prompt.slice(sp.prompt.indexOf('RUN INTEGRITY')) : ''
     const fp = scanPrompts(r, 'find:')
     ck(r.logs.indexOf('by-design: 1 invariant(s) from the checklist\'s by-design block') !== -1 &&
-      ri.indexOf('By design: 1 invariant(s) from the checklist\'s by-design block.') !== -1,
+      ri.indexOf('`By` design: 1 invariant(s) from the checklist\'s by-design block.') !== -1,
       'by-design: the block is logged and stated in RUN INTEGRITY')
     ck(fp.length === 5 && fp.every((t) => t.prompt.indexOf(BD_LABEL) !== -1) &&
       fp.filter((t) => t.prompt.indexOf('BDCLASSX') !== -1).length === 1 && !sweptAsItem(fp),
@@ -1541,7 +1545,7 @@ async function runWholeScriptArms() {
     const fp = scanPrompts(r, 'find:')
     ck(r.logs.indexOf('by-design: the caller\'s byDesign') !== -1 &&
       r.logs.indexOf('by-design: 1 invariant(s) from the checklist\'s by-design block') !== -1 &&
-      ri.indexOf('By design: the caller\'s byDesign; 1 invariant(s) from the checklist\'s by-design block.') !== -1,
+      ri.indexOf('`By` design: the caller\'s byDesign; 1 invariant(s) from the checklist\'s by-design block.') !== -1,
       'by-design: a caller byDesign beside a block logs both sources, and RUN INTEGRITY names both')
     ck(fp.length === 5 && fp.every((t) => t.prompt.indexOf('Known and tracked — do not re-report:\nBDCALLERX\n' + BD_LABEL) !== -1) &&
       !sweptAsItem(fp),
@@ -1557,7 +1561,7 @@ async function runWholeScriptArms() {
     const ri = sp ? sp.prompt.slice(sp.prompt.indexOf('RUN INTEGRITY')) : ''
     ck(r.logs.some((l) => l.indexOf('`checklist` was supplied with no item') !== -1) &&
       r.logs.indexOf('by-design: none supplied — no caller byDesign and a block of 0') !== -1 &&
-      ri.indexOf('By design: none supplied — no caller byDesign and a block of 0.') !== -1,
+      ri.indexOf('`By` design: none supplied — no caller byDesign and a block of 0.') !== -1,
       'by-design: a remainder of header lines alone is zero items, and a block of 0 is said')
   }
 
@@ -1623,7 +1627,7 @@ async function runWholeScriptArms() {
     const sp = run.trace.find((t) => t.label === 'synth')
     if (!sp) return []
     const sec = sp.prompt.split('UNVERIFIED findings')[0]
-    return sec.slice(sec.indexOf('CONFIRMED findings')).split('\n- id=').slice(1)
+    return sec.slice(sec.indexOf('`CONFIRMED` findings')).split('\n- id=').slice(1)
   }
   // ---- AC1: one diff-kind and one spec-kind run; every verify prompt carries each finding's fix.
   const rfd = await runReview(DIFF, buildStubs({ 'find:': buildFixLens }))
@@ -1725,7 +1729,7 @@ async function runWholeScriptArms() {
   const scanRubric = (p) => {
     // Anchored on the rubric's own opening: TOOL-aEvidencedLens-4's spec acquire sentence names the
     // rubric ("graded by the SEVERITY RUBRIC below"), and a bare-name search took that line instead.
-    const i = p.indexOf('SEVERITY RUBRIC - grade')
+    const i = p.indexOf('`SEVERITY` RUBRIC - grade')
     const j = i === -1 ? -1 : p.indexOf(RUBRIC_END, i)
     return j === -1 ? null : p.slice(i, j + RUBRIC_END.length)
   }
@@ -1824,7 +1828,7 @@ async function runWholeScriptArms() {
     ck(rl.logs.some((l) => l.indexOf('WARNING: intensity light') === 0 && l.indexOf('security') !== -1 && l.indexOf('intent') !== -1 && l.indexOf('NOT run') !== -1) &&
       /Intensity: light[^\n]*security[^\n]*intent[^\n]*NOT run/.test(lri) && lsp.prompt.indexOf('intensity light, raw') !== -1,
       'intensity: a light run announces its skipped lenses in the log and RUN INTEGRITY')
-    ck(!!fsp && fsp.prompt.indexOf('intensity full, raw') !== -1 && fri.indexOf('NOT run') === -1 && fri.indexOf('Intensity:') === -1 &&
+    ck(!!fsp && fsp.prompt.indexOf('intensity full, raw') !== -1 && fri.indexOf('NOT run') === -1 && fri.indexOf('`Intensity`:') === -1 &&
       !rf.logs.some((l) => l.indexOf('intensity light') !== -1),
       'intensity: a light run announces its skipped lenses: a full run names intensity full and no skipped lens')
     // ---- AC7: the key differs by intensity; a full-key correctness file is dispatched in a light run,
@@ -2151,7 +2155,7 @@ async function runLedgerArms() {
     }
     if (what === 'complete') {
       const sp = r.trace.find((t) => t.label === 'synth')
-      synthPromptShape = !!sp && sh.length > 0 && sp.prompt.indexOf('<<<SHAPE\n' + sh + '\nSHAPE>>>') !== -1 &&
+      synthPromptShape = !!sp && sh.length > 0 && sp.prompt.indexOf('<<<SHAPE\n' + sh + '\n`SHAPE`>>>') !== -1 &&
         sh.indexOf(' raw=5 confirmed=5 refuted=0 merged=0 unverified=0 ') !== -1 && sh.indexOf(' agents=11 ') !== -1
     }
   }
@@ -2306,7 +2310,7 @@ async function runLedgerArms() {
       extractFoldLine(t.prompt, 'memory/builds/dXFix/spec/three.md') === '  - memory/builds/dXFix/spec/three.md: no prevBlob was supplied - review this file whole'),
       'fold: a round-2 spec run carries each subject\'s FOLD DIFF line in every find: and verify: prompt')
     ck(r.logs.some((l) => l.indexOf('WARNING:') === 0 && l.indexOf('three.md') !== -1) && !r.logs.some((l) => l.indexOf('WARNING:') === 0 && /\b(one|two)\.md/.test(l)) &&
-      extractIntegrity(r).indexOf('fold diff: 2 of 3 subject(s) carried prevBlob.') !== -1,
+      extractIntegrity(r).indexOf('`fold` diff: 2 of 3 subject(s) carried prevBlob.') !== -1,
       'fold: a WARNING names the subject lacking prevBlob, and RUN INTEGRITY says 2 of 3')
   }
   r = await runReview(Object.assign({}, SPEC, { round: 2 }), ALL_OK)
@@ -2323,7 +2327,7 @@ async function runLedgerArms() {
   if (checkNoThrow(r, 'fold moved')) {
     const ri = extractIntegrity(r)
     ck(r.logs.some((l) => l.indexOf('WARNING: memory/builds/dXFix/spec/m.md MOVED') === 0 && l.indexOf('abc1234') !== -1 && l.indexOf(MOVED40) !== -1) && !r.logs.some((l) => l.indexOf('u.md MOVED') !== -1) &&
-      scanPrompts(r, 'find:').length === 5 && scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  blob abc1234  MOVED since pinned, now ' + MOVED40) !== -1 && t.prompt.indexOf('  - memory/builds/dXFix/spec/u.md  blob abc9999\n') !== -1) &&
+      scanPrompts(r, 'find:').length === 5 && scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  `blob` abc1234  MOVED since pinned, now ' + MOVED40) !== -1 && t.prompt.indexOf('  - memory/builds/dXFix/spec/u.md  `blob` abc9999\n') !== -1) &&
       ri.indexOf('m.md MOVED from pinned abc1234 to ' + MOVED40) !== -1 && ri.indexOf('UNCHECKED, no usable current blob: memory/builds/dXFix/spec/u.md.') !== -1,
       'fold: a moved and an unusable blob: the WARNING, the MOVED SUBJECT line and RUN INTEGRITY name each')
     const pp = r.trace.find((t) => t.label === 'resume:probe')
@@ -2334,7 +2338,7 @@ async function runLedgerArms() {
       'fold: the spec probe asks for hash-object per subject with blobs optional, and no prompt carries the fixed BLOCKER')
   }
   r = await runReview(TWO, buildStubs({ 'resume:probe': null }))
-  if (checkNoThrow(r, 'fold null probe')) ck(extractIntegrity(r).indexOf('move check: the resume probe died') !== -1, 'fold: a null probe reads as the resume probe died, never as no move')
+  if (checkNoThrow(r, 'fold null probe')) ck(extractIntegrity(r).indexOf('`move` check: the resume probe died') !== -1, 'fold: a null probe reads as the resume probe died, never as no move')
   r = await runReview(TWO, ALL_OK)
   if (checkNoThrow(r, 'fold no blobs key')) {
     const ri = extractIntegrity(r)
@@ -2348,14 +2352,14 @@ async function runLedgerArms() {
   r = await runReview(PAIR, buildStubs({ 'resume:probe': Object.assign(buildProbe(), { blobs: [{ path: 'memory/builds/dXFix/spec/m.md', now: SAME40 }, { path: 'memory/builds/dXFix/spec/v.md', now: MOVED40 }] }) }))
   if (checkNoThrow(r, 'fold unmoved beside moved')) {
     ck(!r.logs.some((l) => l.indexOf('m.md MOVED') !== -1) && r.logs.some((l) => l.indexOf('WARNING: memory/builds/dXFix/spec/v.md MOVED') === 0) &&
-      scanPrompts(r, 'find:').length === 5 && scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  blob abc1234\n') !== -1),
+      scanPrompts(r, 'find:').length === 5 && scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  `blob` abc1234\n') !== -1),
       'fold: a now beginning with the pin is NOT MOVED beside a moved subject: no WARNING and no MOVED suffix')
   }
   r = await runReview(Object.assign({}, SPEC, { subjects: [{ path: 'memory/builds/dXFix/spec/m.md', blob: 'abc1234', id: 'TOOL-xFix-1', rev: 1 }] }),
     buildStubs({ 'resume:probe': Object.assign(buildProbe(), { blobs: [{ path: 'memory/builds/dXFix/spec/m.md', now: SAME40 }] }) }))
   if (checkNoThrow(r, 'fold unmoved alone')) {
     ck(!r.logs.some((l) => l.indexOf('m.md MOVED') !== -1) && scanPrompts(r, 'find:').length === 5 &&
-      scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  blob abc1234\n') !== -1) && extractIntegrity(r).indexOf('no checked subject moved') !== -1,
+      scanPrompts(r, 'find:').every((t) => t.prompt.indexOf('  - memory/builds/dXFix/spec/m.md  `blob` abc1234\n') !== -1) && extractIntegrity(r).indexOf('`no` checked subject moved') !== -1,
       'fold: the sole subject, unmoved, reads no checked subject moved in RUN INTEGRITY')
   }
   const deriveFoldKey = async (pb) => {
@@ -2423,7 +2427,7 @@ async function runWalkArms() {
   const WD = Object.assign({}, SPEC, { preset: 'whole-design', subjects: [{ path: 'memory/builds/dXFix/build/d.md', blob: 'abc1234', id: 'PLAY-dXFix-1' }],
     walk: { items: ITEMS, scenarios: SCEN, run: 1, keySha: KEY } })
   const readCells = (prompt) => {
-    const at = prompt.indexOf('CELLS of your slice')
+    const at = prompt.indexOf('`CELLS` of your slice')
     return at === -1 ? [] : prompt.slice(at).split('\n').slice(1).filter((l) => l.indexOf('  - ') === 0).map((l) => l.slice(4).split(' · '))
   }
   const buildWalker = (over) => (label, prompt) => {
@@ -2516,7 +2520,8 @@ async function runWalkArms() {
   const unseeded = r.trace.filter((t) => t.label.indexOf('find:') === 0)
   ck(unseeded.length === 5 && unseeded.every((t) => t.prompt.indexOf('SHA-256') === -1 && !/[0-9a-f]{64}/.test(t.prompt)),
     'walk: under seed none no walker prompt carries a SHA-256: ' + unseeded.length + ' walker(s)')
-  ck(src.split('\n').filter((l) => /\bconst WALK_RULES\b/.test(l)).length === 1, 'walk: the harness defines WALK_RULES once')
+  // TOOL-dWellOiledMachine-968 S5 - the walk rules are the units of one rendered section, keyed once in PROMPTS.
+  ck(src.split('\n').filter((l) => /^\s*"harness\.tier2-review\.walk-brief": \{/.test(l)).length === 1, 'walk: the harness holds the walk-brief section once')
   // ---- TOOL-dFairHearing-43 AC7: the spaced-repo quoting over every preset the harness ships, here beside WD and its
   // walker stubs: each run holds a `git -C` and every one is quoted. The diff kind is the `FH40 AC19` arm. The round-2
   // fold's subject is the THREE fixture's first, `prevBlob` unequal to its blob. RED on the quotes stripped from the
@@ -2554,7 +2559,7 @@ async function runPresetArms() {
   const SL = readLiteral('SPEC_LENSES')
   const scanFinds = (run) => run.trace.filter((t) => t.label.indexOf('find:') === 0)
   const checkBriefs = (finds, lenses) => finds.length === 5 && lenses.length === 5 &&
-    finds.every((t, i) => t.label === 'find:' + lenses[i].key && t.prompt.indexOf('LENS: ' + lenses[i].brief + '\n') !== -1)
+    finds.every((t, i) => t.label === 'find:' + lenses[i].key && t.prompt.indexOf('`LENS`: ' + lenses[i].brief + '\n') !== -1)
   const rd = await runReview(Object.assign({}, DESIGN, { preset: 'design-audit' }), ALL_OK)
   const ru = await runReview(DESIGN, ALL_OK)
   const rx = await runReview(Object.assign({}, DESIGN, { preset: 'unit-spec' }), ALL_OK)
@@ -2633,7 +2638,7 @@ async function runOptInArms() {
     const want = SL.length === 5 && OL.length === 1 ? [SL[0], SL[1], SL[2], OL[0], SL[4]] : []
     const r2 = await runReview(SWAP, ALL_OK, top.src)
     const f2 = scanFinds(r2)
-    ck(!r2.threw && want.length === 5 && f2.length === 5 && f2.every((t, i) => t.label === 'find:' + want[i].key && t.prompt.indexOf('LENS: ' + want[i].brief + '\n') !== -1) &&
+    ck(!r2.threw && want.length === 5 && f2.length === 5 && f2.every((t, i) => t.label === 'find:' + want[i].key && t.prompt.indexOf('`LENS`: ' + want[i].brief + '\n') !== -1) &&
       want.map((L) => L.key).join(' ') === 'coherence grounding reuse topology failure-envelope',
       'optIn: AC2 a unit-spec swap runs topology in the blast-radius slot, five finders in order: ' + (r2.threw || f2.map((t) => t.label).join(' ')))
     const sp2 = r2.trace.find((t) => t.label === 'synth')
@@ -2852,13 +2857,13 @@ async function runTwinArms() {
   if (checkNoThrow(rs, 'twins shown') && checkNoThrow(rh, 'twins hidden')) {
     const ss = scanSynthCall(rs)
     const sh = scanSynthCall(rh)
-    const refBlock = ss.prompt.slice(ss.prompt.indexOf('REFUTED findings'), ss.prompt.indexOf('SAME-ADDRESS PAIRS'))
-    ck(refBlock.indexOf('- id=2 [high] lens=security a.js:12 — security claim at a.js:12 | refuted because: by design') !== -1 &&
-      ss.prompt.indexOf('- confirmed id=1 and refuted id=2, both at a.js 10') !== -1 &&
-      ss.prompt.indexOf('refuted findings shown: 1; same-address pairs shown: 1.') !== -1 &&
+    const refBlock = ss.prompt.slice(ss.prompt.indexOf('`REFUTED` findings'), ss.prompt.indexOf('`SAME`-ADDRESS PAIRS'))
+    ck(refBlock.indexOf('- `id`=2 [high] lens=security a.js:12 — security claim at a.js:12 | refuted because: by design') !== -1 &&
+      ss.prompt.indexOf('- `confirmed` id=1 and refuted id=2, both at a.js 10') !== -1 &&
+      ss.prompt.indexOf('`refuted` findings shown: 1; same-address pairs shown: 1.') !== -1 &&
       ss.schema.required.indexOf('twinFlags') !== -1 && !!ss.schema.properties.twinFlags,
       'twins: a shown run hands id 2\'s claim and reason, the pair 1/2, both counts in RUN INTEGRITY, and a schema requiring twinFlags')
-    ck(sh.prompt.length > 0 && sh.prompt.indexOf('REFUTED findings') === -1 && sh.prompt.indexOf('SAME-ADDRESS PAIRS') === -1 &&
+    ck(sh.prompt.length > 0 && sh.prompt.indexOf('`REFUTED` findings') === -1 && sh.prompt.indexOf('`SAME`-ADDRESS PAIRS') === -1 &&
       sh.prompt.indexOf('twinFlags') === -1 && sh.schema.required.indexOf('twinFlags') === -1 && !('twinFlags' in sh.schema.properties) &&
       !('twinFlags' in rh.result) && !('twinPairs' in rh.result),
       'twins: the hidden run hands neither block, a schema without twinFlags, and returns neither field')
@@ -2879,7 +2884,7 @@ async function runTwinArms() {
   const rd = await runTwins('shown', { 2: { verdict: 'refuted', reason: 'duplicate of id=1' } }, [])
   if (checkNoThrow(rd, 'twins merged'))
     ck(rd.result.merged === 1 && rd.result.twinPairs === 0 &&
-      scanSynthCall(rd).prompt.indexOf('SAME-ADDRESS PAIRS (a confirmed and a refuted finding citing one address):\n  (none)') !== -1,
+      scanSynthCall(rd).prompt.indexOf('`SAME`-ADDRESS PAIRS (a confirmed and a refuted finding citing one address):\n  (`none`)') !== -1,
       'twins: id 2 refuted as a duplicate of id 1 hands no pair, and the block reads (none)')
 }
 
@@ -3076,10 +3081,10 @@ async function runTwinRunArms() {
     ck(tw.agreed === 1 && tw.onlyA === 9 && tw.onlyB === 4 && (tw.a || []).join(',') === '1,2,3,4,5,6,7,8,9,10' && (tw.b || []).join(',') === '11,12,13,14,15',
       'twin: ids 3 and 12 in one item read agreed 1, and a and b list each run\'s confirmed ids: ' + JSON.stringify(rt.result.twin))
     const sp = (rt.trace.find((t) => t.label === 'synth') || { prompt: '' }).prompt
-    ck(sp.indexOf('\n\nTWIN RUN - ') !== -1 && sp.indexOf('<<<TWIN\nreview-twin runs=2 a=1-10 b=11-15\nTWIN>>>') !== -1 && sp.indexOf(' lens=correctness run=a correctness.js:1 — ') !== -1 &&
-      sp.indexOf('- run a id=3 and run b id=12, both at correctness.js 1') !== -1, 'twin: the synthesis prompt carries the TWIN RUN block, each finding\'s run, the pair 3/12 and the review-twin line between markers')
+    ck(sp.indexOf('\n\n`TWIN` RUN - ') !== -1 && sp.indexOf('<<<TWIN\nreview-twin runs=2 a=1-10 b=11-15\nTWIN>>>') !== -1 && sp.indexOf(' lens=correctness run=a correctness.js:1 — ') !== -1 &&
+      sp.indexOf('- `run` a id=3 and run b id=12, both at correctness.js 1') !== -1, 'twin: the synthesis prompt carries the TWIN RUN block, each finding\'s run, the pair 3/12 and the review-twin line between markers')
     const su = (ru.trace.find((t) => t.label === 'synth') || { prompt: '' }).prompt
-    ck(su.length > 0 && su.indexOf('TWIN RUN') === -1 && su.indexOf('review-twin') === -1 && su.indexOf(' run=') === -1 && ru.result.twin === null,
+    ck(su.length > 0 && su.indexOf('`TWIN` RUN') === -1 && su.indexOf('review-twin') === -1 && su.indexOf(' run=') === -1 && ru.result.twin === null,
       'twin: an untwinned run\'s synthesis prompt carries neither the block nor the line, and its return reads twin null')
   }
   // ---- AC9: a run-b confirmed id in no item nulls blockers and twin, and the note names it.
@@ -3157,7 +3162,7 @@ async function runDispositionArms() {
     ck(skepticPrompts(ra).length === 5 && JSON.stringify(skepticPrompts(rc)) === JSON.stringify(skepticPrompts(ra)) && rc.result.key === ra.result.key &&
       skepticPrompts(ra).every((p) => p.indexOf('judge its proposed fix by the defect\'s CLASS') !== -1 &&
       p.indexOf('"instance" when it cures the cited instance and leaves another of its class standing') !== -1 &&
-      p.indexOf('fixVerdict:"sound"|"unsound"|"none"|"instance", fixNote') !== -1),
+      p.indexOf('fixVerdict:"sound"|"unsound"|"none"|"`instance`", fixNote') !== -1),
       'fixJudge: class hands the absent run\'s skeptic prompts, the class question with the instance verdict, and derives its key')
   }
   // ---- AC3: an instance verdict with a note is the fix under `class`, and not judged under `instance`.
@@ -3172,7 +3177,7 @@ async function runDispositionArms() {
     const c2 = r3c.result.confirmedFindings.find((e) => e.id === 2) || {}
     const i2 = r3i.result.confirmedFindings.find((e) => e.id === 2) || {}
     ck(c2.fix === 'cure every instance' && c2.fixVerdict === 'instance' &&
-      synthCall(r3c).prompt.indexOf('fixes on confirmed findings: 4 judged sound, 0 judged UNSOUND, 1 judged INSTANCE-ONLY') !== -1 &&
+      synthCall(r3c).prompt.indexOf('`fixes` on confirmed findings: 4 judged sound, 0 judged UNSOUND, 1 judged INSTANCE-ONLY') !== -1 &&
       synthCall(r3c).prompt.indexOf('fix: judged INSTANCE-ONLY by the skeptic, whose class-level fix is: cure every instance') !== -1,
       'fixJudge: under class an instance fix gives way to its note, and RUN INTEGRITY counts one instance-only fix')
     ck(i2.fix === 'f' && i2.fixVerdict === null && synthCall(r3i).prompt.indexOf('INSTANCE-ONLY') === -1 &&
@@ -3183,7 +3188,7 @@ async function runDispositionArms() {
   r = await runReview(Object.assign({}, DIFF, { unclassed: 'maybe' }), ALL_OK)
   ck(!!r.threw && r.threw.indexOf('tier2-review: `unclassed` must be one of refuse | reason | owner-rules') === 0 && r.trace.length === 0,
     'unclassed: maybe is refused before any spawn, naming the three values')
-  ck(synthCall(ra).prompt.indexOf('\nunclassed: refuse - none is refused') !== -1, 'unclassed: absent, the synthesis prompt states refuse')
+  ck(synthCall(ra).prompt.indexOf('\n`unclassed`: refuse - `none` is refused') !== -1, 'unclassed: absent, the synthesis prompt states refuse')
   // ---- TOOL-dDeclaredLoop-20 AC4: `trigger`, a closed set checked beside `unclassed`, rides the review-shape
   // line after `out-tokens=` with the three cost fields printing `-`. RED against the base harness, whose line
   // ends at out-tokens and which reads no `trigger`.
@@ -3201,7 +3206,7 @@ async function runDispositionArms() {
     'gateManifest: absent, the probe is told to read the rendered default gate-legs.json')
   const r5 = await runReview(DIFF, buildStubs({ synth: buildDisposingSynth((ids) => ids.map((id) => ({ id: id, disposition: 'gate:memory hygiene' }))) }))
   if (checkNoThrow(r5, 'no legs'))
-    ck(r5.logs.some((l) => l.indexOf('WARNING: no leg manifest was read from ') === 0) && synthCall(r5).prompt.indexOf('Leg names: no leg manifest was read') !== -1 &&
+    ck(r5.logs.some((l) => l.indexOf('WARNING: no leg manifest was read from ') === 0) && synthCall(r5).prompt.indexOf('`Leg` names: no leg manifest was read') !== -1 &&
       r5.result.dispositions === null && r5.result.dispositionFault.indexOf('id 1 is "gate:memory hygiene", and no leg manifest was read') !== -1,
       'gateManifest: a probe returning no legs is logged and stated, and gate:memory hygiene is refused')
   // ---- AC6: two slug-led items and one with no slug; one leg; the four forms; the schema requires the field.
@@ -3210,7 +3215,7 @@ async function runDispositionArms() {
   const r6 = await runReview(CL, buildStubs(LEGS))
   if (checkNoThrow(r6, 'dispositions block')) {
     const s6 = synthCall(r6)
-    ck(s6.prompt.indexOf('Class slugs (2): alpha-one, beta-two.') !== -1 && s6.prompt.indexOf('Leg names (1), one per line:\n  - memory hygiene\n') !== -1 &&
+    ck(s6.prompt.indexOf('`Class` slugs (2): alpha-one, beta-two.') !== -1 && s6.prompt.indexOf('`Leg` names (1), one per line:\n  - memory hygiene\n') !== -1 &&
       ['class:<slug>', 'gate:<leg>', 'new:<slug>', 'none'].every((f) => s6.prompt.indexOf('\n- ' + f + ' - ') !== -1) &&
       s6.schema.required.indexOf('dispositions') !== -1 && !!s6.schema.properties.dispositions,
       'dispositions: the synthesis is handed two slugs, no C<n>, one leg and the four forms, and its schema requires dispositions')
@@ -3436,7 +3441,7 @@ async function runLensYieldArms() {
   if (checkNoThrow(r, 'lens yield spec block')) {
     const sp = r.trace.find((t) => t.label === 'synth')
     const at = sp ? sp.prompt.indexOf('<<<LENS YIELD\n') : -1
-    const end = at === -1 ? -1 : sp.prompt.indexOf('\nLENS YIELD>>>', at)
+    const end = at === -1 ? -1 : sp.prompt.indexOf('\n`LENS` YIELD>>>', at)
     const block = end === -1 ? '' : sp.prompt.slice(at, end)
     const keys = scanYield(r, 5) ? r.result.lensYield.map((e) => e.lens) : []
     ck(keys.length === 5 && block !== '' && sp.prompt.indexOf('precision 1.00. \n\nLENS YIELD') !== -1 &&
@@ -3500,7 +3505,7 @@ async function runRolesArms() {
   const rdf = await runReview(Object.assign({}, DIFF, { roles: { diffFinder: 'gov-reviewer' } }), ALL_OK)
   if (checkNoThrow(rdf, 'roles finder only')) {
     const judges = scanStage(rdf, 'find:').concat(scanStage(rdf, 'verify:'))
-    ck(judges.length === 10 && judges.every((t) => t.prompt.indexOf('Write no file') !== -1 && t.prompt.indexOf('DURABILITY') === -1),
+    ck(judges.length === 10 && judges.every((t) => t.prompt.indexOf('`Write` no file') !== -1 && t.prompt.indexOf('DURABILITY') === -1),
       'roles: under a finder role, every finder and every untyped skeptic is told to write no file')
   }
   r = await runReview(Object.assign({}, DIFF, { roles: { diffFinder: 'gov-reviewer' } }), buildStubs({ 'find:': null }))
@@ -3515,15 +3520,15 @@ async function runRolesArms() {
   if (checkNoThrow(r, 'roles synthesis only, lenses dead'))
     ck(r.result.durable === true, 'roles: a synthesis role with every lens dead returns durable true')
   // ---- S5: a roled stage omits its role's posture and keeps every protocol sentence.
-  const scanPosture = (run) => scanStage(run, 'find:').every((t) => t.prompt.indexOf('You are the ') === -1 && t.prompt.indexOf('No speculation, no style nits') === -1) &&
-    scanStage(run, 'verify:').every((t) => t.prompt.indexOf('You are an adversarial skeptic') === -1 && t.prompt.indexOf('try hard to REFUTE') === -1)
+  const scanPosture = (run) => scanStage(run, 'find:').every((t) => t.prompt.indexOf('You are the ') === -1 && t.prompt.indexOf('`No` speculation, no style nits') === -1) &&
+    scanStage(run, 'verify:').every((t) => t.prompt.indexOf('`You` are an adversarial skeptic') === -1 && t.prompt.indexOf('try hard to REFUTE') === -1)
   const scanProtocol = (run) => scanStage(run, 'verify:').length > 0 &&
-    scanStage(run, 'verify:').every((t) => t.prompt.indexOf('SEVERITY RUBRIC') !== -1 && t.prompt.indexOf('WHEN YOU CANNOT ESTABLISH A FINDING') !== -1)
+    scanStage(run, 'verify:').every((t) => t.prompt.indexOf('`SEVERITY` RUBRIC') !== -1 && t.prompt.indexOf('`WHEN` YOU CANNOT ESTABLISH A FINDING') !== -1)
   if (rsf.result) {
     const full = await runReview(Object.assign({}, ABSW, { roles: FULL }), ALL_OK)
     ck(!full.threw && scanPosture(full) && scanPosture(rsf), 'roles: no roled finder or skeptic prompt restates its role\'s posture, on either kind')
     ck(!full.threw && scanProtocol(full) && scanProtocol(rsf) && scanStage(full, 'find:').length === 5 &&
-      scanStage(full, 'find:').every((t) => t.prompt.indexOf('Review ONLY the diff named under SUBJECT above') !== -1 && t.prompt.indexOf('Nothing outside the diff.') !== -1) &&
+      scanStage(full, 'find:').every((t) => t.prompt.indexOf('Review ONLY the diff named under SUBJECT above') !== -1 && t.prompt.indexOf('`Nothing` outside the diff.') !== -1) &&
       scanStage(rsf, 'find:').every((t) => t.prompt.indexOf('For EACH subject listed under SUBJECT above') !== -1 && t.prompt.indexOf('PROBE POLICY') !== -1),
       'roles: every roled prompt keeps the acquire step, the probe policy, the rubric and the cannot-establish rule')
   }
@@ -3566,10 +3571,10 @@ async function runRolesArms() {
   const extractSynthPrompt = (run) => (scanStage(run, 'synth')[0] || { prompt: '' }).prompt
   if (rsy.result) {
     const p = extractSynthPrompt(rsy)
-    ck(p.split('Roles: finders').length === 2 && p.indexOf('lens notes') !== -1 && p.indexOf('lens notes') < p.indexOf('Roles: finders'),
+    ck(p.split('`Roles`: finders').length === 2 && p.indexOf('lens notes') !== -1 && p.indexOf('lens notes') < p.indexOf('`Roles`: finders'),
       'roles: a synthesis role puts one Roles clause after the lens-notes clause')
   }
-  ck(extractSynthPrompt(r).length > 0 && extractSynthPrompt(r).indexOf('Roles:') === -1, 'roles: a classic run\'s synthesis prompt carries no Roles clause')
+  ck(extractSynthPrompt(r).length > 0 && extractSynthPrompt(r).indexOf('`Roles`:') === -1, 'roles: a classic run\'s synthesis prompt carries no Roles clause')
 }
 
 // ---- TOOL-dFairHearing-13: the lens catalogue and its render (AC1, AC4, AC7) ---------------------
@@ -4177,5 +4182,20 @@ if [ "$executed" -lt "$FLOOR_ASSERTIONS" ]; then
   exit 1
 fi
 n=$executed
+
+# ---- TOOL-dWellOiledMachine-8 AC5 - the unit harness's null path is the shared deferral, and a return kept
+# under its label spawns nothing. A second runner, since run.js above evaluates the review harness's prelude
+# alone: this one evaluates the whole unit harness with a stub `agent()` that counts its spawns. Its two arms
+# are counted here, beside the floor above, and an arm that never ran is a failure. RED on the null path
+# as it stood before the unit (a bare `committed: false`), and on a harness that spawns past a kept return.
+UNIT_FILE="$KIT_REL/unattended-unit.js"
+unit_out=$(node "$HERE/unit-harness-probe.js" "$ROOT/$UNIT_FILE")
+printf '%s\n' "$unit_out"
+unit_ok=$(grep -c '^ok ' <<<"$unit_out")
+if [ "$unit_ok" != 3 ]; then
+  echo "FAIL the unit harness's DM8 and DM74 arms passed $unit_ok of 3"
+  rc=1
+fi
+n=$((n + unit_ok))
 [ "$rc" = 0 ] && echo "PASS ($n assertions)"
 exit $rc

@@ -55,7 +55,7 @@ The pages under `help/reference/` are rendered, never written by hand, each from
 defines what it documents, so a page cannot say something its row does not. In gov's checkout,
 `python tools/playbook/render_playbook.py --reference` writes them, and
 `python tools/playbook/render_playbook.py --reference --check` exits 1 naming each page that differs from
-its render. <!-- usage: script:tools/playbook/render_playbook.py 915d9434 -->
+its render. <!-- usage: script:tools/playbook/render_playbook.py a8e62710 -->
 
 Each page is declared by one row of `tools/playbook/references.toml`, naming the registry, an `h1` line
 saying what the page documents, the reader that returns its rows, the page, and the `unit` the page

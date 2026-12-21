@@ -194,7 +194,7 @@ def run_git(repo, argv, stdin=None):
 
 #: The keys read where no trailer key table is installed, or the one installed holds no `[[trailer]]`
 #: row (TOOL-dDeclaredLoop-40): a closed list, each a row of the playbook kit's table, never joined to it.
-FLOOR_KEYS = ("Pass", "Decided", "Gov-Transition", "Gov-Policy", "Red-fix", "Commit-Checked")
+FLOOR_KEYS = ("Pass", "Decided", "Gov-Transition", "Gov-Policy", "Red-fix", "Commit-Checked", "Gov-Act")
 _floor_noted = False
 
 

@@ -1180,16 +1180,24 @@ def derive_verdicts(corpus: Corpus, conf: Conf) -> list:
 
     # V10 — the closeout join, RETROACTIVE over every finished build. A REOPEN counts as that ask's
     # KEEP: the row exists, somebody looked, and the question this verdict asks is whether anybody
-    # did.
+    # did. On an ask that derives OPEN, any other status row is a BLOCKED or DEFERRED whose target
+    # went terminal: nobody has looked since that hold released (TOOL-dWellOiledMachine-997).
     for parsed in corpus.files:
         if corpus.builds.get(parsed.slug) not in TERMINAL:
             continue
         for ask in parsed.asks:
-            if fold.statuses.get(ask.id) == "OPEN" and not drows.get(ask.id):
-                out.append(Verdict(10, f"{ask.path}:{ask.line}: build `{parsed.slug}` is "
-                                       f"{corpus.builds.get(parsed.slug)} and {ask.id} derives OPEN "
-                                       f"with no status row in any of the {len(corpus.files)} "
-                                       f"file(s) read", (ask.path,)))
+            rows = drows.get(ask.id, [])
+            if fold.statuses.get(ask.id) != "OPEN" or any(r.verb in ("KEEP", "REOPEN") for r in rows):
+                continue
+            state = "with no status row"
+            if rows:
+                hold = min(rows, key=lambda r: (r.value, r.verb))
+                state = (f"and its {hold.verb} hold on {hold.value} released when that target went "
+                         f"terminal, with no KEEP row")
+            out.append(Verdict(10, f"{ask.path}:{ask.line}: build `{parsed.slug}` is "
+                                   f"{corpus.builds.get(parsed.slug)} and {ask.id} derives OPEN "
+                                   f"{state} in any of the {len(corpus.files)} "
+                                   f"file(s) read", (ask.path,)))
 
     # V13 — the clause tail's own grammar, over BOTH row kinds. Not forward-only: a malformed
     # clause is a value nobody can read at any date, and a legacy row carries no clause at all, so
@@ -2322,6 +2330,18 @@ def run_arms(report: bool = True) -> list:
             [_parse_fixture("aFoo", asks=[clean_ask],
                             rows=[render_sev_row("EXMP-aFoo-1", "LOW", "w")])],
             builds={"aFoo": "CLOSED"})))
+    # The target is a CLOSED spec, so the hold has released and the ask derives OPEN either way.
+    def build_hold_fixture(row):
+        return ([_parse_fixture("aFoo", asks=[clean_ask],
+                                rows=[render_sev_row("EXMP-aFoo-1", "LOW", "w"), row])],
+                [_build_spec("EXMP-aFoo-9", "CLOSED")], {"aFoo": "CLOSED"})
+
+    arm("V10 — a finished build's ask whose only hold released", "[10]",
+        lambda: str(_read_codes(*build_hold_fixture(
+            render_status_row("DEFERRED", "EXMP-aFoo-1", "w", "EXMP-aFoo-9")))))
+    arm("the same ask carrying a KEEP in place of the released hold is NOT V10", "[]",
+        lambda: str(_read_codes(*build_hold_fixture(
+            render_status_row("KEEP", "EXMP-aFoo-1", "w")))))
     arm("a REOPEN counts as that ask's KEEP, so V10 does NOT fire", "[11]",
         lambda: str(_read_codes(
             [_parse_fixture("aFoo", asks=[clean_ask],

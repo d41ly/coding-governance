@@ -1,0 +1,15 @@
+{
+  "name": "inflight-launched",
+  "purpose": "re-keys a Workflow call's reserved slots to the run its response names",
+  "event": "PostToolUse",
+  "matcher": "Workflow",
+  "marker": "inflight.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["inflight.py", "launched"],
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "runtime.agents-in-flight"
+}

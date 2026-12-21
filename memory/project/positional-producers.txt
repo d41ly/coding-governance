@@ -13,4 +13,3 @@ tools/workflows/replay_scorer.py	"""`<path>:<line>` of each pairing comprehensio
 tools/workflows/replay_scorer.py	Each item is `{id, path, line}`, path and line None when the item is UNSCORABLE; in `spec-audit`	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/tier2-review.template.js	// (b) COLLISION — two findings at one file:line are entirely normal when two lenses read the same	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/tier2-review.template.js	// integer id, never by `ref` (two findings at one file:line would collapse into one row).	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-tools/workflows/tier2-review.template.js	`Then re-run the finding's evidence under the PROBE POLICY above: run the command it names, or re-read the path and line it names, and say in \`reason\` what you observed.\n` +	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

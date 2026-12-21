@@ -31,7 +31,7 @@ role = "project-owned"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/cleanup/SKILL.md"
+to = "{skill_home}/cleanup/SKILL.md"
 placeholders = ["KIT_DIR"]
 
 [adopt]
@@ -50,7 +50,7 @@ argv = ["bash", "{kit}/adopt-branch-reconcile.sh", "--check"]
 
 [[outcome]]
 code = 0
-probe = { must_exist = ".claude/skills/cleanup/SKILL.md" }
+probe = { must_exist = "{skill_home}/cleanup/SKILL.md" }
 means = "adopted"
 
 # THE SKILL'S WIRING LEG SHIPS: its subject is the target's own rendered Skill, which goes stale when
@@ -73,5 +73,5 @@ ceiling = 300
 
 # ONE [[lf_pin]], for the rendered Skill, which its own leg byte-compares.
 [[lf_pin]]
-pattern = ".claude/skills/cleanup/SKILL.md"
+pattern = "{skill_home}/cleanup/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"

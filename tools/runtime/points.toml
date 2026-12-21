@@ -1,0 +1,356 @@
+# points.toml — the point registry (I4, TOOL-dWellOiledMachine-20). Read by points.py beside it, and by the
+# playbook kit's tag_index.extract_point, which mints `point.<seg>...` from each row's `name`.
+#
+# One [[point]] row per extension point: `name` (point.<seg>(.<seg>)*), `purpose` (what registers there) and
+# `contract` (what an adapter at it must do). One [[adapter]] row per adapter: `point`, naming a [[point]]
+# row; `name`, a tag segment unique within its point; `tenancy`, local, project or shared; `retention`,
+# none, forever or <days>d; `region`, local or a lowercase token; `grant`, whose shape and check are
+# TOOL-dWellOiledMachine-17's; and any field its point's own unit declares and grades. Each later point and
+# its adapters are written by the unit that owns the point. `python points.py check` grades the file.
+#
+# The seed: the two runtime points whose units are built, then each point.* word a `declares` array of the
+# layer register (the playbook kit's layers.toml) holds, whose `declares` word the tag resolver reads as a citation
+# of the row here. A purpose is the layer-expansions record's [core-points] "What registers there" cell
+# where it names the point, else the sentence of the unit that declared it.
+
+[[point]]
+name = "point.spawn-backends"
+purpose = "a way to start a role agent"
+contract = "a backend turns one single-agent act's work order into a launch whose process returns the act's return as structured_output (TOOL-dWellOiledMachine-1 S3)"
+
+[[point]]
+name = "point.journal-readers"
+purpose = "what reads the journal"
+contract = "a reader opens a producer file only through read_journal and parses no line itself, and runlog is its first reader (TOOL-dWellOiledMachine-16 S7)"
+
+[[point]]
+name = "point.instruction.name-check"
+purpose = "the lexicon kit, which grades every checked tag name and the registry's namespace words (PLAY-dOrderedCharter-10 S6)"
+contract = "declared by the layer register's layer.instruction row"
+
+[[point]]
+name = "point.flow.verdict-backend"
+purpose = "local-hook and peer-node, both core and built by dWitnessedBar; remote-ci"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.release"
+purpose = "the release.* program and its engines"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.version"
+purpose = "kits.version, which mints each kit whose shipped bytes moved"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.flow.leg-pack"
+purpose = "a leg pack Test runs, the lexicon's signals the first (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.instruction.guard"
+purpose = "the policy file's guard, whose presence the instruction command's write verbs require (TOOL-dDeclaredLoop-2 S9)"
+contract = "declared by the layer register's layer.flow row"
+
+[[point]]
+name = "point.memory.record-home"
+purpose = "maintenance and Loop Review records, release records, adopter rows and currency observations"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.memory.live-column"
+purpose = "a column of the LIVE view an optional kit fills (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.memory.consult"
+purpose = "a library the core consults, layer-library [consult]'s where the core reads it (PLAY-dOrderedCharter-17)"
+contract = "declared by the layer register's layer.memory row"
+
+[[point]]
+name = "point.runtime.cadence"
+purpose = "Maintain and the Loop Review on maintain.host; gov's kit release, currency probe and adopter reading on kits.host"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.reading"
+purpose = "each layer's own detectors and safe fixes"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.grant"
+purpose = "every outside adapter"
+contract = "declared by the layer register's layer.runtime row"
+
+[[point]]
+name = "point.runtime.install-target"
+purpose = "each adapter's paths, read by the install"
+contract = "declared by the layer register's layer.runtime row"
+
+# The harness adapters (TOOL-dWellOiledMachine-14 S4): each adapter's `table` names its capability file under
+# `harnesses/`, read by `harness.py`.
+[[point]]
+name = "point.harness-adapters"
+purpose = "how a harness loads instructions, spawns, hooks and compacts, with its capability table and its install targets"
+contract = "an adapter names its table: measured [[capability]] rows, unmeasured reading as absent, and its [install] targets per kind (TOOL-dWellOiledMachine-14 S1, S5)"
+
+[[adapter]]
+point = "point.harness-adapters"
+name = "claude-code"
+table = "harnesses/claude-code.toml"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.harness-adapters"
+name = "codex"
+table = "harnesses/codex.toml"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The hook packs (TOOL-dWellOiledMachine-10 S15): every `*.fragment.json` is a pack behind the dispatcher, tagged
+# `hook.<fragment name>` in the `hook` namespace; settings-merge's load_fragment grades the contract.
+[[point]]
+name = "point.hook-packs"
+purpose = "a fragment with its owner, class, failure mode, budget and key"
+contract = "a fragment carries name, event, matcher, marker and hook_path, and owner, class (refuse, warn or record), failure (closed or open), budget-ms, key and an optional witness {record, reader}, and a refuse pack its refusal [{rule, remedy, actor}], graded by settings-merge.py load_fragment (TOOL-dWellOiledMachine-10 S1, TOOL-dWellOiledMachine-31 S1)"
+
+# The host adapters (TOOL-dWellOiledMachine-13 S1, S2): both are the node tick. `tick` names the task the
+# tick is registered under and `remote-time` the reader of the remote host's clock, one of hosts.py's
+# REMOTE_TIME_READERS. `python hosts.py --check` grades each row; `python hosts.py ready <name>` asks the tick.
+# TOOL-dWellOiledMachine-55 S3: each host declares `custom-refs` (can it push a `refs/gov/` ref), `auth-class`
+# (ambient, token or oauth, the remote's credential) and, where `custom-refs` is false, `fallback`: `branch`
+# maps each lease ref under `refs/heads/gov/leases/`, `none` acquires nothing.
+[[point]]
+name = "point.host-adapters"
+purpose = "where the supervisor and its sessions run"
+contract = "a host row names its tick, a remote-time reader, custom-refs, auth-class and, without custom refs, a fallback, and passes check_host_row and the grant check (TOOL-dWellOiledMachine-13 S2, S3; TOOL-dWellOiledMachine-55 S3)"
+
+[[adapter]]
+point = "point.host-adapters"
+name = "os-scheduler"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+custom-refs = true
+auth-class = "ambient"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.host-adapters"
+name = "requesting-node"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+custom-refs = true
+auth-class = "ambient"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The transport points (TOOL-dWellOiledMachine-55 S1, S2). A lease store's adapter is graded by
+# `python lease_store.py conform --remote <url> [--host <name>]`; no doorbell adapter is built, so
+# `deps.messaging` admits a registered name once a row here registers it (the policy kit's registry arm).
+[[point]]
+name = "point.lease-stores"
+purpose = "where a lease lives, and how it is fenced"
+contract = "acquire, renew, release, take-over, read and fence; the epoch rule (TOOL-dPlacedRequest-1 S3); conform: fence, tombstone, atomic-landing (TOOL-dWellOiledMachine-55 S4)"
+
+[[point]]
+name = "point.doorbells"
+purpose = "a live channel a mail post rings after its message is in the mailbox"
+contract = "a ring carries only `<ref> <id>`, the message's mail ref and id (KICK-dKeptSession-21's payload rule)"
+
+[[point]]
+name = "point.offer-sources"
+purpose = "where a node finds the units it may claim"
+contract = "an ordered list of claimable units for one project (TOOL-dWellOiledMachine-54)"
+
+[[adapter]]
+point = "point.lease-stores"
+name = "git-refs"
+grant = { service = "local", scopes = [], secret = "anonymous" }   # the remote's credential is the host's auth-class
+tenancy = "project"
+retention = "forever"        # a tombstone is pruned only by --lease prune, past leases.queued-claim-days
+region = "remote"
+
+[[adapter]]
+point = "point.offer-sources"
+name = "node-pick"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+tenancy = "local"
+retention = "none"
+region = "local"
+
+# The command adapters (TOOL-dWellOiledMachine-6 S8): the supervisor runs a command item only through its row here.
+# `commands` names the `command:<name>` actors the row serves; `run` and `probe` are argvs in which `{python}` is
+# the supervisor's interpreter, `{prefix}` the tool root this kit sits in and `{tool}` the file `anchor` of the kit
+# homed at `kit`, found by resolve_kit_dir; the item's own `args` follow `run`. `python supervise.py
+# --check-adapters` grades each row through `check_command_adapter_row`.
+[[point]]
+name = "point.command-adapters"
+purpose = "a command item's runner: the lander, the record door and the bar"
+contract = "a row declares commands, run (an argv) and class, idempotent or reconcile; a reconcile row adds probe, an argv exiting 0 where the effect has already landed (TOOL-dWellOiledMachine-6 S8)"
+
+[[adapter]]
+point = "point.command-adapters"
+name = "lander"
+commands = ["deploy.land"]
+class = "reconcile"
+run = ["bash", "{prefix}/push-main.sh"]
+probe = ["git", "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/HEAD"]   # origin already holds the expected sha
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "record-door"
+commands = ["deploy.record"]
+class = "idempotent"         # content-addressed: a second write of one record is `exists`
+kit = "memory-tree"
+anchor = "gov_record.py"
+run = ["{python}", "{tool}"]
+tenancy = "project"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "bar"
+commands = ["test.verdict"]
+class = "idempotent"         # re-runnable: the bar writes nothing a second run would double
+kit = "run-gates"
+anchor = "run-gates.sh"
+run = ["bash", "{tool}"]
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The visual capture (TOOL-dWellOiledMachine-29 S5): a pinned tree served, the cache busted, each viewport taken and
+# each screenshot kept by its hash after the secret scan. `browsers` is the globs `resolve_browser` reads, in order,
+# where `GOV_BROWSER` is unset: Chromium-family binaries, which visual-capture.js drives over the DevTools protocol.
+[[adapter]]
+point = "point.command-adapters"
+name = "visual-capture"
+commands = ["visual.capture"]
+class = "idempotent"         # a re-run at one SHA reads the same tree and keeps a capture once, by its hash
+kit = "runtime"
+anchor = "visual_capture.py"
+run = ["{python}", "{tool}", "run"]
+browsers = [   # Edge last: a managed Edge can refuse remote debugging by policy
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "~/AppData/Local/Google/Chrome/Application/chrome.exe",
+  "~/AppData/Local/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "/usr/bin/microsoft-edge",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+]
+tenancy = "local"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The role harnesses (TOOL-dWellOiledMachine-19 S3): one row per harness script the roles kit's workflows.toml
+# names, `script` spelled as its `harness` token and `fan` the most agents the script spawns at each stage key,
+# the literal its spawn loop holds. `python shape.py --check-rows` reds a declared harness with no row, a row
+# naming none, and a `fan` differing from a stage row's; act-binding.js hashes a call's fan from this row.
+# A harness an `experiment` entry names (TOOL-dWellOiledMachine-30 S3) reads `args.done`, starts at most
+# `reruns[key] - done[key]` runs of each `<variant>.<level>` key, labels each `agent()` call
+# `<variant>.<level>#<n>`, `<n>` counting from `done[key] + 1`, and its row says so with
+# `labels = "variant.level#n"`, which `--check-rows` reds where absent.
+[[point]]
+name = "point.role-harnesses"
+purpose = "a harness script a role act calls, with the most agents it spawns at each stage"
+contract = "a row names its script and a fan per stage key, equal to each stage row's fan, graded by shape.py --check-rows (TOOL-dWellOiledMachine-19 S3); an experiment entry's harness reads args.done, starts at most reruns[key] - done[key] runs of each key, labels each agent() call <variant>.<level>#<n> from done[key] + 1, and its row carries labels = \"variant.level#n\" (TOOL-dWellOiledMachine-30 S3)"
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "tier2-review"
+script = "{prefix}/workflows/tier2-review.js"
+fan = { diffFinder = 5, skeptic = 5, specFinder = 5, synthesis = 1 }   # MAX_VERIFIERS and the lens list
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "unattended-build"
+script = "{prefix}/workflows/unattended-build.js"
+fan = { builder = 1, disposal = 1, skeptic = 5, specFinder = 5, specWriter = 6, synthesis = 1 }   # specWriter: SPEC_WRITERS
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "unattended-unit"
+script = "{prefix}/workflows/unattended-unit.js"
+fan = { builder = 1 }
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The notification point (TOOL-dWellOiledMachine-48 S7): where an owner item is pushed to an owner with no session
+# open. `notify.channel` names `terminal`, which prints the item's line where the raising verb runs, or a row here.
+# No row ships: a registered channel is an integration's row, and owner_items.py reports a push with nowhere to go.
+[[point]]
+name = "point.notification-adapters"
+purpose = "a channel an owner item is pushed through while no owner session is open"
+contract = "an adapter row declares run, an argv taking the item's text on stdin, beside its grant (TOOL-dWellOiledMachine-17); the text is secret-scanned under adapter before any row sees it (TOOL-dWellOiledMachine-48 S7)"
+
+# The memory mirror (TOOL-dWellOiledMachine-44 S1, S3): a store other nodes read before they fetch, fed from the
+# change feed by `mirror.py relay`; `memory.mirror` names a row here. `run` is the adapter's argv, a leading
+# `python` read as mirror.py's own interpreter and a bare file resolved beside this registry.
+[[point]]
+name = "point.memory-mirrors"
+purpose = "a backend that receives the change feed in real time and answers other nodes' reads, git staying the store of record"
+contract = "an [[adapter]] row's run argv reads one JSON request per line on stdin and writes one JSON answer per line, for put, get, scan, dump and reset (TOOL-dWellOiledMachine-44 S1)"
+
+[[adapter]]
+point = "point.memory-mirrors"
+name = "stand-in"
+run = ["python", "mirror_standin.py"]
+tenancy = "shared"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The cadence items (TOOL-dWellOiledMachine-59 S1, S2): a program registered with its host key, its period, its argv
+# and its events. The row names the period as `period`, or as `period-key`, the policy key that holds it, never both
+# (TOOL-dWellOiledMachine-1000). `python cadence.py tick` runs it once per period at the node tick, under the
+# period's own rework budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item
+# ships: each program's owning build registers its row here.
+[[point]]
+name = "point.cadence-items"
+purpose = "a program with its host key, its period, its lease and its events"
+contract = "an [[adapter]] row carries host-key, period or period-key, run and events (TOOL-dWellOiledMachine-59 S1)"
+
+# The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's
+# ACTOR_KINDS (TOOL-dDeclaredLoop-9 S1), each handled by the supervisor alone. `kinds` is that set;
+# `python supervise.py --check-actors` prints each kind's handler, `check_actor_handler`'s, and exits 1 naming
+# any kind with none.
+[[point]]
+name = "point.actor-kinds"
+purpose = "a kind of actor an item can name"
+contract = "each kind of kinds has a handler check_actor_handler answers, the supervisor the only driver (TOOL-dWellOiledMachine-25 S6)"
+kinds = ["role", "command", "executor", "hook", "owner"]

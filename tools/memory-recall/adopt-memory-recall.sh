@@ -267,7 +267,9 @@ $conf
 EOF
 
 TEMPLATE="$HERE/SKILL.template.md"
-SKILL_DIR="$ROOT/.claude/skills/memory-recall"
+# The Skill home is govkit's `{skill_home}`, exported into this spawn; run by hand, Claude Code's.
+SKILL_HOME="${GOV_SKILL_HOME:-.claude/skills}"
+SKILL_DIR="$ROOT/$SKILL_HOME/memory-recall"
 SKILL="$SKILL_DIR/SKILL.md"
 
 # Three states, not two. The Skill surface is a separate artifact in this kit directory; when it is
@@ -321,7 +323,7 @@ if [ "$mode" = "--check" ]; then
     echo "ok       memory-recall skill — SKILL.md matches the conf (FAMILIES: $families)"
     exit 0
   fi
-  echo "memory-recall: .claude/skills/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf."
+  echo "memory-recall: $SKILL_HOME/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf."
   diff -u <(tr -d '\r' < "$SKILL") "$TMP" | head -40
   echo "Fix: $REL/adopt-memory-recall.sh --scaffold"
   exit 1

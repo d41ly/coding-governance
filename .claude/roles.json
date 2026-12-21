@@ -235,16 +235,6 @@
       "workflow": "closing-review",
       "writes": "none"
     },
-    "gov-session": {
-      "acts-as": "cycle",
-      "agent": false,
-      "gates": [],
-      "layer": "layer.runtime",
-      "role-sha": "bcbcced4fcc3",
-      "shapes": [],
-      "workflow": "handoff",
-      "writes": "none"
-    },
     "gov-skeptic": {
       "acts-as": "item",
       "agent": true,
