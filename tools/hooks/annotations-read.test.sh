@@ -131,7 +131,7 @@ read_noted() { run_hook "$HOOK" "$(build_payload Read file_path "$2/src/a.py" "$
 # Prints the first kept grammar file of the repository $1, or nothing where none is kept.
 read_kept_path() {
   local f
-  for f in "$1"/.git/annotations/grammar-*.json; do [ -f "$f" ] && { printf '%s' "$f"; return 0; }; done
+  for f in "$1"/.git/gov/annotations-grammar-*.json; do [ -f "$f" ] && { printf '%s' "$f"; return 0; }; done
 }
 K="$TMP/kept"; build_fixture "$K" pushed-at-read
 KW=$(read_native_dir "$K")
@@ -190,7 +190,7 @@ for W in one two; do
   read_noted "w-$W-1" "$(read_native_dir "$TMP/$W")"
   check_silent "dLightToll-6 AC6: worktree $W, read for the first time, pushes nothing under voluntary"
 done
-KEPT_FILES=("$M"/.git/annotations/grammar-*.json)
+KEPT_FILES=("$M"/.git/gov/annotations-grammar-*.json)
 check_true "dLightToll-6 AC6: two worktrees keep two files" [ "${#KEPT_FILES[@]}" = 2 ]
 for KEPT in "${KEPT_FILES[@]}"; do
   [ -f "$KEPT" ] || continue
@@ -201,12 +201,20 @@ for W in one two; do
   check_pushed "dLightToll-6 AC6: worktree $W, called in turn with the other, is answered from its own file"
 done
 
+# The common dir is shared by every worktree, and a branch's record-kinds reds a top-level entry it homes nothing
+# for; `gov/` is homed on every branch, `annotations/` is not, and under `voluntary` no pushed list is written.
+V="$TMP/gov-home"; build_fixture "$V" voluntary
+read_noted v-one "$(read_native_dir "$V")"
+check_silent "dLightToll-6 AC9: one call under voluntary pushes nothing"
+check_true "dLightToll-6 AC9: ...keeps its answer in the common dir's gov folder" [ -n "$(read_kept_path "$V")" ]
+check_true "dLightToll-6 AC9: ...and creates no annotations entry in the common dir" [ ! -e "$V/.git/annotations" ]
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count. 17 = the suite as TOOL-dLinkedLibrary-7 landed
 # it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
-# TOOL-dLightToll-6's kept-answer arms.
+# TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=40
+FLOOR_ASSERTIONS=43
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

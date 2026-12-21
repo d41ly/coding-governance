@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** CLOSED · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 TOOL-dLightToll-7
 
 <!-- gen:build-units -->
@@ -70,7 +70,7 @@ ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL
 | [TOOL-dLightToll-3 — the index writer computes each conf, module, import walk and region answer once per run](spec/2026-12-20-spec-TOOL-dLightToll-3.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first](spec/2026-12-20-spec-TOOL-dLightToll-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dLightToll-5 — a dispatch checks its own build's packet alone, and the whole-tree check runs the packets side by side](spec/2026-12-20-spec-TOOL-dLightToll-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | INPROGRESS | rev-3 | 2026-12-21 |
+| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | CLOSED | rev-3 | 2026-12-21 |
 <!-- /gen:build-units -->
 
 Records: 37 bound to this build, across 4 record folder(s).
