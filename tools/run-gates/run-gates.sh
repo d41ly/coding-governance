@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.76   # gov:kit run-gates@1.76
+KIT_RUN_GATES_VERSION=1.77   # gov:kit run-gates@1.77
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -3068,7 +3068,16 @@ scale = statistics.median(ratios) if ratios else 1.0
 prior = [durs[data[i]["name"]] if data[i]["name"] in durs
          else evid[data[i]["name"]] if evid.get(data[i]["name"], 0.0) > 0
          else ceils[i] / scale for i in range(len(data))]
-order = sorted(range(len(data)), key=lambda i: -prior[i])
+# THE EXCLUSIVE KEY, READ ONCE (TOOL-dLeanLanding-3 S1). A row carrying `"exclusive": true` runs alone
+# after the pool drains, so it sorts after every row that does not, longest first within each group.
+# Any other value, false included, is refused by name before a leg runs: absence is the one way to say
+# no. Exit 3 reaches the cannot-parse line below and exit 2.
+for l in data:
+    if "exclusive" in l and l["exclusive"] is not True:
+        sys.stderr.write("run-gates: leg %r declares exclusive %r: the key is true or absent\n"
+                         % (l.get("name"), l["exclusive"]))
+        sys.exit(3)
+order = sorted(range(len(data)), key=lambda i: (data[i].get("exclusive") is True, -prior[i]))
 # Line 1 also carries, behind one RS, the python half of the reuse key digest (TOOL-aSparedSpawn-1
 # S4): this interpreter version and its utf8 mode, read here so the digest starts no python of its own.
 # The read classes per row, the fourth field below (TOOL-aSparedSpawn-13 S1).
@@ -3166,6 +3175,9 @@ rows += [l["name"] + "\x1e" + ",".join(resolve_prefix_token(g, troot) for g in l
          # field since `subject` was: the scope proof (TOOL-aLoweredFloor-6 S5), the path proof
          # (TOOL-aLoweredFloor-7 S5) and the key specs (TOOL-aLoweredFloor-12 S2).
          + "\x1e" + kf[0] + "\x1e" + kf[1] + "\x1e" + kf[2]
+         # THE FIFTEENTH FIELD, `exclusive` (TOOL-dLeanLanding-3 S1), appended for the same reason:
+         # `1` for a row the refusal above admitted as true, empty otherwise.
+         + "\x1e" + ("1" if l.get("exclusive") is True else "")
          for l, kf in zip(data, keyf)]
 if pm is not None:
     rows = [pm] + rows
@@ -3194,6 +3206,9 @@ rowhashes=(); heldkeys=(); scopepars=(); ORDER=""; first=1
 # scope a run. THE KEY PATHS, the thirteenth field, are read by THIS LOOP ALONE: a proven set is checked
 # plain here, and an entry opening `!` is a declared set that is not used, under one stderr line naming why.
 keyspecs=()
+# THE EXCLUSIVE LEGS (TOOL-dLeanLanding-3 S1), the fifteenth field, one entry per row: `1` for a leg that
+# runs alone after the pool drains, empty otherwise. Read by the dispatch pass and the tail release.
+exclusives=()
 # THE DIRT RULE, ONCE (TOOL-dQuietDisk-5 S4 S5), shared by the guard pass, `build_input_keys` and the
 # loop below. check_plain_guard <guard>... -> 0 when every guard is PLAIN: only `[A-Za-z0-9._/@+=-]`,
 # and not empty, `.`, `./`, absolute, magic, or carrying `..` or `//`. Only for such a guard does the
@@ -3207,7 +3222,7 @@ check_plain_guard() {
 }
 while IFS= read -r line; do
   if [ "$first" = 1 ]; then IFS=$'\x1e' read -r ORDER PY_ID <<<"$line"; first=0; continue; fi
-  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ <<<"$line"
+  IFS=$'\x1e' read -r nm gd_ av im ch sj ce sg dr rwh_ hky_ scp_ kpt_ ks_ ex_ <<<"$line"
   names+=("$nm"); guards+=("$gd_"); argvs+=("$av"); legreads+=("${im:-}"); chunks+=("${ch:-default}")
   subjects+=("${sj:-repo}"); ceilings+=("${ce:-}"); signatures+=("${sg:-}"); docreads+=("${dr:-}")
   rowhashes+=("${rwh_:-}"); heldkeys+=("${hky_:-}"); scopepars+=("${scp_:-}")
@@ -3223,8 +3238,9 @@ while IFS= read -r line; do
     '!'*) printf 'run-gates: paths — %s is keyed on the whole tree: %s\n' "$nm" "${kpt_#!}" >&2 ;;
   esac
   keyspecs+=("${ks_:-}")
+  exclusives+=("${ex_:-}")
 done <<<"$legs"
-unset _ks_av kpt_ ks_
+unset _ks_av kpt_ ks_ ex_
 total=${#names[@]}
 
 # ---- THE HOLD, ONE PREDICATE (TOOL-dWitnessedBar-5 S1, S2) ----------------------------------------
@@ -4812,6 +4828,14 @@ done
 nwalk=${#WALK[@]}
 
 disp=($ORDER); ndisp=${#disp[@]}; di=0; wi=0; next=0
+# EXCL_FROM (TOOL-dLeanLanding-3 S2), the first position in `disp` whose leg is exclusive, or `ndisp`
+# where none is. The manifest program sorts every exclusive leg at or after it, so below it the pool
+# runs at its width, and at or past it a leg starts only while no job of this bar runs.
+EXCL_FROM=$ndisp
+for ((_ex_k=0; _ex_k<ndisp; _ex_k++)); do
+  [ "${exclusives[${disp[$_ex_k]}]:-}" = 1 ] && { EXCL_FROM=$_ex_k; break; }
+done
+unset _ex_k
 [ "$nwalk" -gt 0 ] && next=${WALK[0]}
 # per-chunk tallies, reset at each boundary
 cur_chunk=""; c_ran=0; c_fail=0; c_skip=0; c_reuse=0; c_ondemand=0; c_defer=0; c_t0=$EPOCHSECONDS
@@ -5279,18 +5303,27 @@ run_leg_retry() {
 }
 
 # run_tail_retry — THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2). Called by the dispatch pass once every
-# first attempt is dispatched: starts ONE marked leg's retry as a pool job while at most one other job
+# non-exclusive first attempt is dispatched: starts ONE marked leg's retry as a pool job while at most one other job
 # runs. One neighbour, typically the floor leg, is the cheapest contention that still uses the idle
 # slots; a retry packed beside several heavy legs recreates what killed it. The markers are a glob and
 # a released leg is remembered in TAIL_RELEASED rather than read from its `.retry.pid`, which the job
 # writes asynchronously, so the decision forks nothing until some marker is unreleased, and only then
 # counts the running jobs. The memory pause holds it as it holds any dispatch.
+#
+# AN EXCLUSIVE LEG (TOOL-dLeanLanding-3 S3) is never released here, so its retry is always
+# `run_leg_retry`'s, after the final `wait` and alone. And no retry starts beside one: while any
+# exclusive leg dispatched so far, at positions EXCL_FROM to di - 1 of `disp`, has no `.rc`, the
+# release returns at once. Both tests are builtins, made before the running jobs are counted.
 run_tail_retry() {
-  local f j
+  local f j x
   for f in "$WORK"/*.defer; do
     [ -e "$f" ] || return 0
     j=${f##*/}; j=${j%.defer}
     case " $TAIL_RELEASED " in *" $j "*) continue ;; esac
+    [ "${exclusives[$j]:-}" = 1 ] && continue
+    for ((x=EXCL_FROM; x<di; x++)); do
+      [ -n "${names[${disp[$x]}]}" ] && [ ! -f "$WORK/${disp[$x]}.rc" ] && return 0
+    done
     live; nlive=$LIVE_N
     [ "$nlive" -le 1 ] || return 0
     check_dispatch_pause "$nlive" && return 0
@@ -5893,7 +5926,11 @@ while [ "$wi" -lt "$nwalk" ]; do
   di_before=$di
   # THE RUNNING COUNT IS CAPTURED from the test that already takes it, so the memory pause's decision
   # below asks nothing again and adds no spawn (TOOL-aGraftedHelix-7).
-  while [ "$di" -lt "$ndisp" ] && { live; nlive=$LIVE_N; [ "$nlive" -lt "$JOBS" ]; }; do
+  # AN EXCLUSIVE LEG STARTS ALONE (TOOL-dLeanLanding-3 S2): at or past EXCL_FROM a leg starts only while
+  # no job runs, and the next pass sees it running and starts nothing. While the walk waits on one, the
+  # reader blocks on `wait -n`, which returns as each job ends, so the pass that sees none starts it.
+  while [ "$di" -lt "$ndisp" ] && { live; nlive=$LIVE_N; [ "$nlive" -lt "$JOBS" ]; } \
+        && { [ "$di" -lt "$EXCL_FROM" ] || [ "$nlive" = 0 ]; }; do
     k=${disp[$di]}; di=$((di+1))
     { [ -z "${names[$k]}" ] || [ -f "$WORK/$k.rc" ]; } && continue   # sentinel, or already decided by the guard pass
     # A HOLD steps the index back and leaves the pass: the reader below then blocks on `wait -n` as it
@@ -5904,9 +5941,11 @@ while [ "$wi" -lt "$nwalk" ]; do
     arm_census
     runleg "$k" &
   done
-  # THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2), once every first attempt is dispatched: a deferred leg's
-  # retry starts here, beside at most one running job, rather than after the final `wait`.
-  [ "$di" -lt "$ndisp" ] || run_tail_retry
+  # THE TAIL RELEASE (TOOL-aSparedSpawn-3 S2), once every first attempt below EXCL_FROM is dispatched
+  # (TOOL-dLeanLanding-3 S3): a deferred leg's retry starts here, beside at most one running job, rather
+  # than after the final `wait`. The release holds while an exclusive leg runs, and the dispatch pass
+  # above runs first, so when the pool empties an undispatched exclusive leg wins.
+  [ "$di" -lt "$EXCL_FROM" ] || run_tail_retry
   if [ -f "$WORK/$next.rc" ]; then report_one "$next"; wi=$((wi+1)); continue; fi
   live; if [ "$LIVE_N" -gt 0 ]; then wait -n 2>/dev/null || true; continue; fi
   # Nothing running. That is NOT yet evidence this leg has no result: `jobs -rp` counts only RUNNING
@@ -6034,15 +6073,21 @@ unset _rc _rc2
 # its `held.<n>` reads. A failed, skipped, unrun held or reused leg, a sample's second look and a red
 # leg's re-run are not read. One `GATE warn` line per warning, in manifest order, on stdout; `WARN_N`
 # and `WARN_KEYS`, the verdict record's `warn.<k>` rows. The unit is the newest specced one whose commits
-# touch the subject, the memory-tree kit's `routed_commits.py --newest-unit HEAD <subject>`, ONE spawn per
-# distinct subject; that kit is a sibling, reached through `resolve_kit_dir` from KITDIR, never by
-# literal. `-` names why where it is absent, the attribution fails or no commit names a specced unit.
+# touch the subject, from the memory-tree kit's `routed_commits.read_newest_units`, ONE python process
+# for every distinct subject (TOOL-dLeanLanding-2 S3): the subjects go to it on stdin, one per line, and
+# it writes `<k><TAB><answer>` per subject into `warn.units`, `k` the subject's place from 1, the answer
+# a unit or `-<TAB><why>`. Beside an older kit, whose module has no `read_newest_units`, the same process
+# asks `routed_commits.py --newest-unit HEAD <subject>` once per subject, so every answer is the old one
+# (S4). That kit is a sibling, reached through `resolve_kit_dir` from KITDIR, never by literal. `-` names
+# why where it is absent, the attribution fails or no commit names a specced unit; a subject the process
+# gave no line reads that the attribution did not run.
 # WHAT IT DOES NOT CHECK: that the named unit GREW the file — the newest unit touching it may have
-# shrunk it — nor any warning printed without the marker. It moves no verdict and no exit code.
-# Self-contained, so a slice of it runs alone, as the suite slices `run_leg_reap`.
+# shrunk it — nor any warning printed without the marker, nor a subject whose bytes are not UTF-8, which
+# is decoded with replacement and so walks a path that may not exist. It moves no verdict and no exit
+# code. Self-contained, so a slice of it runs alone, as the suite slices `run_leg_reap`.
 scan_leg_warnings() {
-  local i rc line rest idx cls subj det got unit why tab=$'\t'
-  local -a files=()
+  local i k rc line rest idx cls subj det got unit why tab=$'\t'
+  local -a files=() subjs=()
   local -A seen=()
   WARN_N=0; WARN_KEYS=""
   for ((i=0; i<total; i++)); do
@@ -6057,6 +6102,92 @@ scan_leg_warnings() {
   # Into a file the loop reads, never a substitution feeding it (TOOL-aSweptBar-4). `-H` names the
   # file on a one-file search too, which is where the leg index is read from.
   grep -F -H -e "gate-warn$tab" -- "${files[@]}" > "$WORK/warn.rows" 2>/dev/null
+  # Each distinct non-empty subject, in order of first sight, read with the print loop's own cut. Each
+  # starts as the text of a process that answered nothing, which its answer line replaces.
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    rest=${line#"$WORK/"}
+    idx=${rest%%.*}
+    case "$idx" in ''|*[!0-9]*) continue ;; esac
+    rest=${rest#*.out:}
+    case "$rest" in "gate-warn$tab"*) ;; *) continue ;; esac
+    rest=${rest#gate-warn$tab}; rest=${rest#*$tab}
+    subj=${rest%%$tab*}
+    [ -z "$subj" ] || [ -n "${seen[$subj]+x}" ] && continue
+    seen[$subj]="-${tab}the attribution did not run"
+    subjs+=("$subj")
+  done < "$WORK/warn.rows"
+  # ONE process answers them all, the subjects on stdin and the answers in a scratch file the loop
+  # below reads, never through a substitution (TOOL-aSweptBar-4). NOTE: single-quoted, so no
+  # apostrophe in the program. Its answers are the per-subject verb's, case by case.
+  if [ "${#subjs[@]}" -gt 0 ]; then
+    printf '%s\n' "${subjs[@]}" | (cd "$ROOT" 2>/dev/null && "$PYBIN" -B -c "$RKD_PROGRAM"'
+import contextlib, io, os, sys
+sys.dont_write_bytecode = True
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+subjects = sys.stdin.buffer.read().decode("utf-8", errors="replace").split("\n")
+if subjects and subjects[-1] == "":
+    subjects.pop()
+
+def squeeze(text):
+    return " ".join(str(text).split())
+
+answers = None
+try:
+    kit = resolve_kit_dir("memory-tree", "routed_commits.py", sys.argv[1])
+except LookupError as exc:
+    answers = ["-\tno memory-tree kit to attribute it: " + squeeze(exc)] * len(subjects)
+if answers is None:
+    sys.path.insert(0, str(kit))
+    try:
+        import routed_commits
+    except Exception as exc:
+        answers = ["-\tthe attribution failed: " + squeeze(exc)] * len(subjects)
+if answers is None and getattr(routed_commits, "read_newest_units", None):
+    try:
+        repo = routed_commits.run_git(os.getcwd(), "rev-parse", "--show-toplevel").decode("utf-8").strip()
+        units = routed_commits.read_newest_units(repo, "HEAD", subjects)
+    except Exception as exc:
+        units = [exc] * len(subjects)
+    answers = []
+    for got in units:
+        if isinstance(got, routed_commits.Refusal):
+            answers.append("-\tthe attribution failed: " + squeeze(routed_commits.SAY + " REFUSED \u2014 " + str(got)))
+        elif isinstance(got, BaseException):
+            answers.append("-\tthe attribution failed: " + squeeze(got))
+        elif got:
+            answers.append(got)
+        else:
+            answers.append("-\tno commit touching it names a specced unit")
+elif answers is None:
+    answers = []
+    for subject in subjects:
+        said = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(said):
+                rc = routed_commits.main(["routed_commits.py", "--newest-unit", "HEAD", subject])
+        except Exception as exc:
+            answers.append("-\tthe attribution failed: " + squeeze(exc))
+            continue
+        said = squeeze(said.getvalue())
+        if rc == 0 and said:
+            answers.append(said)
+        elif rc == 0:
+            answers.append("-\tno commit touching it names a specced unit")
+        else:
+            answers.append("-\tthe attribution failed: " + said)
+for k, got in enumerate(answers, 1):
+    print(str(k) + "\t" + got)
+' "$KITDIR") > "$WORK/warn.units" 2>/dev/null
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=${line%$'\r'}
+      k=${line%%$tab*}
+      case "$k" in ''|*[!0-9]*) continue ;; esac
+      [[ $line == *$tab* ]] && [ "$k" -ge 1 ] && [ "$k" -le "${#subjs[@]}" ] || continue
+      got=${line#*$tab}; subj=${subjs[$((10#$k - 1))]}
+      [ -n "$got" ] && seen[$subj]=$got
+    done < "$WORK/warn.units"
+  fi
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     rest=${line#"$WORK/"}
@@ -6069,38 +6200,7 @@ scan_leg_warnings() {
     subj=${rest%%$tab*}; det=""
     [[ $rest == *$tab* ]] && det=${rest#*$tab}
     if [ -z "$subj" ]; then got="-${tab}the marker names no subject"
-    elif [ -n "${seen[$subj]+x}" ]; then got=${seen[$subj]}
-    else
-      got=$(cd "$ROOT" 2>/dev/null && "$PYBIN" -B -c "$RKD_PROGRAM"'
-import contextlib, io, sys
-sys.dont_write_bytecode = True
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-here, subject = sys.argv[1], sys.argv[2]
-try:
-    kit = resolve_kit_dir("memory-tree", "routed_commits.py", here)
-except LookupError as exc:
-    print("-\tno memory-tree kit to attribute it: " + " ".join(str(exc).split()))
-    sys.exit(0)
-sys.path.insert(0, str(kit))
-said = io.StringIO()
-try:
-    import routed_commits
-    with contextlib.redirect_stdout(said):
-        rc = routed_commits.main(["routed_commits.py", "--newest-unit", "HEAD", subject])
-except Exception as exc:
-    print("-\tthe attribution failed: " + " ".join(str(exc).split()))
-    sys.exit(0)
-said = " ".join(said.getvalue().split())
-if rc == 0 and said:
-    print(said)
-elif rc == 0:
-    print("-\tno commit touching it names a specced unit")
-else:
-    print("-\tthe attribution failed: " + said)
-' "$KITDIR" "$subj" 2>/dev/null)
-      got=${got%$'\r'}
-      [ -n "$got" ] || got="-${tab}the attribution did not run"
-      seen[$subj]=$got
+    else got=${seen[$subj]}
     fi
     unit=${got%%$tab*}; why=""
     [[ $got == *$tab* ]] && why="; ${got#*$tab}"

@@ -4298,6 +4298,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_ll_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_ll_ledger",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
@@ -6828,6 +6833,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_ask_listed",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_ask_live",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -7891,6 +7901,11 @@
       "id": "check_document",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_dod_items",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_door_header_plant",
@@ -21858,6 +21873,11 @@
       "file": "tools/memory-recall/extract.py"
     },
     {
+      "id": "load_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "load_backlog",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -22581,6 +22601,11 @@
       "id": "load_unit_id",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "load_unit_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "load_units_module",
@@ -23978,6 +24003,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "measure_ex_overlaps",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "measure_execs",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -25041,6 +25071,11 @@
       "id": "parse_args",
       "kind": "function",
       "file": "tools/unattended/replay.py"
+    },
+    {
+      "id": "parse_ask_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "parse_baseline",
@@ -30063,6 +30098,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "read_h9b_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_handed_allowance",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -31238,6 +31278,11 @@
       "file": "tools/unattended/resume-tick.sh"
     },
     {
+      "id": "read_ll_starts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_ln_fact",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -31718,6 +31763,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "read_newest_units",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_next_action",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -32031,6 +32081,11 @@
       "id": "read_path_tokens",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_path_unit",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_paths_record",
@@ -36556,6 +36611,11 @@
       "id": "remove_arm_dir",
       "kind": "function",
       "file": "tools/govkit/fixtures/release-0/arms/arm_step.py"
+    },
+    {
+      "id": "remove_ask_listing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "remove_bg_key",
@@ -45333,6 +45393,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_h9b",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_half",
       "kind": "function",
       "file": "tools/run-gates/run-held-wsl.sh"
@@ -48118,6 +48183,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_warn_once",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_warn_slice",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -49096,6 +49166,11 @@
       "id": "scan_file_stems",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "scan_filed_asks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "scan_filed_days",
@@ -55791,6 +55866,11 @@
       "id": "write_live_run",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "write_ll_attestation",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_ll_commit",

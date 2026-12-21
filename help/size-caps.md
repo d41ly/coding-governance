@@ -27,7 +27,8 @@ in one place.
   shows the warning instead of hiding it inside a green leg: the runner prints it as
   `GATE warn  <leg>  (<file>: <what it found>; grown by <unit>)` before its closing line, counts it
   there as `(1 warned)`, and records it in the run's verdict. The unit is the newest specced unit
-  whose commits touched the file, which may not be the one that grew it.
+  whose commits touched the file, which may not be the one that grew it. The bar finds the unit of
+  every warned file with one python process, not one process per file.
 
 - **A role body that grew still refuses under `warn`.** The `roles catalogue` leg's R5 measures each
   role's static block against its `budget`. Under `warn`, a role over its budget whose source your

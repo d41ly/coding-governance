@@ -393,7 +393,13 @@ fail=0
 # `n=$((n+1))`; arm 7d's twenty-nine, twenty-eight `check_ad_read` runs, its two two-pass loops unrolled,
 # and the prune's `n=$((n+1))`; arm 14h2's fourteen, six `check_pl_value` and four `check_pl_refused` of
 # two each, its skip counting 8 + 14 = 22. None gated. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=600
+# 600 -> 619, TOOL-dLeanLanding-3: arm 1a's `exclusive` control pair, one; section 9x's eighteen, AC1's
+# three, AC2's three, AC3's three, AC5's six over its two values and AC4's three, which need a live
+# ceiling and are counted on a host without one as well. Counted by reading; this pass runs no suite.
+# 619 -> 626, TOOL-dLeanLanding-5: block 9e4's seven, TOOL-dLeanLanding-2's top-level `check_hv_value` calls
+# over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
+# this pass runs no suite.
+FLOOR_ASSERTIONS=626
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -433,7 +439,7 @@ n=0
 # THE MANIFEST'S ONE KEY SET (TOOL-dWitnessedBar-12 S4). Arm 1a and `keyset_probe` both take it as an
 # argument, so a key cannot be admitted by one and refused by the other, and owed_rows.py reads this
 # line. A row key a later unit adds is added here once, with its control pair in arm 1a.
-LEG_KEYS="name argv guard impure reads chunk subject ceiling signature doc_reads pack enforces pass_leg scope_of stage tag tests purpose precommit level"
+LEG_KEYS="name argv guard impure reads chunk subject ceiling signature doc_reads pack enforces pass_leg scope_of stage tag tests purpose precommit level exclusive"
 # The manifest, derived exactly as run-gates.sh derives it: this kit's dir SIBLING. Hardcoding
 # `<prefix>/gate-legs.json` here would be a gov spelling in a harness that now ships (S1/S3).
 # Normalised through the SAME `cd ... && pwd` chain on both sides: under MSYS `git rev-parse
@@ -1043,6 +1049,16 @@ printf '%s' '[{"name":"a","argv":["bash","x.sh"],"levels":"unit"}]' > "$ctl/lvty
 if keyset_probe "$ctl/lv.json" && ! keyset_probe "$ctl/lvtypo.json"; then :
 else
   echo "canary: the manifest key-set predicate must PASS a row carrying \`level\` and FAIL a near-miss of it; one of the two did not hold"
+  fail=1
+fi
+# ...and `exclusive` (TOOL-dLeanLanding-3 S4), by the same two halves, in `LEG_KEYS`: the leg runs alone
+# after the pool drains, and the near-miss drops the last letter.
+n=$((n+1))
+printf '%s' '[{"name":"a","argv":["bash","x.sh"],"exclusive":true}]' > "$ctl/ex.json"
+printf '%s' '[{"name":"a","argv":["bash","x.sh"],"exclusiv":true}]' > "$ctl/extypo.json"
+if keyset_probe "$ctl/ex.json" && ! keyset_probe "$ctl/extypo.json"; then :
+else
+  echo "canary: the manifest key-set predicate must PASS a row carrying \`exclusive\` and FAIL a near-miss of it; one of the two did not hold"
   fail=1
 fi
 rm -rf "$ctl"
@@ -4078,6 +4094,48 @@ check_hv_value "dWB29 AC3 a held leg run outside the verdict is read from its pa
 check_hv_value "dWB29 AC3 a held leg's retry copy is never read" \
   "$(run_warn_slice "$_mk9e3 > \$W/0.retry.out; printf 1 > \$W/0.rc; printf 0 > \$W/0.retry.rc; : > \$W/0.heldrun")" 0
 
+# 9e4. TOOL-dLeanLanding-2 AC3 AC4 — ONE PYTHON PROCESS ANSWERS EVERY WARNED SUBJECT. The sliced
+#      `scan_leg_warnings` of 9e3 over three markers naming two subjects, `fx/big.md` twice and
+#      `fx/bad.md`, its PYBIN a shim that counts its starts: first beside a stub memory-tree kit whose
+#      module has `read_newest_units`, answering a planted unit for every path and a planted Refusal for
+#      `fx/bad.md` alone; then beside an older stub without it, whose `main` answers `--newest-unit` the
+#      same way. Each starts python once, names the planted unit on the good subject and the refusal on
+#      the bad one only, and the two print the same lines.
+#      Red when the scan's one call is replaced by today's call per subject: the start count reads 2.
+#      The stub kits' directory and module names are held in variables and joined at run time, the form
+#      the install-prefix gate's first DOES-NOT-CHECK row names: a kit's name typed before a file is
+#      what its rule 3 counts.
+k9e4d=memory-tree; k9e4f=routed_commits.py; mkdir -p "$HV/w9e4" "$HV/k9e4new/$k9e4d" "$HV/k9e4new/run-gates" "$HV/k9e4old/$k9e4d" "$HV/k9e4old/run-gates"
+printf '%s\n' 'SAY = "routed-commits"' 'class Refusal(Exception):' '    pass' 'def run_git(repo, *args):' \
+  '    return b"stub\n"' 'def read_newest_units(repo, rev_range, paths):' \
+  '    return [Refusal("planted") if p == "fx/bad.md" else "TOOL-tStub-1" for p in paths]' \
+  > "$HV/k9e4new/$k9e4d/$k9e4f"
+printf '%s\n' 'def main(argv):' '    if argv[-1] == "fx/bad.md":' '        print("routed-commits REFUSED \u2014 planted")' \
+  '        return 2' '    print("TOOL-tStub-1")' '    return 0' > "$HV/k9e4old/$k9e4d/$k9e4f"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "start\n" >> "$HV9E4_LOG"' 'exec "$HV9E4_PY" "$@"' > "$HV/count9e4.sh"
+chmod +x "$HV/count9e4.sh" 2>/dev/null
+run_warn_once() { # kit dir -> the slice's `GATE warn` lines, then `starts <n>`, the python starts it made
+  rm -f "$HV/w9e4"/* "$HV/starts9e4" 2>/dev/null
+  ( W=$HV/w9e4
+    printf 'gate-warn\tsize\tfx/big.md\td\ngate-warn\tsize\tfx/bad.md\td\ngate-warn\tsize\tfx/big.md\td\n' > "$W/0.out"
+    printf 0 > "$W/0.rc"
+    export HV9E4_LOG=$HV/starts9e4 HV9E4_PY=$PYBIN
+    WORK=$W; names=(sizer); total=1; KITDIR=$1/run-gates; ROOT=$W; PYBIN=$HV/count9e4.sh
+    . "$HV/rkd9e3.sh"; . "$HV/scan9e3.sh"; scan_leg_warnings ) 2>/dev/null
+  printf 'starts %s\n' "$(grep -c . "$HV/starts9e4" 2>/dev/null)"
+}
+_ok9e4='GATE warn  sizer  (fx/big.md: d; grown by TOOL-tStub-1)'
+_bad9e4='GATE warn  sizer  (fx/bad.md: d; the attribution failed: routed-commits REFUSED — planted; grown by -)'
+_new9e4=$(run_warn_once "$HV/k9e4new")
+_old9e4=$(run_warn_once "$HV/k9e4old")
+check_hv_value "dLL2 AC3 the many-path kit's subjects start python once" "$(printf '%s\n' "$_new9e4" | grep -cxF 'starts 1')" 1
+check_hv_value "dLL2 AC3 the many-path kit's planted unit names the good subject twice" "$(printf '%s\n' "$_new9e4" | grep -cxF -- "$_ok9e4")" 2
+check_hv_value "dLL2 AC3 its planted refusal names the bad subject alone" "$(printf '%s\n' "$_new9e4" | grep -cxF -- "$_bad9e4")" 1
+check_hv_value "dLL2 AC4 the older kit's subjects start python once" "$(printf '%s\n' "$_old9e4" | grep -cxF 'starts 1')" 1
+check_hv_value "dLL2 AC4 the older kit's single-path verb names the good subject twice" "$(printf '%s\n' "$_old9e4" | grep -cxF -- "$_ok9e4")" 2
+check_hv_value "dLL2 AC4 its refusal names the bad subject alone" "$(printf '%s\n' "$_old9e4" | grep -cxF -- "$_bad9e4")" 1
+check_hv_value "dLL2 AC4 the older kit prints the many-path kit's lines" "$([ "$_old9e4" = "$_new9e4" ] && echo same)" same
+
 if [ "$HAVE_TIMEOUT" = 1 ]; then
   # 9f. AC1 and AC2 — A LEG THAT TIMES OUT ONLY BESIDE A SPINNER. The contended leg waits for the
   #     spinner to start, hangs while its flag stands, and passes once the spinner has finished, so
@@ -4314,6 +4372,102 @@ printf '%s\tws2canary\tfxslow.sh\n' "$EPOCHSECONDS" > "$HW/.git/suite-grants/ws2
 run_hv_bar "$HW" "$HV/optin.json" GATE_SELFTESTS=1 CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=ws2canary
 check_hv_line "WS2 AC10 with a grant the carrier runs" '^GATE ok    carrier'
 check_hv_value "WS2 AC10 ...and the 77 leg still holds the exit at 77" "$HV_RC" 77
+
+# 9x. TOOL-dLeanLanding-3 AC1 to AC5 — AN EXCLUSIVE LEG RUNS ALONE AFTER THE POOL DRAINS. Every leg is a
+#     `bash -c` sleeper that appends EPOCHREALTIME to `<leg>.start` and `<leg>.end` under EX_IV; the
+#     exclusive leg `x` is first in manifest order, so the reader reaches it first. AC1 and AC3 read
+#     intervals from those files and AC4 from the run record's `.leg` rows, never from a clock the arm
+#     keeps. Red on a runner that ignores the key: `x`
+#     starts in the crowd, sorts by its prior, its deferral counts neighbours, and a malformed value runs.
+#     Eighteen assertions; AC4's three need a live ceiling and are counted on a host without one as well.
+HX="$HV/rx"; build_hv_repo "$HX"
+export EX_IV="$HV/iv"
+printf '%s\n' '#!/usr/bin/env bash' 'LC_ALL=C' 'echo "$EPOCHREALTIME" >> "$EX_IV/$1.start"' \
+  'if [ "${3:-}" = once ] && [ ! -f "$EX_IV/$1.once" ]; then : > "$EX_IV/$1.once"; sleep 60; fi' \
+  'sleep "$2"' 'echo "$EPOCHREALTIME" >> "$EX_IV/$1.end"' > "$HX/fx/iv.sh"
+( cd "$HX" && git add -A && git commit -qm sleepers ) >/dev/null 2>&1
+measure_ex_overlaps() { # leg… -> the count of overlapping pairs among their first intervals, or `unread`
+  local l
+  for l in "$@"; do
+    printf '%s %s\n' "$(head -1 "$EX_IV/$l.start" 2>/dev/null)" "$(head -1 "$EX_IV/$l.end" 2>/dev/null)"
+  done | awk 'NF != 2 { bad = 1 } { s[NR] = $1 + 0; e[NR] = $2 + 0 }
+    END { if (bad) { print "unread"; exit } k = 0
+          for (i = 1; i <= NR; i++) for (j = i + 1; j <= NR; j++) if (s[i] < e[j] && s[j] < e[i]) k++
+          print k }'
+}
+printf '%s\n' '[{"name": "x", "argv": ["bash", "-c", "bash fx/iv.sh x 1"], "exclusive": true},' \
+  ' {"name": "a", "argv": ["bash", "-c", "bash fx/iv.sh a 2"]},' ' {"name": "b", "argv": ["bash", "-c", "bash fx/iv.sh b 2"]},' \
+  ' {"name": "c", "argv": ["bash", "-c", "bash fx/iv.sh c 2"]},' ' {"name": "d", "argv": ["bash", "-c", "bash fx/iv.sh d 2"]}]' \
+  > "$HV/excl.json"
+_hxord='GATE ok    x|GATE ok    a|GATE ok    b|GATE ok    c|GATE ok    d|'
+rm -rf "$EX_IV"; mkdir -p "$EX_IV"
+run_hv_bar "$HX" "$HV/excl.json" GATE_FULL=1 GATE_JOBS=4
+_hxall=$(measure_ex_overlaps x a b c d); _hxord4=$(measure_ex_overlaps a b c d)
+check_hv_value "dLL3 AC1 the exclusive leg overlaps no other leg ($_hxall pairs of all, $_hxord4 of the others)" \
+  "$(case "$_hxall$_hxord4" in *unread*) echo unread ;; *) [ "$_hxall" = "$_hxord4" ] && echo alone || echo crowded ;; esac)" alone
+check_hv_value "dLL3 AC1 at least two ordinary legs overlap at width 4" \
+  "$(case "$_hxord4" in ''|*[!0-9]*) echo unread ;; *) [ "$_hxord4" -ge 1 ] && echo pooled || echo serial ;; esac)" pooled
+_hvrec=$(ls -1td "$HX"/.git/gate-run/*/ 2>/dev/null | head -1)
+_hxdisp=$(awk -F'\t' '$1 == "dispatch" { print $2 }' "${_hvrec}header" 2>/dev/null)
+check_hv_value "dLL3 AC1 the header's dispatch key lists the exclusive leg last ($_hxdisp)" "${_hxdisp##* }" 0
+check_hv_value "dLL3 AC2 every GATE ok line prints in manifest order, the exclusive leg's first" \
+  "$(grep -E '^GATE ' <<<"$HV_OUT" | tr '\n' '|')" "$_hxord"
+check_hv_value "dLL3 AC2 no line reads (no result)" "$(grep -c '(no result' <<<"$HV_OUT")" 0
+check_hv_value "dLL3 AC2 the bar exits 0" "$HV_RC" 0
+rm -rf "$EX_IV"; mkdir -p "$EX_IV"
+run_hv_bar "$HX" "$HV/excl.json" GATE_FULL=1 GATE_JOBS=1
+check_hv_value "dLL3 AC3 the rollback width exits 0" "$HV_RC" 0
+check_hv_value "dLL3 AC3 with every leg's GATE ok line" "$(grep -E '^GATE ' <<<"$HV_OUT" | tr '\n' '|')" "$_hxord"
+check_hv_value "dLL3 AC3 and no two intervals overlap" "$(measure_ex_overlaps x a b c d)" 0
+# AC5 — a value other than true is refused by name, exit 2, before any leg starts: a string, then false.
+for _hxv in '"yes"|'"'yes'" "false|False"; do
+  sed "s/\"exclusive\": true/\"exclusive\": ${_hxv%%|*}/" "$HV/excl.json" > "$HV/excl-bad.json"
+  rm -rf "$EX_IV"; mkdir -p "$EX_IV"
+  run_hv_bar "$HX" "$HV/excl-bad.json" GATE_FULL=1 GATE_JOBS=4
+  check_hv_value "dLL3 AC5 exclusive ${_hxv%%|*} exits 2" "$HV_RC" 2
+  check_hv_line "dLL3 AC5 exclusive ${_hxv%%|*} is refused naming the leg and its value" \
+    "^run-gates: leg 'x' declares exclusive ${_hxv#*|}: the key is true or absent$"
+  check_hv_value "dLL3 AC5 exclusive ${_hxv%%|*} starts no leg" "$(ls "$EX_IV" | grep -c '\.start$')" 0
+done
+if [ "$HAVE_TIMEOUT" = 1 ]; then
+  # AC4 — an ordinary leg `o` and the exclusive `x`, each with a ceiling of 1, sleep past it on their
+  # first attempt and pass on the next, `o` at once and `x` after half a second. `o` is the ONLY
+  # ordinary leg, so both guards of `run_tail_retry` are entered (TOOL-dLeanLanding-3's fix pass, the
+  # closing review's H1). When `o` times out the pool is empty, so `x` starts and `o`'s `.defer` meets
+  # the hold, which keeps it until `x`'s first attempt ends; without the hold, `o`'s retry starts
+  # beside that attempt. Once `x` defers, `0.defer` globs first and meets the exclusive skip; without
+  # it, `x`'s retry is released in the tail, and `o`'s beside it, so `x`'s retry no longer follows
+  # every other attempt. `x`'s retry is the serial one after the final `wait`, and its deferral counts
+  # nobody beside it. EVERY BOUND IS ONE UNIT (the review's M3): fields 5 and 6 of a run-record `.leg`
+  # row, the start and end `runleg` stamps in nanoseconds, never an `iv.sh` reading in seconds, and
+  # each is asserted a nineteen-digit integer before any is compared, so equal lengths compare exactly
+  # as strings.
+  printf '%s\n' '[{"name": "x", "argv": ["bash", "-c", "bash fx/iv.sh x 0.5 once"], "ceiling": 1, "exclusive": true},' \
+    ' {"name": "o", "argv": ["bash", "-c", "bash fx/iv.sh o 0 once"], "ceiling": 1}]' > "$HV/excl-retry.json"
+  rm -rf "$EX_IV"; mkdir -p "$EX_IV"
+  run_hv_bar "$HX" "$HV/excl-retry.json" GATE_FULL=1 GATE_JOBS=4
+  _hvrec=$(ls -1td "$HX"/.git/gate-run/*/ 2>/dev/null | head -1)
+  # The start and end of o's retry, x's first attempt and x's retry, in that order, read by one awk.
+  _hxor=$(awk -F'\t' '{ v[++m] = "" $5; v[++m] = "" $6 }
+    $5 !~ /^[0-9]+$/ || length($5) != 19 || $6 !~ /^[0-9]+$/ || length($6) != 19 { bad = 1 }
+    END { if (m != 6 || bad) { print "unread"; exit }
+          k = 0; for (i = 3; i <= 5; i += 2) if (v[1] < v[i + 1] && v[i] < v[2]) k++
+          print (k ? "overlaps" : "apart") }' "${_hvrec}1.retry.leg" "${_hvrec}0.leg" "${_hvrec}0.retry.leg" 2>/dev/null)
+  check_hv_value "dLL3 AC4 the ordinary leg's retry overlaps no interval of the exclusive leg" "$_hxor" apart
+  # x's retry start against the end of every other attempt, first attempts and o's retry alike.
+  _hxaft=$(awk -F'\t' '$5 !~ /^[0-9]+$/ || length($5) != 19 || $6 !~ /^[0-9]+$/ || length($6) != 19 { bad = 1 }
+    FILENAME ~ /\/0\.retry\.leg$/ { r = "" $5; next } { e[++m] = "" $6 }
+    END { if (r == "" || m < 3 || bad) { print "unread"; exit }
+          for (i = 1; i <= m; i++) if (r <= e[i]) { print "in-tail"; exit }
+          print "after-drain" }' "${_hvrec}"*.leg 2>/dev/null)
+  check_hv_value "dLL3 AC4 the exclusive leg's retry row starts after every first attempt's end and the ordinary leg's retry" \
+    "$_hxaft" after-drain
+  check_hv_line "dLL3 AC4 its deferral counts no neighbour" '^GATE retry  x  \(timed out after 1s beside 0 neighbours; '
+else
+  n=$((n+3))
+  echo "canary: SKIP dLL3 AC4 — this host has no runnable 'timeout -k', so no ceiling can fire and no exclusive leg can be deferred here"
+fi
+unset EX_IV
 rm -rf "$HV" 2>/dev/null || true
 
 # ================================================================================================
