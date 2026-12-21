@@ -1,7 +1,7 @@
 ---
 slug: dLeanLanding
 opened: 2026-12-20
-ids: TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4
+ids: TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5
 ---
 
 # dLeanLanding — a landing that costs a third of the time, with no check dropped
@@ -55,11 +55,12 @@ none
 | 2 | `TOOL-dLeanLanding-2` | U2: one call to the routed-commits walk names the growing unit of every file the bar warns about |
 | 3 | `TOOL-dLeanLanding-3` | U3: a manifest key `exclusive` runs a leg alone after the pool drains, `leak shapes` declares it, and the rest of the bar runs at the node's width |
 | 4 | `TOOL-dLeanLanding-4` | U4: the close judges every item that does not read the bar's result before the bar, refuses there with all the unmet ones named, and judges them all again after it |
+| 5 | `TOOL-dLeanLanding-5` | the closing review's three MEDIUM and two LOW items, closed together: the ask listing's two unarmed refusal branches, the assertion floors and budget rows the arms outgrew, the gates-green one-pass arm, and spec 2's subjects wording |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 4 unit(s) · node d · opened 2026-12-20 · streams tooling
-ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4
+ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |

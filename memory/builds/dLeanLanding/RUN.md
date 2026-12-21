@@ -66,3 +66,8 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-20T23:51:09Z dispatch · item abc1d255 TOOL-dLeanLanding-3 · reason tools/run-gates/run-gates.test.sh memory/builds/dLeanLanding/build/2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-20-spec-TOOL-dLeanLanding-3.md memory/builds/dLeanLanding/README.md memory/LIVE.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/project/code-purpose-pending.txt
 
 2026-12-21T00:24:54Z fix-pass · item TOOL-dLeanLanding-3 · reason reds 0 · CONVERGED
+2026-12-21T00:28:52Z draw · review-round · dLeanLanding · 5/12 · 20261221T002852Z-99a7cb
+
+2026-12-21T00:28:54Z review · item dLeanLanding · reason verdict CLEAN · blockers 0 · round-highs 0 · round-minors 0 · CONVERGED · highs 0 · minors 5 · to units · disposition promote
+
+2026-12-21T00:29:10Z rescope · item add TOOL-dLeanLanding-5 · reason the closing diff review converged at round 2 with five minors standing from round 1 (M1 M2 L1 L2 L3 of memory/builds/dLeanLanding/reviews/2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md); M8 batches them into one unit
