@@ -335,6 +335,12 @@ LIB="${LIB_DIR##*/}"
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "turnstile-test: not a git repo"; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd)
+# The health log is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
+# through the runtime kit's read verb and never by TAB position (§8 F6): `read_health_lines <repo> [args]`
+# prints the repo's matching health lines, `read_health_detail` each one's detail.
+RT_DIR=$(resolve_kit_dir "$_rkd_py" runtime journal.py "$HERE") || exit 2
+read_health_lines() { local r=$1; shift; (cd "$r" && "$_rkd_py" "$ROOT/$RT_DIR/journal.py" read --producer health "$@" 2>/dev/null) | tr -d '\r'; }
+read_health_detail() { awk -F'\t' '{ for (i = 1; i <= NF; i++) if (index($i, "detail=") == 1) print substr($i, 8) }'; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 # Fixture identity and line endings for every git below, through the environment and not per repo
 # (TOOL-aSparedSpawn-9 S1): no spawn, and command scope outranks a node's global autocrlf=true.
@@ -502,8 +508,8 @@ printf '%s' "$out3" | grep -q 'dead holder (pid 999999)' \
   && ok "the run proceeded after reaping a dead holder" || nope "the run did not complete after the reap"
 # TOOL-aGraftedHelix-8: the reap is a self-heal, so it leaves ONE I3 line in the repository's health
 # log, naming the dead pid. The log is read by its fields; its stamp and fold are the resolver suite's.
-hl3=$(awk -F'\t' '$2 == "run-gates" && $3 == "beacon-reaped"' "$R3/.git/health.log" 2>/dev/null)
-[ "$(printf '%s' "$hl3" | grep -c .)" = 1 ] && [ "$(printf '%s' "$hl3" | cut -f4)" = "dead holder pid 999999" ] \
+hl3=$(read_health_lines "$R3" --key source=run-gates --class beacon-reaped)
+[ "$(printf '%s' "$hl3" | grep -c .)" = 1 ] && [ "$(printf '%s\n' "$hl3" | read_health_detail)" = "dead holder pid 999999" ] \
   && ok "the dead holder's reap appended one beacon-reaped line naming its pid" \
   || nope "the dead holder's reap left '$(printf '%s' "$hl3" | tr '\t\n' ' ;')' in the health log, not one beacon-reaped line"
 
@@ -845,8 +851,8 @@ fi
 [ "$rc9b" = 0 ] && ok "expiring contributed nothing to the exit code" \
                 || nope "the expired run exited $rc9b — the turnstile changed the verdict"
 # TOOL-aGraftedHelix-8: failing open is the turnstile healing a wedge, so it is ONE turnstile-expired line.
-hl9b=$(awk -F'\t' '$2 == "run-gates" && $3 == "turnstile-expired"' "$R9b/.git/health.log" 2>/dev/null)
-[ "$(printf '%s' "$hl9b" | grep -c .)" = 1 ] && printf '%s' "$hl9b" | cut -f4 | grep -qE '^waited [0-9]+s bound [0-9]+s$' \
+hl9b=$(read_health_lines "$R9b" --key source=run-gates --class turnstile-expired)
+[ "$(printf '%s' "$hl9b" | grep -c .)" = 1 ] && printf '%s\n' "$hl9b" | read_health_detail | grep -qE '^waited [0-9]+s bound [0-9]+s$' \
   && ok "the expired wait appended one turnstile-expired line with its waited and bound seconds" \
   || nope "the expired wait left '$(printf '%s' "$hl9b" | tr '\t\n' ' ;')' in the health log, not one turnstile-expired line"
 
@@ -1102,8 +1108,8 @@ printf '%s' "$out14" | grep -q 'gates GREEN' \
   && ok "the dead ticket is gone, so the NEXT bar does not meet it either" \
   || nope "the dead ticket survived the run that swept it"
 # TOOL-aGraftedHelix-8: the sweep is a self-heal, so it is ONE ticket-swept line naming the dead pid.
-hl14=$(awk -F'\t' '$2 == "run-gates" && $3 == "ticket-swept"' "$R14/.git/health.log" 2>/dev/null)
-[ "$(printf '%s' "$hl14" | grep -c .)" = 1 ] && [ "$(printf '%s' "$hl14" | cut -f4)" = "dead waiter pid 999999" ] \
+hl14=$(read_health_lines "$R14" --key source=run-gates --class ticket-swept)
+[ "$(printf '%s' "$hl14" | grep -c .)" = 1 ] && [ "$(printf '%s\n' "$hl14" | read_health_detail)" = "dead waiter pid 999999" ] \
   && ok "the dead waiter's sweep appended one ticket-swept line naming its pid" \
   || nope "the dead waiter's sweep left '$(printf '%s' "$hl14" | tr '\t\n' ' ;')' in the health log, not one ticket-swept line"
 
@@ -1291,9 +1297,9 @@ if [ -n "$w22" ]; then
     || nope "the sweep removed or announced scratch whose owner names a relative common dir"
   # TOOL-aGraftedHelix-8: ONE scratch-swept line per dead bar swept, this repository's and the orphan's,
   # and none for the foreign or the relative owner the sweep spared.
-  hl22=$(awk -F'\t' '$2 == "run-gates" && $3 == "scratch-swept"' "$R22/.git/health.log" 2>/dev/null)
+  hl22=$(read_health_lines "$R22" --key source=run-gates --class scratch-swept)
   [ "$(printf '%s' "$hl22" | grep -c .)" = 2 ] \
-    && [ "$(printf '%s\n' "$hl22" | cut -f4 | sort | tr '\n' ';')" = "dead bar pid 999997;dead bar pid 999999;" ] \
+    && [ "$(printf '%s\n' "$hl22" | read_health_detail | sort | tr '\n' ';')" = "dead bar pid 999997;dead bar pid 999999;" ] \
     && ok "the two dead bars' scratch sweeps appended one scratch-swept line each, naming their pids" \
     || nope "the dead bars' scratch sweeps left '$(printf '%s' "$hl22" | tr '\t\n' ' ;')' in the health log, not two scratch-swept lines"
   [ -d "$w22" ] && [ -f "$w22/owner" ] \

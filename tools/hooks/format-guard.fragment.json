@@ -1,7 +1,16 @@
 {
   "name": "format-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "Stop",
   "matcher": "*",
   "marker": "format-guard.js",
-  "hook_path": "{kit}/hooks/format-guard.js"
+  "hook_path": "{kit}/hooks/format-guard.js",
+  "owner": "agent-cap",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none",
+  "refusal": [
+    {"rule": "micro-format", "remedy": "re-send the final message ending with its state block in the charter's micro-format", "actor": "self", "remedy-call": "none"}
+  ]
 }

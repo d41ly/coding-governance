@@ -131,13 +131,24 @@ judgment carrying no `Verdict`) and `Writer` (`stand-in` until the executor land
 are their readers. Neither kind has a `new` door: the loop kit's `probe.py` computes every field and calls
 `write_record`.
 
-THE SHAPE-RUN KIND (TOOL-dTotalRecall-11): `<date>-build-<unit id>-shape-run-<n>.md`, one review exit's
-`review-shape` line as typed fields, `Kind` to `Out-tokens` in the line's order and `Caused-by` the review
-record's stem, then each optional field the line carries (`Merged`, `Trigger`, `Shape`, `Efforts`,
-`Role-sha`). `Kind`, `Intensity` and `At` are closed to `SHAPE_KINDS`, `SHAPE_INTENSITIES` and
-`SHAPE_STAGES`, the sets `shape_run.SHAPE_RE` compiles. Its door is the record door's `gov_record.py new
-shape-run --review <path>`, never this file's `new`, and `shape_run.py --check` compares each record with
-its review's line.
+THE SHAPE-RUN KIND (TOOL-dTotalRecall-11): `<date>-build-<unit id>-shape-run-<n>.md`, in one of two forms,
+its `Kind` choosing which; both carry `Kind`, `Agents`, `Out-tokens` and `Caused-by`, the entry's `required`.
+The REVIEW form is one review exit's `review-shape` line as typed fields, `Kind` (`SHAPE_LINE_KINDS`) to
+`Out-tokens` in the line's order and `Caused-by` the review record's stem, then each optional field the line
+carries (`Merged`, `Trigger`, `Shape`, `Efforts`, `Role-sha`); `Intensity` and `At` are closed to
+`SHAPE_INTENSITIES` and `SHAPE_STAGES`, the sets `shape_run.SHAPE_RE` compiles. The ACT form
+(TOOL-dWellOiledMachine-962) is one non-review act's row: `Kind` `act`, the fields `SHAPE_ACT_FIELDS` lists
+and no other, each value inside its `SHAPE_ACT_VALUES` pattern, `Act` the act id and `Caused-by` the
+build's anchor unit. `SHAPE_FORM_FIELDS` names what each form requires beyond the four, and
+`check_shape_run_fields` grades both, at the door and at the gate. Its door is the record door's
+`gov_record.py new shape-run --review <path>` or `--act <act id>`, never this file's `new`, and `shape_run.py
+--check` compares each review form with its review's line.
+
+THE ACT KIND (TOOL-dWellOiledMachine-32 S7): `<date>-build-<unit id>-act-<n>.md`, one role act's identity, cost
+and duration, written once at the act's exit: `Act` (its id), `Item`, `Work-order`, `Harness`, `Session`, `Node`,
+`Cause`, `Epoch`, `Transcript`, `Tokens-in`, `Tokens-out` and `Wall`, then `Caused-by`, the build's anchor unit.
+Its door is the record door's `gov_record.py new act`, called by the runtime kit's `act.py record`; the title
+`act <act id>` keeps one write per act through the content key.
 
 ONE LINE PER VALUE, at the one writer (PLAY-dOrderedCharter-49 S53): `write_record` refuses a field value
 holding a CR or an LF, or opening `**<Word>:**`, before it writes anything, so no door's value forges a
@@ -228,7 +239,9 @@ if str(KIT) not in sys.path:
 from design_lib import read_design_conf, read_tracked_builds  # noqa: E402  the tracked population
 from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS, parse_leg_rows  # noqa: E402  the reader's kind list, this table's keys
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
+from record_causes import ACT_RE  # noqa: E402  the act id's one compiled form (TOOL-dWellOiledMachine-35)
 
+FX_REMOTE = "ori" "gin"   # the fixtures' remote, assembled as the remote-literals gate assembles its own
 FIELD_KEY = r"[A-Z][a-z-]+(?: [a-z]+)?"                        # a field's name, whole (TOOL-dTotalRecall-121 S1)
 FIELD = re.compile(r"^- \*\*(" + FIELD_KEY + r"):\*\* (.+)$")     # the instrument deviations.py's
 ID = SlugPattern(lambda g: r"[A-Za-z]+-(?:" + g.slug_class + r")-\d+")   # a unit id, its slug the grammar's
@@ -258,11 +271,23 @@ PROBE_VERDICTS = {"verification": ("confirmed", "refuted", "inconclusive", "unru
                   "reproduction": ("confirmed", "refuted", "inconclusive", "unrunnable"),
                   "experiment": ("measured", "within-noise", "aborted", "unrunnable")}
 PROBE_JUDGED = ("computed", "claimed")   # how a probe's judgment was reached, a fact beside its verdict
+#: a shape-run record's `Kind`, the review forms' and the act form's (TOOL-dWellOiledMachine-962 S1)
+SHAPE_KINDS = ("diff-review", "spec-audit", "act")
 #: a review exit's closed words on its `review-shape` line (TOOL-dTotalRecall-11), which `shape_run.SHAPE_RE`
 #: compiles from: the review's kind, its intensity and the stage it reached
-SHAPE_KINDS = ("diff-review", "spec-audit")
+SHAPE_LINE_KINDS = ("diff-review", "spec-audit")
 SHAPE_INTENSITIES = ("full", "light")
 SHAPE_STAGES = ("find", "verify", "synth")
+#: what each `Kind`'s form requires beyond the kind's `required`
+SHAPE_FORM_FIELDS = {**{k: ("Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker",
+                            "High", "Medium", "Low") for k in SHAPE_LINE_KINDS},
+                     "act": ("Workflow", "Shape", "Shape-match", "Act")}
+#: every field an act form may carry, in record order
+SHAPE_ACT_FIELDS = ("Kind", "Workflow", "Shape", "Shape-match", "Variant", "Effort", "Rerun", "Agents", "Efforts",
+                    "Out-tokens", "Act", "Caused-by")
+#: an act form's value grammars; a field absent here is one line, the door's own rule
+SHAPE_ACT_VALUES = {"Shape": re.compile(r"[0-9a-f]{12}"), "Rerun": re.compile(r"\d+"), "Agents": re.compile(r"\d+"),
+                    "Out-tokens": re.compile(r"\d+|unknown"), "Act": ACT_RE}
 METHOD_MARKS = ("judge claimed", "visual")   # a method entry's optional trailing fields
 #: one entry of a probe's method: the predicted `<exit>:<hash12>`, the command, which never holds the field
 #: separator, then any of `METHOD_MARKS`, each after a ` · `
@@ -346,16 +371,24 @@ KINDS = {
         "required": (),
         "closed": (),
     },
-    "shape-run": {   # TOOL-dTotalRecall-11: one review exit's `review-shape` line, written by `gov_record.py new
-        # shape-run`; each optional field the line carries follows `Caused-by`, and `shape_run.py --check`
-        # re-parses the line to hold the counts
-        "required": ("Kind", "Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker",
-                     "High", "Medium", "Low", "Agents", "Out-tokens", "Caused-by"),
+    "shape-run": {   # TOOL-dTotalRecall-11: one review exit's `review-shape` line or one act's row, written by
+        # `gov_record.py new shape-run`; the fields both forms carry, `check_shape_run_fields` each form's rest
+        "required": ("Kind", "Agents", "Out-tokens", "Caused-by"),
         "closed": (("Kind", SHAPE_KINDS), ("Intensity", SHAPE_INTENSITIES), ("At", SHAPE_STAGES)),
     },
     "mailbox-message": {   # KICK-dKeptSession-5 S12: written by the loop kit's transition writer, no `new` door;
         # the message's body is one fenced block after the fields
         "required": ("Id", "From", "To", "Kind", "Subject", "Answers", "State", "Reply", "Ref"),
+        "closed": (),
+    },
+    "act": {   # TOOL-dWellOiledMachine-32 S7: one role act, written once at its exit by `gov_record.py new act`
+        "required": ("Act", "Item", "Work-order", "Harness", "Session", "Node", "Cause", "Epoch", "Transcript",
+                     "Tokens-in", "Tokens-out", "Wall"),
+        "closed": (),
+    },
+    "quiesce": {   # TOOL-dWellOiledMachine-58 S8: one `--quiesce` of a build, written by `gov_record.py new quiesce`;
+        # `Unit-leases` one `<ref> ack <id>` or `<ref> ceiling <utc>` per held unit lease, `; ` between, or `none`
+        "required": ("Build", "Request", "Unit-leases", "Ceiling-hours"),
         "closed": (),
     },
     "census": {   # TOOL-dLinkedLibrary-8 S1: one practice of an adopter's tree, written by `adopt census` through
@@ -375,7 +408,7 @@ if set(KINDS) != set(TYPED_RECORD_KINDS):
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
 PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "red-fix-seen", "recommendation", "ask-door",
-          "door-header", "fold")
+          "door-header", "node-writer", "fold")
 #: THE SPEC FOLD (TOOL-dQuickFold-1): the revision-log entry's wrap width, the one width that reproduces every
 #: multi-line entry of dFreeFlow spec 3's section 9; the default clause, never a copy of a record's `After`; and
 #: the one stable line a caller keys on to route a record to the spec writer
@@ -1085,6 +1118,32 @@ def read_probe(path, text):
             "malformed": bad}
 
 
+# -------------------------------------------------------------------------------- the shape-run kind
+def check_shape_run_fields(fields):
+    """The shape-run kind's own rules over one record's `fields`, per its `Kind`'s form
+    (TOOL-dWellOiledMachine-962 S2): each field `SHAPE_FORM_FIELDS` requires of that form and the record lacks;
+    on an act form, each field outside `SHAPE_ACT_FIELDS` and each value outside its `SHAPE_ACT_VALUES` pattern.
+    `Made-by` is the door's own field on every typed record, so no form names it. A `Kind` outside
+    `SHAPE_KINDS` is the closed set's refusal and adds none here."""
+    kind = fields.get("Kind")
+    bad = [(k, "is missing") for k in SHAPE_FORM_FIELDS.get(kind, ()) if k not in fields]
+    if kind == "act":
+        bad += [(k, f"is outside the act form's fields, {' · '.join(SHAPE_ACT_FIELDS)}") for k in fields
+                if k not in SHAPE_ACT_FIELDS and k != "Made-by"]
+        bad += [(k, f"{fields[k]} is not {pattern.pattern}") for k, pattern in SHAPE_ACT_VALUES.items()
+                if k in fields and not pattern.fullmatch(fields[k])]
+    return bad
+
+
+def read_shape_run(path, text):
+    """One shape-run record: its fields under their own names, and `id`, `path`, `build`, `n` and `malformed`,
+    graded by `check_shape_run_fields`."""
+    fields, bad, name = read_record(path, text, "shape-run", check_fields=check_shape_run_fields)
+    return {**fields, "id": pathlib.PurePosixPath(path).stem, "path": path,
+            "build": name.group("build") if name else None, "n": int(name.group("n")) if name else None,
+            "malformed": bad}
+
+
 # -------------------------------------------------------------------------------- the recommendation kind
 def check_recommendation_fields(fields):
     """The recommendation kind's own field rules, both ways: `Stage`, `Source` and `Role` one word each;
@@ -1249,7 +1308,8 @@ def check_typed_record(rel, text, kind):
     readers = {"change": read_change, "override": read_override, "red-fix": read_red_fix,
                "disposition": read_disposition, "acceptance": read_acceptance, "transition": read_transition,
                "recommendation": read_recommendation, "card": read_card, "probe-trigger": read_probe_trigger,
-               "probe": read_probe, "exception": read_exception, "mailbox-message": read_mailbox_message}
+               "probe": read_probe, "exception": read_exception, "mailbox-message": read_mailbox_message,
+               "shape-run": read_shape_run}
     if kind in readers:
         return readers[kind](rel, text)["malformed"]
     return read_record(rel, text, kind)[1]   # TOOL-dWitnessedBar-8 §8 F12: no rules of its own
@@ -1290,6 +1350,44 @@ def check_mint_authority(root, build):
     return read_mint_authority(root, build)[0]
 
 
+def read_host_name():
+    """This node's name as `lib-unattended.sh#read_host_name` spells it: `COMPUTERNAME`, else the host name,
+    lowercased; '' where neither answers."""
+    import socket
+    return (os.environ.get("COMPUTERNAME") or socket.gethostname() or "").strip().lower()
+
+
+def read_run_facts(root, build):
+    """The `## Run facts` keys `session`, `prior-session` and `keepalive` of `<memory root>/builds/<build>/RUN.md`,
+    those it carries, of the run this host holds (TOOL-dWellOiledMachine-87 S1); None where the file does not read
+    or its `host:` fact is not this host's `read_host_name`, since the file is tracked and another host's run
+    reaches this clone (TOOL-dWellOiledMachine-63 S2): both node-writer arms read the hosted run alone."""
+    memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+    path = pathlib.Path(root, memory_root, "builds", build, "RUN.md")
+    try:
+        lines = path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    except OSError:
+        return None
+    on, facts = False, {}
+    for line in lines:
+        if line.startswith("## "):
+            on = line.rstrip() == "## Run facts"
+        elif on:
+            key, sep, value = line.partition(":")
+            if sep and key in ("session", "host", "prior-session", "keepalive") and key not in facts:
+                facts[key] = value.strip()
+    me = read_host_name()
+    if not me or facts.pop("host", "").lower() != me:
+        return None
+    return facts
+
+
+def read_run_session(root, build):
+    """The `session:` fact `read_run_facts` answers, its build run's session, or None where the file or the fact is
+    absent (TOOL-dWellOiledMachine-32 S12) or the run is not this host's."""
+    return (read_run_facts(root, build) or {}).get("session") or None
+
+
 def read_mint_authority(root, build):
     """`(lines, made-by)` of a mint under `build`: the lines it prints, after its authority reads, and the
     `Made-by` stand-in the record names, `lease-<build>` where it mints under the build lease this session
@@ -1299,6 +1397,10 @@ def read_mint_authority(root, build):
     (`gen_build_index.read_claim_lines`), this session's admitting and another's refusing; with neither, or a
     claim naming no session, the charter's per-session rule, named: an unnamed holder is never read as this
     session, and a named one refuses a session that has no id of its own (TOOL-dTotalRecall-121 S2).
+    THE NODE WRITER (TOOL-dWellOiledMachine-32 S12): a process with `CLAUDE_CODE_SESSION_ID` unset or empty
+    has the lease classed against `read_run_session`, the session its build's run on this host names, so it mints under
+    `lease-<build>` where that run holds the lease live under this node's fleet tag, and under no other lease;
+    with no run session it reads as before, and the claim arm is unchanged.
     ValueError naming the holder or the fact (S6, §4 "Minting")."""
     from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
     lines, loop = [], None
@@ -1312,7 +1414,8 @@ def read_mint_authority(root, build):
         if str(loop) not in sys.path:
             sys.path.insert(0, str(loop))
         import placement  # noqa: E402  the loop kit's lease comparison, kept one (§8 F6)
-        cls = placement.read_lease_class(root, build)
+        run = None if os.environ.get("CLAUDE_CODE_SESSION_ID") else read_run_session(root, build)
+        cls = placement.read_lease_class(root, build) if run is None else placement.read_lease_class(root, build, run)
         if cls == "mine":
             return lines, f"lease-{build}"
         if cls != "free":
@@ -2016,6 +2119,115 @@ STAGE_PLANTS = {
 FOREIGN_LINE = "- EXMP-tDoor-99 · filed 2026-01-01 · another writer's ask"
 
 
+def check_node_writer_plant():
+    """`--fixture --plant node-writer` (TOOL-dWellOiledMachine-32 AC10): the record door's node writer in a clone of
+    a seed holding this kit's registry and a build `xLeased` whose `RUN.md` names `session: s-run` and this host's
+    `host:` (TOOL-dWellOiledMachine-63 §8 F2), over a bare
+    remote, each call a `new deviation` with `CLAUDE_CODE_SESSION_ID` removed unless the case sets it: under a
+    live build lease held by this node's fleet tag and `s-run` it writes, its `Made-by` `lease-xLeased`; under one
+    held by `s-other`, or by another fleet tag, it is refused exit 2 naming the holder; and with
+    `CLAUDE_CODE_SESSION_ID=s-other` under the `s-run` lease it is refused. -> `(failures, cases)`, or `(None,
+    why)` where the unattended or the loop kit does not resolve beside this one."""
+    import subprocess
+    import tempfile
+    import backlog  # noqa: E402  the sibling resolver
+    import record_kinds  # noqa: E402  the registry's kit path
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    for home, anchor in (("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
+        try:
+            backlog.resolve_kit_dir(home, anchor, KIT)
+        except LookupError:
+            return None, f"no {home} kit beside this one"
+    bad, cases, top = [], [0], pathlib.Path(tempfile.mkdtemp(prefix="nw-"))
+    unit = "TOOL-xLeased-2"
+
+    def run_git(root, *args):
+        return subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                              check=True).stdout
+
+    def run_deviation(root, reason, session=None):
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}
+        if session is not None:
+            env["CLAUDE_CODE_SESSION_ID"] = session
+        fields = (f"Departs from={unit}@rev-1", "Hand-off=spec-to-code", "Before=b", "After=a",
+                  "Cause=builder discovery", f"Reason={reason}", "Evidence=e", "Risk=additive", "Approver=p",
+                  "Follow-through=gap x", f"Caused-by={unit}")
+        p = subprocess.run([sys.executable, str(KIT / "gov_record.py"), "new", "deviation", "--build", "xLeased",
+                            "--unit", unit, "--title", "t", *(x for f in fields for x in ("--field", f))],
+                           cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=600, env=env)
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    def check_case(case, got, rc, needles):
+        lack = [n for n in needles if n not in got[1]]
+        cases[0] += 1
+        if got[0] != rc or lack:
+            bad.append(f"{case}: exited {got[0]}, not {rc}; missing {lack}: {got[1][:300]}")
+        print(f"build-records: node-writer · {case} · exit {got[0]}")
+
+    try:
+        seed = top / "seed"
+        files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": 'RUN_CLAIMS="on"\n',
+                 "memory/builds/xLeased/README.md": "---\nslug: xLeased\n---\n\n# xLeased\n",
+                 "memory/builds/xLeased/RUN.md": "# xLeased - run state\n\n## Run facts\nphase: RUNNING\nsession: s-run\n"
+                                                 f"host: {read_host_name()}\n",
+                 f"memory/builds/xLeased/spec/2026-09-01-spec-{unit}.md":
+                     f"# {unit} — the leased unit\n\n**Status:** INPROGRESS · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd\n",
+                 f"{record_kinds.derive_kit_rel()}/{record_kinds.REGISTRY}": (KIT / record_kinds.REGISTRY).read_bytes().decode("utf-8")}
+        for rel, text in files.items():
+            pathlib.Path(seed, rel).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(seed, rel).write_bytes(text.encode("utf-8"))
+        for argv in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main"),
+                     ("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                     ("config", "commit.gpgsign", "false"), ("config", "core.autocrlf", "false"),
+                     ("add", "-A"), ("commit", "-qm", "the node-writer seed")):
+            run_git(seed, *argv)
+        run_git(top, "init", "-q", "--bare", "--template=", "r.git")
+        run_git(seed, "push", "-q", (top / "r.git").as_posix(), "HEAD:refs/heads/main")
+        run_git(top / "r.git", "symbolic-ref", "HEAD", "refs/heads/main")
+        run_git(top, "clone", "-q", "-c", "core.autocrlf=false", (top / "r.git").as_posix(), "a")
+        a = top / "a"
+        for argv in (("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                     ("config", "core.autocrlf", "false")):
+            run_git(a, *argv)
+        loop = str(backlog.resolve_kit_dir("loop", "breakpoints.py", KIT))
+        if loop not in sys.path:
+            sys.path.insert(0, loop)
+        from breakpoints import run_sourced   # noqa: E402  the driver's fleet tag, as the lease reader reads it
+        _rc, mine = run_sourced(a, "load_driver_conf >/dev/null 2>&1; resolve_fleet_tag 2>/dev/null")
+        mine = mine.strip() or "-"
+
+        def write_lease(tag, session):
+            now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            msg = (f"gov-claim xLeased/build\n\nslug: xLeased\nnode: {tag}\nhost: h\nsession: {session}\nkeepalive: k\n"
+                   f"status: live\nlease-utc: {now}\nbeat-utc: {now}\nepoch: 1\nkind: build\nfleet-tag: {tag}\nrenews: yes")
+            tree = subprocess.run(["git", "mktree"], cwd=str(a), input="", capture_output=True, text=True,
+                                  encoding="utf-8", check=True).stdout.strip()
+            run_git(a, "push", "-q", "-f", FX_REMOTE, f"{run_git(a, 'commit-tree', tree, '-m', msg).strip()}:"
+                                                     "refs/gov/leases/xLeased/build")
+
+        write_lease(mine, "s-other")
+        check_case("another session's lease", run_deviation(a, "r1"), 2,
+                   [f"refused deviation: the build lease of xLeased reads live, held by {mine} session s-other"])
+        write_lease("z", "s-run")
+        check_case("another node's lease", run_deviation(a, "r2"), 2,
+                   ["refused deviation: the build lease of xLeased reads live, held by z session s-run"])
+        write_lease(mine, "s-run")
+        check_case("a session of its own under the run's lease", run_deviation(a, "r3", session="s-other"), 2,
+                   [f"refused deviation: the build lease of xLeased reads live, held by {mine} session s-run"])
+        check_case("the run's own lease", run_deviation(a, "r4"), 0, ["wrote memory/builds/xLeased/build/"])
+        made = [ln for p in sorted((a / "memory/builds/xLeased/build").glob("*-deviation-*.md"))
+                for ln in p.read_bytes().decode("utf-8").splitlines() if ln.startswith("- **Made-by:**")]
+        cases[0] += 1
+        if made != ["- **Made-by:** lease-xLeased"]:
+            bad.append(f"the run's own lease: the records' Made-by lines read {made}, not one lease-xLeased")
+    except (subprocess.CalledProcessError, OSError) as exc:
+        bad.append(f"the fixture could not be built: {exc}")
+    finally:
+        remove_tree(top)
+    return bad, cases[0]
+
+
 def check_door_header_plant():
     """`--fixture --plant door-header` (TOOL-dTotalRecall-19 AC1 to AC3, AC5): the record door's header in a
     clone of a seed holding this kit's registry, over a bare remote: a `log` with no `--caused-by` refused
@@ -2397,7 +2609,7 @@ def check_ask_plant():
         c = seed_ask_repo(top, "c")   # AC11
         run_git(top, "init", "-q", "--bare", "--template=", "c.git")
         run_git(top / "c.git", "symbolic-ref", "HEAD", "refs/heads/main")
-        run_git(c, "remote", "add", "origin", (top / "c.git").as_posix())
+        run_git(c, "remote", "add", FX_REMOTE, (top / "c.git").as_posix())
         rem = run_git(c, "remote").strip()
         run_git(c, "push", "-q", rem, "main")
         check_case("refused on a remote", run_ask_door(c, *base), 2, ["asks.acceptance"], c)
@@ -2886,9 +3098,10 @@ def run_fixture(plant):
         if not skipped:
             print("build-records: PASS fold replay — 4 cases: replay, body, retry, default")
         return 0
-    if plant in ("ask-door", "door-header"):   # TOOL-dTotalRecall-7, -19: a door's cases, each in a seed of its own
+    if plant in ("ask-door", "door-header", "node-writer"):   # TOOL-dTotalRecall-7, -19, TOOL-dWellOiledMachine-32: a door's cases, each in a seed of its own
         with set_env_aside(GIT_ENV_LEAKS):
-            bad, cases = check_ask_plant() if plant == "ask-door" else check_door_header_plant()
+            bad, cases = {"ask-door": check_ask_plant, "door-header": check_door_header_plant,
+                          "node-writer": check_node_writer_plant}[plant]()
         if bad is None:
             print(f"build-records: SKIP {plant} — {cases}, so its cases are UNEXERCISED here")
             return 0
@@ -2898,6 +3111,7 @@ def run_fixture(plant):
             return 1
         print(f"build-records: PASS {plant} — {cases} cases: " + (
             "refuse, family, index-lock, foreign row, foreign read-back, file, replay, grade, refused read, remote" if plant == "ask-door"
+            else "another session's lease, another node's lease, a session of its own, the run's own lease, its Made-by" if plant == "node-writer"
             else "causeless, unresolved cause, three edge refusals, field-newline, edge-newline, field-name-newline, "
                  "field-name-twice, index-lock, index-lock gone, foreign line, made-by owner, "
                  "replay, unit, title, cause, edge, no edge, build, unread header, typed, made-by lease, root log, mint beside a draft, mint-collision"))

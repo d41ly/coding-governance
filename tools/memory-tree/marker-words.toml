@@ -163,20 +163,6 @@ kind = "label"
 owner = "TOOL-dLinkedLibrary-12"
 
 [[marker]]
-word = "resume-schedule-set"
-reader = "{prefix}/unattended/check-unattended.sh"
-reads = "check 46's closed set"
-kind = "marker"
-owner = "TOOL-dLinkedLibrary-12"
-
-[[marker]]
-word = "resume-schedule-default"
-reader = "{prefix}/unattended/check-unattended.sh"
-reads = "check 46's default"
-kind = "marker"
-owner = "TOOL-dLinkedLibrary-12"
-
-[[marker]]
 word = "one-extractor"
 reader = "{prefix}/memory-tree/check-memory-hygiene.test.sh"
 reads = "the suite's one admitted extractor"
@@ -266,3 +252,17 @@ reader = "{prefix}/playbook/instruction_units.py"
 reads = "LEGACY_OPEN and LEGACY_CLOSE: a legacy pair of the charter's tail, read beside its row of the legacy list"
 kind = "pair"
 owner = "TOOL-dLinkedLibrary-23"
+
+[[marker]]
+word = "harness-prompts"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "HARNESS_OPEN and HARNESS_CLOSE: the pair around a workflow script's rendered prompts"
+kind = "pair"
+owner = "TOOL-dWellOiledMachine-1010"
+
+[[marker]]
+word = "node"
+reader = "{prefix}/runtime/secret_scan.py"
+reads = "the Windows credential target `gov:<secret name>` the scan composes, whose name `node_salt` the word scan reads up to its underscore"
+kind = "label"
+owner = "TOOL-dWellOiledMachine-1010"

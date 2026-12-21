@@ -20,7 +20,6 @@ tools/govkit/selftest.py	fork_target	g	1	7ccc1b50be28cb8b726022dc5a8409d861c948a
 tools/govkit/shims.py	read_releases	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/upgrade_steps.py	check_refused	origin	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/upgrade_steps.py	check_refused	via	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
-tools/govkit/upgrade_steps.py	target_context	target	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/lexicon/lexicon.py	scan_file_stems	declared	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/lexicon/lexicon.py	scan_file_stems	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/lexicon/lexicon.py	scan_function_names	declared	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded

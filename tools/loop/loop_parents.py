@@ -15,9 +15,11 @@ where that ref holds it, else in the tree (TOOL-dDeclaredLoop-56 S39), has a run
 `loop_table.py`'s `derive_phase_position` maps, with `halt-code` and `hold-code` where set, to the state
 `withdrawn` (S18), so an `ABORTED` parent halted `budget-exhausted` reads `incomplete`; a phase no row
 reads is an adopter phase where the `PHASES_EXTRA` of `<root>`'s `.unattended.conf` names it, read with
-`tree=root` (TOOL-dDeclaredLoop-70), and reads no state, as the plant `parent-in-extra-phase` shows. The facts are
-read by the policy kit's `read_run_fact`, the remote by `claims.py`'s inline ladder and the branch by the
-tree copy's `run-branch:` fact. A phase the map refuses exits 2 `unanswered` naming the parent. A parent
+`tree=root` (TOOL-dDeclaredLoop-70), and reads no state, as the plant `parent-in-extra-phase` shows. Beside that
+stand-in, a parent whose last recorded transition, `loop_transition.read_transitions`'s newest, moved it to
+`incomplete` or `withdrawn` reads withdrawn whatever its run-state file says (TOOL-dWellOiledMachine-50 S5).
+The facts are read by the policy kit's `read_run_fact`, the remote by `claims.py`'s inline ladder and the
+branch by the tree copy's `run-branch:` fact. A phase the map refuses exits 2 `unanswered` naming the parent. A parent
 with no run-state file anywhere prints `parent <p> · not withdrawn (no run record)` before the route.
 
 `derive_parent_route(build, state, root)` answers as `deps.on-parent-withdrawn`, read by the policy
@@ -71,6 +73,8 @@ KEY = "deps.on-parent-withdrawn"
 PARENT_ITEM = "item.deploy.parents"
 #: The run fact `phase` value that stands in for a parent's `withdrawn` post.
 WITHDRAWN_PHASE = "ABORTED"
+#: A parent's last recorded transition into one of these reads withdrawn, beside the stand-in.
+ENDED_STATES = ("incomplete", "withdrawn")
 #: The run facts naming the kept branch, in the order the unattended driver reads them.
 KEPT_FACTS = ("run-branch", "branch-ref")
 PLANTS = {"withdrawn-parent": "phase: ABORTED, run-branch naming a branch the scratch holds",
@@ -117,6 +121,7 @@ def read_withdrawn_parents(build, root):
         parents = [e["target"] for e in parse_relations(fm, read_relation_rows(), str(root)) if e["type"] == ORDER_TYPE]
     except (Problem, OSError) as e:
         raise ValueError("the build %s's README does not read: %s" % (build, e)) from None
+    from loop_transition import read_transitions  # loop_transition.py imports this module
     remote = resolve_remote(root)[0]
     out = {}
     for slug in parents:
@@ -129,8 +134,16 @@ def read_withdrawn_parents(build, root):
         if remote and branch:
             rc, tip = read_git(root, "show", "refs/remotes/%s/%s:%s/builds/%s/RUN.md" % (remote, branch, memory_root, slug))
             text = tip if rc == 0 else text
+        # TOOL-dWellOiledMachine-50 S5: a parent whose last recorded transition ended it reads withdrawn too
+        try:
+            ended = (read_transitions(slug, root) or [{}])[0].get("to") in ENDED_STATES
+        except OSError as e:
+            raise ValueError("the parent %s's transitions do not read: %s" % (slug, e)) from None
         if text is None:
-            out[slug] = None
+            out[slug] = "" if ended else None
+            continue
+        if ended:
+            out[slug] = text
             continue
         phase = guard.read_run_fact(text, "phase")
         facts = {k: guard.read_run_fact(text, k) for k in ("halt-code", "hold-code")}

@@ -481,9 +481,9 @@ One invocation is one run: `review.pin` invokes the harness `runs` times, `run` 
 exists while the next walks. `deriveWalkSlices` deals every cell of the item-by-scenario grid to exactly one
 walker slot: run 1 by scenario, round-robin through `deriveChecklistShares`; run 2 by contiguous step band, the
 steps in first-seen item order; run 3 diagonally, cell (i, j) to slot (i + j) mod 5. A slot with no cell is not
-dispatched, and RUN INTEGRITY names it as an idle walker slot. Each walker is told `WALK_RULES`, held once in the
-harness, its own slice, its scenarios with their `name` and `walks`, and, when seeded, the key's SHA-256 and that
-the key is never to be read. Its schema is the spec kind's plus a required `walk`, one row per cell: `item`,
+dispatched, and RUN INTEGRITY names it as an idle walker slot. Each walker is told the walk rules, held once as the
+`harness.tier2-review.walk-brief` section of the harness prompts, its own slice, its scenarios with their `name`
+and `walks`, and, when seeded, the key's SHA-256 and that the key is never to be read. Its schema is the spec kind's plus a required `walk`, one row per cell: `item`,
 `scenario`, `actor`, `needs`, `witness`, `route`, `verdict` (`holds`, `finding` or `not-on-path`), `findings`
 (zero-based indexes into its own findings) and `reason`. `deriveWalkGaps` checks each walker's rows against its
 slice: a cell with no row or two, a row outside the slice, an empty field, a verdict outside the three, a
@@ -924,7 +924,9 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
 Every agent the three declared harnesses spawn carries the label `<slug> · <scope> · <stage>`
 (TOOL-aOrientedCast-27), the parts joined by a space, a middle dot and a space. The scope is the unit
 id where the stage serves one unit, the ids of its group where a spec writer serves several, and else
-the stage's scope.
+the stage's scope. A spawn whose return can be kept carries its input print as one more segment
+before the stage, `<slug> · <scope> · #<print> · <stage>` (TOOL-dWellOiledMachine-90 S17), so the
+stage stays the last segment a reader pops.
 
 | Harness | Stage | Label |
 |---|---|---|
