@@ -233,7 +233,10 @@ Its `budget` is the bytes its static block measures with that text. The render r
 `roles_lib.read_policy_setting` answers with its catalogue default, for each key of
 `roles_lib.HANDED_POLICY_KEYS` whose backticked spelling the role's text holds. The block is authored, with
 no fact line, so a policy edit after the render refuses nothing at the spawn; with no policy kit no block is
-written and the role falls back to its stated default. The catalogue checker grades the tuple as R17.
+written and the role falls back to its stated default. The catalogue checker grades the tuple as R17, and finds
+a cited key with the function the render uses, `roles_lib.scan_cited_keys` (TOOL-dGradedGrowth-2). The render
+reads the role's whole text, so a key of the tuple that only an overlay unit cites is handed too; a key outside
+the tuple that an overlay unit cites is not, and the checker prints a note naming the unit.
 
 **Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
 blank line, its fact line, a blank line, and the content inside a backtick fence that
@@ -885,11 +888,30 @@ R10. R5 also measures every role's whole static block, `render_static_block`'s b
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
 `BUDGET WARN` line (TOOL-dBoundRoles-15). Under `warn`, R5's growth rule still reds a role over its budget
-whose source grew since the compare base, `budgets.py`'s policy module's `resolve_compare_base` read once, the
-source measured at the base and in the tree with its `budget:` line dropped and carriage returns removed, so a
-raised budget is never growth; the defect names both byte counts and the base, and a base that does not resolve
-adds `growth not graded: <why>` to the warn line, which is why the leg declares `reads.base`
-(TOOL-dFreeFlow-14 S5). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
+whose source the repository owns and grew since the compare base, `budgets.py`'s policy module's
+`resolve_compare_base` read once, which is why the leg declares `reads.base` (TOOL-dFreeFlow-14 S5). The source
+is measured at the base and in the tree with its front matter's `budget` key left out and carriage returns
+removed, so a raised budget is never growth, and a body line opening `budget:` counts; the defect names both
+byte counts and the base. The install receipt `.governance/install.json` decides ownership: the repository owns
+every role source where the receipt's `mode` is `source`, as gov's is, and otherwise a source whose receipt row
+has the role `adopter-owned` or the evidence `unattributed`, since that row records the adopter's own bytes
+(TOOL-dGradedGrowth-11), or whose bytes differ from the ones its row records, line endings apart. The base is read
+from the repository at `--root`, whatever `GIT_DIR` the run inherits. So an install or update of the kit is never a
+growth defect, and a role file the base lacks beside a roles kit it holds grew from 0. Everywhere else the
+`BUDGET WARN` line stays and adds `growth not graded: ` with one of seven reasons, asked in this order
+(TOOL-dGradedGrowth-1):
+
+1. the source lies outside the repository at `--root`;
+2. no install receipt reads, so no record says who owns the source;
+3. the receipt records no bytes for the source;
+4. the source is kit-owned, its bytes the ones the receipt records;
+5. the compare base does not resolve, in `resolve_compare_base`'s words, such as no remote;
+6. the base holds no roles kit, its `roles_lib.py` not where this one is;
+7. a git call failed at the base, with git's first line.
+
+Two files an adopter edited read as kit-owned until their next edit. An update merged into one re-stamps its row.
+An adoption can also record a local edit as gov's: the file was adopted with `--pin`, or while the edit was
+unstaged. The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
 `unenforced — <why>` clause, reds as R13, as does a `never` entry naming no enforcer, a script no
 kit holds or a leg the manifest lacks; a writer role whose `output` lacks its class's folder reds
 as R14. The workflow table is joined with the loop definition by workflow name, both ways, as R6: a
@@ -913,13 +935,16 @@ row that no longer offends is counted stale and never red. That home is seeded o
 the memory-tree kit's `legacy_ledger.py seed --home <home> -- python check_roles.py --legacy-rows
 --out {out}`, which `adopt-roles.sh --scaffold` runs; `--legacy-rows` stamps HEAD's full sha on the
 home's `#` header. With no home, one `roles: note: R16 unarmed` line names that command and nothing
-is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): each backticked span of a gov
-role's rendered text naming a key of the policy kit's catalogue, read through `read_register_field` as R2
-reads the layer register, is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS` does not hold the
-key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row maps to the role
-never spells it; and when a member of the tuple names no catalogue key or no citation. With no catalogue,
-one `roles: note: R17 unarmed` line and nothing graded; the summary counts the citations and the routes.
-R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
+is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): a key of the policy kit's
+catalogue, read through `read_register_field` as R2 reads the layer register, that gov's own text of the role,
+its body and closing sections, holds in backticks is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS`
+does not hold the key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row
+maps to the role never spells it; and when a member of the tuple names no catalogue key, or none any role file
+gov ships cites, one the repository excludes included. A key an overlay unit's text cites is a note and never a
+defect (TOOL-dGradedGrowth-2): one `roles: note:` line per unit and key names the unit's tag and each route that
+spawns the role without handing the value, so the unit states the value itself; it counts in no total. With no
+catalogue, one `roles: note: R17 unarmed` line and nothing graded; the summary counts gov's citations and the
+routes. R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
 stage rows, such as the build Skill's steps. It prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its

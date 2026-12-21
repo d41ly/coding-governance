@@ -2088,6 +2088,14 @@ RETRIES_KEY = "roles.retries"
 HANDED_POLICY_KEYS = ("build.divergence",)
 
 
+def scan_cited_keys(text, keys):
+    """The members of `keys`, in the order given, whose backticked spelling `text` holds: the one test of which policy
+    keys a role's text cites, used by the handoff render over `HANDED_POLICY_KEYS` and by the catalogue checker's R17
+    over the catalogue's keys (TOOL-dGradedGrowth-2 S1). It pairs no backticks, so a code span wrapped over two
+    lines hides no key after it; a bare key exactly between two spans, no space on either side, reads as cited."""
+    return [key for key in keys if "`%s`" % key in text]
+
+
 def resolve_refusal_route(refusal, role, build, repo, budget_spent=False):
     """The route of the refused return object `refusal` by its `actor`, `REFUSAL_ROUTES`' one reader
     (TOOL-dBoundRoles-26 S3): `{"actor", "route", "reoffer", "draw", "fields"}`, `fields` the route line's
@@ -2455,14 +2463,12 @@ def check_credential_role(slot, ref):
     return "launch — refused · credential-role · %s is not %s's" % (ref, slot)
 
 
-def render_role(kit_dir, name, memory_root, gates=()):
-    """The role's base body with `{{MEMORY_ROOT}}` substituted, then the repository's own rules for it, the
-    overlay's level-5 units selecting `role.<name>` at HEAD of the repository holding `kit_dir`
-    (`read_role_units`), between the playbook render's marked pair `<!-- gov:repo -->` and
-    `<!-- /gov:repo -->` (TOOL-dBoundRoles-19 S3), then its `## Never`, `## Ceiling` and `## Return`
-    sections, `render_role_fields`' of its front matter and the gate legs `gates` granted it
-    (TOOL-dBoundRoles-2 S6), so every route closes the role alike. A house text file under the kit is
-    read by no render: the upgrade step `HOUSE_STEP` moves it into the overlay."""
+def read_role_parts(kit_dir, name, memory_root, gates=()):
+    """`(body, units, fields)`, the three parts `render_role` joins, held apart and each with `{{MEMORY_ROOT}}`
+    substituted, so a reader can tell gov's text from the repository's (TOOL-dGradedGrowth-2 S3): the role's base
+    body; `((unit, text), ...)`, the overlay's level-5 units selecting `role.<name>` at HEAD of the repository
+    holding `kit_dir` (`read_role_units`); and the closing sections, `render_role_fields`' of its front matter and
+    the gate legs `gates` granted it. Any other render token in the body or a unit is a RolesError."""
     kit = pathlib.Path(kit_dir).absolute()
     path = kit / "agents" / (name + ".agent.md")
     keys, body = parse_front_matter(path.as_posix(), load_text(path))
@@ -2477,13 +2483,23 @@ def render_role(kit_dir, name, memory_root, gates=()):
             if token != MEMORY_ROOT_TOKEN:
                 raise RolesError("%s#%s: R10 — carries the render token %s; only %s renders"
                                  % (OVERLAY_FILE, unit.tag, token, MEMORY_ROOT_TOKEN))
-    out = body
+    return (body.replace(MEMORY_ROOT_TOKEN, memory_root),
+            tuple((unit, text.replace(MEMORY_ROOT_TOKEN, memory_root)) for unit, text in units),
+            render_role_fields(keys, gates).replace(MEMORY_ROOT_TOKEN, memory_root))
+
+
+def render_role(kit_dir, name, memory_root, gates=()):
+    """The role's base body, then the repository's own rules for it, the overlay units selecting it, between the
+    playbook render's marked pair `<!-- gov:repo -->` and `<!-- /gov:repo -->` (TOOL-dBoundRoles-19 S3), then its
+    `## Never`, `## Ceiling` and `## Return` sections (TOOL-dBoundRoles-2 S6), so every route closes the role
+    alike: the parts `read_role_parts` reads, joined. A house text file under the kit is read by no render: the
+    upgrade step `HOUSE_STEP` moves it into the overlay."""
+    body, units, fields = read_role_parts(kit_dir, name, memory_root, gates)
     if units:
         import render_playbook  # the playbook kit, on the path `read_role_units` put it on
-        out += "\n\n" + "\n".join([render_playbook.REPO_OPEN, "\n\n".join(t for _u, t in units),
-                                   render_playbook.REPO_CLOSE])
-    out += "\n\n" + render_role_fields(keys, gates)
-    return out.replace(MEMORY_ROOT_TOKEN, memory_root) + "\n"
+        body += "\n\n" + "\n".join([render_playbook.REPO_OPEN, "\n\n".join(t for _u, t in units),
+                                    render_playbook.REPO_CLOSE])
+    return body + "\n\n" + fields + "\n"
 
 
 def read_role_units(root, kit_dir, slot=None):

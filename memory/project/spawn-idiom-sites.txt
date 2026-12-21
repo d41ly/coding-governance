@@ -16,7 +16,6 @@
 .githooks/pre-push.test.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/pre-rebase	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/straggler-guard.sh	var-pipe	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.githooks/straggler-guard.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/straggler-guard.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .githooks/straggler-guard.test.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 skills/session-kickoff/manifest-check.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -33,7 +32,6 @@ tools/check-agent-cap-restatement.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/check-agent-cap-restatement.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-agent-cap-restatement.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-agent-cap-restatement.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-agent-cap-restatement.test.sh	var-pipe	11	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-dead-paths.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-dead-paths.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-dead-paths.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -100,12 +98,12 @@ tools/lexicon/adopt-lexicon.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/lib/extract-arms.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/lib/extract-arms.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/lib/kit-rel.sh	path-subst	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/lib/lib-selftest.test.sh	cat-file	36	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-23
+tools/lib/lib-selftest.test.sh	cat-file	33	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-23
 tools/lib/lib-selftest.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/lib/pyrun.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/lib/refuse-wrong-shell.sh	path-subst	1	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/lib/refuse-wrong-shell.sh	var-pipe	2	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
-tools/lib/resolve-python.test.sh	path-subst	5	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
+tools/lib/resolve-python.test.sh	path-subst	4	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/lib/resolve-python.test.sh	pure-fn-subst	1	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/lib/resolve-python.test.sh	var-pipe	17	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-23
 tools/lib/resolve-remote.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -175,7 +173,7 @@ tools/run-gates/post-merge.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d8
 tools/run-gates/profile_bar.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/profile_bar.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/profile_bar.test.sh	var-pipe	3	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
-tools/run-gates/run-gates.evidence.test.sh	cat-file	15	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
+tools/run-gates/run-gates.evidence.test.sh	cat-file	13	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.evidence.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.evidence.test.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.evidence.test.sh	var-pipe	78	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
@@ -190,9 +188,9 @@ tools/run-gates/run-gates.sh	date-fmt	11	ea0c6868d78283c542daa710e6678851292b9c8
 tools/run-gates/run-gates.sh	path-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.sh	pure-fn-subst	8	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-gates.test.sh	cat-file	27	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
+tools/run-gates/run-gates.test.sh	cat-file	18	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.test.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-gates.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/run-gates/run-gates.test.sh	path-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.test.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.test.sh	pure-fn-subst	11	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.test.sh	var-pipe	166	feb399f483e8ab9d04274aa356839916d50aefe6	widened:2026-12-14-build-TOOL-dEarlyRed-5-widen-6
@@ -208,9 +206,8 @@ tools/run-gates/run-selftests.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a5
 tools/run-gates/run-selftests.sh	path-subst	9	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-selftests.sh	pure-fn-subst	4	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-16
 tools/run-gates/run-selftests.sh	var-pipe	10	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-selftests.test.sh	cat-file	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-selftests.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-selftests.test.sh	printf-subst	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/run-gates/run-selftests.test.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runlog/adopt-runlog.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runlog/adopt-runlog.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -240,7 +237,7 @@ tools/unattended/check-unattended.sh	var-pipe	24	ef4d5554d8e7475fc1fe2e78af0a2fb
 tools/unattended/check-unattended.test.sh	cat-file	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	printf-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.test.sh	pure-fn-subst	19	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
+tools/unattended/check-unattended.test.sh	pure-fn-subst	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/unattended/check-unattended.test.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/cross-component.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/cross-component.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

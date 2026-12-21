@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 22 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 199 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 22 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 201 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -452,6 +452,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 22 · 
 | `foreign-code-runs-on-the-ambient-credential.md` | build-method |
 | `format-derived-from-arity.md` | run-gates |
 | `forwarded-arg-opens-an-unhandled-return-shape.md` | memory-tree-hygiene |
+| `front-matter-key-matched-over-the-whole-file.md` | roles |
 | `gate-green-by-accident-on-generated-bytes.md` | baseline |
 | `git-rm-cached-refuses-a-diverged-index-blob.md` | agent-cap |
 | `global-set-and-never-read.md` | session-kickoff |
@@ -542,6 +543,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 22 · 
 | `signal-trap-runs-the-exit-handler-twice.md` | run-gates |
 | `sourced-conf-blank-overrides-the-default.md` | memory-tree-hygiene |
 | `spec-names-code-its-base-lacks.md` | unattended |
+| `splitlines-cuts-a-record-at-a-unicode-break.md` | playbook |
 | `staged-break-runs-stale-bytecode.md` | runlog |
 | `staged-break-substitutes-a-synthetic-value.md` | unattended |
 | `status-set-in-a-subshell.md` | unattended |
