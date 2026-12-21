@@ -1,0 +1,17 @@
+{
+  "name": "gate-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
+  "event": "PreToolUse",
+  "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
+  "marker": "gate-guard.js",
+  "hook_path": "{kit}/runtime/gate-guard.js",
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 30000,
+  "key": "none",
+  "refusal": [
+    {"rule": "gate-shapes", "remedy": "observe the unit by the direct check its spec names, and leave the bar and the suites to the main loop", "actor": "self", "remedy-call": "none"},
+    {"rule": "run-lease", "remedy": "decide the question and record why, or park it with unattended.sh --park; a finished run is stamped with --landed", "actor": "self", "remedy-call": "none"}
+  ]
+}

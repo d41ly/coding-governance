@@ -281,7 +281,10 @@ fail=0
 # the hang's, counted off the block; no suite ran in the pass.
 # 113 = 111 + TOOL-dTotalRecall-24's two RE AC7 rows, one per landing path, counted off the block; no
 # suite ran in the pass. The two counts met at the reconcile merge of origin/main.
-FLOOR_ASSERTIONS=113
+# 115 = 113 + TOOL-dWellOiledMachine-33's two rows of 58, the owner's landing and the act's, counted off the
+# block; no suite ran in the pass.
+# 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=120
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -305,13 +308,22 @@ export GOV_GATE_CMD_TEST=1
 # and lander's fail-CLOSED resolution doesn't refuse every case (that path is tested by cases 7-8).
 export GOV_DEFAULT_BRANCH=main
 
+# THE TRUSTED HOOKS (TOOL-dWellOiledMachine-10 S14): the lander refuses a landing unless core.hooksPath names
+# `<git-common-dir>/gov/hooks`, the copy check-wiring's session arm writes. Each fixture wires its hooks
+# the same way: the directory given is copied there, and core.hooksPath set to the copy.
+set_trusted_hooks() { # a hooks directory -> copied into this repository's trusted copy, core.hooksPath naming it
+  local c
+  c=$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks || return 1
+  rm -rf "$c" && mkdir -p "$c" && cp -R "$1"/. "$c"/ && git config core.hooksPath "$c"
+}
+
 setup_repo() {  # $1 = repo dir · $2 = remote name (origin) · $3 = remote path ($tmp/remote.git)
   local r=$1 name=${2:-origin} url=${3:-$tmp/remote.git}
   git init -q --template= "$r"; cd "$r" || exit 2
   mkdir -p "./$KIT_REL" .githooks
   cp "$HERE/push-main.sh" "$lander"
   cp "$SRC/.githooks/pre-push"  .githooks/pre-push
-  git config core.hooksPath .githooks
+  set_trusted_hooks .githooks
   git add -A && git commit -q -m init && git branch -M main
   git remote add "$name" "$url"
 }
@@ -432,10 +444,10 @@ printf '#!/usr/bin/env bash\nprintf "default\\tstub-bar.sh\\t0\\n" > "$(git rev-
 chmod +x "$tmp/killed-hook/pre-push"
 git commit -q --allow-empty -m sg-ac3
 rm -f "$gcd/unattended-landed"
-git config core.hooksPath "$tmp/killed-hook"
+set_trusted_hooks "$tmp/killed-hook"
 _bl0=$(grep -c 'decision=bypass' "$gcd/runlog/pushes.log" 2>/dev/null); _bl0=${_bl0:-0}
 outsg=$( ( unset GOV_GATE_CMD_TEST; bash "$lander" 2>&1 ) ); rcsg=$?
-git config core.hooksPath .githooks
+set_trusted_hooks .githooks
 case "$rcsg|$([ -f "$gcd/unattended-landed" ] && echo marker || echo none)|$(git -C "$tmp/remote.git" rev-parse main)" in
   "4|none|$(git rev-parse HEAD)")
     case "$outsg" in
@@ -881,9 +893,9 @@ echo u3 > "$tmp/wt/src-u3.txt"; git -C "$tmp/wt" add src-u3.txt
 git -C "$tmp/wt" commit -q -m "TOOL-tFix-4: unit four"
 run_wt --prepare --slug tFix >/dev/null 2>&1
 t3b=$(git -C "$tmp/wt" rev-parse HEAD)
-git -C "$tmp/wt" config core.hooksPath "$tmp/killed-hook"
+(cd "$tmp/wt" && set_trusted_hooks "$tmp/killed-hook")
 out3b=$( ( unset GOV_GATE_CMD_TEST; run_wt --land --slug tFix 2>&1 ) ); rc3b=$?
-git -C "$tmp/wt" config core.hooksPath .githooks
+(cd "$tmp/wt" && set_trusted_hooks .githooks)
 case "$rc3b|$(git ls-remote "$tmp/remote2.git" refs/heads/main | awk '{print $1}')|$out3b" in
   "4|$t3b|"*"landed UNGATED"*) ok "SG AC3b --land through a hook that left no allow record reports landed UNGATED and exits 4" ;;
   0*) bad "SG AC3b --land called a push with no hook verdict landed (rc 0): $out3b" ;;
@@ -979,6 +991,46 @@ else
   bad "23 no directory beside this lander holds the lexicon kit, so the merge-loss arm did not run"
 fi
 
+# 23b — TOOL-dWellOiledMachine-39 AC8: --carry grades the act bindings of R..HEAD after the carry lines.
+#      A `Gov-Act:` naming no act refuses, exit 1, printing the check's line for its commit; an act-made
+#      commit whose binding the remote holds passes, exit 0, `bound ref`. The runtime kit is the directory
+#      beside this lander holding bindings.py, and the playbook kit's edges.toml, which registers the
+#      `Gov-Act` key, sits beside it, each copied beside the fixture's lander under the same name. The
+#      binding is planted by plumbing in S1's shape: this arm grades the lander, not the writer. Staged
+#      red by a check_carry_bindings that returns 0. An install without either kit says so and skips.
+_cb_rt=$(cd "$HERE" && for d in */; do [ -f "$d/bindings.py" ] && { printf '%s' "${d%/}"; break; }; done)
+_cb_pb=$(cd "$HERE" && for d in */; do [ -f "$d/edges.toml" ] && { printf '%s' "${d%/}"; break; }; done)
+if [ -n "$_cb_rt" ] && [ -n "$_cb_pb" ]; then
+  git init -q --template= --bare "$tmp/remote7.git"
+  setup_repo "$tmp/work7" origin "$tmp/remote7.git"
+  cp -r "$HERE/$_cb_rt" "./$KIT_REL$_cb_rt"; rm -rf "./$KIT_REL$_cb_rt/__pycache__"
+  mkdir -p "./$KIT_REL$_cb_pb"; cp "$HERE/$_cb_pb/edges.toml" "./$KIT_REL$_cb_pb/edges.toml"
+  printf '__pycache__/\n' > .gitignore
+  git add -A; git commit -q -m "the runtime kit and the trailer table"
+  git push -q --no-verify origin main
+  git -C "$tmp/remote7.git" symbolic-ref HEAD refs/heads/main
+  git checkout -q -b feat7
+  git commit -q --allow-empty -m "TOOL-fx-1: names no act" -m "Gov-Act: not-an-act"
+  _cb_na=$(git rev-parse HEAD)
+  out23b=$(bash "$lander" --carry --slug fxFix 2>/dev/null); rc23b=$?
+  [ "$rc23b" = 1 ] && case "$out23b" in *"act — ${_cb_na:0:8} · no act · not-an-act"*"bindings — 0 bound · 0 not-local · 1 red"*) true ;; *) false ;; esac \
+    && ok "23b --carry over a Gov-Act: naming no act prints the bindings check's lines and exits 1" \
+    || bad "23b expected exit 1 naming ${_cb_na:0:8} no act, got rc $rc23b: $out23b"
+  _cb_act=act-3f9c0a1b2d4e
+  git checkout -q -B feat7b main
+  GIT_COMMITTER_NAME=gov-act GIT_COMMITTER_EMAIL="$_cb_act@gov-act.invalid" \
+    git commit -q --allow-empty -m "TOOL-fx-2: an act's work" -m "Gov-Act: $_cb_act"
+  _cb_b=$(git commit-tree "$(git mktree </dev/null)" -m "gov-binding $_cb_act" \
+    -m "act: $_cb_act"$'\n'"epoch: 1"$'\n'"node: a"$'\n'"task-sha: 9b1c44e0a2f7")
+  git push -q --no-verify origin "$_cb_b:refs/gov/bindings/$_cb_act"
+  out23c=$(bash "$lander" --carry --slug fxFix 2>/dev/null); rc23c=$?
+  [ "$rc23c" = 0 ] && case "$out23c" in *"· bound ref · $_cb_act"*"bindings — 1 bound · 0 not-local · 0 red"*) true ;; *) false ;; esac \
+    && ok "23b --carry over an act-made commit the remote holds a binding for prints bound ref and exits 0" \
+    || bad "23b expected exit 0 with $_cb_act bound ref, got rc $rc23c: $out23c"
+else
+  skipped=1; echo "  skip — 23b act bindings: no directory beside this lander holds the runtime kit's bindings.py and the playbook kit's edges.toml"
+fi
+
 # 24 — TOOL-aMendedFleet-65 AC1: --prepare MINTS the kit versions the landing owes INTO the prepared
 #      merge. A clone of this repository at its committed HEAD, pushed to a bare remote as main; a
 #      branch adds a comment line to the runlog kit's extract.py and is prepared. The merge's diff
@@ -1068,7 +1120,7 @@ mkdir -p "$tmp/allow-hook"
 printf '#!/usr/bin/env bash\nwhile read -r _ sha _ _; do printf "%%s\\tstub\\n" "$sha" > "$(git rev-parse --git-dir)/pre-push-allow"; done\nexit 0\n' \
   > "$tmp/allow-hook/pre-push"
 chmod +x "$tmp/allow-hook/pre-push"
-git config core.hooksPath "$tmp/allow-hook"
+set_trusted_hooks "$tmp/allow-hook"
 pmk="./${KIT_REL}run-gates"   # the stub kit dir beside the fixture lander; spelled bare for the install-prefix ban
 mkdir -p "$pmk"
 printf '#!/usr/bin/env bash\nsleep 8\necho "$*" > "$MARK"\n' > "$pmk/post-merge.sh"
@@ -1174,7 +1226,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_mt_rc" ]; then
   git clone -q "$tmp/remote26.git" "$tmp/work26"
   out26=$(
     cd "$tmp/work26" || exit 1
-    git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
+    set_trusted_hooks "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
     git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
     git push -q -f --no-verify origin main
     git -C "$tmp/remote26.git" symbolic-ref HEAD refs/heads/main
@@ -1237,7 +1289,7 @@ build_regen_fixture() { # remote dir · work dir -> a clone at SRC's HEAD on mai
   git clone -q "$1" "$2"
   cd "$2" || return 1
   git config user.email t@e; git config user.name t; git config core.autocrlf false
-  git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
+  set_trusted_hooks "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
   git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
   git push -q -f --no-verify origin main
   git -C "$1" symbolic-ref HEAD refs/heads/main
@@ -1944,7 +1996,8 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
     && printf '[[node]]\ntag = "%s"\nuser = "%s"\nhost = ""\nprojects_root = "%s"\nvariances = ""\n\n' a daily-agent "$FX" b agent5 "$FX" \
       > "$FX/kit/$_fn_pb/fleet.toml" || return 1
   # memory-tree since TOOL-dTotalRecall-5: the driver reads every slug through that kit's slug grammar.
-  for _fn_s in policy loop memory-tree; do # the driver's siblings its lease verbs resolve, where this install has them
+  # runtime since TOOL-dWellOiledMachine-58: the record door reads its writer's binding through session_binding.py.
+  for _fn_s in policy loop memory-tree runtime; do # the driver's siblings its lease verbs resolve, where this install has them
     [ ! -d "$HERE/$_fn_s" ] || cp -R "$HERE/$_fn_s" "$FX/kit/$_fn_s" || return 1
   done
   fx_line="the fixture's remote and clones could not be made under $FX"
@@ -1957,13 +2010,24 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
     printf '#!/usr/bin/env bash\ngd=$(git rev-parse --git-dir)\nwhile read -r _l s r _o; do [ "$r" = refs/heads/main ] && printf "%%s\\tstub\\n" "$s" > "$gd/pre-push-allow"; done\nif [ -f "%s/take-once" ]; then rm -f "%s/take-once"; ( unset GIT_DIR GIT_WORK_TREE; cd "%s/b" && USERNAME=agent5 bash "%s" --lease take-over build fxFix >&2 ); fi\nif [ -f "%s/plant-once" ]; then mv -f "%s/plant-once" "%s/plant-ran"; ( unset GIT_DIR GIT_WORK_TREE; cd "%s/b" && bash "%s/plant-ran" >&2 ); fi\nexit 0\n' \
       "$FX" "$FX" "$FX" "${KIT_REL}$_fn_k/unattended.sh" "$FX" "$FX" "$FX" "$FX" "$FX" > .githooks/pre-push
     printf '%s\n' 'MEMORY_ROOT=memory' 'RUN_CLAIMS="on"' 'LANDER="echo land"' 'LANDER_MODE="primary"' 'BYPASS_BAN="--no-verify"' \
-      'GATE_CMD="true"' 'GATE_WALL="21600"' 'RESUME_SCHEDULE="off"' 'RESUME_SCHEDULE_DELAY=1800' 'RESUME_SCHEDULE_LIMIT=6' \
+      'GATE_CMD="true"' 'GATE_WALL="21600"' \
       'GATE_BOUND=3600' 'UNIT_STALL_BOUND=1800' 'RESUME_STALE_BOUND=5400' > .unattended.conf
     echo x > memory/builds/fxFix/README.md
-    git config core.hooksPath .githooks
+    set_trusted_hooks .githooks
     git add -A && git commit -q -m base && git remote add origin "$FX/o.git" \
       && git push -q --no-verify origin main && git remote set-head origin -a >/dev/null ) || return 1
-  git clone -q "$FX/o.git" "$FX/b" && git -C "$FX/b" config core.hooksPath .githooks || return 1
+  git clone -q "$FX/o.git" "$FX/b" && (cd "$FX/b" && set_trusted_hooks .githooks) || return 1
+  # THE RECORD DOOR (TOOL-dWellOiledMachine-58 §8 F7): the lander's door resolves gov_record.py beside it in clone
+  # A, so its kit and the siblings it reads sit there untracked and excluded; and each clone's writer is bound,
+  # sA on tag a in A and, for the hook's take-over in B, sA on tag b, through the binding store's one writer.
+  fx_line="the record door's kits or its writers' bindings could not be planted under $FX"
+  mkdir -p "$FX/a/.git/info" || return 1
+  for _fn_s in memory-tree runtime loop; do
+    cp -R "$FX/kit/$_fn_s" "$FX/a/${KIT_REL}$_fn_s" && printf '/%s%s/\n' "$KIT_REL" "$_fn_s" >> "$FX/a/.git/info/exclude" || return 1
+  done
+  _fn_rt=$(cd "$FX/kit" && for d in */; do [ -f "$d/session_binding.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  (cd "$FX/a" && "$_py_arms" "$FX/kit/$_fn_rt/session_binding.py" set sA node a >/dev/null) \
+    && (cd "$FX/b" && "$_py_arms" "$FX/kit/$_fn_rt/session_binding.py" set sA node b >/dev/null) || return 1
   fx_line=$(cd "$FX/a" && bash "${KIT_REL}$_fn_k/unattended.sh" --lease acquire build fxFix 2>&1)
   [[ $'\n'$fx_line == *$'\n''lease — fxFix/build · create'* ]]
 }
@@ -2191,6 +2255,84 @@ exec bash \"$FX/real-driver\" \"\$@\""
   else
     bad "54 the fenced-push fixture could not be made a third time: ${fx_line//$'\n'/ · }"
   fi
+  # 59-63 — TOOL-dWellOiledMachine-60: THE LANDING'S `landed` NOTICE IN THE ONE ATOMIC PUSH. The fenced-push
+  #      fixture made a fourth time, clone A's README of fxFix carrying the `gen:build-edges` region the
+  #      memory-tree kit's `render_edges` returns for one dependent, fyDep, so the driver's `--mail landing`
+  #      builds one `landed` message on clone A's mail ref, refs/gov/mail/fxFix/a/sA. 59 (AC2): the
+  #      remote's planted pre-receive refuses every mail ref, and the landing exits 1 `unfenced` naming
+  #      the three refspecs, the branch, the lease and the mail ref each where it was. 60 (AC1): the hook
+  #      gone, ONE push moves all three, the mail ref a `landed` message to build:fyDep whose body is the
+  #      landed sha, and clone A's cache ref names it. 61 (AC4): the same landing again prints `already
+  #      held`, pushes nothing, and the mail ref holds one `landed` message for the sha. 62 (AC3): the
+  #      lease after 60 reads `live` at the epoch it read before, and a stub driver's fence line naming a
+  #      beat whose record reads `status: released` is refused before the push. 63 (AC6): clone B takes
+  #      the lease over inside A's hook, after A's fence read, and A exits 1 `fenced`, the branch
+  #      unmoved; the stub lander, a plain push of the same prepared merge, then lands that stale write,
+  #      which shows the case live. Staged against TOOL-dPlacedRequest-15's two-refspec lander: 59 and 60
+  #      push no mail ref, 61 exits 1 at its prepared-merge check, 62 pushes the released beat.
+  #      WHAT THIS DOES NOT CHECK: the commit queue's push through the fence, the runtime kit's arm.
+  _fn_mt=$(cd "$HERE" && for d in */; do [ -f "$d/gen_build_index.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  if [ -z "$_fn_mt" ]; then
+    skipped=1; echo "  skip — 59-63 no memory-tree kit holding gen_build_index.py beside this lander, so the dependent's region cannot be rendered"
+  elif write_fence_fixture && "$_py_arms" -c 'import sys; sys.path.insert(0, sys.argv[1]); from gen_build_index import render_edges
+print("\n" + render_edges({"parents": [], "children": ["fyDep"], "relations": [], "relation_types": []}))' "$HERE/$_fn_mt" >> "$FX/a/memory/builds/fxFix/README.md" \
+      && git -C "$FX/a" commit -qam "fxFix: the dependent fyDep" && git -C "$FX/a" push -q --no-verify origin main; then
+    mr59=refs/gov/mail/fxFix/a/sA
+    read_notice_tips() { echo "$(read_fence_tips) mail $(git --git-dir="$FX/o.git" rev-parse -q --verify "$mr59")"; }
+    git -C "$FX/a" checkout -q -b feat && git -C "$FX/a" commit -q --allow-empty -m "TOOL-fxFix-1: work"
+    ( cd "$FX/a" && bash "$lander" --prepare --slug fxFix >/dev/null 2>&1 )
+    mkdir -p "$FX/o-hooks"
+    printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/gov/mail/*) echo "no mail ref"; exit 1 ;; esac; done\nexit 0\n' > "$FX/o-hooks/pre-receive"
+    chmod +x "$FX/o-hooks/pre-receive"; git --git-dir="$FX/o.git" config core.hooksPath "$FX/o-hooks"
+    t59=$(read_notice_tips); out59=$(run_fence_land --land --slug fxFix); rc59=$?
+    git --git-dir="$FX/o.git" config --unset core.hooksPath
+    case "$rc59 $([ "$(read_notice_tips)" = "$t59" ] && echo unchanged)|$out59" in
+      "1 unchanged|"*"push-main: unfenced — the remote refused the atomic push of HEAD:refs/heads/main "*":refs/gov/leases/fxFix/build "*":$mr59 while"*)
+        ok "59 WOM60 AC2 a refused notice lands nothing of the three: exit 1, unfenced naming the three refspecs, the branch, the lease and the mail ref unmoved" ;;
+      *) bad "59 WOM60 AC2 a refused notice did not refuse the whole landing as unfenced with nothing moved: [$t59] $out59" ;;
+    esac
+    l59=$(git --git-dir="$FX/o.git" rev-parse refs/gov/leases/fxFix/build)
+    e59=$(git --git-dir="$FX/o.git" log -1 --format=%B "$l59" | sed -n 's/^epoch: //p')
+    out60=$(run_fence_land --land --slug fxFix); rc60=$?
+    h60=$(git -C "$FX/a" rev-parse HEAD); b60=$(git --git-dir="$FX/o.git" rev-parse refs/gov/leases/fxFix/build)
+    n60=$(git --git-dir="$FX/o.git" rev-parse -q --verify "$mr59"); m60=$(git --git-dir="$FX/o.git" log -1 --format=%B "$n60" 2>/dev/null)
+    g60="$rc60 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$h60" ] && echo main) $([ "$(git --git-dir="$FX/o.git" rev-parse "$b60^")" = "$l59" ] && echo beat) $(sed -n '1s/^gov-mail fxFix\/[0-9a-f]\{12\}$/subject/p; s/^kind: //p; s/^to: //p' <<<"$m60" | tr '\n' ' ')$(grep -cx "$h60" <<<"$m60") $(grep -c 'gating + pushing' <<<"$out60") $([ "$(git -C "$FX/a" rev-parse -q --verify refs/gov/remote/mail/fxFix/a/sA)" = "$n60" ] && echo cache)"
+    case "$g60|$out60" in
+      "0 main beat subject build:fyDep landed 1 1 cache|"*"push-main: notice — $mr59 0 $n60"*) ok "60 WOM60 AC1 one push moves the branch, the lease to a beat on the tip read and the mail ref to a landed notice to build:fyDep" ;;
+      *) bad "60 WOM60 AC1 the landing did not carry the branch, the beat and the notice in one push: [$g60] $out60" ;;
+    esac
+    t61=$(read_notice_tips); out61=$(run_fence_land --land --slug fxFix); rc61=$?
+    k61=$(git --git-dir="$FX/o.git" log --format=%B "$mr59" 2>/dev/null | grep -c "^pass: ${h60:0:8}$")
+    case "$rc61 $([ "$(read_notice_tips)" = "$t61" ] && echo unchanged) $k61|$out61" in
+      *"fence —"*|*"notice —"*|*"gating + pushing"*) bad "61 WOM60 AC4 a re-run landing read a fence or a notice, or pushed: $out61" ;;
+      "0 unchanged 1|"*"already held ${h60:0:8}"*) ok "61 WOM60 AC4 a re-run landing prints already held, pushes nothing, and the mail ref holds one landed notice for the sha" ;;
+      *) bad "61 WOM60 AC4 a re-run landing did not stop at already held with one notice: [$rc61 $k61] $out61" ;;
+    esac
+    cp "$FX/a/${KIT_REL}$_fn_k/unattended.sh" "$FX/real-driver"
+    git -C "$FX/a" commit -q --allow-empty -m "TOOL-fxFix-2: more"
+    write_fence_stub 'git fetch -q origin +refs/gov/leases/fxFix/build:refs/plant/tip || exit 1
+t=$(git rev-parse refs/plant/tip); b=$(git log -1 --format=%B "$t" | sed "s/^status: .*/status: released/" | git commit-tree "$t^{tree}" -p "$t")
+echo "fence — refs/gov/leases/fxFix/build $t $b"'
+    t62=$(read_notice_tips); out62=$(run_fence_land --land --slug fxFix); rc62=$?
+    s62="$(git --git-dir="$FX/o.git" log -1 --format=%B "$b60" | sed -n 's/^status: //p') $(git --git-dir="$FX/o.git" log -1 --format=%B "$b60" | sed -n 's/^epoch: //p')"
+    case "$rc62 $([ "$(read_notice_tips)" = "$t62" ] && echo unchanged) $s62|$out62" in
+      "1 unchanged live $e59|"*"push-main: the landing beat must release nothing (status)"*)
+        ok "62 WOM60 AC3 the landed lease reads live at its epoch, and a released beat is refused before the push" ;;
+      *) bad "62 WOM60 AC3 the lease did not live on, or a released beat was not refused before the push: [$rc62 $s62, epoch $e59] $out62" ;;
+    esac
+    write_fence_stub "exec bash \"$FX/real-driver\" \"\$@\""
+    m63=$(git --git-dir="$FX/o.git" rev-parse main); : > "$FX/take-once"
+    out63=$(run_fence_land --land --slug fxFix); rc63=$?
+    g63="$rc63 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$m63" ] && echo unchanged)"
+    git -C "$FX/a" push -q --no-verify origin HEAD:refs/heads/main 2>/dev/null
+    g63="$g63 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$(git -C "$FX/a" rev-parse HEAD)" ] && echo stale-landed)"
+    case "$g63|$out63" in
+      "1 unchanged stale-landed|"*"push-main: fenced — the lease"*) ok "63 WOM60 AC6 after clone B's take-over the lander exits 1 fenced, the branch unmoved, where a plain push of the same write lands" ;;
+      *) bad "63 WOM60 AC6 the take-over was not fenced, or the plain push did not show the case live: [$g63] $out63" ;;
+    esac
+  else
+    bad "59-63 the fenced-push fixture with its dependent could not be made: ${fx_line//$'\n'/ · }"
+  fi
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"
 [ -z "$_fn_gct" ] || export GOV_GATE_CMD_TEST="$_fn_gct"
@@ -2321,7 +2463,7 @@ done
 printf '%s %s\n' "${PROCMON_OWNERS-unset}" "$live" > "$LO_ENV"
 while read -r _ sha _ _; do printf '%s\tstub\n' "$sha" > "$(git rev-parse --git-dir)/pre-push-allow"; done
 LOHOOK
-  chmod +x "$tmp/lo-hook/pre-push"; git config core.hooksPath "$tmp/lo-hook"
+  chmod +x "$tmp/lo-hook/pre-push"; set_trusted_hooks "$tmp/lo-hook"
   printf '#!/usr/bin/env bash\nprintf "%%s|%%s\\n" "$*" "${PROCMON_OWNERS-}" > "$LO_PM.x" && mv "$LO_PM.x" "$LO_PM"\n' > "$lo_pm/post-merge.sh"
   : > .process-monitor.conf; printf 'GATE_POST_MERGE=local\n' > .githooks/gate-env.sh
   git add -A; git commit -q --no-verify -m "a kit, a conf and a declared bar"
@@ -2384,6 +2526,106 @@ LOHOOK
   cd "$SRC" || exit 2
 else
   skipped=1; echo "  skip — 57 no usable python, so the lander's registration arms did not run"
+fi
+
+# AC14 (TOOL-dWellOiledMachine-10 S14) — a landing under a core.hooksPath that is not the trusted copy is
+#      refused, exit 2, naming both paths, and the branch is unmoved; the lander before S14 prepared it.
+git init -q --template= --bare "$tmp/remote14.git"
+setup_repo "$tmp/work14" origin "$tmp/remote14.git"
+git push -q --no-verify origin main
+git checkout -q -b feat14 && echo u14 > u14.txt && git add u14.txt && git commit -q -m "TOOL-tFix-14: unit fourteen"
+h14=$(git rev-parse HEAD)
+git config core.hooksPath .githooks
+out14=$(bash "$lander" --prepare --slug tFix 2>&1); rc14=$?
+case "$rc14|$(git rev-parse HEAD)|$out14" in
+  "2|$h14|"*"'.githooks'"*"/gov/hooks"*) ok "AC14 --prepare under the tracked .githooks exits 2 naming both paths, the branch unmoved" ;;
+  *) bad "AC14 expected exit 2 naming .githooks and the trusted copy with HEAD at ${h14:0:8}, got rc $rc14: $out14" ;;
+esac
+# ...and a clone not yet moved, with no trusted copy at all (§8 F11), is told so in one line and goes on.
+rm -rf "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks"
+out14b=$(bash "$lander" --prepare --slug tFix 2>&1); rc14b=$?
+case "$rc14b|$out14b" in
+  *"REFUSING — core.hooksPath"*) bad "AC14 a clone with no trusted copy was refused, rc $rc14b: $out14b" ;;
+  *"hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree"*) ok "AC14 with no trusted copy the lander prints no trusted copy yet and goes on (rc $rc14b)" ;;
+  *) bad "AC14 expected the no trusted copy yet line, got rc $rc14b: $out14b" ;;
+esac
+cd "$SRC" || exit 2
+
+# 58 — TOOL-dWellOiledMachine-33 AC2: THE LANDER WRITES THE Gov-* TRAILERS from the binding it runs under. Each
+#      arm is a clone of this repository at its committed HEAD, pushed to a bare remote as main. Under the
+#      owner's session binding, `session_binding.py set <sid> owner yes` with CLAUDE_CODE_SESSION_ID naming it,
+#      --prepare's merge carries `Gov-Session: <sid>` and no `Gov-Act:` in its trailer paragraph; the attended
+#      landing with a reconcile (the remote moved by a second clone), a mint (a kit file moved), a gov-first step
+#      (a planted passing step) and a regeneration (a stale index row) owed writes the same into the reconcile
+#      merge's trailer paragraph and into the `Pass: none` paragraph of its `mint:`, `steps:` and `regen:`
+#      commits. Run again under an act's pending record, GOV_ACT and the act's committer, each carries
+#      `Gov-Act: <act>` too. Staged red against the base lander, which writes `Pass: none` alone and merges
+#      with a subject only.
+_rt_ck=$(cd "$HERE" && for d in */; do [ -f "$d/commit_keys.py" ] && { printf '%s' "${d%/}"; break; }; done)
+read_keys_para() { # a commit -> its last paragraph, its lines joined by '|'
+  git log -1 --format=%B "$1" | awk 'BEGIN { RS = "" } { p = $0 } END { print p }' | tr -d '\r' | tr '\n' '|'
+}
+run_keys_landing() { # remote dir · work dir · act id or "" -> `<site>=<trailer paragraph>`, one line per commit the landing made
+  local R c s sid=5b1e0c7d-0000-4000-8000-00000000003a k v
+  build_regen_fixture "$1" "$2" || return 1
+  export CLAUDE_CODE_SESSION_ID=$sid
+  if [ -n "$3" ]; then
+    "$_py_arms" -c 'import sys; sys.path.insert(0, sys.argv[1]); import act
+a, s = sys.argv[2], sys.argv[3]
+act.write_act_pending({"act": a, "item": "item.fx.unit", "work-order": "k", "harness": "claude-code", "session": s,
+                       "node": "a", "cause": "item.fx.unit@TOOL-tFix-58#0a1b2c3d", "epoch": "1",
+                       "transcript": "claude-code:" + s, "state": "running"}, ".")' "${KIT_REL}$_rt_ck" "$3" "$sid" || return 1
+    while IFS='=' read -r k v; do export "$k=${v%$'\r'}"; done < <(bash "${KIT_REL}$_rt_ck/bindings.sh" derive_act_identity "$3")
+    export GOV_ACT=$3
+  else
+    "$_py_arms" "${KIT_REL}$_rt_ck/session_binding.py" set "$sid" owner yes >/dev/null || return 1
+  fi
+  R=$(git rev-parse HEAD)
+  git checkout -q -b feat58
+  git commit -q --no-verify --allow-empty -m "TOOL-tFix-58: a branch to land"
+  unset GATE_PUSH_BASE; bash "$lander" --prepare --slug tGovKeys >/dev/null 2>&1 || echo "prepare-rc=$?"
+  echo "prepared=$(read_keys_para HEAD)"
+  git checkout -q main
+  write_unit_spec TOOL-tFix-58 || return 1
+  printf '# a comment line, push-main.test case 58\n' >> "${KIT_REL}$_mt_rl/extract.py"
+  printf '\n[[upgrade]]\nid = "govkit/planted-keys"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "pass"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+  write_stale_index || return 1
+  git add -A && git commit -q --no-verify -m "TOOL-tFix-58: a mint, a step and a regeneration owed"
+  git clone -q "$1" "$2-o" && git -C "$2-o" -c user.email=t@e -c user.name=t commit -q --no-verify --allow-empty \
+    -m "TOOL-tFix-58: the remote moves" && git -C "$2-o" push -q --no-verify origin main || return 1
+  bash "$lander" >/dev/null 2>&1 || echo "land-rc=$?"
+  for c in $(git log --format=%H "$R..HEAD"); do
+    s=$(git log -1 --format=%s "$c")
+    case "$s" in
+      "Merge origin/main into main (push-main reconcile)") echo "reconcile=$(read_keys_para "$c")" ;;
+      mint:*|steps:*|regen:*) echo "${s%%:*}=$(read_keys_para "$c")" ;;
+    esac
+  done
+}
+check_keys_landing() { # output · the Gov-* lines every site must hold, '|'-joined -> 0 where every site holds them
+  local site line
+  case "$1" in *-rc=*) return 1 ;; esac
+  for site in prepared reconcile mint steps regen; do
+    line=$(printf '%s\n' "$1" | sed -n "s/^$site=//p" | head -n 1)
+    case "$site|$line" in
+      prepared\|*|reconcile\|*) [ "$line" = "$2|" ] || return 1 ;;
+      *) [ "$line" = "Pass: none|$2|" ] || return 1 ;;
+    esac
+  done
+}
+if [ -n "$_rt_ck" ] && [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_rg_k" ] && [ -n "$_py_arms" ]; then
+  sid58=5b1e0c7d-0000-4000-8000-00000000003a act58=act-0a1b2c3d4e5f
+  out58=$(run_keys_landing "$tmp/remote58.git" "$tmp/work58" "")
+  check_keys_landing "$out58" "Gov-Session: $sid58" \
+    && ok "58 the owner's landing writes Gov-Session and no Gov-Act into the prepared merge, the reconcile merge and the mint, steps and regen commits" \
+    || bad "58 a site of the owner's landing lacks its Gov-Session paragraph or carries a Gov-Act: $out58"
+  out58b=$(run_keys_landing "$tmp/remote58b.git" "$tmp/work58b" "$act58")
+  check_keys_landing "$out58b" "Gov-Act: $act58|Gov-Unit: TOOL-tFix-58|Gov-Item: item.fx.unit@TOOL-tFix-58#0a1b2c3d|Gov-Session: $sid58" \
+    && ok "58 an act's landing writes Gov-Act, Gov-Unit, Gov-Item and Gov-Session into every site" \
+    || bad "58 a site of the act's landing lacks its Gov-* paragraph: $out58b"
+  cd "$SRC" || exit 2
+else
+  skipped=1; echo "  skip — 58 no runtime kit, govkit deployer, runlog kit, regen.py or python beside this lander, so the Gov-* trailer arms did not run"
 fi
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose

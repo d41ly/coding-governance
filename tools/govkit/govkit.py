@@ -773,8 +773,14 @@ def canonical_ctx(eid: str) -> dict[str, str]:
     The prefix is gov's OWN tool root, derived (TOOL-aRepatriatedFork-29 S1): this ctx reasons about
     gov's tree as it sits, so a `{prefix}` it resolves names a path that exists here."""
     tr = derive_tool_root(repo_root())
+    # `{skill_home}` under the default `runtime.harnesses` (TOOL-dWellOiledMachine-14 S7); a tree with no
+    # runtime kit has no harness to read it from, and a descriptor naming it reads it as unresolved.
+    try:
+        skill = {"skill_home": upgrade_steps.resolve_skill_home(None)}
+    except LookupError:
+        skill = {}
     return {"prefix": tr or ".", "kit_id": eid, "kit": f"{tr}/{eid}" if tr else eid,
-            "memory_root": "memory", OPT_IN_ALL: "yes"}
+            "memory_root": "memory", OPT_IN_ALL: "yes", **skill}
 
 
 def derive_opted_out(rule: dict, ctx: dict[str, str]) -> bool:
@@ -1540,8 +1546,8 @@ def derive_delta_tag(line: str) -> str:
     return line.partition("] ")[2].split(" ", 1)[0]
 
 
-def run_target_argv(argv: list[str] | tuple[str, ...],
-                    target: pathlib.Path) -> subprocess.CompletedProcess:
+def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
+                    ctx: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Run a kit's resolved target-side argv in `target`, its output captured and decoded as UTF-8
     with every undecodable byte REPLACED (TOOL-dRedressedBar-23).
 
@@ -1550,9 +1556,13 @@ def run_target_argv(argv: list[str] | tuple[str, ...],
     lacked `errors="replace"`, so an adopter writing one non-UTF-8 byte to stderr made its refusal
     line claim it printed nothing on Windows, and raised `UnicodeDecodeError` out of `update` on
     POSIX. One helper holds the rule so the three cannot disagree again.
+
+    An adopter spawn passes its entry's `ctx`: where it holds `{skill_home}`, the spawn is given it as
+    `GOV_SKILL_HOME`, the Skill home each Skill kit's adopter reads (TOOL-dWellOiledMachine-14 S7).
     """
+    env = {**os.environ, "GOV_SKILL_HOME": ctx["skill_home"]} if ctx and "skill_home" in ctx else None
     return subprocess.run(resolve_shell_argv(list(argv)), cwd=str(target), capture_output=True,
-                          text=True, encoding="utf-8", errors="replace")
+                          text=True, encoding="utf-8", errors="replace", env=env)
 
 
 def demand_contained_dest(dest: str, where: str) -> str:
@@ -4083,13 +4093,15 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
              ("{prefix}/run-gates/product_tests.py", "test_runner"),
              ("{prefix}/run-gates/verdict_backends.py", "verdict_backend"),
              ("{prefix}/loop/factories.py", "command"),
+             ("{prefix}/runtime/conformance.py", "toolchain"),
              ("{prefix}/govkit/upgrade_steps.py", "upgrade"),
              (DOC_ONLY, "why_two_ids")),
         "adopt": (("{prefix}/govkit/govkit.py", "argv mutates_index via why_no_regenerate"),
                   ("{prefix}/check-kit-placeholders.py", "why_no_adopter")),
         "block": (("{prefix}/playbook/render_playbook.py", "legacy name why"),),
         "check": (("{prefix}/govkit/govkit.py", "argv none"),),
-        "command": (("{prefix}/loop/factories.py", "run verb"),),
+        "command": (("{prefix}/loop/factories.py", "run verb"),
+                    ("{prefix}/runtime/next.py", "terminal")),
         "config": (("{prefix}/govkit/govkit.py",
                     "conditional_keys defaults file optional_keys required_keys_gate "
                     "required_keys_render"),
@@ -4133,6 +4145,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
         "requires_if": (("{prefix}/govkit/govkit.py", "kit when_any_key_set"),
                         (DOC_ONLY, "why")),
         "test_runner": (("{prefix}/run-gates/product_tests.py", "argv detect levels runner"),),
+        "toolchain": (("{prefix}/runtime/conformance.py", "node"),),
         "upgrade": (("{prefix}/govkit/upgrade_steps.py", upgrade_steps.STEP_KEYS),),
         "verdict_backend": (("{prefix}/run-gates/verdict_backends.py",
                              "name off_node owner reader workflow"),
@@ -6691,41 +6704,75 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         for p, _k in frags:
             print(f"govkit {verb} — hooks: {p} landed UNWIRED — {why}")
         return {}
-    added: dict[str, list[str]] = {}
+    # TOOL-aRoutedQuill-5 S3. A fragment whose HOOK FILE this target does not hold — an opt-in hook
+    # the target declined, as memory-recall's `recall-opened.js` — is a declined choice, not a
+    # refusal: settings-merge would refuse it, and a REFUSED line on every default install is a
+    # false alarm. The path is settings-merge's own resolution, so the two cannot disagree.
+    live: list[tuple[str, str]] = []
     for p, kit in frags:
-        if subprocess.run([sys.executable, sm, settings, "--fragment", p, "--check"],
-                          cwd=str(target), capture_output=True,
-                          text=True, encoding="utf-8").returncode == 0:
-            print(f"govkit {verb} — hooks: {p} already wired")
-            continue
-        # TOOL-aRoutedQuill-5 S3. A fragment whose HOOK FILE this target does not hold — an opt-in hook
-        # the target declined, as memory-recall's `recall-opened.js` — is a declined choice, not a
-        # refusal: settings-merge would refuse it, and a REFUSED line on every default install is a
-        # false alarm. The path is settings-merge's own resolution, so the two cannot disagree.
         hook = subprocess.run([sys.executable, sm, "--resolve-fragment", p], cwd=str(target),
                               capture_output=True, text=True, encoding="utf-8").stdout.strip()
         if hook and not (target / hook).exists():
             print(f"govkit {verb} — hooks: {p} not wired — {hook} is not installed here")
             continue
-        # ABSENT OR STALE, asked of settings-merge itself on a scratch copy: `--check` reds on both,
-        # and only an entry this run ADDED is one a rollback may remove.
-        stale = False
-        if (target / settings).is_file():
-            with tempfile.TemporaryDirectory() as td:
-                probe = pathlib.Path(td) / "settings.json"
-                probe.write_bytes((target / settings).read_bytes())
-                subprocess.run([sys.executable, sm, str(probe), "--unwire", "--fragment", p],
-                               cwd=str(target), capture_output=True, text=True, encoding="utf-8")
-                stale = probe.read_bytes() != (target / settings).read_bytes()
-        out = subprocess.run([sys.executable, sm, settings, "--fragment", p],
-                             cwd=str(target), capture_output=True, text=True, encoding="utf-8")
-        if out.returncode != 0:
-            print(f"govkit {verb} — hooks: {p} REFUSED by settings-merge (exit {out.returncode}): "
-                  + ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1])
+        live.append((p, kit))
+    if not live:
+        return {}
+    # TOOL-dWellOiledMachine-10 S3: ONE settings-merge call with every fragment, which sets each one's
+    # pack row in the table and renders one dispatcher entry per event. The table read before and after
+    # says which packs this run ADDED — not one it found wired, and not a stale one it rewrote — which is
+    # exactly what a rollback of that kit may take back out. TOOL-dWellOiledMachine-94 S17: the table is
+    # the target root's `.claude/hook-packs.json` whatever the settings path, the one place
+    # settings-merge writes it and the dispatcher reads it.
+    table = target / ".claude" / "hook-packs.json"
+
+    def read_pack_rows() -> dict:
+        try:
+            events = json.loads(table.read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+        return {r.get("name"): r for rows in events.values() if isinstance(rows, list)
+                for r in rows if isinstance(r, dict)}
+
+    def read_frag_name(p: str) -> str:
+        try:
+            return str(json.loads((target / p).read_text(encoding="utf-8")).get("name"))
+        except (OSError, ValueError, AttributeError):
+            return ""
+
+    before = read_pack_rows()
+    # TOOL-dWellOiledMachine-82 S2: a target adopted before the table wires each hook as its OWN settings
+    # entry, which the merge below takes out. A fragment with no row is asked of settings-merge first, so
+    # a guard the target already held is never recorded as added and a rollback never unwires it.
+    # TOOL-dWellOiledMachine-94 S33: a probe that exits non-zero cannot say the guard was not held, so its
+    # fragment is recorded with the legacy set, stale and never in `added`.
+    legacy: set[str] = set()
+    for p, _k in live:
+        name = read_frag_name(p)
+        if name in before:
             continue
-        print(f"govkit {verb} — hooks: {p} wired" + (" (a stale command rewritten)" if stale else ""))
-        if not stale:
+        probe = subprocess.run([sys.executable, sm, settings, "--resolve-legacy", p], cwd=str(target),
+                               capture_output=True, text=True, encoding="utf-8")
+        if probe.returncode != 0 or probe.stdout.strip() == name:
+            legacy.add(name)
+    out = subprocess.run([sys.executable, sm, settings] + [a for p, _k in live for a in ("--fragment", p)],
+                         cwd=str(target), capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0:
+        why = ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1]
+        for p, _k in live:
+            print(f"govkit {verb} — hooks: {p} REFUSED by settings-merge (exit {out.returncode}): {why}")
+        return {}
+    after = read_pack_rows()
+    added: dict[str, list[str]] = {}
+    for p, kit in live:
+        name = read_frag_name(p)
+        if name not in before and name not in legacy:
+            print(f"govkit {verb} — hooks: {p} wired")
             added.setdefault(kit, []).append(p)
+        elif name in legacy or before[name] != after.get(name):
+            print(f"govkit {verb} — hooks: {p} wired (a stale pack rewritten)")
+        else:
+            print(f"govkit {verb} — hooks: {p} already wired")
     return added
 
 
@@ -8756,7 +8803,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         # receipt carrying the prior run's orders, `after` and gate runner, `install.sums` is not
         # rewritten, and the adopters after this kit never run: the interrupt the receipt comment
         # above says a re-run of `apply` recovers from.
-        _cfg_run = run_target_argv(resolved, target)
+        _cfg_run = run_target_argv(resolved, target, ctx)
         rc = _cfg_run.returncode
         outcome = classify_outcome(target, d, ctx, rc)
         means = outcome.get("means") if outcome else None
@@ -12998,7 +13045,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 continue
             _ran_gained.add(_res_g)
             # BOUND for its stderr (TOOL-dRedressedBar-11 S3), which a refusal below ends with.
-            _proc_g = run_target_argv(_res_g, target)
+            _proc_g = run_target_argv(_res_g, target, _ctx_g)
             _rc_g = _proc_g.returncode
             _oc_g = classify_outcome(target, _d_g, _ctx_g, _rc_g)
             print(f"govkit update — default-gained {_ge}: adopter exit {_rc_g}"

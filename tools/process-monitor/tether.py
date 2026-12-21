@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tether.py — end what an ended owner left behind, through handles that cannot name another process.
 
-gov:kit process-monitor@0.29
+gov:kit process-monitor@0.30
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
 
@@ -106,11 +106,14 @@ def read_owner_conf(root):
 # ------------------------------------------------------------------ the registry
 
 def resolve_home(root):
-    """`(common_dir, health_log)` for the repository `root` stands in, or TetherRefused."""
-    log = reap.resolve_health_log(root)
-    if not log:
+    """`(common_dir, health_log)` for the repository `root` stands in, or TetherRefused. The common dir is
+    `owner.derive_repo_common`'s, the one `owner.py --print` reads the registry through, never the health
+    log's folder, which sits under `runlog/` (TOOL-dWellOiledMachine-34 S8)."""
+    common = owner.derive_repo_common(root)
+    log = reap.resolve_health_log(root) if common else ""
+    if not common or not log:
         raise TetherRefused("%s is in no git repository, so there is no registry" % root)
-    return os.path.realpath(os.path.dirname(log)), log
+    return common, log
 
 
 def run_retried(act, *args):

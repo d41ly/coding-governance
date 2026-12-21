@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.76` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.77` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -1402,7 +1402,9 @@ gov's own run differs from what an adopter receives, gov's value sits under the 
 `leg_factory.py --write` renders `<prefix>/gate-legs.json` from every declaration, `pass_leg` included
 through `pass_legs.py`'s own rule; `--check` names each leg the file holds differently, and
 `regen.py` runs it at stage 1; `--conform`, the `gate-leg conformance` leg, adds every field arm over
-every declaration. Never hand-edit the manifest. Declare a new leg with
+every declaration. Its `fixture population` arm also reds a tracked `*_fixture.py` under the tool root
+that no leg's argv names; that arm is gov's, and not graded in a tree with no govkit. Never hand-edit
+the manifest. Declare a new leg with
 `python <prefix>/run-gates/leg_factory.py new <name> --kit <id> --argv <json> --subject <kit|repo>
 --purpose <text> --enforces <tag>`, or `--exempt <why>` in place of `--kit` for a registry row; the
 kinds register reaches the same verb as `python <prefix>/playbook/core.py new gate-leg <name> ...`
@@ -1411,7 +1413,7 @@ kinds register reaches the same verb as `python <prefix>/playbook/core.py new ga
 In a tree with no govkit, which is every adopter's, `leg_factory.py` still loads: `--write`, `--check`,
 `--list` and `new` exit 2 naming the places they looked for govkit, and `--conform` grades every field
 arm over the `[[gate_leg]]` rows of the tree's `*/kit.toml` descriptors, read through `regen.py`'s
-reader. It prints `fresh: not graded here — no govkit` and `enforces: not graded here — no govkit`,
+reader. It prints `fresh`, `enforces` and `fixture population` as `not graded here — no govkit`,
 since the render and the registries those arms read are gov's; it does not read the registry's
 `[[exempt_leg]]` rows or the flat entries' descriptors the playbook kit lands beside its engine
 (TOOL-dWitnessedBar-45).

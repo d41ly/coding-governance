@@ -29,7 +29,7 @@ ARCH-bOrderlyAtlas-1.)
 | `build_records.py` | the typed build-folder record factory: the record kinds' grammar and readers, the stand-in `new <kind>` doors, `read`, `join red-fix`, and `fold <record>...`, which folds `spec-revised` editorial or additive deviation records into their spec as a header rev bump and one revision-log entry with no agent, exit 1 with `the spec writer folds it` for any other record (TOOL-dQuickFold-1). It acts on the unit the record's file name names, and routes a record departing from any other unit, another build's unit, a build slug or a clause to the spec writer, after its already-folded check; it keeps each line's own ending; and each exit-2 reason is one row of `FOLD_REFUSALS`, which the `fold` plant stages and cross-checks against the verb (TOOL-dQuickFold-5). `--fixture --plant <case>` runs its plants; `fold` prints `PASS fold refusals`, and `PASS fold replay` or, where the replay's blobs are absent, `SKIP fold replay` and no replay PASS line. |
 | `shape_run.py` | the `review-shape` line's one grammar, `SHAPE_RE`, and the shape-run kind's conformance (TOOL-dTotalRecall-11): `--parse-line <line>` prints its fields as `key=value` lines, exit 2 naming the first field that does not match; `--parse-file <path>` parses every non-empty line, `<n> parsed · <m> refused`; `--check`, the `shape-run records (each record equals its review line)` leg, compares every tracked shape-run record with the line of the review record its `Caused-by` names, exit 1 naming the record, the field and both values, and prints `unarmed` with no record; `--fixture --plant <case>` runs that check over one planted case in a scratch repository, one per red branch and a green one. `gov_record.py new shape-run --review <path>` is the kind's door. |
 | `record_find.py` | `record find`, `record show` and the per-item read budget over the one tag index (TOOL-dTotalRecall-9), the verbs `find`, `show` and `budget` of `gov_record.py`; the fusion `query.py` imports; `--fixture --plant <case>` runs its plants. |
-| `record_causes.py` | every record names its cause (TOOL-dTotalRecall-19): `--check`, gov's `record causes (causes and orphans over the legacy population)` leg, reds a record outside the `causes` slice of the `record-kinds-legacy` population with no resolving `Caused-by` or that no root reaches, and prints `unarmed` where no population is registered; `--measure` prints that slice's rows, `<path> TAB <section> TAB causes TAB 1`; `--print-stand-ins` and `--print-record-keys` print the `made-by-stand-in` and `record-key` native classes' members; `--fixture --plant <case>` builds its plants under the system temp directory. |
+| `record_causes.py` | every record names its cause (TOOL-dTotalRecall-19): `--check`, gov's `record causes (causes and orphans over the legacy population)` leg, reds a record outside the `causes` slice of the `record-kinds-legacy` population with no resolving `Caused-by`, whose `Made-by` names an act with no binding, or that no root reaches, and prints `unarmed` where no population is registered; `--measure` prints that slice's rows, `<path> TAB <section> TAB causes TAB 1`; `--print-stand-ins` and `--print-record-keys` print the `made-by-stand-in` and `record-key` native classes' members; `--fixture --plant <case>` builds its plants under the system temp directory. |
 | `research_returns.py` | the research-return kind (TOOL-dLinkedLibrary-13): a return declares `kind: research-return` in its own paragraph below its Serves header run, read by `tree_lib.read_declared_kind`. `read_research_returns` is the selector `library_views.py`'s research view calls; `--check`, which `gen_build_index.py --check` also runs and prints as `build-index VERDICT — research-return`, reds a kind line on a record not bound `research`, `research-return` on an instruments record, a kind no `record-kinds.toml` row names and, under `RESEARCH_RETURN_CUTOFF`, an unmarked research-named record dated on or after it or an unmarked return before it, `not backfilled`; `--backfill` writes the line on every unmarked return; `--population <rev> [--missing]` prints the ported `research_count.py` predicate's count at a revision and the returns still unmarked; `--fixture [--plant <case>]` builds its cases under the system temp directory, each run by `gen_build_index.py --selftest`. |
 | `library_views.py` | the library views (TOOL-dLinkedLibrary-6): `VIEWS` holds one entry per view, its file under `<MEMORY_ROOT>/views/`, its renderer and whether an empty render is red; the policy list key `memory.library-views`, read at HEAD, names the views a tree renders, empty turning them off with one line and an unknown name refused by both verbs. `gen_build_index.py` renders them beside the as-built view: `--write` writes each view whose bytes moved and `--check` lists a stale one under DRIFT, and prints an empty red view or a tracked file under `views/` no armed view renders under `build-index VERDICT — library view`, which `--write` leaves in place. The research view, `views/research.md`, is every research return by build, date and question. The holds-now view, `views/holds-now.md` (TOOL-dLinkedLibrary-5), is the live decision log after supersession: `id_grammar.py`'s `extract_records` rows, `derive_supersession_map` over the edges `extract_supersessions` reads in the log, its rotated archives and every spec the index lists, one table per `## ` heading of holding rows with a link to each row's build README where git tracks one, else the bare slug, its `decides` targets from `row_grammar.derive_decision_rows` and the ids narrowing it, then `## Superseded`; empty is red. The reuse view, `views/reuse.md`, is the entries `reuse_entries.read_reuse_entries` returns, accepted features and conventions by tag and the proposals awaiting the owner, a rejected entry left out; empty prints `No reuse entry yet.` and no finding. Every `VIEWS` row's file must sit under `<MEMORY_ROOT>/views/`, refused by name before any render, so no library view writes a build README. `--fixture [--plant <case>]` builds its cases under the system temp directory, each run by `gen_build_index.py --selftest`. |
 | `reuse_entries.py` | the reuse entries (TOOL-dLinkedLibrary-1): a part `<MEMORY_ROOT>/map/features/<feature>.reuse.toml` or `<feature>.<n>.reuse.toml` beside its dossier `<feature>.md`, a feature holding several parts keyed to it by the stem before the first dot, `<n>` a positive integer with no leading zero (TOOL-dLinkedLibrary-38), or `map/conventions/<name>.reuse.toml`, holds one level-3 `[[unit]]` row whose `text` opens `MUST` and its `[unit.reuse]` table of six facts (`tag`, `needs`, `anchors`, `date`, `build`, `decision`). `read_reuse_entries` returns every entry with its state: `accepted` for a part, `proposed` or `rejected` for a proposal record. `check` grades the parts, and `gen_build_index.py --check` prints its findings under `build-index VERDICT — reuse entry`. `propose` writes the proposal record under the build through the playbook kit's `instructions_edit.py propose`, nothing under the map; `accept <proposal>` runs its apply command, which writes only with the owner's proof, after refusing, exit 2 and the record unmarked, a proposal whose `gov:feature` anchor no scanned line carries, printing `anchor not in the tree` and the anchor, unless `--anchor-absent-ok` is given (TOOL-dLinkedLibrary-64 S2, `<prefix>/memory-tree/annotations.py#derive_unanchored`); `reject <proposal> --why` marks it rejected. While the instruction layer lists no reuse part, `propose` and `accept` refuse naming that ask, exit 2, and write nothing. `owed <slug>` prints the units owing a reuse line under `reuse.propose`. `--fixture [--plant <case>]` runs its cases, each run by `gen_build_index.py --selftest`. |
@@ -347,7 +347,8 @@ admitted for their owners, `claims` on a `CLAIMS_KINDS` row alone, the `log` row
 (TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a typed kind's `fields` or `fence` row whose home holds no
 record yet, is the reason its unarmed line gives, naming the writer that will arm it (TOOL-dTotalRecall-42):
 red on an untyped row, on any other form, as an empty or non-string value, and once the row grades a
-record. A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
+record; and `root-until`, a quoted ISO date on a `root = true` row alone, is the date from which
+`record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27). A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
 which `<glob>/**` lists a tracked file, names a directory, which `:(glob)` reads as no file, and is red.
 A `pending` is graded by the policy key `memory.map-purpose`: under `review`, its default, an open
 ask of a tracked `BACKLOG.md`; under `ledger` `purpose-pending`, the node a row of that ledger
@@ -450,7 +451,7 @@ since it keys as another record.
 ### Finding and reading records — `gov_record.py find`, `show` and `budget` (TOOL-dTotalRecall-9)
 
 ```
-python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
+python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>] [--all]
 python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
 python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
 ```
@@ -460,7 +461,9 @@ the tree. A record is keyed by its id (an id-anchored entry, a spec's defining H
 file under a build's `build`, `reviews` or `prompts` folder, by its file stem; the playbook-render kit's
 `record` and `section` namespaces index them, `memory/archive/` included. `find` lists at most 40 records,
 `key · kind · build · origin · bytes · path:line`, by build then key, never their content and never a superseded
-one; past 40 its last line names the total and the three narrowing flags. The origin is the stored one
+one; past 40 its last line names the total and the three narrowing flags. `--all` prints every
+match and no total line, for a program that reads a whole population; beside a question, which ranks only its
+nearest 200, it is refused (TOOL-dWellOiledMachine-1004). The origin is the stored one
 `tree_lib.read_header_origin` reads from the record's file, or `unrecorded` where its head carries none, a
 spec's id among them (TOOL-dLinkedLibrary-9 S5). A question ranks by the fusion
 memory-recall's `query.py` used to hold, now `record_find.py`'s and imported back there, over that kit's
@@ -552,6 +555,11 @@ required on every kind whose registry row is not `root = true`, so `new log` wit
 `log` and `Caused-by`, nothing written; `build-readme` and `claim` are the roots, standing in until the
 intake and binding kinds land. `Made-by` is `lease-<slug>` where the mint runs under the build lease this
 session holds and `owner` otherwise (the `made-by-stand-in` class, which the `made-by` edge row admits).
+A process with no session id of its own, `CLAUDE_CODE_SESSION_ID` unset or empty, is the node writer
+(TOOL-dWellOiledMachine-32 S12): the door compares the lease with the `session:` fact under `## Run facts`
+of its build's `RUN.md` (`read_run_session`) in place of its own, so a supervisor on this node mints under
+`lease-<slug>` while the build's run holds the lease live under this node's fleet tag, and is refused,
+naming the holder, under any lease another session or node holds; with no run session it reads as before.
 Each `--edge "<anchor> <type>=<target>[,<target>]"` is a column-0 `**Edges:** <type>=<targets>` line under
 the heading of that derived anchor, one line per type; an unregistered type, an anchor the record lacks,
 a second line of one type under one heading and a target the edge grammar cannot classify each exit 2.
@@ -562,12 +570,17 @@ the content key.
 ```
 python <prefix>/memory-tree/record_causes.py --check               # the record causes leg (gov's own)
 python <prefix>/memory-tree/record_causes.py --measure             # the legacy population's causes rows
-python <prefix>/memory-tree/record_causes.py --fixture --plant legacy|causeless|typed-causeless|orphan|claim-root|none
+python <prefix>/memory-tree/record_causes.py --fixture --plant legacy|causeless|typed-causeless|orphan|claim-root|none|made-by-bound|made-by-not-local
 ```
 
 The causes check reds a tracked Markdown record with no `<path> -` row of the `record-kinds-legacy`
 population's `causes` slice whose kind is no root and which carries no resolving `Caused-by`; a typed kind whose row
-declares no `Caused-by` (a card, a probe, a flake record) is graded on its Serves units instead. The
+declares no `Caused-by` (a card, a probe, a flake record) is graded on its Serves units instead. An act id
+in `Made-by` is checked too, on every new record, a root kind's included (TOOL-dWellOiledMachine-1005): the
+runtime kit's `bindings.py --read <act>` must answer `local` or `ref`, and `not-local`, `malformed` or a read
+that fails is red as `Made-by <act> does not resolve: <answer>`. Any other `Made-by` value is not graded, nor is
+a legacy record's. `--check` prints `<n> act id(s) in Made-by · <k> resolved` on every run, so zero act ids
+reads as nothing checked. It does not prove that the act wrote the record. The
 orphan check walks from the roots, each build whose `README.md` is tracked and each whose claim this
 clone's cache holds at `refs/gov/remote/claims/<slug>`, where the claim CLI's fetch and its own writes put it
 (the check fetches nothing), through the README's `ids:` and each record's cause, and reds a new
@@ -671,7 +684,8 @@ Forward-only means graded only for an ask filed on or after `ASK_CUTOFF`.
 - `V8` — a `CLOSED` row `by` a value that is neither a filed ask nor a spec H1; a sha is checked for
   shape only.
 - `V9` — forward-only: an ask whose id is also a spec H1 and which does not carry `unit`.
-- `V10` — a finished build still holding an ask that derives OPEN with no status row anywhere.
+- `V10` — a finished build still holding an ask that derives OPEN with no `KEEP` or `REOPEN` row anywhere:
+  no status row at all, or only a `BLOCKED` or `DEFERRED` hold that released when its target went terminal.
 - `V11` — a `REOPEN` naming no record that currently closes or declines its target.
 - `V12` — forward-only: an ask with no `SEV` row anywhere.
 - `V13` — the clause tail's grammar: an empty clause, one label twice on a row, a malformed `seen` or
@@ -746,6 +760,11 @@ is a slot opening with the fill marker `<fill:`, which hygiene check 12 refuses 
 skeleton placeholder on both tiers. It refuses before writing on a bad tier, id, family, slug,
 duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. After
 filling every slot, run `git add <the printed path>` and then `python <kit>/gen_build_index.py --write`.
+In the filled spec's Gates section, the first path-shaped token of two or more segments in a `New arm:`
+line's first field, after one interpreter word (`python`, `python3`, `bash`, `sh` or `node`) and with
+one trailing comma stripped, joins the build-order write set beside the Files touched words, so an
+annotated arm such as `<kit>/gen_build_index.py --selftest` still serialises its step; a bare filename
+or `none` joins nothing (`design_lib.derive_arm_suite_path`).
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run

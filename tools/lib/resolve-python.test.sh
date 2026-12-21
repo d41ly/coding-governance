@@ -249,6 +249,8 @@ print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 UNATTENDED_DIR=$(resolve_kit_dir "$REALPY" unattended check-unattended.sh "$HERE") || exit 2
 RUNGATES_DIR=$(resolve_kit_dir "$REALPY" run-gates run-gates.sh "$HERE") || exit 2
 MEMTREE_DIR=$(resolve_kit_dir "$REALPY" memory-tree id_grammar.py "$HERE") || exit 2
+RUNTIME_DIR=$(resolve_kit_dir "$REALPY" runtime journal.py "$HERE") || exit 2
+RUNLOG_DIR=$(resolve_kit_dir "$REALPY" runlog extract.py "$HERE") || exit 2
 
 # ---- 1b. THE FLOOR, BEHAVIOUR (TOOL-dSafePassage-11) ---------------------------------------------
 # The floor is READ from its one declaration here, never typed, so a later raise moves no line of
@@ -495,7 +497,7 @@ read_open_py|$ROOT/$KIT_REL/read_open.py|$KIT_REL/read_open
 refuse_wrong_shell|$ROOT/$KIT_REL/refuse-wrong-shell.sh|$KIT_REL/refuse-wrong-shell
 legacy_ledger_py|$ROOT/$KIT_REL/legacy_ledger.py|$KIT_REL/legacy_ledger
 acceptance_reader|$ROOT/${KIT_REL%/*}/check-spec-tokens.py|${KIT_REL%/*}/check-spec-tokens
-arm_walk|$ROOT/${KIT_REL%/*}/check-spec-tokens.py|${KIT_REL%/*}/check-spec-tokens
+arm_walk|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
 hold_predicate|$ROOT/$RUNGATES_DIR/held_halves.py|$RUNGATES_DIR/held_halves
 selection_row|$ROOT/$RUNGATES_DIR/verdict_flow.py|$RUNGATES_DIR/verdict_flow
 gov_ref_sh|$ROOT/$KIT_REL/gov-ref.sh|$KIT_REL/gov-ref
@@ -520,8 +522,17 @@ owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
 suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
+journal_grammar_py|$ROOT/$RUNTIME_DIR/journal.py|$RUNTIME_DIR/journal
+redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
+node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
+timeline_py|$ROOT/$RUNTIME_DIR/trace.py|$RUNTIME_DIR/trace
+session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
+gov_returns_js|$ROOT/$RUNTIME_DIR/returns-block.js|$RUNTIME_DIR/returns-block
 scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 "
+# gov_returns_js (TOOL-dWellOiledMachine-79 S29) is the persisted-return deferral block every review and build
+# harness carries between `// >>> ` markers, canonical in the runtime kit's returns-block.js; this row replaced the
+# returns kit's own `--check-block` and its leg, a second parity reader of one block.
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
 # resolve_kit_dir (TOOL-aRepatriatedFork-2 S3) is the one row whose copies are Python as well as
@@ -575,11 +586,15 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # inline, both kits copy-installed, and part 2l below holds the canonical to its behaviour.
 # commit_trailers_py (TOOL-dDeclaredLoop-23 S4) is the one reader of a commit's trailers, its two
 # attribution views and its CLI; the memory-tree kit's and the unattended kit's commit_trailers.py are
-# each that block whole, beside a copy of resolve_kit_dir, through which the reader finds the key table,
-# and a copy of git_env_leaks_py, the names the reader's pinned runner drops (TOOL-dDeclaredLoop-39 S4).
+# each that block whole, and the runtime kit's bindings.py carries it to read the `Gov-Act` trailer
+# (TOOL-dWellOiledMachine-39 S9), each beside a copy of resolve_kit_dir, through which the reader finds
+# the key table, and a copy of git_env_leaks_py, the names the reader's pinned runner drops
+# (TOOL-dDeclaredLoop-39 S4); bindings.py also carries remove_tree_py, and no remote_ladder_py,
+# importing facts.py's instead.
 # needs_graph_py (TOOL-dDeclaredLoop-12 S5) is the order a needs graph allows and its cycles, extracted
 # at its third instance: govkit's install order, the backlog grader's hold cycles and the loop kit's
-# item programs each carry it inline.
+# item programs each carry it inline, and the runtime kit's wait_graph.py carries it for the cycles of
+# builds waiting on each other (TOOL-dWellOiledMachine-50 S3), the same row reading its copy.
 # run_tree_kill_py (TOOL-dDeclaredLoop-42 S4) is the run-gates kit's kill of a timed-out child's tree
 # and its reap; the run-gates regenerator and the loop kit's witness re-run each carry it inline.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:
@@ -599,10 +614,11 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # through which `seed` finds the policy kit (TOOL-dWitnessedBar-15); part 2o below holds the canonical's CLI.
 # Each kit copy also carries a resolve_bash_py block, through which a seed argv's `bash` head resolves
 # (TOOL-dWitnessedBar-51 S32), and the row of that name reads it.
-# acceptance_reader and arm_walk (TOOL-dWitnessedBar-51 S19, S20) are the spec-token checker's own
-# readers, a canonical in a tool file as mempause_sh's is: the acceptance section by heading text and
-# its backticked tokens, which the unattended kit's fix_keeps.py carries, and the Gates section by
-# heading text and its `New arm:` walk, which the memory-tree kit's seen_red.py carries. hold_predicate
+# acceptance_reader (TOOL-dWitnessedBar-51 S19) is the spec-token checker's own reader, a canonical in
+# a tool file as kickoff_region's is: the acceptance section by heading text and its backticked tokens,
+# which the unattended kit's fix_keeps.py carries. arm_walk (S20) is the Gates section by heading text
+# and its `New arm:` walk, canonical in the memory-tree kit's design_lib.py, which the checker binds
+# (TOOL-dWellOiledMachine-97 S15) and the same kit's seen_red.py carries inline. hold_predicate
 # (S21) is the run-gates kit's hold predicate, `held_halves.py#test_held`, which drift-audit's
 # drift_report.py carries because that kit cannot import run-gates.
 # selection_row (TOOL-dWitnessedBar-62 S17) is the runner's selection-row reader, `verdict_flow.py#read_selection`
@@ -610,7 +626,9 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # exactly the legs the runner holds.
 # gov_ref_sh (TOOL-dPlacedRequest-11 S1, S2) is the one compare-and-swap writer of a governance ref
 # and its parented commit: the unattended driver's claim write and post-merge's bar-red ref each carry
-# it inline, and part 2p below holds the canonical to its failed-build contract.
+# it inline, and part 2p below holds the canonical to its failed-build contract. The runtime kit's
+# bindings.sh carries it with the gov_feed_sh and health_log_sh blocks its success exit calls, and the
+# resolve_python and refuse_wrong_shell blocks, to write each act's binding (TOOL-dWellOiledMachine-39 S9).
 # launcher_owner_sh (TOOL-aTetheredBrood-5 S1) is a launcher's registration as an owner: the lander, the pre-push hook and post-merge each carry it inline.
 # extract_code (TOOL-dTotalRecall-13 S3) is the shared extraction primitive: the definition extractors,
 # their tokenizers, the state reader, the map's identifier lexer and the range extractor
@@ -648,6 +666,16 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # runners that launch one carry inline; suite_grant_py (TOOL-aWarnedSuite-2 S3) is its Python twin,
 # carried by every slow Python suite, and part 2r below holds the two canonicals to one answer. Its stem
 # does not begin `check_suite_grant`: the copy grep matches a stem by prefix.
+# journal_grammar_py and redaction_py (TOOL-dWellOiledMachine-16 S1, S2) are the journal grammar and the
+# redactor, canonical in the runtime kit's journal.py and redaction.py as mempause_sh's is a kit file:
+# runlog_lib.py carries both inline, because the runlog kit installs without the runtime kit.
+# node_home_py (TOOL-dWellOiledMachine-61 S1) is a per-user state directory outside every repository
+# and the node home, extracted at its second instance: runlog's extract.py, whose store it resolves,
+# and the runtime kit's profile.py, whose profile.toml lives in the node home, each carry it inline.
+# timeline_py and session_glob_py (TOOL-dWellOiledMachine-34 S4, S2) are the one timeline engine,
+# canonical in the runtime kit's trace.py and carried by runlog's model.py, whose run model sorts through
+# it, and the transcript glob, canonical in runlog's extract.py and carried by trace.py: neither kit
+# imports the other, the runlog kit being copy-installed and the runtime kit importing no sibling kit.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
@@ -1058,21 +1086,32 @@ pfx_sh=$(printf '%s\n' "$PFX_ROWS" | bash -c '. "$1"; while IFS="|" read -r s t 
 [ "$pfx_py" = "$pfx_want" ] || bad "the Python {prefix} canonical disagrees with the contract table: $(printf '%s' "$pfx_py" | tr '\n' ' ')"; ok
 [ "$pfx_sh" = "$pfx_want" ] || bad "the shell {prefix} canonical disagrees with the contract table: $(printf '%s' "$pfx_sh" | tr '\n' ' ')"; ok
 
-# ---- 2c. THE HEALTH LOG, BEHAVIOUR (TOOL-aGraftedHelix-8) ------------------------------------------
-# Parity holds each inline copy to its canonical; this holds the two CANONICALS to one I3 format. Both
-# append to one scratch log, and every line must be four TAB fields under I3's stamp with its detail
-# folded; then each language over both sides of the cap: a 499-line log takes one append untrimmed,
-# a 500-line one keeps its newest 250 and then appends. WHAT THIS DOES NOT CHECK: any writer's call
-# site, which belongs to the suite of the kit that writes it, nor a refused write's NOTE line.
-hl="$TMP/health.log"; : > "$hl"
-bash -c '. "$1"; add_health_event "$2" check-wiring hookspath-set "$3"' _ "$HERE/health-log.sh" "$hl" $'a\tb\nc'
-"$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(sys.argv[2], "reap", "tree-killed", sys.argv[3])' "$HERE" "$hl" $'c\rd'
-[ "$(grep -c . "$hl")" = 2 ] || bad "the two canonicals did not append two lines to one log: $(grep -c . "$hl")"; ok
-[ -z "$(awk -F'\t' 'NF != 4' "$hl")" ] || bad "a health line is not four TAB fields: $(awk -F'\t' 'NF != 4' "$hl" | head -1)"; ok
-[ "$(cut -f1 "$hl" | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+]00:00$')" = 2 ] \
-  || bad "a canonical stamps outside I3's spelling: $(cut -f1 "$hl" | tr '\n' ' ')"; ok
-[ "$(cut -f2- "$hl" | tr '\t\n' '|;')" = "check-wiring|hookspath-set|a b c;reap|tree-killed|c d;" ] \
-  || bad "the canonicals disagree on the source, event or folded detail: $(cut -f2- "$hl" | tr '\t\n' '|;')"; ok
+# ---- 2c. THE HEALTH LOG, BEHAVIOUR (TOOL-aGraftedHelix-8, TOOL-dWellOiledMachine-34 S8) ------------
+# Parity holds each inline copy to its canonical; this holds the two CANONICALS to one grammar-v1 line
+# (AC4). Both append to one scratch clone's `<common>/runlog/health.log`, which neither makes ahead of
+# the append: the shell one under GOV_ACT, the Python one with neither GOV_ACT nor the session variable.
+# Every line must pass the runtime kit's journal grammar (`check_line`), and the runtime kit's read verb
+# over the `health` producer must print each one's producer, event, source, key (`act=` the act, else
+# `session=none`) and folded detail, a backslash doubled; then each language over both sides of the cap:
+# a 499-line log takes one append untrimmed, a 500-line one keeps its newest 250 and then appends. RED
+# where a line carries no key, fails the grammar or lands outside `runlog/`. WHAT THIS DOES NOT CHECK:
+# any writer's call site, which belongs to the suite of the kit that writes it, nor a refused write's
+# NOTE line.
+HC="$TMP/hc"; git init -q "$HC"
+hl=$(bash -c '. "$1"; resolve_health_log "$2"' _ "$HERE/health-log.sh" "$HC"); hl=${hl%$'\r'}
+[ "${hl%/runlog/health.log}" != "$hl" ] || bad "the shell canonical resolves the log outside runlog/: $hl"; ok
+GOV_ACT=act-0123456789ab bash -c '. "$1"; add_health_event "$2" check-wiring hookspath-set "$3"' _ "$HERE/health-log.sh" "$hl" $'a\tb\nc'
+env -u GOV_ACT -u CLAUDE_CODE_SESSION_ID "$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(health_log.resolve_health_log(sys.argv[2]), "reap", "tree-killed", sys.argv[3])' "$HERE" "$HC" $'c\rd\\e'
+[ "$(grep -c . "$hl" 2>/dev/null)" = 2 ] || bad "the two canonicals did not append two lines to one log: $(grep -c . "$hl" 2>/dev/null)"; ok
+hc_bad=$("$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import journal
+for n, line in enumerate(open(sys.argv[2], encoding="utf-8").read().split("\n")[:-1], 1):
+    why = journal.check_line(line)
+    if why:
+        print(n, why)' "$ROOT/$RUNTIME_DIR" "$hl" 2>&1)
+[ -z "$hc_bad" ] || bad "a health line fails the journal grammar: $hc_bad"; ok
+hc_got=$(cd "$HC" && "$REALPY" -B "$ROOT/$RUNTIME_DIR/journal.py" read --producer health 2>&1 | tr -d '\r' | cut -f3- | tr '\t\n' '|;')
+[ "$hc_got" = 'p=health|ev=once|class=hookspath-set|source=check-wiring|act=act-0123456789ab|detail=a b c;p=health|ev=once|class=tree-killed|source=reap|session=none|detail=c d\\e;' ] \
+  || bad "the canonicals disagree on the producer, event, source, key or folded detail: $hc_got"; ok
 for lang in sh py; do
   for start in 499 500; do
     seq 1 "$start" > "$hl"
@@ -1080,7 +1119,7 @@ for lang in sh py; do
       sh) bash -c '. "$1"; add_health_event "$2" run-gates retry-passed x' _ "$HERE/health-log.sh" "$hl" ;;
       py) "$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(sys.argv[2], "reap", "tree-killed", "x")' "$HERE" "$hl" ;;
     esac
-    case "$start" in 499) want="500 1 4" ;; *) want="251 251 4" ;; esac
+    case "$start" in 499) want="500 1 8" ;; *) want="251 251 8" ;; esac
     got="$(grep -c . "$hl") $(head -1 "$hl") $(tail -1 "$hl" | awk -F'\t' '{print NF}')"
     [ "$got" = "$want" ] || bad "the $lang appender over a $start-line log left '$got' (lines, first line, last line's fields), not '$want'"; ok
   done
@@ -1390,6 +1429,9 @@ console.log(tried.map((c) => c.split(root).join("F").split(path.sep).join("/")).
 HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
 ROLES_DIR=$(resolve_kit_dir "$REALPY" roles spawn-guard.js "$HERE") || exit 2
 WORKFLOWS_DIR=$(resolve_kit_dir "$REALPY" workflows spec-audit-optin.js "$HERE") || exit 2
+# TOOL-dWellOiledMachine-21 S5: the runtime kit's run-lease.js, in RUNTIME_DIR above, carries a fourth
+# port, through which its hooks load the hooks kit's render-message.js; it answers the ten layouts and its
+# block matches the hooks kit's.
 JR="$TMP/jr"
 add_resolver_layout() { # <row> <receipt rows or empty> <file>... — one layout of the ten
   local d="$JR/r$1" j=$2 f _p; shift 2
@@ -1423,7 +1465,7 @@ for r in range(1, 11):
         print("refused")' "$HERE" "$JR" 2>&1 | tr -d '\r')
 [ "$jr_py" = "$(printf '%s\n' k h refused k p/h h refused h h f)" ] \
   || bad "the canonical resolve_kit_dir disagrees with the ten layouts of TOOL-dFairHearing-32, -37 and -48: ${jr_py//$'\n'/ }"; ok
-for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js"; do
+for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js" "$RUNTIME_DIR/run-lease.js"; do
 jr_js=$("$NODE" -e '
 const fs = require("fs"), path = require("path")
 const m = /^\/\/ >>> resolveKitDir\n([\s\S]*?)^\/\/ <<< resolveKitDir$/m.exec(fs.readFileSync(process.argv[1], "utf8").replace(/\r/g, ""))
@@ -1440,6 +1482,20 @@ read_kit_block() { sed -n '/^\/\/ >>> resolveKitDir$/,/^\/\/ <<< resolveKitDir$/
 [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js" | wc -l)" -gt 2 ] && [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   && [ "$(read_kit_block "$ROLES_DIR/spawn-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   || bad "FH43 AC5 the three marked resolveKitDir blocks differ, or the hooks kit carries none"; ok
+[ "$(read_kit_block "$RUNTIME_DIR/run-lease.js")" = "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" ] \
+  || bad "DW21 AC5 run-lease.js's marked resolveKitDir block differs from the hooks kit's"; ok
+# TOOL-dWellOiledMachine-964 S5, AC6: every tracked `function loadMessages(` is a byte copy of run-lease.js's, the
+# function a kit's hooks load render-message.js through, its stand-in included. A copy differing by one byte reds,
+# and so does a population of fewer than two copies, so the arm never passes over nothing. WHAT THIS DOES NOT
+# CHECK: a copy spelled other than at column 0, or one in a file git does not track.
+read_load_block() { sed -n '/^function loadMessages(/,/^}/p' "$ROOT/$1"; }
+lm_want=$(read_load_block "$RUNTIME_DIR/run-lease.js"); lm_n=0; lm_bad=""
+for lm_f in $(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" grep -l '^function loadMessages(' -- '*.js'); do
+  lm_n=$((lm_n+1))
+  [ "$(read_load_block "$lm_f")" = "$lm_want" ] || lm_bad="$lm_bad $lm_f"
+done
+[ "$lm_n" -ge 2 ] && [ -n "$lm_want" ] && [ -z "$lm_bad" ] \
+  || bad "DW964 AC6 a tracked loadMessages differs from run-lease.js's, or fewer than two copies were found ($lm_n):$lm_bad"; ok
 # TOOL-dFairHearing-48 S1 - THE STATED LIMIT, PINNED. Row 10 holds the rung order; this holds the two real
 # load sites and the sentences. A forged receipt row beside a real sibling chooses what `readWriterBound`
 # and the pack load, 99 and the FORGED line being the fixture's own plants, and each kit home says so. It is
@@ -2266,7 +2322,7 @@ gr_got=$(cd "$gr" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@x GIT_COMMITTER_NAME=t
   git init -q --bare origin.git && git init -q work && cd work || exit 2
   git remote add origin ../origin.git
   run_plain() { local o=$1; shift; git "$@" >"$o" 2>/dev/null; }
-  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""
+  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer (TOOL-dWellOiledMachine-58 S2)
   c1=$(build_gov_commit "" m1) && write_gov_ref refs/gov/runs/tFix "" "$c1" || echo "create failed"
   c2=$(build_gov_commit "$c1" m2) && write_gov_ref refs/gov/runs/tFix "$c1" "$c2" || echo "second failed"
   git() { case "$1" in commit-tree) return 1 ;; esac; command git "$@"; }
@@ -2291,7 +2347,7 @@ gc_got=$(cd "$gc" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@x GIT_COMMITTER_NAME=t
   git init -q --bare origin.git && git init -q work && cd work || exit 2
   git remote add origin ../origin.git
   run_plain() { local o=$1; shift; git "$@" >"$o" 2>/dev/null; }
-  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""
+  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer (TOOL-dWellOiledMachine-58 S2)
   c=$(build_gov_commit "" claim) && write_gov_ref refs/gov/claims/dSame "" "$c" || echo "claim failed"
   r=$(build_gov_commit "" run) && write_gov_ref refs/gov/runs/tFix "" "$r" || echo "run failed"
   remove_gov_ref refs/gov/claims/dSame "$c"; echo "claim=$?"

@@ -671,6 +671,7 @@ memory-tree owns that file, which is why §0 makes this decision depend on §3.
    The copy is not optional plumbing: nothing else delivers that tool, so without it the merge dies
    with errno 2. Run the two in this order — `settings-merge.py` refuses to wire a hook whose script
    is not there, because settings would then dispatch `node` against nothing on every `Read`.
+   The merge adds or refreshes this kit's pack in `.claude/hook-packs.json` and keeps every other kit's.
    Declining the hook is a supported end state, not a gap: with no hook file and no settings block,
    `check-wiring.sh` prints a `skip … opt-in not taken` line. Copying the hook and skipping the merge
    is the one bad state — it prints UNWIRED at every session start until you merge it, and so does
@@ -788,6 +789,21 @@ selection holding `roles` and not `loop` is refused. `govkit apply` installs it,
 3. **Without it.** The roles adopter's `--check` exits non-zero naming
    `no loop kit places the workflows`, and the `/build` Skill cannot order its workflows. Put the kit
    back with `govkit update --write`.
+
+<!-- govkit:entry runtime -->
+## 3k — Adopt the runtime kit (optional)
+
+The one act launcher, `<prefix>/runtime/launch.py`, whose `launch_act` turns an act's work order into a
+`claude -p` command line and starts nothing, and the platform spike `spike.py` that measured what it
+launches. `help/runtime.md` is its page. It requires the policy kit, whose `runtime.spawn-backend` key
+it reads at each launch, so `govkit` refuses a selection naming `runtime` without `policy`.
+
+1. A selection other than the default adds `runtime` to `kits` in `.governance/deploy.toml`.
+2. **What the install runs.** The kit renders nothing and seeds nothing:
+   `bash <prefix>/runtime/adopt-runtime.sh --check` exits 0 where the policy kit resolves beside it,
+   and 2 naming `policy` where none does.
+3. **Its suite is gov's.** `selftest.py` and its fixtures are withheld from the install, so the
+   `runtime selftest` leg runs on gov's bar and not yours.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
@@ -955,9 +971,13 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
   python <prefix>/settings-merge.py --fragment <prefix>/check-wiring.fragment.json          # startup|resume|clear
   python <prefix>/settings-merge.py --fragment <prefix>/process-monitor/procmon-session.fragment.json   # same, if adopted
   python <prefix>/settings-merge.py --fragment <prefix>/orientation-card.fragment.json      # startup|clear — writes the card
-  python <prefix>/settings-merge.py --fragment <prefix>/orientation-replay.fragment.json    # resume|compact — replays it
+  python <prefix>/settings-merge.py --fragment <prefix>/orientation-replay.fragment.json    # resume|compact|fork — replays it
   bash <prefix>/check-wiring.sh --check                                                   # `ok card`, or which half is missing
   ```
+
+  Each command adds or refreshes that kit's pack in `.claude/hook-packs.json` and keeps every other kit's
+  packs, so running one of the four, or any subset, unwires nothing; the table lists the packs by
+  fragment path whatever order the commands ran in.
 
   The merger RE-MATCHES: an entry already in the file under no matcher, or under a different one,
   is moved under the fragment's matcher rather than duplicated, so a tree wired by hand before this
@@ -1036,11 +1056,12 @@ is reported `not wired`, never refused. The manual steps below are for a project
   `<prefix>/hooks/scratch-guard.js`: copy both kits into the project **under the same kit prefix as your other
   kits**. **NOT `<project>/.claude/hooks/`**, which this runbook prescribed until TOOL-dRetiredFork-14/21 withdrew
   that destination. A tree still wiring the retired hooks kit file moves through the upgrade step
-  `agent-cap/spawn-guard-to-roles-pack`, which wires the pack before it unwires the old command.
+  `agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack before it unwires the old command.
 - Wire the `PreToolUse` hook into `.claude/settings.json` idempotently (from the project root):
   ```bash
   python <gov>/<prefix>/settings-merge.py    # merges/creates .claude/settings.json; re-run = no-op; `--check` verifies; backs up to settings.json.bak on change
   ```
+  It adds or refreshes the spawn guard's pack in `.claude/hook-packs.json` and keeps every other kit's packs.
   With no `--fragment` it wires the roles kit's `spawn-guard.fragment.json`, inserting the block below (a hand-merge works too):
   ```json
   "PreToolUse": [ { "matcher": "Workflow|Agent", "hooks": [ { "type": "command",
@@ -2199,6 +2220,9 @@ python <prefix>/settings-merge.py --fragment <prefix>/hooks/scratch-guard.fragme
 bash <prefix>/check-wiring.sh --check                                        # confirm before step 2
 govkit update --write-withdrawals                                         # only now
 ```
+
+Each `settings-merge.py` line refreshes that one kit's pack and keeps every other kit's, so the two
+calls leave the rest of `.claude/hook-packs.json` as it was.
 
 `check-wiring.sh` REPORTS a legacy copy instead of failing on it, precisely so this two-step is
 possible: a tree mid-migration is told what remains, not blocked from finishing.

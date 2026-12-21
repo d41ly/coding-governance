@@ -4,22 +4,13 @@
 # only by a branch bar the repository itself declares (GOV_BRANCH_GATE_CMD, see THE BRANCH BAR). Every
 # refusal leaves a machine verdict in the git dir (see THE REFUSAL CHANNEL), and every push this hook
 # sees, gated or not, leaves its lines in the run log (see THE RUN LOG).
-# Install once per clone: git config core.hooksPath .githooks. Override: git push --no-verify.
+# Install: `bash <prefix>/check-wiring.sh --fix`, which writes the trusted copy below. Override: git push --no-verify.
 #
-# Drift note: the ACTIVE hook is the TRACKED .githooks/ dir (core.hooksPath), and check-wiring.sh
-# auto-wires an unset core.hooksPath. That is NOT the same as "tracked == active by construction",
-# which this note used to claim. The shared `core.hooksPath` applies unless a worktree's config.worktree sets its own,
-# and the value in effect decides which hook files run: an ABSOLUTE value runs the hooks of the
-# checkout it names, the relative `.githooks` check-wiring writes runs each worktree's own — so under
-# an absolute value the hook that gates YOUR push comes from the checkout it names, not from the tree
-# you are pushing, and a linked worktree may carry such an override. Measured at TOOL-dUnstalledConvoy-26's
-# landing: the primary tree was on a contrib branch, so the push ran that branch's pre-push — no
-# gate-env sourcing, no predicate 8, and the boundary's coverage check absent. Nothing wrong shipped,
-# because a separate full bar had verified the pushed tree; the BOUNDARY was not the one that shipped.
-# check-wiring.sh check H now compares the resolved hooks against this tree's tracked blobs and
-# REPORTS a divergence as a `note` (TOOL-aWeldedTribunal-7). It reports; it does not prevent.
-# (The WIRE-INTO-PROJECT.md copy-install path reintroduces the drift a second way; the same check
-# covers it, since it compares whatever core.hooksPath resolves to.)
+# Drift note: the ACTIVE hook is the TRUSTED COPY, `<git-common-dir>/gov/hooks`, which check-wiring's session
+# arm writes from the DEFAULT branch's tree and points `core.hooksPath` at (TOOL-dWellOiledMachine-10 S13), so
+# no branch's own `.githooks/` gates a push. Measured at TOOL-dUnstalledConvoy-26's landing, before that copy:
+# the primary tree was on a contrib branch, so the push ran that branch's pre-push. check-wiring.sh
+# check H reds a `core.hooksPath` resolving into a checkout, and push-main refuses to land under one.
 #
 # COVERED DOES NOT RE-GRADE HISTORY: a push whose tip tree equals the tree a recorded green graded
 # runs no leg, so a leg that reads history rather than the tree (one the manifest marks impure) is not
@@ -258,9 +249,10 @@ fi
 # and writes the same value as `gate_run` on END, so the bar's own run-log line, which names its run,
 # joins this push exactly. The runner removes the variable once read, so no leg inherits it.
 #
-# ROLLOUT. Under an absolute `core.hooksPath` naming the primary tree, a push from ANY worktree runs
-# the PRIMARY tree's copy of this file: its lines appear once the primary tree has checked this change
-# out, and not before. Under the relative `.githooks` each worktree runs its own copy.
+# ROLLOUT. `core.hooksPath` names the trusted copy, `<git-common-dir>/gov/hooks`, which check-wiring's
+# session arm writes from the default branch's tree (TOOL-dWellOiledMachine-10 S13): a push from ANY
+# worktree runs the default branch's copy of this file, so its lines appear once this change has landed
+# and a session has refreshed the copy, and not before. A branch's own `.githooks/` never runs.
 #
 # WHAT THIS DOES NOT CATCH. The two refusals above; a KILL or a TerminateProcess, which push-main
 # reports instead as `landed UNGATED` when git lands one; and an `exit`, or an EXIT trap of its own,
@@ -274,7 +266,7 @@ RUNLOG_ARG1=${1-}; RUNLOG_ARG2=${2-}
 RUNLOG_GITDIR=""; RUNLOG_DIR=""; RUNLOG_N=""; RUNLOG_DECISION=""; RUNLOG_GATE_RUN=""; RUNLOG_BAR=""
 RUNLOG_BAR_PATH=""; RUNLOG_BAR_BLOB=""
 RUNLOG_CLEAN=""; RUNLOG_WARNED=""; RUNLOG_MKDIR=""; RUNLOG_REF_MORE=0
-RUNLOG_REFS=(); RUNLOG_REMOTE=()
+RUNLOG_REFS=(); RUNLOG_REMOTE=(); RUNLOG_SCAN=()
 
 # The two directories, with no `git` process: this tree's git dir holds the lander's marker, and the
 # COMMON dir holds the journal. `.git` is a directory in a primary tree and a `gitdir:` file in a
@@ -476,6 +468,10 @@ write_push_end() { # the status the EXIT trap saw -> the END line
   # ...and WHICH SCRIPT, by path and blob, once one was vetted (closing review round 1 M1): the class
   # alone cannot tell the whole bar from any cheap tracked script that exits 0.
   [ -n "${RUNLOG_BAR_PATH:-}" ] && f+=(bar_path "$RUNLOG_BAR_PATH" bar_blob "${RUNLOG_BAR_BLOB:-}")
+  # ...and each witness line of the secret scan (TOOL-dWellOiledMachine-17 S9), indexed, so the cap drops
+  # the highest first and counts it into scan_more. A witness carries counts and a salted id, never a value.
+  local s i=0
+  for s in ${RUNLOG_SCAN[@]+"${RUNLOG_SCAN[@]}"}; do i=$((i + 1)); f+=("scan.$i" "$s"); done
   write_push_line "${f[@]}"
 }
 
@@ -997,6 +993,53 @@ if [ -n "$KITROOT_FROM" ] && { [ -n "$main_local" ] || [ -n "${GOV_BRANCH_GATE_C
   fi
 fi
 
+# ---- THE SECRET VALUE SCAN, every update alike — TOOL-dWellOiledMachine-17 S7 ----------------------
+# Every gov publication leaves the node by `git push`: a landing, a run branch, and every `refs/gov/*`
+# object `write_gov_ref` pushes, which names the remote so this hook sees it. So every line of
+# `push_refs`, before any gate decision, goes to the runtime kit's `secret_scan.py publish`: per
+# adapter row whose grant names a secret reference, a child process of its own resolves the value
+# and counts it and its encodings over each pushed commit's message and every blob it adds or
+# changes, the value never entering this shell; then the shape report `runtime.secret-scan` asks for.
+# Exit 1 refuses as `secret-value`: a value matched, or a dead probe. Any other exit refuses too,
+# since an unjudged scan does not let a value out. Each `secret-scan —` witness is printed on stderr
+# and kept on the run log's END line as `scan.<i>`. The kit is resolved as the merge-loss block
+# resolves its own; no launcher or no runtime kit prints one line naming the miss, never silence.
+# WHAT THIS DOES NOT SEE: a push with --no-verify, which skips this file; an encoding outside the
+# scan's set. `--decide` runs no push and skips it.
+if [ -z "$DECIDE" ]; then
+  _ss_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}
+  _ss_module=""
+  if [ -n "$_ss_py" ]; then
+    for _ss_tree in "$top" "$(cd "${0%/*}/.." && pwd)"; do
+      if _ss_dir=$(resolve_kit_dir "$_ss_py" runtime secret_scan.py "$_ss_tree/${GOV_KITROOT:-.}" 2>/dev/null); then
+        _ss_module="$_ss_tree/${_ss_dir%$'\r'}/secret_scan.py"; break
+      fi
+    done
+  fi
+  if [ -z "$_ss_py" ]; then
+    echo "pre-push: the secret scan did NOT run — no usable python launcher resolved, so no pushed value was scanned." >&2
+  elif [ -z "$_ss_module" ]; then
+    echo "pre-push: the secret scan did NOT run — the runtime kit's secret_scan.py is installed neither under '$top' nor beside this hook." >&2
+  else
+    _ss_out=$(cd "$top" && printf '%s' "$push_refs" | "$_ss_py" "$_ss_module" publish "${RUNLOG_ARG1:--}" 2>&1); _ss_rc=$?
+    _ss_out=${_ss_out//$'\r'/}
+    [ -z "$_ss_out" ] || printf 'pre-push: %s\n' "${_ss_out//$'\n'/$'\n'pre-push: }" >&2
+    while IFS= read -r _ss_l; do
+      case "$_ss_l" in "secret-scan — "*) RUNLOG_SCAN+=("$_ss_l") ;; esac
+    done <<< "$_ss_out"
+    if [ "$_ss_rc" != 0 ]; then
+      if [ "$_ss_rc" = 1 ]; then
+        why="pre-push: REFUSING — the secret scan found an adapter's secret value in this push, or could not measure it (TOOL-dWellOiledMachine-17)."
+      else
+        why="pre-push: REFUSING — the secret scan could not judge this push (exit $_ss_rc), and an unjudged push does not leave the node."
+      fi
+      echo "$why" >&2
+      echo "  Take the value out of every pushed commit and blob, rewriting the commits that carry it, and rotate the credential: a value that reached a commit is read as leaked. A dead probe asks for the value to resolve, as runtime.secret-home says." >&2
+      write_refusal secret-value "$why"; RUNLOG_CLEAN=1; exit 1
+    fi
+  fi
+fi
+
 # ---- the shards-to-builds STRAGGLER layer, PER PUSHED REF (TOOL-dDerivedDocket-13) ---------------
 # ABOVE the "nothing to gate" exits, and the placement is the whole of it: those exits fire on every
 # feature-branch push, so a block below them would never run for the refs this one is about.
@@ -1056,6 +1099,18 @@ if [ "${#_sg_cands[@]}" -gt 0 ]; then
     fi
   fi
 fi
+# THE HOOK'S OWN TREE, the fallback the two kit lookups below try after `$top`. A hook under a tracked
+# `.githooks/` answers its parent; one run from the trusted copy, `<git-common-dir>/gov/hooks`
+# (TOOL-dWellOiledMachine-10 S13), sits in no tree, so it answers the primary worktree, the first
+# `git worktree list` names.
+resolve_hook_tree() { # -> the tree the running hook belongs to
+  local d
+  d=$(cd "$(dirname "$0")" && pwd) || return 1
+  case "$d" in
+    */gov/hooks) git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p' ;;
+    *) (cd "$d/.." && pwd) ;;
+  esac
+}
 if [ -z "$DECIDE" ] && [ -n "$_sg_need" ] && _sg="$(cd "$(dirname "$0")" && pwd)/straggler-guard.sh" &&
    [ -f "$_sg" ] && . "$_sg" && command -v init_straggler_guard >/dev/null 2>&1 && init_straggler_guard; then
   # The memory-tree kit is FOUND by the sibling-kit resolver above, from the kit root the ladder
@@ -1064,7 +1119,7 @@ if [ -z "$DECIDE" ] && [ -n "$_sg_need" ] && _sg="$(cd "$(dirname "$0")" && pwd)
   # runs comes from another checkout, and that checkout is where a kit this tree lacks may still be.
   # This block sits BELOW the kit-root ladder for that reason; it was written above the ladder's old
   # position, where `GOV_KITROOT` is now still unset (reconcile of dDerivedDocket into aRepatriatedFork).
-  _sg_hooktree=$(cd "$(dirname "$0")/.." && pwd)
+  _sg_hooktree=$(resolve_hook_tree)
   _sg_module=""
   _sg_py=$(resolve_python 2>/dev/null || true)
   if [ -n "$_sg_py" ]; then
@@ -1130,7 +1185,7 @@ if [ -z "$DECIDE" ] && [ -n "${main_local//0/}" ]; then   # --decide skips it: i
     _ml_py=$(resolve_python 2>/dev/null || true)
     _ml_module=""
     if [ -n "$_ml_py" ]; then
-      for _ml_tree in "$top" "$(cd "$(dirname "$0")/.." && pwd)"; do
+      for _ml_tree in "$top" "$(resolve_hook_tree)"; do
         if _ml_dir=$(resolve_kit_dir "$_ml_py" lexicon lexicon.py "$_ml_tree/${GOV_KITROOT:-.}" 2>/dev/null); then
           _ml_module="$_ml_tree/$_ml_dir/lexicon.py"; break
         fi

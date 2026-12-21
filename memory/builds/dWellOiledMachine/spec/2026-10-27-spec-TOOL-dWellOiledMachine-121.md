@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-6 · 2026-12-18 · node a · Tier-2 · base 0689e7fa · streams tooling · order 74 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,9 +8,15 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
+| [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-121-deviation-1211.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-121-deviation-1211.md) | deviation | — |
+| [2026-12-06-build-TOOL-dWellOiledMachine-121-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-121-acceptance-ledger.md) | journal | — |
+| [2026-12-20-build-TOOL-dWellOiledMachine-121-deviation-1562.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-121-deviation-1562.md) | deviation | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-121-1-prompt-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-121-1-prompt-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-121-2-spec-writer.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-121-2-spec-writer.md) | log | — |
+| [2026-12-17-prompt-TOOL-dWellOiledMachine-121-spec-pass-brief.md](../prompts/2026-12-17-prompt-TOOL-dWellOiledMachine-121-spec-pass-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-116-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-116-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 |
+| [2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md](../reviews/2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md) | diff-review | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 TOOL-dWellOiledMachine-975 TOOL-dWellOiledMachine-976 TOOL-dWellOiledMachine-977 TOOL-dWellOiledMachine-978 TOOL-dWellOiledMachine-979 TOOL-dWellOiledMachine-980 TOOL-dWellOiledMachine-981 TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-984 TOOL-dWellOiledMachine-990 TOOL-dWellOiledMachine-991 TOOL-dWellOiledMachine-992 TOOL-dWellOiledMachine-993 |
 
 <!-- /gen:spec-records -->
 
@@ -47,7 +53,8 @@ text once; an item points at it rather than restating it.
   `subprocess calls <k>`". 115 AC6 gains the consumer counts §4 spells. Observed by AC1.
 - **S2** — Finding 22 (M1), on 115 S11, for 97 AC1. The same S11 text has 108 S10 set 97 AC1's "it
   prints nothing" to "it prints exactly the line `subprocess calls <k>`", with `k` of 1 or more.
-  Observed by AC1.
+  With finding 2 of the round-7 promotions audit (H2), the same text spells 97 AC1's files at their
+  repository paths, quoted, in place of the bare names. Observed by AC1.
 - **S3** — Finding 3 (M3), on 115 S19, AC12 and §4 Evidence. 115's S19 becomes §4's S19 text, which
   spells the sentence 108 S17 adds to 95 S1's text for 90's S1 and keys 108 AC15's first clause on
   its phrase `tree-wide re-render`; 115 AC12 becomes §4's AC12; 115 §4 Evidence gains §4's line on
@@ -56,7 +63,7 @@ text once; an item points at it rather than restating it.
   `'tools/runtime/supervise.py'`, as §4's AC7 text spells. Observed by AC3.
 - **S5** — Finding 13 (M4), on 115 S11, §4 and AC6. The walk exempts nothing: §4's walk is the
   one 115 §4 carries, without the `ok` set; §4's S11 text says why, citing
-  `tools/govkit/govkit.py:1200`; 115 §4's "What the walk does not check" holds §4's three bullets in
+  `tools/govkit/govkit.py@05ab0d1f8:1200`; 115 §4's "What the walk does not check" holds §4's three bullets in
   place of four; 115 S10 says "three bullets"; and 115 S12's spelling note and AC6's spelling clause
   count `isinstance(n,(ast.List,ast.Tuple))` and require `not in ok` absent. Observed by AC4.
 - **S6** — Finding 24 (M5), on 115 AC7. AC7 reads `<S10 of spec 108>` and `<AC8 of spec 94>` for
@@ -83,11 +90,12 @@ text once; an item points at it rather than restating it.
 - **S13** — Finding 7 (L4), on 115 AC16. Its count over `<AC11 of spec 108>` keys on
   `Files touched/{p=1;next}`, which only 115 S24 adds, in place of the README path. Observed by AC9.
 - **S14** — Finding 8 (L5), on 115 AC6, AC8 and AC9. AC9 counts each fixture directory and §5 line
-  115 S14 writes in specs 101, 104 and 107; AC8 counts `lib-unattended.sh:1149` in spec 98; AC6
+  115 S14 writes in specs 101, 104 and 107; AC8 counts `lib-unattended.sh@05ab0d1f8:1149` in spec 98; AC6
   counts `test_no_bare_bash_argv` in 108's §10. §4 spells each clause. Observed by AC10.
 - **S15** — Finding 11 (L6), on 115 §4 Evidence. Its first bullet becomes §4's Evidence bullet,
-  which records every line the walk prints over `tools/run-gates/held_halves.py` and says which are
-  never spawned. Observed by AC11.
+  which records every line the walk prints over `tools/run-gates/held_halves.py` at 63dbec5e8, the
+  revision AC11 reads, since no unit of this build owns that file, and says which are never spawned.
+  Observed by AC11.
 - **S16** — Finding 15 (L7), on 115 §10 and S11. Both say the walk is modelled on
   `test_no_bare_bash_argv` and leaves it unchanged, and name the two liveness bars, as §4 spells.
   Observed by AC12.
@@ -118,7 +126,7 @@ text once; an item points at it rather than restating it.
 - **consumes-from** `TOOL-dWellOiledMachine-110` — S2's AC22 text and §4 Evidence, amended before 110's amendment of spec 108 lands (S11, S17)
 - **consumes-from** `TOOL-dWellOiledMachine-113` — S1 and AC1, amended before 113's amendment of spec 103 lands (S9)
 - **consumes-from** `TOOL-dWellOiledMachine-114` — S1 and AC1, amended before 114's amendment of spec 106 lands (S9)
-- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate AC14 loads from spec 95 and calls
+- **consumes-from** `TOOL-dWellOiledMachine-98` — the ordering predicate, loaded from spec 98, that AC14 called until §8 F1 rewrote AC14
 - **hands-off** `TOOL-dWellOiledMachine-122` — AC4's spec-115 clause, which counts `not in ok` inside 115's walk alone, and its red case (round-7 promotions audit, finding 1)
 - **hands-off** `TOOL-dWellOiledMachine-123` — AC4's presence counts of the absence checks S5 writes into spec 115, and its red case (round-7 promotions audit, finding 9)
 - **hands-off** `TOOL-dWellOiledMachine-124` — AC4's reading over spec 115 at 454dbf8d7, its red case and §4 Evidence's record of both readings (round-7 promotions audit, finding 13)
@@ -134,7 +142,7 @@ text once; an item points at it rather than restating it.
 `python -c "import ast,sys;T=[(f,ast.parse(open(f,encoding='utf-8').read())) for f in sys.argv[1:]];[print(f,n.lineno) for f,t in T for n in ast.walk(t) if isinstance(n,(ast.List,ast.Tuple)) and n.elts and isinstance(n.elts[0],ast.Constant) and n.elts[0].value=='bash'];print('subprocess calls',sum(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and isinstance(c.func.value,ast.Name) and c.func.value.id=='subprocess' for f,t in T for c in ast.walk(t)))"`
 
 115 §4 then says: "The walk exempts nothing. A `bash`-led literal passed to `resolve_shell_argv`,
-inline or held in a variable, is flagged, because that function (`tools/govkit/govkit.py:1200`)
+inline or held in a variable, is flagged, because that function (`tools/govkit/govkit.py@05ab0d1f8:1200`)
 returns its argv unchanged, still led by a bare `bash`, when no bash resolves. 90 S20 prescribes
 `resolve_bash()` (`tools/lib/resolve_bash.py:15`), whose call leads the argv and is not a literal."
 
@@ -144,7 +152,9 @@ reason §4 gives. It prints one last line, `subprocess calls <k>`, a liveness co
 `test_no_bare_bash_argv` (`tools/run-gates/measure_legs.py:2682`). 108 S10 has every consumer of the
 walk expect exactly that one line with `k` of 1 or more: 90 AC20; 94 AC8, whose 'expecting no
 output' in 97 S1 reads 'expecting exactly the line `subprocess calls <k>`'; and 97 AC1, whose 'it
-prints nothing' reads 'it prints exactly the line `subprocess calls <k>`'. S10 and 108 §10 cite
+prints nothing' reads 'it prints exactly the line `subprocess calls <k>`' and whose files, 'the
+supervisor and the door fixture, `supervise.py` and `door_fixture.py`', read
+`'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`. S10 and 108 §10 cite
 `test_no_bare_bash_argv` as the guard the walk is modelled on and leaves unchanged: that guard scans
 only its own `__file__`, reads only calls with `n.args` and asserts `calls >= 3`, while the walk
 reads every `bash`-led literal in the two files and expects `k` of 1 or more. Observed by AC6."
@@ -178,7 +188,7 @@ operand, the tuple and the list split across lines, then `subprocess calls 7`. O
 `["bash.exe", "x"]` and `[BASH, "x"]` it printed only the count line. Over
 `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and over the same call with the list held in a
 variable, it printed one line each, and over `subprocess.run([resolve_bash(s), s])` only the count
-line. Over `tools/run-gates/held_halves.py` it printed lines 129, 516, 518, 519, 520 and 543, then
+line. Over `tools/run-gates/held_halves.py` at 63dbec5e8 it printed lines 129, 516, 518, 519, 520 and 543, then
 `subprocess calls 1`: line 129 is a row argv, `["bash", SHIM, "--leg"] + list(...)`, that reaches a
 spawn later, and lines 516 to 543 are self-test fixture rows and a comparison literal that are never
 spawned, the last 'does not check' bullet's class."
@@ -197,15 +207,15 @@ The §6 preamble's `<§4 of spec N>` reads
 | AC | its text after this unit |
 |---|---|
 | AC3 | "When `<Fixture of spec 96>` and `<Fixture of spec 97>` are each piped to `grep -c "<loader>"`, each prints 1." Its red case stays. |
-| AC6 | Its clause `grep -c "id(n) not in ok"` prints 1 over `<spec 90>` reads "`grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and `grep -c "not in ok"` prints 0 over `<spec 90>`". Before "Red when:" it gains "; `awk '/^## 10\./{p=1} p' <spec 108>` piped to `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`, `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to `grep -c "subprocess calls"` print 1 and to `grep -cE "prints nothing\|expecting no output"` print 0". Its red case gains ", or a consumer of the walk still expects no output" before its full stop. Its first clause and the rest of its red case are TOOL-dWellOiledMachine-119's. |
+| AC6 | Its clause `grep -c "id(n) not in ok"` prints 1 over `<spec 90>` reads "`grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and `grep -c "not in ok"` prints 0 over `<spec 90>`". Before "Red when:" it gains "; `awk '/^## 10\./{p=1} p' <spec 108>` piped to `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`, `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to `grep -c "exactly the line .subprocess calls"` print 1 and to `grep -cE "prints nothing\|expecting no output"` print 0". Its red case gains ", or a consumer of the walk still expects no output" before its full stop. Its first clause and the rest of its red case are TOOL-dWellOiledMachine-119's. |
 | AC7 | "When 90 AC20's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding S12's six staged cases, it prints six `<file> <line>` lines and the count line; over a scratch file whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`; over a scratch file whose only spawn is `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and over one holding `argv = ["bash", "x.sh"]; subprocess.run(resolve_shell_argv(argv))`, it prints one `<file> <line>` line before `subprocess calls 1`; `<AC10 of spec 108>` piped to `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and to `grep -c "isinstance(n.args"` prints 0; and `<S10 of spec 108>` and `<AC8 of spec 94>` are each piped to `grep -cF "cmd = ['bash'"`, `grep -cF "args=['bash'"` and `grep -cF "] + y"`, each printing 1." Fixture: four scratch Python files in the run's scratch directory. Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes though it can spawn a bare `bash`, the `resolve_bash` form reads as bare, or 108 S10 and 94 AC8 keep three staged cases. |
-| AC8 | Gains "; and `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1" before "Red when:". |
-| AC9 | Its first `sed -n` range reads `<Fixture of spec 95>`. Before "Red when:" it gains "; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and `grep -c "never share a repository"` over each of the three prints 1". |
+| AC8 | Gains "; and `grep -c "tools/unattended/lib-unattended.sh@05ab0d1f8:1149"` over `<spec 98>` prints 1" before "Red when:". |
+| AC9 | Its first `sed -n` range reads `awk '/^### The fixture/{p=1;next} /^### \|^## [0-9]+\./{p=0} p' <spec 101>`, spec 101's fixture. Before "Red when:" it gains "; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and `grep -c "never share a repository"` over each of the three prints 1". |
 | AC12 | "When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "tree-wide re-render"'`, it prints 1, and to `grep -c 'grep -c "TOOL-dWellOiledMachine-93"'` and `grep -c 'grep -c "re-render"'` it prints 0; and `<S17 of spec 108>` piped to `grep -c "refreshed by TOOL-dWellOiledMachine-93's tree-wide re-render"` prints 1. Red when: AC15's first clause reads 1 whether or not 108 S17 was applied." |
 | AC14 | Its `sed -n` range reads `<Fixture of spec 97>`. |
 | AC16 | Its count `grep -c "tools/memory-tree/README.md"` over `<AC11 of spec 108>` reads `grep -cF "Files touched/{p=1;next}"`. |
 
-The `\|` in AC6's row is the table's escape for a literal `|`; the criterion spells `|`.
+The `\|` in AC6's and AC9's rows is the table's escape for a literal `|`; the criterion spells `|`.
 
 **115 S19** reads: "Finding 13 (L3), with finding 3 of the round-6 promotions audit (M3), on 108
 AC15 and S17. 108 S17's pointer is spelled: spec 95's S1 text for 90's S1 ends with the sentence
@@ -255,6 +265,10 @@ Probes re-run for this spec on 2026-10-27, at HEAD 63dbec5e8:
   share a repository` count 0 in specs 101, 104 and 107, `lib-unattended.sh:1149` 0 in spec 98, and
   `test_no_bare_bash_argv` 0 in 108's §10 (S14).
 - 97 AC1 at 05ab0d1f8 and at HEAD counts `tr '\n' ' '` 0 times, and spec 110 carries it nowhere (S17).
+- At 454dbf8d7 spec 115 counts `not in ok` 5 times over the whole file and once inside its §4 walk.
+  A scratch copy with this spec's walk in place of 115's counts it 0 times inside the walk, and S5's
+  texts add it at least 3 times outside the walk, so only the count inside the walk separates the old
+  walk from the new (round-7 promotions audit, finding 13).
 
 ### Files touched (estimate)
 
@@ -303,10 +317,15 @@ loaded as TOOL-dWellOiledMachine-98 §6 states. Each criterion runs at this unit
 to 120 have built.
 
 - **AC1** — When `<AC8 of spec 94>`, `<S1 of spec 97>` and `<AC1 of spec 97>` are each piped to
-  `grep -cE "prints nothing|expecting no output"`, each prints 0, and to `grep -c "subprocess calls"`
-  each prints 1; and `<S11 of spec 115>` piped to `grep -c "expecting exactly the line"` and to
-  `grep -c "it prints exactly the line"` each prints 1.
-  Red when: a consumer of the walk still expects no output, so it reads red on a clean tree.
+  `grep -cE "prints nothing|expecting no output"`, each prints 0, and to
+  `grep -c "exactly the line .subprocess calls"` each prints 1; `<S11 of spec 115>` piped to
+  `grep -c "expecting exactly the line"` and to `grep -c "it prints exactly the line"` each prints 1;
+  and `<AC6 of spec 115>` piped to `grep -c "expecting no output"` prints 1; and `<AC1 of spec 97>`
+  piped to `grep -c "door fixture, .supervise.py."` prints 0, and piped to
+  `grep -o "'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'" | grep -c .` prints 2,
+  once for the `git ls-files` liveness half 108 S8 writes and once for the walk's files.
+  Red when: a consumer of the walk still expects no output, so it reads red on a clean tree, or 97 AC1
+  runs the walk over a bare name the root does not hold.
 - **AC2** — When `<AC15 of spec 108>` is piped to `grep -c 'grep -c "tree-wide re-render"'`, it
   prints 1; `<S1 of spec 90>` piped to `grep -c "tree-wide re-render"` prints 1; and `<§4 of spec 115>`
   piped to `grep -c "a key on the unit id reads 1"` prints 1.
@@ -320,10 +339,17 @@ to 120 have built.
   `argv = ["bash", "x.sh"]; subprocess.run(resolve_shell_argv(argv))`, each prints one `<file> <line>`
   line before `subprocess calls 1`, and over one whose only spawn is
   `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`; and `grep -c "not in ok"`
-  prints 0 over `<spec 90>` and over `<spec 115>`, and `grep -c "govkit.py:1200"` over `<spec 115>`
-  prints 1 or more.
+  prints 0 over `<spec 90>`; `<§4 of spec 115>` piped to `grep -o 'python -c "[^"]*"'`, which cuts it
+  to its walk, then to `grep -c "not in ok"` prints 0 and to `grep -c "subprocess calls"` prints 1,
+  and `grep -c "govkit.py@05ab0d1f8:1200"` over `<spec 115>` prints 1 or more; and `<S12 of spec 115>` piped to
+  `grep -c "requires .not in ok. absent"`, and `<AC6 of spec 115>` and `<§4 of spec 115>` each piped
+  to `grep -cF 'grep -c "not in ok"'`, each print 1; and
+  `git show 454dbf8d7:<spec 115> | awk '/^## 4\./{p=1;next} /^## [0-9]+\./{p=0} p' | tr -s '\n ' ' ' | grep -o 'python -c "[^"]*"' | grep -c "not in ok"`
+  prints 1.
   fixture: three scratch Python files in the run's scratch directory.
-  Red when: a `resolve_shell_argv` spawn, which falls back to a bare `bash`, passes the walk.
+  Red when: a `resolve_shell_argv` spawn, which falls back to a bare `bash`, passes the walk, or spec
+  115's walk keeps the `ok` exemption, or an absence check S5 writes into spec 115 was deleted, or the
+  count inside spec 115's walk reads 0 over the walk that still carries the exemption.
 - **AC5** — When `<S10 of spec 108>` and `<AC8 of spec 94>` are each piped to
   `grep -cF "cmd = ['bash'"`, `grep -cF "args=['bash'"` and `grep -cF "] + y"`, each prints 1, and
   `<AC7 of spec 115>` piped to `grep -cF "args=['bash'"` prints 1.
@@ -349,14 +375,19 @@ to 120 have built.
   Red when: AC16 keeps a clause already green before 115 S24 lands.
 - **AC10** — When `grep -c 'abb95.XXXXXX'` runs over `<spec 101>`, `grep -c 'abb96.XXXXXX'` over
   `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>`, each prints 2 or more;
-  `grep -c "never share a repository"` over each of the three prints 1; `grep -c "lib-unattended.sh:1149"`
+  `grep -c "never share a repository"` over each of the three prints 1; `grep -c "lib-unattended.sh@05ab0d1f8:1149"`
   over `<spec 98>` prints 1; and `awk '/^## 10\./{p=1} p' <spec 108> | grep -c test_no_bare_bash_argv`
-  prints 1 or more.
+  prints 1 or more; and `<AC8 of spec 115>` piped to `grep -c "lib-unattended.sh@05ab0d1f8:1149"`,
+  `<AC9 of spec 115>` piped to `grep -c "abb97.XXXXXX"` and `<AC6 of spec 115>` piped to
+  `grep -cF "awk '/^## 10"` each print 1.
   Red when: 115 S14 or S20 is skipped and every criterion of spec 115 still passes.
 - **AC11** — When `<§4 of spec 115>` and `<§4 of spec 108>` are each piped to
-  `grep -c "129, 516, 518, 519, 520 and 543"`, each prints 1, and `eval "<walk>" tools/run-gates/held_halves.py`
-  prints those six line numbers and `subprocess calls 1`.
-  Red when: the Evidence line understates what the walk prints.
+  `grep -c "129, 516, 518, 519, 520 and 543"`, each prints 1, and `<§4 of spec 115>` piped to
+  `grep -c "held_halves.py. at 63dbec5e8"` prints 1; and when
+  `git show "63dbec5e8:tools/run-gates/held_halves.py" > "$SCRATCH/held_halves.py"` has run, with
+  `$SCRATCH` the run's scratch directory, `eval "<walk>" "$SCRATCH/held_halves.py"` prints those six
+  line numbers and `subprocess calls 1`.
+  Red when: the Evidence line understates what the walk prints over the file at the revision it names.
 - **AC12** — When `<§10 of spec 115>` is piped to `grep -c "leaves unchanged"`, it prints 1, and to
   `grep -c "widened from"` it prints 0; and `<S11 of spec 115>` piped to `grep -c "modelled on"`
   prints 1 and to `grep -c "this walk widens"` prints 0.
@@ -365,11 +396,13 @@ to 120 have built.
   `grep -c 'grep -c "AC20"'` it prints 0; `<§4 of spec 110>` piped to `grep -c "108 S10 also names"`
   prints 1; and `<AC22 of spec 108>` piped to `grep -cF "tr '\n' ' '"` prints 1.
   Red when: AC22's first count reads 1 whether or not 108 S12 was applied.
-- **AC14** — When
-  `for p in "115 90" "110 92" "113 93" "114 92"; do set -- $p; check_amended_before_built $1 121 $2 || echo $1; done`
-  runs, it prints nothing.
-  Red when: this batch's rev bump of a spec lands after the build commit of the earliest unit that
-  spec's corrections reach, and the loop prints that spec.
+- **AC14** — When `awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec 115> | tr -s '\n ' ' '` is piped
+  to `grep -c "TOOL-dWellOiledMachine-121 (findings 2, 3, 4, 6,"` and the same slice of `<spec 113>`
+  to `grep -c "applies TOOL-dWellOiledMachine-121 S9 (round-6"`, each prints 1, and
+  `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` prints 1.
+  Red when: spec 115's or spec 113's revision log records no amendment by this batch, or unit 92 is
+  no longer WONTDO, so the order of the amendments of specs 110 and 114, which §8 F1 retired as
+  moot, matters again.
 
 ## 7. Gates
 
@@ -380,7 +413,19 @@ amended units declare stay on their own §7 lines.
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC14 settled, whose loop names units 90, 92 and 93 as built?** AC14 ran
+  `check_amended_before_built $1 121 $2` for spec 115 against unit 90, 113 against unit 93, and 110
+  and 114 against unit 92. Units 90 and 93 are CLOSED, built at cd9a7e690 and 4ab47571e, and this
+  batch's amendments of specs 115 and 113 landed at 26dbb147a, the wave 2 pass, after both, so those
+  two calls can only read red. The ordering was missed because the run built units 90 and 93 before
+  the amendment tree's spec passes ran, so M2's cross-read did not precede those code passes. The
+  amendments correct spec text of unbuilt units 115 and 113, which no code unit 90 or 93 built
+  reads. Unit 92 is WONTDO, retired as moot by RUN.md's rescope entry of 2026-12-13T08:29:02Z, so
+  the calls for specs 110 and 114 can never hold. (a) rewrite AC14 as the observation that specs 115
+  and 113 record this batch's amendment in their revision logs, and retire the calls for specs 110
+  and 114 as moot, observing that unit 92 stays WONTDO; (b) keep the loop, which can only read red;
+  (c) delete AC14. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -388,6 +433,32 @@ none
   batched.
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-7
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-122, TOOL-dWellOiledMachine-123, TOOL-dWellOiledMachine-124, TOOL-dWellOiledMachine-125, TOOL-dWellOiledMachine-126.
+- rev-3 · 2026-12-17 · S2, S15, §4, AC1, AC4, AC10, AC11 · the amendment tree's wave 1 spec pass
+  applies, in roster order, TOOL-dWellOiledMachine-122 (finding 1: AC4 counts `not in ok` inside
+  115's walk alone), TOOL-dWellOiledMachine-123 (finding 9: AC4's presence counts of S5's absence
+  checks), TOOL-dWellOiledMachine-124 (finding 13: AC4's reading over 115 at 454dbf8d7, §4
+  Evidence's record of both readings), TOOL-dWellOiledMachine-125 (finding 2: 97 AC1's files quoted
+  in §4's 115 S11 text, S2, AC1) and TOOL-dWellOiledMachine-126 (findings 3, 11, 15 and 16: AC1 and
+  the AC6 row count `exactly the line .subprocess calls`, AC1 reads 115 AC6, AC10 reads 115 AC6, AC8
+  and AC9, AC11 reads `held_halves.py` at 63dbec5e8, S15 and §4's 115 Evidence text name that
+  revision), of the round-7 promotions audit. 126's AC1 text lands on 125's, keeping 125's 97 AC1
+  clauses and red case; 123's and 124's AC4 clauses land after 122's, in that order. No item needed
+  an M3 fold: each item's text matched rev-2.
+- rev-4 · 2026-12-17 · AC14, §3, §8 · the amendment tree's wave 5a settles each ordering criterion
+  whose built unit is CLOSED or WONTDO: by F1 AC14's calls for units 90 and 93 become revision-log
+  observations and those for unit 92 are retired as moot, and the Edges line to
+  TOOL-dWellOiledMachine-98 names spec 98, where the predicate lives
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-5 · 2026-12-17 · §4 · the amendment tree's wave 5b points the AC9 row of §4's table for spec
+  115 at spec 101: spec 95 is CLOSED and its fixture is recorded in TOOL-dWellOiledMachine-101 under
+  `### The fixture`, so the row's first `sed -n` range reads that sub-head of spec 101 in place of
+  spec 95's (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
+- rev-6 · 2026-12-18 · S5, S14, §4, AC4, AC10 · the pin pass `6bac069c7` restated the cites spec 98
+  and spec 115 carry as `tools/unattended/lib-unattended.sh@05ab0d1f8:1149` and
+  `tools/govkit/govkit.py@05ab0d1f8:1200`, so the texts S5, S14 and §4 spell for spec 115 and the
+  counts AC4 and AC10 run over specs 98 and 115 take those forms, read at HEAD. §4 Evidence's
+  readings at 63dbec5e8 and the code cites in §4 Evidence and §10 keep the form they read
+  (2026-12-18-prompt-TOOL-dWellOiledMachine-993-adopt-brief).
 
 ## 10. Reuse audit
 

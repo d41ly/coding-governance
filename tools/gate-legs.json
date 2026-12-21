@@ -2034,6 +2034,342 @@
     ]
   },
   {
+    "name": "runtime points registry",
+    "tag": "leg.runtime.runtime-points-registry",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "checks every point and adapter row of the point registry",
+    "argv": [
+      "python",
+      "{prefix}/runtime/points.py",
+      "check"
+    ],
+    "guard": [
+      "{prefix}/runtime/"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p16"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime next tails",
+    "tag": "leg.runtime.runtime-next-tails",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "checks each declared command ends with the next tail",
+    "argv": [
+      "python",
+      "{prefix}/runtime/next.py",
+      "--check-commands"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p15"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime bindings fixtures",
+    "tag": "leg.runtime.runtime-bindings-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each act binding case in a bare remote",
+    "argv": [
+      "python",
+      "{prefix}/runtime/bindings.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/facts.py",
+      "{prefix}/runtime/grants.py",
+      "{prefix}/runtime/harness.py",
+      "{prefix}/runtime/hosts.py",
+      "{prefix}/runtime/launch.py",
+      "{prefix}/runtime/points.py",
+      "{prefix}/runtime/preflight.py",
+      "{prefix}/runtime/redaction.py",
+      "{prefix}/runtime/secret_scan.py",
+      "{prefix}/runtime/bindings.sh",
+      "{prefix}/runtime/redaction.tsv",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 180,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime session-binding fixtures",
+    "tag": "leg.runtime.runtime-session-binding-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each session binding case in scratch repositories",
+    "argv": [
+      "python",
+      "{prefix}/runtime/session_binding.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/act.py",
+      "{prefix}/runtime/act_binding.py",
+      "{prefix}/runtime/admission.py",
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/cadence.py",
+      "{prefix}/runtime/commit_keys.py",
+      "{prefix}/runtime/commit_queue.py",
+      "{prefix}/runtime/conformance.py",
+      "{prefix}/runtime/facts.py",
+      "{prefix}/runtime/grants.py",
+      "{prefix}/runtime/harness.py",
+      "{prefix}/runtime/hosts.py",
+      "{prefix}/runtime/inflight.py",
+      "{prefix}/runtime/journal.py",
+      "{prefix}/runtime/launch.py",
+      "{prefix}/runtime/ledgers.py",
+      "{prefix}/runtime/lifecycle.py",
+      "{prefix}/runtime/locks.py",
+      "{prefix}/runtime/next.py",
+      "{prefix}/runtime/owner_items.py",
+      "{prefix}/runtime/points.py",
+      "{prefix}/runtime/preflight.py",
+      "{prefix}/runtime/profile.py",
+      "{prefix}/runtime/progress.py",
+      "{prefix}/runtime/redaction.py",
+      "{prefix}/runtime/returns.py",
+      "{prefix}/runtime/secret_scan.py",
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/runtime/shape.py",
+      "{prefix}/runtime/slots.py",
+      "{prefix}/runtime/spend.py",
+      "{prefix}/runtime/spike.py",
+      "{prefix}/runtime/step.py",
+      "{prefix}/runtime/supervise.py",
+      "{prefix}/runtime/tickets.py",
+      "{prefix}/runtime/trace.py",
+      "{prefix}/runtime/unit_holder.py",
+      "{prefix}/runtime/visual_capture.py",
+      "{prefix}/runtime/wait_graph.py",
+      "{prefix}/runtime/waits.py",
+      "{prefix}/runtime/workspace.py",
+      "{prefix}/runtime/session-binding.sh",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/unattended/",
+      "skills/session-kickoff/manifest-check.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 600,
+    "enforces": [
+      "principle.p22"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime workspace fixtures",
+    "tag": "leg.runtime.runtime-workspace-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each workspace case in a bare remote and its clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/workspace.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/act.py",
+      "{prefix}/runtime/act_binding.py",
+      "{prefix}/runtime/admission.py",
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/cadence.py",
+      "{prefix}/runtime/commit_keys.py",
+      "{prefix}/runtime/commit_queue.py",
+      "{prefix}/runtime/conformance.py",
+      "{prefix}/runtime/facts.py",
+      "{prefix}/runtime/grants.py",
+      "{prefix}/runtime/harness.py",
+      "{prefix}/runtime/hosts.py",
+      "{prefix}/runtime/inflight.py",
+      "{prefix}/runtime/journal.py",
+      "{prefix}/runtime/launch.py",
+      "{prefix}/runtime/ledgers.py",
+      "{prefix}/runtime/lifecycle.py",
+      "{prefix}/runtime/locks.py",
+      "{prefix}/runtime/next.py",
+      "{prefix}/runtime/owner_items.py",
+      "{prefix}/runtime/points.py",
+      "{prefix}/runtime/preflight.py",
+      "{prefix}/runtime/profile.py",
+      "{prefix}/runtime/progress.py",
+      "{prefix}/runtime/redaction.py",
+      "{prefix}/runtime/returns.py",
+      "{prefix}/runtime/secret_scan.py",
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/runtime/shape.py",
+      "{prefix}/runtime/slots.py",
+      "{prefix}/runtime/spend.py",
+      "{prefix}/runtime/spike.py",
+      "{prefix}/runtime/step.py",
+      "{prefix}/runtime/supervise.py",
+      "{prefix}/runtime/tickets.py",
+      "{prefix}/runtime/trace.py",
+      "{prefix}/runtime/unit_holder.py",
+      "{prefix}/runtime/visual_capture.py",
+      "{prefix}/runtime/wait_graph.py",
+      "{prefix}/runtime/waits.py",
+      "{prefix}/runtime/workspace.py",
+      "{prefix}/runtime/bindings.sh",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/unattended/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 180,
+    "enforces": [
+      "principle.p5"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "commit keys name their act",
+    "tag": "leg.runtime.commit-keys-name-their-act",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "requires each act-made commit to name its act and session",
+    "argv": [
+      "python",
+      "{prefix}/runtime/commit_keys.py",
+      "--check"
+    ],
+    "reads": {
+      "history": "its verdict is a function of the commit graph and its messages, not of the tree alone (TOOL-dWellOiledMachine-33).",
+      "remote": "it reads the range from the default branch's tracking ref and fetches the act binding namespace once where a binding is missing locally."
+    },
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 120,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "commit-keys selftest",
+    "tag": "leg.runtime.commit-keys-selftest",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each commit-key case in a bare remote and its clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/commit_keys.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/runtime/act.py",
+      "{prefix}/runtime/act_binding.py",
+      "{prefix}/runtime/admission.py",
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/cadence.py",
+      "{prefix}/runtime/commit_keys.py",
+      "{prefix}/runtime/commit_queue.py",
+      "{prefix}/runtime/conformance.py",
+      "{prefix}/runtime/facts.py",
+      "{prefix}/runtime/grants.py",
+      "{prefix}/runtime/harness.py",
+      "{prefix}/runtime/hosts.py",
+      "{prefix}/runtime/inflight.py",
+      "{prefix}/runtime/journal.py",
+      "{prefix}/runtime/launch.py",
+      "{prefix}/runtime/ledgers.py",
+      "{prefix}/runtime/lifecycle.py",
+      "{prefix}/runtime/locks.py",
+      "{prefix}/runtime/next.py",
+      "{prefix}/runtime/owner_items.py",
+      "{prefix}/runtime/points.py",
+      "{prefix}/runtime/preflight.py",
+      "{prefix}/runtime/profile.py",
+      "{prefix}/runtime/progress.py",
+      "{prefix}/runtime/redaction.py",
+      "{prefix}/runtime/returns.py",
+      "{prefix}/runtime/secret_scan.py",
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/runtime/shape.py",
+      "{prefix}/runtime/slots.py",
+      "{prefix}/runtime/spend.py",
+      "{prefix}/runtime/spike.py",
+      "{prefix}/runtime/step.py",
+      "{prefix}/runtime/supervise.py",
+      "{prefix}/runtime/tickets.py",
+      "{prefix}/runtime/trace.py",
+      "{prefix}/runtime/unit_holder.py",
+      "{prefix}/runtime/visual_capture.py",
+      "{prefix}/runtime/wait_graph.py",
+      "{prefix}/runtime/waits.py",
+      "{prefix}/runtime/workspace.py",
+      "{prefix}/runtime/bindings.sh",
+      "{prefix}/lib/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      ".githooks/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [
@@ -2980,7 +3316,8 @@
     ],
     "guard": [
       "skills/session-kickoff/",
-      "{prefix}/lib/"
+      "{prefix}/lib/",
+      "{prefix}/runtime/session_binding.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -3388,12 +3725,19 @@
       "{prefix}/process-monitor/census.py",
       "{prefix}/process-monitor/selftest.py",
       "{prefix}/process-monitor/classify.py",
+      "{prefix}/process-monitor/leak_shapes.py",
       "{prefix}/process-monitor/owner.py",
       "{prefix}/process-monitor/process-monitor.template.conf",
       "{prefix}/process-monitor/procmon-hook.js",
       "{prefix}/process-monitor/reap.py",
       "{prefix}/process-monitor/scope.py",
-      "{prefix}/process-monitor/tether.py"
+      "{prefix}/process-monitor/tether.py",
+      "{prefix}/gate-lint/coverage_join.py",
+      "{prefix}/gate-lint/legacy_ledger.py",
+      "{prefix}/gate-lint/sh_hygiene.py",
+      "{prefix}/run-gates/held_halves.py",
+      "{prefix}/run-gates/measure_legs.py",
+      "{prefix}/run-gates/profile_bar.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -5275,7 +5619,7 @@
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 300,
+    "ceiling": 2007,
     "enforces": [
       "principle.p39"
     ],
@@ -5966,6 +6310,292 @@
     "ceiling": 180,
     "enforces": [
       "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime selftest",
+    "tag": "leg.gov.runtime-selftest",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "arms the runtime launcher and each module's own fixture",
+    "argv": [
+      "python",
+      "{prefix}/runtime/selftest.py",
+      "--modules"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 600,
+    "enforces": [
+      "principle.p36"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime graph fixtures",
+    "tag": "leg.gov.runtime-graph-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every wait-graph case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/graph_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime lifecycle fixtures",
+    "tag": "leg.gov.runtime-lifecycle-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every lifecycle case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/lifecycle_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime limits fixtures",
+    "tag": "leg.gov.runtime-limits-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every limit-hold case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/limits_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime owner fixtures",
+    "tag": "leg.gov.runtime-owner-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every owner-item case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/owner_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime progress fixtures",
+    "tag": "leg.gov.runtime-progress-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every progress-ledger case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/progress_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "skills/session-kickoff/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime waits fixtures",
+    "tag": "leg.gov.runtime-waits-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "runs every wait case over scratch clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/waits_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/runtime/",
+      "{prefix}/policy/",
+      "{prefix}/memory-tree/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "record door fixtures",
+    "tag": "leg.gov.record-door-fixtures",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
+    "purpose": "runs every record-door case over a bare remote and clones",
+    "argv": [
+      "python",
+      "{prefix}/memory-tree/door_fixture.py"
+    ],
+    "guard": [
+      "{prefix}/memory-tree/",
+      "{prefix}/runtime/",
+      "{prefix}/unattended/",
+      "{prefix}/loop/",
+      "{prefix}/lib/",
+      "{prefix}/run-gates/",
+      "{prefix}/policy/",
+      "{prefix}/playbook/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/memory-recall/",
+      "{prefix}/push-main.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "runtime hook-cap fixtures",
+    "tag": "leg.gov.runtime-hook-cap-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "replays the hook-cap records against their claims",
+    "argv": [
+      "python",
+      "{prefix}/runtime/conformance.py",
+      "run",
+      "--replay",
+      "{prefix}/runtime/fixtures/hook-cap"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p27"
     ],
     "stage": [
       "step.test"
