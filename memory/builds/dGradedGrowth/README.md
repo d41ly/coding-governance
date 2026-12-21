@@ -82,7 +82,7 @@ ids TOOL-dGradedGrowth-14 TOOL-dGradedGrowth-15 TOOL-dGradedGrowth-16 TOOL-dGrad
 | [TOOL-dGradedGrowth-17 — the quote reader carries what `case` and `trap` mean as it walks, and an arm cuts every rule of the walk and reds where no row turns](spec/2026-12-20-spec-TOOL-dGradedGrowth-17.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-20 |
 <!-- /gen:build-units -->
 
-Records: 69 bound to this build, across 4 record folder(s).
+Records: 70 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -126,7 +126,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-4.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md` and 2 more under build/ |
 | flake | `2026-12-21-build-TOOL-dGradedGrowth-1-flake-3.md`, `2026-12-21-build-TOOL-dGradedGrowth-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-20-build-TOOL-dGradedGrowth-1-reuse-scout.md` |
-| logs | `2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-1-acceptance-ledger.md` and 12 more under build/ |
+| logs | `2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md`, `2026-12-20-build-TOOL-dGradedGrowth-5-seen-red.md` and 13 more under build/ |
 | open asks | `BACKLOG.md`, 11 open |
 | card ref | `refs/gov/builds/dGradedGrowth/card` |
 <!-- /gen:build-routes -->

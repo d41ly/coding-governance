@@ -20,6 +20,7 @@
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-3.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-4.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md) | log | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-10 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-17 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-1-prompt-writer.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-2-orienter.md) | log | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-1-brief.md) | research | TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 |

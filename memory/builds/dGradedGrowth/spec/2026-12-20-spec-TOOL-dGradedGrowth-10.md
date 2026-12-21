@@ -11,6 +11,7 @@
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-8.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md](../build/2026-12-20-build-TOOL-dGradedGrowth-10-deviation-9.md) | deviation | — |
 | [2026-12-20-build-TOOL-dGradedGrowth-17-seen-red.md](../build/2026-12-20-build-TOOL-dGradedGrowth-17-seen-red.md) | log | TOOL-dGradedGrowth-17 TOOL-dGradedGrowth-4 |
+| [2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md](../build/2026-12-21-build-TOOL-dGradedGrowth-1-runlog-22304a41.md) | log | TOOL-dGradedGrowth-1 TOOL-dGradedGrowth-2 TOOL-dGradedGrowth-3 TOOL-dGradedGrowth-4 TOOL-dGradedGrowth-5 TOOL-dGradedGrowth-11 TOOL-dGradedGrowth-12 TOOL-dGradedGrowth-17 |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-prompt-writer.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-spec-writer.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold-spec-writer.md) | research | — |
 | [2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md](../prompts/2026-12-20-prompt-TOOL-dGradedGrowth-10-fold.md) | research | — |
