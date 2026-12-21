@@ -3,15 +3,15 @@
 #
 #   bash <prefix>/chain-packet.test.sh    # "PASS (N assertions)" + exit 0 = good
 #
-# The door runs the dClosedLoop packet instrument's own `main` with two reads answered in-process,
-# and falls back to the instrument as a child when an instrument's blob is not the one its
+# The door runs the dClosedLoop packet instrument's own `main` with four of its reads answered by the
+# door, and falls back to the instrument as a child when an instrument's blob is not the one its
 # shortcuts were read against. So the arms are of two kinds:
 #
 #   CP1, CP2   fixture S, a scratch repository holding only a STUB at the packet instrument's path.
 #              The blob binding must send the stub down the fallback, and no instrument at all must
 #              be the door's own refusal.
-#   CP3-CP9    fixture T, a scratch clone of this repository at HEAD with the REAL instruments, its
-#              chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
+#   CP3-CP9,   fixture T, a scratch clone of this repository at HEAD with the REAL instruments, its
+#   CP11       chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
 #              line, so the instrument's own walk costs seconds and the parent's state in T, yes
 #              and yes, depends on those specs' text. The door and the instrument must print the
 #              same stdout and exit alike on a stale packet and on a green one, the packet the
@@ -24,6 +24,13 @@
 #   CP9        the door and the instrument under `GIT_DIR` naming a second git directory whose
 #              HEAD holds one parent spec OPEN: both must print the same red stdout and exit 1,
 #              and the door must say on stderr that the instrument's own git read the parents.
+#   CP10       the run reads' stand-in (TOOL-dLightToll-4), in a scratch repository R of its own. A
+#              probe takes each call's outcome from git with nothing installed, then hands the same
+#              call to the stand-in: the outcomes must agree, and the count of processes started
+#              must say the call was answered from the batch, or handed over, as its column does.
+#   CP11       the asks child and the switch-off, on the real instruments: the child's answer is given
+#              to one `read_asks` and the second runs the command; a check that refuses before the
+#              asks are read leaves no child running; and under `GIT_DIR` no stand-in is installed.
 #
 # CP3, CP4 and CP5 also assert that the door's stderr holds no `chain-packet:` line at all, so a
 # run that fell back cannot pass as a fast one: that covers the shortcuts-off line, the in-process
@@ -48,7 +55,9 @@
 # None and the instrument's git reads, CP8 holding no such path; the README refusal of fixture T's
 # trim, which no arm stages; whether the checker copy that the checker suite's marker-door arm runs
 # is the tracked checker, since that arm makes the copy; and the class, since no gate finds another
-# leg whose suite reads past its guard.
+# leg whose suite reads past its guard. Nor (TOOL-dLightToll-4): the stand-in under two threads; a
+# batch process that dies, which is the reader's own to restart; and a `history_store.py` that does
+# not load.
 #
 # RECORDS, UNDER CHANGED MODE. The leg's guard is the tool root and the instrument folder, so this
 # leg is not selected under changed mode by a change that moves only records. The records fixture T
@@ -115,10 +124,12 @@ DOOR="$HERE/chain-packet.py"
 
 # The shrink-only assertion floor. A suite that stops running arms must RED rather than report a
 # smaller success: `check-testsuite-counts.sh` reads this pin, the printed count, and the comparison
-# between them. One assertion per arm, CP1 to CP9.
+# between them. One assertion per arm, CP1 to CP11.
 # RAISED 7 -> 9 by TOOL-aBatchedPacket-2: its two arms, CP8 over the parent read's cache and CP9
 # under a foreign GIT_DIR, each top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=9
+# RAISED 9 -> 11 by TOOL-dLightToll-4: CP10 over the run reads' stand-in and CP11 over the asks child
+# and the switch-off, each top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=11
 # The launcher is RESOLVED by running it; `PY=` overrides. The resolver is carried INLINE, as in the
 # checker's suite beside this one.
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
@@ -532,6 +543,184 @@ if [ "$d_rc" = 1 ] && [ "$rc" = 1 ] && [ "$d_out" = "$out" ] && [[ $out == *"byt
   print_pass "CP9 under a foreign GIT_DIR the door's --check and the instrument's print the same red stdout and exit 1, and the door says the instrument's own git read the parents"
 else
   print_fail "CP9 under a foreign GIT_DIR the door's --check and the instrument's print the same red stdout and exit 1, and the door says the instrument's own git read the parents" "door rc $d_rc, instrument rc $rc, door stderr '$d_err', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
+fi
+
+# CP10 — the run reads' stand-in against git's own answers, one row per condition of the door's answer
+# rule. The expected outcomes are taken before anything is installed, so no answer is compared with
+# itself, and the process count tells an answer from a call handed over.
+R=$base/r
+git init -q "$R"; git -C "$R" config user.email t@t.test; git -C "$R" config user.name t
+IFS= read -r -d '' CP10_PROBE <<'PROBE' || :
+import importlib.util, os, pathlib, subprocess, sys, threading
+sys.stdout.reconfigure(encoding="utf-8")
+door_path, repo = sys.argv[1], os.path.abspath(sys.argv[2])
+spec = importlib.util.spec_from_file_location("door", door_path)
+door = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(door)
+kit = door.resolve_kit_dir("memory-tree", "history_store.py", door.HERE)
+history_store = door.load_module("history_store", kit / "history_store.py")
+real, spawned, popen = subprocess.run, [], subprocess.Popen
+threading.excepthook = lambda _args: None       # a strict decode fails in a reader thread on Windows
+
+
+class CountedPopen(popen):
+    def __init__(self, args, *a, **k):
+        spawned.append(args)
+        super().__init__(args, *a, **k)
+
+
+def git(*args):
+    return real(["git", "-C", repo, *args], capture_output=True, check=True).stdout.decode("utf-8").strip()
+
+
+files = {"cr.md": b"one\r\ntwo\rthree\n", "bytes.md": b"not utf-8 \xff\xfe\n", "empty.md": b"",
+         "bom.md": b"\xef\xbb\xbfmarked\n", "sub/\u0436\u00e9.md": b"a path that is not ASCII\n"}
+for name, data in files.items():
+    path = pathlib.Path(repo, name)
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(data)
+git("config", "core.autocrlf", "false")
+git("add", "-A")
+git("commit", "-qm", "records", "--no-verify")
+git("tag", "-a", "-m", "annotated", "mark")
+sha, tag, blob = git("rev-parse", "HEAD"), git("rev-parse", "refs/tags/mark"), git("rev-parse", "HEAD:cr.md")
+raw = {"capture_output": True}
+text = {**raw, "text": True, "encoding": "utf-8"}
+loose = {**text, "errors": "replace"}
+
+
+def show(operand, folder=repo):
+    return ["git", "-C", folder, "show", operand]
+
+
+def commit(oid):
+    return ["git", "-C", repo, "rev-parse", "--verify", "--quiet", oid + "^{commit}"]
+
+
+answered = [
+    (show(f"{sha}:cr.md"), text), (show(f"{sha}:cr.md"), raw), (show(f"{sha}:bytes.md"), loose),
+    (show(f"{sha}:empty.md"), text), (show(f"{sha}:bom.md"), text), (show(f"{sha}:sub/\u0436\u00e9.md"), text),
+    (show(f"{tag}:cr.md"), text), (commit(sha), text), (commit(sha), raw), (commit(tag), text), (commit(tag), raw)]
+handed = [
+    (tuple(show(f"{sha}:cr.md")), text), (show(f"{sha}:cr.md"), {**text, "cwd": repo}),
+    (show(f"{sha}:cr.md"), {**text, "env": dict(os.environ)}), (show(f"{sha}:cr.md"), {**raw, "encoding": "utf-8"}),
+    (show(f"{sha}:bytes.md"), text), (show(f"{sha}:absent.md"), loose), (show(f"{sha}:sub"), loose),
+    (show(f"{sha}:./cr.md"), loose), (show("HEAD:cr.md"), loose), (show(f"{sha[:12]}:cr.md"), loose),
+    (show(f"{sha}:cr.md", os.path.join(repo, "sub")), loose), (show(f"{sha}:cr.md\0x"), text),
+    (commit(blob), text), (commit("0" * 40), text), (commit(sha), {**raw, "encoding": "utf-8"})]
+
+
+def read_outcome(call, args, keys):
+    try:
+        done = call(args, **keys)
+    except Exception as e:
+        return type(e).__name__
+    return done.returncode, type(done.stdout), done.stdout, type(done.stderr), done.stderr
+
+
+want = [read_outcome(real, *row) for row in answered + handed]      # git's own, with nothing installed
+subprocess.Popen = CountedPopen
+reader = history_store.BatchReader(repo)
+subprocess.run = run = door.build_batched_run(reader, real)
+read_outcome(run, *answered[0])         # starts the batch process, so no row below counts it
+wrong = []
+for i, (row, expected) in enumerate(zip(answered + handed, want)):
+    spawned.clear()
+    got = read_outcome(run, *row)
+    calls = 0 if i < len(answered) else 1
+    if got != expected or len(spawned) != calls:
+        wrong.append(f"{row[0][3:]!a} {sorted(row[1])}: {got!a} with {len(spawned)} process(es), git gave {expected!a}")
+os.chdir(os.path.dirname(repo))
+spawned.clear()
+if read_outcome(run, *answered[0]) != want[0] or spawned:
+    wrong.append("the first read after a change of the working directory was not answered from the batch")
+reader.remove()
+if wrong:
+    sys.exit("chain-packet.test: " + " | ".join(wrong))
+print(f"chain-packet.test: {len(answered)} read(s) answered and {len(handed)} handed over, each as git gives it")
+PROBE
+out=$(printf '%s' "$CP10_PROBE" | "$PY" - "$DOOR" "$R" 2>"$base/stderr"); rc=$?
+err=$(<"$base/stderr"); out=${out//$'\r'/}; err=${err//$'\r'/}
+if [ "$rc" = 0 ] && [ "$out" = "chain-packet.test: 11 read(s) answered and 15 handed over, each as git gives it" ]; then
+  print_pass "CP10 the run reads' stand-in answers 11 calls from the batch and hands 15 over, each with git's own status, streams, types or exception"
+else
+  print_fail "CP10 the run reads' stand-in answers 11 calls from the batch and hands 15 over, each with git's own status, streams, types or exception" "rc $rc, stdout '${out:0:300}', stderr '${err:0:600}'"
+fi
+
+# CP11 — the asks child and the switch-off, in three runs of one probe. `asks` reads the open asks
+# twice through the instrument's own reader. `unread` runs the door's check of a slug outside the
+# chain, which refuses before the asks are read, and prints from an exit function registered ahead of
+# the door's whether the child was waited for. `leak` installs the reads under GIT_DIR.
+IFS= read -r -d '' CP11_PROBE <<'PROBE' || :
+import atexit, importlib.util, subprocess, sys
+sys.stdout.reconfigure(encoding="utf-8")
+door_path, mode = sys.argv[1:3]
+children, popen, real = [], subprocess.Popen, subprocess.run
+
+
+class KeptPopen(popen):
+    def __init__(self, args, *a, **k):
+        super().__init__(args, *a, **k)
+        children.append((list(args), self))
+
+
+def print_ended():
+    """`returncode` and never `poll()`: it is set only where somebody waited for the child."""
+    asks = [child for args, child in children if "--asks" in args]
+    print(f"chain-packet.test: {len(asks)} asks child(ren), "
+          f"{sum(child.returncode is not None for child in asks)} ended")
+    for child in asks:
+        child.kill()
+
+
+subprocess.Popen = KeptPopen
+if mode == "unread":
+    atexit.register(print_ended)        # before the door's own, so it runs after it
+spec = importlib.util.spec_from_file_location("door", door_path)
+door = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(door)
+if mode == "unread":
+    sys.exit(door.main(["--check", "tNone"]))
+found = door.resolve_instruments()
+moved = door.scan_moved(found)
+if moved:
+    sys.exit("chain-packet.test: CP11 has no shortcut to grade, a role moved: " + "; ".join(moved))
+tree_lib = door.load_module("tree_lib", door.resolve_kit_dir("memory-tree", "tree_lib.py", door.HERE) / "tree_lib.py")
+packet = door.load_module("packet", found["packet"][0])
+door.set_reads(packet, tree_lib)
+if mode == "leak":
+    print(f"chain-packet.test: the stand-in is {'absent' if subprocess.run is real else 'installed'}")
+    sys.exit(0)
+results, counts, run = [], [], packet.subprocess.run
+
+
+def run_kept(*a, **k):
+    results.append(run(*a, **k))
+    return results[-1]
+
+
+packet.subprocess.run = run_kept
+for _ in range(2):      # the instrument's own read, so the command is the one it makes
+    before = len(children)
+    packet.read_asks.cache_clear()
+    packet.read_asks(("tNone",))
+    counts.append(len(children) - before)
+first, second = ((r.args, r.returncode, r.stdout, r.stderr) for r in results)
+if counts != [0, 1] or first != second or first[1] or not first[2]:
+    sys.exit(f"chain-packet.test: the two asks reads started {counts} process(es), exits {first[1]} and {second[1]}, "
+             f"{'equal' if first == second else 'different'} results")
+print("chain-packet.test: the asks answer was given once and the second read ran the command")
+PROBE
+run_cp11() { out=$(cd "$T" && printf '%s' "$CP11_PROBE" | "$PY" - "$DOOR" "$1" 2>"$base/stderr"); rc=$?; err=$(<"$base/stderr"); out=${out//$'\r'/}; err=${err//$'\r'/}; }
+run_cp11 asks; a_out=$out a_rc=$rc a_err=$err
+run_cp11 unread; u_out=$out u_rc=$rc u_err=$err
+GIT_DIR=$T/.git run_cp11 leak
+if [ "$a_rc" = 0 ] && [ "$a_out" = "chain-packet.test: the asks answer was given once and the second read ran the command" ] \
+   && [ "$u_rc" = 2 ] && [[ $u_out == "packet: tNone is no build of "*$'\n'"chain-packet.test: 1 asks child(ren), 1 ended" ]] \
+   && [ "$rc" = 0 ] && [ "$out" = "chain-packet.test: the stand-in is absent" ] && [[ $err == "chain-packet: GIT_DIR set"* ]]; then
+  print_pass "CP11 the asks child's answer is given once, a child nobody read is ended at exit, and GIT_DIR installs no stand-in"
+else
+  print_fail "CP11 the asks child's answer is given once, a child nobody read is ended at exit, and GIT_DIR installs no stand-in" "asks rc $a_rc '${a_out:0:200}' '${a_err:0:300}', unread rc $u_rc '${u_out:0:300}' '${u_err:0:200}', leak rc $rc '${out:0:200}' '${err:0:200}'"
 fi
 
 # CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: the instrument's

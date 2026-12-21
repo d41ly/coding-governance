@@ -37,8 +37,20 @@ the generator read one value of each key (S14).
 ONE REVISION READER, `read_spec_revisions` (S10, S12): every non-merge commit that changed a spec,
 oldest first, with its text before and after, in two git spawns whatever the revision count or the
 path count, the log over one glob pathspec and the blobs through `tree_lib.read_blobs_at`, the kit's
-one bytes reader (TOOL-dTrueNorth-20 S18, S33). The carries join and the deviation population both
-read it.
+one bytes reader (TOOL-dTrueNorth-20 S18, S33). The deviation population reads it, and so does the
+carries join's tally below where its store cannot answer.
+
+THE CARRIES JOIN'S HISTORY, `read_carried_tallies` (TOOL-dLightToll-1): for each path how many revisions
+were read and in how many each clause id was carried, the two counts the join uses. The tally of every
+spec at one commit is one item of the history verdict store's `carried-clauses` leg, keyed by that
+commit's sha, the pathspec, the repository's shallow and graft state, and the working bytes of this file
+and `tree_lib.py`. A revision is a non-merge commit and a path it changed against its own first parent,
+so the count at HEAD is the stored one plus the revisions only HEAD reaches, less those only the stored
+commit reaches, which one `git log --left-right` of the symmetric difference lists, whichever way the
+branch moved. An item stale, torn, foreign or no tally, a commit git cannot log from, a blob the object
+store lacks and an impossible count are each a miss, read whole. `resolve_revision_paths` holds the one
+pathspec and the one refusal both readers open with. WHAT THIS DOES NOT CHECK: an item forged under a
+right header, and a change of git's own log configuration between the run that stored and one that reads.
 
 ONE SPEC FILENAME DATE, `SPEC_FILE_DATE`, the spec-token checker's pattern, which its `SPEC_DATE` is
 bound to (S32), and one fixture design, `write_design_fixture`, which the deviation join's and the
@@ -99,6 +111,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import importlib.util
+import json
 import os
 import pathlib
 import re
@@ -110,8 +123,8 @@ KIT =os.path.dirname(os.path.abspath(__file__))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 from tree_lib import (  # noqa: E402
-    GIT_ENV_LEAKS, build_git_env, build_spec_path_re, parse_conf, read_blobs_at, read_git_output, unfenced,
-    unfenced_lines)
+    GIT_ENV_LEAKS, build_git_env, build_spec_path_re, parse_conf, read_batch_objects, read_blobs_at,
+    read_git_output, unfenced, unfenced_lines)
 
 _CL = r"cl-d[A-Z]\w+-\d{4}"
 _DECISION = r"[A-Z]+-d[A-Z]\w+-\d+"
@@ -451,7 +464,7 @@ def build_spec_file_re(memory_root="memory"):
     """THE ONE PREDICATE of what a spec file is (TOOL-dTrueNorth-26 S5), compiled for `fullmatch`: a
     `.md` under `<memory_root>/builds/<slug>/spec/`, at any depth, whose filename holds `-spec-`, the
     shape the revision log's pathspec `:(glob)<memory_root>/builds/*/spec/**/*-spec-*.md` matches.
-    `read_spec_revisions` refuses a path it does not match, and `scan_chain_specs` passes over a
+    `resolve_revision_paths` refuses a path it does not match, and `scan_chain_specs` passes over a
     spec-folder `.md` it does not match, counted as `unnamed`, so no selector hands the revision reader
     a file it refuses. What bans a free-named spec-folder file is hygiene check 5, not this."""
     memory_root = str(memory_root).replace("\\", "/").rstrip("/")
@@ -708,6 +721,21 @@ def check_writes_intersect(a, b):
     return any(check_guard_trips(p, q) or check_guard_trips(q, p) for p in a for q in b)
 
 
+def resolve_revision_paths(paths, memory_root="memory"):
+    """`(paths, pathspec)`: `paths` de-duplicated as POSIX strings, and the ONE glob pathspec both revision
+    readers log over, `:(glob)<memory_root>/builds/*/spec/**/*-spec-*.md` (TOOL-dLightToll-1). A path the
+    pathspec cannot match is a `DesignRefusal` naming it, since it would read as no revisions."""
+    paths = list(dict.fromkeys(str(p).replace("\\", "/") for p in paths))
+    memory_root = str(memory_root).replace("\\", "/").rstrip("/")
+    pathspec = f":(glob){memory_root}/builds/*/spec/**/*-spec-*.md"
+    inside = build_spec_file_re(memory_root)    # the predicate `scan_chain_specs` selects by (TOOL-dTrueNorth-26 S5)
+    outside = [p for p in paths if not inside.fullmatch(p)]
+    if outside:
+        raise DesignRefusal(f"{outside[0]} is outside the revision log's pathspec {pathspec}, so its revisions "
+                            "would read as none" + (f", and {len(outside) - 1} more" if len(outside) > 1 else ""))
+    return paths, pathspec
+
+
 def read_spec_revisions(root, paths, memory_root="memory"):
     """`{path: [(sha, before, after)]}`, oldest first, for every path of `paths` (S10, S12): one entry per
     non-merge commit that changed it, `before` its text at that commit's first parent, None at its
@@ -719,20 +747,13 @@ def read_spec_revisions(root, paths, memory_root="memory"):
     argv (TOOL-dTrueNorth-20 S18), since a few hundred chain specs on one command line raise
     [WinError 206]; and one `git cat-file --batch` for every blob it names, through
     `tree_lib.read_blobs_at`, the kit's one bytes reader (S33). Read without following a rename. A path
-    the pathspec cannot match is a refusal naming it, since it would read as no revisions; so is a log
-    or a batch that fails or cannot start, which the callers exit 2 on.
+    `resolve_revision_paths` refuses is a refusal naming it; so is a log or a batch that fails or cannot
+    start, which the callers exit 2 on.
     """
-    paths = list(dict.fromkeys(str(p).replace("\\", "/") for p in paths))
+    paths, pathspec = resolve_revision_paths(paths, memory_root)
     out = {p: [] for p in paths}
     if not paths:
         return out
-    memory_root = str(memory_root).replace("\\", "/").rstrip("/")
-    pathspec = f":(glob){memory_root}/builds/*/spec/**/*-spec-*.md"
-    inside = build_spec_file_re(memory_root)    # the predicate `scan_chain_specs` selects by (TOOL-dTrueNorth-26 S5)
-    outside = [p for p in paths if not inside.fullmatch(p)]
-    if outside:
-        raise DesignRefusal(f"{outside[0]} is outside the revision log's pathspec {pathspec}, so its revisions "
-                            "would read as none" + (f", and {len(outside) - 1} more" if len(outside) > 1 else ""))
     try:
         log = read_git_output(root, ("--no-replace-objects", "log", "-z", "--full-history", "--no-merges",
                                      "--no-renames", "--date-order", "--reverse", "--name-only",
@@ -752,6 +773,180 @@ def read_spec_revisions(root, paths, memory_root="memory"):
     for p, sha, parent in revs:
         out[p].append((sha, blobs.get((parent, p)) if parent else None, blobs.get((sha, p))))
     return out
+
+
+#: Revisions past the stored item that served which make a run store a new one, so a tip many worktrees
+#: share is extended by a short log and an item is not written at every commit (TOOL-dLightToll-1 S2).
+TALLY_STEP = 256
+
+
+def derive_whole_tallies(root, paths, memory_root="memory"):
+    """`read_carried_tallies`' answer counted from the texts `read_spec_revisions` reads, and its refusals:
+    the read where the store is off or a cold read fails, and the independent answer the arms compare
+    with, so it shares no counting with `add_revision_tallies`."""
+    carried, out = {}, {}
+    for path, revisions in read_spec_revisions(root, paths, memory_root).items():
+        texts = [after for _sha, _before, after in revisions if after is not None]
+        ids = {}
+        for text in texts:
+            if text not in carried:
+                carried[text] = {b["clause"] for b in parse_binding_lines(text, path, strict=False)
+                                 if b["kind"] == "carries" and b["clause"]}
+            for cid in carried[text]:
+                ids[cid] = ids.get(cid, 0) + 1
+        out[path] = {"n": len(texts), "ids": ids} if texts else {}
+    return out
+
+
+def derive_history_state(common):
+    """The SHA-256 of what cuts or grafts the history git walks: the bytes of `shallow` and `info/grafts`
+    under the git common dir `common`, `absent` standing for a file that is not there. A count made in a
+    shallow clone is short, so it must miss once the history arrives."""
+    marks = []
+    for name in ("shallow", "info/grafts"):
+        try:
+            marks.append(hashlib.sha256((pathlib.Path(common) / name).read_bytes()).hexdigest())
+        except OSError as exc:
+            marks.append("absent" if isinstance(exc, FileNotFoundError) else "unread")
+    return hashlib.sha256("\n".join(marks).encode("ascii")).hexdigest()
+
+
+def parse_tallies(body):
+    """`{path: {"n": <revisions read>, "ids": {<clause id>: <revisions carrying it>}}}` from an item's body,
+    or None where it is no such object or holds a count no history gives: an `n` below one, or an id
+    counted below one or more often than its path."""
+    try:
+        tallies = json.loads(body)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(tallies, dict):
+        return None
+    for row in tallies.values():
+        if not isinstance(row, dict) or set(row) != {"n", "ids"} or not isinstance(row["ids"], dict):
+            return None
+        if any(type(count) is not int for count in (row["n"], *row["ids"].values())):
+            return None
+        if row["n"] < 1 or any(not 1 <= count <= row["n"] for count in row["ids"].values()):
+            return None
+    return tallies
+
+
+def read_stored_tallies(store, fields):
+    """The tallies `store` holds under `fields`, or None: a miss, or a body `parse_tallies` refuses."""
+    body = store.read(fields)
+    return None if body is None else parse_tallies(body)
+
+
+def add_revision_tallies(root, tallies, span, pathspec, carried):
+    """Fold the revisions `git log --left-right <span>` lists under `pathspec` into `tallies`, in place: one
+    the right side alone reaches adds, one the left side alone reaches subtracts. Returns how many it
+    folded, or None, `tallies` then spent, where git lacks a blob the log names or a count comes out that
+    no history gives. A git call that fails is `OSError`.
+
+    A deletion, an object that is no blob and a text that is not UTF-8 are no revision read, as
+    `derive_whole_tallies` counts them. `carried` holds each blob's clause ids across the calls of one
+    read, None for one that is no revision, so each blob is read and parsed once."""
+    log = read_git_output(root, ("--no-replace-objects", "log", "-z", "--full-history", "--no-merges",
+                                 "--no-renames", "--raw", "--no-abbrev", "--left-right",
+                                 "--format=%x1e%m%x1f", span, "--", pathspec))
+    revs = []
+    for rec in log.decode("utf-8", "surrogateescape").split("\x1e")[1:]:
+        mark, _, rest = rec.partition("\x1f")
+        cells = [c for c in rest.split("\0") if c]
+        if mark not in ("<", ">") or len(cells) % 2:
+            raise OSError(f"`git log --raw {span}` printed a record of no known shape")
+        for meta, path in zip(cells[::2], cells[1::2]):
+            fields = meta.lstrip("\n").split(" ")
+            if len(fields) != 5 or not fields[0].startswith(":"):
+                raise OSError(f"`git log --raw {span}` answered `{meta}` for {path}, which is no raw entry")
+            if fields[3].strip("0"):
+                revs.append((path, fields[3], 1 if mark == ">" else -1))
+    for blob, kind, body in read_batch_objects(root, dict.fromkeys(b for _p, b, _s in revs if b not in carried)):
+        if kind is None:
+            return None
+        carried[blob] = None
+        if kind != "blob":
+            continue
+        try:
+            text = body.decode("utf-8").replace("\r\n", "\n")
+        except UnicodeDecodeError:
+            continue
+        carried[blob] = {b["clause"] for b in parse_binding_lines(text, blob, strict=False)
+                         if b["kind"] == "carries" and b["clause"]} if "**Carries:**" in text else set()
+    moved = set()
+    for path, blob, sign in revs:
+        if carried[blob] is None:
+            continue
+        moved.add(path)
+        row = tallies.setdefault(path, {"n": 0, "ids": {}})
+        row["n"] += sign
+        for cid in carried[blob]:
+            row["ids"][cid] = row["ids"].get(cid, 0) + sign
+    for path in moved:
+        row = tallies[path]
+        row["ids"] = {cid: count for cid, count in row["ids"].items() if count}
+        if row["n"] < 0 or any(not 0 < count <= row["n"] for count in row["ids"].values()):
+            return None
+        if not row["n"]:
+            del tallies[path]
+    return len(revs)
+
+
+def read_carried_tallies(root, paths, memory_root="memory"):
+    """`{path: {"n": <revisions read>, "ids": {<clause id>: <revisions carrying it>}}}` for every path of
+    `paths`, `{}` for one with no revision (TOOL-dLightToll-1): THE CARRIES JOIN'S HISTORY READ, what
+    `derive_whole_tallies` counts, taken from the stored tally this file's docstring describes.
+
+    The item at this worktree's tip serves, else the one at the tip every worktree shares, each extended by
+    the revisions since. Past TALLY_STEP of them, or with neither, the tally is made at HEAD's sha and
+    stored under it. The sha is resolved BEFORE that log, since HEAD can move between the two calls, and
+    on no warm read, since the spec-token checker's input record would then key every dispatch on HEAD. A
+    store that is off and a cold read that fails answer from `derive_whole_tallies`, whose refusals are
+    then this read's. No path starts no process."""
+    import history_store    # imported here: a fixture's kit copy may hold this module and not the store
+    paths, pathspec = resolve_revision_paths(paths, memory_root)
+    if not paths:
+        return {}
+    store = history_store.resolve_store(root, "carried-clauses",
+                                        [os.path.join(KIT, name) for name in ("design_lib.py", "tree_lib.py")])
+    if not store.stored:
+        return derive_whole_tallies(root, paths, memory_root)
+    state = derive_history_state(store.root.parents[2])
+    shared = history_store.HistoryStore(store.root, store.leg, store.code, "shared", True)
+    carried, tried, served = {}, set(), None
+    for scope in (store, shared):
+        tip = scope.read_tip()
+        if tip is None or tip in tried:
+            continue
+        tried.add(tip)
+        tallies = read_stored_tallies(store, [tip, pathspec, state])
+        if tallies is None:
+            continue
+        try:
+            count = add_revision_tallies(root, tallies, f"{tip}...HEAD", pathspec, carried)
+        except OSError:
+            continue
+        if count is None:
+            continue
+        if count <= TALLY_STEP:
+            return {p: tallies.get(p) or {} for p in paths}
+        served = tip
+        break
+    try:
+        head = read_git_output(root, ("rev-parse", "--verify", "HEAD^{commit}")).decode("ascii").strip()
+        tallies = read_stored_tallies(store, [served, pathspec, state]) if served else None
+        span = head if tallies is None else f"{served}...{head}"
+        tallies = {} if tallies is None else tallies
+        count = add_revision_tallies(root, tallies, span, pathspec, carried)
+    except OSError:
+        count = None
+    if count is None:
+        return derive_whole_tallies(root, paths, memory_root)
+    if store.write([head, pathspec, state], json.dumps(tallies, sort_keys=True, separators=(",", ":"))):
+        store.write_tip(head)
+        shared.write_tip(head)
+    store.remove_aged()
+    return {p: tallies.get(p) or {} for p in paths}
 
 
 def write_design_fixture(repo):

@@ -106,6 +106,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-11-16-review-TOOL-aPiecewiseGrade-5-diff-review-round2.md` (CLEAN WITH FIXES), `2026-11-16-review-TOOL-aPiecewiseGrade-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-11-15-build-TOOL-aPiecewiseGrade-1-red-fix-4.md`, `2026-11-15-build-TOOL-aPiecewiseGrade-1-red-fix-3.md` and 2 more under build/ |
 | logs | `2026-11-16-build-TOOL-aPiecewiseGrade-8-1-acceptance-ledger.md`, `2026-11-16-build-TOOL-aPiecewiseGrade-7-1-acceptance-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aPiecewiseGrade/card` |
 <!-- /gen:build-routes -->

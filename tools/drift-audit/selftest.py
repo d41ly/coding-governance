@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the drift-audit kit's own falsifiability test.
 
-gov:kit drift-audit@1.40
+gov:kit drift-audit@1.41
 
     python <kit>/selftest.py
 
@@ -88,7 +88,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 501
+CHECK_FLOOR = 503
+# 501 -> 503, TOOL-dLightToll-3: the two checks of `test_spec_greps_in_spec_order`, COUNTED off the arm
+# rather than measured, because the unit pass runs no suite.
 # 499 + 496 -> 501, the merge of origin/main 16191ff7 into dEarlyVerdict: base 494, plus the five of
 # TOOL-dEarlyVerdict-5 and -10, plus the two of TOOL-dLinkedLibrary-4.
 # 498 -> 499, TOOL-dEarlyVerdict-10: the one check `test_cutoff_keys_armed` gains for the seed run over an
@@ -2840,6 +2842,46 @@ def test_note_refs_not_evidence(tmp: pathlib.Path) -> None:
           f"detail: {sig['detail']}")
 
 
+def test_spec_greps_in_spec_order(tmp: pathlib.Path) -> None:
+    """Signal 2's greps run side by side and are read in spec order (TOOL-dLightToll-3 AC7). Two live ids over
+    three specs, the cited id first in path order and again last, its grep held until the other id's has ended:
+    read as they end, the citation lands on the uncited spec's row. The held grep waits five seconds for the
+    other and says whether it came, which it cannot where the greps run in turn."""
+    import threading
+    import types
+    r = make_repo(tmp, name="specgreps")
+    cited, idle = "TOOL-aThing-1", "TOOL-aIdle-1"
+    for day, unit in (("02", idle), ("03", cited)):
+        (r / SPEC_DIR_FOR_FIXTURE / f"2026-01-{day}-spec-copy-{day}.md").write_text(
+            f"# {unit} — a live thing\n\n**Status:** OPEN · rev-1 · 2026-01-{day} · node a · Tier-2 · base 0000000\n",
+            encoding="utf-8", newline="\n")
+    (r / "src" / "app.py").write_text(f"# implements {cited}\n", encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite one of two live ids", "--no-verify"], r)
+    mod = load_fixture_report(r)
+    git, idle_ended, greps = mod.Git(r, "HEAD"), threading.Event(), []
+
+    def run_held(*argv):
+        if argv[0] != "grep":
+            return git.run(*argv)
+        greps.append((cited in argv, idle_ended.wait(5) if cited in argv else None))
+        out = git.run(*argv)
+        if cited not in argv:
+            idle_ended.set()
+        return out
+
+    sig = mod.signal_spec_status(types.SimpleNamespace(
+        root=r, memory_root=FIXTURE_MEMORY_ROOT, git=types.SimpleNamespace(run=run_held), evidence_globs=["src"],
+        not_evidence=[], own_id_re=re.compile(rf"^# ({cited}|{idle}) ", re.M)))
+    rows = [(row["file"].rsplit("/", 1)[1], row["id"], row["cited_in"]) for row in sig["detail"]]
+    check("spec greps: each result is read on its own spec's rows, in spec order, whichever grep ended first",
+          sig["of"] == 3 and rows == [("2026-01-01-spec-aThing-1.md", cited, ["src/app.py"]),
+                                      ("2026-01-03-spec-copy-03.md", cited, ["src/app.py"])],
+          f"of={sig['of']} rows={rows}")
+    check("spec greps: one grep per distinct id, and the slow one ran beside the other",
+          sorted(greps, key=str) == [(False, None), (True, True)], f"greps (cited, the other ended): {greps}")
+
+
 def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
     """The local fallback is not a second grammar, and this is what keeps it honest.
 
@@ -4684,6 +4726,7 @@ def main() -> int:
         test_lang_mode_ratchet(tmp)
         test_evidence_oracle(tmp)
         test_note_refs_not_evidence(tmp)
+        test_spec_greps_in_spec_order(tmp)
         test_local_grammar_matches_the_extractor(tmp)
         test_report_only_signal_is_judged_against_its_pin(tmp)
         test_evidence_globs_exclude_test_templates(tmp)

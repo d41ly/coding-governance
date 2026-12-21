@@ -28,17 +28,23 @@ POLICY_DIR=$(read_kit_dir policy policy-mirror.js) || exit 2
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+unset GOV_REMOTE GOV_DEFAULT_BRANCH   # each chooses the landed revision, which every fixture decides for itself
 
 # The native spelling of a directory: `pwd -W` where the shell is MSYS, so a drive letter reaches node.
 read_native_dir() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
-# A fixture repository at $1 whose committed policy sets annotations.grammar to $2, holding one note.
+# Commits, in the repository $1, a policy file setting annotations.grammar to $2.
+set_grammar() {
+  printf 'annotations.grammar = "%s"\n' "$2" > "$1/.governance/policy.toml"
+  git -C "$1" add -A
+  git -C "$1" -c user.name=fixture -c user.email=fixture@fixture.invalid -c commit.gpgsign=false commit -qm "$2" --no-verify
+}
+# A fixture repository at $1 whose committed policy sets annotations.grammar to $2, holding one note. Its
+# branch is named, because the landed revision of a clone with no remote is `main` (TOOL-dLightToll-6 S6).
 build_fixture() {
   mkdir -p "$1/src" "$1/.governance"
-  git -C "$1" init -q
-  printf 'annotations.grammar = "%s"\n' "$2" > "$1/.governance/policy.toml"
+  git -C "$1" init -q -b main
   printf '# gov%snote feature.alpha — the alpha note → layer.memory\ndef alpha():\n    return 1\n' ":" > "$1/src/a.py"
-  git -C "$1" add -A
-  git -C "$1" -c user.name=fixture -c user.email=fixture@fixture.invalid -c commit.gpgsign=false commit -qm init --no-verify
+  set_grammar "$1" "$2"
 }
 # One PostToolUse payload: <tool> <input key> <input value> <cwd> <session id>.
 build_payload() {
@@ -117,11 +123,98 @@ run_hook "$SHOOK" "$(build_payload Read file_path "$FW/src/a.py" "$FW" st-absent
 check_silent "AC5: with the policy kit absent the hook pushes nothing"
 check_true "AC5: ...and returns inside the bound (took ${MS} ms)" [ "$MS" -lt 20000 ]
 
+# ---- TOOL-dLightToll-6: the kept grammar answer. Labels name that unit's criteria. Each call has a session id of
+# its own, since a path is pushed once a session. NOT CHECKED HERE: the config files an include or the system
+# names, the policy kit's bytes, a moved HEAD, and the time a kept call takes.
+# Runs the hook over a Read of the noted file: <session id> <the fixture's native directory>.
+read_noted() { run_hook "$HOOK" "$(build_payload Read file_path "$2/src/a.py" "$2" "$1")"; }
+# Prints the first kept grammar file of the repository $1, or nothing where none is kept.
+read_kept_path() {
+  local f
+  for f in "$1"/.git/gov/annotations-grammar-*.json; do [ -f "$f" ] && { printf '%s' "$f"; return 0; }; done
+}
+K="$TMP/kept"; build_fixture "$K" pushed-at-read
+KW=$(read_native_dir "$K")
+read_noted k-cold "$KW"
+check_pushed "dLightToll-6 AC2: a call with nothing kept reads the policy and pushes"
+KEPT=$(read_kept_path "$K")
+check_true "dLightToll-6 AC2: ...and keeps the answer" [ -n "$KEPT" ]
+[ -n "$KEPT" ] || KEPT="$TMP/nothing-was-kept"
+SOUND=$(cat "$KEPT" 2>/dev/null)
+OTHER=${SOUND/pushed-at-read/voluntary}
+printf '%s\n' "$OTHER" > "$KEPT"
+read_noted k-kept "$KW"
+check_silent "dLightToll-6 AC2: a kept value rewritten in place under its key is the answer"
+i=0
+for ITEM in '{"key":"0000000000000000000000000000000000000000",'"${OTHER#*,}" "${OTHER/key/was}" "${SOUND:0:$((${#SOUND} / 2))}"; do
+  i=$((i+1)); printf '%s\n' "$ITEM" > "$KEPT"
+  read_noted "k-miss-$i" "$KW"
+  check_pushed "dLightToll-6 AC3: unsound item $i of another key, no key and a cut item is a miss"
+  check_true "dLightToll-6 AC3: ...and unsound item $i is replaced by a sound one" [ "$(cat "$KEPT" 2>/dev/null)" = "$SOUND" ]
+done
+
+PUSHED_AT=$(git -C "$K" rev-parse HEAD)
+set_grammar "$K" voluntary
+QUIET_AT=$(git -C "$K" rev-parse HEAD)
+read_noted k-landed "$KW"
+check_silent "dLightToll-6 AC4: a landed commit that changes the value is seen on the next call"
+git -C "$K" update-ref refs/heads/main "$PUSHED_AT"
+read_noted k-back "$KW"
+check_pushed "dLightToll-6 AC4: the landed ref moved back is seen on the next call"
+git -C "$K" update-ref refs/remotes/origin/main "$QUIET_AT"
+git -C "$K" update-ref refs/remotes/origin/other "$QUIET_AT"
+read_noted k-refs "$KW"
+check_pushed "dLightToll-6 AC4 liveness: refs of a remote nobody configured do not change the answer"
+git -C "$K" remote add origin "$KW"
+read_noted k-remote "$KW"
+check_silent "dLightToll-6 AC4: a remote added is seen on the next call, with no ref moved"
+git -C "$K" update-ref refs/remotes/origin/main "$PUSHED_AT"
+read_noted k-fetched "$KW"
+check_pushed "dLightToll-6 AC4: a remote ref moved, as a fetch moves it, is seen on the next call"
+export GOV_DEFAULT_BRANCH=other
+read_noted k-branch "$KW"
+unset GOV_DEFAULT_BRANCH
+check_silent "dLightToll-6 AC4: GOV_DEFAULT_BRANCH naming a branch of another value is seen on the next call"
+
+N="$TMP/trunk"; build_fixture "$N" pushed-at-read
+git -C "$N" branch -m trunk
+read_noted n-none "$(read_native_dir "$N")"
+check_silent "dLightToll-6 AC5: with no landed branch the refused read pushes nothing"
+check_true "dLightToll-6 AC5: ...and nothing is kept from it" [ -z "$(read_kept_path "$N")" ]
+
+# Round one keeps `voluntary` for each worktree. Each kept value is then rewritten, so a push in round two can
+# only come from the calling worktree's own file.
+M="$TMP/main-tree"; build_fixture "$M" voluntary
+for W in one two; do
+  git -C "$M" worktree add -q -b "$W" "$TMP/$W"
+  read_noted "w-$W-1" "$(read_native_dir "$TMP/$W")"
+  check_silent "dLightToll-6 AC6: worktree $W, read for the first time, pushes nothing under voluntary"
+done
+KEPT_FILES=("$M"/.git/gov/annotations-grammar-*.json)
+check_true "dLightToll-6 AC6: two worktrees keep two files" [ "${#KEPT_FILES[@]}" = 2 ]
+for KEPT in "${KEPT_FILES[@]}"; do
+  [ -f "$KEPT" ] || continue
+  SOUND=$(cat "$KEPT"); printf '%s\n' "${SOUND/voluntary/pushed-at-read}" > "$KEPT"
+done
+for W in one two; do
+  read_noted "w-$W-2" "$(read_native_dir "$TMP/$W")"
+  check_pushed "dLightToll-6 AC6: worktree $W, called in turn with the other, is answered from its own file"
+done
+
+# The common dir is shared by every worktree, and a branch's record-kinds reds a top-level entry it homes nothing
+# for; `gov/` is homed on every branch, `annotations/` is not, and under `voluntary` no pushed list is written.
+V="$TMP/gov-home"; build_fixture "$V" voluntary
+read_noted v-one "$(read_native_dir "$V")"
+check_silent "dLightToll-6 AC9: one call under voluntary pushes nothing"
+check_true "dLightToll-6 AC9: ...keeps its answer in the common dir's gov folder" [ -n "$(read_kept_path "$V")" ]
+check_true "dLightToll-6 AC9: ...and creates no annotations entry in the common dir" [ ! -e "$V/.git/annotations" ]
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count. 17 = the suite as TOOL-dLinkedLibrary-7 landed
-# it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm.
+# it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
+# TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=18
+FLOOR_ASSERTIONS=43
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

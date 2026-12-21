@@ -9,22 +9,24 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: 98d85fdd85b07cd193976569460da4c6733e5bbf a1502d0fd10155b22cda7f13fda80041b93f681c
 units-at-landing: TOOL-dQuickFold-1 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-2 TOOL-dQuickFold-5
 hold-run: 
-hold-streak: 1 · at 2aef1f39
+hold-streak: 1 · at 1d7a9a1e
 resume-owed: none · owner
-held-at: 2026-12-19T12:27:51Z
-hold-reason: the build is done and its own reds are fixed; the owner decides whether the one landing push skips the pre-push hook over two reds main already has
+held-at: 2026-12-19T14:03:05Z
+hold-reason: the owner answered skip it and the landing is on main at 1d7a9a1e, pushed once without the pre-push hook; only the settle remains
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 16191ff71dc3347ae990907b0d3de9448000b884 · handoff · 0 touching
+refreshed-at: 1d7a9a1e043fc7436f9e69cf639c79646598b1c1 · handoff · 0 touching
 gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 2aef1f39eb5042c20b99b0992e3beb568e5cca13
-phase: VERIFYING
+witness: 98d85fdd85b07cd193976569460da4c6733e5bbf
+phase: LANDED
 may: none
 mode: prompt
 run-branch: refs/heads/branch/vibrant-mestorf-45cddc
@@ -98,3 +100,7 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-19T12:27:53Z hold · item owner-decision · reason until owner · reaped 13d7b244 · resume none(owner)
 
 2026-12-19T13:51:47Z resume · item dQuickFold · reason held · keepalive 8c29bcaf · manual
+
+2026-12-19T14:03:07Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dQuickFold && bash tools/push-main.sh --land --slug dQuickFold && bash tools/unattended/unattended.sh --settle dQuickFold
+
+2026-12-19T14:03:07Z hold · item owner-decision · reason until owner · reaped 8c29bcaf · resume none(owner)
