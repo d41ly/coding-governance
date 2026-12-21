@@ -753,7 +753,7 @@ print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": ti}
   else echo "FAIL $name (exit $got, want $want; an allow wants an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
 run_ask "Q1 the leaseholder asks at BUILDING -> deny" 2 "$B" tSess-1
-for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' 'Raise the ceiling?' '17408' '20480'; do
+for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' '--pick' '--withheld' 'What still waits for the owner' 'Raise the ceiling?' '17408' '20480'; do
   case "$(cat "$TMP/err")" in *"$tok"*) echo "ok   Q1 the deny names $tok"; pass=$((pass+1)) ;; *) echo "FAIL Q1 the deny does not name $tok"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
 done
 run_ask "Q2 another session asks at BUILDING -> allow" 0 "$B" tSess-2
@@ -1038,6 +1038,54 @@ gr_want=$(sed -n "s/^const SUITE_GRANT_DIR = '\\([^']*\\)'.*/\\1/p" "$GG_ROOT/$H
 gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_GRANT_DIR" "$HOOK" 2>/dev/null | tr -d '\r')
 if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_GRANT_DIR equals scratch-guard's: $gr_got"; pass=$((pass+1))
 else echo "FAIL SUITE_GRANT_DIR [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
+# ---- TOOL-dSettledFork-5: the driver's `--pay-leg` verb, and the owner's refusal --------------------
+# GR9 (AC6): a stub driver at the unattended kit's driver path and a manifest beside the kits, whose
+# `held-leg` runs ka's suite through the tool-root token and whose `shared-leg` runs the decoy GR7
+# committed under ka. The verb's command at VERIFYING grants ka.test.sh; at BUILDING it writes nothing
+# and is not denied; the decoy, a name kb's tracked suite shares, is granted nothing. GR10 (AC7 AC8):
+# a refusal row for the session, then one for the branch under another session, each grant nothing and
+# print the no-grant line; a later lift row grants again; a directory in the log's place grants nothing.
+# RED on the hook at 21816741: GR9's verb is no candidate there, and no refusal is read. What these do
+# not check: a manifest the conf places away from the kits, and a driver outside the repository.
+mkdir -p "$GR/$KIT_REL"
+printf '#!/usr/bin/env bash\necho stub\n' > "$GR/$KIT_REL/unattended.sh"
+printf '%s\n' '[{"name": "held-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/ka.test.sh"]},' \
+  ' {"name": "shared-leg", "chunk": "selftests", "ceiling": 60, "argv": ["bash", "{prefix}/ka/kb.test.sh"]}]' > "$GR/${PFX}gate-legs.json"
+GR_PAY="bash $KIT_REL/unattended.sh --pay-leg x --leg \"held-leg\""
+GR_L="$GR/.git/suite-grants/refusals.log"
+set_grant_phase VERIFYING
+run_grant "GR9 the verb's command at VERIFYING -> allow" 0 s1 "$GR_PAY"
+if [ -f "$GR_G" ] && awk -F '\t' '$2 == "s1" && $3 == "ka.test.sh" { f = 1 } END { exit !f }' "$GR_G"; then echo "ok   GR9 the verb's leg grants ka.test.sh"; pass=$((pass+1))
+else echo "FAIL GR9 the verb's leg granted nothing"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+set_grant_phase BUILDING
+run_grant "GR9 the verb's command at BUILDING -> allow" 0 s1 "$GR_PAY"
+if check_grant_absent; then echo "ok   GR9 nothing is granted at BUILDING"; pass=$((pass+1))
+else echo "FAIL GR9 the verb's leg was granted at BUILDING"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING
+run_grant "GR9 the verb naming the shared decoy -> allow" 0 s1 "bash $KIT_REL/unattended.sh --pay-leg x --leg shared-leg"
+if check_grant_absent; then echo "ok   GR9 a leg whose suite name kb's tracked suite shares grants nothing"; pass=$((pass+1))
+else echo "FAIL GR9 a shared suite name was granted through the verb"; fail=$((fail+1)); fi
+for gr_case in "s1|-|this session" "s9|refs/heads/b|this branch"; do
+  IFS='|' read -r gr_sid gr_ref gr_for <<<"$gr_case"
+  set_grant_phase VERIFYING; printf '1\trefuse\t%s\t%s\n' "$gr_sid" "$gr_ref" > "$GR_L"
+  run_grant "GR10 a refusal for $gr_for -> allow" 0 s1 "$GR_PAY"
+  if check_grant_absent && grep -qF "gate-guard: no grant — the owner refused slow suites for $gr_for" "$TMP/err"; then
+    echo "ok   GR10 a refusal for $gr_for grants nothing and says so"; pass=$((pass+1))
+  else echo "FAIL GR10 a refusal for $gr_for still granted, or said nothing"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+done
+printf '2\tlift\ts9\trefs/heads/b\n' >> "$GR_L"
+run_grant "GR10 the refusal lifted -> allow" 0 s1 "$GR_PAY"
+if [ -f "$GR_G" ] && grep -q 'ka\.test\.sh' "$GR_G"; then echo "ok   GR10 a lift row grants again"; pass=$((pass+1))
+else echo "FAIL GR10 a lifted refusal still withholds the grant"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+set_grant_phase VERIFYING; mkdir -p "$GR_L"
+run_grant "GR10 a log that does not read -> allow" 0 s1 "$GR_PAY"
+if check_grant_absent && grep -qF 'gate-guard: no grant' "$TMP/err"; then echo "ok   GR10 a log that does not read grants nothing"; pass=$((pass+1))
+else echo "FAIL GR10 a log that does not read was taken for no refusal"; fail=$((fail+1)); fi
+rm -rf "$GR_L"
+gr_want=$(sed -n "s/^const SUITE_REFUSAL_LOG = '\\([^']*\\)'.*/\\1/p" "$GG_ROOT/$HK_DIR/scratch-guard.js" 2>/dev/null)
+gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_REFUSAL_LOG" "$HOOK" 2>/dev/null | tr -d '\r')
+if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_REFUSAL_LOG equals scratch-guard's: $gr_got"; pass=$((pass+1))
+else echo "FAIL SUITE_REFUSAL_LOG [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
 
 # ---- the meta-arm: prove the liveness guard itself fires ------------------------------------------
 if [ "${GG_META:-}" != "1" ]; then
@@ -1057,7 +1105,11 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=259
+FLOOR_ASSERTIONS=274
+# RAISED 259 -> 274 at TOOL-dSettledFork-5, by the static count of the assertions it added, fifteen:
+# GR9's three sends and three grant checks; GR10's two refusal sends and checks, the lift's send and
+# check, the unreadable log's send and check; and the SUITE_REFUSAL_LOG pin. Counted by reading; no
+# suite ran, and the arms' RED-first observation against the hook at 21816741 is the close's.
 # RAISED 252 -> 259 at the dEarlyRed reconcile with origin/main: TOOL-aMutedBox-1 added seven
 # assertions to the question arm on main while this build added thirteen; the floor is the sum.
 # RAISED 239 -> 252 at TOOL-dEarlyRed-12, by the static count of the assertions it added, thirteen:

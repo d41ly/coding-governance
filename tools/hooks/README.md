@@ -476,8 +476,12 @@ toplevel; `route`, one `- unit:` line or more under the stored card's `## route`
 `item`, an instance key on the card file's `item —` line. A row is `met`, `unmet` or `unjudged`, and
 `renderCardPreconditions` prints the `unmet` ones alone, with no heading where there is none. A row
 is `unjudged` where its read fails or where no arm would refuse for it: the `item` row with no card
-file, no `## pointers`, another owner, no routed build, a skipped or malformed line, or `actions.free`
-reading `recorded-anything`. The check itself reads the `ready` and `tree` rows alone, so an admitted
+file, no `## pointers`, another owner, no routed build, a skipped or malformed line, `actions.free`
+reading `recorded-anything`, or, under `read-only-probes`, a commit `checkFreeRoutes` covers, its
+witness the row's text (`TOOL-dSettledFork-7`). The reader asks that check only where the second
+check hands it the refused commit's payload, so a commit of the routed build's records refused for
+its READY line or its tree lists no `item` row, and one staging a product path with the red-fix lane
+shut still lists it. The check itself reads the `ready` and `tree` rows alone, so an admitted
 commit pays no read it did not pay before; the route and the item are read once the commit is
 already refused, and a list that throws adds the one line `Card preconditions not listed: <message>`
 under a refusal that stands. The list does not check that a route's unit is buildable, which is the
@@ -880,6 +884,13 @@ It reads, beside the shapes the write-target guard below always read:
   patch file (resolved against the payload `cwd`) or from the command's own heredoc; `--check`,
   `--stat`, `--numstat` and `--summary` write nothing.
 
+A real device is set aside and never placed (`DEVICE_NAME`, `TOOL-dSettledFork-7`): exactly
+`/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty` and `/dev/fd/<n>`, and `nul` or `con` in any
+case. Every other target, `/dev/zero` and `/dev/../<path>` among them, is placed, so a spelling the
+set misses is judged as a path. On Windows `buildNativePath` resolves the `.` and `..` segments of an
+MSYS spelling that opens with one `/` before it folds the drive, so `/dev/../c/x` is placed at `c:/x`,
+where Git Bash writes it; a `//server/share` spelling is left as written.
+
 Each target is placed against the payload `cwd`. One in no repository, or in one that is not the
 session's, is left to the write-target guard's rules. Every other is judged by `checkRouted` on a
 synthetic `Write` payload carrying the target, the payload's `cwd`, `session_id` and `agent_type`,
@@ -971,7 +982,8 @@ admitted. With `item — none` the policy key `actions.free` decides, read in pr
 |---|---|---|---|---|
 | an item | any | admit | admit | admit |
 | `none` | `read` | admit | refuse, unless a boundary command | admit |
-| `none` | `write`, `commit`, `push`, `spawn` | refuse | refuse | admit, one log line |
+| `none` | `write`, `commit` | refuse, unless a route below covers it | refuse | admit, one log line |
+| `none` | `push`, `spawn` | refuse | refuse | admit, one log line |
 
 A boundary command is a call each of whose simple commands has the head `position.py`, the loop
 kit's position engine, or `manifest-check.sh`, the kickoff checker (`BOUNDARY_HEADS`), so a strict
@@ -979,6 +991,43 @@ session can always move to its next item. The log is `gov-free-actions.log` unde
 dir, one line per recorded act: `<iso> · <session> · <class> · <tool> · item none`. A value outside
 the three refuses, naming it. An absent policy kit, or a key read that refuses, reads the default
 `read-only-probes` and prints one `NOTE —` line saying which.
+
+**The two routes at `item — none`** (`TOOL-dSettledFork-3`). Under `read-only-probes` a `write` or a
+`commit` is admitted where every path it names is covered, by `checkFreeRoutes`:
+
+- the records of the routed build: a path below `<MEMORY_ROOT>/builds/<build>/`, and, in a commit's
+  staged set alone, an index the memory-tree kit's `kit.toml` declares for `gen_build_index.py`
+  (`readGeneratedIndexes`);
+- a red fix: any other path of this tree outside `<MEMORY_ROOT>/builds/`, or a file in no repository,
+  while the red-fix lane is open to the writer. `readRedLane` is the lane's one reading, the write
+  gate's too, so the two checks cannot disagree.
+
+Another build's folder, another repository or worktree, and a path that cannot be placed, one
+holding a `$` or a backtick, or a relative one in a command that changes directory, are covered by nothing.
+Only a real device is set aside before the routes, the same `DEVICE_NAME` set the shell-write check
+reads: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`, and `nul` or `con`
+(`TOOL-dSettledFork-7`). A command whose only target is one of them names no path this check can
+judge and is refused. Any other target, `/dev/zero` or `/dev/../<path>`, is placed where the shell
+writes it and needs a route, so a record beside it does not carry the command.
+
+A commit is judged by its staged paths, and only where the index answers for it (`scanCommitShape`):
+one plain `git commit` in the card's tree, `-C` its only option before the verb, after it only
+`-m`, `-F`, `--trailer`, `--author`, `--date`, `--cleanup`, `-q`, `-v`, `-s`, their long forms and
+`--no-edit`, and beside it only `git status`, `diff`, `log`, `show` and `rev-parse`. So `-a`,
+`--amend`, `--no-verify`, a pathspec, a `git add` on the same line, a second `cd` and a word naming a
+`GIT_` variable are each refused. Stage first, in a call of its own, then commit.
+
+An admitted act prints one line naming its route, and a refused one adds two lines to the refusal:
+
+```
+scratch-guard: actions.free admits this Bash commit at item — none — the records of tFix
+Two acts are admitted at item — none: a red fix, while a leg is recorded red on this branch, and the records of tFix, below memory/builds/tFix/.
+This one is neither: git add runs beside the commit; stage first, then commit in a call of its own.
+```
+
+What the routes do not check: that a write fixes the red, that its commit carries the `Red-fix:`
+trailer, which the commit grader asks, that a record is true, or what a script the command runs writes
+or stages.
 
 The refusal, from scratch-guard; rule 9 prints the same two lines with
 `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — ` in place of
@@ -989,13 +1038,14 @@ BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read 
 Run the act inside the item that owns it, or file it as an intake.
 ```
 
-scratch-guard's refusal of a `commit` ends with the list of the second check, after those two lines
+scratch-guard's refusal of a `commit` ends with the list of the second check, after those lines
 and the `NOTE —` line where there is one (`KICK-aKeptRoute-2`): the heading
 `Card preconditions this commit does not meet, each with the command that meets it:` and one line
 per unmet row of `readCardPreconditions`, the `item` row among them with
-`bash <checker> --card --boundary --build <build> --session <sid>`. The refusal of a write, a push or
-a read carries no list, rule 9 prints none for a spawn, and `checkFreeAction`'s own two lines are
-unchanged.
+`bash <checker> --card --boundary --build <build> --session <sid>`. That list is read with
+`itemRefused` set, so its `item` row reads unmet whatever the routes say; the second check's list,
+read with the payload, gives no `item` row for a commit the routes cover. The refusal of a write, a push or
+a read carries no list, and rule 9 prints none for a spawn.
 
 No card file, or one with no `## pointers`, adds no check and prints nothing. A card that carries
 pointers and does not arm, owned by another session or routing no build, admits with one line:
@@ -1017,6 +1067,23 @@ the engine's. Between a commit and the boundary verb's rewrite the pointer still
 finished, so acts pass under it; a role agent still running when the pointer moves to `none` is
 refused under the default. A skipped `item —` line disarms the check for as long as the engine
 prints it, saying so on every call. It stops forgetting, not evasion.
+
+## scratch-guard's prompt branch: the owner's slow-suite grant and refusal
+
+On `UserPromptSubmit`, wired by `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the
+prompt the owner typed line by line, skipping a line quoted with `>`. A `slow suites: <names>` line
+appends a grant to `<git common dir>/suite-grants/<session id>.tsv`, the file `check_suite_grant`
+reads. A refusal line, `no slow suites` and the wordings `SUITE_REFUSALS` lists, empties the names
+collected so far, and the prompt's last line decides (`TOOL-dSettledFork-5`). A standing refusal is
+recorded by `writeSuiteRefusal`: one `<epoch> TAB refuse TAB <session id> TAB <branch ref>` row in
+`<git common dir>/suite-grants/refusals.log` for each distinct branch of the project directory's and
+the payload directory's worktrees, then the session's `.tsv` emptied. A later phrase line grants as
+before and, where `refusals.log` exists, appends `lift` rows. The unattended kit's `gate-guard.js`
+reads the log through its own `readSuiteRefusal` and grants nothing while the last row for the
+session or the branch refuses; the two spell `SUITE_REFUSAL_LOG` apart and its suite pins them equal.
+`checkGrantWrite` refuses an agent's write to any `suite-grants/` path, the log included. The branch
+never blocks a prompt; it prints one line only when a refusal could not be recorded. It does not read
+a refusal in other words, and `help/slow-suites.md` is the page.
 
 ## The authoring rule for kit files
 

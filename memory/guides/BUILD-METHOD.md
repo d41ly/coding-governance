@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.199 -->
+<!-- gov:kit memory-tree@2.200 -->
 [memory/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -78,8 +78,8 @@ that sweep and it is discharged here or not at all. Resolved mid-build is a rewr
 resolved before it, a decision.
 
 **What is delegated.** A standing mandate delegates the owner's resolver authority for the named build only —
-the forks its specs state, AND that build's own scope by M2's AMEND acts. Two bounds: the README's GOAL statement is what a run may not amend (under a canon it IS the immutable description slot, folded there because two slots that must agree are one fact twice), and the delegation does not reach veto 2's governance-carrier clause,
-M1's own budget included. Vetoes 1 and 3 stand. A fork the goal cannot survive is still not yours — park it.
+the forks its specs state, AND that build's own scope by M2's AMEND acts. Two bounds: the README's GOAL statement is what a run may not amend (under a canon it IS the immutable description slot, folded there because two slots that must agree are one fact twice), and an option that needs an act in a withheld class is never picked, the classes being those of "What still waits for the owner"
+of the unattended-run protocol of this repo. Every other fork is the run's.
 A `may:` grant in an owner-committed README lifts veto 2 for what it names; protocol §1 is the rule.
 A declared ceiling is the owner's to move unless the file declaring it states which rows a run may raise and on what terms; a raise on those terms changes no governance carrier.
 With no mandate, forks go to the owner and this is preparation.
@@ -91,12 +91,11 @@ after these vetoes, in order. Discard any option that:
 2. needs a new external dependency, install location, public surface, or a change to a governance carrier;
 3. widens a security, data or write surface beyond what the unit's risk tier priced.
 
-Vetoes 2 and 3 are owner turns, **and that COLLAPSES onto the park rule rather than sitting beside it**: if the
-only surviving option trips one of them, no resolver the mandate delegates exists, so the fork is parked exactly as
-if nothing had survived. A veto is not a licence to take the vetoed option, and "owner turn" three lines above the
-park sentence has been read as though it were. Tie-break: fewer open questions, then reuse of a seam M5 found.
-**No survivors → park**, never the least-bad option. At the close a park is never an abort: record it, then take
-the exit named by the close-decision table the unattended-run protocol of this repo points at.
+**Under a mandate vetoes 2 and 3 rank an option LAST instead of discarding it**: one that trips either is picked only
+where no other survives, recorded with the veto it trips. Veto 1 and a withheld class always discard. With no mandate
+vetoes 2 and 3 are owner turns. Tie-break: fewer open questions, then reuse of a seam M5 found.
+**No survivors → defer the unit against an ask the run files, recorded as its pick**, never the least-bad option.
+At the close, take the exit named by the close-decision table the unattended-run protocol of this repo points at.
 
 **A FACT-QUESTION is a fork a stated PROBE decides — the one kind a run may resolve without an owner.** Mark it
 with the `FACT-QUESTION · ` prefix the §8 readers recognise; legal only when the spec names the probe, the
@@ -205,12 +204,12 @@ and a red leg may be fixed inline: protocol §12. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by another: fix it, or park it with the reason. A pass that produced no
+is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
 change commits nothing and says so.
 
-**Parking, at any point.** Write the *question*, the *options you saw*, and the *reason you refused* into the
-build's authored record. A bare "parked" is indistinguishable from "forgotten", and M9 is where the owner gets the
-turn you did not take.
+**Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
+build's authored record, and go on. A unit an open row still holds is deferred against an ask the run files, and the
+rest lands. M9 is where the owner reads every pick.
 
 **`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
 sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
@@ -277,8 +276,8 @@ recording grammar before the next gate run**, or check 5 reds on a free-named fi
 `diff-review`, not a `spec-audit`: give it `**Serves:** diff-review <every id in the diff>` and do not let it stand
 in for the per-spec pass M4 owns — the two answer different questions and only one of them is about a design.
 
-Fix every blocker, and ONLY blockers: highs, mediums and lows carry to the exit, where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope is a
-park, not a waiver, and its unit does not close. Left-shift every confirmed finding — a regression gate, or a
+Fix every blocker, and ONLY blockers: highs, mediums and lows carry to the exit, where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope defers
+its unit against an ask, never a waiver, and the unit does not close. Left-shift every confirmed finding — a regression gate, or a
 `memory/gotchas/` class when the class cannot be gated; a finding fixed and not left-shifted returns.
 
 **Re-read the build README against the code before closing** — every owner ruling and every sentence naming a shipped mechanism. `readme_mechanism_drift` reports only the pairs that spell it identically; the fold owns the rest.
@@ -306,6 +305,7 @@ from, the line does not go in.**
 | decisions taken | every §8 `RESOLVED` mark across the spec set (M3) + the `memory/DECISIONS.md` rows this build minted + its commits' `Decided:` trailers (M10) |
 | asks filed and disposed | the index generator's `--asks --build <slug> --all` |
 | problems resolved | each review record's `## Verdict` line and its blockers/highs (M4, M8) + the bug classes the checklist selected |
+| picks | every picked `decision` row of the authored record, from `--status` |
 | open / parked | every `surfaced`-class parked entry in the authored record (M6) with question, options and reason, plus any recorded DoD override or directive waiver. `history`-class entries — a review round, say — are append-only sequence, carry no question, and are not the owner's to adjudicate |
 | repo state | branch · shas · gate verdict · under a mandate the phase claim and its witness |
 
@@ -320,12 +320,12 @@ Three deltas, and no others. The contract — mandate, run state, phases, witnes
 the unattended-run protocol of this repo, deliberately not paraphrased here.
 
 - **Nobody reads the transcript**, which is `minimal-prose`. Speak only when it changes what happens
-  next: a refusal, an abort, a park, the
+  next: a refusal, an abort, a pick, the
   wrap-up. Anything you would have said goes to a file — a park to the run-state file, a decision to the spec, a
   finding to a review record, any other choice to a `Decided: <the choice> — <why>` line, one per choice, in the
   commit's FINAL trailer block beside `Co-Authored-By:`, since git reads trailers nowhere else:
   `Decided: ran two legs, not the bar — the push boundary runs it`. **Never ask:** there is nobody to answer,
-  so a question is a stall. The substitutes are derive, ADOPT — `discoveries-adopted`, §11 — park and abort;
+  so a question is a stall. The substitutes are derive, ADOPT — `discoveries-adopted`, §11 — pick and abort;
   the protocol's §13 says which one per exit.
 - **The keepalive is yours on both ends** — the store is in-memory and session-scoped, so no script can reach it.
   Create it FIRST, reap it before the wrap-up. Both halves: protocol §5.
