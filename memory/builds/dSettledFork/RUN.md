@@ -9,12 +9,14 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dSettledFork-9=OPEN TOOL-dSettledFork-10=OPEN
+units-at-landing: TOOL-dSettledFork-1 TOOL-dSettledFork-3 TOOL-dSettledFork-2 TOOL-dSettledFork-4 TOOL-dSettledFork-5 TOOL-dSettledFork-6 TOOL-dSettledFork-7 TOOL-dSettledFork-8
 parked-surfaced: yes
 keepalive-reaped: yes
-gates-run: unattended-179783014720879918636-1683 010b47ce
+gates-run: unattended-17978332567143607948-1491 254f5ee8
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: cdb77256a77a35f4f335e51a0a796d64dd95d29b
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/sad-bardeen-c36b89
