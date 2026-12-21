@@ -593,7 +593,7 @@ def check_held(root) -> list:
         with_h = PLANT_FILES["a.py"] + "\n\ndef h():\n    return 4\n"
         m1 = write_commit(root, {"a.py": with_h}, "h on main")
         run_verb(run_population_write, root)
-        c2 = write_commit(root, {}, "the list re-rendered")
+        c2 = write_commit(root, {}, "the list written again")
         run_git(root, "remote", "add", "fx", "../no-remote")
         run_git(root, "update-ref", "refs/remotes/fx/main", c2)
         write_rows("a.py::h", ("a.py::g", m1))
