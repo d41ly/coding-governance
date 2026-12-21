@@ -17,6 +17,7 @@
 | [2026-12-20-build-TOOL-dLightToll-6-widen-6.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-6.md) | widen | — |
 | [2026-12-20-build-TOOL-dLightToll-6-widen-8.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-8.md) | widen | — |
 | [2026-12-21-build-TOOL-dLightToll-6-deviation-3.md](../build/2026-12-21-build-TOOL-dLightToll-6-deviation-3.md) | deviation | — |
+| [2026-12-21-build-TOOL-dLightToll-6-deviation-4.md](../build/2026-12-21-build-TOOL-dLightToll-6-deviation-4.md) | deviation | — |
 | [2026-12-21-build-TOOL-dLightToll-6-widen-10.md](../build/2026-12-21-build-TOOL-dLightToll-6-widen-10.md) | widen | — |
 | [2026-12-21-build-TOOL-dLightToll-6-widen-9.md](../build/2026-12-21-build-TOOL-dLightToll-6-widen-9.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
