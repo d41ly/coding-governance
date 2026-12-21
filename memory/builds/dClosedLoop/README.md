@@ -76,7 +76,7 @@ ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClos
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
 | [PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged](spec/2026-12-21-spec-PLAY-dClosedLoop-40.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 | [PLAY-dClosedLoop-41 — carries.py reads spec revisions only where used, in one batch](spec/2026-12-21-spec-PLAY-dClosedLoop-41.md) | — | 1 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-21 |
+| [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
 Records: 629 bound to this build, across 4 record folder(s).

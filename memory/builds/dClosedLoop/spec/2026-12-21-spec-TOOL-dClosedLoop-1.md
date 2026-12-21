@@ -1,6 +1,6 @@
 # TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob
 
-**Status:** INPROGRESS · rev-1 · 2026-12-21 · node a · Tier-1 · base 23232c52 · streams tooling · ratified 2026-12-21
+**Status:** CLOSED · rev-1 · 2026-12-21 · node a · Tier-1 · base 23232c52 · streams tooling · ratified 2026-12-21
 
 <!-- gen:spec-records -->
 
