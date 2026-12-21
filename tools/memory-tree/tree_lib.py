@@ -726,13 +726,43 @@ def read_adding_commits(root, pathspec, wanted) -> dict:
     return added
 
 
+def read_batch_objects(root, names):
+    """Yields `(name, kind, body)` for each of `names`, in order, from ONE `git cat-file --batch`: `kind`
+    the object's type and `body` its bytes, both None for a name git answers `missing` or `ambiguous`.
+
+    THE one parser of that stream in this module (TOOL-dLightToll-1 S7), which is bytes: each body is
+    sliced by its header's byte size, so the next header is read where it starts. No name starts no
+    process. A failed call, a stream ending before a name's header, or a header of no known shape is
+    `OSError` naming it. A name holding a line feed or a carriage return is the caller's to keep out."""
+    names = list(names)
+    if not names:
+        return
+    data = read_git_output(root, ("cat-file", "--batch"), "".join(f"{name}\n" for name in names).encode("utf-8"))
+    at = 0
+    for name in names:
+        end = data.find(b"\n", at)
+        if end < 0:
+            raise OSError(f"`git cat-file --batch` ended before {name}, so its blob cannot be read")
+        head, at = data[at:end], end + 1
+        if head.endswith((b" missing", b" ambiguous")):
+            yield name, None, None
+            continue
+        fields = head.rsplit(b" ", 2)
+        if len(fields) != 3 or not fields[2].isdigit():
+            raise OSError(f"`git cat-file --batch` answered `{head.decode('utf-8', 'replace')}` for {name}, "
+                          "so its blob cannot be read")
+        size = int(fields[2])
+        body, at = data[at:at + size], at + size + 1
+        yield name, fields[1].decode("ascii", "replace"), body
+
+
 def read_blobs_at(root, requests) -> dict:
     """`{(rev, path): text, or None}` for every `(rev, path)` pair, in ONE `git cat-file --batch`.
 
-    THE one `<rev>:<path>` bytes reader (TOOL-dTrueNorth-20 S33). THE STREAM IS BYTES: each body is
-    sliced by its header's byte size before it is decoded, because a stream decoded first is shorter
-    than its sizes after any multi-byte character and cuts the next blob short; then it is decoded as
-    UTF-8 with CRLF folded, as a working-tree read is. None for an object the rev does not hold
+    THE one `<rev>:<path>` bytes reader (TOOL-dTrueNorth-20 S33), over `read_batch_objects`. THE STREAM
+    IS BYTES: each body is sliced by its header's byte size before it is decoded, because a stream
+    decoded first is shorter than its sizes after any multi-byte character and cuts the next blob short;
+    then it is decoded as UTF-8 with CRLF folded, as a working-tree read is. None for an object the rev does not hold
     (`missing`, `ambiguous`), for one that is not a blob, its body skipped so the next header is read
     where it starts, and for one that is not UTF-8. A failed call, a stream ending before a request's
     header, or a header of no known shape is `OSError` naming it, never a partial answer.
@@ -757,24 +787,8 @@ def read_blobs_at(root, requests) -> dict:
             bodies[(rev, path)] = read_git_output(root, ("cat-file", "blob", spec))
         except OSError:
             bodies[(rev, path)] = None
-    data = read_git_output(root, ("cat-file", "--batch"),
-                           "".join(f"{rev}:{path}\n" for rev, path in sent).encode("utf-8")) if sent else b""
-    at = 0
-    for rev, path in sent:
-        end = data.find(b"\n", at)
-        if end < 0:
-            raise OSError(f"`git cat-file --batch` ended before {rev}:{path}, so its blob cannot be read")
-        head, at = data[at:end], end + 1
-        if head.endswith((b" missing", b" ambiguous")):
-            bodies[(rev, path)] = None
-            continue
-        fields = head.rsplit(b" ", 2)
-        if len(fields) != 3 or not fields[2].isdigit():
-            raise OSError(f"`git cat-file --batch` answered `{head.decode('utf-8', 'replace')}` for {rev}:{path}, "
-                          "so its blob cannot be read")
-        size = int(fields[2])
-        body, at = data[at:at + size], at + size + 1
-        bodies[(rev, path)] = body if fields[1] == b"blob" else None
+    for key, (_name, kind, body) in zip(sent, read_batch_objects(root, [f"{rev}:{path}" for rev, path in sent])):
+        bodies[key] = body if kind == "blob" else None
     out: dict = {}
     for key, body in bodies.items():
         try:
@@ -1307,6 +1321,7 @@ LEG_READERS = {
     "unfenced-head": ("tree_lib:extract_head_lines", None),
     "id-harvest": ("corpus_ids:extract_ids", "corpus_ids:derive_id_params"),
     "spec-head": ("design_lib:extract_spec_head", None),
+    "roster-ids": ("tree_lib:extract_roster_row", "tree_lib:derive_roster_params"),
 }
 LEG_TABLE = ("CREATE TABLE IF NOT EXISTS leg_row(blob TEXT, reader TEXT, version TEXT, payload TEXT, "
              "PRIMARY KEY (blob, reader, version))")
@@ -1370,6 +1385,49 @@ def extract_head_lines(text, _arg=None) -> dict:
     return {"head": list(itertools.islice(unfenced(text), BIND_HEAD_LINES))}
 
 
+def build_roster_re(families):
+    """The id pattern a roster is scanned with, `<FAMILY>-<slug>-<digits>` over `families`, its one builder
+    (TOOL-dLightToll-2 S1). The sequence is all DIGITS, for the reason `gen_build_index.rosters` gives. An
+    empty set is a ValueError, raised before the slug class is read."""
+    fam = "|".join(sorted(re.escape(f) for f in families))
+    if not fam:
+        raise ValueError("build-index: FAMILIES is empty, so no id can be recognised and every roster "
+                         "would render empty — which is also what a clean corpus looks like")
+    return re.compile(r"\b(?:" + fam + r")-((?:" + read_slug_class() + r"))-\d+\b")
+
+
+def extract_roster_ids(text: str, id_re) -> list:
+    """`[(id, slug), ...]`: the ids one file's prose contributes to rosters, in text order.
+
+    A `missing:` id declares that it has no record (TOOL-aMendedFleet-26), so it is blanked first and
+    joins no roster. The per-file half of `gen_build_index.rosters`, factored out so `check_staged_render()`
+    compares exactly what the renderer would read (TOOL-aTrimmedHook-1).
+    """
+    _marked, text = scan_missing_citations(text, id_re)
+    return [(mm.group(0), mm.group(1)) for mm in id_re.finditer(text)]
+
+
+def derive_roster_params(root) -> tuple:
+    """The `roster-ids` reader's params: `(pattern text, pattern)` over the FAMILIES of `root`'s conf, so a
+    changed family or slug class misses every older row. OSError where `root` holds no conf, ValueError
+    where the conf declares no family."""
+    conf = parse_conf(read_text(os.path.join(root, ".memory-tree.conf")), {})
+    id_re = build_roster_re({pair.split(":")[1] for pair in conf.get("FAMILIES", "").split() if ":" in pair})
+    return id_re.pattern, id_re
+
+
+def extract_roster_row(text, id_re) -> dict:
+    """The `roster-ids` reader: `{"ids": {slug: [id, ...]}}`, each list sorted with an id once, or
+    `{"undecodable": true}` for a blob that is not UTF-8. It holds nothing of a path, because one blob can
+    sit at two: which paths a roster reads stays in `gen_build_index.rosters`."""
+    if text is None:
+        return {"undecodable": True}
+    by_slug: dict = {}
+    for i, slug in extract_roster_ids(text, id_re):
+        by_slug.setdefault(slug, set()).add(i)
+    return {"ids": {slug: sorted(ids) for slug, ids in by_slug.items()}}
+
+
 def load_tag_index():
     """The playbook kit's `tag_index`, reached at call time through this kit's inline `resolve_kit_dir`;
     LookupError where that kit does not resolve."""
@@ -1414,7 +1472,8 @@ def read_rows_at(root, paths, reader) -> tuple:
     reader's current version is answered from the row; every other path, edited, staged, untracked or
     absent from git's index, is read through `read_text` and parsed, a `UnicodeDecodeError` handing the
     reader None and an `OSError` standing as `{"unreadable": "<message>"}`. A git read that fails, an
-    unborn HEAD say, parses every path."""
+    unborn HEAD say, parses every path. A stored payload that is not a JSON object, a torn one say, is a row
+    the index does not hold, so its path is parsed (TOOL-dLightToll-2 S5)."""
     fn, arg, version = load_leg_reader(reader, root)
     paths = list(dict.fromkeys(paths))
     blob_of: dict = {}
@@ -1434,9 +1493,12 @@ def read_rows_at(root, paths, reader) -> tuple:
     rows = rows or {}
     out = {}
     for p in paths:
-        payload = rows.get(held.get(p))
-        if payload is not None:
-            out[p] = json.loads(payload)
+        try:
+            product = json.loads(rows.get(held.get(p)))
+        except (TypeError, ValueError):   # no row, or a torn one
+            product = None
+        if isinstance(product, dict):
+            out[p] = product
             counts["index"] += 1
             continue
         counts["parsed"] += 1

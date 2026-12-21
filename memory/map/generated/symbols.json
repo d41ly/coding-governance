@@ -1248,6 +1248,16 @@
       "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
+      "id": "addFile",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "addFolder",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "addRequired",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -1721,6 +1731,11 @@
       "id": "add_resolver_layout",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "add_revision_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "add_row",
@@ -3708,6 +3723,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_batched_run",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
+    },
+    {
       "id": "build_bd_record",
       "kind": "function",
       "file": "tools/workflows/tier2-review.test.sh"
@@ -5523,6 +5543,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "build_roster_re",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "build_rotated_archive_re",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -6658,6 +6683,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "checkAbsent",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "checkAgentLines",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -7191,6 +7221,11 @@
       "id": "checkUnwalkableTarget",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkValue",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "checkWalk",
@@ -16343,6 +16378,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "deriveGrammarKey",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "deriveHandoffSlots",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -18491,6 +18531,11 @@
       "id": "derive_held_units",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "derive_history_state",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "derive_hold_lines",
@@ -20778,6 +20823,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_roster_params",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "derive_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -22198,6 +22248,11 @@
       "file": "tools/loop/claims.py"
     },
     {
+      "id": "derive_whole_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_why_chain",
       "kind": "function",
       "file": "tools/runtime/trace.py"
@@ -23215,7 +23270,12 @@
     {
       "id": "extract_roster_ids",
       "kind": "function",
-      "file": "tools/memory-tree/gen_build_index.py"
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "extract_roster_row",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "extract_row",
@@ -28783,6 +28843,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "parse_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "parse_time",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -30238,6 +30303,11 @@
       "file": "tools/runtime/run-lease.js"
     },
     {
+      "id": "readConfigFiles",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readConsoleText",
       "kind": "function",
       "file": "tools/runtime/visual-capture.js"
@@ -30286,6 +30356,11 @@
       "id": "readGeneratedIndexes",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readGrammar",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readGrantAuthority",
@@ -31313,6 +31388,16 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_batch_objects",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_batched_answer",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
+    },
+    {
       "id": "read_bg_key",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -31966,6 +32051,11 @@
       "id": "read_card_view",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "read_carried_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_carries_coverage",
@@ -34815,6 +34905,11 @@
     {
       "id": "read_kept_path",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "read_kept_path",
+      "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
@@ -36316,6 +36411,11 @@
       "id": "read_note_refs",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_noted",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "read_notice_line",
@@ -39883,6 +39983,11 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "read_stored_tallies",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_stored_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -40051,6 +40156,11 @@
       "id": "read_tail_value",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_tally_key",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "read_target",
@@ -42006,6 +42116,11 @@
       "id": "remove_ask_listing",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "remove_asks_child",
+      "kind": "function",
+      "file": "tools/chain-packet.py"
     },
     {
       "id": "remove_bg_key",
@@ -48973,6 +49088,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "resolve_revision_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "resolve_role_auth",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -51401,6 +51521,11 @@
       "id": "run_cov29_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_cp11",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
     },
     {
       "id": "run_cutoff_dates",
@@ -54016,6 +54141,11 @@
       "id": "run_pack",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "run_packet_checker",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "run_page_commands",
@@ -58798,6 +58928,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "scan_static_names",
+      "kind": "function",
+      "file": "tools/memory-tree/import_walk.py"
+    },
+    {
       "id": "scan_stdout",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
@@ -59651,6 +59786,11 @@
       "id": "set_git_held",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "set_grammar",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "set_grant_authority",
@@ -61988,6 +62128,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_process_answers",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "test_profile",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -62656,6 +62801,11 @@
       "id": "test_source_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "test_spec_greps_in_spec_order",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "test_spec_h1_anchors_the_id_it_defines",

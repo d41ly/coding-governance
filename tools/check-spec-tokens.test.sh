@@ -158,7 +158,11 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # reading; OWED: observed at the close.
 # RAISED 282 -> 284 by TOOL-aPiecewiseGrade-8: its two counter key-set arms after the PG4 block, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=284
+# RAISED 284 -> 289 by TOOL-dLightToll-1: its five carried-tally arms above the overlap arm, each
+# top-level. Counted by reading; OWED: observed at the close.
+# RAISED 289 -> 296 by TOOL-dLightToll-5: its seven packet-scope arms after the input-record arms, each
+# top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=296
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -1994,15 +1998,19 @@ revs = dl.read_spec_revisions(".", [path])[path]
 subprocess.run = real
 shown = subprocess.run(["git", "show", revs[-1][0] + ":" + path], capture_output=True).stdout.decode("utf-8").replace("\r\n", "\n")
 print("AC10 revisions", len(revs), "after", "equal" if revs[-1][2] == shown else "differs", "spawns", len(calls))
-seen, orig = [], dl.read_spec_revisions
-def recorded(root, paths):
+# TOOL-dLightToll-1: the carries join reads the stored tally, and reaches the one revision reader where
+# the store is off, so this probe turns the switch to regraded for its one call.
+import history_store
+seen, orig, mode = [], dl.read_spec_revisions, history_store.read_policy_mode
+def recorded(root, paths, *rest):
     seen.append(sorted(paths))
-    return orig(root, paths)
+    return orig(root, paths, *rest)
 dl.read_spec_revisions = recorded
+history_store.read_policy_mode = lambda repo: ("regraded", "")
 conf = dl.read_design_conf(".")
 design = dl.read_design(".", conf)
 specs, _st, skipped = cst.read_carries_specs(".", design, conf["SPEC_CARRIES_CUTOFF"], conf=conf)
-dl.read_spec_revisions = orig
+dl.read_spec_revisions, history_store.read_policy_mode = orig, mode
 print("AC12 one reader", dj.read_spec_revisions is orig and path in (seen[0] if seen else []))
 wont = "**Status:** WONTDO · rev-1 · 2026-09-02 · node t · Tier-2 · base 0123abcd\n\n" + open(path, encoding="utf-8").read()
 specs["dAlpha"].append(("memory/builds/dAlpha/spec/wontdo.md", wont, []))
@@ -2013,7 +2021,7 @@ check_rev_probe() {   # $1 label · $2 the probe line it must print
   case "$rev_out" in *"$2"*) echo "arm ok    $1"; pass=$((pass+1)) ;; *) echo "arm FAIL  $1 — expected the probe to print: $2"; printf '%s\n' "$rev_out" | tail -3; fail=$((fail+1)) ;; esac
 }
 check_rev_probe "read_spec_revisions reads bytes: the last revision after a multi-byte line equals git show, in two spawns" "AC10 revisions 3 after equal spawns 2"
-check_rev_probe "read_carries_specs and the deviation population read one revision reader" "AC12 one reader True"
+check_rev_probe "under regraded, read_carries_specs reaches the deviation population's one revision reader" "AC12 one reader True"
 check_rev_probe "scan_carries parses no status: a WONTDO carrier handed past the filter collides" "AC9 scan_carries parses no status True"
 check_rev_probe "the checker's SPEC_DATE is design_lib's one compiled pattern" "AC32 one date pattern True"
 # TOOL-aLightenedLoop-1 AC7 AC8 — check 29's staged read, in-process over the same fixture: with no
@@ -2486,6 +2494,70 @@ li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/inputs.bad" 2>&1); li_krc=$
 [ "$li_krc" = 1 ] && [ -z "$li_key" ]
 check_input_arm "LL3 AC7 --input-key over a record holding a popen line prints nothing and exits 1" $?
 
+# TOOL-dLightToll-5 AC1-AC4: THE PACKET JOIN'S SCOPE. Two live chain builds, tA and tB, over a stub
+# instrument that logs each slug it checks; tA's check ends only after tB's, or prints `alone` after ten
+# seconds, so `met` shows the two ran side by side. Staged RED at the close: a pool of one worker, the
+# scope test dropped, the unchecked slugs kept out of `seen_waived`, and the `packet` line dropped.
+d=$base/scope; scratch "$d"
+mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tA/prompts" "$d/memory/builds/tB/prompts"
+cat > "$d/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py" <<'STUB'
+import pathlib, sys, time
+slug, g = sys.argv[2], pathlib.Path(".git/pk")
+g.mkdir(exist_ok=True)
+with open(g / "runs", "a") as fh:
+    fh.write(slug + "\n")
+met = slug != "tA"
+for _ in range(100):
+    if met or (g / "done.tB").exists():
+        met = True
+        break
+    time.sleep(0.1)
+(g / f"done.{slug}").touch()
+print(f"packet: {slug} {'met' if met else 'alone'}")
+sys.exit(0 if (pathlib.Path(".git") / f"green.{slug}").exists() else 1)
+STUB
+for sc_b in tA tB; do
+  printf '# packet\n' > "$d/memory/builds/$sc_b/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+  printf '# run state\n\nphase: BUILDING\n' > "$d/memory/builds/$sc_b/RUN.md"
+done
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm scope --no-verify
+# Run the checker over the packet fixture, each argument one NAME=VALUE of its environment. It sets sc_out,
+# sc_rc, sc_hits (the hits' tails in print order, space-joined) and sc_runs (the slugs the instrument checked).
+run_packet_checker() {
+  rm -rf "$d/.git/pk"
+  sc_out=$(cd "$d" && env -u SPEC_TOKENS_PACKETS_OF -u SPEC_TOKENS_INPUTS "$@" "$PY" "$LINT" 2>&1); sc_rc=$?
+  sc_out=${sc_out//$'\r'/}
+  sc_hits=$(sed -n 's/.*\[packet\] .*exited 1: packet: \(.*\)$/\1/p' <<<"$sc_out" | tr '\n' ' ')
+  sc_runs=$(tr -d '\r' < "$d/.git/pk/runs" 2>/dev/null | tr '\n' ' ')
+}
+run_packet_checker A=1
+[ "$sc_rc" = 1 ] && [ "$sc_hits" = "tA met tB met " ] && [[ $sc_out$'\n' == *"2 live chain run(s) · 2 packet(s) checked"$'\n'* ]]
+check_input_arm "dLightToll-5 AC1 with no scope both packets run side by side and their hits keep the packets' order ($sc_rc, $sc_hits)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tA
+[ "$sc_rc" = 1 ] && [[ $sc_hits == "tA "* && $sc_hits != *tB* ]] && [ "$sc_runs" = "tA " ] \
+  && [[ $sc_out$'\n' == *"2 live chain run(s) · 1 packet(s) checked · only tA's, by SPEC_TOKENS_PACKETS_OF"$'\n'* ]]
+check_input_arm "dLightToll-5 AC2 a scope checks and reds on that build's packet alone, and the line names it ($sc_rc, $sc_runs)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne
+[ "$sc_rc" = 0 ] && [ ! -e "$d/.git/pk/runs" ] && [[ $sc_out$'\n' == *"0 packet(s) checked · only tOne's, by SPEC_TOKENS_PACKETS_OF"$'\n'* ]]
+check_input_arm "dLightToll-5 AC2 a scope naming a build with no packet checks none and says so ($sc_rc)" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tB SPEC_TOKENS_INPUTS="$base/scope.rec"
+li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/scope.rec" 2>&1); li_krc=$?
+[ "$sc_rc" = 1 ] && [ "$li_krc" = 1 ] && [ -z "$li_key" ] && [ "$(tr -d '\r' < "$d/.git/pk/runs")" = tB ]
+check_input_arm "dLightToll-5 AC4 the record of a run that checked a packet keys nothing and is not replayed" $?
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne SPEC_TOKENS_INPUTS="$base/scope.rec"
+li_key=$(cd "$d" && "$PY" "$LINT" --input-key "$base/scope.rec" 2>&1); li_krc=$?; li_key=${li_key//$'\r'/}
+[ "$li_krc" = 0 ] && [[ $li_key =~ ^[0-9a-f]{40}$ ]]
+check_input_arm "dLightToll-5 AC4 the record of a run that checked none prints one 40-hex digest" $?
+printf 'tB\t1\tabcdef12\tseeded\n' >> "$d/memory/project/spec-token-waivers.txt"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm waiver --no-verify
+run_packet_checker SPEC_TOKENS_PACKETS_OF=tOne
+[ "$sc_rc" = 0 ] && [[ $sc_out != *STALE* ]]
+check_input_arm "dLightToll-5 AC3 a waiver row for a live packet the scope left unchecked is not stale ($sc_rc)" $?
+: > "$d/.git/green.tB"
+run_packet_checker A=1
+[ "$sc_rc" = 1 ] && [[ $sc_out == *'STALE WAIVER `tB`'* ]]
+check_input_arm "dLightToll-5 AC3 the same row over a green packet is stale once every packet is checked ($sc_rc)" $?
+
 # TOOL-aPiecewiseGrade-1 AC2-AC7: THE INCREMENTAL MODE, a differential arm. A copy of the checker and of
 # the memory-tree kit sits in a fixture's tool root, so the kit step edits only the copy. Three live
 # specs across two builds, a CLOSED chain spec a carries design binds, and a packet stub that exits 1.
@@ -2664,6 +2736,132 @@ cst.scan_live_spec = drop
 sys.exit(cst.main([]))' "${PFX}check-spec-tokens.py") >"$po/fresh.out" 2>"$po/fresh.err"
 [ $? = 1 ] && grep -q KeyError "$po/fresh.err" && grep -q ao_bad "$po/fresh.err" && ! grep -q 'live spec(s) ·' "$po/fresh.out"
 check_input_arm "PG8 AC2 a fresh counts set lacking ao_bad raises KeyError naming it, with no summary line" $?
+
+# TOOL-dLightToll-1: THE CARRIED TALLY, over a copy of the carries-revs fixture, whose dAlpha-1 carries one
+# clause in each of its three revisions. Every answer is compared with `derive_whole_tallies`, which
+# counts the revision texts and shares no counting with the stored read, and each plant is made where the
+# product's own key puts it: with `parse_item` returning a body unread, the planted count must reach the
+# answer, or the arm graded nothing. The staged breaks, at the close, in design_lib.py: the `<` side
+# folded as +1, which reds the history arm; `derive_history_state` answering one constant, which reds the
+# shallow arm; and HEAD's sha resolved before the first log, which reds the digest arm. In
+# history_store.py: `parse_item` returning the body unread, which reds the plants arm.
+tl_d=$base/carries-tally; cp -r "$base/carries-revs" "$tl_d"
+cat > "$base/tally_probe.py" <<'PROBE'
+import json, os, pathlib, subprocess, sys
+path, kit = sys.argv[1:3]
+sys.path.insert(0, kit)
+import design_lib as dl
+import history_store as hs
+
+
+def run_git(*args, at="."):
+    return subprocess.run(["git", "-C", at, *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+def read_logged(at="."):
+    """The answer, and whether the read logged exactly once, over a symmetric difference."""
+    spans, real = [], subprocess.run
+
+    def run_recorded(argv, *a, **k):
+        if "log" in argv:
+            spans.append(argv[argv.index("--") - 1])
+        return real(argv, *a, **k)
+    subprocess.run = run_recorded
+    try:
+        return dl.read_carried_tallies(at, [path]), len(spans) == 1 and "..." in spans[0]
+    finally:
+        subprocess.run = real
+
+
+def read_whole(at="."):
+    return dl.derive_whole_tallies(at, [path])
+
+
+store = hs.resolve_store(".", "carried-clauses", [os.path.join(dl.KIT, n) for n in ("design_lib.py", "tree_lib.py")])
+hs.remove_tree(store.root)
+head = run_git("rev-parse", "HEAD")
+cold = dl.read_carried_tallies(".", [path])
+steps = [("cold", cold == read_whole() and cold[path]["n"] == 3 and len(cold[path]["ids"]) == 1)]
+
+
+def add_step(name):
+    got, ranged = read_logged()
+    steps.append((name, ranged and got == read_whole()))
+
+
+add_step("warm")
+run_git("reset", "-q", "--hard", "HEAD~1")
+add_step("reset")
+run_git("reset", "-q", "--hard", head)
+text = pathlib.Path(path).read_text(encoding="utf-8")
+pathlib.Path(path).write_text(text.replace("**Carries:** cl-", "Once carried: cl-"), encoding="utf-8", newline="\n")
+run_git("commit", "-qa", "--amend", "-m", "amended", "--no-verify")
+add_step("amended")
+print("TALLY history", [n for n, ok in steps if not ok])
+
+run_git("reset", "-q", "--hard", head)
+fields = [head, dl.resolve_revision_paths([path])[1], dl.derive_history_state(store.root.parents[2])]
+key = store.derive_key(fields)
+item, held, whole = store.derive_item_path(key), store.read(fields), read_whole()
+lie = held.replace('"n":3', '"n":7')
+clause = next(iter(whole[path]["ids"]))
+
+
+def write_plant(body, name=key, cut=0):
+    data = ("%s %s %d\n" % (hs.SCHEMA, name, len(body.encode()))).encode() + body.encode()
+    item.write_bytes(data[:len(data) - cut])
+
+
+wrong = [] if held != lie else ["the plant changes nothing"]
+for name, plant in (("stale", (lie, "0" * 64)), ("torn", (lie, key, 1)), ("list", ("[]",)), ("text", ("{not json",)),
+                    ("impossible", (json.dumps({path: {"n": 1, "ids": {clause: 2}}}),))):
+    write_plant(*plant)
+    if dl.read_carried_tallies(".", [path]) != whole:
+        wrong.append(name)
+write_plant(lie, "0" * 64)
+real, hs.parse_item = hs.parse_item, lambda data, _key: data.partition(b"\n")[2].decode()
+reached = dl.read_carried_tallies(".", [path])[path]["n"]
+hs.parse_item = real
+print("TALLY plants", wrong, "reached", reached)
+
+gone = "1" * 40
+shared = hs.HistoryStore(store.root, store.leg, store.code, "shared", True)
+store.write([gone, *fields[1:]], lie)
+store.write_tip(gone)
+shared.write_tip(gone)
+wrong = [] if dl.read_carried_tallies(".", [path]) == whole else ["unreachable tip"]
+wrong += [] if store.read_tip() == shared.read_tip() == head else ["tips not moved"]
+run_git("clone", "-q", "--depth", "1", pathlib.Path(".").absolute().as_uri(), "../carries-shallow")
+short = dl.read_carried_tallies("../carries-shallow", [path])
+run_git("fetch", "-q", "--unshallow", at="../carries-shallow")
+wrong += [] if short[path]["n"] == 1 else ["the clone was not shallow"]
+wrong += [] if dl.read_carried_tallies("../carries-shallow", [path]) == whole else ["shallow count kept"]
+print("TALLY unreachable and shallow", wrong)
+PROBE
+tl_path="$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md"
+tl_out=$(cd "$tl_d" && "$PY" "$base/tally_probe.py" "$tl_path" "$MEMORY_TREE" 2>&1)
+[[ $tl_out == *"TALLY history []"* ]]
+check_input_arm "dLightToll-1 a cold, a warm, a reset and an amended tally each equal the whole read, the last three from one ranged log" $?
+[[ $tl_out == *"TALLY plants [] reached 7"* ]]
+check_input_arm "dLightToll-1 a stale, torn, malformed or impossible item is a miss, and the plant reaches the answer where its header goes unread" $?
+[[ $tl_out == *"TALLY unreachable and shallow []"* ]]
+check_input_arm "dLightToll-1 a tip the repository lacks, and a shallow clone's count once the history arrives, are each read whole" $?
+[[ $tl_out == *"TALLY history []"*"reached 7"*"shallow []"* ]] || printf '%s\n' "$tl_out" | tail -5
+# The dispatch key: the digest of a warm read's input record stays across a commit that moves no spec and
+# moves at one that does. The record is taken by the checker's own trace, armed at its load.
+tl_rec=$base/tally.rec
+(cd "$tl_d" && SPEC_TOKENS_INPUTS="$tl_rec" "$PY" -c 'import importlib.util, sys
+s = importlib.util.spec_from_file_location("cst", sys.argv[1])
+cst = importlib.util.module_from_spec(s); s.loader.exec_module(cst)
+cst.load_design_lib().read_carried_tallies(".", [sys.argv[2]])' "$LINT" "$tl_path") >/dev/null 2>&1
+read_tally_key() { (cd "$tl_d" && "$PY" "$LINT" --input-key "$tl_rec" 2>/dev/null | tr -d '\r'); }
+tl_one=$(read_tally_key)
+git -C "$tl_d" commit -q --allow-empty -m empty --no-verify; tl_two=$(read_tally_key)
+printf '\nOne more line.\n' >> "$tl_d/$tl_path"; git -C "$tl_d" commit -qam moved --no-verify; tl_three=$(read_tally_key)
+[[ $tl_one =~ ^[0-9a-f]{40}$ ]] && [ "$tl_one" = "$tl_two" ]
+check_input_arm "dLightToll-1 a warm read's input record keeps its digest across an empty commit" $?
+[[ $tl_three =~ ^[0-9a-f]{40}$ ]] && [ "$tl_three" != "$tl_one" ]
+check_input_arm "dLightToll-1 the same record's digest moves at a commit that changes the spec" $?
 
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to

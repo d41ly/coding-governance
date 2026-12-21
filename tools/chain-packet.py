@@ -1,34 +1,52 @@
 #!/usr/bin/env python3
 """chain-packet.py — the front door for a chain build's packet (TOOL-aBatchedPacket-1).
 
-It runs the dClosedLoop packet instrument's own `main` with two of its reads answered in-process,
-so `--check` and `--write` stop spawning one git process per spec revision. No instrument byte
-moves, and every line printed on stdout is the instrument's own.
+It runs the dClosedLoop packet instrument's own `main` with four of its reads answered by the door,
+so `--check` and `--write` stop spawning one git process per spec revision and per record of a chain
+run. No instrument byte moves, and every line printed on stdout is the instrument's own.
 
 Usage (from the worktree root, as the instrument is run):
   python chain-packet.py --write <slug> | --check <slug> | --fixture [...]
-      the instrument's own arguments, handed to its own `main` with the two reads installed
+      the instrument's own arguments, handed to its own `main` with the four reads installed
   python chain-packet.py --parity <slug>
-      render the packet the instrument's way, then with the two reads installed, in one process,
+      render the packet the instrument's way, then with the four reads installed, in one process,
       and compare path, bytes and any refusal; exit 0 identical, 1 different. It costs the
       instrument's walk once
   python chain-packet.py <anything else>
       the instrument as a child with the same arguments (`--repin` goes this way, unchanged)
 
-The two reads:
+The four reads:
   the coverage report  the instrument's child `carries.py --report <slug>` is answered by the
                        carries module's own `design`, `join` and `report` over each chain spec's
                        working-tree text with an empty revision list. `report` reads no revision.
                        If that render raises, the instrument's own child runs instead.
-  the parent specs     each `git show <ref>:<path>` of `schedule.py#tree_state` is answered from
+  the open asks        the instrument's child `gen_build_index.py --asks` is started before
+                       anything else, so it runs beside the rest, and its exit status, stdout and
+                       stderr go to the one call that asks for exactly that command. Any other call
+                       runs the real command. A child nobody read is killed at exit.
+  the parent specs     each `git show <ref>:<path>` made through `schedule.py#git` is answered from
                        one `tree_lib.py#read_blobs_at` call per parent build. A path the batch
-                       cannot answer is read by the instrument's own `git`. That reader runs its
-                       git less the variables `tree_lib.GIT_ENV_LEAKS` names, and the instrument's
-                       git runs under them. So with any of them set this read is not installed, the
-                       instrument's own git reads the parent specs, and one stderr line says so:
-                       `chain-packet: <NAME>[, <NAME>] set, so the parent specs are read by the
-                       instrument's own git`. The coverage report read stays installed, and
-                       `--parity` takes the same branch.
+                       cannot answer is read by the instrument's own `git`. No call reaches this
+                       read at today's schedule blob: the comment beside it below says why.
+  the run reads        each `git -C <dir> show <40 hex>:<path>` and each `git -C <dir> rev-parse
+                       --verify --quiet <40 hex>^{commit}`, which the chain derivation makes once
+                       per record at each run's base, is answered from one `git cat-file --batch`
+                       process, the kit's `history_store.py#BatchReader`. It is answered through a
+                       stand-in at the standard library's `subprocess.run`, for this process alone.
+
+THE ANSWER RULE of the run reads. The stand-in answers a call only when its argument list, its
+keywords, its directory and the object it names are ones it can answer byte for byte as git does:
+`read_batched_answer` states each condition. Every other call, and every call on which answering
+raises, goes to the real `subprocess.run` untouched, so a missing path, a folder and a failed
+decode end in git's own exit status, stderr and exception.
+
+THE SWITCH-OFF. Both batch readers run their git less the variables `tree_lib.GIT_ENV_LEAKS` names,
+and the instrument's git runs under them. So with any of them set neither the parent specs nor the
+run reads are installed, the instrument's own git makes them, and one stderr line says so:
+`chain-packet: <NAME>[, <NAME>] set, so the parent specs and the run reads are read by the
+instrument's own git`. With `history_store.py` failing to load, the run reads alone are left to the
+instrument, and a line of the same shape names the error. The other two reads stay installed, and
+`--parity` takes the same branches.
 
 THE FALLBACK. The shortcuts are bound to content: `INSTRUMENT_BLOBS` holds the git blob id of each
 instrument whose internals they rely on, compared with the file's bytes BEFORE anything is loaded.
@@ -52,21 +70,29 @@ the other modules the instrument loads, which run as they stand on both paths; s
 the instrument's own reading is right. A caller who runs the instrument directly gets the same
 bytes, slowly.
 
+Nor, on the run reads and the asks (TOOL-dLightToll-4): a change to `BatchReader`'s own reading,
+which no blob binds and only the suite's arm CP10 and `--parity` see; git's stderr on a call that
+succeeds, which the answer gives as empty; a call's `timeout`, which the batch does not keep; and the
+tree moving during a run, since the asks are read at the start and the rest after.
+
 Nor, on the git environment (TOOL-aBatchedPacket-2): a git variable outside `GIT_ENV_LEAKS`, a
 graft file among them, under which the batch reader and the instrument's git still run under
 different environments, since the door declines only on the twelve names the kit's reader strips;
 whether a leak variable that is set is harmless, since the door declines on presence, so such a
-run reads the parents the slow way; and the report read under a foreign git directory, which reads
+run makes both git reads the slow way; and the report read under a foreign git directory, which reads
 working-tree files on both paths. The suite's arm CP8 compares the parent read's cached answers
 with git's own, and its arm CP9 runs the door and the instrument under a foreign `GIT_DIR`. What
 those arms and the suite's fixture leave unchecked, a parent spec that is not UTF-8 in CP8 and the
 records the leg skips under changed mode among them, is stated in the suite's header.
 """
+import atexit
 import hashlib
 import importlib.util
 import os
+import re
 import subprocess
 import sys
+import threading
 import types
 from pathlib import Path
 
@@ -81,7 +107,10 @@ INSTRUMENT_BLOBS = {
     # instrument's path; the report call's argument shape in `derive_sources`,
     # `[sys.executable, INSTRUMENTS[0], "--report", slug]`, of whose result it reads `returncode`,
     # `stderr` and `stdout.strip()`; `main`, `render_packet`, `Refusal`, `Unmeasured`; and the two
-    # `lru_cache` readers `read_tree` and `read_asks`.
+    # `lru_cache` readers `read_tree` and `read_asks`. `read_asks`'s one child,
+    # `[sys.executable, "<prefix>/memory-tree/gen_build_index.py", "--asks", "--build", "dClosedLoop",
+    # "--json"]`, run from the worktree root with `capture_output=True, text=True, encoding="utf-8"`
+    # and `env=UTF8`, the module's own mapping, which `set_reads` starts early and answers once.
     "packet": "cab3bff165a1bb61a5854f58d350912e79a7b34b",
     # `design()` returning `(builds, nodes, retired)`; `join(builds, nodes, retired, specs, only)`,
     # whose second result is the carriers and whose one read of a revision list sits under
@@ -95,6 +124,11 @@ INSTRUMENT_BLOBS = {
     "schedule": "6184e5717b5909ebff84695a6d317548b6ab2ff5",
 }
 FAST_MODES = ("--write", "--check", "--fixture")
+# The operands the run reads answer. git resolves a `./` or `../` path against the working directory,
+# the batch protocol is framed by lines, and a NUL would cut the batch's question short.
+SHOW_SPEC = re.compile(r"[0-9a-f]{40}:(?!\.\.?/)[^\r\n\0]+")
+COMMIT_SPEC = re.compile(r"[0-9a-f]{40}\^\{commit\}")
+READ_KEYS = frozenset(("capture_output", "text", "encoding", "errors", "env", "timeout"))
 
 
 # >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
@@ -186,13 +220,89 @@ def run_report(carries, slug):
     return carries.report(slug, builds, nodes, specs, carriers) + "\n"
 
 
+def read_batched_answer(reader, lock, args, keys):
+    """The CompletedProcess git would give for `subprocess.run(args, **keys)`, or None for a call that
+    is not one of the two run reads or that `reader` cannot answer byte for byte. It may raise."""
+    if not isinstance(args, list) or args[:2] != ["git", "-C"] or set(keys) - READ_KEYS \
+            or keys.get("capture_output") is not True or keys.get("env") is not None:
+        return None
+    if len(args) == 5 and args[3] == "show" and SHOW_SPEC.fullmatch(args[4]):
+        want = "blob"
+    elif len(args) == 7 and args[3:6] == ["rev-parse", "--verify", "--quiet"] and COMMIT_SPEC.fullmatch(args[6]):
+        want = "commit"
+    else:
+        return None
+    text = keys.get("text") is True and keys.get("encoding") == "utf-8"
+    # An `encoding` or `errors` with no `text` switches the real call to text too, so it is not bytes.
+    if not text and any(keys.get(k) for k in ("text", "encoding", "errors")):
+        return None
+    if not os.path.samefile(args[2], reader.repo):
+        return None
+    # One stream, one question at a time. The reader's own single spawns pass an `env`, so they
+    # were handed over above and never wait on this lock.
+    with lock:
+        got = reader.read_reply(args[-1], want == "commit")
+    if got is None or got[0][1] != want:
+        return None
+    out = got[1] if want == "blob" else got[0][0].encode("ascii") + b"\n"
+    if not text:
+        return subprocess.CompletedProcess(args, 0, out, b"")
+    errors = keys.get("errors")
+    out = out.decode("utf-8", "strict" if errors is None else errors)
+    return subprocess.CompletedProcess(args, 0, out.replace("\r\n", "\n").replace("\r", "\n"), "")
+
+
+def build_batched_run(reader, real):
+    """A stand-in for `subprocess.run`: the run reads from `reader`, every other call from `real`."""
+    lock = threading.Lock()
+
+    def run_batched(*a, **k):
+        if len(a) == 1:
+            try:
+                done = read_batched_answer(reader, lock, a[0], k)
+            except Exception:       # whatever it is, the failure must be git's own
+                done = None
+            if done is not None:
+                return done
+        return real(*a, **k)
+
+    return run_batched
+
+
+def remove_asks_child(unread, readers):
+    """End what `set_reads` started and nobody ended: the asks child not yet read, the batch process."""
+    for child in unread:
+        child.kill()
+        child.wait()
+        child.stdout.close()
+        child.stderr.close()
+    for reader in readers:
+        reader.remove()
+
+
 def set_reads(packet, tree_lib):
-    """Install the two reads: `packet.subprocess` and `schedule.git` rebound, no file changed."""
+    """Install the four reads: `packet.subprocess`, `schedule.git` and this process's
+    `subprocess.run` rebound, no file changed."""
     carries, schedule = packet.carries, packet.schedule
     git = schedule.git
     cache = {}
+    unread, readers = [], []
+    atexit.register(remove_asks_child, unread, readers)
+    asks_keys = {"capture_output": True, "text": True, "encoding": "utf-8", "env": packet.UTF8}
+    asks = None
+    try:    # the instrument spells the path from the worktree root, which holds the tool root
+        index = Path(tree_lib.__file__).with_name("gen_build_index.py").relative_to(HERE.parent)
+        asks = [sys.executable, index.as_posix(), "--asks", "--build", "dClosedLoop", "--json"]
+        unread.append(subprocess.Popen(asks, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                       text=True, encoding="utf-8", env=packet.UTF8))
+    except (OSError, ValueError):
+        pass        # nothing is unread, so the instrument's own call runs the command
 
     def run(args, *a, **k):
+        if unread and args == asks and not a and k == asks_keys:
+            child = unread.pop()
+            out, err = child.communicate()
+            return subprocess.CompletedProcess(args, child.returncode, out, err)
         if isinstance(args, list) and len(args) == 4 \
                 and args[:3] == [sys.executable, packet.INSTRUMENTS[0], "--report"]:
             try:
@@ -218,16 +328,25 @@ def set_reads(packet, tree_lib):
             return cache[args[1]]
         return git(*args, check=check)
 
-    # The real module, attribute for attribute, with `run` answering the report call.
+    # The real module, attribute for attribute, with `run` answering the report and the asks call.
     packet.subprocess = types.SimpleNamespace(**{**vars(subprocess), "run": run})
-    # read_blobs_at runs its git less GIT_ENV_LEAKS and the instrument's git runs under them, so
-    # with one set the two could read different repositories: the instrument's own git stays.
+    # Both batch readers run their git less GIT_ENV_LEAKS and the instrument's git runs under them,
+    # so with one set the two could read different repositories: the instrument's own git stays.
     leaks = [name for name in tree_lib.GIT_ENV_LEAKS if name in os.environ]
     if leaks:
-        print(f"chain-packet: {', '.join(leaks)} set, so the parent specs are read by the "
-              "instrument's own git", file=sys.stderr)
+        print(f"chain-packet: {', '.join(leaks)} set, so the parent specs and the run reads are read "
+              "by the instrument's own git", file=sys.stderr)
         return
     schedule.git = read_git
+    try:
+        history_store = load_module("history_store", Path(tree_lib.__file__).with_name("history_store.py"))
+    except Exception as e:
+        print(f"chain-packet: history_store.py did not load ({type(e).__name__}), so the run reads are "
+              "read by the instrument's own git", file=sys.stderr)
+        return
+    # Absolute, because the chain derivation changes the working directory while it loads its kits.
+    readers.append(history_store.BatchReader(os.getcwd()))
+    subprocess.run = build_batched_run(readers[0], subprocess.run)
 
 
 def render_outcome(packet, slug):

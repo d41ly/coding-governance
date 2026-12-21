@@ -132,8 +132,8 @@ key, read across their line wraps.
          build commit and a live-only join would lose each carrier as its unit closed.
          The carries join reads each status through the generator's header grammar, a header it
          cannot parse set apart and counted as unparsed, and each history through
-         `read_spec_revisions`, the revision reader the deviation population reads too
-         (TOOL-dTrueNorth-16). A hit names
+         `read_carried_tallies`, how many revisions a spec has and how many carried each clause, read
+         from the history store's tally and extended by the revisions since (TOOL-dLightToll-1). A hit names
          its arm: malformed, unbound, withdrawn, ghost, crossbuild, stale and stopped per spec,
          ambiguous, parts and token per clause; its token is `carries <- <arm>:<ref>`, so a `[path]`
          waiver row on a bare spec path never takes one. The exit arms, uncarried and node, are
@@ -198,7 +198,9 @@ key, read across their line wraps.
          spelled here. None tracked, the join prints that it is off and grades nothing; more than
          one refuses. When `chain-packet.py` sits beside this file the check runs through that
          front door, which hands the same arguments to the instrument's own `main`, and the reason
-         keeps its words (TOOL-aBatchedPacket-1). Its line prints on every run. What it does NOT see: a LANDING record's packet,
+         keeps its words (TOOL-aBatchedPacket-1). The checks run side by side, at most four at once,
+         and their hits keep the packets' order. SPEC_TOKENS_PACKETS_OF below names the one build whose
+         packet is checked. Its line prints on every run. What it does NOT see: a LANDING record's packet,
          because deriving LANDED asks the remote and a join on an unguarded leg reads no network; a
          run whose `RUN.md` this tree does not hold, or whose `RUN.md` carries no phase line; and
          anything the instrument itself does not check, which its own docstring lists.
@@ -282,7 +284,20 @@ environment delta. It only records: stdout and the exit status are the same with
 A variable and not a flag, so a declared checker that does not know it ignores it. --input-key
 (S5) hashes the record's bytes and the replay of each line against the tree as it is NOW, prints
 the 40-hex digest and exits 0; a record that does not parse, or holds a subprocess the wrapper did
-not see, prints nothing and exits 1. The unattended driver keys its spec-token cache on it.
+not see, prints nothing and exits 1. So does the record of a run that checked a packet: it holds one
+`packet` line per packet, refused before any line is replayed, because a replay would render the
+packet again (TOOL-dLightToll-5). The unattended driver keys its spec-token cache on it.
+
+  SPEC_TOKENS_PACKETS_OF=<slug> python <prefix>/check-spec-tokens.py   # check that build's packet alone
+
+SPEC_TOKENS_PACKETS_OF (TOOL-dLightToll-5) set and not empty makes the packet join check the packet of
+the build <slug> and no other. Every live run is still counted, the join's line names the slug and the
+variable, and a waiver row naming a live packet this run left unchecked is not called stale. A slug
+with no live packet checks none. Every other join runs whole, and --spec does not read it. Unset or
+empty, every live packet is checked, as the bar's leg runs it. A variable and not a flag, for
+SPEC_TOKENS_INPUTS's reason. The unattended driver sets it to the dispatched build, because it refuses
+a dispatch only on hits under that build's own folder. What it does NOT check: a bar run from a shell
+that exports it checks one packet, which the join's line says and no leg refuses.
 
   SPEC_TOKENS_CACHE=<dir> SPEC_TOKENS_CACHE_NEXT=<new> python <prefix>/check-spec-tokens.py    # reuse each live spec's grading
 
@@ -306,6 +321,7 @@ check, so a forged entry can hide a finding from a cached run and never from the
 """
 import atexit
 import base64
+import concurrent.futures
 import datetime
 import functools
 import hashlib
@@ -1305,11 +1321,11 @@ extract_gates = load_design_lib().extract_gates if DESIGN_LIB else None
 def read_carries_specs(root, design, cutoff, files=None, conf=None, pre=None):
     """THE CARRIES JOIN'S POPULATION (TOOL-dTrueNorth-2): `(specs, statuses, skipped)`.
 
-    `specs` is `{build: [(path, text, revisions)]}`, the shape `scan_carries` reads: every TRACKED spec
+    `specs` is `{build: [(path, text, tally)]}`, the shape `scan_carries` reads: every TRACKED spec
     `design_lib.scan_chain_specs` selects for the view's chain builds at or after `cutoff`, its
-    working-tree text, and its text after every non-merge commit that changed it, oldest first, from
-    `design_lib.read_spec_revisions`, the one reader the deviation population reads too (S12); its
-    deletion, a revision with no text, is skipped. `statuses` maps each kept path to its status.
+    working-tree text, and its row of `design_lib.read_carried_tallies`, `{"n", "ids"}` over every
+    non-merge commit that changed it and left it a text, `{}` where none did (TOOL-dLightToll-1 S6).
+    `statuses` maps each kept path to its status.
 
     THE CARRIES JOIN'S WONTDO FILTER (TOOL-dTrueNorth-16 S9), one of two: `main` sets a WONTDO spec apart
     for the arm-labels join with `WONTDO_STATUS`, a header regex, so a header the grammar below refuses
@@ -1324,11 +1340,10 @@ def read_carries_specs(root, design, cutoff, files=None, conf=None, pre=None):
     same arguments, taken as read so the status pass runs once; None reads it here.
     """
     texts, statuses, skipped = pre or read_carries_texts(root, design, cutoff, files, conf)
-    history = load_design_lib().read_spec_revisions(pathlib.Path(root), list(texts))
+    tallies = load_design_lib().read_carried_tallies(pathlib.Path(root), list(texts))
     specs = {}
     for p, (build, text) in texts.items():
-        specs.setdefault(build, []).append((p, text, [after for _sha, _before, after in history.get(p, [])
-                                                      if after is not None]))
+        specs.setdefault(build, []).append((p, text, tallies[p]))
     return specs, statuses, skipped
 
 
@@ -1367,15 +1382,15 @@ def read_carries_texts(root, design, cutoff, files=None, conf=None):
 
 def scan_carries(design, specs, exit_mode=False):
     """THE CARRIES JOIN (TOOL-dTrueNorth-2), a pure function over the design `read_design` returns and
-    `specs`, `{build: [(path, text, revisions)]}`, the shape `read_carries_specs` reads and the
-    instrument's `fixture()` builds. Its arms are the instrument's join (`carries.py:225-290`) arm for
-    arm, each finding `(where, arm, ref, why)`: `where` is the spec path for a per-spec arm and the
-    build for a per-clause or exit arm, `ref` the clause id, the node or the spec path.
+    `specs`, `{build: [(path, text, tally)]}`, the shape `read_carries_specs` reads. Its arms are the
+    instrument's join (`carries.py:225-290`) arm for arm, each finding `(where, arm, ref, why)`: `where`
+    is the spec path for a per-spec arm and the build for a per-clause or exit arm, `ref` the clause id,
+    the node or the spec path.
 
       per spec    malformed, a binding line the parser refuses, after which the spec contributes no
                   binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
-                  stale · stopped, a clause an earlier revision carried, each read with
-                  strict=False, that this text neither carries nor releases
+                  stale · stopped, a clause the spec's tally counts an earlier revision carrying
+                  that this text neither carries nor releases; an empty tally stops nothing
       per clause  ambiguous, two whole carriers or two pinned hashes · parts, not 1 to n · token, a
                   backticked name of the clause in none of its carriers, read from whichever build's
                   folder holds each carrier
@@ -1404,7 +1419,7 @@ def scan_carries(design, specs, exit_mode=False):
                 findings.append((path, "malformed", path, str(e).replace("\n", " ")))
     moved_to = {(x["clause"], x["to"]) for bs in bindings.values() if bs for x in bs if x["kind"] == "moved"}
     for b, items in specs.items():
-        for path, text, revs in items:
+        for path, text, tally in items:
             bs = bindings.get(path)
             if bs is None:
                 continue
@@ -1435,14 +1450,12 @@ def scan_carries(design, specs, exit_mode=False):
                     findings.append((path, "stale", cid, f"pins {cid}@{h}, and the clause's text in the view "
                                      f"hashes {cur} (a stale pin)"))
                 carriers.setdefault(("clause", cid), []).append((path, kind, h))
-            if revs:
-                seen = [{y["clause"] for y in dl.parse_binding_lines(r, path, strict=False)
-                         if y["kind"] == "carries" and y["clause"]} for r in revs]
+            if tally:
                 now = {x["clause"] for x in carried if x["clause"]}
                 released = {x["clause"] for x in bs if x["kind"] in CARRIES_RELEASES}
-                for cid in sorted(set().union(*seen) - now - released):
+                for cid in sorted(set(tally["ids"]) - now - released):
                     findings.append((path, "stopped", cid, f"stopped carrying {cid}, which "
-                                     f"{sum(cid in s for s in seen)} of the {len(revs)} revision(s) read carried, "
+                                     f"{tally['ids'][cid]} of the {tally['n']} revision(s) read carried, "
                                      "with no move, retirement or deferral recorded"))
     for (kind, ref), cs in sorted(carriers.items()):
         if kind != "clause":
@@ -1906,13 +1919,19 @@ WONTDO_STATUS = re.compile(r"^\*\*Status:\*\*\s*WONTDO", re.M)
 PACKET_INSTRUMENT = re.compile(r"memory/builds/dClosedLoop/build/[^/]*-build-([^/]+)-packet\.py")
 # TOOL-aBatchedPacket-1: the instrument's front door, run in its place when it sits beside this file.
 PACKET_DOOR = "chain-packet.py"
+PACKET_WORKERS = 4   # packets checked at once (TOOL-dLightToll-5)
 LIVE_EXCLUDED = ("LANDED", "ABORTED", "LANDING")
 RUN_PHASE = re.compile(r"^phase: (\S+)", re.M)
 
 
-def scan_live_packets(root, files):
-    """(hits, live, checked) over every chain build whose run is live, or None with no instrument
-    tracked. More than one instrument tracked is a ValueError: picking one would grade by accident."""
+def scan_live_packets(root, files, only=""):
+    """(hits, live, checked, unchecked) over every chain build whose run is live, or None with no
+    instrument tracked. More than one instrument tracked is a ValueError: picking one would grade by
+    accident. With `only` set, that build's packet alone is checked and `unchecked` is the set of the
+    other live slugs (TOOL-dLightToll-5 S1). The checks run side by side and the hits keep the packets'
+    order. Each adds a `packet` line to the input record before the pool starts, so `--input-key`
+    refuses that record: a replay would render the packet again, and the threads share the trace's
+    unlocked `depth`, which must never decide a key."""
     inst = sorted(f for f in files if PACKET_INSTRUMENT.fullmatch(f))
     if not inst:
         return None
@@ -1925,7 +1944,7 @@ def scan_live_packets(root, files):
         m = shape.fullmatch(f)
         if m:
             packets.setdefault(m.group(1), f)
-    hits, live, checked = [], 0, 0
+    todo, live, unchecked = [], 0, set()
     for slug, packet in packets.items():
         run_md = root / "memory" / "builds" / slug / "RUN.md"
         if not run_md.is_file():
@@ -1934,15 +1953,21 @@ def scan_live_packets(root, files):
         if not phases or phases[-1] in LIVE_EXCLUDED:
             continue
         live += 1
+        if only and slug != only:
+            unchecked.add(slug)
+            continue
         door = HERE / PACKET_DOOR
-        cmd = [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]
-        p = subprocess.run(cmd, cwd=root, capture_output=True)
-        checked += 1
+        todo.append((slug, packet, [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]))
+        add_input_line("packet", slug=slug)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=PACKET_WORKERS) as pool:
+        done = list(pool.map(lambda t: subprocess.run(t[2], cwd=root, capture_output=True), todo))
+    hits = []
+    for (slug, packet, _argv), p in zip(todo, done):
         if p.returncode:
             out = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n").splitlines()
             summary = out[0] if out else "(no output)"
             hits.append((packet, "packet", slug, f"packet.py --check exited {p.returncode}: {summary}"))
-    return hits, live, checked
+    return hits, live, len(todo), unchecked
 
 
 def read_named_specs(root, args):
@@ -2531,8 +2556,9 @@ def main(argv):
             hits.append((where, "carries", f"carries <- {arm}:{ref}", why))
 
     # The tenth join (TOOL-dGroundRules-63): each live chain run's packet, by its own instrument.
+    only = os.environ.get("SPEC_TOKENS_PACKETS_OF", "") if named_specs is None else ""
     try:
-        pk = scan_live_packets(root, files) if named_specs is None else None
+        pk = scan_live_packets(root, files, only) if named_specs is None else None
     except ValueError as exc:
         print(f"spec-tokens: REFUSING — the packet join cannot name its instrument: {exc}")
         return 1
@@ -2553,6 +2579,9 @@ def main(argv):
     for h in hits:
         if h[2] in waivers:
             seen_waived.add(h[2])
+    # A live packet SPEC_TOKENS_PACKETS_OF left unchecked may still red, so its row is not called stale.
+    if pk is not None:
+        seen_waived |= pk[3]
 
     stale = []
     # Under --spec a row no NAMED spec produces is not stale: some other spec may produce it.
@@ -2659,7 +2688,8 @@ def main(argv):
     elif pk is None:
         print("spec-tokens: packet join · off · no packet instrument")
     else:
-        print(f"spec-tokens: packet join · {pk[1]} live chain run(s) · {pk[2]} packet(s) checked")
+        print(f"spec-tokens: packet join · {pk[1]} live chain run(s) · {pk[2]} packet(s) checked"
+              + (f" · only {only}'s, by SPEC_TOKENS_PACKETS_OF" if only else ""))
     # The supersede join's line, on every run, off included: it grades no tracked spec on its landing day,
     # so this line is what keeps that zero from reading as coverage. Its tail carries `live spec(s) ·` for
     # the hands-off line's reason: `--dispatch` filters its refusal diagnosis on that text.

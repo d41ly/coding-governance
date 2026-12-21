@@ -8,7 +8,7 @@
 .githooks/straggler-guard.test.sh	heredoc-source	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 skills/session-kickoff/manifest-check.sh	tab-ifs-read	4	c73e34154186571ed3862a7bf3821f08c944ea2f	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-4
 tools/check-hook-destinations.sh	tab-ifs-read	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/check-spec-tokens.test.sh	heredoc-source	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/check-spec-tokens.test.sh	heredoc-source	3	c1f6a51b5814a5d21c22256322f2fceded5e0100	widened:2026-12-20-build-TOOL-dLightToll-1-widen-7
 tools/check-template-size.sh	tab-ifs-read	2	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-wiring.test.sh	heredoc-source	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	heredoc-source	2	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
