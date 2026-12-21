@@ -42,7 +42,7 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.gate-guard.run-lease.park"]
 budget = "block"
-text = "If no resolver the mandate delegates can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added; a question the protocol lets you decide is decided instead: take the option that makes no measured observable worse, and record why."
+text = "An unattended run never asks: the question is yours to decide. Take the option that makes no measured observable worse and run the route line with `--item \"<the question, and its options>\" --reason \"<why this option>\" --pick \"<the option taken>\"` added, then go on. Only an act of the list under the protocol heading \"What still waits for the owner\" is withheld, under its class, and the run goes on with the units it does not name: run the route line with `--item \"<the question, and its options>\" --reason \"<why the run may not decide it>\" --withheld <owner-refusal|safety|permission|spending|others-work>` added."
 help = "A question the run cannot decide is parked, so the run goes on to its next READY unit or holds rather than stalling."
 owner = "dWellOiledMachine"
 
@@ -63,7 +63,7 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.gate-guard.run-lease.unread"]
 budget = "block"
-text = "If the run is live and no delegated resolver can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added, and the run goes on to its next READY unit or holds."
+text = "An unattended run never asks: the question is yours to decide. Take the option that makes no measured observable worse and run the route line with `--item \"<the question, and its options>\" --reason \"<why this option>\" --pick \"<the option taken>\"` added, then go on. Only an act of the list under the protocol heading \"What still waits for the owner\" is withheld, under its class, and the run goes on with the units it does not name: run the route line with `--item \"<the question, and its options>\" --reason \"<why the run may not decide it>\" --withheld <owner-refusal|safety|permission|spending|others-work>` added."
 help = "With the liveness unread the run may still be live, so the remedy is the park verb, which never stalls it."
 owner = "dWellOiledMachine"
 
