@@ -11227,7 +11227,8 @@ run_handoff() { # slug · code · reason · reaped · unreachable
   # S5 - a decision hand-off hands the owner a QUESTION, and the question is a decision row still OPEN: a fork
   # the run picked is settled, and a run does not stop on it (TOOL-dSettledFork-2).
   if [ "$code" = owner-decision ] && ! check_open_decision "$slug" "$rel"; then
-    fail 91 "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: record a fork with $(render_park_clause "$slug"); a picked row is settled and the run goes on to land; what still waits for the owner is the protocol's section of that name: $_od_note"
+    local _pc91; _pc91=$(render_park_clause "$slug")
+    fail 91 "--handoff --code owner-decision hands the owner a decision that is still open, withheld or legacy, and this record holds none, so there is nothing for an owner to decide: record a fork with $_pc91; a picked row is settled and the run goes on to land; what still waits for the owner is the protocol's section of that name: $_od_note"
     return 1
   fi
   # S3 - owner-decision is NOT guarded: it waits on an open decision and claims nothing about the bar.
@@ -15520,7 +15521,8 @@ write_close_commit() { # slug · run-state file
 # answer `resolve_landing_node` last gave: before the anchor round-trip, and again after it reads R.
 check_handoff_override() { # override count · slug -> 0 when none is refused; 1 after fail 104
   [ "$LN_STATE" = handoff ] && [ "$1" -gt 0 ] || return 0
-  fail 104 "--close on a node LANDING_NODES does not declare able to land takes no --override, because this close lands nothing and an override would record a waiver for a landing the run never makes; park a decision with $(render_park_clause "$2"), or end the run with --handoff --code owner-landing once the Definition of Done is met: $LN_WHY"
+  local _pc104; _pc104=$(render_park_clause "$2")
+  fail 104 "--close on a node LANDING_NODES does not declare able to land takes no --override, because this close lands nothing and an override would record a waiver for a landing the run never makes; park a decision with $_pc104, or end the run with --handoff --code owner-landing once the Definition of Done is met: $LN_WHY"
   return 1
 }
 
