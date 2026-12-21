@@ -24,6 +24,7 @@ every closure-keyed cache reads (TOOL-dTotalRecall-43 S21).
 WHAT IT DOES NOT SEE: a module loaded by a computed name or path, and a shell invocation.
 """
 import ast
+import functools
 import hashlib
 import os
 import sys
@@ -55,17 +56,34 @@ def scan_imports(path):
     return rows
 
 
+@functools.lru_cache(maxsize=None)
+def scan_static_names(source, path):
+    """-> the first name of each static import in `source`, once each: `scan_imports`' rows less the dynamic
+    ones, read off the statements alone, since no expression holds an import (TOOL-dLightToll-3 S3). Kept per
+    process on the text, so an edited module is read again. Raises what `ast.parse` raises, naming `path`."""
+    names, queue = {}, [ast.parse(source, filename=path)]
+    for node in queue:
+        if isinstance(node, ast.Import):
+            names.update((a.name.split(".")[0], None) for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            names[node.module.split(".")[0]] = None
+        for field in ("body", "handlers", "orelse", "finalbody", "cases"):
+            queue.extend(getattr(node, field, ()))
+    return tuple(names)
+
+
 def derive_module_closure(path, dirs):
     """-> the sorted paths of `path` and of every module its static imports reach, each walked the same
     way: an import's first name `<n>` is the first `<dir>/<n>.py` among `dirs`, and one no dir holds, the
-    standard library's, is skipped. Raises what `scan_imports` raises on a module that does not parse."""
+    standard library's, is skipped. Raises what the read or `scan_static_names` raises on a module that cannot
+    be read or parsed."""
     start = os.path.normpath(path)
     seen, queue = {start}, [start]
     for mod in queue:
-        for name, _line, kind in scan_imports(mod):
-            if kind == "dynamic":
-                continue
-            first = name.split(".")[0] + ".py"
+        with open(mod, encoding="utf-8") as fh:
+            source = fh.read()
+        for name in scan_static_names(source, mod):
+            first = name + ".py"
             hit = next((os.path.normpath(os.path.join(d, first)) for d in dirs
                         if os.path.isfile(os.path.join(d, first))), None)
             if hit and hit not in seen:

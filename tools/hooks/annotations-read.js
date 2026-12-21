@@ -21,6 +21,7 @@
  * format-guard.js requires it; no sibling kit is required here.
  */
 'use strict'
+const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
@@ -34,6 +35,10 @@ const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 /** The location variables git exports to a hook, dropped as policy-mirror.js drops them. */
 const GIT_LOCATION_VARS = new Set(['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY',
   'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_PREFIX'])
+/** The environment each git and bash of this hook runs under, less those. */
+const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_LOCATION_VARS.has(k.toUpperCase())))
+/** The variables the remote ladder, git's config and git's search for a repository read (TOOL-dLightToll-6). */
+const GRAMMAR_KEY_VARS = /^(GOV_.*|GIT_.*|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|XDG_CONFIG_HOME)$/
 
 // >>> resolve_bash_js -- canonical copy: resolve_bash.js in the gov lib dir (byte-identical; gated)
 // `{found, tried, refusal}`: resolve_bash.py's `scan_bash`, the same candidates, walk and acceptance.
@@ -149,12 +154,95 @@ function runLookup(cwd, args) {
   const launcher = path.join(resolveKitDir('memory-tree', 'annotations.sh', __dirname), 'annotations.sh').split(path.sep).join('/')
   const bash = scanBash({ script: launcher }).found
   if (!bash) return null
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_LOCATION_VARS.has(k.toUpperCase())))
   const r = spawnSync(bash, [launcher, 'lookup', ...args, '--json'],
-    { cwd, env, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+    { cwd, env: GIT_ENV, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
   if (r.error || r.status !== 0) return null
   const rows = JSON.parse(r.stdout)
   return Array.isArray(rows) ? rows : null
+}
+
+/** The git config files in force in `top`, absolute, sorted and once each. Git alone knows where its system file
+ * sits and what an include names, so this asks it, once per read; a throw where it does not answer. */
+function readConfigFiles(top) {
+  const r = spawnSync('git', ['config', '--list', '--show-origin', '--name-only', '-z'],
+    { cwd: top, env: GIT_ENV, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+  if (r.error || r.status !== 0) throw new Error('git config gave no answer')
+  const named = r.stdout.split('\0').filter((w) => w.startsWith('file:')).map((w) => path.resolve(top, buildNativePath(w.slice(5))))
+  return [...new Set(named)].sort()
+}
+
+/** The sha1 of every input the landed `annotations.grammar` is read from, `files` being `readConfigFiles`' list:
+ * what chooses the landed commit, the refs that can name it, and the policy kit's own files. The commit's content
+ * cannot move under its sha, so it is no input. It throws, which is no key, where no policy kit is installed,
+ * where an input cannot be read, and on a symbolic ref, which names a ref this may not hold. */
+function deriveGrammarKey(hit, common, files) {
+  const env = process.env
+  const top = hit.toplevel
+  const hash = crypto.createHash('sha1')
+  /** True where `e` says nothing is there to read; any other failure throws on. */
+  const checkAbsent = (e) => { if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(e.code)) return true; throw e }
+  /** Adds one file: its path, its length or `absent`, and its bytes. */
+  const addFile = (file, ref) => {
+    let bytes = null
+    try { bytes = fs.readFileSync(file) } catch (e) { checkAbsent(e) }
+    if (ref && bytes && path.basename(file) !== 'HEAD' && bytes.toString('latin1', 0, 4) === 'ref:') throw new Error(`${file} is a symbolic ref`)
+    hash.update(JSON.stringify([file, bytes ? bytes.length : 'absent']))
+    if (bytes) hash.update(bytes)
+  }
+  /** Adds each file of `dir` in name order, and with `deep`, a folder of refs, those of its folders too. */
+  const addFolder = (dir, deep) => {
+    let entries = []
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch (e) { checkAbsent(e) }
+    for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      if (!e.isDirectory()) addFile(path.join(dir, e.name), deep)
+      else if (deep) addFolder(path.join(dir, e.name), deep)
+    }
+  }
+  const vars = Object.entries(env).map(([k, v]) => [k.toUpperCase(), v])
+    .filter(([k]) => GRAMMAR_KEY_VARS.test(k) && !GIT_LOCATION_VARS.has(k)).sort()
+  hash.update(JSON.stringify([top, vars, files]))
+  const gitDir = hit.isFile ? path.resolve(top, /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))[1].trim()) : hit.gitPath
+  // a config file git did not name, because it was absent at the read, is an input the day it is created
+  const homes = [env.HOME, env.USERPROFILE].filter(Boolean).flatMap((h) => [`${h}/.gitconfig`, `${h}/.config/git/config`])
+  const named = [...homes, env.XDG_CONFIG_HOME && `${env.XDG_CONFIG_HOME}/git/config`, env.GIT_CONFIG_GLOBAL, env.GIT_CONFIG_SYSTEM]
+  for (const f of [...files, ...named.filter(Boolean).map((p) => path.resolve(top, buildNativePath(p)))]) addFile(f, false)
+  for (const f of ['HEAD', 'config.worktree', 'reftable/tables.list']) addFile(path.join(gitDir, f), false)
+  for (const f of ['config', 'packed-refs', 'reftable/tables.list']) addFile(path.join(common, f), false)
+  addFile(path.join(common, 'refs', 'heads', env.GOV_DEFAULT_BRANCH || 'main'), true)
+  for (const d of ['refs/remotes', 'refs/replace', 'remotes', 'branches']) addFolder(path.join(common, d), true)
+  addFolder(resolveKitDir('policy', 'policy-mirror.js', __dirname), false)
+  return hash.digest('hex')
+}
+
+/** The landed `annotations.grammar` of `hit`'s worktree, or undefined where the policy read is refused or absent:
+ * the answer kept in the common dir's `gov/` folder where its key still matches, else the policy's own, then kept
+ * (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers, so the file adds no top-level entry
+ * to the shared common dir. A torn, misshapen or foreign item is a miss. Nothing is kept from a refused or absent
+ * read, with no key, or where the key moved during the read. One file per worktree, HEAD being an input. */
+function readGrammar(hit, common) {
+  const id = crypto.createHash('sha1').update(hit.toplevel).digest('hex').slice(0, 16)
+  const file = path.join(common, 'gov', `annotations-grammar-${id}.json`)
+  /** True where `v` is a value a file may keep. */
+  const checkValue = (v) => typeof v === 'string' && v !== ''
+  try {
+    const kept = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (checkValue(kept.value) && kept.files.every((f) => typeof f === 'string') &&
+      kept.key === deriveGrammarKey(hit, common, kept.files)) return kept.value
+  } catch { /* a miss: the policy answers */ }
+  let files = [], key = ''
+  try { files = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, files) } catch { key = '' }
+  const value = readPolicyValue('annotations.grammar', hit.toplevel).value
+  if (!key || !checkValue(value)) return value
+  const temp = `${file}.${process.pid}`
+  try {
+    if (deriveGrammarKey(hit, common, files) !== key) return value
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(temp, JSON.stringify({ key, files, value }) + '\n', 'utf8')
+    fs.renameSync(temp, file)
+  } catch {
+    try { fs.rmSync(temp, { force: true }) } catch { /* the next call reads the policy again */ }
+  }
+  return value
 }
 
 function main() {
@@ -166,10 +254,9 @@ function main() {
   const command = readShellCommand(data)
   let paths = command === null ? readCallPaths(data, top) : []
   if (command === null ? !paths.length : !command.trim()) return
-  if (readPolicyValue('annotations.grammar', top).value !== 'pushed-at-read') return
   const sid = String(data.session_id || '')
   const common = resolveCommonDir(hit)
-  if (!SESSION_ID_SHAPE.test(sid) || !common) return
+  if (!SESSION_ID_SHAPE.test(sid) || !common || readGrammar(hit, common) !== 'pushed-at-read') return
   const list = path.join(common, 'annotations', `pushed-${sid}.txt`)
   let pushed = []
   try { pushed = fs.readFileSync(list, 'utf8').split(/\r?\n/).filter(Boolean) } catch { pushed = [] }

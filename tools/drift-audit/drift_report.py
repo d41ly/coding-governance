@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.40
+gov:kit drift-audit@1.41
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -55,6 +55,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 # >>> hold_predicate -- canonical copy: held_halves.py in the gov run-gates kit (byte-identical; gated)
 def test_held(leg):
@@ -310,7 +311,7 @@ def scan_family(text, families):
 # <<< region_py
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.40"
+KIT_DRIFT_AUDIT_VERSION = "1.41"
 
 CONF_NAME = ".memory-tree.conf"
 
@@ -1021,38 +1022,47 @@ _NOTE_HEAD = re.compile(r"^[ \t]*(?:(?:#+|//+|/?\*+|--|;|<!--)[ \t]*)?gov:note[ 
 
 
 def signal_spec_status(ctx) -> dict:
+    """The specs whose header says not done and whose own id product source cites. One `git grep` per distinct
+    id, run side by side and read in spec order, so no child's speed moves a row (TOOL-dLightToll-3 S5)."""
     suspect, checked, unkeyed = [], 0, 0
+    keyed, greps = [], {}   # the judged specs in path order; id -> its grep, one per distinct id
     # FLAT (memory-tree 1.5): `<memory_root>/builds/<slug>/spec/…`. This read
     # `{memory_root}/*/builds/…` — the discipline directory the flatten retired — and so matched 0
     # files while the flat form matched 39. The probe reported 0-of-0 DEAD PROBE, `--check` skipped
     # it for being dead, and the leg stayed green over a blind oracle for the whole of that session.
-    for p in sorted(ctx.root.glob(f"{ctx.memory_root}/builds/*/spec/**/*.md")):
-        head = p.read_text(encoding="utf-8", errors="replace")[:4000]
-        m = _STATUS.search(head)
-        if not m or m.group(1).upper() not in NON_TERMINAL:
-            continue
-        own = ctx.own_id_re.search(head)
-        if not own:
-            unkeyed += 1  # the probe cannot judge this spec. Counted, never guessed.
-            continue
-        checked += 1
-        # The ORACLE: a non-terminal spec whose OWN id is cited by tracked PRODUCT source describes
-        # work that demonstrably shipped. Product source only — keying a record's truth on another
-        # record is circular, and upstream an id CATALOG (a recall alias file) certified all 110.
-        #
-        # `-w`, and it is load-bearing: without it `-F` matches a PREFIX, so `<slug>-1` hits
-        # inside every `<slug>-1[0-9]` sibling. TOOL-aBoundedVerdict-30 measured the cost - id
-        # `-1` was reported with three citations, all of them `-11`'s, on a build whose ids ran
-        # past 10. The over-count GROWS with the build: a 30-unit build mis-attributes ids 1, 2
-        # and 3 to twenty siblings, each reading as a stale status header nobody can find.
-        # THE LAYER IS NOT EVIDENCE (TOOL-aMendedFleet-56 S10), nor are drift's two population homes
-        # (TOOL-dWitnessedBar-16 S8): a baselines row spelling this id would otherwise cite it, and a
-        # listed id could then never drain.
-        # A NOTE IS A POINTER, NEVER EVIDENCE (TOOL-dLinkedLibrary-4 S1): `-n`, so each hit is a line,
-        # and a file counts only where some hit line carries no `gov` note head line, so a note's
-        # `refs=` naming this id never reads as "this unit shipped".
-        hit = ctx.git.run("grep", "-n", "-z", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
-                          *[f":(exclude){p}" for p in ctx.not_evidence])
+    with ThreadPoolExecutor(8) as pool:
+        for p in sorted(ctx.root.glob(f"{ctx.memory_root}/builds/*/spec/**/*.md")):
+            head = p.read_text(encoding="utf-8", errors="replace")[:4000]
+            m = _STATUS.search(head)
+            if not m or m.group(1).upper() not in NON_TERMINAL:
+                continue
+            own = ctx.own_id_re.search(head)
+            if not own:
+                unkeyed += 1  # the probe cannot judge this spec. Counted, never guessed.
+                continue
+            checked += 1
+            # The ORACLE: a non-terminal spec whose OWN id is cited by tracked PRODUCT source describes
+            # work that demonstrably shipped. Product source only — keying a record's truth on another
+            # record is circular, and upstream an id CATALOG (a recall alias file) certified all 110.
+            #
+            # `-w`, and it is load-bearing: without it `-F` matches a PREFIX, so `<slug>-1` hits
+            # inside every `<slug>-1[0-9]` sibling. TOOL-aBoundedVerdict-30 measured the cost - id
+            # `-1` was reported with three citations, all of them `-11`'s, on a build whose ids ran
+            # past 10. The over-count GROWS with the build: a 30-unit build mis-attributes ids 1, 2
+            # and 3 to twenty siblings, each reading as a stale status header nobody can find.
+            # THE LAYER IS NOT EVIDENCE (TOOL-aMendedFleet-56 S10), nor are drift's two population homes
+            # (TOOL-dWitnessedBar-16 S8): a baselines row spelling this id would otherwise cite it, and a
+            # listed id could then never drain.
+            # A NOTE IS A POINTER, NEVER EVIDENCE (TOOL-dLinkedLibrary-4 S1): `-n`, so each hit is a line,
+            # and a file counts only where some hit line carries no `gov` note head line, so a note's
+            # `refs=` naming this id never reads as "this unit shipped".
+            keyed.append((p, m.group(1).upper(), own.group(1)))
+            if own.group(1) not in greps:
+                greps[own.group(1)] = pool.submit(
+                    ctx.git.run, "grep", "-n", "-z", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
+                    *[f":(exclude){p}" for p in ctx.not_evidence])
+    for p, status, own_id in keyed:
+        hit = greps[own_id].result()
         cited_in = []
         for row in hit.stdout.splitlines() if hit.returncode == 0 else []:
             path, _n, text = row.split("\0", 2) if row.count("\0") >= 2 else (row, "", row)
@@ -1061,8 +1071,8 @@ def signal_spec_status(ctx) -> dict:
         if cited_in:
             suspect.append({
                 "file": str(p.relative_to(ctx.root)).replace("\\", "/"),
-                "id": own.group(1),
-                "status": m.group(1).upper(),
+                "id": own_id,
+                "status": status,
                 "cited_in": cited_in[:3],
             })
     # THE SECOND LIVENESS HALF, and the first one cannot substitute for it. `checked` counts

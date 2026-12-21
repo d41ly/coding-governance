@@ -5,7 +5,7 @@
  * `AskUserQuestion` call, or a `mcp__ccd_turn__wrap_up` call that asks (a non-empty `ask`, or
  * `blocked: true`), from the session holding a non-terminal run's lease.
  *
- * gov:kit unattended@1.153 — a courtesy marker; the kit version gate pairs the four named `.sh`
+ * gov:kit unattended@1.154 — a courtesy marker; the kit version gate pairs the four named `.sh`
  * carriers and every `*.template.md`, and does not read this one.
  *
  * Contract: the spec for TOOL-aDeferredBar-3 under the build folder of that slug.

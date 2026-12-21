@@ -99,7 +99,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.153 # gov:kit unattended@1.153 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.154 # gov:kit unattended@1.154 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -19988,6 +19988,13 @@ read_tree_state() { # launcher -> the fingerprint line and HEAD, or nothing and 
 # leaves its record behind, which the next lookup reads safely because the key folds the record's
 # bytes. A direct call with no start before it runs the two back to back, as `run_bounded` does.
 #
+# THE PACKET JOIN IS SCOPED TO THE DISPATCHED BUILD (TOOL-dLightToll-5). Both calls that start the
+# checker set SPEC_TOKENS_PACKETS_OF to the slug, so it checks that build's packet alone:
+# `check_spec_token_hits` admits a hit under another build's folder, so a foreign packet could only
+# cost time. It is a variable, so a declared checker that does not know it ignores it. A run that
+# checked a packet leaves a record the key refuses, so the not-recorded line prints and each dispatch
+# of a build with a live packet runs the checker.
+#
 # THE PER-SPEC CACHE (TOOL-aPiecewiseGrade-2), one per slug beside its key: each generation is a
 # `mktemp -d` directory `spec-tokens.<slug>.specs.XXXXXXXX`, and the name file `spec-tokens.<slug>.live`
 # holds the live one's base name. The start half reads that name ONCE, behind an anchored shape check
@@ -20047,7 +20054,7 @@ init_spec_token_check() { # slug -> the decision in ST_STATE, and under `run` th
   # synchronous form, which prints that sentence where it always did.
   # ponytail: a wrapper killed with its group leaves no stamp, so its lock waits for the deadline; recording timeout's own pid would break it sooner.
   [ -z "$ST_OWN" ] || write_dir_lock_pid "$ST_LOCK" checker -
-  SPEC_TOKENS_INPUTS=$ST_IN SPEC_TOKENS_CACHE=$ST_CACHE SPEC_TOKENS_CACHE_NEXT=$ST_NEXT init_bounded "$ST_PY" "$SPEC_TOKENS_CLI" && ST_HANDLE=$RB_HANDLE
+  SPEC_TOKENS_PACKETS_OF=$1 SPEC_TOKENS_INPUTS=$ST_IN SPEC_TOKENS_CACHE=$ST_CACHE SPEC_TOKENS_CACHE_NEXT=$ST_NEXT init_bounded "$ST_PY" "$SPEC_TOKENS_CLI" && ST_HANDLE=$RB_HANDLE
   [ -z "$ST_OWN" ] || [ -z "$ST_HANDLE" ] || write_dir_lock_pid "$ST_LOCK" checker "${ST_HANDLE%% *}" "${ST_HANDLE#* * }/up.end"
   return 0
 }
@@ -20084,7 +20091,7 @@ run_spec_token_check() { # slug -> 0 admitted or skipped, 1 refused under check 
   if [ -n "$_sth" ]; then
     read_bounded "$_sth"; _strc=$?
   else
-    SPEC_TOKENS_INPUTS=$_stin SPEC_TOKENS_CACHE=$_stcache SPEC_TOKENS_CACHE_NEXT=$_stnext run_bounded "$_stpy" "$SPEC_TOKENS_CLI"; _strc=$?
+    SPEC_TOKENS_PACKETS_OF=$slug SPEC_TOKENS_INPUTS=$_stin SPEC_TOKENS_CACHE=$_stcache SPEC_TOKENS_CACHE_NEXT=$_stnext run_bounded "$_stpy" "$SPEC_TOKENS_CLI"; _strc=$?
   fi
   if ! _stq=$(check_spec_token_hits "$slug" "$_strc" "$RB_OUT"); then
     fail 49 "--dispatch refuses: the declared spec-token checker reds over the live tree, so a live spec names a bar, a suite or a token that does not resolve and the unit would build against it ($SPEC_TOKENS_CLI exited $_strc in ${RB_TOOK}s): ${_stq//$'\n'/ }"
