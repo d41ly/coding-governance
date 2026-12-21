@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected
 
-**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md) | research | — |
+| [2026-12-21-prompt-TOOL-dLeanLanding-5-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-fold-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -287,8 +288,8 @@ No function is minted. `seed_gates_run` keeps its name and gains an optional arg
 
 ### Files touched (estimate)
 
-- `tools/unattended/unattended.test.sh` — the h9b fake generator, its loop and `unset` line; the
-  one-pass arm; `seed_gates_run`'s optional argument; two floors and their RAISED comments.
+- `tools/unattended/unattended.test.sh` — the h9b fake generator, its loop and `unset` line, and
+  `run_h9b`'s `local` line, which gains `ROOT="$h9b_dir"` (§7); the one-pass arm; `seed_gates_run`'s optional argument; two floors and their RAISED comments.
 - `tools/run-gates/run-gates.test.sh` — `FLOOR_ASSERTIONS` and its comment.
 - `tools/run-gates/selftest-budgets.txt` — the four rows of §4's L1 table.
 - `memory/gotchas/timestamp-units-mixed-in-one-comparison.md` — new.
@@ -402,7 +403,13 @@ are owed their RED-then-GREEN run at the close, on the owner's typed `slow suite
 The legs before `harness arms` are owed because their guards name a file this unit edits. The
 driver suite is not a bar leg: the kit's self-tests left the bar by the owner's ruling of
 2026-08-23 (`tools/unattended/README.md`). At the base, AC1 and AC2 are green over the shipped driver
-and red only on their staged breaks, and the same holds for AC6. Each break is staged in the working
+and red only on their staged breaks, and the same holds for AC6. Beside the two `FAKE_LISTING` modes,
+the loop, its `case` and the `unset` line, the S1 change to h9b declares `ROOT="$h9b_dir"` local in
+`run_h9b` (`tools/unattended/unattended.test.sh#run_h9b`). `init_bounded` passes `"$ROOT"` to every
+bounded start (`tools/unattended/unattended.sh@9d466e07:331`), and under `--shard 8/8` alone no line
+before h9b sets it. Without the local, every generator start fails as a DEAD PROBE and no mode reaches
+its branch. With it, the four modes read as §4 states. The local follows the ac15 arm, which holds
+`ROOT` the same way, and adds no assertion. Each break is staged in the working
 tree, observed by the pass's direct probe, and reverted before the commit (S7). The floors of AC3 and
 AC4 are observed red on their staged breaks only by the suites, at the close.
 
@@ -418,6 +425,8 @@ none
 - rev-1 · 2026-12-21 · initial draft from the brief `2026-12-21-prompt-TOOL-dLeanLanding-5-brief` and
   the round-1 review record `2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1`, grounded at
   `bc671804`.
+- rev-2 · 2026-12-21 · §7 · §4 Files touched · folds `2026-12-21-build-TOOL-dLeanLanding-5-deviation-10`:
+  `run_h9b` declares `ROOT="$h9b_dir"` local beside the two new modes.
 
 ## 10. Reuse audit
 
