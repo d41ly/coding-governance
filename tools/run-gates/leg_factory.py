@@ -224,7 +224,8 @@ PLAYBOOK_HOME = "playbook"
 RUN_GATES_HOME = "run-gates"
 # The manifest's own key order, the one its rows were written in, `name` first.
 KEY_ORDER = ("name", "pass_leg", "tag", "tests", "purpose", "argv", "scope_of", "reads", "signature",
-             "guard", "impure", "chunk", "subject", "ceiling", "doc_reads", "pack", "level", "enforces", "stage")
+             "guard", "impure", "chunk", "subject", "ceiling", "exclusive", "doc_reads", "pack", "level", "enforces",
+             "stage")
 SUBJECTS = ("kit", "repo")
 # The read classes the runner's reader admits (run-gates.sh, its `reads` reader).
 READ_CLASSES = ("history", "base", "clock", "remote")
@@ -603,6 +604,11 @@ def check_declarations(decls, rows):
                 if isinstance(ce, bool) or not isinstance(ce, int) or ce <= 0:
                     found.append(("ceiling", nm, f"leg {nm!r} declares ceiling {ce!r} in {side}: a "
                                                  f"ceiling is a positive integer, a bool included"))
+            # THE `exclusive` ARM (TOOL-dLeanLanding-3 S4): the runner refuses any value but true before a
+            # leg runs, false included, so the declaration is refused here first, by name.
+            if "exclusive" in src and src["exclusive"] is not True:
+                found.append(("exclusive", nm, f"leg {nm!r} declares exclusive {src['exclusive']!r} in {side} of "
+                                               f"{dc['file']}: the key is true or absent"))
             if "reads" in src:
                 rd = src["reads"]
                 # `paths` is the one member that is no class (TOOL-aLoweredFloor-7 S1): graded, never counted.
@@ -1189,6 +1195,16 @@ def run_selftest():
          ("exempt reason ·", "'gov only leg'"), ()),
         ("ceiling, run 2: a ceiling of true", lambda t: write_planted(t, al, "ceiling = 30", "ceiling = true"),
          run_conform, 1, ("ceiling ·", "'alpha check'", "True"), ()),
+        # TOOL-dLeanLanding-3 AC5: `exclusive` is true or absent, so a string and a false are each refused.
+        ("exclusive: a value of yes", lambda t: write_planted(
+            t, al, "ceiling = 30\n", 'ceiling = 30\nexclusive = "yes"\n'), run_conform, 1,
+         ("exclusive ·", "'alpha check'", "'yes'"), ()),
+        ("exclusive: a value of false", lambda t: write_planted(
+            t, al, "ceiling = 30\n", "ceiling = 30\nexclusive = false\n"), run_conform, 1,
+         ("exclusive ·", "'alpha check'", "False"), ()),
+        ("exclusive, control: a value of true is silent", lambda t: (write_planted(
+            t, al, "ceiling = 30\n", "ceiling = 30\nexclusive = true\n"), run_write(t)), run_conform, 0,
+         ("conform · green",), ("exclusive ·",)),
         ("reads: a class outside the four", lambda t: write_planted(t, be, "history =", "weather ="),
          run_conform, 1, ("reads ·", "'beta selftest'", "weather"), ()),
         # TOOL-aLoweredFloor-7 AC1: `paths` is graded and never counted as a class, one plant per finding.

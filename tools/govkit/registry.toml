@@ -1337,6 +1337,7 @@ guard = ["{prefix}/", "skills/session-kickoff/", ".githooks/"]
 chunk = "product"
 subject = "repo"
 ceiling = 600
+exclusive = true
 stage = ["step.test"]
 
 [[exempt_leg]]
