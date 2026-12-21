@@ -325,7 +325,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1407 bound to this build, across 4 record folder(s).
+Records: 1408 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -528,7 +528,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md` and 446 more under prompts/ |
 | reviews | `2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-20-build-TOOL-dWellOiledMachine-999-deviation-1636.md`, `2026-12-20-build-TOOL-dWellOiledMachine-998-deviation-1635.md` and 569 more under build/ |
-| override | `2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md` |
+| override | `2026-12-22-build-TOOL-dWellOiledMachine-1-override-2.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md` |
 | red-fix | `2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-59.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-58.md` and 57 more under build/ |
 | disposition | `2026-12-17-build-TOOL-dWellOiledMachine-108-disposition-3.md`, `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md` and 1 more under build/ |
 | widen | `2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md` and 108 more under build/ |
