@@ -1,6 +1,6 @@
 # TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from
 
-**Status:** INPROGRESS · rev-2 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
+**Status:** INPROGRESS · rev-3 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,7 @@
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLightToll-6-fix.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fix.md) | research | — |
 | [2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md](../reviews/2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md) | diff-review | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 
@@ -37,9 +38,9 @@ from, so a call whose inputs have not moved costs little more than starting node
   `annotations.grammar` for the hook, and `main` calls it where it called `readPolicyValue`. It
   serves the kept answer where the key still matches, and otherwise reads the policy as today. What
   the hook prints does not change. Observed by AC1 and AC2.
-- **S2** — The kept file: one per worktree, under the git common dir's `annotations/` folder, in the
-  shape §4 gives. An item that is torn, misshapen or keyed on other inputs is a miss, and the read that
-  follows writes a sound one. Observed by AC3 and AC6.
+- **S2** — The kept file: one per worktree, in the git common dir's `gov/` folder, in the shape §4
+  gives. An item that is torn, misshapen or keyed on other inputs is a miss, and the read that follows
+  writes a sound one. Observed by AC3, AC6 and AC9.
 - **S3** — `deriveGrammarKey(hit, common, files)` hashes every input §4 lists, so a landed change of
   the value, or a change of which revision is the landed one, is seen on the next call. Observed by
   AC4.
@@ -60,7 +61,8 @@ from, so a call whose inputs have not moved costs little more than starting node
 - No edit of the `resolve_bash_js` block in the hook, a gated copy.
 - No faster lookup. Under `pushed-at-read` the hook still finds a bash and runs the lookup after the
   kept answer, at today's cost.
-- No cleanup of old files in the `annotations/` folder. The pushed lists there have none either.
+- No cleanup of old kept files, in `gov/` or a `grammar-<id>.json` a rev-2 build left in `annotations/`.
+  The pushed lists in `annotations/` have none either.
 - No descriptor edit. The unit adds no file to the kit, so the rows of `tools/hooks/kit.toml` stand.
 - No second key in the file. `annotations.grammar` is the one value this hook reads.
 
@@ -92,12 +94,16 @@ chooses the commit, the refs that name it, and the kit.
 
 ### The file
 
-`<common dir>/annotations/grammar-<id>.json`, where `<id>` is the first 16 hex digits of the SHA-1 of
-the worktree's toplevel path:
+`<common dir>/gov/annotations-grammar-<id>.json`, where `<id>` is the first 16 hex digits of the SHA-1
+of the worktree's toplevel path:
 
 ```json
 {"key": "<40 hex>", "files": ["<absolute path>", "..."], "value": "voluntary"}
 ```
+
+The `gov-index` kind homes every entry of `gov/` on every branch
+(`tools/memory-tree/record-kinds.toml@5de5f342:708`), so neither the file nor its temporary copy adds a
+top-level entry to the common dir that a branch's record-kinds pocket arm could refuse.
 
 There is one file per worktree because the current branch is an input. One shared file would be
 replaced by every worktree in turn, and worktrees in use together would each miss on every call.
@@ -187,7 +193,7 @@ inputs.
 | `readConfigFiles` | function in the hook | the lexicon's `js.function` cell (`--suggest`: OK) |
 | `deriveGrammarKey` | function in the hook | the lexicon's `js.function` cell (`--suggest`: OK) |
 | `readGrammar` | function in the hook | the lexicon's `js.function` cell (`--suggest`: OK) |
-| `grammar-<id>.json` | file under the git common dir's `annotations/` folder | none |
+| `annotations-grammar-<id>.json` | file in the git common dir's `gov/` folder | none |
 
 ### Files touched (estimate)
 
@@ -205,6 +211,9 @@ run beside this one, so a shared ledger is the main loop's to widen. The figures
 
 ### Alternatives rejected
 
+- **Keeping the file in `annotations/`, beside the pushed lists,** as rev-2 did. The common dir is
+  shared by every worktree, and a branch whose `record-kinds.toml` registers no `annotations/` home
+  reds its record-kinds leg on the folder each call creates.
 - **One file for all worktrees,** as the prototype keeps. Its key holds the worktree's path and `HEAD`,
   so two sessions in two worktrees replace each other's answer on every call.
 - **Keying on `~/.gitconfig` and the repository's config alone,** as the prototype does. This machine's
@@ -240,7 +249,7 @@ The fixture is a repository made with `git init -b main` in a short folder under
 `src/a.py` with one note and a committed `.governance/policy.toml` that sets `annotations.grammar`. A
 probe pipes one hand-built `PostToolUse` payload to `node tools/hooks/annotations-read.js`. Each call
 uses a fresh session id, because a path is pushed once per session. The kept file is
-`.git/annotations/grammar-<id>.json` in the fixture. "Pushes" means the note row of `src/a.py` is
+`.git/gov/annotations-grammar-<id>.json` in the fixture. "Pushes" means the note row of `src/a.py` is
 printed, and "silent" means nothing is. The spy is a script loaded with `node -r` that logs each
 `spawnSync` call and passes it on.
 
@@ -250,52 +259,60 @@ printed, and "silent" means nothing is. The spy is a script loaded with `node -r
   kept file, and the new hook with one.
   Red when: the kept path changes what is printed, or the reordered checks in `main` do.
 - **AC2** — When a second call runs in the `voluntary` fixture, the spy logs no process, and the first
-  call logged at least one. When the `value` in a `pushed-at-read` fixture's `grammar-<id>.json` is
-  rewritten in place to `voluntary`, the next call is silent, which shows the file is what answered.
+  call logged at least one. When the `value` in a `pushed-at-read` fixture's
+  `annotations-grammar-<id>.json` is rewritten in place to `voluntary`, the next call is silent, which
+  shows the file is what answered.
   Red when: the hook asks for the policy although the key matches.
-- **AC3** — When a `pushed-at-read` fixture's `grammar-<id>.json` is replaced in turn by an item with
-  another key and the value `voluntary`, by an item with that value and no key, and by the first half
-  of a sound item, each next call pushes and leaves a sound item behind.
+- **AC3** — When a `pushed-at-read` fixture's `annotations-grammar-<id>.json` is replaced in turn by an
+  item with another key and the value `voluntary`, by an item with that value and no key, and by the
+  first half of a sound item, each next call pushes and leaves a sound item behind.
   Red when: the key comparison is removed, or a parse error escapes `readGrammar`.
 - **AC4** — When one input moves between two calls, the second call answers as the base's hook does on
-  the same state, and the item's `key` in `grammar-<id>.json` differs wherever one is kept. The moves
-  are: a commit on `main` that changes the value; `git update-ref` back to the commit before it; that
-  commit amended; `git pack-refs --all`; `git remote add` with a ref of that remote naming another
-  commit; `git symbolic-ref HEAD` to another branch; `GOV_DEFAULT_BRANCH` naming a branch with another
-  value; a remote added to a file the global config includes; and a byte appended to `catalogue.toml`
-  in a copied policy kit.
+  the same state, and the item's `key` in `annotations-grammar-<id>.json` differs wherever one is kept.
+  The moves are: a commit on `main` that changes the value; `git update-ref` back to the commit before
+  it; that commit amended; `git pack-refs --all`; `git remote add` with a ref of that remote naming
+  another commit; `git symbolic-ref HEAD` to another branch; `GOV_DEFAULT_BRANCH` naming a branch with
+  another value; a remote added to a file the global config includes; and a byte appended to
+  `catalogue.toml` in a copied policy kit.
   Red when: `deriveGrammarKey` leaves that input out.
   - fixture: the hooks, policy and memory-tree kits copied side by side for the last move, and
     `GIT_CONFIG_GLOBAL` naming a scratch file for the one before it.
 - **AC5** — When the hook runs in a fixture whose only branch is `trunk`, in one whose `refs/heads/main`
-  is a symbolic ref, and beside a copied kit layout with no policy kit, `ls .git/annotations` shows no
-  `grammar-` file. The base's hook and the new one print the same bytes in all three.
+  is a symbolic ref, and beside a copied kit layout with no policy kit, `ls .git/gov` shows no
+  `annotations-grammar-` file, or the folder is absent. The base's hook and the new one print the same
+  bytes in all three.
   Red when: a refused or absent read is kept, or the symbolic ref is hashed as if it named a commit.
 - **AC6** — When two linked worktrees of one fixture, on two branches, are called in turn twice,
-  `.git/annotations` holds two `grammar-` files and the spy logs no process in the second round.
+  `.git/gov` holds two `annotations-grammar-` files and the spy logs no process in the second round.
   Red when: the worktrees share one file.
 - **AC7** — When a kept call under `voluntary` and a bare `node -e 0` are timed in turn ten times on
   node d, the median of the first is at most 100 ms above the median of the second. Both medians, and
   the base's hook timed the same way, are written to a record under `memory/builds/dLightToll/build/`.
   Red when: a process is started on the kept path.
   - figure: the limit is PINNED; the medians are DERIVED at the observation.
-- **AC8** — When `grep -n 'annotations/grammar-' help/annotations.md` runs, it prints a line of the
+- **AC8** — When `grep -n 'gov/annotations-grammar-' help/annotations.md` runs, it prints a line of the
   read hook section. `git show --stat` of the unit's commit names no file under `tools/` but the hook
   and its suite, and that commit's diff of the hook has no line inside the `resolve_bash_js` markers.
   Red when: the page is not updated, or the unit edits a file or a block it must leave alone.
+- **AC9** — When one call runs in a fresh `voluntary` fixture, the kept file exists in `.git/gov` and
+  `ls -a .git` lists no `annotations` entry. `git show --stat` of the commit that moves the file names
+  no file under `tools/` but the hook and its suite.
+  Red when: the hook keeps its answer in `annotations/`, as the hook at `5f8249fcae` does on the same
+  call, or the move edits another file under `tools/`.
 
 ## 7. Gates
 
-`annotations-read self-test` · `scratch-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene`
+`annotations-read self-test` · `scratch-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `record-kinds`
 
 New arm: tools/hooks/annotations-read.test.sh · covers AC2 AC3 · a kept answer rewritten in place, then a stale item, an item with no key and a cut item; staged by removing the key comparison, then by moving the parse out of its `try` · `FLOOR_ASSERTIONS` rises from 18 by the assertions the arms add
 New arm: tools/hooks/annotations-read.test.sh · covers AC4 · a landed commit that changes the value, the ref moved back, a remote added and `GOV_DEFAULT_BRANCH` set; staged by leaving out the matching part of the key · the same floor
 New arm: tools/hooks/annotations-read.test.sh · covers AC5 AC6 · a fixture with no landed branch, and two worktrees called in turn; staged by dropping the value check, then by a fixed file name · the same floor
+New arm: tools/hooks/annotations-read.test.sh · covers AC9 · one call under `voluntary` keeps its answer in `gov/` and creates no `annotations` entry; staged by the rev-2 path `annotations/grammar-<id>.json` · the same floor
 
 The self-test legs on that line are there because their guards cover the hook's folder, and only the
 first reads this unit's code. They are suites, so no pass runs them. The main loop sees each new arm
 red and then green by a direct check, and names the suites' runs as owed until the owner types a
-`slow suites:` line.
+`slow suites:` line. `record-kinds` runs over the working tree after a kept call, for AC9.
 
 ## 8. Open questions
 
@@ -309,16 +326,21 @@ none
   does not see a config file that exists and holds no key, and
   `2026-12-20-build-TOOL-dLightToll-6-deviation-2`, Files touched gains the acceptance ledger and
   leaves the suite's shell-role and budget rows to the close.
+- rev-3 · 2026-12-21 · §2 §3 §4 §6 §7 §10 · fix pass from `2026-12-21-prompt-TOOL-dLightToll-6-fix`:
+  the kept file moves from `annotations/grammar-<id>.json` to `gov/annotations-grammar-<id>.json`,
+  because a top-level `annotations/` entry in the shared common dir reds record-kinds on a branch that
+  homes none; AC2 to AC6 and AC8 read the new path, AC9 observes the move, and §7 gains its arm and
+  `record-kinds`.
 
 ## 10. Reuse audit
 
 The seam extended is `main` in `tools/hooks/annotations-read.js`, at its one policy read, with the
 readers `tools/hooks/scratch-guard.js` already exports: `readPolicyValue`, `resolveKitDir`,
-`resolveCommonDir` and `buildNativePath`. The file joins the `annotations/` folder the hook already
-writes its pushed lists to. No existing seam fits the store itself: `tools/memory-tree/history_store.py`
-is Python and keys an item on a commit, and starting Python costs more than this unit saves. The
-nearest precedent is TOOL-aMeasuredDrag-5, where another hook finds the common dir by reading files so
-that it starts no process.
+`resolveCommonDir` and `buildNativePath`. The file joins the common dir's `gov/` folder, whose entries
+the `gov-index` kind already homes; the pushed lists stay in `annotations/`. No existing seam fits the
+store itself: `tools/memory-tree/history_store.py` is Python and keys an item on a commit, and starting
+Python costs more than this unit saves. The nearest precedent is TOOL-aMeasuredDrag-5, where another
+hook finds the common dir by reading files so that it starts no process.
 
 A throwaway copy of the hook with this design ran on node d on 2026-12-20 against a fixture. It pushed
 on a cold call and on a kept one, went silent after a commit that set `voluntary`, read again past a cut
