@@ -16,6 +16,7 @@
 | [2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-3.md](../build/2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-3.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-4.md](../build/2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-4.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-5.md](../build/2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-5.md) | leg-tail | — |
+| [2026-12-21-build-TOOL-dLeanLanding-1-runlog-68acad84.md](../build/2026-12-21-build-TOOL-dLeanLanding-1-runlog-68acad84.md) | log | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-request.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-request.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 | [2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md](../prompts/2026-12-20-prompt-TOOL-dLeanLanding-1-spec-brief.md) | research | TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 |
 | [2026-12-21-prompt-TOOL-dLeanLanding-1-fold-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-1-fold-spec-writer.md) | log | — |

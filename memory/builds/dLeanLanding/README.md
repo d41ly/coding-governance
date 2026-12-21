@@ -72,7 +72,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 4 record folder(s).
+Records: 54 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -112,6 +112,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-5.md`, `2026-12-21-build-TOOL-dLeanLanding-1-leg-tail-4.md` and 3 more under build/ |
 | flake | `2026-12-21-build-TOOL-dLeanLanding-1-flake-2.md`, `2026-12-21-build-TOOL-dLeanLanding-1-flake-1.md` |
 | research | `2026-12-21-build-TOOL-dLeanLanding-3-reuse-scout.md` |
-| logs | `2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md`, `2026-12-20-build-TOOL-dLeanLanding-4-1-acceptance-ledger.md` and 3 more under build/ |
+| logs | `2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md`, `2026-12-21-build-TOOL-dLeanLanding-1-runlog-68acad84.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dLeanLanding/card` |
 <!-- /gen:build-routes -->

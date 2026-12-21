@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md](../build/2026-12-20-build-TOOL-dLeanLanding-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-21-build-TOOL-dLeanLanding-1-runlog-68acad84.md](../build/2026-12-21-build-TOOL-dLeanLanding-1-runlog-68acad84.md) | log | TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5 |
 | [2026-12-21-build-TOOL-dLeanLanding-3-deviation-3.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-deviation-3.md) | deviation | — |
 | [2026-12-21-build-TOOL-dLeanLanding-3-deviation-9.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-deviation-9.md) | deviation | — |
 | [2026-12-21-build-TOOL-dLeanLanding-3-reuse-scout.md](../build/2026-12-21-build-TOOL-dLeanLanding-3-reuse-scout.md) | research | — |
