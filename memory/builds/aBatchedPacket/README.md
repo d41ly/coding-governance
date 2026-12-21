@@ -4,7 +4,7 @@ node: a
 opened: 2026-11-13
 streams: tooling
 roster: TOOL
-ids: TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatchedPacket-4 TOOL-aBatchedPacket-5
+ids: TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatchedPacket-4
 authorized-by: prompt
 ---
 
@@ -57,7 +57,7 @@ None.
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-11-13 · streams tooling
-ids TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatchedPacket-4 TOOL-aBatchedPacket-5
+ids TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatchedPacket-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -67,7 +67,7 @@ ids TOOL-aBatchedPacket-1 TOOL-aBatchedPacket-2 TOOL-aBatchedPacket-3 TOOL-aBatc
 | [TOOL-aBatchedPacket-4 — the owner's `--repin` routed through the door's two in-process reads, the owner check unchanged](spec/2026-12-21-spec-TOOL-aBatchedPacket-4.md) | 3 | 1 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 20 bound to this build, across 4 record folder(s).
+Records: 21 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -100,10 +100,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-21-prompt-TOOL-aBatchedPacket-4-brief.md`, `2026-12-21-prompt-TOOL-aBatchedPacket-4-5-builder.md` and 9 more under prompts/ |
 | reviews | `2026-11-13-review-TOOL-aBatchedPacket-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md` |
-| override | `2026-11-14-build-TOOL-aBatchedPacket-2-override-1.md` |
+| override | `2026-12-21-build-TOOL-aBatchedPacket-4-override-2.md`, `2026-11-14-build-TOOL-aBatchedPacket-2-override-1.md` |
 | red-fix | `2026-11-14-build-TOOL-aBatchedPacket-2-red-fix-2.md`, `2026-11-14-build-TOOL-aBatchedPacket-1-red-fix-1.md` |
 | research | `2026-11-13-build-TOOL-aBatchedPacket-1-analysis.md` |
 | logs | `2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md`, `2026-11-14-build-TOOL-aBatchedPacket-2-1-acceptance-ledger.md` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aBatchedPacket/card` |
 <!-- /gen:build-routes -->

@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md) | journal | — |
 | [2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-deviation-1.md) | deviation | — |
+| [2026-12-21-build-TOOL-aBatchedPacket-4-override-2.md](../build/2026-12-21-build-TOOL-aBatchedPacket-4-override-2.md) | override | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-2-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-3-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-aBatchedPacket-4-4-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-aBatchedPacket-4-4-prompt-writer.md) | log | — |

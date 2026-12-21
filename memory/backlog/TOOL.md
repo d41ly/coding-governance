@@ -21,7 +21,6 @@ Cite ids, never line numbers.
 | [TOOL-aAnsweredPark-4](../builds/aAnsweredPark/BACKLOG.md) | OPEN | LOW | — | 2026-11-25 | THE POSITION HAND-OVER'S OWED LINE IS READ BY NOTHING. After… |
 | [TOOL-aAnsweredPark-6](../builds/aAnsweredPark/BACKLOG.md) | OPEN | MED | — | 2026-11-25 | THE DRIVER'S PARK NO-OP MATCHES AN ANSWERED ROW. --park writes nothing… |
 | [TOOL-aBatchedPacket-3](../builds/aBatchedPacket/BACKLOG.md) | OPEN | LOW | — | 2026-11-14 | THE MEMORY-TREE ENGINE VERSION THIS BUILD OWED. TOOL-aBatchedPacket-1… |
-| [TOOL-aBatchedPacket-5](../builds/aBatchedPacket/BACKLOG.md) | OPEN | LOW | — | 2026-12-21 | THE SCHEDULE DERIVATION READ ONCE PER RE-PIN. With… |
 | [TOOL-aBoundedCeiling-8](../builds/aBoundedCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | tools/run-gates/run-gates.turnstile.test.sh arm 4c (AC4c) CANNOT FAIL.… |
 | [TOOL-aBoundedCeiling-9](../builds/aBoundedCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | the unattended kit gate leg is RED ON MAIN and has been since… |
 | [TOOL-aBoundedCeiling-10](../builds/aBoundedCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-27 | A HELD LEG CANNOT NOTICE ITS OWN DRIFT, and two independent instances… |
