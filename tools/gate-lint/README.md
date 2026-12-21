@@ -192,9 +192,66 @@ classes also count every tracked `*.test.sh`, so a suite site is a row rather th
 class grades the selected population alone.
 
 A quoted heredoc's body is data and never graded, a spelling in a comment is a near miss, and a
-callee that calls another function grades impure — a miss, never a false red. Every run prints each
-class's scanned, gated and near-miss counts and every registered row's reason. The registry is the
-loop registry's four fields keyed on the CLASS, `<path>\t<class>\t<count>\t<reason>`; a row naming a
+callee that calls another function grades impure — a miss, never a false red.
+
+Quoting is read across the whole file, the way bash reads it. A `$(` in single quotes or after a
+backslash is a near miss, because the shell never expands it; one in double quotes is a site, an
+apostrophe before it or not, and so is one in an unquoted heredoc's body. A `var-pipe` inside any
+quoted text or heredoc body is a near miss, because no command is read there. Every quoted text after a
+bare word `trap` in its command is code: a `$(` or a pipe in it is a site, an escaped `\$(` in double quotes
+too. That holds where `trap` is an argument as well, so `echo trap '$(f)'` is a site.
+
+A file the scan cannot read with certainty is counted whole, every `$(` and pipe in it, and the run
+prints `sh-hygiene: quoting not read to the end of <path>`, which is a note and no finding. These shapes
+make it so. Respell the one the file holds, or adjust the file's row:
+
+- a quote, a `$(…)` or a heredoc still open at the end;
+- a backtick substitution that holds a quote, a backslash or a `#`: write `$(…)`;
+- two subshells opened as `((` or `$((`, whose last two `)` are apart: put a blank between the openers;
+- a `#` straight after a `)`, a `|` or an escaped character: put a blank, or a newline, before a comment;
+- a ` #` in `((…))` or `$((…))`: put the comment outside;
+- a single quote in `((…))` or `$((…))`, and a `$'…'` in a `${…}` whose operator takes no pattern or in a
+  group of a pattern;
+- `${ …; }` and `${| …; }`, which run commands, `$[…]`, and a `$$` glued to a `(` or a `{`;
+- a `<(…)` or a `>(…)` in a `${…}`, and a `}` in the subscript of one;
+- an unquoted heredoc with a line ending in a backslash, or a heredoc line that opens with the tag and
+  later holds a `)`;
+- a heredoc tag on the next line, in `$'…'`, or with a backslash inside its quotes;
+- in a `$(…)`, or in the command of a `trap`, a `case` or an `esac` the scan cannot show to be the keyword.
+  Quote the word where it is an argument or a pattern. Where it is the keyword, start its line with it, with
+  its `in` on that line. Where it stands in parentheses or that is not enough, put the `case` in a
+  function outside the `$(…)`. A `case` anywhere else is not read, and costs nothing;
+- a word with a `[` whose subscript holds a newline, `;`, `&`, `|`, `(`, `)`, `<` or a ` #`, because bash reads
+  it one way in an assignment and another in an argument: quote the word where it is an argument, and
+  compute the subscript into a variable first where it is not;
+- a `$(` in a `'…'` or behind a backslash, in a subscript or in the offset of a `${…}`, where bash may run
+  it: assign the value to a variable first;
+- a newline, a `;`, a `&` or a `<<` in an extended glob such as `@(a|b)`, or in a group of a `=~` regex: hold
+  the pattern in a variable, and put a blank between a `!` and a subshell;
+- a line continuation between two characters that are not blanks, except inside double quotes.
+
+It does not see code that runs later or by another road:
+
+- text a command evaluates later: `eval`, `bash -c`, `PS4`, `${y@P}`, a callback such as `mapfile -C`, and
+  arithmetic that a variable or a quoted word hands over, as to `let`, `declare -i`, `[[ … -eq … ]]`,
+  `[[ -v … ]]`, or `read` or `printf -v` with a subscript;
+- a `trap` whose name is quoted, escaped or built by an expansion, and one behind an alias;
+- a handler that comes from a variable, a function's argument or a command's output, or whose `$(` is
+  spelled with an escape, such as `$\(`, or in two pieces, two quotes or a continued line;
+- an array key that opens with a second `[`, such as `a=([[x]=1)`;
+- a fork spelled with backticks, a shell other than bash, an alias that holds a quote, a file that mixes line
+  endings, and a source bash rejects as a syntax error.
+
+A `<<'TAG'` inside a quoted string is taken for a heredoc, so the lines down to its tag, or to the end of the
+file, are not read. Nor are the lines after a `<<'TAG'` whose own line ends inside a quote or a `$(…)`.
+
+A registry filled by an older scan may disagree with this one. A row may fall, where a `$(` stands in
+text the shell never expands: lower it to the count the run names, and delete a row that reaches zero. A
+row may rise, or an undeclared or BANNED site appear, where a file is counted whole or a quoted text after
+the word `trap` holds the site: respell the shape, convert the site, or raise the row with its reason.
+
+Every run prints each class's scanned, gated and near-miss counts and every registered row's reason.
+The registry is the loop registry's four fields keyed on the CLASS, `<path>\t<class>\t<count>\t<reason>`; a row naming a
 BANNED class is refused rather than honoured. A converted reader takes the out-variable convention:
 it sets a fixed global, clears it first so a miss never leaves the previous answer, and still
 prints, so a caller writes `f x >/dev/null; v=$_f`. The scanner's header lists what it does NOT

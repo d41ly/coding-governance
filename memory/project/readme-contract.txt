@@ -250,3 +250,4 @@ memory/builds/aMutedBox/README.md	bound	1	94c03858bb7593cfb1be9df15d61cab4f6edd3
 memory/builds/aNamedWedge/README.md	bound	1	cbfe5ed878d6ae8cebf9abdd681591252f7791f4	seeded
 memory/builds/dBlankedReceipt/README.md	bound	1	67592e4bef65eb01bd1056b8a5262d5baa118a7a	seeded
 memory/builds/dLeanLanding/README.md	bound	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
+memory/builds/dGradedGrowth/README.md	bound	1	af9ec99b4165adb15f567e8a5ca47de79630ed92	seeded
