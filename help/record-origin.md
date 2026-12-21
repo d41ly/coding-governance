@@ -11,6 +11,10 @@ values are ranked.
 fourth field is the origin the record's file carries, or `unrecorded` where its head carries none: a
 record written before origins existed, or an id anchored in a file with no origin line, such as a spec.
 
+`find` prints at most 40 rows, and past 40 its last line names the total and the flags that narrow it.
+`--all` prints every matching row and no total line, for a script that must read them all. `--all` with a
+question is refused (exit 2), because a question ranks only its nearest 200 records.
+
 `gov_record.py show <key>` prints `origin <value>` as its first line, then the record or, with
 `#<tag>`, the section. The line opens every slice, a section's included. `budget` counts the slice
 alone, so the line adds nothing to a role's read budget.

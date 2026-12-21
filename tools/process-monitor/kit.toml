@@ -13,6 +13,9 @@ scope = "repo"
 # `kit version markers` on every bar until the unit that ships that file lands, and both are
 # `subject: repo` with no guard, so no scoped run hides it. TOOL-aReapedSpinner-6 D1.
 version_from = { file = "adopt-process-monitor.sh", pattern = "^KIT_PROCESS_MONITOR_VERSION=" }
+# TOOL-dWellOiledMachine-36 S8: its fragments name no interpreter, so node runs them; the floor is the runtime
+# kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
+toolchain = ["node"]
 
 [[files]]
 include = "**"

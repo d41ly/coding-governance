@@ -254,7 +254,7 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
-KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
+KIT_DIRS = {home: resolve_kit_dir(home, anchor, HERE) for home, anchor in (("codebase-map", "map_lib.py"), ("drift-audit", "drift_report.py"), ("hooks", "scratch-guard.js"), ("lexicon", "lexicon.py"), ("memory-recall", "extract.py"), ("memory-tree", "gotchas.py"), ("playbook", "render_playbook.py"), ("policy", "policy.py"), ("process-monitor", "procmon-hook.js"), ("pytest-parallel-guardrails", "crashprobe.py"), ("roles", "roles_lib.py"), ("run-gates", "run-gates.sh"), ("runlog", "runlog.py"), ("runtime", "harness.py"), ("unattended", "unattended.sh"), ("workflows", "tier2-review.js"))}
 KIT_DIRS["govkit"] = HERE
 KIT_NAMES = {home: d.name for home, d in KIT_DIRS.items()}
 
@@ -1081,6 +1081,53 @@ def check_playbook_hole_modes(tmp: pathlib.Path) -> None:
     check("[aRF-1 AC9] the same trailer under [answers] is still refused",
           p.returncode != 0 and "answers.commit_trailer" in p.stdout + p.stderr,
           p.stdout + p.stderr)
+
+
+def check_skill_home(tmp: pathlib.Path) -> None:
+    """TOOL-dWellOiledMachine-14 AC4, AC5: `plan` of the lexicon entry into fixture targets whose committed
+    policy sets no `runtime.harnesses`, `["codex"]` and `["claude-code", "gemini"]`, and under a
+    `GOV_HARNESS_TABLES` whose claude-code table's `skill` reads `.agents/skills`; and a target supplying
+    `skill_home` itself. Red against a `target_context` seeding `.claude/skills` as a literal."""
+    head = f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["lexicon"]\n'
+
+    def run_plan(name: str, harnesses: str | None, deploy: str = head) -> subprocess.CompletedProcess:
+        pol = "[policy-file]\n" if harnesses is None else f"[runtime]\nharnesses = {harnesses}\n"
+        t = build_target(tmp / name, deploy, files={".governance/policy.toml": pol})
+        return run("plan", "--target", str(t), "--kits", "lexicon")
+
+    p = run_plan("default", None)
+    check("[dWellOiledMachine-14 AC4] under the default harnesses the lexicon Skill, its pin, land at .claude/skills",
+          p.returncode == 0 and "] .claude/skills/lexicon/SKILL.md " in p.stdout
+          and ".gitattributes:.claude/skills/lexicon/SKILL.md" in p.stdout, p.stdout + p.stderr)
+    tables = tmp / "tables"
+    tables.mkdir(parents=True)
+    cc = (KIT_DIRS["runtime"] / "harnesses" / "claude-code.toml").read_text(encoding="utf-8")
+    (tables / "claude-code.toml").write_text(cc.replace('skill = ".claude/skills"', 'skill = ".agents/skills"'),
+                                             encoding="utf-8", newline="\n")
+    with set_environ({"GOV_HARNESS_TABLES": str(tables)}):
+        p = run_plan("tables", None)
+        G = govkit_module()
+        t = tmp / "tables" / "target"
+        d = G.load_toml(KIT_DIRS["lexicon"] / "kit.toml")
+        ctx = G.target_context(t, G.load_deploy(t), "lexicon", d)
+        probes = [G.resolve_tokens(o["probe"]["must_exist"], ctx)[0] for o in d.get("outcome", [])
+                  if "must_exist" in (o.get("probe") or {})]
+    check("[dWellOiledMachine-14 AC4] under a fixture table the Skill and its lf_pin land under .agents/skills",
+          p.returncode == 0 and "] .agents/skills/lexicon/SKILL.md " in p.stdout
+          and ".gitattributes:.agents/skills/lexicon/SKILL.md" in p.stdout and ".claude/skills" not in p.stdout,
+          p.stdout + p.stderr)
+    check("[dWellOiledMachine-14 AC4] ...and so does its outcome probe",
+          probes and all(x == ".agents/skills/lexicon/SKILL.md" for x in probes), str(probes))
+    p = run_plan("codex", '["codex"]')
+    check("[dWellOiledMachine-14 AC5] runtime.harnesses = [codex] refuses naming kind skill and codex",
+          p.returncode != 0 and "install kind skill is declared by none of the harnesses codex" in p.stdout + p.stderr
+          and "SKILL.md" not in p.stdout, p.stdout + p.stderr)
+    p = run_plan("gemini", '["claude-code", "gemini"]')
+    check("[dWellOiledMachine-14 AC5] an unregistered gemini is refused by name",
+          p.returncode != 0 and "gemini, unregistered" in p.stdout + p.stderr, p.stdout + p.stderr)
+    p = run_plan("supplied", None, head + '\n[kit.lexicon]\nskill_home = ".x"\n')
+    check("[dWellOiledMachine-14 S7] a target supplying skill_home is refused: govkit derives it",
+          p.returncode != 0 and "kit.lexicon.skill_home" in p.stdout + p.stderr, p.stdout + p.stderr)
 
 
 def check_retired_selection() -> None:
@@ -3472,37 +3519,179 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     stale entry the step REWRITES is never claimed as one it added."""
     gk = govkit_module()
     t = tmp / "frag"
-    (t / PFX / KIT_NAMES["unattended"]).mkdir(parents=True)
     shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
+    # The render names the runtime kit's dispatcher in every entry and refuses without one
+    # (TOOL-dWellOiledMachine-10 S3), so the scratch target holds it beside settings-merge.py.
+    (t / PFX / KIT_NAMES["runtime"]).mkdir(parents=True)
+    shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", t / PFX / KIT_NAMES["runtime"] / "dispatch.js")
+    # The three fragments are the runtime kit's since the unattended kit dissolved (TOOL-dWellOiledMachine-28 S1).
     names = ["gate-guard", "stall-recorder", "stop-guard"]
     for n in names:
         for ext in (".js", ".fragment.json"):
-            shutil.copy(KIT_DIRS["unattended"] / f"{n}{ext}", t / PFX / KIT_NAMES["unattended"] / f"{n}{ext}")
+            shutil.copy(KIT_DIRS["runtime"] / f"{n}{ext}", t / PFX / KIT_NAMES["runtime"] / f"{n}{ext}")
     rows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}] + \
-           [{"path": f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json", "kit": "unattended"} for n in names]
+           [{"path": f"{PFX}{KIT_NAMES['runtime']}/{n}.fragment.json", "kit": "runtime"} for n in names]
     landed = {r["path"] for r in rows}
 
     def test_wired(n: str) -> bool:
-        return subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--check", "--fragment",
-                               f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json"], cwd=t,
-                              capture_output=True, text=True, encoding="utf-8").returncode == 0
+        """A pack row named `n` in the table the render writes beside the settings file, and the render current."""
+        try:
+            events = json.loads((t / ".claude" / "hook-packs.json").read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError):
+            return False
+        return any(r.get("name") == n for rows in events.values() for r in rows) and subprocess.run(
+            [sys.executable, f"{PFX}settings-merge.py", "--check", "--fragment",
+             f"{PFX}{KIT_NAMES['runtime']}/{n}.fragment.json"], cwd=t,
+            capture_output=True, text=True, encoding="utf-8").returncode == 0
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment",
-                    f"{PFX}{KIT_NAMES['unattended']}/gate-guard.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
+                    f"{PFX}{KIT_NAMES['runtime']}/gate-guard.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
     check("fragment wiring: the fixture starts with gate-guard alone wired",
           test_wired("gate-guard") and not test_wired("stop-guard"))
     added = gk.run_fragment_merges(t, rows, landed, set(), "update")
     check("fragment wiring: the step returns exactly the two entries it added",
-          added == {"unattended": [f"{PFX}{KIT_NAMES['unattended']}/stall-recorder.fragment.json",
-                                   f"{PFX}{KIT_NAMES['unattended']}/stop-guard.fragment.json"]}, str(added))
+          added == {"runtime": [f"{PFX}{KIT_NAMES['runtime']}/stall-recorder.fragment.json",
+                                   f"{PFX}{KIT_NAMES['runtime']}/stop-guard.fragment.json"]}, str(added))
     check("fragment wiring: every landed fragment is wired after the step", all(test_wired(n) for n in names))
-    gk.remove_wired_fragments(t, rows, added.get("unattended", []), "update")
+    gk.remove_wired_fragments(t, rows, added.get("runtime", []), "update")
     check("fragment wiring: a rollback unwires what the run added",
           not test_wired("stop-guard") and not test_wired("stall-recorder"))
     check("fragment wiring: a rollback leaves the baseline entry wired", test_wired("gate-guard"))
     check("fragment wiring: a kit in the skip set is not wired",
-          gk.run_fragment_merges(t, rows, landed, {"unattended"}, "update") == {} and not test_wired("stop-guard"))
+          gk.run_fragment_merges(t, rows, landed, {"runtime"}, "update") == {} and not test_wired("stop-guard"))
     check("fragment wiring: no settings-merge row wires nothing",
           gk.run_fragment_merges(t, rows[1:], landed, set(), "update") == {} and not test_wired("stop-guard"))
+
+    # TOOL-dWellOiledMachine-82: a guard the target held before the step is never recorded as added, so a
+    # rollback never unwires it — whether its pack shares its event with another kit's, or the target
+    # predates the pack table and holds the guard as its own settings entry.
+    sg = f"{PFX}{KIT_NAMES['runtime']}/stop-guard.fragment.json"
+    sr = f"{PFX}{KIT_NAMES['runtime']}/stall-recorder.fragment.json"
+
+    def build_hook_target(sub: str) -> pathlib.Path:
+        """A scratch target holding settings-merge, the dispatcher, the runtime kit's stop-guard and
+        stall-recorder (TOOL-dWellOiledMachine-28 S1), and the hooks kit's format-guard under `<prefix>hooks/`,
+        where its fragment's literal `{kit}/hooks/` hook_path resolves."""
+        h = tmp / sub
+        for d in (KIT_NAMES["runtime"], KIT_NAMES["hooks"]):
+            (h / PFX / d).mkdir(parents=True)
+        shutil.copy(HERE.parent / "settings-merge.py", h / PFX / "settings-merge.py")
+        shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", h / PFX / KIT_NAMES["runtime"] / "dispatch.js")
+        for n in ("stop-guard", "stall-recorder"):
+            for ext in (".js", ".fragment.json"):
+                shutil.copy(KIT_DIRS["runtime"] / f"{n}{ext}", h / PFX / KIT_NAMES["runtime"] / f"{n}{ext}")
+        for ext in (".js", ".fragment.json"):
+            shutil.copy(KIT_DIRS["hooks"] / f"format-guard{ext}", h / PFX / KIT_NAMES["hooks"] / f"format-guard{ext}")
+        return h
+
+    def read_pack_names(h: pathlib.Path) -> set:
+        try:
+            events = json.loads((h / ".claude" / "hook-packs.json").read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError):
+            return set()
+        return {r.get("name") for rows in events.values() for r in rows}
+
+    # shared-event-rewire (AC1, AC2): stop-guard and format-guard, two kits' packs on `Stop` `*`, wired in one
+    # call; stop-guard's fragment then changes, and the step rewrites its row without claiming it.
+    h = build_hook_target("frag-shared")
+    hrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"},
+             {"path": f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json", "kit": "hooks"}]
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg, "--fragment",
+                    f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"], cwd=h, capture_output=True, text=True, encoding="utf-8")
+    check("fragment wiring: shared-event-rewire LIVENESS both packs start wired",
+          {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
+    frag = json.loads((h / sg).read_text(encoding="utf-8"))
+    (h / sg).write_text(json.dumps(dict(frag, **{"budget-ms": frag["budget-ms"] + 1})), encoding="utf-8")
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        added = gk.run_fragment_merges(h, hrows, {sg}, set(), "update")
+    check("fragment wiring: shared-event-rewire records a rewritten pre-existing pack as not added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said.getvalue(),
+          str(added) + said.getvalue())
+    with contextlib.redirect_stdout(io.StringIO()):
+        gk.remove_wired_fragments(h, hrows, added.get("runtime", []), "update")
+    check("fragment wiring: shared-event-rewire's rollback keeps both packs' rows",
+          {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
+
+    # no-table (AC3): a target adopted before the pack table holds stop-guard as its own `Stop` entry; landing
+    # stop-guard and stall-recorder records stall-recorder alone.
+    h = build_hook_target("frag-legacy")
+    (h / ".claude").mkdir()
+    (h / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"Stop": [{"matcher": "*", "hooks": [
+        {"type": "command",
+         "command": f'node "${{CLAUDE_PROJECT_DIR}}/{PFX}{KIT_NAMES["unattended"]}/stop-guard.js"'}]}]}}),
+        encoding="utf-8")
+    lrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"},
+             {"path": sr, "kit": "runtime"}]
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        added = gk.run_fragment_merges(h, lrows, {sg, sr}, set(), "update")
+    check("fragment wiring: no-table records a pre-table guard's own entry as not added",
+          added == {"runtime": [sr]},
+          str(added) + said.getvalue())
+
+    # TOOL-dWellOiledMachine-94 AC11, AC26: the table is the target root's `.claude/hook-packs.json` whatever the
+    # settings path (S17), and a probe that cannot answer records nothing as added (S33).
+    fg = f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"
+    srow = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"}]
+
+    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "") -> tuple:
+        """`run_fragment_merges` over `sg` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
+        saved = os.environ.get("GOV_SETTINGS_JSON")
+        if settings:
+            os.environ["GOV_SETTINGS_JSON"] = settings
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                got = gk.run_fragment_merges(h, rows_, {sg}, set(), "update")
+        finally:
+            if saved is None:
+                os.environ.pop("GOV_SETTINGS_JSON", None)
+            else:
+                os.environ["GOV_SETTINGS_JSON"] = saved
+        return got, out.getvalue()
+
+    # relocated-settings-probe (AC11): shared-event-rewire with GOV_SETTINGS_JSON naming `config/settings.json`.
+    h = build_hook_target("frag-relocated")
+    (h / "config").mkdir()
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "config/settings.json", "--fragment", sg, "--fragment", fg],
+                   cwd=h, capture_output=True, text=True, encoding="utf-8")
+    check("fragment wiring: relocated-settings-probe LIVENESS both packs start wired in the root's table, none "
+          "under config/", {"stop-guard", "format-guard"} <= read_pack_names(h)
+          and (h / "config" / "settings.json").is_file() and not (h / "config" / "hook-packs.json").exists(),
+          str(read_pack_names(h)))
+    frag = json.loads((h / sg).read_text(encoding="utf-8"))
+    (h / sg).write_text(json.dumps(dict(frag, **{"budget-ms": frag["budget-ms"] + 1})), encoding="utf-8")
+    added, said = run_merges_quiet(h, hrows, "config/settings.json")
+    check("fragment wiring: relocated-settings-probe reads the root's table and records the rewritten pack as not added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said
+          and not (h / "config" / "hook-packs.json").exists(), str(added) + said)
+
+    # table-no-settings (AC26): the root's table holds stop-guard's row and the target holds no settings file.
+    h = build_hook_target("frag-no-settings")
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg], cwd=h, capture_output=True,
+                   text=True, encoding="utf-8")
+    (h / ".claude" / "settings.json").unlink(missing_ok=True)
+    check("fragment wiring: table-no-settings LIVENESS the table holds stop-guard and no settings file is left",
+          "stop-guard" in read_pack_names(h) and not (h / ".claude" / "settings.json").exists(), str(read_pack_names(h)))
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: table-no-settings records the table's pack as not added", added == {}, str(added) + said)
+
+    # corrupt-table (AC26): a table no reader parses records nothing; and the installed settings-merge answering
+    # the legacy probe with exit 2, as it answers over a corrupt file, while its merge succeeds, records the
+    # fragment stale, never added.
+    h = build_hook_target("frag-corrupt")
+    (h / ".claude").mkdir()
+    (h / ".claude" / "hook-packs.json").write_text("{ not json", encoding="utf-8")
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: corrupt-table records nothing as added over an unparseable table", added == {},
+          str(added) + said)
+    (h / ".claude" / "hook-packs.json").unlink()
+    real = h / PFX / "settings-merge-real.py"
+    (h / PFX / "settings-merge.py").rename(real)
+    (h / PFX / "settings-merge.py").write_text(
+        "import runpy, sys\nif '--resolve-legacy' in sys.argv:\n    sys.exit(2)\n"
+        f"sys.argv[0] = {str(real)!r}\nrunpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8")
+    added, said = run_merges_quiet(h, srow)
+    check("fragment wiring: corrupt-table records a fragment whose legacy probe failed as stale, never added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said and "stop-guard" in read_pack_names(h),
+          str(added) + said)
 
 
 def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
@@ -5612,21 +5801,26 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
     """TOOL-dBoundRoles-25 AC11 AC12 AC13, the `spawn-step-` cases — `steps/spawn_guard_pack.py`'s up, down and
     witness argvs over scratch targets, each run under `-I` as the runner runs it, and the target's own
     `settings-merge.py` run with no `--fragment`. A target holds a copy of gov's settings-merge.py at the install
-    prefix, the roles kit's pack and fragment at that kit's home under it, a stub of the retired hook at the hooks
-    kit's home, and settings wiring the stub beside a foreign command. A killed up is the target's merger made to
-    exit on its first `--unwire` of the real settings file, after its wire call ran: both commands stay wired, and
-    a re-run with the merger restored converges on the before-image's after-state. An edit after the up refuses
-    the down naming the file. Then the up's refusals each write nothing: settings that do not parse, and a target
-    holding no settings-merge.py. The failing case, owed at the close: an up that unwires before it wires, whose
-    killed up leaves no command wired and reds the killed-up row. WHAT IT DOES NOT CHECK: the hook path a receipt
-    records, which a target without a receipt reads as the bare file name `check_ours` joins on."""
+    prefix, the runtime kit's dispatcher, which that merger needs, and the roles kit's pack and fragment at their
+    homes under it, a stub of the retired hook at the hooks kit's home, and settings wiring the stub beside a
+    foreign command, with no pack table or an empty one. A command is read in the settings and in the pack table,
+    and a guard wired as a pack row counts under its own matcher alone (TOOL-dWellOiledMachine-1019). A killed up
+    is the target's merger made to exit on its first `--unwire` of the real settings file, after its wire call ran:
+    both commands stay wired, and a re-run with the merger restored converges on the before-image's after-state. An
+    edit of either file after the up refuses the down naming it. Then the up's refusals each write nothing:
+    settings that do not parse, and a target holding no settings-merge.py. The failing case, owed at the close: an
+    up that unwires before it wires, whose killed up leaves no command wired and reds the killed-up row. WHAT IT
+    DOES NOT CHECK: the hook path a receipt records, which a target without a receipt reads as the bare file name
+    `check_ours` joins on."""
     step_py = HERE / "steps" / "spawn_guard_pack.py"
     merger_src = HERE.parent / "settings-merge.py"
     rk, hk = KIT_NAMES["roles"], KIT_NAMES["hooks"]
+    dispatcher = {f"{PFX}{KIT_NAMES['runtime']}/dispatch.js": (KIT_DIRS["runtime"] / "dispatch.js").read_bytes()}
     old = "agent-cap" + ".js"   # the retired hook's file name, spelled from parts as a fixture key is
     pack = "spawn-guard.js"
     frag = "spawn-guard.fragment.json"
     sj = pathlib.PurePosixPath(".claude", "settings.json").as_posix()
+    pt = pathlib.PurePosixPath(".claude", "hook-packs.json").as_posix()
 
     def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), PFX.rstrip("/")],
@@ -5634,14 +5828,22 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     def read_wired(t: pathlib.Path) -> list[str]:
         doc = json.loads((t / sj).read_text(encoding="utf-8"))
-        return [h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+        table = json.loads((t / pt).read_text(encoding="utf-8")) if (t / pt).is_file() else {"events": {}}
+        return ([h.get("command", "") for gs in doc.get("hooks", {}).values() for g in gs for h in g.get("hooks", [])]
+                + [r["command"] for rows in table["events"].values() for r in rows])
 
-    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None) -> pathlib.Path:
+    def read_both(t: pathlib.Path) -> list[bytes | None]:
+        return [(t / rel).read_bytes() if (t / rel).is_file() else None for rel in (sj, pt)]
+
+    def build_wired(name: str, roles: bool = True, merger: bool = True, settings: str | None = None,
+                    table: str | None = None) -> pathlib.Path:
         cmd = 'node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, hk, old)
         body = settings if settings is not None else json.dumps({"model": "x", "hooks": {"PreToolUse": [
             {"matcher": "Workflow|Agent", "hooks": [{"type": "command", "command": cmd},
                                                      {"type": "command", "command": "node other.js"}]}]}}, indent=2) + "\n"
-        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n"}
+        files = {sj: body, f"{PFX}{hk}/{old}": "// the retired hook\n", **dispatcher}
+        if table is not None:
+            files[pt] = table
         if merger:
             files[f"{PFX}settings-merge.py"] = merger_src.read_bytes()
         if roles:
@@ -5651,7 +5853,7 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     # ---- AC12: the up wires the pack and unwires the old command; the witness moves from 1 to 0.
     t = build_wired("sg-ac12")
-    before = (t / sj).read_bytes()
+    before = read_both(t)
     w0, up = run_step("witness", t), run_step("up", t)
     w1 = run_step("witness", t)
     wired = read_wired(t)
@@ -5660,37 +5862,49 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
     check("spawn-step-AC12 the up wires %s, keeps the foreign command and wires no %s, and the witness exits 0"
           % (pack, old), up.returncode == 0 and w1.returncode == 0 and any(pack in c for c in wired)
           and "node other.js" in wired and not any(old in c for c in wired), up.stdout + up.stderr + str(wired))
-    # ---- AC13: the down restores the file byte-identical; an edit after the up refuses it, naming the file.
+    # ---- TOOL-dWellOiledMachine-1019 S3: the guard is a row of the pack table, held to its matcher.
+    held = (t / pt).read_bytes() if (t / pt).is_file() else b"{}"
+    (t / pt).write_bytes(held.replace(b'"matcher": "Workflow|Agent"', b'"matcher": "Workflow"'))
+    narrowed = run_step("witness", t)
+    check("spawn-step- a guard wired as a pack row passes the witness, and the same row under another matcher fails it",
+          held.count(b'"matcher": "Workflow|Agent"') == 1 and w1.returncode == 0 and narrowed.returncode == 1,
+          w1.stdout + narrowed.stdout + narrowed.stderr)
+    (t / pt).write_bytes(held)
+    # ---- AC13: the down restores both files as they were; an edit of either after the up refuses it, naming it.
     down = run_step("down", t)
-    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state" % sj,
-          down.returncode == 0 and (t / sj).read_bytes() == before, down.stdout + down.stderr)
+    check("spawn-step-AC13 the down after the up leaves %s byte-identical to the before state and no %s" % (sj, pt),
+          down.returncode == 0 and read_both(t) == before and before[1] is None, down.stdout + down.stderr)
     up = run_step("up", t)
-    (t / sj).write_bytes((t / sj).read_bytes() + b" ")
-    edited = (t / sj).read_bytes()
-    down = run_step("down", t)
-    check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and the edit stays" % sj,
-          up.returncode == 0 and down.returncode == 1 and sj in down.stderr and (t / sj).read_bytes() == edited,
-          up.stdout + down.stdout + down.stderr)
+    for rel in (sj, pt):
+        was = (t / rel).read_bytes() if (t / rel).is_file() else b""
+        (t / rel).write_bytes(was + b" ")
+        edited = read_both(t)
+        down = run_step("down", t)
+        check("spawn-step-AC13 an edit after the up refuses the down, exit 1 naming %s, and both files stay" % rel,
+              up.returncode == 0 and down.returncode == 1 and rel in down.stderr and read_both(t) == edited,
+              up.stdout + down.stdout + down.stderr)
+        (t / rel).write_bytes(was)
 
     # ---- AC12: an up killed after its wire call leaves both commands wired, and a re-run converges.
-    t = build_wired("sg-kill")
+    t = build_wired("sg-kill", table='{\n  "schema": 1,\n  "events": {}\n}\n')
+    before = read_both(t)
     real = t / PFX / "settings-merge.py"
-    (t / PFX / "real-settings-merge.py").write_bytes(real.read_bytes())
-    real.write_text("import pathlib, runpy, sys\n"
-                    "if '--unwire' in sys.argv and sys.argv[1].replace('\\\\', '/').endswith('.claude/settings.json'):\n"
-                    "    sys.exit(9)  # killed after the wire call, before the unwire\n"
-                    "sys.argv[0] = str(pathlib.Path(__file__).with_name('real-settings-merge.py'))\n"
-                    "runpy.run_path(sys.argv[0], run_name='__main__')\n", encoding="utf-8", newline="\n")
+    whole = real.read_bytes()
+    # killed after the wire call, before the unwire; the cwd is the target, so a scratch copy's merge runs on
+    real.write_bytes(whole.replace(b"\ndef run(", b"\nif '--unwire' in sys.argv and Path(sys.argv[1]).resolve() == "
+                                   b"Path('%s').resolve(): sys.exit(9)\n\n\ndef run(" % sj.encode("ascii"), 1))
     up = run_step("up", t)
     wired = read_wired(t)
     check("spawn-step-AC12 an up killed after its wire call leaves both %s and %s wired, never neither" % (pack, old),
           up.returncode == 1 and any(pack in c for c in wired) and any(old in c for c in wired),
           up.stdout + up.stderr + str(wired))
-    real.write_bytes((t / PFX / "real-settings-merge.py").read_bytes())
+    real.write_bytes(whole)
     up = run_step("up", t)
     w1 = run_step("witness", t)
-    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0",
-          up.returncode == 0 and w1.returncode == 0, up.stdout + up.stderr + w1.stdout)
+    down = run_step("down", t)
+    check("spawn-step-AC12 ...and a re-run with the merger restored converges: the witness exits 0, and the down "
+          "restores both files", up.returncode == 0 and w1.returncode == 0 and down.returncode == 0
+          and read_both(t) == before, up.stdout + up.stderr + w1.stdout + down.stdout + down.stderr)
 
     # ---- a target without the roles kit's pack only unwires; the witness then holds.
     t = build_wired("sg-noroles", roles=False)
@@ -5730,7 +5944,7 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
     # ---- AC11: settings-merge with no --fragment wires the pack's fragment where the roles kit is, exits 2 where not.
     for name, roles, want in (("sg-sm-roles", True, 0), ("sg-sm-none", False, 2)):
-        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **(
+        t = build_target(tmp / name, None, files={f"{PFX}settings-merge.py": merger_src.read_bytes(), **dispatcher, **(
             {f"{PFX}{rk}/{pack}": (KIT_DIRS["roles"] / pack).read_bytes(),
              f"{PFX}{rk}/{frag}": (KIT_DIRS["roles"] / frag).read_bytes()} if roles else {})})
         p = subprocess.run([sys.executable, "-I", str(t / PFX / "settings-merge.py")], cwd=str(t),
@@ -5738,8 +5952,8 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
         got = read_wired(t) if (t / sj).is_file() else []
         check("spawn-step-AC11 settings-merge with no --fragment %s" % (
             "wires the command %s declares" % frag if roles else "exits 2 with no roles kit, wiring nothing"),
-            p.returncode == want and (got == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
-                                      else not got), p.stdout + p.stderr + str(got))
+            p.returncode == want and (got[1:] == ['node "${CLAUDE_PROJECT_DIR}/%s%s/%s"' % (PFX, rk, pack)] if roles
+                                      else not got), p.stdout + p.stderr + str(got))   # got[0] is the dispatcher's
 
 
 def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "steps" / "retire_reuse_lookup.py") -> None:
@@ -6038,6 +6252,54 @@ def check_memory_tree_steps(tmp: pathlib.Path) -> None:
     got = {n: run_step(n, "witness", GOV_ROOT) for n in steps}
     check("[dTR-20 AC7] each program's witness exits 0 against gov's own root",
           all(p.returncode == 0 for p in got.values()), " | ".join(p.stdout + p.stderr for p in got.values()))
+
+
+def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
+    """TOOL-dWellOiledMachine-28 AC10 — `steps/unattended_dissolve.py`'s U1, U2 and U3 over its own `pre-image`
+    fixture, each run under `-I` as the runner runs it: each witness exits 1 before its up and 0 after, and
+    each down leaves `git diff --exit-code` at 0. U2's up writes nothing, so its witness flips across the
+    forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path. Then a tick
+    that sleeps past a small bound is ended at it (TOOL-dWellOiledMachine-1019 S2), red by its time where the
+    runner waits for what the tick's shell started. WHAT IT DOES NOT CHECK: that no process outlives the bound."""
+    prog = HERE / "steps" / "unattended_dissolve.py"
+
+    def run_step(*args) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(prog), *[str(a) for a in args]], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", env=STEPS_ENV, timeout=600)
+
+    t = tmp / "pre-image"
+    plant = run_step("fixture", "pre-image", t)
+    check("[dWOM-28 AC10] the step program plants its pre-image fixture", plant.returncode == 0,
+          plant.stdout + plant.stderr)
+    if plant.returncode != 0:
+        return
+    prefix = HERE.parent.name
+    forwarder = KIT_DIRS["unattended"] / "resume-tick.sh"
+    for step in ("U1", "U2", "U3"):
+        before = run_step(step, "witness", t, prefix)
+        up = run_step(step, "up", t, prefix)
+        if step == "U2":
+            shutil.copyfile(forwarder, t / prefix / KIT_NAMES["unattended"] / "resume-tick.sh")
+        after = run_step(step, "witness", t, prefix)
+        check(f"[dWOM-28 AC10] {step}'s witness exits 1 on the pre-image and 0 once its up has run",
+              before.returncode == 1 and up.returncode == 0 and after.returncode == 0,
+              " | ".join(p.stdout + p.stderr for p in (before, up, after)))
+        down = run_step(step, "down", t, prefix)
+        if step == "U2":
+            run_gov_git(t, "checkout", "-q", "--", f"{prefix}/{KIT_NAMES['unattended']}/resume-tick.sh")
+        diff = subprocess.run(["git", "-C", str(t), "diff", "--exit-code"], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+        check(f"[dWOM-28 AC10] {step}'s down restores every path to its before-image bytes",
+              down.returncode == 0 and diff.returncode == 0, down.stdout + down.stderr + diff.stdout[-1500:])
+    spec = importlib.util.spec_from_file_location("unattended_dissolve_bound", prog)
+    step_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(step_mod)
+    step_mod.TICK_BOUND_S = 2
+    (tmp / "slow-tick.sh").write_text("sleep 23\necho late\n", encoding="utf-8", newline="\n")
+    began = time.monotonic()
+    got, took = step_mod.run_tick(tmp, tmp / "slow-tick.sh"), time.monotonic() - began
+    check("[dWOM-1019 AC2] a tick that sleeps past its bound answers 124 at the bound, not when its sleep ends",
+          got == (124, "") and took < 15, f"{got} after {took:.1f} s")
 
 
 def check_kickoff_facts_step() -> None:
@@ -8689,6 +8951,7 @@ def main() -> int:
         check("that message names the kit", "claims kit 'ghost-kit'" in p.stdout, p.stdout)
 
         check_playbook_hole_modes(tmp / "pb")
+        check_skill_home(tmp / "sh")
         check_retired_selection()
         check_malformed_only_block()
         check_answers_parity(tmp / "ap")
@@ -8712,6 +8975,7 @@ def main() -> int:
         check_spawn_guard_step(tmp / "dsg")
         check_retire_reuse_step(tmp / "drl")
         check_memory_tree_steps(tmp / "dmt")
+        check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
         check_inherited_red_step(tmp / "dir")
@@ -9937,7 +10201,8 @@ user_skills = "/tmp/gk-fake-skills"
         #     again, the state all four arm-bearing kits were in before that unit.
         uk = gcopy / PFX / KIT_NAMES["unattended"] / "kit.toml"
         ukeep = uk.read_text(encoding="utf-8")
-        uk.write_text(ukeep.replace('"stop-guard.test.sh"]', '"stop-guard.test.sh", "unattended.test.sh"]', 1),
+        # The row's tail is runlog-writer.test.sh since TOOL-dWellOiledMachine-28 moved the four hook suites out.
+        uk.write_text(ukeep.replace('"runlog-writer.test.sh"]', '"runlog-writer.test.sh", "unattended.test.sh"]', 1),
                       encoding="utf-8")
         r18 = _run_selfcheck(gcopy)
         check("[aRF-18 AC1] selfcheck reds a shipped gate whose check-arms sibling is project-owned",

@@ -49,7 +49,7 @@ role = "project-owned"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/runlog/SKILL.md"
+to = "{skill_home}/runlog/SKILL.md"
 placeholders = ["KIT_DIR", "MEMORY_ROOT"]
 
 # The memory root is read through `resolve_memory_root`, which defaults an absent key or an absent
@@ -84,7 +84,7 @@ argv = ["bash", "{kit}/adopt-runlog.sh", "--check"]
 
 [[outcome]]
 code = 0
-probe = { must_exist = ".claude/skills/runlog/SKILL.md" }
+probe = { must_exist = "{skill_home}/runlog/SKILL.md" }
 means = "adopted"
 
 # THE SCHEMA LEG SHIPS (TOOL-dLoggedFlight-10). Its subject is the target's own committed run records
@@ -134,5 +134,5 @@ ceiling = 300
 # to prove it. The byte-exact files are the fixtures, which are withheld, so their pin is gov's own,
 # and so is the table's, which the kit's scan of itself reads as bytes.
 [[lf_pin]]
-pattern = ".claude/skills/runlog/SKILL.md"
+pattern = "{skill_home}/runlog/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
