@@ -3,6 +3,10 @@
 **Serves:** research TOOL-dLeanLanding-5
 **Caused-by:** TOOL-dLeanLanding-5
 
+## The prompt
+
+The gov-builder pass of TOOL-dLeanLanding-5 minted the deviation record the Goal names against its rev-1 spec, and `build_records.py fold` refused it as a section rewrite. Fold it into the unit's spec and return.
+
 ## The brief
 
 ### Goal
