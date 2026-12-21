@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md](../build/2026-12-21-build-TOOL-dClosedLoop-1-deviation-1.md) | deviation | — |
+| [2026-12-22-build-TOOL-dClosedLoop-1-widen-2.md](../build/2026-12-22-build-TOOL-dClosedLoop-1-widen-2.md) | widen | — |
 | [2026-12-21-prompt-PLAY-dClosedLoop-41-brief.md](../prompts/2026-12-21-prompt-PLAY-dClosedLoop-41-brief.md) | research | PLAY-dClosedLoop-41 |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dClosedLoop-1-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dClosedLoop-1-2-spec-writer.md) | log | — |
