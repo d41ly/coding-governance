@@ -1299,16 +1299,22 @@ const CARD_PRECONDITION_KEYS = ['ready', 'tree', 'route', 'item']
  *  item   the card file's `item —` line holds an instance key (readItemPointer) → met
  * `ready` and `tree` are unjudged where no card reads or its header names `--card --replay`, `route`
  * where no card reads, and `item` wherever the actions.free arm would not refuse for the item: no card
- * file, no `## pointers`, another owner, no routed build, a missing, skipped or malformed line, or
- * `actions.free` reading `recorded-anything`. That key is read only at `item — none` and only where
- * `itemRefused` is not set, an absent or refused read being `read-only-probes` as the arm reads it.
+ * file, no `## pointers`, another owner, no routed build, a missing, skipped or malformed line,
+ * `actions.free` reading `recorded-anything`, or, under `read-only-probes`, a commit checkFreeRoutes
+ * covers (TOOL-dSettledFork-7 S3), its `what` that check's witness. That key is read only at
+ * `item — none` and only where `itemRefused` is not set, an absent or refused read being
+ * `read-only-probes` as the arm reads it. checkFreeRoutes is asked only where `payload` is given,
+ * deriveActClass reads it `commit`, and resolveRoleRoot over its `cwd` (then `env`'s
+ * `CLAUDE_PROJECT_DIR`) is `toplevel`, the root the arm itself reads; a refusal or a throw there leaves
+ * the row `unmet`, as the arm refuses on both. So a refused commit of the routed build's records lists
+ * no `item` row. checkOriented passes `payload` and `env` on its list read after a refusal alone.
  * `card` is readCard's answer where the caller holds one; without it the first row that needs the
  * stored card spawns that read. IT NEVER THROWS: each row's read sits in its own try, and a throw is
  * `unjudged` with the error's first line as `what`. WHAT IT DOES NOT CHECK: that the route's unit is
  * buildable, which is the write gate's question; that a listed command succeeds; a card file and a
  * stored card that disagree.
  */
-function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRefused }) {
+function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRefused, payload, env }) {
   const path = require('path')
   const want = keys || CARD_PRECONDITION_KEYS
   const sid = String(sessionId || '')
@@ -1373,7 +1379,16 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
       if (ptr.item.key) return { state: 'met', what: `the card file ${shown} holds the item ${ptr.item.key}`, command: '' }
       if (!itemRefused) {
         const read = readPolicyValue('actions.free', toplevel)
-        if (!read.absent && read.refused === undefined && read.value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
+        const value = read.absent || read.refused !== undefined ? 'read-only-probes' : read.value
+        if (value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
+        if (value === 'read-only-probes' && payload && deriveActClass(payload) === 'commit') {
+          let covered = null
+          try {
+            const root = resolveRoleRoot(typeof payload.cwd === 'string' ? payload.cwd : '', env || {})
+            if (root && buildComparablePath(root) === here) covered = checkFreeRoutes(payload, 'commit', toplevel, ptr.build, env || {}).witness || null
+          } catch { covered = null }
+          if (covered) return buildUnjudgedRow(covered)
+        }
       }
       return { state: 'unmet', what: `the card file ${shown} holds no item in flight`, command: `bash ${readChecker()} --card --boundary --build ${ptr.build} --session ${sid}, or run the act inside the item that owns it` }
     },
@@ -1414,7 +1429,9 @@ function renderCardPreconditions(rows) {
  *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns on an admit) → witness;
  *     else deny, the refusal ending with renderCardPreconditions over all four rows, so the route and
  *     the item are read only once the commit is refused (KICK-aKeptRoute-2 S3, S5). That second read
- *     sits in a try of its own: a throw leaves the refusal standing with one line saying so
+ *     carries the payload and process.env, so the item row reads the commit as the actions.free arm
+ *     would (TOOL-dSettledFork-7 S3), and sits in a try of its own: a throw leaves the refusal standing
+ *     with one line saying so
  */
 function checkOriented(cmd, data) {
   const path = require('path')
@@ -1445,7 +1462,7 @@ function checkOriented(cmd, data) {
   if (auth) return { witness: `orientation exempt — ${auth.path} creates a build authorized-by: ${auth.mode}` }
   let list = ''
   try {
-    list = renderCardPreconditions(readCardPreconditions(asked))
+    list = renderCardPreconditions(readCardPreconditions({ ...asked, payload: data, env: process.env }))
   } catch (e) {
     list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
   }
@@ -1478,9 +1495,20 @@ function readConfKey(bytes, key) {
   return v
 }
 
-/** An MSYS drive spelling (`/c/x`) folded to the native one on Windows, case kept, for the walk. */
+/**
+ * An MSYS drive spelling (`/c/x`) folded to the native one on Windows, case kept, for the walk. On
+ * win32 a string opening with one `/`, not two, that holds a `.` or `..` segment is first resolved
+ * through path.posix.normalize, as Git Bash resolves it, so `/dev/../c/x` folds to `c:/x` where the
+ * shell writes it and not to `<drive>:/c/x` (TOOL-dSettledFork-7 S2). A UNC spelling keeps its two
+ * slashes, which the normalize would fold to one. Off win32 it is the identity, path.resolve already
+ * reading the dot segments where the shell does. The fold is lexical: a symlink among the segments
+ * is not followed, as path.resolve follows none.
+ */
 function buildNativePath(p) {
-  return process.platform === 'win32' ? String(p).replace(/^\/([A-Za-z])(\/|$)/, '$1:/') : String(p)
+  if (process.platform !== 'win32') return String(p)
+  let s = String(p)
+  if (/^\/(?!\/)/.test(s) && /(?:^|\/)\.\.?(?:\/|$)/.test(s)) s = require('path').posix.normalize(s)
+  return s.replace(/^\/([A-Za-z])(\/|$)/, '$1:/')
 }
 
 /** The common dir in comparable form, 8.3 names expanded, or '' when `start` walks to no `.git`. */
@@ -2353,8 +2381,15 @@ const WORKFLOW_RUNS_DIR = 'workflows'
 function resolveSessionDir(transcriptPath) {
   return buildNativePath(String(transcriptPath).replace(/\.jsonl$/i, ''))
 }
-/** A write target that names a device and no file. */
-const DEVICE_NAME = /^(?:nul|con|\/dev\/.+)$/i
+/**
+ * A write target that names a real device and no file (TOOL-dSettledFork-7 S1): exactly `/dev/null`,
+ * `/dev/stdout`, `/dev/stderr`, `/dev/tty` and `/dev/fd/<digits>`, lower case since `/DEV/NULL` is a
+ * file on Linux, and `nul` or `con` in any case with no separator, as Windows reads them. Its two
+ * readers, checkFreeRoutes and checkShellWrites, set a match aside before placing it. Every other
+ * target, `/dev/zero`, `/dev/tcp/<host>/<port>` and one holding a `..` segment such as `/dev/../<path>`
+ * among them, is placed and judged, so a spelling the set misses errs toward a refusal.
+ */
+const DEVICE_NAME = /^(?:[Nn][Uu][Ll]|[Cc][Oo][Nn]|\/dev\/(?:null|stdout|stderr|tty|fd\/[0-9]+))$/
 /** The bound on the agent transcript's first record the allowance read takes, in bytes (TOOL-dBoundRoles-43 S39). */
 const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
 
@@ -2457,8 +2492,10 @@ function renderShellDeny(tool, t, shown, reason) {
  *  2. scanWriteTargets(cmd, cwd, tool_name) finds no target but a temp-root assignment → null, with no
  *     file read
  *  3. each target, with `~` and `$HOME` expanded; one still holding `$` or a backtick (a computed
- *     path, §8 F4), a relative one with no payload `cwd`, and a device name (`nul`, `con`, `/dev/…`)
- *     are not placed; the rest placed by resolveTargetPlace against the payload `cwd`:
+ *     path, §8 F4), a relative one with no payload `cwd`, and a real device (DEVICE_NAME: `nul`, `con`,
+ *     `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`) are not placed; the rest,
+ *     `/dev/../<path>` and `/dev/zero` among them, placed by buildNativePath, which resolves an MSYS
+ *     spelling's dot segments on win32, and resolveTargetPlace against the payload `cwd`:
  *     a. in no repository, or one whose common dir is not the session's (`CLAUDE_PROJECT_DIR`, else
  *        `cwd`) → skipped: checkCommand's rules own it
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
@@ -3467,8 +3504,9 @@ function readGeneratedIndexes(top, memRoot) {
 /**
  * THE TWO ROUTES a `write` or a `commit` has at `item — none` under read-only-probes
  * (TOOL-dSettledFork-3 S2 to S4): `{ witness }` where every path of the act is covered, else `{ lines }`,
- * the two a refusal adds. The paths are the write targets, a device name dropped, and for a commit the
- * staged paths too, once scanCommitShape says the index answers for it. The records route covers a path
+ * the two a refusal adds. The paths are the write targets, a real device (DEVICE_NAME) dropped and every
+ * other target placed through buildNativePath, `/dev/../<path>` where the shell writes it, and for a commit
+ * the staged paths too, once scanCommitShape says the index answers for it. The records route covers a path
  * below `<MEMORY_ROOT>/builds/<build>/`, and a staged one readGeneratedIndexes names; nothing else under
  * `builds/` is covered, nor is another tree's path or one that cannot be placed; readRedLane, read once
  * and only where a path needs it, covers the rest. An act with no path to judge is refused.

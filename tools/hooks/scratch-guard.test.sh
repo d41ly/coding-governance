@@ -2617,7 +2617,7 @@ for sgib_i in 1 2 3 4 5 6 7 8; do [ -f "$sgib/done-stale" ] && [ -f "$sgib/done-
 # WHAT THIS DOES NOT CHECK: the real policy reader, the real kickoff checker, or a card file the card
 # engine wrote; rule 9's spawn rows are the spawn guard's own suite's.
 sgaf="$TMP/sgaf"; mkdir -p "$sgaf"
-for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable lane-open lane-shut records-write records-commit commit-stages routes-values; do
+for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable lane-open lane-shut records-write records-commit commit-stages routes-values device-targets commit-unready; do
   bash "$HERE/actions-free.fixture.sh" --plant "$sgaf_p" > "$sgaf/$sgaf_p" 2>&1
 done
 # check_free_line <name> <case> <value> <call> <what follows the call: exit <code>, or the log's count> [needle ...]:
@@ -2727,6 +2727,30 @@ check_free_line "TOOL-dSettledFork-3 AC6 Write tFix passes under recorded-anythi
 check_free_line "TOOL-dSettledFork-3 AC6 commit tFix refuses under item-reads-only with the base text" routes-values item-reads-only 'commit tFix' "exit 2" 'actions.free (item-reads-only) refuses' '!Two acts'
 check_free_line "TOOL-dSettledFork-3 AC6 commit tFix passes under recorded-anything" routes-values recorded-anything 'commit tFix' "exit 0" '(empty stderr)'
 check_free_line "TOOL-dSettledFork-3 AC6 the log holds both acts" routes-values recorded-anything 'log' "2 line(s)" ' · write · Write · ' ' · commit · Bash · '
+# TOOL-dSettledFork-7 AC1-AC3, AC5: only a real device is set aside, every other target is placed where the
+# shell writes it, and a refused commit of the routed build's records lists no item row. Staged with the
+# BASE DEVICE_NAME `/^(?:nul|con|\/dev\/.+)$/i` restored, the /dev/.. and /dev/zero rows exit 0 and red, and
+# so does the checkShellWrites row, which answers null; on win32 it reds too with the buildNativePath
+# normalize cut. With the item reader's checkFreeRoutes read cut, the commit tFix row lists the item row
+# and reds. WHAT THIS DOES NOT CHECK: a device spelling outside the set that a host treats as a device, a
+# backslash spelling, or a symlink among the dot segments. These 7 rows raise FLOOR_ASSERTIONS from 940
+# to 947: 4 device-targets rows, 2 commit-unready rows and the checkShellWrites row, counted by hand.
+check_free_line "TOOL-dSettledFork-7 AC1 a record beside a /dev/.. spelling of a product path refuses" device-targets read-only-probes 'echo > tFix and /dev/..' "exit 2" "$sgaf_two" '/dev/..'
+check_free_line "TOOL-dSettledFork-7 AC2 a record beside every real device passes" device-targets read-only-probes 'echo > tFix and devices' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-7 AC2 a real device alone names no path" device-targets read-only-probes 'echo > /dev/null alone' "exit 2" 'it names no path this check can judge'
+check_free_line "TOOL-dSettledFork-7 AC2 a record beside /dev/zero refuses" device-targets read-only-probes 'echo > tFix and /dev/zero' "exit 2" "$sgaf_two" '/dev/zero'
+check_free_line "TOOL-dSettledFork-7 AC5 a records commit refused for its READY line lists no item row" commit-unready read-only-probes 'commit tFix' "exit 2" "$sgaf_h" ' ¶   ready — ' '! ¶   item — '
+check_free_line "TOOL-dSettledFork-7 AC5 a product commit refused for its READY line lists the item row" commit-unready read-only-probes 'commit src' "exit 2" "$sgaf_h" ' ¶   ready — ' ' ¶   item — '
+sgdv="$TMP/sgdv"; mkdir -p "$sgdv" && git -C "$sgdv" init -q
+sgdv_w=$(cd "$sgdv" && { pwd -W 2>/dev/null || pwd; })
+sgdv_out=$(node -e '
+const g = require(process.argv[1]); const w = process.argv[2]; const u = w.replace(/^([A-Za-z]):/, (m, l) => "/" + l)
+const run = (c) => JSON.stringify(g.checkShellWrites(c, { tool_name: "Bash", cwd: w, agent_type: "gov-spec-writer", session_id: "s" }, { CLAUDE_PROJECT_DIR: w }))
+console.log(run("echo x > /dev/.." + u + "/f.md")); console.log(run("echo x > /dev/null"))' "$HERE/scratch-guard.js" "$sgdv_w" 2>&1 | tr -d '\r')
+case "$(printf '%s\n' "$sgdv_out" | sed -n 1p)|$(printf '%s\n' "$sgdv_out" | sed -n 2p)" in
+  '{"witness":'*'allowance not located'*'|null') echo "ok   TOOL-dSettledFork-7 AC3 checkShellWrites places a /dev/.. target inside the repository and sets /dev/null aside"; pass=$((pass+1)) ;;
+  *) echo "FAIL TOOL-dSettledFork-7 AC3 checkShellWrites over /dev/.. and /dev/null: $sgdv_out"; fail=$((fail+1)) ;;
+esac
 
 # ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
 # Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
@@ -3291,8 +3315,10 @@ n=$((pass+fail))
 # commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
 # 940 = 926 + 14: RAISED by TOOL-dSettledFork-5, the 14 SGR rows of the owner's refusal (8 wordings, the quoted
 # line, the last line both ways, the emptied grant file, the lift row and no log after a plain grant), counted by hand.
+# 947 = 940 + 7: RAISED by TOOL-dSettledFork-7, 4 device-targets rows, 2 commit-unready rows and the
+# checkShellWrites row over a /dev/.. target, counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=940
+FLOOR_ASSERTIONS=947
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
