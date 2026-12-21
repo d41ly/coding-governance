@@ -476,8 +476,12 @@ toplevel; `route`, one `- unit:` line or more under the stored card's `## route`
 `item`, an instance key on the card file's `item —` line. A row is `met`, `unmet` or `unjudged`, and
 `renderCardPreconditions` prints the `unmet` ones alone, with no heading where there is none. A row
 is `unjudged` where its read fails or where no arm would refuse for it: the `item` row with no card
-file, no `## pointers`, another owner, no routed build, a skipped or malformed line, or `actions.free`
-reading `recorded-anything`. The check itself reads the `ready` and `tree` rows alone, so an admitted
+file, no `## pointers`, another owner, no routed build, a skipped or malformed line, `actions.free`
+reading `recorded-anything`, or, under `read-only-probes`, a commit `checkFreeRoutes` covers, its
+witness the row's text (`TOOL-dSettledFork-7`). The reader asks that check only where the second
+check hands it the refused commit's payload, so a commit of the routed build's records refused for
+its READY line or its tree lists no `item` row, and one staging a product path with the red-fix lane
+shut still lists it. The check itself reads the `ready` and `tree` rows alone, so an admitted
 commit pays no read it did not pay before; the route and the item are read once the commit is
 already refused, and a list that throws adds the one line `Card preconditions not listed: <message>`
 under a refusal that stands. The list does not check that a route's unit is buildable, which is the
@@ -880,6 +884,13 @@ It reads, beside the shapes the write-target guard below always read:
   patch file (resolved against the payload `cwd`) or from the command's own heredoc; `--check`,
   `--stat`, `--numstat` and `--summary` write nothing.
 
+A real device is set aside and never placed (`DEVICE_NAME`, `TOOL-dSettledFork-7`): exactly
+`/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty` and `/dev/fd/<n>`, and `nul` or `con` in any
+case. Every other target, `/dev/zero` and `/dev/../<path>` among them, is placed, so a spelling the
+set misses is judged as a path. On Windows `buildNativePath` resolves the `.` and `..` segments of an
+MSYS spelling that opens with one `/` before it folds the drive, so `/dev/../c/x` is placed at `c:/x`,
+where Git Bash writes it; a `//server/share` spelling is left as written.
+
 Each target is placed against the payload `cwd`. One in no repository, or in one that is not the
 session's, is left to the write-target guard's rules. Every other is judged by `checkRouted` on a
 synthetic `Write` payload carrying the target, the payload's `cwd`, `session_id` and `agent_type`,
@@ -993,6 +1004,11 @@ the three refuses, naming it. An absent policy kit, or a key read that refuses, 
 
 Another build's folder, another repository or worktree, and a path that cannot be placed, one
 holding a `$` or a backtick, or a relative one in a command that changes directory, are covered by nothing.
+Only a real device is set aside before the routes, the same `DEVICE_NAME` set the shell-write check
+reads: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`, and `nul` or `con`
+(`TOOL-dSettledFork-7`). A command whose only target is one of them names no path this check can
+judge and is refused. Any other target, `/dev/zero` or `/dev/../<path>`, is placed where the shell
+writes it and needs a route, so a record beside it does not carry the command.
 
 A commit is judged by its staged paths, and only where the index answers for it (`scanCommitShape`):
 one plain `git commit` in the card's tree, `-C` its only option before the verb, after it only
@@ -1026,7 +1042,9 @@ scratch-guard's refusal of a `commit` ends with the list of the second check, af
 and the `NOTE —` line where there is one (`KICK-aKeptRoute-2`): the heading
 `Card preconditions this commit does not meet, each with the command that meets it:` and one line
 per unmet row of `readCardPreconditions`, the `item` row among them with
-`bash <checker> --card --boundary --build <build> --session <sid>`. The refusal of a write, a push or
+`bash <checker> --card --boundary --build <build> --session <sid>`. That list is read with
+`itemRefused` set, so its `item` row reads unmet whatever the routes say; the second check's list,
+read with the payload, gives no `item` row for a commit the routes cover. The refusal of a write, a push or
 a read carries no list, and rule 9 prints none for a spawn.
 
 No card file, or one with no `## pointers`, adds no check and prints nothing. A card that carries

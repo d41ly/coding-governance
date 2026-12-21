@@ -56,6 +56,11 @@
 #   records-commit read-only-probes: one commit per staged set, then the generated index with no descriptor
 #   commit-stages  read-only-probes: commands the index cannot answer for, then two it can
 #   routes-values  item-reads-only, then recorded-anything: the record's Write and commit, then the log
+# and the two of TOOL-dSettledFork-7, both read-only-probes at item none with the lane shut:
+#   device-targets a record beside a /dev/.. spelling of src/a.js, beside each real device, a device alone,
+#                  and a record beside /dev/zero; the scratch tree spelled /<letter>/ as the shell writes it
+#   commit-unready the stored card's sentinel READY line, the scratch tree and the route: a commit of the
+#                  record alone, then of src/a.js alone
 set -u
 [ "${1:-}" = --plant ] && [ -n "${2:-}" ] || { echo "actions-free.fixture: usage: bash actions-free.fixture.sh --plant <case> [--spawn-guard <file>]"; exit 2; }
 PLANT=$2
@@ -63,7 +68,7 @@ SPAWN=""
 [ "${3:-}" = --spawn-guard ] && SPAWN=${4:-}
 case $PLANT in spawn-none|spawn-item) [ -n "$SPAWN" ] || { echo "actions-free.fixture: $PLANT needs --spawn-guard <file>"; exit 2; } ;; esac
 case $PLANT in
-  probes-none|probes-item|reads-none|anything-none|spawn-none|spawn-item|no-pointers|no-route|other-owner|throw|no-helper|refusal|item-skipped|item-malformed|commit-item|commit-tree|commit-unoriented|commit-unreadable|lane-open|lane-shut|records-write|records-commit|commit-stages|routes-values) ;;
+  probes-none|probes-item|reads-none|anything-none|spawn-none|spawn-item|no-pointers|no-route|other-owner|throw|no-helper|refusal|item-skipped|item-malformed|commit-item|commit-tree|commit-unoriented|commit-unreadable|lane-open|lane-shut|records-write|records-commit|commit-stages|routes-values|device-targets|commit-unready) ;;
   *) echo "actions-free.fixture: no case $PLANT"; exit 2 ;;
 esac
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}
@@ -307,5 +312,17 @@ case $PLANT in
       run_fixture_staged "$v" 'commit tFix' "$REC"
     done
     print_fixture_log ;;
+  device-targets)
+    write_fixture_routes
+    UTOP=$TOP; [[ $TOP =~ ^([A-Za-z]):/(.*)$ ]] && UTOP="/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+    run_fixture_call read-only-probes 'echo > tFix and /dev/..' scratch-guard.js Bash "echo x > $REC; echo y > /dev/..$UTOP/src/a.js"
+    run_fixture_call read-only-probes 'echo > tFix and devices' scratch-guard.js Bash \
+      "echo x > $REC; echo y > /dev/null; echo y > /dev/stdout; echo y > /dev/stderr; echo y > /dev/tty; echo y > /dev/fd/3; echo y > NUL; echo y > con"
+    run_fixture_call read-only-probes 'echo > /dev/null alone' scratch-guard.js Bash 'echo y > /dev/null'
+    run_fixture_call read-only-probes 'echo > tFix and /dev/zero' scratch-guard.js Bash "echo x > $REC; echo y > /dev/zero" ;;
+  commit-unready)
+    write_fixture_routes; write_fixture_stored 'none yet' "$TOP"
+    run_fixture_staged read-only-probes 'commit tFix' "$REC"
+    run_fixture_staged read-only-probes 'commit src' src/a.js ;;
 esac
 exit 0

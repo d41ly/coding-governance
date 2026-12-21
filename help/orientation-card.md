@@ -268,8 +268,11 @@ no item, can still do them:
 - **The records of the build your card routes.** Any file below `<memory root>/builds/<build>/` may be
   written and committed, with the generated indexes the memory-tree kit re-renders beside it.
 
-Every path the call names must be covered, so another build's records are refused under either. A
-commit is judged by what is staged. Stage first, then run `git commit -m <text>` in a call of its own:
+Every path the call names must be covered, so another build's records are refused under either. Only
+a real device is left out: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`, and
+`NUL` or `CON`. Any other target, such as `/dev/zero` or `/dev/../<path>`, is judged where the shell
+writes it, so a record written beside it does not carry the call. A call whose only target is a
+device names no path and is refused. A commit is judged by what is staged. Stage first, then run `git commit -m <text>` in a call of its own:
 `git commit -a`, `--amend`, a path after the message and a `git add` on the same line are refused with
 that remedy. An admitted call prints one line naming what admitted it:
 
@@ -282,7 +285,8 @@ value, the call and the build, and gives the remedy: run the act inside the item
 file it as an intake. Under the default, a refused write or commit also names the two admitted acts and
 the path, or the part of the command, that kept this one from being either. A refused commit also lists every card precondition it does not meet (a real
 READY line, the card's tree, a route naming a buildable unit, an item held), each with the command
-that meets it. A card file with no `## pointers` section holds no call to the key.
+that meets it. Under the default, a commit the two acts above cover needs no item, so one refused only for its READY line
+or its tree lists no `item` row. A card file with no `## pointers` section holds no call to the key.
 
 ## Finding the card on another session or machine
 
