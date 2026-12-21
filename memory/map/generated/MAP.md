@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 198 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 199 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -533,6 +533,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `task-handed-as-the-spec-is-reviewed-not-done.md` | build-method |
 | `test-oracle-read-from-a-historical-sha.md` | review-harnesses |
 | `text-mode-read-eats-a-bare-cr.md` | unattended |
+| `timestamp-units-mixed-in-one-comparison.md` | run-gates |
 | `topology-sweep.md` | review-harnesses |
 | `trace-profile-measures-itself.md` | unattended |
 | `trailer-parse-reads-only-the-final-block.md` | unattended |

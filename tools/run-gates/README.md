@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.76` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.77` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -59,6 +59,12 @@ HOST was read and why not, so a red verdict and a HOST reading always come from 
 alone. One `---- retry: <green|RED|HOST|killed>  (<n> retried, <m> failed)` line follows. Any other
 137 — a self-kill, an OOM kill, an operator's or a CI cancel, under a bound or with none — is an
 ordinary failure and is never retried; nor is an assertion failure.
+
+**An `exclusive` leg** (see the leg-row keys below) keeps its own ceiling and its deferral. Its
+`GATE retry` line reads `beside 0 neighbours`, since it ran alone. Its retry is never released in the
+tail: it is always the serial retry after the drain, alone. The tail release starts once every
+non-exclusive first attempt is dispatched, holds while an exclusive leg runs, and starts no retry
+beside one; an exclusive leg starts only while no job runs, a tail retry included.
 
 **HOST is a ratio, never a wall clock.** Each bar with a bounded leg to run times ten spawns of one
 external binary and keeps the lowest figure this clone has ever measured in `gate-spawn-floor` under
@@ -1100,9 +1106,16 @@ GATE warn  build-method size  (memory/guides/BUILD-METHOD.md: 28351 -> 29326 (+9
 gates GREEN — 141/141 legs passed (1 warned)
 ```
 
-`grown by` is `routed_commits.py --newest-unit HEAD <subject>` from the memory-tree kit, reached
-through `resolve_kit_dir`: the newest non-merge commit touching the subject whose unit a spec defines,
-one python spawn per distinct subject and none on a run with no warning. It names the newest unit that
+`grown by` is `routed_commits.read_newest_units` from the memory-tree kit, reached through
+`resolve_kit_dir`: the newest non-merge commit touching the subject whose unit a spec defines. A bar
+starts one python process for every distinct subject together, and none on a run with no warning
+(TOOL-dLeanLanding-2). The subjects travel to it on stdin, one per line, so a space in a path and the
+count of subjects cost no argument; it loads the spec map once, walks each subject's own `git log`, at
+most eight at once, the deviation join's bound, and writes one answer line per subject into
+`warn.units` in the work dir. One subject's failure is that subject's answer alone. Beside an older
+memory-tree kit whose module has no `read_newest_units`, the same one process asks
+`routed_commits.py --newest-unit HEAD <subject>` once per subject, so each answer is the older kit's.
+A subject the process gives no line reads `the attribution did not run`. It names the newest unit that
 CHANGED the file, which may have shrunk it, not a proven grower. It reads `-` and names why — no
 memory-tree kit, an attribution that failed, or no commit naming a specced unit (every subject that is
 not a path). The verdict gains `warned<TAB><n>` and one `warn.<k><TAB><leg name><TAB><class><TAB><subject><TAB><unit>`
@@ -1420,7 +1433,7 @@ since the render and the registries those arms read are gov's; it does not read 
 install resolves it at any prefix. `GATE_LEGS` still outranks the derivation, which is the seam both
 harnesses drive so a nested run never re-enters the real bar.
 
-Leg-row keys: `argv`, `ceiling`, `chunk`, `doc_reads`, `enforces`, `guard`, `name`, `pack`, `pass_leg`, `precommit`, `purpose`, `reads`, `scope_of`, `signature`, `stage`, `subject`, `tag`, `tests`.
+Leg-row keys: `argv`, `ceiling`, `chunk`, `doc_reads`, `enforces`, `exclusive`, `guard`, `name`, `pack`, `pass_leg`, `precommit`, `purpose`, `reads`, `scope_of`, `signature`, `stage`, `subject`, `tag`, `tests`.
 
 Each is a key some row of the manifest carries. `tag` is the leg's `leg.<owner>.<name>` tag in the
 leg namespace, beside its free-text `name`, which stays the key every file keyed by leg joins on;
@@ -1441,6 +1454,18 @@ declared beside the row's `argv` in the same tokens and overridden under `[gate_
 carries it, so it is not on the list above: a row carrying it is a product-test leg, its level one of
 `unit`, `integration`, `e2e` or `performance`. See "The product-test contract" below
 (TOOL-dWitnessedBar-9).
+`exclusive` is `true` or absent, and says the leg runs alone in this bar (TOOL-dLeanLanding-3). The
+runner sorts every exclusive leg after every other leg in its dispatch order, so the header's
+`dispatch` key lists them last. It runs every other leg at the profile's width, then starts each
+exclusive leg only while no job of the bar runs, one at a time. Reporting stays in manifest order: an
+exclusive leg the reader reaches first waits for its turn and prints in its place. Any other value,
+`false` included, is refused by name with exit 2 before a leg runs, and `leg_factory.py --conform`'s
+`exclusive` arm refuses it on the declaration first. "Alone" does not cover another bar on the node,
+which the turnstile admits by its own slots and the leg's `.leg` row reports in its `foreign` field;
+another session's processes; or the leg's own pool of processes. Nothing here reports the last two.
+`GATE_JOBS=1` stays the rollback: every leg then runs one at a time, the exclusive legs last. Gov's
+`leak shapes (every leftover ends within its bound)` declares it on its `[[exempt_leg]]` row; no
+`[[gate_leg]]` row declares it, and the deployer does not carry it into an adopter's manifest.
 
 **The product-test contract — `tests.product`.** `product_tests.py check`, the leg `product-test
 contract (tests.product)`, reads `tests.product` through the policy kit's `policy.py get`, or its

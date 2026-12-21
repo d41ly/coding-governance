@@ -194,6 +194,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [task-handed-as-the-spec-is-reviewed-not-done](task-handed-as-the-spec-is-reviewed-not-done.md) | class | 1 |  | a task handed to a reviewer role through its spec input is read as the subject, so the reviewer audits the task's own text instead of doing it, and returns findings about the brief |
 | [test-oracle-read-from-a-historical-sha](test-oracle-read-from-a-historical-sha.md) | class | 5 |  | a test reads its subject out of git at a fixed revision — a literal sha, so every later legitimate edit of the subject reds it and the fix is always "move the sha", or HEAD, read while the runner records the verdict against the working tree, so the check certifies bytes it never read |
 | [text-mode-read-eats-a-bare-cr](text-mode-read-eats-a-bare-cr.md) | class | 2 |  | reading a CRLF worktree file in text mode turns a bare CR inside a regex into a newline |
+| [timestamp-units-mixed-in-one-comparison](timestamp-units-mixed-in-one-comparison.md) | class | 3 |  | one predicate compares timestamps read in two units, nanosecond integers beside seconds, so one half of the comparison always holds and the check reduces to its other half |
 | [topology-sweep](topology-sweep.md) | class | 7 |  | a change to a file where a worktree, merge or concurrent-run trap already bit is swept for the whole domain, a linked worktree's git dir to a commit under a running suite, not only for the one instance recorded at that file |
 | [trace-profile-measures-itself](trace-profile-measures-itself.md) | class | 1 |  | a per-line set -x profile charges its own write overhead to the next line, so its seconds rank by call count and an optimisation aimed at them moves nothing |
 | [trailer-parse-reads-only-the-final-block](trailer-parse-reads-only-the-final-block.md) | class | 3 |  | a reader that selects trailers through git interpret-trailers --parse sees only the message's final trailer block, so a trailer followed by any plain line reads as absent |
@@ -214,6 +215,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-198 record(s): 195 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+199 record(s): 196 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

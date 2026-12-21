@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.150 -->
+<!-- gov:kit unattended@1.151 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -219,7 +219,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--keepalive-id`, and writes `scheduled` rather than `manual` on its history row.
   `UNATTENDED-STOPS.md` §8 and §11 are the contract.
 - `--close` — evaluates the DoD set, blocks on any unmet item, records any override. The only writer
-  of `LANDING`, and it runs BEFORE the landing it authorises, so it cannot observe one. Its bar is
+  of `LANDING`, and it runs BEFORE the landing it authorises, so it cannot observe one. It judges
+  every item but `gates-green` BEFORE the bar, and where one is unmet it prints each unmet item with
+  its remedy, then `unattended: --close refused before the merge bar — <n> Definition-of-Done item(s)
+  above are unmet, so the bar did not run and gates-green was not judged; nothing was written`, and
+  exits 1 with no `gates-run` fact. Where all are met it runs the bar, then judges every item again
+  (`TOOL-dLeanLanding-4`); a close that overrides `gates-green` judges once. Its bar is
   bounded by the pinned backstop, and `gates-green` names each other way a bar ends as what it is: a
   TREE MOVED exit is run once more, and a HOST exit or a kill before the bar acquired the repository
   prints a `hold ·` line rather than reading as a red leg. Under `primary` it prints `--park`'s
@@ -239,7 +244,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--close` grades it with, so it answers what the close would from the same tree. Run it after any
   merge of the remote's default branch into the run branch, mid-build included, and under
   `in-place` between the lander's `--prepare` and `--close`: a merged-in check can refuse a README
-  pinned at BASE, and the close reads that item only after its bar. Met prints one
+  pinned at BASE, and the close reads that item before its bar but only at the close. Met prints one
   `authorization-reachable — met` line and exits 0. A README refused at a derived BASE prints the
   numbered refusal, then one line naming the two exits — rotate by `--abort --code
   repo-state-out-of-mandate` and a fresh `--preflight`, or `--park` then `--handoff --code
@@ -1601,7 +1606,7 @@ run branch: on a `--prepare` conflict, `git merge <remote>/<default-branch>`, re
 prepare again. After ANY merge of the remote's default branch into the run branch, mid-build
 included, run `--authorization <slug>` before the next pass and before `--prepare` again: the merge
 can bring in a check the README pinned at BASE cannot satisfy, and nothing else reads that item until
-the close, after its bar. When the lander cannot COMPLETE the landing — remote unreachable, race retries
+the close, before its bar. When the lander cannot COMPLETE the landing — remote unreachable, race retries
 exhausted, a close refused because the lander could not observe — push the branch, then `--hold
 <slug> --code platform-unavailable --until "after <now + 30 minutes>" --reason "<the lander's last
 line>" --reaped <keepalive id>`, the same hold when the branch push ALSO fails because the remote
