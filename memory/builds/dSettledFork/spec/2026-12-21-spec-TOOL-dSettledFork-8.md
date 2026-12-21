@@ -10,8 +10,10 @@
 | [2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md](../build/2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md) | deviation | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-red-fix-12.md](../build/2026-12-21-build-TOOL-dSettledFork-8-red-fix-12.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dSettledFork-8-red-fix-13.md](../build/2026-12-21-build-TOOL-dSettledFork-8-red-fix-13.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-widen-16.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-16.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-widen-17.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-17.md) | widen | — |
+| [2026-12-21-build-TOOL-dSettledFork-8-widen-18.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-18.md) | widen | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md) | log | — |
