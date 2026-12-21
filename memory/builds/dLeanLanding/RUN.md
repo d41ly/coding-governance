@@ -71,3 +71,7 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-21T00:28:54Z review · item dLeanLanding · reason verdict CLEAN · blockers 0 · round-highs 0 · round-minors 0 · CONVERGED · highs 0 · minors 5 · to units · disposition promote
 
 2026-12-21T00:29:10Z rescope · item add TOOL-dLeanLanding-5 · reason the closing diff review converged at round 2 with five minors standing from round 1 (M1 M2 L1 L2 L3 of memory/builds/dLeanLanding/reviews/2026-12-21-review-TOOL-dLeanLanding-1-diff-review-round1.md); M8 batches them into one unit
+
+2026-12-21T00:58:48Z brief · item TOOL-dLeanLanding-5 · reason 944bbad6a2d6 memory/builds/dLeanLanding/prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md
+
+2026-12-21T01:02:46Z dispatch · item 7c5d1d8e TOOL-dLeanLanding-5 · reason tools/unattended/unattended.test.sh tools/run-gates/run-gates.test.sh tools/run-gates/selftest-budgets.txt memory/gotchas/timestamp-units-mixed-in-one-comparison.md memory/gotchas/INDEX.md memory/map/features/run-gates.md memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json memory/builds/dLeanLanding/build/2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-21-spec-TOOL-dLeanLanding-5.md memory/builds/dLeanLanding/README.md memory/LIVE.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/project/code-purpose-pending.txt

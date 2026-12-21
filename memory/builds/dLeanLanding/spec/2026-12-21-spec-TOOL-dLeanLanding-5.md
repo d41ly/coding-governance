@@ -1,6 +1,6 @@
 # TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected
 
-**Status:** SPECCED · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 8350e9ec · streams tooling · order 3
 
 <!-- gen:spec-records -->
 

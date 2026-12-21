@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 5 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5
 
 <!-- gen:build-units -->
@@ -69,7 +69,7 @@ ids TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLandin
 | [TOOL-dLeanLanding-2 — the bar names the unit of every warned file from one history walk](spec/2026-12-20-spec-TOOL-dLeanLanding-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-21 |
 | [TOOL-dLeanLanding-3 — a manifest key `exclusive` runs a leg alone after the pool drains, so the rest of the bar runs at the node's width](spec/2026-12-20-spec-TOOL-dLeanLanding-3.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-21 |
 | [TOOL-dLeanLanding-4 — the close judges every item that does not read the bar before the bar, and refuses there naming every unmet one](spec/2026-12-20-spec-TOOL-dLeanLanding-4.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-21 |
-| [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-21 |
+| [TOOL-dLeanLanding-5 — the closing review's five standing minors: two refusal branches armed, floors and budget rows raised to the arms, the one-pass arm, and spec 2's subjects line corrected](spec/2026-12-21-spec-TOOL-dLeanLanding-5.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
 Records: 37 bound to this build, across 4 record folder(s).
