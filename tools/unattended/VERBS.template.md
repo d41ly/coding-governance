@@ -458,7 +458,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   exits 0 on a green run and when every record naming the leg already reads `SEEN`, which runs nothing,
   and 1 on a red one. It refuses, writing nothing, at another phase, a leg no record names, a leg the
   plain bar runs, and a tracked tree that differs from `HEAD` before the run or after it; a suite that
-  exits 77 writes no row, the verb exits 77 and the leg stays `OWED`. gate-guard.js grants the leg's
+  exits 77 writes no row, the verb exits 77 and the leg stays `OWED`. It exits 2 where the leg could not
+  be started, where `HEAD` or the manifest could not be read, or where the ledger row could not be
+  written; it then writes no row and leaves the leg as it read. gate-guard.js grants the leg's
   suite for this command on its touched-kit conditions, and an owner's typed refusal withholds it.
 - `--exhausted` — `--exhausted <slug>` ends a build whose rework budget is spent (TOOL-dDeclaredLoop-31).
   It reads `budget.py ending`, whose ending `flow.on-exhausted` names: `best-effort-ending`, the
