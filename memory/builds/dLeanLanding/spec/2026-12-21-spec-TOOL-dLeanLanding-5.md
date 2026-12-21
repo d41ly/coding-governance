@@ -12,6 +12,7 @@
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md) | research | — |
+| [2026-12-21-prompt-TOOL-dLeanLanding-5-fold.md](../prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
