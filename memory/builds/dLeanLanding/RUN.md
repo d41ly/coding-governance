@@ -19,19 +19,19 @@ hold-until: probe gate
 hold-code: host-degraded
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 89bee747fb3202c56c4ce3e2f59ef05bdddb04d5
-phase: HELD
+witness: 32e8daf83ac401a8fcbdc73b8cbe7caa505d0432
+phase: VERIFYING
 may: none
 mode: slug
 run-branch: refs/heads/branch/dLeanLanding
 anchor-kind: local
 cli-version: 2.1.352
-lease-utc: 2026-12-20T20:24:52Z
+lease-utc: 2026-12-21T02:55:57Z
 pid-image: claude.exe
 host: compeeto
 pid: 23288
 session: 71f0cd7d-d561-45a0-a406-8b6ec0bf1b80
-keepalive: 91ad595c
+keepalive: b004a20d
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: 5de5f342fef17ab851b9e309c4eb4b304af725ad
 anchor-ref: refs/heads/main
@@ -88,3 +88,5 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-21T01:47:45Z hold · item host-degraded · reason until probe gate · reaped 91ad595c · resume unattended-resume-dleanlanding
 
 2026-12-21T01:48:59Z decision · item the durable one-shot restart unattended-resume-dleanlanding (fire 2026-12-21T02:17:44Z) is unfiled: options are the owner approving the scheduler's create tool in this session, or the owner running --resume dLeanLanding by hand once the node's bar slot frees · reason auto mode's permission classifier refused both the scheduler's delete and its create tool; no delegated resolver can grant a tool permission
+
+2026-12-21T02:56:07Z resume · item dLeanLanding · reason held · keepalive b004a20d · manual
