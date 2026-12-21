@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.153 -->
+<!-- gov:kit unattended@1.154 -->
 # piece record — {{KIT_DIR}}/fixture-pieces/two/piece.md
 
 piece: {{KIT_DIR}}/fixture-pieces/two/piece.md
