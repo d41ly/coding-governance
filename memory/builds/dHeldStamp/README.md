@@ -34,16 +34,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dHeldStamp-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
+| [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -75,5 +75,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md` and 4 more under prompts/ |
 | disposition | `2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
+| logs | `2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dHeldStamp/card` |
 <!-- /gen:build-routes -->

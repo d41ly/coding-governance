@@ -560,8 +560,63 @@ def check_heredoc(root) -> list:
             ("a header still reads", got.get("s.sh::hello") == ("Print the greeting the fixture checks.", "header"), got)]
 
 
+def check_held(root) -> list:
+    """AC1-AC4 (TOOL-dHeldStamp-1): a row the working list lacks, as a `merge=ours` merge leaves it, is
+    re-rendered with the values the compare base holds for its key; a key the base lacks takes HEAD's sha, a
+    held row keeps its own, and with no base or no list at it every new key takes HEAD's sha. Main's tip is
+    staged as `fx/main` beneath a commit dropping the row, which gives the base a merge commit gives. The
+    environment the remote ladder reads is cleared for the plant's duration, since its verbs run in process."""
+    from gov_tag import run_git, write_commit
+    saved = {k: v for k, v in os.environ.items() if k in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH") or k.startswith("GIT_")}
+    for k in saved:
+        del os.environ[k]
+    try:
+        path = derive_pending_path(root)
+
+        def read_rows():
+            """`{key: (count, sha, disposition)}` of the list's rows."""
+            return {ln.split("\t")[0]: tuple(ln.split("\t")[2:]) for ln in path.read_bytes().decode("utf-8").split("\n")
+                    if ln and not ln.startswith("#")}
+
+        def write_rows(drop, stamp=None):
+            """The list less `drop`'s row, and `stamp`'s `(key, sha)` given to that key's row."""
+            lines = path.read_bytes().decode("utf-8").split("\n")
+            fields = [ln.split("\t") for ln in lines if ln and ln.split("\t")[0] != drop]
+            for f in fields:
+                if stamp and f[0] == stamp[0]:
+                    f[3] = stamp[1]
+            path.write_bytes("".join("\t".join(f) + "\n" for f in fields).encode("utf-8"))
+
+        c0 = run_git(root, "rev-parse", "HEAD").strip()
+        rc1, said1 = run_verb(run_population_write, root)
+        first = read_rows()
+        with_h = PLANT_FILES["a.py"] + "\n\ndef h():\n    return 4\n"
+        m1 = write_commit(root, {"a.py": with_h}, "h on main")
+        run_verb(run_population_write, root)
+        c2 = write_commit(root, {}, "the list re-rendered")
+        run_git(root, "remote", "add", "fx", "../no-remote")
+        run_git(root, "update-ref", "refs/remotes/fx/main", c2)
+        write_rows("a.py::h", ("a.py::g", m1))
+        c3 = write_commit(root, {"a.py": with_h + "\n\ndef k():\n    return 5\n"}, "the branch's list kept")
+        rc5, said5 = run_verb(run_population_write, root)
+        fifth = read_rows()
+        write_rows("a.py::h")
+        run_git(root, "update-ref", "refs/remotes/fx/main", c0)
+        rc6, said6 = run_verb(run_population_write, root)
+        sixth = read_rows()
+    finally:
+        os.environ.update(saved)
+    at_c0, at_m1, at_c3 = ("1", c0, "seeded"), ("1", m1, "seeded"), ("1", c3, "seeded")
+    return [("no base", rc1 == 0 and first.get("a.py::g") == at_c0 and first.get("s.sh::bare") == at_c0,
+             (said1, first)),
+            ("main's row", rc5 == 0 and fifth.get("a.py::h") == at_m1, (said5, fifth, m1, c3)),
+            ("new key", rc5 == 0 and fifth.get("a.py::k") == at_c3, (said5, fifth, c3)),
+            ("held row", fifth.get("a.py::g") == at_m1 and fifth.get("s.sh::bare") == at_c0, (fifth, m1, c0)),
+            ("no home", rc6 == 0 and sixth.get("a.py::h") == at_c3, (said6, sixth, c3))]
+
+
 PLANTS = {"derive": check_derive, "slot": check_slot, "join": check_join, "values": check_values,
-          "refuse": check_refuse, "brief": check_brief, "heredoc": check_heredoc}
+          "refuse": check_refuse, "brief": check_brief, "heredoc": check_heredoc, "held": check_held}
 
 
 def run_plant(case) -> int:

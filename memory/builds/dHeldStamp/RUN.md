@@ -29,3 +29,11 @@ anchor-ref: refs/heads/main
 base: f38077162855559c9c2b9ce85cf9c12f4e6a5f20
 
 ## Parked
+
+2026-12-21T23:06:21Z brief · item TOOL-dHeldStamp-1 · reason 343aaf3a653e memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md
+
+2026-12-21T23:06:44Z dispatch · item bcfa6acd TOOL-dHeldStamp-1 · reason tools/playbook/positional.py tools/playbook/code_enrich.py tools/playbook/README.md memory/map/generated/symbols.json memory/builds/dHeldStamp/spec/2026-12-22-spec-TOOL-dHeldStamp-1.md memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md
+2026-12-21T23:19:56Z budget · frozen · 1 unit(s) · 6
+2026-12-21T23:19:56Z draw · re-dispatch · TOOL-dHeldStamp-1 · 1/6 · 20261221T231956Z-997143
+
+2026-12-21T23:19:56Z dispatch · item bcfa6acd TOOL-dHeldStamp-1 · reason memory/LIVE.md memory/builds/dHeldStamp/README.md

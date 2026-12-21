@@ -1,11 +1,12 @@
 # TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base f3807716 · streams tooling · order 1 · ratified 2026-12-22
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base f3807716 · streams tooling · order 1 · ratified 2026-12-22
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md) | journal | — |
 | [2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md) | disposition | — |
 | [2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md) | research | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-1-prompt-writer.md) | log | — |
