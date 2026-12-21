@@ -39,7 +39,12 @@ parse, hold each key once and hold each chunk as one side wrote it.
 A FIFTH CLASS, THE BASELINE LEDGERS, IS ROWS OF TAB FIELDS (TOOL-dWitnessedBar-13). A ledger's home is
 declared in its registration rather than path-shaped, so `check_ledger` reads the header the factory in
 `legacy_ledger.py` rendered on all three sides. Its row plane is every line neither blank nor `#`, keyed
-by the header's key fields, and the row rule is "drained beats carried, the lower count wins".
+by the header's key fields. Drained beats carried, and a key both sides changed merges by the reconcile
+rule `RECONCILE_RULES` maps the header's direction to (TOOL-dSummedRow-1): `sum` for `shrink-only` and
+`declared-set`, whose rows pin a measured population, so the two deltas add as `%A + %B - %O`; `lower`
+for `ceiling`, a cap, so the lower one both branches satisfy is kept; `conflict` for `append-only`. A
+row no rule can settle is a row conflict, a direction the table lacks fails the merge closed, and the
+audit line counts the keys a rule settled as `<n> reconciled by <rule>`.
 
 A GENERATED VIEW IS NEVER MERGED WITH AN AUTHORED SHARD. After the switch-over
 `memory/backlog/<FAMILY>.md` is RENDERED from the per-build files, and a branch forked before it
@@ -921,22 +926,80 @@ def _conflict(ours: list[str] | None, theirs: list[str] | None) -> tuple:
     return ("conflict", [open_ln] + list(ours or []) + [_SEP] + list(theirs or []) + [close_ln])
 
 
+# THE RECONCILE RULE OF EACH LEDGER DIRECTION (TOOL-dSummedRow-1), keyed by the factory's `DIRECTIONS`
+# and spelled nowhere else. `compare_counts` reds both a rise and a fall on every direction but
+# `ceiling`, so a `shrink-only`, `declared-set` or `append-only` row is an exact pin of a measured
+# population: two branches moving one add their deltas, and picking a side loses the other's. An
+# `append-only` row records history, and a count both branches moved has no sum anything states. A
+# `ceiling` row is a cap: the lower one is the cap both branches satisfy, and a raise is a decision
+# neither branch can make for the other. A direction this table lacks is no default: `merge` fails
+# closed on it.
+RECONCILE_RULES = {
+    "shrink-only": "sum",
+    "declared-set": "sum",
+    "ceiling": "lower",
+    "append-only": "conflict",
+}
+
+
+def read_row_count(bodies: list[str], arity: int) -> int | None:
+    """The count a ledger side holds for one key: the field after its `arity` key fields, when the side is
+    exactly one row and that field is all ASCII digits, else None."""
+    if len(bodies) != 1:
+        return None
+    fields = bodies[0].split("\t")
+    c = fields[arity].strip() if len(fields) > arity else ""
+    return int(c) if c.isascii() and c.isdigit() else None
+
+
 def _resolve_lower_count(a: list[str], b: list[str], arity: int) -> list[str] | None:
-    """The ledger rule for a key both sides changed: the side with the lower count, its sha and
-    disposition with it, or None where the counts tie or either side is not one row with a count."""
+    """The `lower` rule's comparison for a key both sides changed: the side with the lower count, its sha
+    and disposition with it, or None where the counts tie or either side is not one row with a count."""
     def read_count(bodies):
-        if len(bodies) != 1:
-            return None
-        fields = bodies[0].split("\t")
-        c = fields[arity].strip() if len(fields) > arity else ""
-        return int(c) if c.isascii() and c.isdigit() else None
+        return read_row_count(bodies, arity)
     ca, cb = read_count(a), read_count(b)
     if ca is None or cb is None or ca == cb:
         return None
     return a if ca < cb else b
 
 
-def resolve_rows(O: dict, A: dict, B: dict, *, ledger_arity: int | None = None) -> dict[str, list[tuple]]:
+def resolve_ledger_row(o: list[str] | None, a: list[str], b: list[str], *, arity: int,
+                       rule: str | None) -> list[tuple]:
+    """Settle one ledger key both sides changed, differently, by its direction's reconcile rule: the key's
+    entries, one row, none, or one conflict block.
+
+    `o` is the key's `%O` bodies, None where `%O` lacks the key. `sum` writes `a + b - o` into the body
+    of the side whose count moved the way the net change did (the higher when it rose, the lower when it
+    fell, `%A` on equal counts) and writes no row at zero, since the factory refuses a count below 1 and
+    an absent key is how a ledger spells a drained population; a net change of zero, a negative sum, a
+    key absent from `%O` or an unreadable count conflicts. `lower` keeps the lower count with its
+    fields where neither side rose above `%O`, a key both added included; a raise, equal counts or an
+    unreadable count conflicts. `conflict`, and any rule this function does not know, conflicts.
+    """
+    ca, cb = read_row_count(a, arity), read_row_count(b, arity)
+    co = read_row_count(o, arity) if o is not None else None
+    if rule == "sum":
+        if o is None or ca is None or cb is None or co is None:
+            return [_conflict(a, b)]
+        s = ca + cb - co
+        if s < 0 or s == co:
+            return [_conflict(a, b)]
+        if s == 0:
+            return []
+        side = a if ca == cb else (a if ca > cb else b) if s > co else (a if ca < cb else b)
+        fields = side[0].split("\t")
+        fields[arity] = str(s)
+        return [("row", "\t".join(fields))]
+    if rule == "lower":
+        if o is not None and (co is None or ca is None or cb is None or ca > co or cb > co):
+            return [_conflict(a, b)]
+        lower = _resolve_lower_count(a, b, arity)
+        return [("row", body) for body in lower] if lower else [_conflict(a, b)]
+    return [_conflict(a, b)]
+
+
+def resolve_rows(O: dict, A: dict, B: dict, *, ledger_arity: int | None = None,
+                 ledger_rule: str | None = None) -> dict[str, list[tuple]]:
     """key -> the LIST of entries it resolves to. An entry is one row body, or one marker block.
 
     A pure per-key decision with NO ordering — ordering is the skeleton's job. `key -> LIST` and
@@ -962,10 +1025,11 @@ def resolve_rows(O: dict, A: dict, B: dict, *, ledger_arity: int | None = None) 
     record does.
 
     THE LEDGER RULE, under `ledger_arity` (TOOL-dWitnessedBar-13 S6): drained beats carried, which the
-    one-sided delete branch already honours, and a key both sides changed takes the lower count with
-    that side's sha and disposition. Equal counts with a different sha or disposition stay a conflict.
-    A key both sides ADDED takes the lower count too, so a widen is never dropped at a merge's choice,
-    and a key one side took out and the other changed stays a conflict region (TOOL-dWitnessedBar-51 S31).
+    one-sided delete branch already honours, and a key one side took out and the other changed stays a
+    conflict region (TOOL-dWitnessedBar-51 S31). A key both sides changed differently, or both ADDED
+    differently, goes to `resolve_ledger_row` under `ledger_rule`, the reconcile rule `RECONCILE_RULES`
+    maps the header's direction to (TOOL-dSummedRow-1): `sum` adds the two deltas, `lower` keeps the
+    lower cap, `conflict` conflicts. One-sided and identical changes merge as on the generic plane.
     """
     resolved: dict[str, list[tuple]] = {}
     order = list(O) + [k for k in A if k not in O] + [k for k in B if k not in O and k not in A]
@@ -975,16 +1039,15 @@ def resolve_rows(O: dict, A: dict, B: dict, *, ledger_arity: int | None = None) 
         if in_a and in_b:
             if A[k] == B[k]:
                 entries = rows(A[k])
-            elif not in_o and ledger_arity is not None and (lower := _resolve_lower_count(A[k], B[k], ledger_arity)):
-                entries = rows(lower)                 # a ledger key both added: the lower count wins
+            elif ledger_arity is not None and (not in_o or (O[k] != A[k] and O[k] != B[k])):
+                # a ledger key both sides changed or added, differently: its direction's rule decides
+                entries = resolve_ledger_row(O.get(k), A[k], B[k], arity=ledger_arity, rule=ledger_rule)
             elif not in_o:
                 entries = [_conflict(A[k], B[k])]     # both minted it, differently
             elif O[k] == A[k]:
                 entries = rows(B[k])                  # only theirs changed it
             elif O[k] == B[k]:
                 entries = rows(A[k])                  # only ours changed it
-            elif ledger_arity is not None and (lower := _resolve_lower_count(A[k], B[k], ledger_arity)):
-                entries = rows(lower)                 # a ledger: the lower count wins
             else:
                 entries = [_conflict(A[k], B[k])]     # all three differ
         elif in_a:
@@ -1106,6 +1169,11 @@ def reconcile(skel: list[str], resolved: dict, O: dict, A: dict, B: dict, term: 
             # the same answer: a scoped conflict on that key, naming both. It is the one shape in
             # this suite where the driver conflicts and git resolves, and it is counted by name.
             if in_region:
+                return []
+            # A KEY BOTH SIDES CARRY AND THE ROW PLANE RESOLVED TO NONE is no delete at all: only a
+            # ledger's reconcile rule settles such a key so, a summed drain (TOOL-dSummedRow-1), and
+            # neither side moved or deleted it, so there is nothing to arbitrate and no row to write.
+            if k in A and k in B:
                 return []
             surviving = A.get(k) or B.get(k)
             if not surviving:
@@ -1481,15 +1549,23 @@ def merge(o_lines, a_lines, b_lines, *, path=None) -> tuple[list[str], bool]:
     # refusal and before the skeleton, since the plane it selects is what the skeleton splits by. The
     # plane, its predicate and its key are chosen ONCE here and handed to every reader of rows below.
     ledger_arity = None
+    ledger_rule = None
     plane = GENERIC_PLANE
     if check_ledger(path, [o_lines, a_lines, b_lines]):
-        ledger_arity = len(resolve_ledger_factory().parse_header(_split_term(a_lines[0])[0])["fields"])
+        head = resolve_ledger_factory().parse_header(_split_term(a_lines[0])[0])
+        ledger_arity = len(head["fields"])
+        # THE DIRECTION PICKS THE RECONCILE RULE (TOOL-dSummedRow-1), and a direction the table lacks
+        # fails closed: `main` turns this into the whole-file conflict, never a default rule.
+        ledger_rule = RECONCILE_RULES.get(head["direction"])
+        if ledger_rule is None:
+            raise StructureDrift(f"{path or 'the merged path'}: the ledger header names direction "
+                                 f"{head['direction']}, which RECONCILE_RULES holds no rule for")
         plane = build_ledger_plane(ledger_arity)
     term = _dominant(a_lines, b_lines, o_lines)
     o_skel, O = skeleton(o_lines, plane)
     a_skel, A = skeleton(a_lines, plane)
     b_skel, B = skeleton(b_lines, plane)
-    resolved = resolve_rows(O, A, B, ledger_arity=ledger_arity)
+    resolved = resolve_rows(O, A, B, ledger_arity=ledger_arity, ledger_rule=ledger_rule)
     # The bool is deliberately discarded: whether the SKELETON conflicted is not the verdict. A
     # token-only region becomes an auto-resolve (rule 3) and any other becomes a conflict (rule 4),
     # and the verdict below is read off the bytes actually written.
@@ -1539,7 +1615,12 @@ def merge(o_lines, a_lines, b_lines, *, path=None) -> tuple[list[str], bool]:
     # A ledger row is keyed by construction — its key is its first TAB fields — so every one is keyed.
     keyed = len(written) if ledger_arity is not None else sum(1 for ln in written if key(ln) is not None)
     nrow = lambda side: sum(1 for ln in side if is_row(ln))  # noqa: E731 — used three times
-    honoured = sum(1 for k, e in resolved.items() if not e)
+    # The keys a reconcile rule settled (TOOL-dSummedRow-1), derived from the inputs and the resolved
+    # map like every other count here: in both `A` and `B`, differing, `O` neither of them or absent,
+    # and resolved to no conflict block. A summed drain is counted here and never as an honoured delete.
+    rule_keys = {k for k in resolved if k in A and k in B and A[k] != B[k]
+                 and O.get(k) not in (A[k], B[k]) and not any(kind == "conflict" for kind, _ in resolved[k])}
+    honoured = sum(1 for k, e in resolved.items() if not e and k not in rule_keys)
     conflicted = any(ln.lstrip().startswith(_OPEN) for ln in merged)
     pairs = sum(1 for ln in merged if ln.lstrip().startswith(_OPEN))
     if pairs != len(facts["conflicts"]) + facts["regions"]:
@@ -1549,11 +1630,13 @@ def merge(o_lines, a_lines, b_lines, *, path=None) -> tuple[list[str], bool]:
             f"describe a file this is not")
     verdict = "CONFLICT" if conflicted else "clean"
     # The census field sits BEFORE the verdict and the verdict stays last: the suite's audit arm
-    # reads the verdict off the end of the line, and every other field off a named neighbour.
+    # reads the verdict off the end of the line, and every other field off a named neighbour. The
+    # reconciled field follows the structure count, whose neighbour `conflicts,` the arm reads it off.
     print(f"merge-rows: rows O/A/B {nrow(o_lines)}/{nrow(a_lines)}/{nrow(b_lines)} -> "
           f"{len(written)} written ({keyed} keyed, {len(written) - keyed} hashed), "
           f"{honoured} deletes honoured, {len(facts['conflicts'])} row conflicts, "
           f"{facts['regions']} structure conflicts, "
+          f"{len(rule_keys)} reconciled by {ledger_rule if ledger_rule is not None else 'none'}, "
           f"census {'ledger-keyed' if ledger_arity is not None else 'class-keyed' if by_class else 'generic'}, "
           f"{verdict}", file=sys.stderr)
     return merged, conflicted

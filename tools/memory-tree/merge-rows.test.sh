@@ -696,11 +696,18 @@ run "disjoint appends" 0 "TOOL-zFixture-1 TOOL-zFixture-2 TOOL-zFixture-3 "
 # hands the ledger plane to every reader of rows. AC5: `%A` and `%B` each append a row, and the result
 # holds both, the header once, census `ledger-keyed` and verdict `clean` — red when the TSV rows fall to
 # the structure plane and the append conflicts, or a postcondition reads the bullet plane. AC6: a key
-# both sides lowered keeps the lower count, and a key `%A` drained while `%B` left it as at `%O` is
-# absent. WHAT THIS DOES NOT CHECK: a ledger's `merge=rows` attribute, which each converting unit adds;
-# the ledger rule's other cases are the 1m arms below (TOOL-dWitnessedBar-51).
-render_ledger_head() { printf '# ledger · fx-refs · key key ref · direction shrink-only · drain key\n'; }
-render_ledger_row() { printf '%s\t%s\t%s\tseeded\n' "$1" "$2" "${3:-abcdef12}"; }
+# both sides lowered merges by its direction's reconcile rule, and a key `%A` drained while `%B` left it
+# as at `%O` is absent. The concurrent drain is REWRITTEN for TOOL-dSummedRow-1: a `shrink-only` row is
+# an exact pin, so 5 lowered to 2 and to 3 sums to 2 + 3 - 5 = 0 and writes no row, where the retired
+# lower-count rule kept 2 and lost `%B`'s drain of 2; 5 to 4 and to 3 sums to 2 in `%B`'s fields, the
+# side that moved the way the net change did. WHAT THIS DOES NOT CHECK: a ledger's `merge=rows`
+# attribute, which each converting unit adds; the ledger rule's other cases are the 1m and 1n arms below.
+# The header takes the direction as its optional argument, `shrink-only` when none is given.
+render_ledger_head() { printf '# ledger · fx-refs · key key ref · direction %s · drain key\n' "${1:-shrink-only}"; }
+render_ledger_row() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "${3:-abcdef12}" "${4:-seeded}"; }
+# The driver's last `merge-rows:` stderr line over the three fixture files, merged into a copy of %A so
+# the `run` that follows merges the same inputs.
+read_ledger_audit() { cp "$TMP/a" "$TMP/lx"; $DRV "$TMP/o" "$TMP/lx" "$TMP/b" x 2>&1 >/dev/null | grep '^merge-rows: ' | tail -1; }
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; } > "$TMP/o"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-2 1; } > "$TMP/a"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-3 2; } > "$TMP/b"
@@ -717,27 +724,40 @@ grep -q 'census ledger-keyed, clean$' <<<"$lline" \
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 5; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/o"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 2; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/a"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3 1234abcd; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/b"
-run "concurrent drain on a ledger" 0 "TOOL-zFixture-1 TOOL-zFixture-2 "
-[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "2 abcdef12" ] \
-  || bad "ledger drain: the key both sides lowered did not keep %A's count 2 with its sha: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+lline=$(read_ledger_audit)
+run "concurrent drain on a ledger" 0 "TOOL-zFixture-2 " TOOL-zFixture-1
+grep -q "^TOOL-zFixture-1"$'\t' "$TMP/a" \
+  && bad "ledger drain: the key both sides lowered to a sum of 0 still carries a row: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+grep -q ', 0 deletes honoured, .* 1 reconciled by sum, ' <<<"$lline" \
+  || bad "ledger drain: the summed drain is not counted as reconciled by sum and apart from the honoured deletes: [$lline]"
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 5; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/o"
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 4; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/a"
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 3 1234abcd; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/b"
+run "concurrent drain on a ledger, summed to a row" 0 "TOOL-zFixture-1 TOOL-zFixture-2 "
+[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "2 1234abcd" ] \
+  || bad "ledger drain: 5 lowered to 4 and to 3 did not sum to 2 in %B's fields: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 5; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/o"
 { render_ledger_head; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/a"
 cp "$TMP/o" "$TMP/b"
+lline=$(read_ledger_audit)
 run "a drained ledger key beats a carried one" 0 "TOOL-zFixture-2 " TOOL-zFixture-1
 grep -q "^TOOL-zFixture-1"$'\t' "$TMP/a" && bad "ledger drain: the key %A drained and %B carried survived the merge"
+grep -q ', 1 deletes honoured, .* 0 reconciled by sum, ' <<<"$lline" \
+  || bad "ledger drain: a one-sided drain is not one honoured delete with none reconciled: [$lline]"
 
 # --- 1m. the ledger rule's remaining cases (TOOL-dWitnessedBar-51 S31, AC27) ------------------------------
-# A key both sides ADDED takes the lower count, so a widen is never dropped at the merge's choice; a `%O`
-# with no header, a legacy grammar, beside `%A` and `%B` carrying one is still the ledger class; and a key
-# one side took out while the other changed it is a conflict region, never a silent drain. RED where the
-# add/add rule is dropped (rc 1, both rows in markers), where `%O`'s missing header drops the class to
-# the structure plane (the census is not ledger-keyed), or where the removal wins (rc 0).
+# A key both sides ADDED to a `shrink-only` ledger, differently, CONFLICTS (TOOL-dSummedRow-1, rewritten
+# from the retired lower-count rule): a `sum` needs `%O`'s count to subtract, and keeping either side
+# would lose the other's population. A `%O` with no header, a legacy grammar, beside `%A` and `%B`
+# carrying one is still the ledger class; and a key one side took out while the other changed it is a
+# conflict region, never a silent drain. RED where an add/add row is written without markers (rc 0),
+# where `%O`'s missing header drops the class to the structure plane (the census is not ledger-keyed),
+# or where the removal wins (rc 0).
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; } > "$TMP/o"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-5 4 1234abcd; } > "$TMP/a"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-5 2; } > "$TMP/b"
-run "a ledger key both sides added" 0 "TOOL-zFixture-1 TOOL-zFixture-5 "
-[ "$(grep "^TOOL-zFixture-5"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "2 abcdef12" ] \
-  || bad "ledger add/add: the key both sides added did not keep %B's lower count 2 with its sha: [$(grep "^TOOL-zFixture-5" "$TMP/a" | tr '\t' ' ')]"
+run "a ledger key both sides added" 1 "TOOL-zFixture-1 TOOL-zFixture-5 "
+grep -q '^<<<<<<< ours$' "$TMP/a" || bad "ledger add/add: no conflict region written for the key both sides added under sum"
 printf 'TOOL-zFixture-1\tthe legacy grammar, a reason column\n' > "$TMP/o"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-2 1; } > "$TMP/a"
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3; render_ledger_row TOOL-zFixture-3 2; } > "$TMP/b"
@@ -753,6 +773,86 @@ grep -q 'census ledger-keyed, clean$' <<<"$lline" \
 { render_ledger_head; render_ledger_row TOOL-zFixture-1 3 1234abcd; render_ledger_row TOOL-zFixture-2 4; } > "$TMP/b"
 run "a ledger key removed against changed" 1 "TOOL-zFixture-1 TOOL-zFixture-2 "
 grep -q '^<<<<<<< ours$' "$TMP/a" || bad "ledger removed/changed: no conflict region written for the key %A removed and %B changed"
+
+# --- 1n. a ledger key both sides changed merges by its direction's reconcile rule (TOOL-dSummedRow-1) ----
+# `RECONCILE_RULES` maps `shrink-only` and `declared-set` to `sum`, `ceiling` to `lower` and `append-only`
+# to `conflict`, and a direction it lacks fails the merge closed. The both-raised row is the dLightToll
+# widen itself: 17889 raised to 18422 and to 17914 is 18447 in `%A`'s fields, where the lower count kept
+# 17914 and max would keep 18422. RED on the driver before this unit (the lower count wins, `0 row
+# conflicts`, no reconciled field), on a sum taken over a key absent from `%O`, on `ceiling` mapped to
+# `sum`, and on a default rule for an unknown direction. WHAT THIS DOES NOT CHECK: whether a sum is TRUE,
+# which only the ledger's own leg can measure at the bar.
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 17889 aaaaaaaa; } > "$TMP/o"
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 18422 bbbbbbbb widened:w-1; } > "$TMP/a"
+{ render_ledger_head; render_ledger_row TOOL-zFixture-1 17914 cccccccc widened:w-2; } > "$TMP/b"
+lline=$(read_ledger_audit)
+run "a shrink-only key both sides raised, summed" 0 "TOOL-zFixture-1 "
+[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3,4 | tr '\t' ' ')" = "18447 bbbbbbbb widened:w-1" ] \
+  || bad "ledger sum: 17889 raised to 18422 and to 17914 did not merge to 18447 in %A's fields: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+grep -q ', 0 row conflicts, 0 structure conflicts, 1 reconciled by sum, census ledger-keyed, clean$' <<<"$lline" \
+  || bad "ledger sum: the audit line does not count the key reconciled by sum: [$lline]"
+# net zero, negative and add/add under `sum` each conflict, never a guessed row
+for fx in "5 6 4 in" "5 1 1 in" "- 4 2 out"; do
+  read -r fo fa fb fwhere <<<"$fx"
+  if [ "$fwhere" = in ]; then
+    { render_ledger_head; render_ledger_row TOOL-zFixture-1 "$fo"; } > "$TMP/o"
+  else
+    render_ledger_head > "$TMP/o"
+  fi
+  { render_ledger_head; render_ledger_row TOOL-zFixture-1 "$fa" bbbbbbbb; } > "$TMP/a"
+  { render_ledger_head; render_ledger_row TOOL-zFixture-1 "$fb" cccccccc; } > "$TMP/b"
+  lline=$(read_ledger_audit)
+  run "a shrink-only key at $fo changed to $fa and $fb, a sum conflict" 1 "TOOL-zFixture-1 "
+  grep -q '^<<<<<<< ours$' "$TMP/a" || bad "ledger sum conflict $fx: no conflict region written"
+  grep -q ', 1 row conflicts, 0 structure conflicts, 0 reconciled by sum, ' <<<"$lline" \
+    || bad "ledger sum conflict $fx: the audit line does not read one row conflict and none reconciled: [$lline]"
+done
+# `ceiling` keeps the lower cap where neither side raised it, a key both added included; a raise conflicts
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 10; } > "$TMP/o"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 8 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 9 cccccccc; } > "$TMP/b"
+lline=$(read_ledger_audit)
+run "a ceiling key both sides lowered keeps the lower cap" 0 "TOOL-zFixture-1 "
+[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "8 bbbbbbbb" ] \
+  || bad "ledger ceiling: 10 lowered to 8 and to 9 did not keep 8 in %A's fields: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+grep -q ' 1 reconciled by lower, ' <<<"$lline" || bad "ledger ceiling: the audit line does not count the key reconciled by lower: [$lline]"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 10; } > "$TMP/o"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 12 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 9 cccccccc; } > "$TMP/b"
+run "a ceiling key one side raised conflicts" 1 "TOOL-zFixture-1 "
+grep -q '^<<<<<<< ours$' "$TMP/a" || bad "ledger ceiling: a raised cap merged without markers"
+render_ledger_head ceiling > "$TMP/o"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 7 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head ceiling; render_ledger_row TOOL-zFixture-1 5 cccccccc; } > "$TMP/b"
+run "a ceiling key both sides added keeps the lower cap" 0 "TOOL-zFixture-1 "
+[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "5 cccccccc" ] \
+  || bad "ledger ceiling add/add: 7 and 5 did not merge to 5 in %B's fields: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+# `append-only` conflicts; `declared-set` sums like `shrink-only`
+{ render_ledger_head append-only; render_ledger_row TOOL-zFixture-1 5; } > "$TMP/o"
+{ render_ledger_head append-only; render_ledger_row TOOL-zFixture-1 6 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head append-only; render_ledger_row TOOL-zFixture-1 7 cccccccc; } > "$TMP/b"
+lline=$(read_ledger_audit)
+run "an append-only key both sides changed conflicts" 1 "TOOL-zFixture-1 "
+grep -q ' 0 reconciled by conflict, ' <<<"$lline" || bad "ledger append-only: the audit line does not read 0 reconciled by conflict: [$lline]"
+{ render_ledger_head declared-set; render_ledger_row TOOL-zFixture-1 5; } > "$TMP/o"
+{ render_ledger_head declared-set; render_ledger_row TOOL-zFixture-1 6 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head declared-set; render_ledger_row TOOL-zFixture-1 7 cccccccc; } > "$TMP/b"
+lline=$(read_ledger_audit)
+run "a declared-set key both sides changed, summed" 0 "TOOL-zFixture-1 "
+[ "$(grep "^TOOL-zFixture-1"$'\t' "$TMP/a" | cut -f2,3 | tr '\t' ' ')" = "8 cccccccc" ] \
+  || bad "ledger declared-set: 5 raised to 6 and to 7 did not sum to 8 in %B's fields: [$(grep "^TOOL-zFixture-1" "$TMP/a" | tr '\t' ' ')]"
+grep -q ' 1 reconciled by sum, ' <<<"$lline" || bad "ledger declared-set: the audit line does not count the key reconciled by sum: [$lline]"
+# a direction `RECONCILE_RULES` lacks fails closed: a whole-file conflict and a FAILED line naming it
+{ render_ledger_head widening; render_ledger_row TOOL-zFixture-1 5; } > "$TMP/o"
+{ render_ledger_head widening; render_ledger_row TOOL-zFixture-1 6 bbbbbbbb; } > "$TMP/a"
+{ render_ledger_head widening; render_ledger_row TOOL-zFixture-1 7 cccccccc; } > "$TMP/b"
+lline=$(read_ledger_audit)
+run "a ledger direction with no reconcile rule fails closed" 1 "TOOL-zFixture-1 "
+[ "$(grep -c '^# ledger · ' "$TMP/a")" = 2 ] || bad "ledger unknown direction: the whole-file conflict does not hold both sides' headers"
+case $lline in
+  'merge-rows: FAILED (StructureDrift:'*widening*) ;;
+  *) bad "ledger unknown direction: no FAILED (StructureDrift: line naming the direction: [$lline]" ;;
+esac
 
 # --- 2. the shape that broke union: same id, different text, both sides ---------------------------
 { pre; row TOOL-zFixture-1 base; } > "$TMP/o"

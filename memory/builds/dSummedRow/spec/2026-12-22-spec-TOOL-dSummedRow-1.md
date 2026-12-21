@@ -1,11 +1,14 @@
 # TOOL-dSummedRow-1 — a ledger row both sides changed merges by its direction's reconcile rule, or conflicts
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dSummedRow-1-deviation-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-deviation-1.md) | deviation | — |
+| [2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md](../build/2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md) | deviation | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md) | disposition | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md) | log | — |

@@ -35368,6 +35368,11 @@
       "file": "tools/runtime/spend.py"
     },
     {
+      "id": "read_ledger_audit",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
       "id": "read_ledger_file",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -38736,6 +38741,11 @@
       "id": "read_row_commits",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_row_count",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "read_row_hold",
@@ -47846,6 +47856,11 @@
       "id": "resolve_ledger_path",
       "kind": "function",
       "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "resolve_ledger_row",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "resolve_ledgers_dir",
