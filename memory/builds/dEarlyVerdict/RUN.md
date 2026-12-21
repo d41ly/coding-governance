@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: 5de5f342fef17ab851b9e309c4eb4b304af725ad 5de5f342fef17ab851b9e309c4eb4b304af725ad
 asks-at-landing: TOOL-dEarlyVerdict-9=OPEN TOOL-dEarlyVerdict-11=OPEN TOOL-dEarlyVerdict-12=OPEN TOOL-dEarlyVerdict-13=OPEN
 units-at-landing: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-10
 hold-run: 
@@ -23,8 +25,8 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 4ee3c011313a5d2ecc30ecb106e1b287dec77e24 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 8bc0e0292a35b63e2fc0debcbfbd7b5ac42dc140
-phase: HELD
+witness: 5de5f342fef17ab851b9e309c4eb4b304af725ad
+phase: LANDED
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-bouman-d3ec49
