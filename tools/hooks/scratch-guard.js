@@ -51,8 +51,8 @@
  *
  * THE SECOND CHECK: ORIENTATION (TOOL-aReplayedCard-1). After the scratch verdict, a `git commit`
  * issued by the main loop is refused while this session's orientation card — written by the kickoff
- * kit's `manifest-check.sh --card --write` at session start, under `<git-common-dir>/orientation/`
- * — still holds the writer's sentinel `READY — none yet`, or names a different tree than the one
+ * kit's `manifest-check.sh --card --write` at session start into the session binding
+ * `<git-common-dir>/gov/session-bindings/<sid>.md`, after its `<!-- card -->` line — still holds the writer's sentinel `READY — none yet`, or names a different tree than the one
  * the commit targets. The remedy is in the reason: `/session-kickoff`, from the target tree when the
  * trees differ. `checkOriented` is the predicate and its comment is the ONE evaluation order.
  *
@@ -277,10 +277,13 @@
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.61 — ships inside the hooks kit entry
+// The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
+const path = require('path')
+
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.62 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.61' // gov:kit agent-cap@1.61 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.62' // gov:kit agent-cap@1.62 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -956,48 +959,33 @@ function checkCommand(cmd, env) {
 }
 
 // FIVE RULES, FIVE SENTENCES. One message covering them all would have to say "home directory or
-// drive root or ...", which names none accurately and leaves the reader working out which they hit.
-const KIND_WHAT = {
-  home: 'writes into the home directory',
-  'drive-root': 'creates a NEW TOP-LEVEL entry at a drive root',
-  'empty-var': 'writes through a temp variable that is EMPTY in this session',
-  tmp: 'writes under /tmp',
-  'posix-root': 'creates a NEW TOP-LEVEL entry at the POSIX root',
+// drive root or ...", which names none accurately and leaves the reader working out which they hit, so
+// each kind found renders its own section, its remedy with it, in the order the kinds were met.
+function renderDeny(bad, allowed) {
+  const { renderRefusal, renderMessage } = loadMessages()
+  const names = [...new Set(bad.filter((b) => b.kind === 'empty-var').map((b) => '$' + b.name))].join(', ')
+  const said = {
+    home: () => renderMessage('hooks.scratch-guard.scratch-root.home', {}, __dirname),
+    'drive-root': () => renderMessage('hooks.scratch-guard.scratch-root.drive-root', {}, __dirname),
+    'empty-var': () => renderMessage('hooks.scratch-guard.scratch-root.empty-var', { names }, __dirname),
+    tmp: () => renderMessage('hooks.scratch-guard.scratch-root.tmp', {}, __dirname),
+    'posix-root': () => renderMessage('hooks.scratch-guard.scratch-root.posix-root', {}, __dirname),
+  }
+  return renderRefusal('hooks.scratch-guard.scratch-root.deny', {
+    kinds: [...new Set(bad.map((b) => b.kind))].map((k) => said[k]()).join('\n'),
+    targets: bad.map((b) => `  ${b.why}: ${b.value}`).join('\n'),
+    roots: allowed.map((a) => `  ${a}`).join('\n'),
+  }, __dirname)
 }
 
-function renderDeny(bad, allowed) {
-  const lines = bad.map((b) => `  ${b.why}: ${b.value}`).join('\n')
-  const roots = allowed.length ? allowed.map((a) => `  ${a}`).join('\n') : '  (none resolved)'
-  const kinds = [...new Set(bad.map((b) => b.kind))]
-  const what = kinds.map((k) => KIND_WHAT[k]).join(' AND ')
-  const names = [...new Set(bad.filter((b) => b.kind === 'empty-var').map((b) => '$' + b.name))].join(', ')
-  return (
-    `BLOCKED by scratch-guard: this command ${what}, outside every sanctioned scratch root.\n\n` +
-    lines +
-    '\n\nScratch belongs in the session scratchpad or the temp root; durable gate evidence already ' +
-    'goes to <git-dir>/gate-logs/. Writable roots resolved on this machine:\n' +
-    roots +
-    '\n\nIf you need a log to outlive a backgrounded call, put it under one of those.' +
-    (kinds.includes('drive-root')
-      ? '\n\nA throwaway repo or fixture goes in the scratchpad, never at `C:/<name>` — that litter ' +
-        'survives the session, is invisible to every gate, and nobody cleans it up. If the name you ' +
-        'used is a real conventional root on this machine, add it to DRIVE_ROOT_CONVENTIONAL.'
-      : '') +
-    (kinds.includes('empty-var')
-      ? `\n\n${names} is EMPTY in this session, so the write lands at the filesystem root. Spell the ` +
-        'target under the session scratchpad, absolute, never through a temp variable you have not checked.'
-      : '') +
-    (kinds.includes('tmp')
-      ? '\n\n/tmp is not a sanctioned destination on this machine: the session scratchpad and the temp ' +
-        'root are the two that are. Spell the target under the scratchpad.'
-      : '') +
-    (kinds.includes('posix-root')
-      ? '\n\nThe target creates a new top-level entry at the POSIX root, beside /usr and /etc — litter ' +
-        'that survives the session. If the name you used is a real conventional root on this machine, ' +
-        'add it to POSIX_ROOT_CONVENTIONAL.'
-      : '') +
-    '\n'
-  )
+/**
+ * A deny text -> [the text before its closing rule line, that line or '']. Every refusal of this pack closes
+ * with the line naming the rule it refused under, which the dispatcher swaps for the declared refusal line
+ * (TOOL-dWellOiledMachine-31 S3); text composed after a deny goes before it, so the line stays last.
+ */
+function extractRuleLine(deny) {
+  const at = deny.lastIndexOf('\nrule — ')
+  return at < 0 ? [deny, ''] : [deny.slice(0, at + 1), deny.slice(at + 1)]
 }
 
 // ---- the orientation check ---------------------------------------------------------------------
@@ -1101,6 +1089,26 @@ function resolveCommonDir(hit) {
 /** The one shape a session id must have before it is joined into a path: the card's and the grant file's. */
 const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
+/** `shown`'s suffix where readCard read the retired per-session card (TOOL-dWellOiledMachine-38 S5). */
+const LEGACY_CARD = '(legacy card)'
+/** The session binding's line after which its card view stands, and an act id, its `owner` for an act session. */
+const CARD_MARK = '<!-- card -->'
+const ACT_ID_SHAPE = /^act-[0-9a-f]{12}$/
+
+/**
+ * A session binding's text as `{ owner, card }` (TOOL-dWellOiledMachine-38 S1, S3): `owner` the header's
+ * `owner:` value, '' where it has none, and `card` every byte after the `<!-- card -->` line, the split
+ * session_binding.py makes, or null where the record holds no such line. null where the text does not open
+ * with the binding's `session:` header line, so a card file read at the same path is never taken for one.
+ */
+function extractBindingCard(text) {
+  if (!/^session: /.test(text)) return null
+  const at = text.indexOf(`\n${CARD_MARK}\n`)
+  const head = at < 0 ? text : text.slice(0, at)
+  const owner = /^owner: (\S+)\s*$/m.exec(head.split(/\r?\n(?:\r?\n|## )/)[0])
+  return { owner: owner ? owner[1] : '', card: at < 0 ? null : text.slice(at + CARD_MARK.length + 2) }
+}
+
 /** The bound on the kickoff checker's `--card --path` answer, in milliseconds: on node a under bar load the answer measured 7.4 to 14.1 s (2026-11-28), and the hook's harness timeout is unset, so 60 s, and stays above it (TOOL-aIndexedAnchor-4, the owner's ask). */
 const CARD_PATH_BOUND_MS = 30000
 
@@ -1164,6 +1172,11 @@ function resolveCardBash(checker) {
  * resolves nowhere, no bash that can see it, or a checker that runs silent reads as no card, `shown`
  * naming why. `checker` overrides the resolved one, for the self-test's stub. A non-id-shaped
  * session id is never passed on.
+ * THE CARD'S HOME IS THE SESSION BINDING (TOOL-dWellOiledMachine-38 S3): where the file that path names
+ * opens with a binding header, `text` is its card view (extractBindingCard), `path` and `shown` the
+ * binding's, and `owner` the header's. Where it holds no card view, or does not exist, the retired
+ * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`;
+ * with neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
  */
 function readCard(commonDir, sessionId, checker) {
   const fs = require('fs')
@@ -1209,7 +1222,26 @@ function readCard(commonDir, sessionId, checker) {
     }
     card.path = native
     card.shown = buildComparablePath(card.path)
-    try { card.text = fs.readFileSync(card.path, 'utf8') } catch { /* absent */ }
+    let text = null
+    try { text = fs.readFileSync(card.path, 'utf8') } catch (e) {
+      if (e && e.code !== 'ENOENT') card.shown = `${card.shown} (unreadable: ${e.code || e}, read as absent)`
+    }
+    const binding = text === null ? null : extractBindingCard(text)
+    if (text !== null && !binding) { card.text = text; return card }
+    if (binding) {
+      card.owner = binding.owner
+      if (binding.card !== null) { card.text = binding.card; return card }
+    }
+    // S5, the upgrade step: the retired per-session card, read where no card view is stored, written by nothing.
+    const legacy = path.join(commonDir, 'orientation', `${sid}.md`)
+    try {
+      card.text = fs.readFileSync(legacy, 'utf8')
+      card.path = legacy
+      card.shown = `${buildComparablePath(legacy)} ${LEGACY_CARD}`
+      return card
+    } catch { /* none */ }
+    // S4: a binding is a card's presence, so one holding no card view reads as an empty card.
+    if (binding) card.text = ''
     return card
   }
   if (!why) why = r && r.error ? String(r.error.message || r.error) : `exit ${r ? r.status : '?'}: ${String((r && (r.stdout || r.stderr)) || '').trim().split(/\r?\n/)[0] || 'nothing printed'}`
@@ -1273,16 +1305,13 @@ function checkAuthorizedReadme(toplevel) {
 }
 
 function renderOrientationDeny(card, condition, cardTree, here) {
-  const remedy = buildComparablePath(cardTree) === here ? '/session-kickoff' : `cd ${here} && /session-kickoff`
-  const what = condition === 'sentinel'
-    ? `holds the writer's sentinel \`${SENTINEL}\` and no real READY line — this session has not kicked off`
-    : `names tree ${cardTree || '(none)'} and this commit targets ${here} — the card was written in another tree`
-  return (
-    `BLOCKED by scratch-guard: orientation card ${card.shown} ${what}.\n\n` +
-    `Run ${remedy} before this session's first commit: the kickoff's --card --append writes the READY ` +
-    'line and rewrites the card\'s tree cell to the tree it runs in. A subagent, a session with no card, ' +
-    `and a commit that CREATES a build README declaring authorized-by: ${ANCHOR_MODES.join(' or ')} are not gated.\n`
-  )
+  const { renderRefusal } = loadMessages()
+  const command = buildComparablePath(cardTree) === here ? '/session-kickoff' : `cd ${here} && /session-kickoff`
+  const modes = ANCHOR_MODES.join(', ')
+  if (condition === 'sentinel') {
+    return renderRefusal('hooks.scratch-guard.orientation-card.sentinel', { card: card.shown, sentinel: SENTINEL, command, modes }, __dirname)
+  }
+  return renderRefusal('hooks.scratch-guard.orientation-card.tree', { card: card.shown, tree: cardTree || '', here, command, modes }, __dirname)
 }
 
 /** The four card preconditions of a commit, in the order a refusal lists them. */
@@ -1423,7 +1452,9 @@ function renderCardPreconditions(rows) {
  *  3. `session_id` or `cwd` missing → null, silently; `tool_use_id` is not read
  *  4. a `cd`/`-C` target that is not a literal path, does not exist, or — drive-folded — walks to
  *     no `.git` → witness (a walk from a missing start would land on an ancestor's `.git`)
- *  5. no card for this session, or a replay-written one → witness
+ *  5. a binding whose `owner` is an act id → the act-session witness; no binding and no card for this
+ *     session, or a replay-written card → witness. A binding holding no card view reads as an empty card
+ *     and goes on to step 6, so it is denied (TOOL-dWellOiledMachine-38 S4)
  *  6. a real READY line AND the card's tree equals the resolved toplevel → null, both read as the
  *     `ready` and `tree` rows of readCardPreconditions and no other row
  *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns on an admit) → witness;
@@ -1450,6 +1481,8 @@ function checkOriented(cmd, data) {
   const common = resolveCommonDir(hit)
   if (!common) return { witness: `orientation not checked — ${hit.gitPath} names no gitdir` }
   const card = readCard(common, data.session_id)
+  // An act's work order carries its facts, so its session keeps no kickoff card (TOOL-dWellOiledMachine-38 S4).
+  if (ACT_ID_SHAPE.test(card.owner || '')) return { witness: `orientation exempt — act session ${card.owner}` }
   if (card.text === null) return { witness: `orientation card absent — ${card.shown}; the session started before the writer was wired, or is not a kickoff-kit session` }
   const lines = card.text.split(/\r?\n/)
   if (/--card --replay(\s|$)/.test(lines[0])) return { witness: `orientation card replay-written — ${card.shown}; the session started before the writer was wired` }
@@ -1466,7 +1499,8 @@ function checkOriented(cmd, data) {
   } catch (e) {
     list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
   }
-  return { deny: renderOrientationDeny(card, pre[0].state === 'unmet' ? 'sentinel' : 'tree', pre[1].found || '', here) + list }
+  const [body, rule] = extractRuleLine(renderOrientationDeny(card, pre[0].state === 'unmet' ? 'sentinel' : 'tree', pre[1].found || '', here))
+  return { deny: body + list + rule }
 }
 
 // ---- the write gate (TOOL-aRoutedQuill-2) -------------------------------------------------------
@@ -1702,15 +1736,6 @@ function checkUnarmed(memRoot, routed) {
   return ''
 }
 
-/** The product-path refusal: target, entry, state, remedy, and what the gate does not reach. */
-function renderRouteDeny(tool, target, entry, conf, state, remedy) {
-  return (
-    `BLOCKED by scratch-guard: this ${tool} targets ${target}, a product path under ROUTED_PATHS entry ` +
-    `\`${entry}\` in ${conf}, and ${state}.\n\n${remedy}\n\nA write outside ROUTED_PATHS — the unit's ` +
-    'spec and the orientation card included — is not gated.\n'
-  )
-}
-
 // ---- the role arm (TOOL-aOrientedCast-6) --------------------------------------------------------
 
 /** The role index at the target toplevel, generated by the roles kit; precedent for a root-level literal: ROUTE_CONF. */
@@ -1828,7 +1853,7 @@ function checkRenderedRole(tool, targetC, rel, top) {
     owned = index.state === 'ok' && Object.keys(index.roles).some((n) => n.toLowerCase() === name)
   }
   if (!owned) return null
-  return { deny: `BLOCKED by scratch-guard: ${targetC} is rendered by render_agents.py --write, and no writer edits it by hand. This ${tool} is refused for a role agent and the main loop alike: change the role's definition in the roles kit, then run render_agents.py --write, which renders the role index and every agent file it names (TOOL-dBoundRoles-6).\n` }
+  return { deny: loadMessages().renderRefusal('hooks.scratch-guard.role-writer.rendered', { tool, target: targetC }, __dirname) }
 }
 
 /**
@@ -1918,37 +1943,31 @@ function checkRoleClass(writes, cls) {
 
 /** S6: the role refusal — target, class, writer, the roles the index admits, the index, the route to a role. */
 function renderRoleDeny(cls, index, writers, w) {
+  const { renderRefusal, renderMessage } = loadMessages()
   const r = w.agentType && Object.prototype.hasOwnProperty.call(index.roles, w.agentType) ? index.roles[w.agentType] : null
-  const who = !w.agentType ? 'the main loop, whose payload carries no agent_type'
-    : !r ? `agent type ${w.agentType}, which ${index.shown} does not name`
-      : r.agent !== true ? `role ${w.agentType}, which ${index.shown} declares agent: false`
-        : `role ${w.agentType}, whose writes is ${r.writes}`
-  const routes = writers.map((n) => `To write it as ${n}, render that role's handoff with handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part task and pass the output as the prompt of an Agent call whose subagent_type is ${n}, or name ${n} in its harness's roles argument.`)
-  const flip = cls === 'spec'
-    ? '\n\nAn edit moving only the status and date cells of the spec\'s **Status:** line is admitted from the main loop, and from the routed unit\'s builder on a spec its card routes.'
-    : ''
-  return (
-    `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, a ${cls} path, and its writer is ${who}. ` +
-    `The role index ${index.shown} lets ${writers.join(', ')} write the ${cls} class, and no other writer.\n\n` +
-    `${routes.join('\n')}${flip}\n`
-  )
+  const writer = !w.agentType ? renderMessage('hooks.scratch-guard.role-writer.main-loop', {}, __dirname)
+    : !r ? renderMessage('hooks.scratch-guard.role-writer.unnamed', { type: w.agentType }, __dirname)
+      : r.agent !== true ? renderMessage('hooks.scratch-guard.role-writer.not-agent', { role: w.agentType }, __dirname)
+        : renderMessage('hooks.scratch-guard.role-writer.role', { role: w.agentType, writes: r.writes }, __dirname)
+  return renderRefusal('hooks.scratch-guard.role-writer.writer', {
+    tool: w.tool, target: w.target, class: cls, writer, index: index.shown,
+    routes: writers.map((n) => `${n}: handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part task`).join('\n'),
+    flip: cls === 'spec' ? renderMessage('hooks.scratch-guard.role-writer.spec-flip', {}, __dirname) : '',
+  }, __dirname)
 }
 
 /** Step 6b's refusal (TOOL-dBoundRoles-9 S7): target, class, role and its `writes`, and each remedy's actor. */
 function renderClassDeny(cls, index, r, w, memRoot) {
+  const { renderRefusal, renderMessage } = loadMessages()
   const mem = buildComparablePath(String(memRoot || '').trim()).replace(/^\.\//, '')
   const folder = String(index.classes && index.classes.review || '').split(MEMORY_ROOT_TOKEN + '/').join(mem === '.' ? '' : mem + '/')
-  const where = cls === 'review' ? `a path in the review class's folder ${folder}` : 'a path in none of the spec, product and review classes'
-  const rule = r.writes === 'none' ? 'A role declaring writes = none writes nothing in this repository.'
-    : `A role declaring writes = review writes only under ${folder}, the review class's folder as ${index.shown} spells it.`
+  const rule = r.writes === 'none' ? renderMessage('hooks.scratch-guard.role-writer.writes-none', { role: w.agentType }, __dirname)
+    : renderMessage('hooks.scratch-guard.role-writer.writes-review', { role: w.agentType, folder, index: index.shown }, __dirname)
   const covers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && checkRoleClass(index.roles[n].writes, cls)).sort()
-  const caller = r.writes === 'review'
-    ? `\n\nA review report the review harness writes under its default reviewDir lands outside that folder. The caller's remedy: pass reviewDir under ${folder} in the harness's args.`
-    : ''
-  return (
-    `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where}, and its writer is role ${w.agentType}, whose writes is ${r.writes}. ${rule}\n\n` +
-    `The driver's remedy: route this write to a role whose class covers it${covers.length ? ` (${covers.join(', ')})` : ''}, or leave it to the main loop.${caller}\n`
-  )
+  return renderRefusal('hooks.scratch-guard.role-writer.class', {
+    tool: w.tool, target: w.target, class: cls, rule, covers: covers.join(', '),
+    caller: r.writes === 'review' ? renderMessage('hooks.scratch-guard.role-writer.review-dir', {}, __dirname) : '',
+  }, __dirname)
 }
 
 /**
@@ -1965,27 +1984,27 @@ function renderClassDeny(cls, index, r, w, memRoot) {
  * from a `product` role on a routed one.
  */
 function checkRoleWrite(cls, index, w) {
-  const where = cls === 'other' ? 'a path in none of the spec, product and review classes' : `a ${cls} path`
-  const head = `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where},`
+  const { renderRefusal } = loadMessages()
+  const at = { tool: w.tool, target: w.target, class: cls }
   if (index.state === 'absent') {
     if (!checkRoleGoverned(w.top)) return null
-    return { deny: `${head} and the role index ${index.shown} is absent while this tree carries rendered role agents. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back; it is generated, so re-render it with render_agents.py --write (TOOL-dBoundRoles-6).\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.role-writer.index-absent', { ...at, index: index.shown }, __dirname) }
   }
   if (index.state === 'broken') {
-    return { deny: `${head} and the role index ${index.shown} ${index.why}. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound; it is generated, so re-render it rather than hand-edit it.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.role-writer.index-broken', { ...at, index: index.shown, why: index.why }, __dirname) }
   }
   if (cls === 'review' || cls === 'other') {
     // Step 6b (TOOL-dBoundRoles-9 S5): the `none` and `review` classes; every other role reads as at base.
     const r = Object.prototype.hasOwnProperty.call(index.roles, w.agentType) ? index.roles[w.agentType] : null
     if (!r || r.agent !== true) return null
     if (r.writes === 'review' && !(index.classes && typeof index.classes.review === 'string')) {
-      return { deny: `${head} and its writer is role ${w.agentType}, whose writes is review. The role index ${index.shown} carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. The index is generated: re-render it with render_agents.py --write, which adopt-roles.sh --scaffold runs in an adopting tree (TOOL-dBoundRoles-9).\n` }
+      return { deny: renderRefusal('hooks.scratch-guard.role-writer.review-unplaced', { ...at, role: w.agentType, index: index.shown }, __dirname) }
     }
     return checkRoleClass(r.writes, cls) ? null : { deny: renderClassDeny(cls, index, r, w, w.memRoot) }
   }
   const writers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && checkRoleClass(index.roles[n].writes, cls)).sort()
   if (writers.length === 0) {
-    return { deny: `${head} and the role arm is UNARMED for the ${cls} class: ${index.shown} names no role with agent: true and writes = ${cls}, so every ${cls} write refuses until one is declared.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.role-writer.unarmed', { ...at, index: index.shown }, __dirname) }
   }
   if (w.agentType && writers.includes(w.agentType)) return null
   if (cls === 'spec') {
@@ -2173,7 +2192,7 @@ function checkPolicyFile(tool, target, top) {
   if (!helper || !fs.existsSync(helper)) return null
   const rel = require(helper).POLICY_REL
   if (typeof rel !== 'string' || buildComparablePath(target) !== buildComparablePath(path.join(top, buildNativePath(rel)))) return null
-  return { deny: `BLOCKED by scratch-guard: this ${tool} targets the policy file ${rel}, which no tool write changes. Its door is the loop kit's policy_edit.py: \`set <key> <value>\` at the owner's terminal, or on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, \`raise <cap> <new>\` for one measured-file cap, \`propose <key> <value>\` to print the change; each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2).\n` }
+  return { deny: loadMessages().renderRefusal('hooks.scratch-guard.policy-file', { tool, file: rel }, __dirname) }
 }
 
 /**
@@ -2273,12 +2292,13 @@ function checkRouted(data, env) {
   const ti = data.tool_input && typeof data.tool_input === 'object' ? data.tool_input : {}
   const raw = [ti.file_path, ti.notebook_path].find((v) => typeof v === 'string' && v !== '')
   const cwd = typeof data.cwd === 'string' && data.cwd !== '' ? data.cwd : ''
+  const { renderRefusal, renderMessage } = loadMessages()
   if (raw === undefined) {
-    return { deny: `BLOCKED by scratch-guard: this ${tool} payload carries neither tool_input.file_path nor tool_input.notebook_path as a non-empty string, so the write gate cannot place its target and refuses.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.payload-target.no-target', { tool }, __dirname) }
   }
   const native = buildNativePath(raw)
   if (!path.isAbsolute(native) && !cwd) {
-    return { deny: `BLOCKED by scratch-guard: this ${tool} names a relative target (${raw}) in tool_input.file_path or tool_input.notebook_path, and the payload carries no cwd to resolve it against, so the write gate refuses.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.payload-target.relative', { tool, target: raw }, __dirname) }
   }
   const target = resolveTargetPlace(native, cwd)
   const sessionStart = env.CLAUDE_PROJECT_DIR || cwd
@@ -2296,7 +2316,7 @@ function checkRouted(data, env) {
     confBytes = fs.readFileSync(confPath, 'utf8')
   } catch (e) {
     if (e && e.code === 'ENOENT') return { witness: `write gate not armed — no ${ROUTE_CONF} at ${buildComparablePath(top)}` }
-    return { deny: `BLOCKED by scratch-guard: ${confShown} exists and cannot be read (${(e && e.code) || e}), so the write gate cannot decide this ${tool} and refuses.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.write-gate-conf.unreadable', { conf: confShown, why: (e && e.code) || e, tool }, __dirname) }
   }
   const targetC = buildComparablePath(target)
   const memRoot = readConfKey(confBytes, 'MEMORY_ROOT')
@@ -2304,7 +2324,7 @@ function checkRouted(data, env) {
   const unarmed = checkUnarmed(memRoot, routed)
   if (unarmed) {
     if (targetC === confShown) return null
-    return { deny: `BLOCKED by scratch-guard: the write gate is UNARMED in this repository — ${confShown}: ${unarmed}. The gate reads MEMORY_ROOT and ROUTED_PATHS from that conf, and every write here refuses until both are sound; the one write admitted is to ${confShown} itself.\n` }
+    return { deny: renderRefusal('hooks.scratch-guard.write-gate-conf.unarmed', { conf: confShown, why: unarmed }, __dirname) }
   }
   const rel = targetC.slice(buildComparablePath(top).length + 1)
   const rendered = checkRenderedRole(tool, targetC, rel, top)
@@ -2335,17 +2355,21 @@ function checkRouted(data, env) {
     if (!verdict || !verdict.deny) return verdict
     const lane = readRedLane(mine.hit, agentType)
     if (lane.admit) return lane.admit
-    return lane.why ? { deny: `${verdict.deny}${lane.why}\n` } : verdict
+    const [body, rule] = extractRuleLine(verdict.deny)
+    return lane.why ? { deny: `${body}${lane.why}\n${rule}` } : verdict
   }
+  const at = { tool, target: targetC, entry, conf: confShown }
   const card = sid ? readCard(mine.common, sid) : null
   if (!card || card.text === null) {
-    const where = card ? `this session has no orientation card at ${card.shown} (session ${sid})` : 'the payload carries no session_id, so no orientation card can be read'
-    return checkLane({ deny: renderRouteDeny(tool, targetC, entry, confShown, where, `Create the card with manifest-check.sh --card --write --session ${sid || '<session id>'} from the kickoff kit, then run /session-kickoff, which specs the unit, writes its brief and appends a ## route naming it.`) })
+    const command = `manifest-check.sh --card --write --session ${sid || '<session id>'}`
+    return checkLane({ deny: card ? renderRefusal('hooks.scratch-guard.routed-path.no-card', { ...at, card: card.shown, session: sid, command }, __dirname)
+      : renderRefusal('hooks.scratch-guard.routed-path.no-session', { ...at, command }, __dirname) })
   }
   const route = extractRouteUnits(card.text)
   if (!route.seen || route.units.length === 0) {
-    const what = route.seen ? `its ## route at ${card.shown} carries no - unit: line` : `its orientation card ${card.shown} carries no ## route`
-    return checkLane({ deny: renderRouteDeny(tool, targetC, entry, confShown, what, `Run /session-kickoff: give the unit its spec, then append a ## route naming it through manifest-check.sh --card --append --session ${sid}.`) })
+    const command = `manifest-check.sh --card --append --session ${sid}`
+    return checkLane({ deny: route.seen ? renderRefusal('hooks.scratch-guard.routed-path.no-unit', { ...at, card: card.shown, command }, __dirname)
+      : renderRefusal('hooks.scratch-guard.routed-path.no-route', { ...at, card: card.shown, command }, __dirname) })
   }
   // Step 9a: the route admits; the writer's role decides. The slug is the unit id's middle.
   const checkUnitWrite = (u) => {
@@ -2364,8 +2388,10 @@ function checkRouted(data, env) {
   for (const u of dispatched.units) {
     if (!onCard.has(u.unit) && !checkBuildable(u, route.build, top, memRoot.trim(), confBytes)) return checkLane(checkUnitWrite(u))
   }
-  if (dispatched.units.length > 0) reasons.push(`  the run-state file ${dispatched.file} records a dispatch for ${dispatched.units.length} unit(s) of ${route.build}, and none is buildable`)
-  return checkLane({ deny: renderRouteDeny(tool, targetC, entry, confShown, `no unit its card ${card.shown} routes is buildable:\n${reasons.join('\n')}`, 'Make one routed unit buildable — its spec at the status that admits writes — or route the unit that owns this write through /session-kickoff and manifest-check.sh --card --append.') })
+  if (dispatched.units.length > 0) {
+    reasons.push(renderMessage('hooks.scratch-guard.routed-path.dispatched', { file: dispatched.file, count: dispatched.units.length, build: route.build }, __dirname))
+  }
+  return checkLane({ deny: renderRefusal('hooks.scratch-guard.routed-path.unbuildable', { ...at, card: card.shown, reasons: reasons.join('\n') }, __dirname) })
 }
 
 // ---- the shell-write arm (TOOL-dBoundRoles-7) ---------------------------------------------------
@@ -2475,16 +2501,6 @@ function readWorkOrderAllowance(data) {
   return { entries, from, marker: first.startsWith('<!-- gov:handoff') ? first.trim() : '' }
 }
 
-/** S7: a shell-write refusal — the command's target, the shape that wrote it, why, and the remedy's actor. */
-function renderShellDeny(tool, t, shown, reason) {
-  return (
-    `BLOCKED by scratch-guard: this ${tool} command writes ${shown} through ${t.why} (\`${t.value}\`), and a role ` +
-    `agent's shell write is held to what an Edit or Write of the same target meets. ${reason}\n\n` +
-    'The remedy is the driver\'s: re-scope the work order, or route the write to a role whose class and ' +
-    'allowance cover it (TOOL-dBoundRoles-7).\n'
-  )
-}
-
 /**
  * THE ONE EVALUATION ORDER of the shell-write arm (TOOL-dBoundRoles-7). Returns null to admit,
  * `{ witness }` to admit with one stderr line, `{ deny }` to refuse.
@@ -2499,8 +2515,8 @@ function renderShellDeny(tool, t, shown, reason) {
  *     a. in no repository, or one whose common dir is not the session's (`CLAUDE_PROJECT_DIR`, else
  *        `cwd`) → skipped: checkCommand's rules own it
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
- *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, renderShellDeny around
- *        it; a witness is kept
+ *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, the
+ *        `shell-write.write-gate` refusal around it; a witness is kept
  *     c. readWorkOrderAllowance(data), read once per call: its `deny` (a first record past the bound or
  *        not parsing, two allowance headings outside every fence) → deny naming it (TOOL-dBoundRoles-43
  *        S35, S39); found, and checkRoutedEntry places the target's repo-relative path under none of
@@ -2535,17 +2551,22 @@ function checkShellWrites(cmd, data, env) {
     const mine = resolveComparableCommon(target)
     if (!mine.key || mine.key !== session.key) continue
     const shown = buildComparablePath(target)
+    const { renderRefusal, renderMessage } = loadMessages()
+    const at = { tool, target: shown, shape: t.why, value: `\`${t.value}\`` }
     const verdict = checkRouted({ tool_name: 'Write', tool_input: { file_path: target }, cwd, session_id: data.session_id, agent_type: type }, env)
-    if (verdict && verdict.deny) return { deny: renderShellDeny(tool, t, shown, `The write gate refuses that Write:\n\n${verdict.deny.trimEnd()}`) }
+    if (verdict && verdict.deny) {
+      return { deny: renderRefusal('hooks.scratch-guard.shell-write.write-gate', { ...at, refusal: extractRuleLine(verdict.deny)[0].trimEnd() }, __dirname) }
+    }
     if (verdict && verdict.witness && !witnesses.includes(verdict.witness)) witnesses.push(verdict.witness)
     if (allowance === null) allowance = readWorkOrderAllowance(data)
-    if (allowance.deny) return { deny: renderShellDeny(tool, t, shown, `The work order's allowance is not read: ${allowance.deny}.`) }
+    if (allowance.deny) return { deny: renderRefusal('hooks.scratch-guard.shell-write.allowance-unread', { ...at, reason: allowance.deny }, __dirname) }
     if (!allowance.entries) continue
     const rel = shown.slice(buildComparablePath(mine.hit.toplevel).length + 1)
     if (checkRoutedEntry(rel, allowance.entries) === undefined) {
-      const listed = allowance.entries.length ? allowance.entries.join(', ') : 'none, which admits no repository write'
-      const order = `the work order role ${type} was spawned with, the first record of ${allowance.from}${allowance.marker ? `, which opens ${allowance.marker}` : ''}`
-      return { deny: renderShellDeny(tool, t, shown, `Its path ${rel} lies outside the allowance of ${order}: ${listed}.`) }
+      return { deny: renderRefusal('hooks.scratch-guard.shell-write.outside-allowance', {
+        ...at, path: rel, role: type, record: allowance.from, marker: allowance.marker,
+        allowance: allowance.entries.length ? allowance.entries.join(', ') : renderMessage('hooks.scratch-guard.shell-write.empty-allowance', {}, __dirname),
+      }, __dirname) }
     }
   }
   if (allowance && !allowance.entries) witnesses.push(`allowance not located — ${allowance.why}, so a role agent's shell write is held to its class verdict alone`)
@@ -2805,11 +2826,7 @@ function checkPollWait(cmd, tool) {
 }
 
 function renderPollDeny(type, c, row) {
-  return (
-    `BLOCKED by scratch-guard: a role agent does not poll. Agent type ${type} ran \`${c.text}\`, which is row ${row}.\n\n` +
-    'A command started with run_in_background notifies this agent when it exits, so that notification is the wait. ' +
-    `A pause under ${POLL_SLEEP_FLOOR_S} s outside a while or until loop is admitted; a PowerShell for or foreach loop counts too.\n`
-  )
+  return loadMessages().renderRefusal('hooks.scratch-guard.role-poll', { type, command: `\`${c.text}\``, row, floor: POLL_SLEEP_FLOOR_S }, __dirname)
 }
 
 /**
@@ -2853,15 +2870,12 @@ function checkGateLeg(c, legs, cwd, top) {
 }
 
 function renderGateDeny(type, c, row, leg, allow, shown) {
-  return (
-    `BLOCKED by scratch-guard: a role agent runs no gate. Agent type ${type} ran \`${c.text}\`, which is ` +
-    `row ${row}${leg ? `, the leg "${leg.name}"` : ''}.\n\n` +
-    (shown === null
-      ? `No checkout root was found from the payload cwd, CLAUDE_PROJECT_DIR or the script's directory, so no role index was read and the allowlist of ${type} is empty. `
-      : `The allowlist of ${type} in the role index ${shown} is ${allow.length ? allow.map((n) => `"${n}"`).join(', ') : 'empty'}. `) +
-    'Gates run in the main session at the merge or push threshold, so return the need in your result, ' +
-    'and verify your change with a fixture or a probe of your own code.\n'
-  )
+  const { renderRefusal } = loadMessages()
+  const at = { type, command: `\`${c.text}\``, row }
+  if (shown === null) return renderRefusal('hooks.scratch-guard.role-gate.no-root', at, __dirname)
+  return renderRefusal('hooks.scratch-guard.role-gate.allowlist', {
+    ...at, leg: leg ? `"${leg.name}"` : '', index: shown, allow: allow.map((n) => `"${n}"`).join(', '),
+  }, __dirname)
 }
 
 /**
@@ -2930,10 +2944,10 @@ function checkRoleGate(cmd, data, env) {
   const index = loadRoleIndex(top)
   if (index.state === 'absent') {
     if (!checkRoleGoverned(top)) return null
-    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} is absent while this tree carries rendered role agents, so the allowlist of ${type} cannot be read. Re-render the index with render_agents.py --write; gates run in the main session at the merge or push threshold (TOOL-dBoundRoles-6).\n` }
+    return { deny: loadMessages().renderRefusal('hooks.scratch-guard.role-gate.index-absent', { type, index: index.shown }, __dirname) }
   }
   if (index.state === 'broken') {
-    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} ${index.why}, so the allowlist of ${type} cannot be read. Repair or re-render the index; gates run in the main session at the merge or push threshold.\n` }
+    return { deny: loadMessages().renderRefusal('hooks.scratch-guard.role-gate.index-broken', { type, index: index.shown, why: index.why }, __dirname) }
   }
   const role = index.roles[type]
   const allow = role && Array.isArray(role.gates) ? role.gates : []
@@ -2956,7 +2970,6 @@ const ROUTE_CONTEXT_CAP = 10000
 // >>> card_file_rel_js -- canonical copy: the hooks kit's scratch-guard.js (byte-identical; gated)
 const CARD_FILE_REL = '.claude/orientation-card.md'
 // <<< card_file_rel_js
-const WRITE_TOOLS_PROSE = 'an Edit, Write, MultiEdit or NotebookEdit'
 
 /**
  * What a subagent is told at SubagentStart, or '' to print nothing. THE ONE EVALUATION ORDER:
@@ -3007,41 +3020,38 @@ function readCardEnvelope(top) {
 /** renderRouteContext's text before its envelope, `reserve` characters of the cap held back for it. */
 function renderRouteText(data, top, common, reserve) {
   const fs = require('fs')
-  const path = require('path')
+  const { renderMessage } = loadMessages()
   const confShown = buildComparablePath(path.join(top, ROUTE_CONF))
   let confBytes
   try {
     confBytes = fs.readFileSync(path.join(top, ROUTE_CONF), 'utf8')
   } catch (e) {
     if (e && e.code === 'ENOENT') return ''
-    return `${confShown} could not be read (${(e && e.code) || e}), so scratch-guard refuses every Edit, Write, MultiEdit or NotebookEdit in this repository.`
+    return renderMessage('hooks.scratch-guard-subagent.conf-unreadable', { conf: confShown, why: (e && e.code) || e }, __dirname)
   }
   const memRoot = readConfKey(confBytes, 'MEMORY_ROOT')
   const routed = readConfKey(confBytes, 'ROUTED_PATHS')
   const unarmed = checkUnarmed(memRoot, routed)
-  if (unarmed) return `${confShown} leaves the write gate UNARMED: ${unarmed}, so scratch-guard refuses every Edit, Write, MultiEdit or NotebookEdit in this repository except to that file.`
+  if (unarmed) return renderMessage('hooks.scratch-guard-subagent.unarmed', { conf: confShown, why: unarmed }, __dirname)
   const value = routed.trim()
-  const refuses = `so scratch-guard refuses ${WRITE_TOOLS_PROSE} under ROUTED_PATHS (${value}).`
   const sid = data.session_id ? String(data.session_id) : ''
-  if (!sid) return `No unit is routed in this session: the payload carries no session_id, ${refuses}`
+  if (!sid) return renderMessage('hooks.scratch-guard-subagent.no-session', { routed: value }, __dirname)
   const card = readCard(common, sid)
-  if (card.text === null) return `No unit is routed in this session: ${card.shown} is absent, ${refuses}`
+  if (card.text === null) return renderMessage('hooks.scratch-guard-subagent.no-card', { card: card.shown, routed: value }, __dirname)
   const route = extractRouteUnits(card.text)
-  if (!route.seen) return `No unit is routed in this session: ${card.shown} holds no route, ${refuses}`
-  if (route.units.length === 0) return `No unit is routed in this session: the route in ${card.shown} names no unit, ${refuses}`
-  const head = `The parent session's orientation card, ${card.shown}, holds this route:`
-  const tail = [
-    `ROUTED_PATHS in ${ROUTE_CONF} is: ${value}`,
-    `scratch-guard refuses ${WRITE_TOOLS_PROSE} under those paths unless a routed unit is buildable.`,
-  ]
+  if (!route.seen) return renderMessage('hooks.scratch-guard-subagent.no-route', { card: card.shown, routed: value }, __dirname)
+  if (route.units.length === 0) return renderMessage('hooks.scratch-guard-subagent.no-unit', { card: card.shown, routed: value }, __dirname)
+  const head = renderMessage('hooks.scratch-guard-subagent.route-head', { card: card.shown }, __dirname)
+  const tail = [renderMessage('hooks.scratch-guard-subagent.route-tail', { conf: ROUTE_CONF, routed: value }, __dirname)]
   const renderVerdict = (u) => {
     const why = checkBuildable(u, route.build, top, memRoot.trim(), confBytes)
-    if (why) return `${u.unit} is not buildable: ${why}.`
+    if (why) return renderMessage('hooks.scratch-guard-subagent.unbuildable', { unit: u.unit, why }, __dirname)
     const st = readStatusCells(fs.readFileSync(path.join(top, buildNativePath(u.spec)), 'utf8'))
-    return `${u.unit} is buildable: ${st.tier} at ${st.status}.`
+    return renderMessage('hooks.scratch-guard-subagent.buildable', { unit: u.unit, tier: st.tier, status: st.status }, __dirname)
   }
-  const renderClosing = (n) => `${n} more route lines of ${card.shown} are left out of this context, which is capped at ${ROUTE_CONTEXT_CAP} characters.`
-  // Budgeted with the closing line at its longest, so whatever count it ends up naming still fits.
+  const renderClosing = (n) => renderMessage('hooks.scratch-guard-subagent.closing', { count: n, card: card.shown, cap: ROUTE_CONTEXT_CAP }, __dirname)
+  // Budgeted with the closing text at its longest, so whatever count it ends up naming still fits; every
+  // length is the rendered text's, read from the table.
   let budget = ROUTE_CONTEXT_CAP - reserve - head.length - tail.reduce((s, l) => s + l.length + 1, 0) - (renderClosing(route.lines.length).length + 1)
   const kept = []
   const verdicts = []
@@ -3062,7 +3072,7 @@ function renderRouteText(data, top, common, reserve) {
     for (const u of dispatched.units) {
       if (onCard.has(u.unit) || checkBuildable(u, route.build, top, memRoot.trim(), confBytes)) continue
       const st = readStatusCells(fs.readFileSync(path.join(top, buildNativePath(u.spec)), 'utf8'))
-      const v = `${u.unit} is buildable through its dispatch row in ${dispatched.file}, which scratch-guard counts as routed: ${st.tier} at ${st.status}.`
+      const v = renderMessage('hooks.scratch-guard-subagent.dispatched', { unit: u.unit, file: dispatched.file, tier: st.tier, status: st.status }, __dirname)
       if (v.length + 1 > budget) break
       budget -= v.length + 1
       verdicts.push(v)
@@ -3251,14 +3261,10 @@ function checkDriverRead(data, env) {
     return { witness: `driver.reads unread — the policy reader refused (${String((e && e.message) || e).split(/\r?\n/)[0]}), so the main loop's ${tool} is admitted while the policy is repaired (TOOL-dBoundRoles-43)` }
   }
   if (v === 'read-only-probes' || (v === 'state-reads-only' && tool === 'Read')) return null
-  const why = v === 'state-reads-only'
-    ? `driver.reads is state-reads-only, under which the main loop reads cheap state only: a Read of one named file, \`next\`, a short git state command; every ${tool} is a search, and anything exploratory is a scout's task`
-    : v === 'none-scout-only'
-      ? 'driver.reads is none-scout-only, under which every read the main loop would make is a scout\'s task'
-      : `driver.reads reads ${JSON.stringify(v)}, none of none-scout-only, state-reads-only and read-only-probes, so no read is admitted under it`
-  return { deny: `BLOCKED by scratch-guard: the main loop's ${tool} is refused (TOOL-dBoundRoles-10) — ${why}.\n` +
-    'The driver\'s remedy: dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call\'s prompt, and read what it returns.\n' +
-    'The owner\'s: set another value of driver.reads, read-only-probes to admit the main loop\'s searches, through the policy file\'s one door, the loop kit\'s policy_edit.py.\n' }
+  const { renderRefusal } = loadMessages()
+  if (v === 'state-reads-only') return { deny: renderRefusal('hooks.scratch-guard.driver-read.state-reads-only', { tool }, __dirname) }
+  if (v === 'none-scout-only') return { deny: renderRefusal('hooks.scratch-guard.driver-read.none-scout-only', { tool }, __dirname) }
+  return { deny: renderRefusal('hooks.scratch-guard.driver-read.malformed', { tool, value: JSON.stringify(v) }, __dirname) }
 }
 
 // ---- the item boundary (KICK-dKeptSession-13 S7) -------------------------------------------------
@@ -3659,7 +3665,7 @@ function runFreeAction(data) {
   try {
     free = checkFreeAction(data, process.env)
   } catch (e) {
-    process.stderr.write(`BLOCKED by scratch-guard: the actions.free arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\n`)
+    process.stderr.write(loadMessages().renderRefusal('hooks.scratch-guard.guard-threw.free-arm', { error: (e && e.message) || e, tool: data.tool_name }, __dirname))
     process.exit(2)
   }
   if (free && free.deny) {
@@ -3675,7 +3681,9 @@ function runFreeAction(data) {
     } catch (e) {
       list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
     }
-    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}${list}`)
+    process.stderr.write(loadMessages().renderRefusal('hooks.scratch-guard.free-action.deny', {
+      deny: free.deny.replace(/\n$/, ''), note: free.note || '', list: list.replace(/\n$/, ''),
+    }, __dirname))
     process.exit(2)
   }
   if (free && free.witness) process.stderr.write(`scratch-guard: ${free.witness}\n`)
@@ -3713,7 +3721,7 @@ function main() {
     try {
       read = checkDriverRead(data, process.env)
     } catch (e) {
-      read = data.agent_type ? null : { deny: `BLOCKED by scratch-guard: the main-loop read arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name} (TOOL-dBoundRoles-10).\n` }
+      read = data.agent_type ? null : { deny: loadMessages().renderRefusal('hooks.scratch-guard.guard-threw.read-arm', { error: (e && e.message) || e, tool: data.tool_name }, __dirname) }
     }
     if (read && read.deny) {
       process.stderr.write(read.deny)
@@ -3727,7 +3735,7 @@ function main() {
   const printGrantDenial = (targets) => {
     const hit = checkGrantWrite(targets)
     if (!hit) return
-    process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\n`)
+    process.stderr.write(loadMessages().renderRefusal('hooks.scratch-guard.suite-grant', { file: hit }, __dirname))
     process.exit(2)
   }
   if (data && WRITE_TOOLS.includes(data.tool_name)) {
@@ -3739,7 +3747,7 @@ function main() {
     try {
       gate = checkRouted(data, process.env)
     } catch (e) {
-      gate = { deny: `BLOCKED by scratch-guard: the write gate threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\n` }
+      gate = { deny: loadMessages().renderRefusal('hooks.scratch-guard.guard-threw.write-gate', { error: (e && e.message) || e, tool: data.tool_name }, __dirname) }
     }
     if (gate && gate.deny) {
       process.stderr.write(gate.deny)
@@ -3798,7 +3806,7 @@ function main() {
   try {
     gate = checkRoleGate(cmd, data, process.env)
   } catch (e) {
-    gate = data.agent_type ? { deny: `BLOCKED by scratch-guard: the role-gate arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call.\n` } : null
+    gate = data.agent_type ? { deny: loadMessages().renderRefusal('hooks.scratch-guard.guard-threw.role-gate', { error: (e && e.message) || e, tool: data.tool_name }, __dirname) } : null
   }
   if (gate && gate.deny) {
     process.stderr.write(gate.deny)
@@ -3811,7 +3819,7 @@ function main() {
   try {
     shell = checkShellWrites(cmd, data, process.env)
   } catch (e) {
-    shell = data.agent_type ? { deny: `BLOCKED by scratch-guard: the shell-write arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call (TOOL-dBoundRoles-7).\n` } : null
+    shell = data.agent_type ? { deny: loadMessages().renderRefusal('hooks.scratch-guard.guard-threw.shell-arm', { error: (e && e.message) || e, tool: data.tool_name }, __dirname) } : null
   }
   if (shell && shell.deny) {
     process.stderr.write(shell.deny)
@@ -3821,10 +3829,10 @@ function main() {
   // The leak rows (TOOL-aTetheredBrood-4), for every caller and after the role-gate arm, so a role
   // agent's following tail still reads P1. FAILS OPEN beside neighbours that fail closed: a fault in it
   // may not block a call, and the suite holds it to refusing. The functions are PASSED because
-  // module.exports is assigned after main runs.
+  // module.exports is assigned after main runs; `instead` is the rendered refusal, its rule line in it.
   let leak = null
   try {
-    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, readHeredocBodies, resolveKitDir })
+    if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, readHeredocBodies, resolveKitDir, loadMessages })
   } catch { leak = null }
   if (leak) {
     process.stderr.write(leak.instead)
@@ -3950,5 +3958,28 @@ function resolveKitDir(home, anchor, here) {
 }
 // <<< resolveKitDir
 
+/**
+ * The hooks kit's `render-message.js`, loaded once through `resolveKitDir`, for this kit's hooks to render
+ * their messages from the `messages.json` beside them (TOOL-dWellOiledMachine-964 S5). A byte copy of the unattended
+ * kit's run-lease.js#loadMessages, held equal to it by resolve-python.test.sh: where the load throws, a stand-in
+ * whose texts name the key and `render-message.js not loaded`, its refusal still ending with the rule line, so a
+ * missing module never turns a refusal into an admit. A plain require would throw inside main's fail-closed
+ * catches, which compose their own refusal through this, and admit the call.
+ */
+function loadMessages() {
+  if (!loadMessages.at) {
+    try {
+      loadMessages.at = require(path.join(resolveKitDir('hooks', 'render-message.js', __dirname), 'render-message.js'))
+    } catch {
+      const why = 'render-message.js not loaded'
+      loadMessages.at = {
+        renderRefusal: (key) => `BLOCKED by ${String(key).split('.')[1]}: message ${key} unavailable (${why})\nrule — ${String(key).split('.')[2]}\n`,
+        renderMessage: (key) => `message ${key} unavailable (${why})`,
+      }
+    }
+  }
+  return loadMessages.at
+}
+
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

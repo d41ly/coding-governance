@@ -10,7 +10,7 @@ decisions = ["TOOL-aRelaxedShard-1", "TOOL-aWidenedGuide-1", "TOOL-dDerivedDocke
 stage = ["step.build", "step.test"]
 
 [claims]
-gate-legs = ["memory hygiene", "memory hygiene (the pass checks)", "memory-hygiene self-test", "verdict epoch (kit version dates the engine)", "verdict-epoch self-test", "kit version markers", "kit/dogfood doc parity", "transition-audit arms", "backlog migration selftest", "straggler-guard arms", "routed commits name a specced unit", "routed-commits selftest", "ratchet (never gains)", "ratchet (both ways)", "ratchet (unarmed)", "ratchet (populated)", "ratchet (seed laundering)", "ratchet (rename)", "ratchet (keys, not a scalar)", "ratchet (key shape)", "ratchet selftest", "retrofit progress selftest", "record-kinds", "shape-run records (each record equals its review line)", "record causes (causes and orphans over the legacy population)", "record origin (stored origin against history)", "record origin selftest", "adopt program selftest"]
+gate-legs = ["memory hygiene", "memory hygiene (the pass checks)", "memory-hygiene self-test", "verdict epoch (kit version dates the engine)", "verdict-epoch self-test", "kit version markers", "kit/dogfood doc parity", "transition-audit arms", "backlog migration selftest", "straggler-guard arms", "routed commits name a specced unit", "routed-commits selftest", "ratchet (never gains)", "ratchet (both ways)", "ratchet (unarmed)", "ratchet (populated)", "ratchet (seed laundering)", "ratchet (rename)", "ratchet (keys, not a scalar)", "ratchet (key shape)", "ratchet selftest", "record-kinds", "shape-run records (each record equals its review line)", "record causes (causes and orphans over the legacy population)", "record door fixtures", "retrofit progress selftest", "record origin (stored origin against history)", "record origin selftest", "adopt program selftest"]
 kits = ["memory-tree"]
 git-hooks = ["commit-msg", "pre-rebase"]
 harness-hooks = []
@@ -30,7 +30,7 @@ gotcha-classes = ["a-grep-for-a-word-is-a-presence-probe.md",
   "doc-names-an-argument-the-code-never-reads.md", "comment-claims-a-check-the-case-does-not-run.md",
   "forwarded-arg-opens-an-unhandled-return-shape.md", "fixture-plants-a-state-no-writer-makes.md",
   "filter-term-no-fixture-reaches.md", "record-address-trusted-over-its-file-name.md",
-  "one-crlf-line-sets-the-whole-file-ending.md",
+  "one-crlf-line-sets-the-whole-file-ending.md", "one-raising-case-ends-the-whole-run.md",
   "commit-time-diff-blind-to-amend.md"]
 guides = []
 backlog-shards = []

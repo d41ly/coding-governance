@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "d104e02aa9534984ace955ea684bf45519bf74c0",
+  "catalogue_blob": "c4abddb4ae06b20e3ab25ce4fae26e0cf41b3eef",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -1243,7 +1243,7 @@
     "runtime.spawn-backend": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
-      "value": "in-session"
+      "value": "headless"
     },
     "tags.bare-refs": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1386,7 +1386,7 @@
   "legacy_blobs": {
     ".agent-cap.conf": null,
     ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
-    "tools/policy/presets.toml": "0405b995ccd46917c0225260dcfcc7df4069dac2"
+    "tools/policy/presets.toml": "88913881008c331a86cb603e8f238e41537ebe26"
   },
   "policy_blob": "adc67a07dcaa509f84e8f63459e4625ca2f631e1"
 }

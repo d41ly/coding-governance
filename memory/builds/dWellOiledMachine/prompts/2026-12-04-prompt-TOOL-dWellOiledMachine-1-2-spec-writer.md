@@ -3,7 +3,7 @@
 
 # gov-spec-writer handoff — TOOL-dWellOiledMachine-1
 
-<!-- gov:handoff role=gov-spec-writer build=dWellOiledMachine unit=TOOL-dWellOiledMachine-1 item=- path=memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md role-sha=f481a5bda682 task-sha=44cbf680c7a6 -->
+<!-- gov:handoff role=gov-spec-writer build=dWellOiledMachine unit=TOOL-dWellOiledMachine-1 item=- path=memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md role-sha=f481a5bda682 task-sha=f7d06d47c840 -->
 
 ## Role
 
@@ -106,109 +106,124 @@ Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of
 - [security] deny by default and give automation the narrowest grant
 - [bound] a fan-out declares its bound
 [/AGENTS.md#practices-at-design]
+
+## Card
+
+[.claude/orientation-card.md · Level 1 · the build's card: where this session stands; level 0 outranks it]
+- build: dWellOiledMachine
+- unit: TOOL-dWellOiledMachine-1 · spec memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md
+- brief: memory/builds/dWellOiledMachine/README.md
+[/.claude/orientation-card.md]
 [memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
 This handoff is for build `dWellOiledMachine`, unit `TOOL-dWellOiledMachine-1`.
 Your root is this work order: read past it only for what your own work produces from.
-Not supplied, optional: `input:spec`, `card:route`, `input:code`.
+Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Revise in place each spec of batch a of build dWellOiledMachine, as brief:goal and brief:items direct. Re-cite each landed or ancestor-built row of the ask table. Fold each wait into a unit of dWellOiledMachine that builds the deliverable itself. Give each spec one rev bump and one revision-log line. You are the one spec writer for the whole batch.
+Revise the spec of TOOL-dWellOiledMachine-1 against the builder's divergence, as brief:items sets out under brief:goal. Settle where the runtime selftest leg lives, given govkit selfcheck 7j3. Drop the leg_factory.py hand-edit fallback. Re-cite the anchors that have drifted. Keep every byte that brief:items item 4 holds unchanged. Bump the revision and add the log line that items 5 and 6 name. Run your gates on that one spec.
 
-Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md task-sha=6ca0a4731c6f
+Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md task-sha=37855d77c4ec
 
 ### brief:prompt
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-> Can we amend the build specs that will stall to build all the asks in their own units?
+> /unattended dWellOiledMachine
 
-— the owner, 2026-12-04, who chose the scope "All 11 builds".
+— the owner, 2026-12-04, starting the build run whose mandate is the build README at BASE `1f80ac236`.
 ```
 
 ### brief:goal
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-Revise each spec listed under Items in place, one rev bump and one revision-log line each, on this branch at HEAD `418a4dfed`. When you are done, no unit of the batch waits on another build delivering something. Each listed row of the ask table is either re-cited to what serves it, or folded so that a unit of dWellOiledMachine builds the deliverable itself. The table is `memory/builds/dWellOiledMachine/build/2026-12-04-build-TOOL-dWellOiledMachine-1-askfold.md`; the rules its Fold column applies are in `memory/builds/dClosedLoop/build/2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`.
+The builder of TOOL-dWellOiledMachine-1 (run `wf_76d82a27-488`) handed back a divergence: two claims of the spec no
+longer hold against the tree. Revise the spec so it is buildable as written, and the builder can be dispatched again.
 ```
 
 ### brief:items
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-The spec your handoff names leads this batch. Revise every spec of the batch, and no other: the handoff's one unit id is the batch's name, not its bound.
+Revise `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md`, and no other spec.
 
-1. Read each listed row, then re-read both sides at HEAD before you edit: the spec's sentence, and the code or spec the row names. The readers ran no skeptic, so you are the check.
-2. **LANDED rows (re-cites).** Re-cite the fork or precondition to the `path#symbol` the row's At HEAD cell names. Drop the wait. Write the fork's resolution so the landed code serves it.
-3. **ANCESTOR and SHARED-WOM rows (re-cites).** Re-cite to the ancestor unit that builds the deliverable in this fold, as the row's Change cell names it. Drop the ask.
-4. **OWN rows, at the home unit.** Add a scope item at the next free S-number that builds the deliverable, extending the seam the row names. Add an acceptance criterion taken from the ask's accept line, or written in its form where the spec quotes none. Add the code file to Files touched and the leg it trips to the Gates line, and add one row to the spec's names table for each new name. Rewrite the fork's resolution: the ask is withdrawn and this unit builds the deliverable. Where the row names a filed ask row, say that the build run closes that row when this unit lands.
-5. **OWN rows, at a reader that is not the home.** Drop the wait. Write an Edges line that consumes the deliverable from the home unit. If the reader's order is earlier than the home's, name the order inversion in your return, and do not edit either order.
-6. Re-open no fork the owner resolved, beyond withdrawing its ask. Decide nothing silently: a row the code does not bear out today is left as it is, and returned under `refused` with the line that refutes it. A home that would need a new unit is returned, never written.
-7. Leave every `**Carries:**`, `**Derived:**`, `**Moved:**`, `**Retired:**` and `**Deferred:**` line, and every clause token a carried clause quotes, byte-identical: the coverage join matches them literally.
-8. Cite code as `path#symbol`, never `path:line`, and cite a spec by its id and S-item.
-9. Each status header keeps its status and every other cell: bump only `rev-<n>`, once per spec. Add one line at the end of the revision log, in the log's existing form: `- rev-<n> · 2026-12-04 · <headings touched> · <what moved>, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows <numbers>.`
-10. The batch: 12 specs (DERIVED from the table), each `memory/builds/dWellOiledMachine/spec/*-spec-TOOL-dWellOiledMachine-<n>.md`, with the table's row numbers:
-
-- spec 1: builds as home: rows 8, 9, 28
-- spec 2: builds as home: rows 2; re-cites: rows 1
-- spec 3: re-cites: rows 3
-- spec 4: builds as home: rows 4
-- spec 5: builds as home: rows 6; re-cites: rows 5
-- spec 6: re-cites: rows 7
-- spec 7: builds as home: rows 23; consumes as a reader: rows 8, 9
-- spec 8: re-cites: rows 10
-- spec 11: builds as home: rows 12; re-cites: rows 11
-- spec 12: re-cites: rows 13
-- spec 13: SHARED-WOM item below
-- spec 19: builds as home: rows 14
-- **SHARED-WOM, spec 13.** S5's `derive_period` gains the kind `every-session`, keyed by `GOV_SESSION_ID`, as a new scope item with its own criterion: `derive_period("every-session", at)` returns a key that names the session. It serves DEPL-dShippedRelease-7's session period ask and ask TOOL-dTendedCadence-29; both readers re-cite to this unit, so name them in its Edges.
+1. **Where the `runtime selftest` leg lives.** §2 S1 makes `selftest.py` and `fixtures/` `project-owned`, while §4
+   Inventory and Files touched put the leg in as a `[[gate_leg]]` row of `tools/runtime/kit.toml`. govkit's selfcheck
+   7j3 (`tools/govkit/govkit.py`, the arm "NO [[gate_leg]] RUNS A PATH ITS OWN DESCRIPTOR WITHHOLDS",
+   DEPL-aRepatriatedFork-14 S4) reds a descriptor leg naming a withheld path. Resolve by M3: the tree's precedent is
+   `runlog selftest` and `memory-recall kit selftest`, each an `[[exempt_leg]]` row in `tools/govkit/registry.toml`
+   with a `why`, tag `leg.gov.<kit>-selftest` and `subject = "kit"`. Read those rows and whether that row admits
+   `enforces`; keep owner-resolved F4's `principle.p36` wherever the leg's row carries it. Fold the choice into S1,
+   §4 Inventory, Files touched and §7's `New arm:` line as needed, recorded as a resolved fork in §8 with its rung.
+2. **`leg_factory.py` exists.** §4 Files touched says `leg_factory.py` is not in the tree and a hand edit stands in.
+   `tools/run-gates/leg_factory.py` is in the tree, with `new` and `--write`; its `--write` renders
+   `tools/gate-legs.json`. Drop the hand-edit fallback, and add every path the leg's landing writes
+   (`tools/gate-legs.json` included) to Files touched.
+3. **Line citations.** Re-cite the drifted anchors by symbol or current line: `run_live_session`
+   (`tools/policy/check_policy.py:6777`, bypass flag `:6782`), `cmd_get` (`tools/policy/policy.py:1984`), the
+   `runtime.spawn-backend` row (`tools/policy/catalogue.toml:465-468`), `resolve_kit_dir`
+   (`tools/lib/resolve_kit_dir.py:18`), and §8 F2's binary version note where it names one (PATH `claude` is 2.1.332).
+4. Leave every `**Carries:**` line and quoted clause token byte-identical, the status word INPROGRESS, and every owner
+   resolution as it stands. Nothing parks: a fork resolves by M3 and the README's rungs; a rung 5 or 6 choice cites its
+   ruling (ER:240, ER:388, ER:328) and carries `widens:` and `relaxes:`.
+5. Bump to `rev-6` and add one revision-log line naming this brief,
+   `2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief`.
+6. Run `python tools/check-spec-tokens.py --spec <path>` and `bash tools/memory-tree/check-memory-hygiene.sh --only 12
+   --spec <path>`, and leave both printing no hit.
 ```
 
 ### brief:acceptance
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-- `python tools/check-spec-tokens.py --spec <path>` prints no hit line naming a spec of this batch.
-- `grep -nE "waits on|until (it|that ask|the ask) lands|build-run precondition" <spec>` prints no line that names a folded row's deliverable.
-- Every row number listed above is named in your return as folded, re-cited or refused.
-- Each revised spec carries its next rev and one new revision-log line naming this brief by its file stem. A spec that ends over 49152 bytes (PINNED, the spec size ceiling the checker's size join prints) is named in your return with its size, and is not trimmed.
-- `git diff --stat -- memory/builds/dWellOiledMachine/spec/` names only spec files of this batch and of its sibling batch.
+`bash tools/unattended/unattended.sh --plan dWellOiledMachine --paths` grades unit 1 READY; the token checker and
+hygiene check 12 print no hit; §4 Files touched names every path the pass writes, so the main loop can re-declare its
+dispatch from it.
 ```
 
 ### brief:gates
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-memory hygiene · spec tokens (a spec's own names resolve)
+`python tools/check-spec-tokens.py --spec <path>` and hygiene check 12. No merge bar or suite: the bar runs once, at the
+close.
 ```
 
 ### brief:non-goals
 
-<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md@1faed25950d2 class=claimed -->
+<!-- gov:fact key=record:memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md@8deed2c52875 class=claimed -->
 
 ```
-- No file outside the batch's spec files. No commit, no stage, no index render, no record, and no row in any `BACKLOG.md`: the main loop writes those, so any ask row to close is named in your return. Scratch files go under `C:/Users/d41ly/AppData/Local/Temp/claude/9acdb3f1a88176d2/9b5fe1a2-476a-4446-8fb2-6c20e4dc8835/scratchpad/askfold-dWellOiledMachine-a/` and nowhere else, and nothing outside that folder is deleted.
-- No spec of another build or another batch, and no CLOSED or WONTDO spec. An ancestor's spec that looks wrong is a line in your return, not an edit.
-- No acceptance criterion dropped, and no change to what a unit builds beyond what a row's fold states.
+No code. No spec beyond unit 1. No owner resolution re-opened; no status word moves; no unit is added or retired.
 ```
 
 ### task:reuse
 
-<!-- gov:fact key=record:card/9b5fe1a2-476a-4446-8fb2-6c20e4dc8835@783810bb9127 class=claimed -->
+<!-- gov:fact key=record:card/e60f74ec-91c8-4520-be9d-4395b8b3fc51@e809aa61f522 class=claimed -->
 
 ```
-the 2026-12-03 as-built cross-check (memory/builds/dWellOiledMachine/prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-a.md) and the gate-reds briefs, both through tools/roles/handoff.py.
+each spec's §10 names its seam (reuse-scout records under build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a..d.md).
+```
+
+### card:route
+
+<!-- gov:fact key=record:card/e60f74ec-91c8-4520-be9d-4395b8b3fc51@e809aa61f522 class=claimed -->
+
+```
+- build: dWellOiledMachine
+- unit: TOOL-dWellOiledMachine-1 · spec memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md
+- brief: memory/builds/dWellOiledMachine/README.md
 ```
 
 ### framing:population
 
-The twelve specs that item 10 of brief:items lists, each with its table row numbers, including the SHARED-WOM item at spec 13.
+One unit, TOOL-dWellOiledMachine-1, at the spec path card:route names. No other spec is in scope.
 
 ### row contract
 
@@ -216,7 +231,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:no-stop
 
-The job is complete when every spec in item 10 of brief:items has been revised or returned under refused. Every row number listed there must be named in your return as folded, re-cited or refused. Every line of brief:acceptance must hold, and the gates in brief:gates must report no finding for any spec of the batch.
+You are done when every brief:items entry is folded into the spec and the checks in brief:acceptance hold. The token checker and hygiene check 12 must print no hit for the spec. The divergence fork must be recorded as resolved in §8 with its rung. §4 Files touched must name every path the leg's landing writes. Return TOOL-dWellOiledMachine-1 under authored, or under refused with its reason.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md]

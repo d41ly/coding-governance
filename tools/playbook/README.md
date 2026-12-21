@@ -170,7 +170,10 @@ never reaches gov.
 The claim takes the lowest letter the fleet has not used and refuses a second claim for one identity.
 In an installed copy it refuses outright, because the next update would overwrite the edit. A
 repository overrides one node's `primary_tree`, `worktree_root` or `variances` under
-`[nodes.<tag>]` in its own `deploy.toml`. The render notes, rather than refuses, a `drop_blocks`
+`[nodes.<tag>]` in its own `deploy.toml`. `--answers worktree_root --user <user>`, or `--node <tag>`,
+prints one node's worktree root: that override, else the `worktree_root` the repository states for
+every node, else `<primary tree>/.claude/worktrees`. A user or tag the registry does not hold is
+refused, and with neither flag no override is read. The render notes, rather than refuses, a `drop_blocks`
 member naming a block v4.0 retired, and notes a `## Node registry` the charter carries outside the
 region, which readers would take first.
 

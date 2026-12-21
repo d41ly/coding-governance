@@ -1,0 +1,4 @@
+name = "hook-trust"
+binary-version = "0.0.0"
+edited = true
+recorded = "synthetic: the control hook fired; the hook edited after trust did not"

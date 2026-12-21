@@ -1,0 +1,9 @@
+name = "hold-300"
+kind = "hold"
+backend = "in-session"
+triggered = true
+binary-version = "2.1.332"
+hold = 300
+timeout = 330
+recorded = "live hold-120, 2026-12-04"
+planted = "the Workflow call denied at the entry's timeout; no SubagentStart"

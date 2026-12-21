@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.153 -->
+<!-- gov:kit unattended@1.154 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -477,7 +477,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   then `--handoff --code owner-decision`, the row its parked decision; `land-green` and `descope` go on
   to `--close`, a descope first deferring each open unit against an ask. It prints that only the owner
   raises `flow.rework-budget`. A standing exhaustion row is printed and nothing is written, and a
-  budget that is not spent, or a module that does not answer, is refused writing nothing. Once the
+  budget that is not spent, or a module that does not answer, is refused writing nothing.
+  `--exhausted <slug> --by spend-cap` ends the build while rework budget remains
+  (TOOL-dWellOiledMachine-990): it reads `budget.py ending --any-state`, skips the spent test, and
+  parks the same row with a last field ` · cause spend-cap`, the cause the spend-cap check named; a
+  `--by` that is empty or outside the closed set `spend-cap` is refused in fail 37 writing nothing. Once the
   budget is spent, a refused round or dispatch names `--exhausted <slug>`, or the recorded ending once
   the row stands. A hold under `owner-decision` whose exhaustion row reads `park-for-owner` is refused
   by `--resume` until the owner's newest disposition record of the item `flow.on-exhausted` names reads
@@ -575,7 +579,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   queued). An acquisition runs the overlap probe first.
   An acquisition of a request lease first reads `refs/gov/requests/<content key>` alone, one bounded
   `ls-remote` that fetches nothing: a remote holding no such record refuses it `no-record` (exit 1)
-  and writes nothing, and a read that does not answer is `lease not written` (exit 2). Its record
+  and writes nothing, and a read that does not answer is `lease not written` (exit 2). Then
+  `check_request_proof` fetches the record once, bounded, and proves it before any write
+  (TOOL-dWellOiledMachine-57): its first-parent chain must hold exactly one `text ·` commit, the one
+  `--request-publish` writes, whose `session` and `fleet-tag` are the root record's, both commits by the
+  `gov-claim` identity, whose body hashes to its `text ·` digest and scans clean under `secret_scan.py
+  payload request`, and whose `proof` recomputes. A miss prints `request — <key> · unproven: <reason>`
+  (exit 1), the reasons `no record`, `no text`, `two texts`, `session`, `fleet-tag`, `identity`,
+  `redacted-sha`, `token-shape` and `proof`, and nothing is acquired. A request recorded before this
+  check carries no text and is unclaimable until its typing session runs `--request-publish`. THE LIMIT,
+  the record door's: a writer outside the door holding push rights who computes the proof is not
+  stopped. Its record
   carries `kind: request` and `slug: -`, any node may claim it, and its overlap probe names no build.
   `--lease fence build <slug>` is the fence an effect push carries, and it writes nothing: one read,
   then `fence — <lease ref> <tip> <beat>` (exit 0) where this session holds the lease, the beat a
@@ -596,7 +610,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing: its `witness` alone, or `-` where it holds none or no lease exists (exit 0), `lease — off ·
   <slug>/build` with `RUN_CLAIMS` off, `lease not written` for a read that does not answer or any
   other shape (exit 2); a dependent build's engine reads its parent's witness with it
-  (KICK-dKeptSession-7). An offer is refused `offered` over an offer still open, whoever
+  (KICK-dKeptSession-7). `--lease fields <key>...` reads every lease and writes nothing: one
+  TAB-separated line per lease, its name as `--claims` prints it, then each named key's value in the
+  order named, `-` where the record holds none and a repeated key's values joined by `; ` (exit 0);
+  `lease — none` where the remote holds no lease and `lease — off` with `RUN_CLAIMS` off (exit 0);
+  `lease not written` for a read that does not answer, no key, an option or any other key (exit 2).
+  The keys are `lease-utc`, `beat-utc`, `epoch`, `kind`, `renews`, `witness`, `offer`,
+  `offer-deadline`, `last-fetch` and the node beat's `node-capacity`, `node-free-slots`, `node-load`,
+  `node-load-source`, `node-hold`, `node-plan` and `node-unaccounted`, which only a `--beat` writes, so
+  a lease whose newest write is another act reads `-` there (TOOL-dWellOiledMachine-1007). An offer is refused `offered` over an offer still open, whoever
   it names, and when `--to` names the caller's own tag or its own session on it, and `tombstone` over
   a build or unit tombstone, `terminal` kept for a cadence or legacy claim. A create whose feed commit
   git cannot read is refused `epoch-fence` for a build or unit lease and is a plain create at epoch 1
@@ -604,6 +626,41 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   Dark behind `RUN_CLAIMS` like every claim: while it is not `on` every act but `fence` prints
   `lease — off · <tail>` and exits 0, writing nothing; `UNATTENDED-STOPS.md` §7 is the grammar, the
   record, the epoch and the four `leases.*` keys.
+- `--quiesce` — `--quiesce <slug> [--request <id>]`, the build-lease holder's (or the owner's guarded
+  command's) wait before a close (TOOL-dWellOiledMachine-58 S7): it posts one `question` with default
+  `ceiling` to each live unit lease's holder, `unit:<id>`, and judges each `ack` where its mail reads
+  acked or answered, or `ceiling` past `runtime.act-ceiling` hours (default 1.5): `quiesce — waiting ·
+  <n> unit lease(s)` exit 3 while any waits, re-runnable; then one `quiesce` record, its `Unit-leases`
+  line `<ref> ack <id>` or `<ref> ceiling <utc>` per lease, `; ` between, and `quiesce — done · <slug>`
+  exit 0. Not the holder: `quiesce — refused · not-holder · <why>` exit 2.
+- `--unlease` — `--unlease <slug>`, the close, under `GOV_DOOR_VERB=life.unlease` (S9): the holder's
+  binding names `<slug>` its closing build, each live unit lease is tombstoned `withdrawn`, which the
+  door admits only where the newest quiesce record names it, the build's mail is copied to `mailbox-message` records, `State` undisposed,
+  every `refs/gov/mail/<slug>/` ref is deleted, then the build lease is released `withdrawn`:
+  `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease withdrawn` exit 0;
+  `unlease — not done · <why>` exit 2, re-runnable. A `landed` build lease ends at the lander.
+
+**The record door.** Every write to `refs/gov/leases|mail|requests|runs/` — `write_gov_ref`'s five
+copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>
+<expected> <src>`, the writer `CLAUDE_CODE_SESSION_ID` and its session binding, under the verb
+`GOV_DOOR_VERB` each caller exports (`lease.<act>`, `mail.<act>`, `request.record`, `request.draw`,
+`request.publish`, `entry.claim`, `life.quiesce`, `life.unlease`, `land`, `build.push`, and `lease.beat` for
+`--beat`). A write names its writer's session and
+fleet tag; a `landed` or `withdrawn` lease is the tip's holder's, or a take-over's, or the closing build
+holder's under a closing verb; a delete is a closing verb's over its own build's copied mail, or
+`lease.prune`'s. A refusal is `door — refused · <ref> · <reason>`, the reason one of `no-session`,
+`no-binding`, `cross-session`, `forged-tombstone`, `not-closing-verb`, `not-copied`, `not-holder` and
+`delete-refused`, or `token-shape <class id> … · population <population>` (TOOL-dWellOiledMachine-57): a
+write the rules admit has its commit messages scanned by the runtime kit's `secret_scan.py payload`, the
+population `mail`, `request`, `beat` for a lease written under `lease.beat` or `lease.renew` and `lease`
+otherwise, and a token shape refuses it, nothing pushed, the refusal naming classes and never a value;
+`door — not wired` where no door resolves. A write with no session id, the tick's
+`--beat` among them, is the node writer's: the door's argv carries `--node <tag>`, this node's fleet tag,
+and admits it for this node's records naming no session or the session of the run this host holds; a node
+with no fleet row gets no `--node` and is refused `no-session`. Its limit: a process outside the door that
+holds push rights to the remote is not stopped; the git server is the floor; and a process on this host
+that unsets its session id writes as the node writer, for this node's records and the hosted run's session
+only, the reach `check_claim_writable`'s `mine` row grants.
 - `--register` — two create-only registers on the remote, each entry ONE parentless commit written
   by compare-and-swap with an empty expected sha, so a second write of one ref is refused, never
   written beside the first. `--register decision <build> <item> <fork> <file>` writes
@@ -623,9 +680,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `register — not written · <why>`, `register — refused <subject|decision key> over <n> bytes
   encoded` or `register — off` (exit 2). Dark behind `RUN_CLAIMS` like every claim; no entry is
   ever deleted or rewritten. It takes no slug.
-- `--mail` — the mailbox per build, five verbs. `--mail post <slug> --to <recipient> --kind <kind>
+- `--mail` — the mailbox per build, six verbs. `--mail post <slug> --to <recipient> --kind <kind>
   --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>]
-  [--default <text>] <body file>` appends ONE message to this session's own ref,
+  [--default <text>] [--deadline <utc>] <body file>` appends ONE message to this session's own ref,
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
@@ -640,7 +697,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   and no other kind names one. A `question` or a `confirm-request` declares the answer it takes if
   nobody answers in time with `--default`; any other kind may, and records `ack` where it does not.
   Every message records as its `deadline` the hours `flow.wait-ceiling` reads at the post, through
-  the driver's one policy reader, a refused read writing nothing. Each refusal exits 2 before the
+  the driver's one policy reader, a refused read writing nothing; `--deadline <utc>`, a UTC stamp in
+  whole seconds such as `2026-12-15T09:30:00Z`, records that stamp instead, the message's own deadline
+  (TOOL-dWellOiledMachine-48), and a stamp of any other shape, or one `date -u` cannot read, is refused
+  `mail — not written · --deadline takes a UTC stamp …` before anything else. Each refusal exits 2 before the
   remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
   pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
   `none`; no session and no time is a field, so a retried post carries the id of the post it retries
@@ -661,13 +721,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written: no session id` or `mail — off` (exit 2). The ring comes only after the message is
   written, so the mailbox is written first under every value of the `deps.messaging` policy key,
   which picks the live channels it rings with the message's two fields, its mail ref and its id, and
-  nothing else: `live-and-mailbox` (the default) and `live-only` ring each live channel the harness
-  offers, none in this one, and print `ring — none · no live channel in this harness (stand-in
-  dWellOiledMachine)` until dWellOiledMachine's Runtime declares its doorbell point;
+  nothing else: `live-and-mailbox` (the default) and `live-only` ring the live inbox, the runtime
+  kit's `session_node.py ring <ref> <id>`, which posts `mail — <id> · <ref>` into each session this
+  node binds to the message's `to` whose harness's `live-inbox` row reads `yes`, and print its one
+  line: `ring — posted <n> · <adapter> live-inbox reads yes`, `ring — none · <adapter> live-inbox
+  reads <no|unmeasured>` or `ring — none · no live session bound to <to>`; where no python or no
+  runtime kit resolves, `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`;
   `mailbox-only` rings nothing and prints `ring — off (deps.messaging: mailbox-only)`. A
   `deps.messaging` that does not read rings as `live-and-mailbox` under one `unattended: NOTE -`
-  line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` a slug, read
-  as `build:<slug>`, or one of the recipient forms: one bounded, pruned fetch of every build's mail
+  line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` the
+  word `project`, read as that recipient first, so a build slugged `project` reads its own mail as
+  `build:project`; a slug, read as `build:<slug>`; or one of the other recipient forms: one bounded, pruned fetch of every build's mail
   refs into this node's cache, then one TAB row per message addressed to `<who>`, a build reading
   its units' messages too: `id`, `kind`, `to`, `state`, `first-seen`, `from-build`, `subject`,
   `answers`, `ref`, `commit`, `reply`, `seq`, `after`, `content-key`, `deadline` and `default`, the
@@ -680,7 +744,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   recomputes from the interface's text, the lesser id where two do, never on arrival order, so a
   lost or reordered relay costs latency and never correctness. The five states: `reply` for an `answer` or an `ack`, which never waits; `answered`
   where an `answer` names the id; `acked` where an `ack` does and no `answer`; `expired` for an
-  `open` message this node first saw more than its `deadline` hours ago, by its own clock, its
+  `open` message this node first saw more than its `deadline` hours ago, by its own clock, or, where
+  its `deadline` is a UTC stamp, one this node has sighted once its clock reads past the stamp, its
   `default` the answer, a message this node has not sighted never expiring; `open` otherwise;
   `reply` names the message that decided the state. `--open` prints only the open rows and `--ids`
   their ids on one line, or `none`. A failed fetch prints `mail — local copy: <why>` and reads the
@@ -711,8 +776,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   last `@` into a non-empty path and a sha of 7 to 40 lower-case hex digits before anything is read,
   else `mail — not written · --cite takes <path>@<sha>, not <value>`; one mailbox read; an id naming
   no `question` row addressed to `<slug>` is `mail — not written · <id> is no question addressed to
-  <slug>`; a question reading `answered`, `acked` or `expired` prints `answer — <id> · <state>` (exit
-  1); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
+  <slug>`; a question reading `answered` prints `answer — <id> · answered` (exit 1), while one reading
+  `acked` or `expired` still takes one answer and then reads `answered` (TOOL-dWellOiledMachine-48); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
   <path>@<sha> names no file this clone holds at that commit`, and an unreadable body file `mail —
   not written · the body file cannot be read: <file>`. Then it posts as an ack does, of kind `answer`
   to the asker's build with the question's subject, its body the file and one `cites <path>@<sha>`
@@ -736,7 +801,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   "to": …}` line per unread row; its mtime is the local copy's age, and a failed or `--local` notice
   leaves it untouched. The kit's `PostToolUse` hook `mail-notice.js` reads it at every tool call under
   `every-tool-call`, the session's build the route's `- build:` of the tree's card file
-  `.claude/orientation-card.md` whose `card-owner —` line names the session, else its run lease's, and adds `mail — <n> unread for <slug> · <ids> · local copy <age>s old` to the
+  `.claude/orientation-card.md` whose `card-owner —` line names the session, else its run lease's, and adds its `hooks.mail-notice.unread` message, the unread count, the build, the ids and the local copy's age, to the
   session's context, with no git, policy or network call; past `fetch-seconds` it creates
   `<stamp>.fetching` exclusively and, only then, starts this verb detached with the stamp's bash. A
   notice that fetched, an `off` notice and a `--local` notice remove the marker; a notice whose fetch
@@ -747,7 +812,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   digits, else `mail — not read · --ring takes a mail ref and a twelve-hex-digit id` (exit 2); then
   the notice runs and reads the mailbox, never the ring. A refused read exits 2. Only `read` and
   `notice` take `--local`, only `notice` takes `--ring`, and a notice with any other flag, or other
-  than one word, prints its form. A build's transition is refused while a
+  than one word, prints its form. `--mail landing <slug> <landed sha>` builds, and never pushes,
+  the `landed` notice the lander carries in its one atomic push beside the default branch and the
+  lease beat (TOOL-dWellOiledMachine-60): one message per dependent `loop_transition.py dependents`
+  lists, each to `build:<dependent>`, kind `landed`, subject `landing <slug>`, `pass` the sha's
+  first eight hex digits and its body the sha, the id and the keys the post's, after one bounded
+  fetch of the build's mail refs, chained on this session's mail ref tip read and written to no
+  ref; a message whose id is already held is not built again. It prints ONE line: `notice — <mail
+  ref> <tip read or 0> <chain tip>` (exit 0), which `push-main.sh` pushes as a third refspec under
+  its own `--force-with-lease`; `notice — none · <why>` (exit 0) with `RUN_CLAIMS` off, no session
+  id, no dependent or every notice held; or `notice — not built · <why>` (exit 2), on which the
+  lander pushes nothing. A build's transition is refused while a
   message addressed to it reads `open`, and the move disposes each answered, acknowledged or expired
   message once (the loop kit's `loop_transition.py`). Dark behind `RUN_CLAIMS`: a post, an ack or an
   answer prints `mail — off` and exits 2, a read or a notice prints it and exits 0.
@@ -797,6 +872,23 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   With no session, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, the record names `session:
   absent` as provenance, `.typed` gains no line, and the predicate prints `request — <key> · no
   session` and holds for nobody. It takes no slug.
+  Once the record is written, `--request` runs `--request-publish <content key>` last, which prints its
+  own line; the exit stays the record's.
+- `--request-publish` — `--request-publish <content key>`, the request's text published redacted and
+  bound to its intake (TOOL-dWellOiledMachine-57), under `GOV_DOOR_VERB=request.publish`. In order: the
+  writer's session binding must read `owner: yes`, else `request — <key> · not published: not the
+  owner's session` (exit 2), nothing written; `check_request_consent` must hold; the record is fetched
+  once, bounded, and one already proven prints `request — <key> · already published · <redacted-sha>`
+  (exit 0), while one already holding a text, or whose root names another session or fleet tag, is
+  refused, since its text would never prove. Then the kept copy `<git-common-dir>/requests/<key>.md` is
+  rendered through the core's `render_redacted` (a byte-order mark dropped, CRLF read as LF, trailing
+  newlines cut) and one commit `gov-request <key>` is built on the tip read: the rows `text ·
+  <redacted-sha>`, `intake-sha`, `session`, `fleet-tag` and `proof`, a blank line and the redacted text,
+  `redacted-sha` the first 12 hex (PINNED) of SHA-256 over the text's UTF-8 bytes, `intake-sha` over the kept
+  copy's bytes, and `proof` the runtime kit's `derive_request_proof` over the key and those four values.
+  It is written by compare-and-swap through the record door, which scans it for a token shape too, and
+  prints `request — <key> · published · <redacted-sha>` (exit 0), or `request — <key> · not published:
+  <why>` (exit 2), a lost race among them, which a re-run retries. It takes no slug.
 - `--request-draw` — `--request-draw <content key> --cause <cause> --item <item>`, one draw on a
   request's pre-claim budget, the laps it loops at entry before any build exists: a placement after a
   refused check or a probe round trip, and a claim retried under a fresh slug. The rows live on the
@@ -846,6 +938,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `request — <key> · relayed: data with provenance, never consent` or the `no session` line (exit 1),
   and the form (exit 2) for any other argument count. It reads no remote and writes nothing. It takes
   no slug.
+- `--request-check` — `--request-check <content key>`, the owner binding's proof on a request ref
+  (`TOOL-dWellOiledMachine-27` S3): `check_request_proof` after its one bounded fetch of
+  `refs/gov/requests/<key>`, printing `request — <key> · proven` (exit 0), its `unproven: <reason>` line
+  (exit 1), or `request — <key> · not read: <why>` (exit 2), a clone declaring other than one remote
+  among them; the form (exit 2) for any other argument. The runtime kit's `intake.py ratifies` runs it
+  for a mailbox intake naming a proof. It writes no ref and takes no slug.
 - `--overlaps` — the overlap probe for a session that never preflights, which the orientation
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
   the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,
@@ -954,7 +1052,7 @@ render fills in, and this section carries each path's steps in their order, the 
 selects each one and the section of the contract it answers to. This file is copied and never
 rendered, so where the Skill shows a value only the render can give, this section names the
 `.unattended.conf` key that supplies it: the scheduler calls are `KEEPALIVE_CREATE`,
-`KEEPALIVE_DELETE`, `RESUME_SCHEDULE_CREATE` and `RESUME_SCHEDULE_DELETE`, the lander is `LANDER`,
+`KEEPALIVE_DELETE`, the lander is `LANDER`,
 the prompt token is `AUTH_PARAM`, the anchor is `ANCHOR_SCOPE`, and `unattended.sh` is the kit's
 driver at the path the Skill renders. "The build method" is the memory tree's build-method guide,
 and `M<n>` is a section of it. The Skill keeps four blocks a gate reads there: the directive table
@@ -1409,6 +1507,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     section its `why` names: have that spec revised by the spec-writer role through a rendered
     handoff, as the `/build` Skill's stage 5 does, then dispatch the unit again.
     A child return carrying `nextAction` is acted on first, before that re-read and the next dispatch.
+    A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
+    it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
+    holds above.
     A child return carrying `fold` is acted on as it says, beside the next dispatch, or before `--close`
     where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
     before `--close`, where the fold commit lands first.
@@ -1525,9 +1626,7 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
 4. **On the take-over branch, PUSH the record before any other work**: a schedule on another node
    compares the remote's tip with its own HEAD, and an unpushed take-over is the window in which two
    nodes drive one slug. Re-preflighting is never the remedy: it refuses a dirty tree and re-pins.
-5. **Delete the durable restart only AFTER a take-over `--resume` whose record you pushed**:
-   `RESUME_SCHEDULE_DELETE` against `unattended-resume-<slug in lower case>`, going on when no task
-   has it. Never before that resume, nor on its refusal or `still held`.
+5. **A hold's restart is the node tick's**, which launches it once its fire instant has passed; there is nothing to delete.
 6. **Then `/session-kickoff`, if the project ships it**, after a `--resume` that neither refused nor
    printed `still held`, before the first pass: a resumed session has no card, or a replay-written
    one, and its first commit would otherwise be a durable act nobody oriented.
@@ -1660,12 +1759,7 @@ usage limit, an overloaded API, a degraded host, an owner action, a red you inhe
 absorb. Commit everything and push the branch first; reap the keepalive and name it with
 `--reaped <id>`, or `--keepalive-unreachable <node>` from another node. Codes and conditions are
 `UNATTENDED-STOPS.md`'s. A hold on a review that deferred twice adds `--pending-run <runId>`, and the
-take-over prints the relaunch to run before anything else. **Then file the restart it printed**: on
-`none`, file nothing and stop; otherwise, in order, (1) `RESUME_SCHEDULE_DELETE` against the printed
-NAME, going on when no task has it, then (2) `RESUME_SCHEDULE_CREATE` under that name, at that exact
-instant, ONE-SHOT, with the three printed prompt lines copied VERBATIM, neither rewritten nor given
-the hold reason. The carrier must be DURABLE; the keepalive's scheduler is session-scoped, and the
-kit gate reds a conf that names it here.
+take-over prints the relaunch to run before anything else. The node tick launches the restart the hold records, once, at its fire instant; file nothing.
 
 ### Hand it off — done, but you may not land it
 

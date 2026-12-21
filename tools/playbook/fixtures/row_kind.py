@@ -365,7 +365,9 @@ PLANTS = {
                        lambda top, a: build_exclude_plant(top, a)),
     "exclude-instance": (1, "refused: the policy file's roles.harness.builder names the excluded tag",
                          lambda top, a: build_exclude_plant(top, a, policy='\n[roles.harness]\n'
-                                                                            'builder = ["fixture.beta"]\n')),
+                                                                            'builder = ["fixture.beta"]\n'
+                                                                            '\n[roles.model.builder]\n'
+                                                                            '"fixture.beta" = "fixture-model"\n')),
     "classify": (0, "one line per patch operation: two of fixture.alpha's widen, fixture.beta's need narrows",
                  lambda top, a: build_tree(top, overlay=CLASSIFY)),
     "scalar-off-list": (1, "refused: ceiling's value extreme is outside its order",

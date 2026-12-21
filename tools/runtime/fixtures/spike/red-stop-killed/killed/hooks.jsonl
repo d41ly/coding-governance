@@ -1,0 +1,2 @@
+{"hook_event_name": "PreToolUse", "tool_name": "Workflow", "tool_use_id": "toolu_01717vkYJo7eGmcybXCtnhYn", "transcript_path": "stream.jsonl"}
+{"hook_event_name": "SubagentStart", "agent_id": "a8da4b454dbf4c9ac", "agent_type": "spike-role", "transcript_path": "stream.jsonl"}

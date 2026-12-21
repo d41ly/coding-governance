@@ -67,7 +67,6 @@ tools/memory-recall/adopt-memory-recall.sh	exit	out=$( cat "$TEMPLATE" || exit 1
 tools/memory-recall/adopt-memory-recall.sh	exit	memory-recall: unsubstituted placeholder(s) in SKILL.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-recall/adopt-memory-recall.sh	exit	/adopt-memory-recall.sh --scaffold	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-recall/adopt-memory-recall.sh	exit	memory-recall: the render produced an EMPTY file — comparing it to an equally empty Skill is the green-by-absence shape this kit refuses	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-recall/adopt-memory-recall.sh	exit	memory-recall: .claude/skills/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-recall/adopt-memory-recall.sh	exit	render > "$SKILL.tmp" && mv "$SKILL.tmp" "$SKILL" || exit 1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-recall/adopt-memory-recall.sh	exit	once .governance/deploy.toml declares [kit.memory-recall] with_hook = "yes" (then: govkit update --write)	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/adopt-memory-tree.sh	exit	created .memory-tree.conf from the example — EDIT IT (MEMORY_ROOT, DISCIPLINES, FAMILIES, and the ROUTED_PATHS candidate with its ROUTED_COMMIT_CUTOFF), then re-run.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -126,11 +125,6 @@ tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render FAILED 
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render produced an EMPTY file — comparing it to an equally empty fixture is the green-by-absence shape this kit refuses	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	is out of sync with playbook.fixture.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	still carries an unfilled placeholder	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, which is not a file, so the gate-guard wiring cannot be read from the file the operator declared	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	declares no name or no marker, so the wiring arm has nothing to look for	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	declares no event or no matcher, so the wiring arm cannot say which group the marker must sit in	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, so the wired entry would point at nothing — re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, so no hook wiring can be checked and nothing else on the bar asserts the files — re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render left an unfilled placeholder — refusing to write	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render FAILED or was empty — refusing to write	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	.template.md is missing from the kit, so the fixture record it renders cannot be written -- re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -174,4 +168,5 @@ tools/push-main.sh	exit	check_landing_verdict "$(git rev-parse --verify "refs/he
 tools/push-main.sh	exit	push-main: could not stage gov's receipt of the upgrade steps. Aborted (no push).	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/push-main.sh	exit	push-main: could not stage the minted versions. Aborted (no push).	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/playbook/adopt-playbook.sh	exit	role and field namespace arm(s) failed	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-3
+tools/memory-recall/adopt-memory-recall.sh	exit	/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf.	1	11dd22e85b77fac48523aeaf9c427488192eaba9	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-21
 tools/playbook/adopt-playbook.sh	exit	typed-edge site arm(s) failed	1	6eceed2a860334f04cd2eb320a9c06e6d9f02a4f	widened:2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14

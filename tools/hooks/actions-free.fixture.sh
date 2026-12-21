@@ -8,11 +8,11 @@
 # at .claude/orientation-card.md whose card-owner line names the payload's session, whose route names
 # tFix and whose ## pointers the case writes; a copy of scratch-guard.js at the path this file's own
 # directory has under its checkout, and, where --spawn-guard names the guard of another kit, a copy of it
-# in a directory of its own kit's name beside that one; and two stubs where their resolveKitDir
+# and of the messages.json beside it, its refusals' table, in a directory of its own kit's name beside that one; and two stubs where their resolveKitDir
 # probes beside that directory, their directories derived from it, never spelled: the policy kit's
 # reader, answering actions.free with the planted value (or, for `refusal`, throwing a PolicyRefusal),
 # runtime.agents-in-flight with 2 and refusing any other key; and the kickoff checker, answering
-# --card --path with a session card holding a real READY line, a tree line naming the scratch
+# --card --path with the session binding, whose card view holds a real READY line, a tree line naming the scratch
 # repository and the same route, so the orientation check admits the commit and the write gate the
 # Edit before the arm runs. The scratch's .claude/settings.json sets both variables rule 7 reads to 2,
 # and GOV_SETTINGS_JSON and CLAUDE_PROJECT_DIR are unset for every call, so rule 7 admits before rule 9.
@@ -42,7 +42,7 @@
 # and the four of KICK-aKeptRoute-2, each planting its own stored card beside its card file, all under
 # read-only-probes, for the list a refused commit ends with:
 #   commit-item       a real READY line, the scratch tree, a route; item none: git commit -m x, echo x > f
-#   commit-tree       a real READY line, another tree, a route; item none: git commit -m x
+#   commit-tree       a real READY line, another tree, a route, at the retired per-session home alone; item none: git commit -m x
 #   commit-unoriented the sentinel, another tree, no route; no ## pointers: git commit -m x
 #   commit-unreadable the sentinel, the scratch tree, no route; a directory at the card file's path: git commit -m x
 # Exit 0 once every call of the case ran; 2 on a usage error or a scratch repository that could not
@@ -95,19 +95,19 @@ KEY=item.build.base@TOOL-tFix-1#aaaa0001
   && git -C "$R" add src/a.js \
   && ! git -C "$R" diff --cached --quiet \
   && git -C "$R" -c user.name=f -c user.email=f@f -c commit.gpgsign=false commit -q -m seed \
-  && cp "$HERE/scratch-guard.js" "$HOOKS/" \
-  && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
+  && cp "$HERE/scratch-guard.js" "$HERE/render-message.js" "$HERE/messages.json" "$HOOKS/" \
+  && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "${SPAWN%/*}/messages.json" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
   || { echo "actions-free.fixture: the scratch repository under $TMP could not be built"; exit 2; }
 AT=$(git -C "$R" rev-parse --short=8 HEAD | tr -d '\r')
 TOP=$(cd "$R" && { pwd -W 2>/dev/null || pwd; })
 printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\n' > "$R/.memory-tree.conf"
 printf '# TOOL-tFix-1 — the fixture unit\n\n**Status:** INPROGRESS · Tier-2\n' > "$R/$SPEC"
 printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$R/.claude/settings.json"
-mkdir -p "$R/.git/orientation"
-printf 'tree — %s\n## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\nREADY — tFix\n' "$TOP" "$SPEC" > "$R/.git/orientation/$SID.md"
+mkdir -p "$R/.git/gov/session-bindings"
+printf 'session: %s\nowner: yes\n<!-- card -->\ntree — %s\n## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\nREADY — tFix\n' "$SID" "$TOP" "$SPEC" > "$R/.git/gov/session-bindings/$SID.md"
 printf '%s\n' '[ "${1:-} ${2:-} ${3:-}" = "--card --path --session" ] || exit 2' \
   'd=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1' \
-  'echo "$d/orientation/$4.md"' > "$R/${PARENT}session-kickoff/manifest-check.sh"
+  'echo "$d/gov/session-bindings/$4.md"' > "$R/${PARENT}session-kickoff/manifest-check.sh"
 if [ "$PLANT" != no-helper ]; then
   printf '%s\n' "'use strict'" \
     '// The fixture'"'"'s policy reader: actions.free from value.txt beside it, the agent limit 2, nothing else.' \
@@ -135,11 +135,22 @@ write_fixture_card() {
     [ "$2" = - ] || printf '## pointers\nitem — %s · at %s\n' "$2" "$AT"
     printf 'READY — tFix\n[/.claude/orientation-card.md]\n'; } > "$R/.claude/orientation-card.md"
 }
-# write_fixture_stored <READY value> <tree> [noroute]: the stored session card the kickoff checker's stub names
+# render_fixture_stored <READY value> <tree> [noroute]: a stored session card's bytes
+render_fixture_stored() {
+  printf 'tree — %s\n' "$2"
+  [ "${3:-}" = noroute ] || printf '## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\n' "$SPEC"
+  printf 'READY — %s\n' "$1"
+}
+# write_fixture_stored <READY value> <tree> [noroute]: that card as the card view of the session binding the
+# kickoff checker's stub names, after its `<!-- card -->` line (TOOL-dWellOiledMachine-38)
 write_fixture_stored() {
-  { printf 'tree — %s\n' "$2"
-    [ "${3:-}" = noroute ] || printf '## route\n- build: tFix\n- unit: TOOL-tFix-1 · spec %s\n' "$SPEC"
-    printf 'READY — %s\n' "$1"; } > "$R/.git/orientation/$SID.md"
+  { printf 'session: %s\nowner: yes\n<!-- card -->\n' "$SID"; render_fixture_stored "$@"; } > "$R/.git/gov/session-bindings/$SID.md"
+}
+# write_fixture_legacy <READY value> <tree> [noroute]: that card at the retired per-session home alone, no
+# binding beside it, which the hook reads as an upgrade step (TOOL-dWellOiledMachine-38 S5)
+write_fixture_legacy() {
+  rm -f "$R/.git/gov/session-bindings/$SID.md"; mkdir -p "$R/.git/orientation"
+  render_fixture_stored "$@" > "$R/.git/orientation/$SID.md"
 }
 # write_fixture_value <value>: what the policy reader answers for actions.free
 write_fixture_value() { [ -d "$POLICY_DIR" ] && printf '%s\n' "$1" > "$POLICY_DIR/value.txt"; return 0; }
@@ -258,7 +269,7 @@ case $PLANT in
     run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x'
     run_fixture_call read-only-probes 'echo x > f' scratch-guard.js Bash 'echo x > f' ;;
   commit-tree)
-    write_fixture_stored tFix "$TOP-other"; write_fixture_card "$SID" none; write_fixture_value read-only-probes
+    write_fixture_legacy tFix "$TOP-other"; write_fixture_card "$SID" none; write_fixture_value read-only-probes
     run_fixture_call read-only-probes 'git commit -m x' scratch-guard.js Bash 'git commit -m x' ;;
   commit-unoriented)
     write_fixture_stored 'none yet' "$TOP-other" noroute; write_fixture_card "$SID" - noroute; write_fixture_value read-only-probes

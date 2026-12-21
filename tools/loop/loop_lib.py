@@ -85,14 +85,16 @@ by `resolve_kit_dir` and imported inside the function, and `resolve_item_declara
 its role's `reads`, `writes` and `return`, the role's typed return template (TOOL-dBoundRoles-2), naming
 each field's source. `check_item_declarations`
 refuses an actor that is not one string of a declared kind, a non-role item missing a field, a role
-item's explicit field equal to its role's (a copy), and a role item's explicit `allowance` other than
-`none`. A slot the catalogue lacks prints `pending`, and every role item `unarmed` where the roles
+item's explicit field equal to its role's (a copy), a role item's explicit `allowance` other than
+`none`, a `script` that is no non-empty string and an `allow` that is no list of them. A slot
+the catalogue lacks prints `pending`, and every role item `unarmed` where the roles
 kit does not resolve; neither is a refusal, and the loop kit declares no edge to that kit. Every
 item's `witness` is graded by `check_witness_classes` beside the steps', and joins the actor list.
 `declaration --item <tag> --json [--root <dir>]` prints one item's declaration as one line of sorted JSON, for the
 roles kit's work-order renderer, which runs it as a subprocess (TOOL-dBoundRoles-3 §8 F5, F6):
 `resolve_item_declaration`'s `inputs`, `allowance`, `returns` and `source` for the row, beside its `tag`, `actor`,
-`step`, `outcomes` as `derive_outcome_set` derives them, and `witness`. Gov's definition is checked through
+`step`, `outcomes` as `derive_outcome_set` derives them, `witness`, `script`, the harness script its act calls, and
+`allow`, the shell commands that act may run, null where the row has none. Gov's definition is checked through
 `read_items`, then the row is the one `loop_items.py`'s `read_composed_items` answers for the repository `--root` or
 the working directory sits in (TOOL-dBoundRoles-91): gov's rows where the composition is unarmed. A role actor is
 resolved to its slot by the roles kit's `derive_repository_slot`, so `role:adopter.<name>` takes the composed role
@@ -229,7 +231,7 @@ import sys
 import tempfile
 import tomllib
 
-KIT_LOOP_VERSION = "1.19"
+KIT_LOOP_VERSION = "1.20"
 
 DEFINITION = "loop.toml"
 #: The shrink-only list of actor witnesses beside the definition, `<site>\t<witness>\t<build>` per row.
@@ -292,6 +294,8 @@ PLANTS = {"missing-step": "the step.deploy row taken out",
           "allowance-missing": "item.plan.place's allowance taken off",
           "role-copy": "item.build.unit-pass given allowance product, its role's writes",
           "role-widen": "item.design.seams, a role:gov-reuse-scout item, given allowance product",
+          "allow-not-list": "item.build.unit-pass given allow x, a string and no list",
+          "script-empty": "item.build.unit-pass given an empty script",
           "role-pending": "item.build.unit-pass's actor set to role:gov-no-such-role",
           "roles-no-kit": "the roles kit resolved from an empty scratch directory",
           "computed-actor": "the acceptance computed witness's served item given witness class actor",
@@ -369,6 +373,8 @@ PLANT_OWED = {"missing-step": (1, "loop: ", "the step step.deploy is missing"),
               "allowance-missing": (1, "loop: refused · ", "carries no allowance"),
               "role-copy": (1, "loop: refused · ", "copies its role gov-builder's writes"),
               "role-widen": (1, "loop: refused · ", "widens its role gov-reuse-scout"),
+              "allow-not-list": (1, "loop: refused · ", "the item item.build.unit-pass allow 'x' is no list"),
+              "script-empty": (1, "loop: refused · ", "the item item.build.unit-pass script '' is not a non-empty"),
               "role-pending": (0, "loop: item item.build.unit-pass · role:gov-no-such-role · pending", ""),
               "roles-no-kit": (0, "loop: item ", " · unarmed · no roles kit holding"),
               "computed-actor": (1, "loop: refused · ", "whose witness class actor is refused"),
@@ -458,7 +464,7 @@ CHECKLIST_KEYS = ("registry", "handle", "item")
 #: S2, S6): a code constant and never data, so a definition cannot widen what attendance may do, and no member names
 #: an item, an actor, the driver or a binding. A member answering `stand-in <build>` waits on that build, which
 #: changes its entry here in the landing that ships its mechanism.
-ATTENDANCE_INTERACTIONS = {"announce": "stand-in dWellOiledMachine",
+ATTENDANCE_INTERACTIONS = {"announce": "step.py",
                            "ask-live": "stand-in dFurnishedOrders",
                            "confirm-step-exit": "an owner gate at each step's exit item",
                            "confirm-before-act": "an owner gate before each role item"}
@@ -1670,7 +1676,8 @@ def derive_composed_declaration(row, roles, members, where):
     """The object the `declaration` verb prints for one composed `[[item]]` `row` (TOOL-dBoundRoles-91):
     `resolve_item_declaration`'s result, the row's role actor read at the slot the roles kit's
     `derive_repository_slot` derives, so each role field's source names that slot, beside the row's `tag`,
-    `actor`, `step`, `outcomes`, `derive_outcome_set`'s over `members`, and `witness`. LoopError naming
+    `actor`, `step`, `outcomes`, `derive_outcome_set`'s over `members`, `witness`, and its `script` and
+    `allow` as written, each None where the row has none (TOOL-dWellOiledMachine-1001). LoopError naming
     `where` for outcomes that do not hold, and for an `adopter.` actor whose slot `roles`, the composed
     catalogue, holds under another tag. `roles` None is no roles kit, so its fields read `unarmed`."""
     outcomes, actor, taken = derive_outcome_set(row, members, where), row.get("actor"), row
@@ -1684,7 +1691,7 @@ def derive_composed_declaration(row, roles, members, where):
                 row.get("tag"), actor, slot, held))
         taken = dict(row, actor="role:" + slot)
     return dict(resolve_item_declaration(taken, roles), tag=row.get("tag"), actor=actor, step=row.get("step"),
-                outcomes=outcomes, witness=row.get("witness"))
+                outcomes=outcomes, witness=row.get("witness"), script=row.get("script"), allow=row.get("allow"))
 
 
 def check_item_declarations(items, roles, why):
@@ -1693,7 +1700,9 @@ def check_item_declarations(items, roles, why):
     `ACTOR_FORM` with its kind in `ACTOR_KINDS`, or the bare `executor` or `owner`. A non-role item
     carries a non-empty `inputs` list, `allowance` and `returns`; a role item's absent ones are its
     role's through `resolve_item_declaration`, an explicit one equal to its role's is refused as a copy,
-    and its explicit `allowance` may only be `none`. A role the catalogue `roles` lacks prints `pending`,
+    and its explicit `allowance` may only be `none`. An item's `script`, where the row carries one, is a
+    non-empty string and its `allow` a list of them, an empty list admitted (TOOL-dWellOiledMachine-1001).
+    A role the catalogue `roles` lacks prints `pending`,
     and every role item `unarmed` with `why` where `roles` is None; neither is a refusal."""
     lines, refusals, pending, unarmed = [], [], 0, 0
     for row in items:
@@ -1706,6 +1715,13 @@ def check_item_declarations(items, roles, why):
         elif kind not in ACTOR_KINDS:
             refusals.append("the item %s actor kind %s is not one of %s" % (tag, kind, " ".join(ACTOR_KINDS)))
             kind = None
+        # ahead of the role branch, whose `continue` skips an unarmed or pending role's row
+        script, allow = row.get("script"), row.get("allow")
+        if "script" in row and not (isinstance(script, str) and script.strip()):
+            refusals.append("the item %s script %r is not a non-empty string" % (tag, script))
+        if "allow" in row and not (isinstance(allow, list)
+                                   and all(isinstance(v, str) and v.strip() for v in allow)):
+            refusals.append("the item %s allow %r is no list of non-empty permission-rule strings" % (tag, allow))
         got = resolve_item_declaration(row, roles)
         if kind is not None and kind != "role":
             for field in ("inputs", "allowance", "returns"):
@@ -2241,6 +2257,10 @@ def write_loop_plant(data, case, rows, base_rows):
             items["item.build.unit-pass"]["allowance"] = "product"
         elif case == "role-widen":
             items["item.design.seams"]["allowance"] = "product"
+        elif case == "allow-not-list":
+            items["item.build.unit-pass"]["allow"] = "x"
+        elif case == "script-empty":
+            items["item.build.unit-pass"]["script"] = ""
         elif case == "role-pending":
             items["item.build.unit-pass"]["actor"] = "role:gov-no-such-role"
         elif case == "roles-no-kit":
