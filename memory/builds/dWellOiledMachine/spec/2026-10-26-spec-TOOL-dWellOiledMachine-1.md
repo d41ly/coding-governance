@@ -75,6 +75,9 @@
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-9.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-9.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-55.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-55.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-56.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-56.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-57.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-57.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-58.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-58.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-59.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-59.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md) | widen | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110.md) | widen | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md) | widen | — |
