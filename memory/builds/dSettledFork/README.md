@@ -75,7 +75,7 @@ ids TOOL-dSettledFork-1 TOOL-dSettledFork-2 TOOL-dSettledFork-3 TOOL-dSettledFor
 | [TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does](spec/2026-12-21-spec-TOOL-dSettledFork-8.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 99 bound to this build, across 4 record folder(s).
+Records: 100 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,7 +114,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md`, `2026-12-21-build-TOOL-dSettledFork-6-deviation-11.md` and 12 more under build/ |
 | red-fix | `2026-12-21-build-TOOL-dSettledFork-8-red-fix-16.md`, `2026-12-21-build-TOOL-dSettledFork-8-red-fix-13.md` and 14 more under build/ |
 | disposition | `2026-12-20-build-TOOL-dSettledFork-1-disposition-1.md` |
-| widen | `2026-12-21-build-TOOL-dSettledFork-8-widen-19.md`, `2026-12-21-build-TOOL-dSettledFork-8-widen-18.md` and 17 more under build/ |
+| widen | `2026-12-21-build-TOOL-dSettledFork-8-widen-20.md`, `2026-12-21-build-TOOL-dSettledFork-8-widen-19.md` and 18 more under build/ |
 | leg-tail | `2026-12-21-build-TOOL-dSettledFork-1-leg-tail-6.md`, `2026-12-21-build-TOOL-dSettledFork-1-leg-tail-5.md` and 4 more under build/ |
 | flake | `2026-12-21-build-TOOL-dSettledFork-1-flake-2.md`, `2026-12-21-build-TOOL-dSettledFork-1-flake-1.md` |
 | research | `2026-12-20-build-TOOL-dSettledFork-1-reuse-scout.md` |

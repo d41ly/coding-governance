@@ -16,6 +16,7 @@
 | [2026-12-21-build-TOOL-dSettledFork-8-widen-17.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-17.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-widen-18.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-18.md) | widen | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-widen-19.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-19.md) | widen | — |
+| [2026-12-21-build-TOOL-dSettledFork-8-widen-20.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-20.md) | widen | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md) | log | — |
