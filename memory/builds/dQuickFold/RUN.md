@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: 98d85fdd85b07cd193976569460da4c6733e5bbf a1502d0fd10155b22cda7f13fda80041b93f681c
 units-at-landing: TOOL-dQuickFold-1 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-2 TOOL-dQuickFold-5
 hold-run: 
 hold-streak: 1 · at 1d7a9a1e
@@ -23,8 +25,8 @@ keepalive-reaped: yes
 refreshed-at: 1d7a9a1e043fc7436f9e69cf639c79646598b1c1 · handoff · 0 touching
 gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1d7a9a1e043fc7436f9e69cf639c79646598b1c1
-phase: HELD
+witness: 98d85fdd85b07cd193976569460da4c6733e5bbf
+phase: LANDED
 may: none
 mode: prompt
 run-branch: refs/heads/branch/vibrant-mestorf-45cddc
