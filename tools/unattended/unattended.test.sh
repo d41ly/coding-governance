@@ -820,13 +820,15 @@ fixture() { git add -A >/dev/null && git commit -q -m fixture --no-verify; }
 # are backed by the attribution record the `gates-run` fact names, or refused. The arms that are about
 # the OVERRIDE or the ABORT PATH, and not about S7, plant the one record S7 admits: every red leg
 # INHERITED, at HEAD, on a clean tree that did not move. S7's own refusals are graded in its block.
-seed_gates_run() {
-  local d id; id="plant-$RANDOM$RANDOM"; d="$(git rev-parse --git-dir)/gate-run/$id"; mkdir -p "$d"
+# TOOL-dLeanLanding-5 S4: the run-state file is an optional argument, the tRun record when none is given,
+# so the tLn fixture's one-pass arm seeds its own record through this one body.
+seed_gates_run() { # [run-state file, memory/builds/tRun/RUN.md by default]
+  local d id r=${1:-memory/builds/tRun/RUN.md}; id="plant-$RANDOM$RANDOM"; d="$(git rev-parse --git-dir)/gate-run/$id"; mkdir -p "$d"
   printf 'head\t%s\ntree_clean\tyes\n' "$(git rev-parse HEAD)" > "$d/header"
   printf 'verdict\tRED\nfailed\t1\ntree_moved\tno\n' > "$d/verdict"
   printf 'x\tINHERITED\t1\t0\t-\t3\t-\t-\tplanted\n' > "$d/attribution"
-  sed -i '/^gates-run: /d' memory/builds/tRun/RUN.md
-  add_facts memory/builds/tRun/RUN.md "$(printf 'gates-run: %s %s' "$id" "$(git rev-parse --short=8 HEAD)")"
+  sed -i '/^gates-run: /d' "$r"
+  add_facts "$r" "$(printf 'gates-run: %s %s' "$id" "$(git rev-parse --short=8 HEAD)")"
 }
 # TOOL-dLeanLanding-4 S2: `--close` judges every item but `gates-green` BEFORE the bar and refuses there
 # on any unmet one, so an arm about the bar itself over the tRun fixture, whose one unit is OPEN, whose
@@ -17399,7 +17401,9 @@ h9b_dir=$(mktemp -d)
 # The fake generator: one line per start; a `- <id> · filed` row makes the id known, homed at its folder,
 # its SEV row's third field its severity, CLOSED where a CLOSED row names it. `--ready <id>` prints that
 # id's row; no `--ready` prints every row that is not CLOSED. FAKE_LISTING=fail makes the listing exit 3
-# having printed nothing, and FAKE_LISTING=bad adds one ten-field row to it.
+# having printed nothing, and FAKE_LISTING=bad adds one ten-field row to it. TOOL-dLeanLanding-5 S1:
+# FAKE_LISTING=count leaves out the first listed row while its `examined` line still counts it, and
+# FAKE_LISTING=late prints the whole listing, then exits 3. A `--ready` read-back takes no mode.
 cat > "$h9b_dir/.git/h9b-asks.sh" <<'H9BA'
 #!/usr/bin/env bash
 echo start >> "$H9B_STARTS"
@@ -17419,11 +17423,13 @@ awk -v want="$ready" -v mode="$mode" '
       if (want != "" && id != want) continue
       if (want == "" && st == "CLOSED") continue
       s = (id in sev) ? sev[id] : "-"
+      if (mode == "count" && !cut++) { c++; continue }
       print "ask\t" id "\t" st "\t-\t" hm[id] "\t" s "\tno\t-\t-\t-\t-"; c++
     }
     if (mode == "bad") print "ask\tX-tBad-1\tOPEN\t-\ttBad\tHIGH\tno\t-\t-\t-"
     print "examined\t" c
   }' memory/builds/*/BACKLOG.md
+[ "$mode" != late ] || exit 3
 H9BA
 h9b_kit="$h9b_dir/.git/h9b-kit"; mkdir -p "$h9b_kit"
 printf '%s\n' 'import os, sys' 'sys.stdout.reconfigure(encoding="utf-8", newline="\n")' \
@@ -17444,7 +17450,9 @@ h9b_r=$(git -C "$h9b_dir" rev-parse HEAD); h9b_r8=${h9b_r:0:8}
 h9b_bl="$h9b_dir/memory/builds/tRun/BACKLOG.md"
 run_h9b() { # red suites · [a call, write_held_asks by default] -> its output over the restored fixture
   local M=memory ASKS_CMD="bash $h9b_dir/.git/h9b-asks.sh" CONF=.unattended.conf AURL=https://github.com/o/r.git
-  local WI_STAGED="" AV_STAGED="" RB_OUT=""
+  # TOOL-dLeanLanding-5: `run_bounded` passes ROOT, which only load_driver_conf and other shards' blocks
+  # set, so under `--shard 8/8` alone it is unbound here and no generator start is made; held local.
+  local WI_STAGED="" AV_STAGED="" RB_OUT="" ROOT="$h9b_dir"
   local -x FAKE_LISTING="${FAKE_LISTING:-}"
   git -C "$h9b_dir" reset -q --hard; git -C "$h9b_dir" clean -qfd; rm -f "$H9B_STARTS"
   ( cd "$h9b_dir" || exit 2; export H9B_R="$h9b_r" H9B_SUITES="$1"
@@ -17469,17 +17477,29 @@ out=$(run_h9b "" "write_leg_ask tRun alpha '$h9b_t' '$h9b_x' HIGH r k; write_ask
 hit  "$out" "gates-green: closed ask ARCH-tOld-1, by abc12345, staged in memory/builds/tOld/BACKLOG.md"
 hit  "$out" "gates-green: filed ask ARCH-tRun-1 for suite alpha red at $h9b_r8, HIGH, staged in memory/builds/tRun/BACKLOG.md"
 same "TOOL-dLeanLanding-1 AC3 the closed ask is reused once, before its closing" "$(printf '%s\n' "$out" | grep -c 'ARCH-tOld-1 already OPEN')" "1"
-for h9b_m in fail bad; do
+# TOOL-dLeanLanding-5 S1 (M1): `count` and `late` reach load_ask_listing's two refusal branches no other
+# mode reaches, the examined-count check and a non-zero exit after rows, and each asserts its own reason,
+# so a fake that reached another branch does not pass for it. RED with the examined-count block deleted,
+# which reads `count`'s listing without ARCH-tOld-1, prints no failure line and files a third tRun ask;
+# RED with the `rc != 0` line deleted, which reads `late`'s listing and prints no failure line; `fail` and
+# `bad` stay green under both.
+for h9b_m in fail bad count late; do
   out=$(FAKE_LISTING=$h9b_m run_h9b "alpha,alpha two,beta,gamma,beta")
   same "TOOL-dLeanLanding-1 AC4 a listing that does not read ($h9b_m) is named once per load" \
     "$(printf '%s\n' "$out" | grep -c "^gates-green: the declared ask generator's listing did not read, so each candidate is read back alone, as before: ")" "3"
   same "TOOL-dLeanLanding-1 AC4 ...and files beta and gamma alone ($h9b_m)" "$(grep -c '^- SEV · ARCH-tRun-' "$h9b_bl" 2>/dev/null)" "2"
   hit  "$out" "gates-green: ask ARCH-tRun-1 already OPEN HIGH for suite beta in memory/builds/tRun/BACKLOG.md · reused"
+  case "$h9b_m" in
+    count) h9b_why="the listing's examined line does not count its" ;;
+    late)  h9b_why="the declared ask generator exited 3 after" ;;
+    *)     h9b_why="" ;;
+  esac
+  [ -z "$h9b_why" ] || hit "$out" "gates-green: the declared ask generator's listing did not read, so each candidate is read back alone, as before: $h9b_why"
 done
 unset -f write_held_asks read_policy_key write_leg_ask write_ask_rows write_backlog_rows write_ask_closing read_ask_back \
   parse_ask_rows load_ask_listing scan_filed_asks check_ask_listed remove_ask_listing read_roster_family read_leg_argv \
   write_ask_views derive_ask_seq resolve_kit_dir run_h9b read_h9b_starts
-unset H9B_STARTS h9b_kit h9b_r h9b_r8 h9b_bl h9b_t h9b_x h9b_m
+unset H9B_STARTS h9b_kit h9b_r h9b_r8 h9b_bl h9b_t h9b_x h9b_m h9b_why
 rm -rf "$h9b_dir"
 . "$SCRIPT"
 
@@ -25590,6 +25610,19 @@ out=$(run_ln "$LN_NB" --close tLn)
 hit  "$out" "UNATTENDED check 105 FAILED — every declared Definition-of-Done item is met and this node may not land"
 n=$((n+1)); [ -n "$(read_ln_fact gates-run)" ] || { echo "FAIL TOOL-dLeanLanding-4 AC6 the met hand-off close wrote no gates-run fact"; st=1; }
 same "TOOL-dLeanLanding-4 AC6 the bar started once" "$(read_ll_starts)" "1"
+# ---- TOOL-dLeanLanding-5 S4 (L2): a close that overrides gates-green runs ONE pass. demo-item unattested,
+# ---- and the tLn record seeded with an all-INHERITED bar at HEAD, uncommitted so HEAD stays the seeded
+# ---- head, which check 83 admits. Seeded in this shell, never a subshell, so add_facts keeps its `st=1`.
+# ---- RED with the `if ! is_overridden gates-green` guard removed and its body kept: the early pass runs,
+# ---- finds demo-item unmet and prints the refusal line. The count of one proves the close reached the
+# ---- judgement rather than refusing at check 83. WHAT IT DOES NOT CHECK: a close with every item met
+# ---- judges each item twice without the guard and prints nothing different.
+build_ll_fixture -
+pushd "$ln_root/repo" >/dev/null && { seed_gates_run "$LN_R"; popd >/dev/null; }
+out=$(run_ln "$LN_NB" --close tLn --override gates-green --reason r)
+miss "$out" "$LL_REFUSED"
+same "TOOL-dLeanLanding-5 L2 a gates-green override runs one pass, which names demo-item once" \
+  "$(printf '%s\n' "$out" | grep -cF -- "$LL_DEMO" || true)" "1"
 rm -rf "$ln_root"
 # ---- TOOL-dEarlyRed-7 - THE REPLAY VERB. `replay.py --fixture` builds its own scratch repository and
 # ---- stages each refusal - a dirty tree, a detached HEAD, a target outside the range, a missing trailer
@@ -26265,7 +26298,16 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # AC2's four, AC3's five, AC4's four, AC5's three and AC6's seven), every one unconditional. Its eight bar arms
 # given BAR_OVR, in regions one, three, five and eight, add none. Counted by reading; no suite ran, and the RED-first
 # observation, with the early pass removed as a staged break, is the close's.
-FLOOR_ASSERTIONS=4425
+# RAISED 4425 -> 4444 by TOOL-dLeanLanding-5 for TOOL-dLeanLanding-1: h9b's 19 region-eight assertions, AC1's three
+# `hit` and two `same`, AC2's the same, AC3's two `hit` and one `same`, and the AC4 loop's two `same` and one `hit`
+# over its two modes, every one unconditional. Counted by reading at blob cb32f9f2; no suite ran.
+# RAISED 4444 -> 4452 by TOOL-dLeanLanding-5: its S1 modes `count` and `late` in h9b's AC4 loop, each the loop's
+# three assertions and one reason `hit`, eight, unconditional. Counted by reading; no suite ran, and the RED-first
+# observation, with the examined-count block and then the `rc != 0` line deleted as staged breaks, is the close's.
+# RAISED 4452 -> 4454 by TOOL-dLeanLanding-5: its S4 one-pass arm on the tLn fixture, one `miss` and one `same`,
+# unconditional. Counted by reading; no suite ran, and the RED-first observation, with the gates-green guard
+# removed as a staged break, is the close's.
+FLOOR_ASSERTIONS=4454
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26587,7 +26629,10 @@ FLOOR_SHARD_7=311
 # RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
 # RAISED 1473 -> 1481 by TOOL-dEarlyRed-7: the same 8 region-eight replay-fixture assertions, see FLOOR_ASSERTIONS.
 # RAISED 1481 -> 1511 by TOOL-dLeanLanding-4: the same 30 region-eight early-pass assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1511
+# RAISED 1511 -> 1530 by TOOL-dLeanLanding-5 for TOOL-dLeanLanding-1: the same 19 region-eight h9b assertions, see FLOOR_ASSERTIONS.
+# RAISED 1530 -> 1538 by TOOL-dLeanLanding-5: the same 8 region-eight assertions of h9b's two new modes, see FLOOR_ASSERTIONS.
+# RAISED 1538 -> 1540 by TOOL-dLeanLanding-5: the same 2 region-eight one-pass assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1540
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.
