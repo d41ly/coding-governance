@@ -192,7 +192,7 @@ owner = "dKeptSession"
 
 [[key]]
 name = "deps.messaging"
-allowed = { type = "enum", of = ["live-and-mailbox", "live-only", "mailbox-only"], registry = "a registered doorbell" }
+allowed = { type = "enum", of = ["live-and-mailbox", "live-only", "mailbox-only"], registry = "point.doorbells" }
 default = "live-and-mailbox"
 summary = "Which live channels a mail post rings once its message is written to the mailbox, read by the unattended driver's post, ack and answer: under live-and-mailbox and live-only each live channel the harness offers, none in this one until dWellOiledMachine's doorbell point, carrying only the message's mail ref and id; under mailbox-only none. The mailbox is written first under every value, live-only included."
 usage = 'deps.messaging = "mailbox-only"'
@@ -357,7 +357,7 @@ owner = "dWellOiledMachine"
 
 [[key]]
 name = "roles.auth.<role>"
-allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], registry = "api-key only last and only when the owner adds it" }
+allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], last = ["api-key"], registry = "api-key only last and only when the owner adds it" }
 empty = "never"
 default = { derived = "`runtime.act-auth`" }
 owner = "dWellOiledMachine"
@@ -472,7 +472,7 @@ owner = "dDeclaredLoop"
 [[key]]
 name = "runtime.spawn-backend"
 allowed = { type = "enum", of = ["in-session", "headless"], registry = "a registered spawn backend" }
-default = "in-session"
+default = "headless"
 owner = "dWellOiledMachine"
 
 [[key]]
@@ -1648,7 +1648,7 @@ owner = "dTotalRecall"
 
 [[key]]
 name = "memory.mirror"
-allowed = { type = "enum", of = ["none"], registry = "a registered memory-mirror adapter" }
+allowed = { type = "enum", of = ["none"], registry = "point.memory-mirrors" }
 default = "none"
 owner = "dWellOiledMachine"
 
@@ -1854,7 +1854,7 @@ owner = "dWellOiledMachine"
 
 [[key]]
 name = "runtime.owner-harness"
-allowed = { type = "enum", of = ["auto"], registry = "a registered harness adapter" }
+allowed = { type = "enum", of = ["auto"], registry = "point.harness-adapters" }
 default = "auto"
 owner = "dWellOiledMachine"
 
@@ -1866,7 +1866,7 @@ owner = "dWellOiledMachine"
 
 [[key]]
 name = "runtime.act-auth"
-allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], registry = "api-key only last and only when the owner adds it" }
+allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], last = ["api-key"], registry = "api-key only last and only when the owner adds it" }
 empty = "never"
 default = ["setup-token", "oauth-shared"]
 owner = "dWellOiledMachine"

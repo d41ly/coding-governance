@@ -108,3 +108,7 @@ ref = "grants"
 name = "budget"
 shape = "scalar"
 widens = "rises-only"
+
+[[field]]
+name = "hardware"
+shape = "scalar"

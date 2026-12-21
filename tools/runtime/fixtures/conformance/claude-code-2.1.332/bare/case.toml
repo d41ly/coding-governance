@@ -1,0 +1,4 @@
+name = "bare"
+binary-version = "2.1.332"
+variable = "CLAUDE_CODE_OAUTH_TOKEN"
+recorded = "the fake CLAUDE_CODE_OAUTH_TOKEN again, under --bare, under an empty planted home, live 2026-12-13"

@@ -40,6 +40,11 @@ the pair rules judge the store alone, and a repository file's round count above 
 loop kit's `review_bounds.py` refusal (§8 F10). A file declaring presets where this module does not
 import is `validate`'s one problem naming it, and a store that does not read is one problem here.
 
+THE ROLE MODELS, `check_role_models(doc, text)`, which `validate` calls for EVERY file, presets table or
+none (TOOL-dWellOiledMachine-54 S6): a harness a `roles.harness.<role>` set names with neither a
+`roles.model.<role>.<harness>` value in the file nor an adapter equivalent, asked of the roles kit's
+`roles_lib.py model <role> <harness> --equivalent`, is refused at the set's line naming the key to set.
+
 THE LOAD, `load_preset(name, table)`: the named preset's assignment, every pair one `<key>=<toml
 value>` line to one run of the loop kit's `guard.py --expansion`, found through the kit's inlined
 `resolve_kit_dir` and no `requires` edge, so a refusal is the expansion rule's own and never a second
@@ -370,6 +375,44 @@ def check_repo_presets(doc, text, rows):
             out.append(policy.Problem(line(PRESET_KEY), PRESET_KEY[0], f"{policy.render_json(name)} names no shipped "
                                       f"preset, one of {policy.render_json(sorted(shipped))}, and no [presets.<name>] "
                                       "table the file declares"))
+    return out
+
+
+MODEL_BOUND = 60   # seconds one `roles_lib.py model --equivalent` answer may take
+
+
+def check_role_models(doc, text):
+    """[policy.Problem] for each harness a `roles.harness.<role>` set of the parsed policy file `doc` names with
+    neither a `roles.model.<role>.<harness>` value in `doc` nor an adapter equivalent, each at the line of `text`
+    `policy.derive_key_line` finds for the set (TOOL-dWellOiledMachine-54 S6). The value is read from `doc`, never
+    through `get`, so a key the file adds counts before it lands; the equivalent alone is asked of the roles kit's
+    `roles_lib.py model <role> <harness> --equivalent`, found through `resolve_kit_dir`, a non-zero exit or an
+    unresolved kit reading as none. `validate` calls it for every file."""
+    roles = doc.get("roles") if isinstance(doc.get("roles"), dict) else {}
+    sets = roles.get("harness") if isinstance(roles.get("harness"), dict) else {}
+    models = roles.get("model") if isinstance(roles.get("model"), dict) else {}
+    out, lib = [], None
+    for role, names in sets.items():
+        for harness in [names] if isinstance(names, str) else names if isinstance(names, list) else []:
+            set_here = models.get(role) if isinstance(models.get(role), dict) else {}
+            if not isinstance(harness, str) or isinstance(set_here.get(harness), str):
+                continue
+            if lib is None:
+                try:
+                    lib = policy.resolve_kit_dir("roles", "roles_lib.py", KIT) / "roles_lib.py"
+                except LookupError:
+                    lib = ""
+            try:
+                ok = bool(lib) and subprocess.run(
+                    [sys.executable, str(lib), "model", role, harness, "--equivalent"], capture_output=True,
+                    stdin=subprocess.DEVNULL, timeout=MODEL_BOUND).returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                ok = False
+            if not ok:
+                out.append(policy.Problem(policy.derive_key_line(text, ("roles", "harness", role)),
+                                          f"roles.harness.{role}",
+                                          f"roles.harness.{role} names {harness}, which has no model for {role}; "
+                                          f"set roles.model.{role}.{harness}"))
     return out
 
 

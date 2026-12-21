@@ -143,12 +143,24 @@ owner = "gov"
 shape = "int"
 required = "every"
 
+# `hardware` (TOOL-dWellOiledMachine-54 S5): what the role's work needs of a node, `cpus=<n>, memory-gb=<n>`,
+# each a positive integer, read through roles_lib.parse_role_hardware; absent means no need. The pick sets a
+# unit aside on a node whose profile `[hardware]` holds less.
+[[field]]
+key = "hardware"
+owner = "gov"
+shape = "text"
+required = "optional"
+
 # THE REFUSAL ARM (TOOL-dBoundRoles-26 S1), read through roles_lib.load_refusal_arm only: the typed refusal
 # every role's `return` carries beside its own template, declared once here and rendered under each
 # role's `## Return`. `actors` names who can perform the remedy, `build:<slug>` another build by its slug,
 # and roles_lib.REFUSAL_ROUTES routes each; a role whose own `outcome` set holds the arm's `outcome` value
-# is refused by check_roles.py's R2, so the arm cannot drift per role.
+# is refused by check_roles.py's R2, so the arm cannot drift per role. `optional`, in the grammar of a
+# role's own `return`, is what the runtime kit's refusal breaker adds to the refusal it writes
+# (TOOL-dWellOiledMachine-1006 S1): no role writes it, so no agent file names it.
 [return.refusal]
 outcome = "refused"
 fields = ["rule", "remedy", "actor"]
+optional = "breaker:open?, count:int?"
 actors = ["self", "producer", "driver", "owner", "build:<slug>"]

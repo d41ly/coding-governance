@@ -5,16 +5,15 @@ home = "unattended"
 layer = "layer.runtime"
 scope = "repo"
 version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
-# `settings-merge` since TOOL-aRepatriatedFork-11 (section 8 F2): this kit ships hook fragments and its
-# `[check]` grades their wiring, so the install that lands one wires it through the target's own
-# settings-merge.py, and the target's receipt then names the program that wrote its settings file.
+# No `toolchain` and no `settings-merge` since TOOL-dWellOiledMachine-28 S1: its four hooks and their fragments
+# moved into the runtime kit, which declares both, so this kit ships no fragment node runs.
 # `kickoff-manifest` since TOOL-aRoutedQuill-7: past PROMPT_BRIEF_SKELETON_CUTOFF a prompt-mode preflight
 # reads the brief's sub-heads from that kit's checker, so an install without it refuses every such run.
 # `loop` since TOOL-dDeclaredLoop-5: check 53 of the leg grades each Definition-of-Done entry's witness
 # class through that kit's `loop_lib.py --grade-site`, the one reader of the alias rows and the actor list.
 # `playbook-render` since KICK-dKeptSession-44 S27: `check_fleet_tag` reads the fleet registry through
 # that kit's `read_fleet` for every `node:<tag>` recipient `check_mail_recipient` admits (KICK-dKeptSession-28).
-requires = ["memory-tree", "review-harness", "settings-merge", "kickoff-manifest", "loop", "playbook-render"]
+requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbook-render"]
 # PLAY-dOrderedCharter-17: each edge to a non-core kit is a declared slot with its fallback.
 optional = [
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "the close prints no drift delta, said" },
@@ -65,7 +64,7 @@ role = "engine"
 # `unarmed-branches.txt`, keyed relative to it, through the `**` rule above.
 # `landing_run.py` joined it with TOOL-dSettledFork-6: its subject is this kit's verbs, driven from preflight to LANDED.
 [[files]]
-include = ["adopt-unattended.test.sh", "check-arms-groups.test.sh", "check-pass-order.test.sh", "cross-component.test.sh", "gate-guard.test.sh", "landing_run.py", "pass-tree.test.sh", "resume-tick.test.sh", "runlog-writer.test.sh", "stall-recorder.test.sh", "stop-guard.test.sh"]
+include = ["adopt-unattended.test.sh", "check-arms-groups.test.sh", "check-pass-order.test.sh", "cross-component.test.sh", "landing_run.py", "pass-tree.test.sh", "runlog-writer.test.sh"]
 role = "project-owned"
 
 # `MEMORY_TREE_DIR` is the directory holding the memory-tree kit's `gotchas.py`, which the Skill's
@@ -76,8 +75,8 @@ role = "project-owned"
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
-to = ".claude/skills/unattended/SKILL.md"
-placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_TREE_DIR", "MEMORY_ROOT", "LANDER", "KEEPALIVE_CREATE", "KEEPALIVE_DELETE", "KEEPALIVE_INTERVAL", "RESUME_SCHEDULE_CREATE", "RESUME_SCHEDULE_DELETE", "ANCHOR_SCOPE", "AUTH_PARAM"]
+to = "{skill_home}/unattended/SKILL.md"
+placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_TREE_DIR", "MEMORY_ROOT", "LANDER", "KEEPALIVE_CREATE", "KEEPALIVE_DELETE", "KEEPALIVE_INTERVAL", "ANCHOR_SCOPE", "AUTH_PARAM"]
 
 [[files]]
 include = ["PROTOCOL.template.md"]
@@ -185,11 +184,7 @@ file = ".unattended.conf"
 owner = "unattended"
 required_keys_gate = ["LANDER", "BYPASS_BAN", "GATE_CMD", "WIRING_CHECK", "KEEPALIVE_CREATE", "KEEPALIVE_DELETE", "CORE_FLOOR", "DIRECTIVES_FLOOR"]
 required_keys_render = ["LANDER", "KEEPALIVE_CREATE", "KEEPALIVE_DELETE", "KEEPALIVE_INTERVAL"]
-optional_keys = ["MEMORY_ROOT", "KICKOFF_ENGINE", "KICKOFF_EXITS", "PHASES_EXTRA", "DOD_EXTRA", "DIRECTIVES_EXTRA", "ANCHOR_SCOPE", "AUTH_PARAM", "RECALL_CLI", "MAP_CLI", "SPEC_TOKENS_CLI", "UNIT_STALL_BOUND", "TASK_STALL_BOUND", "RESUME_SCHEDULE", "RESUME_SCHEDULE_DELAY", "RESUME_SCHEDULE_LIMIT", "RESUME_STALE_BOUND", "STOP_GUARD_BLOCKS", "RESUME_ATTEMPTS", "RESUME_TURNS", "HELD_CI_WORKFLOW"]
-# REQUIRED UNLESS `RESUME_SCHEDULE="off"`, so neither list above can hold them: govkit reads the
-# two required lists against the target conf (DEPL-aHalvedInstall-1), and a condition is the
-# `keepalive-tool-names` hole's to grade. Listed here so check 7 still knows them as keys.
-conditional_keys = ["RESUME_SCHEDULE_CREATE", "RESUME_SCHEDULE_DELETE"]
+optional_keys = ["MEMORY_ROOT", "KICKOFF_ENGINE", "KICKOFF_EXITS", "PHASES_EXTRA", "DOD_EXTRA", "DIRECTIVES_EXTRA", "ANCHOR_SCOPE", "AUTH_PARAM", "RECALL_CLI", "MAP_CLI", "SPEC_TOKENS_CLI", "UNIT_STALL_BOUND", "TASK_STALL_BOUND", "RESUME_STALE_BOUND", "STOP_GUARD_BLOCKS", "RESUME_ATTEMPTS", "RESUME_TURNS", "HELD_CI_WORKFLOW"]
 defaults = { MEMORY_ROOT = "memory" }
 
 [adopt]
@@ -219,7 +214,7 @@ means = "no-project-layer"
 
 [[outcome]]
 code = 1
-probe = { must_exist = "{memory_root}/guides/UNATTENDED-PROTOCOL.md", must_not_exist = ".claude/skills/unattended/SKILL.md" }
+probe = { must_exist = "{memory_root}/guides/UNATTENDED-PROTOCOL.md", must_not_exist = "{skill_home}/unattended/SKILL.md" }
 means = "render-failed-half-stamped"
 
 # ---------------------------------------------------------------------------------------------------
@@ -402,45 +397,6 @@ ceiling = 300
 # runs through `run-unattended-gates.sh` with the rest, from its budget row.
 
 [[hole]]
-id = "keepalive-tool-names"
-kind = "authoring"
-blocks_adopt = false
-blocks_gate = true
-why = "RESUME_SCHEDULE_CREATE and RESUME_SCHEDULE_DELETE are required unless RESUME_SCHEDULE is off, and a condition is the one requirement no [config] key list can carry, so govkit's required-key reader cannot see this pair. Absent, the render keeps their placeholders and refuses; copied verbatim from the example, they render angle-bracket text as a tool name. The probe asserts each is PRESENT with a real value."
-# NARROWED, and re-SUBJECTED, by TOOL-dScrubbedConduit-1 S4. The old probe grepped `<[a-z-]+>` over
-# the RENDERED SKILL.md — a file whose own template ships 25 `<slug>`, 6 `<name>` and more as
-# DOCUMENTED SYNTAX. It therefore failed for every adopter no matter how correctly the conf was
-# filled, including in this repo, where it has never passed. A hole nobody can discharge is worse
-# than the half-silence it was added to catch, and because `exempt_leg` suppresses the
-# red-after-install criterion for any entry with an undischarged blocks_gate hole, it was also
-# silently exempting all three unattended gate legs in every adopter tree.
-#
-# The subject is now the CONF, not the render: a rendered SKILL.md cannot tell a conf-injected
-# placeholder from the template's own syntax without matching literals. The predicate is "a value
-# wrapped in angle brackets is still a placeholder", which is general rather than a literal match —
-# and it catches KEEPALIVE_INTERVAL, whose shipped value `<e.g. every 10 minutes (…)>` does NOT match
-# `<[a-z-]+>` and was undetectable under the old probe.
-#
-# EXTENDED to the DURABLE restart pair by TOOL-dDerivedDocket-5 S11. The two hazards are the same
-# one: an adopter who fills the keepalive keys and copies the example's resume placeholders verbatim
-# substitutes no `{{...}}` placeholder at all, so the render is clean, the skill-wiring arm passes,
-# and the Skill tells an agent to file restarts with a tool named `<your-durable-schedule-create-tool>`.
-# One alternation rather than a second hole, because it is one question about one file.
-#
-# NARROWED AGAIN, AND MADE A PRESENCE TEST, by DEPL-aHalvedInstall-2. The probe above was a REFUTATION
-# -- red only on a key still holding the example's `<...>` -- so a conf with NO RESUME_SCHEDULE pair at
-# all passed it, and govkit said nothing until the render refused. The unconditional keepalive keys
-# left it in the same unit: they are `required_keys_render`, which govkit now reads against the
-# target conf by itself (DEPL-aHalvedInstall-1), so asserting them here too would be two answers.
-# What stays is the CONDITIONAL pair, required unless RESUME_SCHEDULE is off -- a condition no key
-# list can carry. Each must be assigned a value that is neither empty nor angle-bracketed.
-# It SOURCES the conf in a subshell, the three keys reset first, because the adopter sources it: a
-# grep of the first `^KEY=` line read `RESUME_SCHEDULE='off'`, a commented `off`, an `export` and a
-# later reassignment differently from the render (closing review M4). No backslash in the command:
-# unattended.test.sh reads it back with an awk that cannot unescape one.
-discharge = { command = ["bash", "-c", "test -f .unattended.conf && ( RESUME_SCHEDULE=; RESUME_SCHEDULE_CREATE=; RESUME_SCHEDULE_DELETE=; . ./.unattended.conf >/dev/null 2>&1; [ \"$RESUME_SCHEDULE\" = off ] || for v in \"$RESUME_SCHEDULE_CREATE\" \"$RESUME_SCHEDULE_DELETE\"; do w=${v//[[:space:]]/}; case $w in ''|'<'*'>') exit 1;; esac; done )"] }
-
-[[hole]]
 id = "directives-floor"
 kind = "measured-pin"
 blocks_adopt = false
@@ -493,7 +449,7 @@ why = "an installed artifact its own adopter byte-compares"
 pattern = "{memory_root}/guides/UNATTENDED-ASKS.md"
 why = "an installed artifact both its adopter and check 10 byte-compare"
 [[lf_pin]]
-pattern = ".claude/skills/unattended/SKILL.md"
+pattern = "{skill_home}/unattended/SKILL.md"
 why = "a rendered artifact its own gate byte-compares"
 
 # THE DRIVE ROWS (PLAY-dOrderedCharter-6): how a session starts or advances a stage this kit serves. The
@@ -522,6 +478,21 @@ up = ["python", "{gov}/govkit/steps/review_rounds.py", "up", "{target}"]
 down = ["python", "{gov}/govkit/steps/review_rounds.py", "down", "{target}"]
 witness = ["python", "{gov}/govkit/steps/review_rounds.py", "witness", "{target}"]
 surfaces = ["conf-key:.unattended.conf#REVIEW_ROUNDS"]
+needs-target = false
+
+# TOOL-dWellOiledMachine-28 S7: the durable restart task an agent filed by hand retired, with the five keys that
+# carried it, since the node tick launches a hold's restart. Up removes every assignment of the five from the
+# target's `.unattended.conf`, each with the comment lines directly above it, and prints one line per held slug it
+# finds naming the durable tasks an agent filed, which sit in a harness store no script reaches; down restores the
+# conf byte-identical from the before-image; witness exits 0 when no line assigns one. A conf keeping a key is
+# ignored by the driver and the kit gate alike, so the step is a cleanup and never a repair. The program is gov's,
+# run by its own argv until the walk lands. Once landed this row is frozen.
+[[upgrade]]
+id = "unattended/resume-schedule-retired"
+up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "witness", "{target}", "{prefix}"]
+surfaces = ["conf-key:.unattended.conf#RESUME_SCHEDULE", "conf-key:.unattended.conf#RESUME_SCHEDULE_CREATE", "conf-key:.unattended.conf#RESUME_SCHEDULE_DELETE", "conf-key:.unattended.conf#RESUME_SCHEDULE_DELAY", "conf-key:.unattended.conf#RESUME_SCHEDULE_LIMIT"]
 needs-target = false
 
 # THE CONVERTED REGISTRIES (TOOL-dWitnessedBar-16): each list a check of this kit reads, converted in place
