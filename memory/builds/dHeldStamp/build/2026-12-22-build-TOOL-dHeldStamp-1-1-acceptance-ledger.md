@@ -28,6 +28,7 @@ repository is the one `run_plant` makes under the system temp directory.
   `code_enrich.py` paragraph of the README and the docstring of `write_list`, each saying a row the list lacks
   takes the values the compare base holds for its key; it also printed `read_base_list`'s docstring, whose text
   §4 gives, and an unrelated README line on trailers (PINNED 2026-12-22).
+- seen-red — `playbook render selftest` — red `eec3edf56f` — green `eec3edf56f` — `write_list`'s last line restored to the old comprehension in a clone of eec3edf56f; `code_enrich.py --fixture --plant held` printed `arm FAIL  code-enrich held main's row` and exited 1, then all five arms ok and exit 0 once restored, a direct check standing for the suite the owner did not opt into
 
 Owed to the close: the arm `tools/playbook/code_enrich.py plant held` observed RED on its staged break and GREEN
 restored, recorded as a seen-red line; `playbook render selftest` runs the plant only on the owner's typed opt-in.

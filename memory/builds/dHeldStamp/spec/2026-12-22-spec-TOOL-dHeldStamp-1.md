@@ -16,6 +16,7 @@
 | [2026-12-22-prompt-TOOL-dHeldStamp-1-4-reuse-scout.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-4-reuse-scout.md) | log | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md) | research | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md) | research | — |
+| [2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md](../reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

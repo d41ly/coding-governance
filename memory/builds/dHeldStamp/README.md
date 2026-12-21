@@ -1,7 +1,7 @@
 ---
 slug: dHeldStamp
 opened: 2026-12-22
-ids: TOOL-dHeldStamp-1
+ids: TOOL-dHeldStamp-1 TOOL-dHeldStamp-2
 authorized-by: prompt
 ---
 
@@ -31,11 +31,12 @@ none
 | # | Unit | Mechanism |
 |---|---|---|
 | 1 | `TOOL-dHeldStamp-1` | `write_list` gives a key its working file lacks the count, sha and disposition the compare base holds for it, and stamps HEAD's sha only on a key the base lacks |
+| 2 | `TOOL-dHeldStamp-2` | the closing review's MEDIUM and two LOWs: the `held` plant tells the base's carry from the fallback by count and disposition and stages the unparsable-base fallback, and the README names the in-progress-merge limit |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
-ids TOOL-dHeldStamp-1
+ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -43,7 +44,7 @@ ids TOOL-dHeldStamp-1
 | [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 3 record folder(s).
+Records: 12 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -72,7 +73,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md` and 5 more under prompts/ |
+| reviews | `2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | red-fix | `2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md` |
 | disposition | `2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
