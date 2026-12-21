@@ -1,6 +1,6 @@
 # TOOL-dSummedRow-1 — a ledger row both sides changed merges by its direction's reconcile rule, or conflicts
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-brief.md) | research | TOOL-dSummedRow-2 |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md) | research | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md) | research | TOOL-dSummedRow-2 |
 
 <!-- /gen:spec-records -->
