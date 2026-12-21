@@ -51,7 +51,6 @@
 | [2026-12-15-build-TOOL-dWellOiledMachine-1-widen-48.md](../build/2026-12-15-build-TOOL-dWellOiledMachine-1-widen-48.md) | widen | — |
 | [2026-12-16-build-TOOL-dWellOiledMachine-1-widen-57.md](../build/2026-12-16-build-TOOL-dWellOiledMachine-1-widen-57.md) | widen | — |
 | [2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md](../build/2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md) | research | — |
-| [2026-12-20-build-TOOL-dWellOiledMachine-1-departures-build.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-departures-build.md) | journal | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1301.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1301.md) | deviation | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1302.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1302.md) | deviation | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1303.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-deviation-1303.md) | deviation | — |
@@ -66,6 +65,7 @@
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md) | override | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-widen-105.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-widen-105.md) | widen | — |
 | [2026-12-20-build-TOOL-dWellOiledMachine-1-widen-106.md](../build/2026-12-20-build-TOOL-dWellOiledMachine-1-widen-106.md) | widen | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-departures-build.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-departures-build.md) | journal | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
