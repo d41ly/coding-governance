@@ -1,6 +1,6 @@
 # PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged
 
-**Status:** OPEN · rev-1 · 2026-12-21 · node d · Tier-1 · base 5de5f342 · streams playbook
+**Status:** CLOSED · rev-1 · 2026-12-21 · node d · Tier-1 · base 5de5f342 · streams playbook
 
 <!-- gen:spec-records -->
 

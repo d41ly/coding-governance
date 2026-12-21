@@ -74,7 +74,7 @@ ids PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [PLAY-dClosedLoop-1 — the architecture and the chain plan for gov's one lifecycle loop](spec/2026-10-20-spec-PLAY-dClosedLoop-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-10-21 |
-| [PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged](spec/2026-12-21-spec-PLAY-dClosedLoop-40.md) | — | 1 | OPEN | rev-1 | 2026-12-21 |
+| [PLAY-dClosedLoop-40 — the departures instrument made fast, its bytes unchanged](spec/2026-12-21-spec-PLAY-dClosedLoop-40.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
 Records: 617 bound to this build, across 4 record folder(s).
