@@ -145,7 +145,6 @@ Cite ids, never line numbers.
 | [TOOL-aHonedLegs-7](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Replace the deviation join's per-row pickaxe logs with one history walk… |
 | [TOOL-aHonedLegs-8](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Run the acceptance matrix's install shapes concurrently, each in its… |
 | [TOOL-aHonedLegs-9](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | LOW | TOOL-aDietedBar-4 | 2026-12-03 | Profile and speed up the legs pass-order history and brief-recorded for… |
-| [TOOL-aHonedLegs-10](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Find why ratchet.py widen wrote a shell-role row value below the count… |
 | [TOOL-aHonedLegs-11](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Stop a resume or a compaction from rewriting a worktree session's… |
 | [TOOL-aHonedLegs-12](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | HIGH | TOOL-aDietedBar-4 | 2026-12-03 | Clear the reds three bar legs carry on files this build does not touch:… |
 | [TOOL-aHonedRuleset-7](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/memory-tree/HYGIENE.template.md STATES ITS WHOLE CAP TABLE TWICE,… |
@@ -228,7 +227,6 @@ Cite ids, never line numbers.
 | [TOOL-aPairedSlots-18](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite memory-hygiene self-test red at 9b743831 on the daily… |
 | [TOOL-aPairedSlots-19](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
 | [TOOL-aPairedSlots-20](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
-| [TOOL-aPiecewiseGrade-9](../builds/aPiecewiseGrade/BACKLOG.md) | OPEN | MED | — | 2026-11-16 | THE CARRIES JOIN STILL READS HISTORY ON EVERY RUN. The spec-token… |
 | [TOOL-aPooledSweep-4](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THREE HELD SUITES ARE RED AT HEAD AND THIS BUILD DID NOT CAUSE ANY OF… |
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
@@ -384,7 +382,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-16](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE PLAYBOOK RENDER WIRING LEG REDS UNDER LOAD. Its instruction map… |
 | [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
 | [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
-| [TOOL-aTetheredBrood-20](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | held flaky leg: leg govkit acceptance matrix flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
 | [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
@@ -398,8 +395,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-35](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stall-recorder selftest red at a9dcf939 on… |
 | [TOOL-aTetheredBrood-36](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended resume-tick selftest red at a9dcf939 on the… |
 | [TOOL-aTetheredBrood-37](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite verdict-epoch self-test red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-38](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg instruction render (one renderer of record) flaked… |
-| [TOOL-aTetheredBrood-39](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | held flaky leg: leg playbook render wiring flaked 2 in its last 10… |
 | [TOOL-aTetheredBrood-45](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | STOPPING A BACKGROUND BAR LEAVES ITS TREE. The harness's stop of a… |
 | [TOOL-aTetheredBrood-47](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | held flaky leg: leg leak shapes (every leftover ends within its bound)… |
 | [TOOL-aTetheredBrood-48](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-30 | THE TIMEOUT SHAPES LOSE THEIR SIGNAL ON MSYS UNDER LOAD.… |
@@ -481,6 +476,9 @@ Cite ids, never line numbers.
 | [TOOL-cTracedPromise-4](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | check-memory-hygiene.test.sh printed an AUTHORED assertion count, stuck… |
 | [TOOL-cTracedPromise-5](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | an adopter who fills TRACE_CUTOFF before closing any spec after it reds… |
 | [TOOL-cTracedPromise-7](../builds/cTracedPromise/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | the unset-TRACE_CUTOFF row prints DEAD PROBE though --check ignores it:… |
+| [TOOL-dBlankedReceipt-1](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP CUTOFF TAKES A STALE DELETION. In check-memory-hygiene.sh… |
+| [TOOL-dBlankedReceipt-2](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE LOOKUP-CUTOFF ARM DOES NOT PROVE ITS SILENT SPECS WERE GRADED, and… |
+| [TOOL-dBlankedReceipt-3](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | MED | — | 2026-12-19 | A STALE REMOTE-TRACKING TIP LEAVES A RUN WITH NO ITEM, AND NO ACT CAN… |
 | [TOOL-dBoundRoles-28](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MARKER'S item= HAS NO WRITER IN THE SPEC WHO IS HANDED IT.… |
 | [TOOL-dBoundRoles-29](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-36's KIND SCHEMA HAS NO ROW-SCOPED fixed-by. A… |
 | [TOOL-dBoundRoles-30](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-11 S3 AND S4 READ A TABLE THIS BUILD DELETES. They… |
@@ -562,6 +560,12 @@ Cite ids, never line numbers.
 | [TOOL-dDerivedDocket-69](../builds/dDerivedDocket/BACKLOG.md) | OPEN | MED | — | 2026-09-29 | A SUITE THAT CRASHES AFTER ITS FIRST FAIL LINE READS AS FAILING, NEVER… |
 | [TOOL-dDerivedDocket-75](../builds/dDerivedDocket/BACKLOG.md) | OPEN | LOW | — | 2026-09-30 | NODE d RUNS AN ABSOLUTE core.hooksPath FROM A WRITER NOBODY KNOWS. The… |
 | [TOOL-dDerivedDocket-76](../builds/dDerivedDocket/BACKLOG.md) | OPEN | MED | — | 2026-09-30 | THE UNATTENDED KIT'S COMPENSATING CHECK IS UNPAID FOR THIS LANDING.… |
+| [TOOL-dEarlyRed-11](../builds/dEarlyRed/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE VERDICT STORES UNDER THE GIT COMMON DIR ARE OPEN TO AN AGENT WRITE.… |
+| [TOOL-dEarlyRed-14](../builds/dEarlyRed/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE ATTRIBUTION CACHE REPEATS THREE PIECES THIS HOUSE ALREADY HAS.… |
+| [TOOL-dEarlyRed-15](../builds/dEarlyRed/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | A STOP CAN LEAVE A SHELL OF THE LEAK-SHAPES LOOP ALIVE. The row… |
+| [TOOL-dEarlyVerdict-9](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the attended lander, tools/push-main.sh, writes Gov-Mint: <full sha of… |
+| [TOOL-dEarlyVerdict-11](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE FROZEN-SPEC CHECK REPEATS FOUR PIECES THIS HOUSE ALREADY HAS.… |
+| [TOOL-dEarlyVerdict-13](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE CODE-REPLAY CORPUS PLANT NEEDS A MAIN BRANCH IT NEVER MAKES.… |
 | [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | OPEN | BLOCKER | — | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |
@@ -578,7 +582,6 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-7](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SPEC-AUDIT ROUNDS PAST THE FIRST ARE NOT ATTRIBUTED TO WHAT RE-ARMED… |
 | [TOOL-dFreeFlow-8](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | AN ITEM WORK ORDER CANNOT SPAWN BEFORE A BUILD ROUTES A UNIT. The drag… |
 | [TOOL-dFreeFlow-9](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | PLACEMENT COSTS A PROMPT-WRITER CYCLE. The drag census… |
-| [TOOL-dFreeFlow-10](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE HARNESS'S HAND-BACK TOOL LEAVES NO PLAIN-TEXT RETURN FOR THE… |
 | [TOOL-dFreeFlow-11](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A FENCED PROMPT COPY TRIPS UNATTENDED CHECK 119. The drag census… |
 | [TOOL-dFreeFlow-12](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | EVERY COMMIT AFTER THE README-CREATING ONE WAITS ON A KICKOFF THAT RUNS… |
 | [TOOL-dFreeFlow-16](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE FILER'S DECLINE LINES HAVE NO ARM THAT REQUIRES EACH ONE. The… |
@@ -595,6 +598,17 @@ Cite ids, never line numbers.
 | [TOOL-dGatedProse-10](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | memory/map/features/memory-tree-hygiene.md line 54 names… |
 | [TOOL-dGatedProse-11](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/check-spec-tokens.py grades a LIVE spec by a whitelist, OPEN,… |
 | [TOOL-dGatedProse-12](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | FIVE KIT SELF-TESTS ARE RED ON MAIN and no row records them: measured… |
+| [TOOL-dGradedGrowth-6](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ARMS OF dFreeFlow UNITS 13 TO 15 STILL NEVER SEEN RED IN THEIR OWN… |
+| [TOOL-dGradedGrowth-7](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSE SHOULD REFUSE A UNIT WHOSE LEDGER SAYS owed at the close… |
+| [TOOL-dGradedGrowth-8](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE LOOP'S POSITION NEVER READS A UNIT BUILT IN A PARALLEL PASS TREE AS… |
+| [TOOL-dGradedGrowth-9](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | FIVE OTHER READERS SPLIT JSON OR TOOL OUTPUT WITH str.splitlines, WHICH… |
+| [TOOL-dGradedGrowth-13](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | SEEN_RED JOINS A RECORD TO A GATE BY LEG NAME ALONE, SO ONE ARM'S… |
+| [TOOL-dGradedGrowth-14](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | FIVE READERS ASK WHETHER A PATH IS GOV'S OR THE ADOPTER'S FROM THE… |
+| [TOOL-dGradedGrowth-15](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE SHELL-HYGIENE LINE READER DROPS EVERY LINE AFTER A QUOTED HEREDOC… |
+| [TOOL-dGradedGrowth-16](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE INSTRUCTION UNITS READER INHERITS GIT_DIR. run_git in… |
+| [TOOL-dGradedGrowth-18](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | ARM 36'S FACT COUNT REDS ON MAIN. The roles suite's check that the spec… |
+| [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
+| [TOOL-dGradedGrowth-20](../builds/dGradedGrowth/BACKLOG.md) | OPEN | HIGH | — | 2026-12-21 | loosening deviation: record… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |
@@ -633,6 +647,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-54](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dIndexedDesign-16 cites… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
+| [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
 | [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
 | [TOOL-dLinkedLibrary-29](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A [[retired]] ROW CANNOT NAME A PART OF A LIVE ENTRY.… |
@@ -654,7 +669,6 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
-| [TOOL-dLinkedLibrary-125](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE DISPATCH SPEC-TOKEN CHECK RE-RENDERS THE CHAIN PACKET. Each… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
 | [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
 | [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |
@@ -729,6 +743,16 @@ Cite ids, never line numbers.
 | [TOOL-dQuietDisk-52](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite run-gates evidence red at 35d0dc3f on the daily held… |
 | [TOOL-dRankedPlan-17](../builds/dRankedPlan/BACKLOG.md) | DEFERRED | MED | TOOL-dRankedPlan-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dRankedPlan-18](../builds/dRankedPlan/BACKLOG.md) | DEFERRED | MED | TOOL-dRankedPlan-6 | 2026-10-26 | A PLAN REVIEW'S FINDINGS HAVE NO DISPOSAL ROUTE. review.dispose… |
+| [TOOL-dReboundCard-1](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the unattended driver's --plan <slug> takes 14.1 s on node d against… |
+| [TOOL-dReboundCard-2](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | handoff.py render --framed-by and placement.py place --agent read the… |
+| [TOOL-dReboundCard-3](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | handoff.py render --for <role> with --read <key> writes the reads: list… |
+| [TOOL-dReboundCard-4](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | scratch-guard's tree deny, renderOrientationDeny, names cd <tree> &&… |
+| [TOOL-dReboundCard-5](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | a rendered handoff copies its brief's and its question's figures, such… |
+| [TOOL-dReboundCard-6](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | the manifest-check self-test's budget row in… |
+| [TOOL-dReboundCard-7](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | tools/check-testsuite-counts.sh passes a range that adds ok rows to a… |
+| [TOOL-dReboundCard-8](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | tools/memory-tree/check-memory-hygiene.sh check 23, the… |
+| [TOOL-dReboundCard-9](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | push-main.sh --prepare's regeneration stages the whole tree, so a card… |
+| [TOOL-dReboundCard-10](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-19 | the close's flake release, write_ask_closing in the unattended driver,… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRemeasuredRender-3](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | inherited red: leg lexicon naming predicates red at 9b743831,… |
 | [TOOL-dRemeasuredRender-4](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | inherited red: leg playbook render wiring red at 9b743831, introduced… |
@@ -768,6 +792,8 @@ Cite ids, never line numbers.
 | [TOOL-dScopedBuild-24](../builds/dScopedBuild/BACKLOG.md) | DEFERRED | MED | TOOL-dScopedBuild-14 | 2026-11-01 | GOV'S POLICY FILE DECLARES NO deviation.gate. TOOL-dScopedBuild-14… |
 | [TOOL-dScrubbedConduit-3](../builds/dScrubbedConduit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-23 | [[hole]] discharge probes are run by nothing on the bar.… |
 | [TOOL-dSealedTally-2](../builds/dSealedTally/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | THE UNATTENDED --checks RUNNER REDS EVERY RUN HERE: all four checks… |
+| [TOOL-dSettledFork-9](../builds/dSettledFork/BACKLOG.md) | OPEN | LOW | — | 2026-12-21 | A READER'S FALLBACK BRANCH CAN SHIP WITH NO ARM. The closing review of… |
+| [TOOL-dSettledFork-10](../builds/dSettledFork/BACKLOG.md) | OPEN | LOW | — | 2026-12-21 | A VERB'S DOCUMENTED EXIT LIST CAN LAG ITS FUNCTION. The closing review… |
 | [TOOL-dSettledRoster-1](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | AGENTS.md, the one file every session is pointed at, is reachable by no… |
 | [TOOL-dSettledRoster-4](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | check-verdict-epoch.sh's remediation message names THREE carriers to… |
 | [TOOL-dSettledRoster-6](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | THREE resolve_bash copies exist and two of them probe a weaker property… |

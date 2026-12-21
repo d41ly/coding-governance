@@ -26,8 +26,10 @@ which documents exist, so both enter `digest()`.
 from __future__ import annotations
 
 import fnmatch
+import functools
 import hashlib
 import importlib
+import os
 import pathlib
 import re
 import sqlite3
@@ -53,6 +55,7 @@ class ConfError(RuntimeError):
     """The project layer is missing or unusable. Always a refusal, never a default."""
 
 
+@functools.lru_cache(maxsize=None)  # this file's place alone decides it; a refusal is not kept
 def repo_root() -> pathlib.Path:
     """The adopting repo's root, anchored on THIS FILE rather than on the cwd.
 
@@ -329,6 +332,7 @@ def render_slug_record(words: tuple[int, int], style: str, date: str) -> str:
     return "words=%d-%d style=%s date=%s" % (words[0], words[1], style, date)
 
 
+@functools.lru_cache(maxsize=None)
 def load_sibling(name: str):
     """The memory-tree module `name` beside this file, imported on first call, never at this module's
     import (TOOL-dTotalRecall-54 S5). The one path guard every sibling reach in this module goes through."""
@@ -341,17 +345,22 @@ def load_sibling(name: str):
 def read_slug_policy(root: pathlib.Path) -> tuple[str, str]:
     """-> (the record of the three keys, the fallback line). The first refused read ends the reads and
     `SLUG_DEFAULTS` applies to all three, as checks 6 and 7 treat their read: a LookupError is no
-    policy kit, a ValueError the reader refusing, no landed revision among its causes."""
+    policy kit, a ValueError the reader refusing, no landed revision among its causes. The three
+    children run side by side and are read in key order, so the refusal named is the first in that
+    order, whichever ended first (TOOL-dLightToll-3 S2)."""
+    from concurrent.futures import ThreadPoolExecutor  # here, not at the top: most importers read no policy
     tree_lib = load_sibling("tree_lib")
 
-    vals = dict(SLUG_DEFAULTS)
-    key = "builds.slug-words"
+    vals, asked = dict(SLUG_DEFAULTS), {}
     try:
-        vals[key] = tree_lib.read_policy_value("builds.slug-words", root)
-        key = "builds.slug-style"
-        vals[key] = tree_lib.read_policy_value("builds.slug-style", root)
-        key = "builds.slug-date"
-        vals[key] = tree_lib.read_policy_value("builds.slug-date", root)
+        # The reader imports `backlog` in its worker, which would wait on an import lock this thread held.
+        load_sibling("backlog")
+        with ThreadPoolExecutor(3) as pool:
+            # One line of literals: the policy kit's reader-coverage scan finds a key by this spelling.
+            for key in ("builds.slug-words", "builds.slug-style", "builds.slug-date"):
+                asked[key] = pool.submit(tree_lib.read_policy_value, key, root)
+        for key, got in asked.items():
+            vals[key] = got.result()
     except LookupError:
         vals = dict(SLUG_DEFAULTS)
         why = "slug grammar: no policy kit, the defaults apply"
@@ -401,15 +410,21 @@ def read_slug_node(root: pathlib.Path) -> tuple[str, str]:
     return node, conf.get("MEMORY_ROOT", "").strip().strip("/") or "memory"
 
 
-_slug_cache: dict[str, SlugGrammar] = {}
+# Every grammar `derive_slug_grammar` keeps, under two keys: the root as asked, absolute and None for this
+# file's repo, and the root resolved. One dict, so the clear a moved conf owes reaches both (TOOL-dLightToll-3 S1).
+_slug_cache: dict[str | None, SlugGrammar] = {}
 
 
 def derive_slug_grammar(root=None) -> SlugGrammar:
     """The slug grammar of `root`, or with none the repo this file lives in, cached per process and root."""
+    asked = None if root is None else os.path.abspath(root)
+    if asked in _slug_cache:
+        return _slug_cache[asked]
     base = pathlib.Path(root) if root is not None else repo_root()
     key = str(base.resolve())
     if key in _slug_cache:
-        return _slug_cache[key]
+        g = _slug_cache[asked] = _slug_cache[key]
+        return g
     node, memory_root = read_slug_node(base)
     record, fallback = read_slug_policy(base)
     words, style, date = parse_slug_grammar(record)
@@ -428,7 +443,7 @@ def derive_slug_grammar(root=None) -> SlugGrammar:
                                          *(render_slug_shape(r, "(") for r in recorded)]))
     g.BUILD_SLUG_RE = re.compile(r"^(?:" + g.slug_class + r")$")
     g.mint_re = re.compile(r"^" + render_slug_shape(g, "(?:") + r"$")
-    _slug_cache[key] = g
+    _slug_cache[key] = _slug_cache[asked] = g
     return g
 
 

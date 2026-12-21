@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.148 -->
+<!-- gov:kit unattended@1.154 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -172,7 +172,9 @@ the run is not finished. A lease is finished when the driver's `--liveness` read
 (`TOOL-aOrientedCast-24`), read through `stop-guard.js`'s own reader, so the two hooks ask one
 question and get one answer; any other verdict denies and is named, and a liveness that cannot be
 read leaves the recorded phase standing and says so. The deny names the run, its phase, liveness and
-record, and `unattended.sh --park` with the question and its option labels quoted from the payload;
+record, and `unattended.sh --park` with the question and its option labels quoted from the payload,
+once with `--pick` for a fork the run decides and once with `--withheld <class>` for an act of the
+protocol's "What still waits for the owner" (`TOOL-dSettledFork-2`);
 at `FINISHED-UNSTAMPED` it names `unattended.sh --landed` instead, the one act left. It keys on the
 session, not the branch, so an owner's attended session in the same checkout holds no lease and may
 still ask. The desktop app's `mcp__ccd_turn__wrap_up` is refused the same way when it asks: a
@@ -184,6 +186,44 @@ one the protocol lets the run decide, and it fires only where the harness routes
 app routes a wrap_up there is unverified. The widened matcher reaches every session from its
 next tool call, one already running included, because the harness re-reads the hooks settings on
 each call (measured 2026-08-10, and recorded as a bug class in the memory tree).
+
+At `VERIFYING` or `LANDING` the same hook GRANTS a touched kit's slow suite (`TOOL-dEarlyRed-4`),
+so the close runs the suites it owes with no typed `slow suites:` line. On a suite command, a word
+ending `.test.sh` or `selftest.py` or a manifest leg's script word, it resolves the word against
+the payload's `cwd` to a file inside the repository, and grants it when the file carries
+`check_suite_grant`, the nearest `kit.toml` above it marks a kit, `git diff --name-only <base>
+HEAD -- <kit dir>` prints a line, `checkSuiteOwned` finds the file tracked at HEAD with no tracked
+path outside its kit sharing its file name (`TOOL-dEarlyRed-12`; the block keys a grant by name, so
+a shared name such as `selftest.py` keeps needing the owner's line), and the payload's `session_id`
+has the block's shape. The run's branch, phase and base come from the driver's grant authority,
+`<git common dir>/suite-grants/runs/<slug>`: `write_grant_authority` writes its `run-branch:`,
+`phase:` and `base:` lines at `--phase`, `--close` and a take-over that releases a hold, under a
+path scratch-guard already refuses to an agent's write, and the hook grants for a record only when
+those three equal the record's own, the branch is the worktree's and the phase is `VERIFYING` or
+`LANDING`. The `<base>` above is the one the authority file holds, so a hand-written `RUN.md`
+grants nothing; a failed write prints one `unattended: grant authority` line and the verb goes on.
+The grant is one line, `<epoch> TAB <session> TAB <file name>`, appended to
+`<git common dir>/suite-grants/<session>.tsv`, the file the block reads, and the hook prints
+`gate-guard: granted <name> to session <id> — kit <dir> touched since <base> at <phase>` on stderr
+and exits 0. Every other suite still needs the owner's line: a runner of many kits' suites, a suite
+with no kit above it, an untouched kit's suite. Before `VERIFYING` the deny fires first and nothing
+is granted. It does not check that the session it grants is the one the suite reads, that the kit's
+diff is the unit's rather than a merge's, a suite launched through a path assembled at run time or
+outside the payload's `cwd` tree, or that the session holds the run's lease. A grant lives the
+block's twelve hours in that session. `help/slow-suites.md` is the page.
+
+The driver's `--pay-leg <slug> --leg "<leg name>"` verb (`TOOL-dSettledFork-5`) pays a held leg a
+red-fix record of the run's range names `OWED` or `RED`: at `VERIFYING` or `LANDING`, on a tracked tree
+equal to `HEAD`, it runs the leg's manifest argv under its ceiling through `run_bounded` and writes one
+row to the worktree's gate ledger in the bar's nine-field form, so `seen red-fix` then reads it `SEEN`
+or `RED`. It refuses a leg no record names, a leg the plain bar runs, and a tree that moved during the
+run; a suite's exit 77 writes no row and the verb exits 77. The move into VERIFYING names the paying
+command once per held leg. `gate-guard.js` treats the verb's command as a suite command:
+`resolvePaidLeg` reads the `--leg` value from `gate-legs.json` beside the driver's kit and hands the
+suite's path to the grant above, on its conditions. Before any grant `readSuiteRefusal` reads the
+owner's `suite-grants/refusals.log`, which scratch-guard writes from a typed `no slow suites`; while
+the last row for the session or the branch refuses, the hook grants nothing and prints one
+`gate-guard: no grant` line, and a log that does not read refuses too.
 
 `govkit update` and `govkit apply` wire every fragment an install lands, before the kit's own
 `[check]` runs, through the target's `settings-merge.py` (a required kit since 1.33); a verify
@@ -339,6 +379,19 @@ it, touched at its end, so the hook starts no fetch until it is twice `mailbox.f
 
 ## The bar `--close` runs
 
+The bar runs only over a Definition of Done whose other items are met (`TOOL-dLeanLanding-4`).
+`check_dod_items` judges every item but `gates-green`, the one item that reads the bar's result or its
+writes, before the bar. Where one is unmet the close prints each unmet item with the text and remedy
+it always printed, then one line, `unattended: --close refused before the merge bar — <n>
+Definition-of-Done item(s) above are unmet, so the bar did not run and gates-green was not judged;
+nothing was written. Meet them, then close again`, then the drift delta, and exits 1. It writes no
+`gates-run` fact, stages nothing and parks nothing. Where every one is met, the bar runs and every
+item is judged again after it, so nothing the early pass met is trusted after the bar; a met item
+announces itself in that second pass only. An overridden item is skipped by both passes and parked
+once, and a close that overrides `gates-green` runs one pass, as before. A met close judges the slow
+items twice: `asks-disposed` starts the ask generator once more, and `reuse-probed` runs
+`--graded-scouts` once more.
+
 `gates-green` runs `GATE_CMD` under a run id the driver pins, attributes a red against the tip the
 remote advertises, and hands the bar the inherited-red policy it read at that tip. It then reads that
 bar's own run record: an inherited-only red is met under `land`, the kit default, at any age; it
@@ -346,7 +399,15 @@ parks as the `inherited-red` hold under a declared `park`; and it files an ask f
 once `ASKS_CMD` is declared, at SEV BLOCKER for a leg older than the age bound
 (`TOOL-dUnstuckLanding-16`). After the bar, on every return code, it also reads the daily scheduled
 held job of the workflow `HELD_CI_WORKFLOW` names and files one HIGH ask per red held suite the same
-way, reusing an OPEN one in any build. The contract is `UNATTENDED-STOPS.md`. One residual moved here from the protocol's §3 when
+way, reusing an OPEN one in any build. Every reuse lookup of a close, for a held suite, an inherited
+leg, a flaky, contended, pin or deviation ask, reads the declared generator's live listing,
+`ASKS_CMD --tsv` with no `--ready`, once, and scans every tracked `BACKLOG.md` once in one `awk`;
+both reads are held in the driver's shell and dropped by every write to a `BACKLOG.md`, so the next
+lookup reads the tree as it then stands (`TOOL-dLeanLanding-1`). A write still reads its own ask back
+through `--ready`. A listing that does not read, empty, refused, malformed or miscounted, prints one
+line, `<prefix>: the declared ask generator's listing did not read, so each candidate is read back
+alone, as before: <why>`, and each candidate is then read back alone through `--ready`, so it never
+files a duplicate. The contract is `UNATTENDED-STOPS.md`. One residual moved here from the protocol's §3 when
 that arm grew its decision table (`TOOL-dDerivedDocket-24`): two runs CLOSING together in one clone
 contend on the bar's turnstile. Where the project declares a profile, the queue wait has its own term
 in the bar's backstop and the second run waits it out; where it does not, the wait is charged
@@ -493,6 +554,64 @@ learned when the second one merges. The summary line always prints, opening
   symref unset, prints `overlap probe UNAVAILABLE`. The session-kickoff kit's orientation card calls
   it once per session start, bounded, and prints its answer as the `overlaps —` cell
   (`KICK-aMendedFleet-2`).
+
+## The replay verb
+
+`replay.py` (`TOOL-dEarlyRed-7`) is for a landing that waits on one commit's trailer. It rewrites
+`<base>..HEAD` from `--commit` on, keeping every tree. In the target's trailer block it replaces the
+`--trailer-from` line with `--trailer-to`, and an optional `--body` line goes in before the block.
+Each later commit keeps its tree, author, committer and message, with its parents mapped and each
+commit hash its message cites remapped. A hex token of 7 to 40 characters that prefixes exactly one
+rewritten commit becomes the same-length prefix of its new hash. This is dFreeFlow's replay program,
+byte for byte, and it reproduces that program's head and map in a clone. The old head is kept at
+`refs/heads/backup/<branch>-pre-replay`, and the branch moves only over its old value. Then every
+tracked text file under `MEMORY_ROOT` is remapped by the same rule, unless a class of the declared
+`FROZEN_CLASSES` holds it: a spec, a `prompts/` record or an acceptance ledger. Those keep their old
+hashes, and each is printed with its stale count. It refuses a dirty tracked tree, a detached HEAD, a
+target outside the range, a missing trailer line, a signed or non-UTF-8 commit and an existing backup
+ref, each before any write. `--plan` writes nothing, and `--fixture` stages every refusal and one
+rewrite. It never pushes and never commits the remap. Git reads go through `commit_trailers.run_git`,
+the kit's pinned runner. The user's page is gov's `help/replay.md`.
+
+## The landing run
+
+`landing_run.py` (`TOOL-dSettledFork-6`) carries one small build through a whole unattended run, from
+preflight to LANDED, with no owner turn in it. It is for whoever edits this kit, and it is withheld
+from `govkit apply` with the self-tests.
+
+```
+python landing_run.py --fixture               # the kits of this working tree, uncommitted edits included
+python landing_run.py --fixture --kits <rev>  # the same run over that commit's kits, by git archive
+```
+
+It builds a throwaway repository in the system temp directory with a bare remote beside it, and copies
+in eight kits at the tool root this repository has: this one, loop, memory-tree, policy, hooks,
+run-gates, runlog and playbook. Then it drives one unit through the shipped verbs. A delegated decision
+is parked with `--park --pick`, and the position engine must answer `act`. The unit is dispatched,
+built and closed. A held leg is fixed through the scratch-guard hook at a card reading `item — none`,
+and the fix gets its red-fix record. The run moves to VERIFYING, closes with the held leg landed OWED,
+lands in place and runs `--landed`. Last, it reads what the run left: one `pick —` line per picked row,
+and no `handoff`, `hold` or `override` row, no `hold-code` fact and no disposition record. A red step
+does not end the run. Each step prints one line, and one summary line closes the run:
+
+```
+landing-run: <step> · ok | RED · <what was read>
+landing-run: LANDED | STOPPED · <green> of <all> steps · first red <step> | none · <n> driver calls · <s> s · kits <the tree | sha>
+```
+
+Exit 0 is every step green and exit 1 any step red. Exit 2 is a fixture that could not be staged,
+an unknown `--kits` revision included, with one line naming what failed. Over the kits of an older
+commit, the summary shows where that commit stopped. One invocation is one full run: nine driver
+calls on a green run, about a minute on a quiet node. Its row in `<prefix>/run-gates/selftest-budgets.txt`
+schedules it. It is no gate leg, as the self-tests are not.
+
+**What it does not check.** The lander and the bar are stubs: the stub lander pushes and the stub bar
+exits 0, so a landing that `push-main.sh`, the pre-push hook or the real bar would refuse is not seen
+here. It is no proof of the real lander. It does not check that the planted card and gate ledger have
+the shapes the kickoff engine and the runner write. It does not run the primary landing mode, where
+`--landed` writes the phase. It does not test the withheld half of a decision row or the owner's keys:
+the fixture has no policy file, so each key takes its default. It does not show that an agent would
+choose to pick, only that the verbs let it.
 
 ## Running the kit's own checks
 

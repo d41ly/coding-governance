@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-18T17:49:39+02:00 @ 9bae065ba38f37e155f0ed41f6069b011c6b86a8
+last-audit: 2026-12-21T11:26:13+02:00 @ 9182ab960fc32501897161e566b863c06d3c3f4d
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 845b0da1723b2fd6e449c8bb3a91ad99f8cd5782
+last-body-change: 25394f5ebf7b2b445cb90bd5ff62f12b92ea0694
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -63,12 +63,13 @@ lives where each bullet points.
 ```bash
 bash tools/run-gates/run-gates.sh    # runs all legs CONCURRENTLY at the gate-profiles.txt width or a lower `--calibrate-width` pick; the leg list is single-sourced from tools/gate-legs.json, which `tools/run-gates/leg_factory.py --write` renders from the kit descriptors and govkit's registry — read THAT for it, not this line
 # Legs report in CHUNKS, each closing with a verdict line, so a red is readable before the run ends. A chunk whose every leg skipped reports skipped, never green.
+# A leg the manifest marks `exclusive` waits for the pool to drain and runs alone, its retry too, so one leg that needs quiet no longer forces the whole bar serial. TOOL-dLeanLanding-3
 bash tools/run-gates/run-gates.sh --regen   # regenerate every declared generated output; a bar refuses while one is stale. TOOL-aPrimedIndex-2, -3
 GATE_JOBS=1 bash tools/run-gates/run-gates.sh   # the serial bar, same code path — the rollback for a suspected concurrency problem
 GATE_FULL=1 bash tools/run-gates/run-gates.sh   # ignore every leg GUARD and the docs mode (GATE_DOCS_BASE). .githooks/pre-push decides, and prints which it chose and why
 GATE_SELFTESTS=1 bash tools/run-gates/run-gates.sh   # also run EVERY self-test — `subject = kit` OR `chunk = selftests`, both held by default (owner ruling 2026-08-26). GATE_FULL does NOT unlock them. Only on the owner's typed opt-in, `slow suites:` in chat (help/slow-suites.md); the §B correction dated 2026-11-17 says so. A leg the selection record GATE_SELECTION names (`verdict_flow.py select`, by `quarantine` or `level`) stays held under it; `verdict.held` says when held legs run. TOOL-dWitnessedBar-5
 # Per profile row: a whole-RUN wall (GATE_WALL; a breach kills the legs, TOOL-aQuenchedHarness-1), and mempause holding dispatch while used memory is above it (TOOL-aGraftedHelix-7)
-GATE_ATTRIBUTE=<rev> bash tools/run-gates/run-gates.sh   # re-run each RED leg at <rev> and print whose red it is: OWN, INHERITED, MIXED, CONTENDED or DEAD PROBE. The exit never moves; each red carries `blocks` under GATE_VERDICT_BLOCKS (verdict.blocks at R), and a red bar lands only when every red passes. TOOL-dDerivedDocket-23, TOOL-dWitnessedBar-3
+GATE_ATTRIBUTE=<rev> bash tools/run-gates/run-gates.sh   # grade each RED leg against <rev>, from a clean bar's cached verdict for that sha (TOOL-dEarlyRed-5) or a re-run there, and print whose red it is: OWN, INHERITED, MIXED, CONTENDED or DEAD PROBE. The exit never moves; each red carries `blocks` under GATE_VERDICT_BLOCKS (verdict.blocks at R), and a red bar lands only when every red passes. TOOL-dDerivedDocket-23, TOOL-dWitnessedBar-3
 bash tools/run-gates/pass-legs.sh --base <rev>   # the declared FAST legs over one pass's diff, at the main loop after a unit pass's commit; `pass.fast-legs` off runs nothing; a role agent's hook refuses it. Its record is `gate-pass-legs.txt` in the git dir. TOOL-aNimbleMend-5, -7
 bash tools/run-gates/run-selftests.sh --serial  # the HELD population, only on the owner's typed opt-in, budget-timed; --pooled withholds cost verdicts and REFUSES an uncalibrated row until --pooled --calibrate; bare REFUSES; GOV_NODE must be a registry tag; a pooled red keeps each row's output under <git-dir>/gate-logs/selftests/. TOOL-aBatchedArm-4, -5
 bash tools/unattended/run-unattended-gates.sh --pooled   # the verdict tools/unattended/ work owes, run only on the owner's typed opt-in and else named OWED: pooled PARITY against tools/run-gates/selftest-pooled-evidence.txt, or `--selftests --serial --attribute <BASE>` reading `verdict clean`. TOOL-dDerivedDocket-1
@@ -189,6 +190,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   — and `TMPDIR` IS empty on this node, so `$TMPDIR/x` is `/x` — any `/tmp` target, and root litter.
   Rules: `tools/hooks/README.md`. Write to the session scratchpad; a git clone goes under
   `%TEMP%/<short>` (MAX_PATH).
+- A resumed or compacted desktop session's card names the primary tree again, so `scratch-guard` refuses the
+  worktree's next commit. In the worktree, run `bash skills/session-kickoff/manifest-check.sh --card --rebind
+  --session <sid>`, the id on the card's `orientation —` line. `KICK-dReboundCard-2`.
 - Node `a`: a `mktemp -d` fixture is `/tmp/x`, an MSYS mount git spells `C:/…/Temp/x`; compare through git, never as strings. A leaked `%TEMP%/.memory-tree.conf` reds every walk-up (`fixture-inherits-ambient-machine-state.md`).
 - A kit path a tool WRITES, RENDERS or PRINTS is DERIVED from that tool's own location, never spelled.
   A hardcoded prefix in a RENDERED artifact is the worst case: it lands a dead path in the adopter's

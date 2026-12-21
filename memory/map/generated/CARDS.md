@@ -106,7 +106,7 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 - gate-legs 11: `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `kit epoch (shipped bytes move, the version moves)`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`
 - kits 1: `govkit`
 - skill-engines 1: `deploy-governance`
-- gotcha-classes 4: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`
+- gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
 - globs 4: `tools/govkit/*`, `tools/govkit/entries/*`, `tools/*/kit.toml`, `skills/deploy-governance/*`
 
 ## install-prefix
@@ -184,9 +184,9 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 - gate-legs 28: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
 - kits 1
 - git-hooks 2
-- gotcha-classes 24
+- gotcha-classes 27
 - globs 11
-- cut 46 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 49 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -206,9 +206,9 @@ The governance playbook — the shipped template + companions, and the gates ove
 - decisions 1: `TOOL-aSiftedPlaybook-1`
 - gate-legs 36: `template size gate selftest`, `playbook parity`, `playbook parity selftest`, `playbook render wiring`, `agent-instructions wiring`, `playbook render selftest`, `charter size`, `micro-format definitions`, `micro-format gate selftest`, `line length`, `line-length gate selftest`, `layer dependencies (the core never depends on an expansion)`, `instruction units (schema, one fact)`, `instruction render (one renderer of record)`, `help reference pages`, `instruction units selftest`, `instruction edits (manifest checks)`, `instruction edits selftest`, `tags (the resolver's checks)`, `positional (the citation check alone)`
 - kits 1: `playbook`
-- gotcha-classes 1
+- gotcha-classes 2
 - globs 8
-- cut 25 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 26 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## playbook-mode
 
@@ -277,7 +277,9 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 - kits 1: `roles`
 - harness-hooks 2: `PreToolUse tools/roles/spawn-guard.js`, `SubagentStop tools/roles/return-check.sh`
 - rendered-skills 1: `build`
+- gotcha-classes 1
 - globs 1: `tools/roles/**`
+- cut 1 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## row-grammar
 
@@ -297,10 +299,10 @@ The gate runner, its harnesses, and the adopter that keeps a target's verdict re
 - decisions 9: `TOOL-aPacedTurnstile-1`, `TOOL-aPacedTurnstile-2`, `TOOL-aPacedTurnstile-4`, `TOOL-aPacedTurnstile-5`, `TOOL-aPacedTurnstile-6`, `TOOL-aPacedTurnstile-3`, `TOOL-aPacedTurnstile-7`, `TOOL-aPacedTurnstile-16`, `TOOL-dLoggedFlight-3`
 - gate-legs 19: `run-gates gov canary`, `run-gates adopter e2e`, `run-gates wiring`, `profile-bar selftest`, `every held leg is budgeted, every budget row resolves`, `run-selftests self-test`, `selftest harness self-test`, `extract-arms self-test`, `leg ceilings clear their evidenced maximum`, `run-gates run-log line`, `receipt sync (installed files match the receipt)`, `pre-push bar self-test`, `held-halves selftest`, `measure-legs selftest`
 - kits 1
-- gotcha-classes 19
+- gotcha-classes 20
 - guides 1
-- globs 31
-- cut 57 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 33
+- cut 60 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## run-gates-turnstile
 
@@ -334,7 +336,7 @@ the /session-kickoff engine, its project manifest, and the ratchet that keeps th
 - decisions 0
 - gate-legs 1: `kickoff engine size <=18KiB`
 - harness-hooks 1: `SessionStart skills/session-kickoff/manifest-check.sh`
-- gotcha-classes 3: `shipped-checker-edit-is-an-adopter-contract-change.md`, `msys-grep-counts-cr-on-every-line.md`, `global-set-and-never-read.md`
+- gotcha-classes 5: `shipped-checker-edit-is-an-adopter-contract-change.md`, `msys-grep-counts-cr-on-every-line.md`, `global-set-and-never-read.md`, `remedy-probe-opens-an-unchecked-path.md`, `remedy-offered-before-the-check-that-refuses-it.md`
 - guides 1: `SESSION-KICKOFF.md`
 - globs 1: `memory/guides/SESSION-KICKOFF.md`
 

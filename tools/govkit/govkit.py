@@ -1992,6 +1992,92 @@ def check_generated_attributes(root: pathlib.Path, descs: dict, r: "Report") -> 
            f"linguist-generated path(s) under the tool root")
 
 
+def check_descriptor_keys(root: pathlib.Path, descs: dict,
+                          ungraded: list[str] | None = None) -> tuple[list[str], int]:
+    """DEPL-dBlankedReceipt-2 S2 to S4, selfcheck arm 3e: every descriptor key graded against
+    `DESCRIPTOR_KEYS`, and every reader that table cites graded against the key it claims to read.
+
+    `descs` is `read_descriptors`' answer. Each descriptor is walked from its top: every key of a
+    table instance is one graded occurrence; a declared key whose value is a table is walked as
+    `<table>.<key>`, and one whose value is a non-empty list of tables walks each row, numbered from
+    0. An undeclared key is a finding and its value is not walked, so one typo reports once. A
+    `[[files]]` row with no `include` KEY is a finding too: `rule_sources` reads `include` and
+    `root_relative` only, so such a row names no source and the kit's other rules decide its file's
+    role. An `include = []` row is a declared rule with no gov bytes, and passes.
+
+    The reader half runs once over the declaration: each reader other than DOC_ONLY must exist under
+    `root` and spell its key in quotes. That is a FLOOR, not proof the reader reads the key from that
+    table. A missing reader is skipped, not graded, only when all three hold (DEPL-dBlankedReceipt-4
+    S2): its top path below the tool root, a kit directory or a tool-root file, does not exist; no
+    `[[entry]]` descriptor and no `[[exempt]]` path of this tree's registry sits at that top path; and
+    no walked descriptor carries the key at the table it is cited for. That is the reader of a kit a
+    scratch gov holding govkit and one demo kit neither holds nor needs, which it must not hold
+    untracked-and-unclaimed either. Any other missing reader, a misspelled kit segment or a missing
+    tool-root file among them, is the finding `does not exist`. The skip is decided per citation, and
+    each skipped reader path is appended once to `ungraded` when the caller passes a list, so
+    selfcheck prints the count instead of a silent pass.
+    Returns the findings, descriptors first, and the number of key occurrences graded.
+    """
+    found: list[str] = []
+    graded = 0
+    carried: set[tuple[str, str]] = set()
+    for eid, (d, _dpath) in descs.items():
+        todo: list[tuple[str, int | None, dict]] = [("", None, d)]
+        while todo:
+            table, row, node = todo.pop(0)
+            declared = DESCRIPTOR_KEYS.get(table, {})
+            where = f"entry '{eid}' table {table or '<top>'}" + ("" if row is None else f" row {row}")
+            nested: list[tuple[str, int | None, dict]] = []
+            for key, val in node.items():
+                graded += 1
+                carried.add((table, key))
+                if "*" not in declared and key not in declared:
+                    found.append(f"{where}: undeclared key '{key}' — DESCRIPTOR_KEYS names no reader "
+                                 f"for it, so nothing reads its value. Declare it with its reader, "
+                                 f"or remove it")
+                    continue
+                sub = f"{table}.{key}" if table else key
+                if isinstance(val, dict):
+                    nested.append((sub, None, val))
+                elif isinstance(val, list) and val and all(isinstance(x, dict) for x in val):
+                    nested += [(sub, n, x) for n, x in enumerate(val)]
+            if table == "files" and "include" not in node:
+                found.append(f"{where}: names no source — it carries no `include`, so it claims "
+                             f"nothing and the kit's other rules decide its file's role. Spell "
+                             f"`include`; an empty list declares a rule with no gov bytes")
+            todo[0:0] = nested
+    troot = derive_tool_root(root)
+    head = f"{troot}/" if troot else ""
+    reg = load_registry(root)
+    named = {p[len(head):].split("/", 1)[0]
+             for p in ([e.get("descriptor") for e in reg.get("entry", []) or []]
+                       + [x.get("path") for x in reg.get("exempt", []) or []])
+             if isinstance(p, str) and p.startswith(head)}
+    texts: dict[str, str | None] = {}
+    for table, keys in DESCRIPTOR_KEYS.items():
+        for key, reader in keys.items():
+            if key == "*" or reader == DOC_ONLY:
+                continue
+            path = resolve_prefix_token(reader, troot)
+            rel = path[len(troot) + 1:] if troot and path.startswith(f"{troot}/") else path
+            top = rel.split("/", 1)[0]
+            if (not (root / (f"{troot}/{top}" if troot else top)).exists() and top not in named
+                    and (table, key) not in carried):
+                if ungraded is not None and path not in ungraded:
+                    ungraded.append(path)
+                continue
+            if path not in texts:
+                p = root / path
+                texts[path] = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else None
+            text = texts[path]
+            at = f"DESCRIPTOR_KEYS table {table or '<top>'} key '{key}'"
+            if text is None:
+                found.append(f"{at}: its reader {path} does not exist")
+            elif f'"{key}"' not in text and f"'{key}'" not in text:
+                found.append(f"{at}: its reader {path} never spells '{key}' in quotes")
+    return found, graded
+
+
 def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
     reg = load_registry(root)
     if fix:
@@ -2212,6 +2298,20 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                            f"it with role '{rule.get('role')}' — a forked source landed as an "
                            f"engine row is overwritten by gov's copy on the next update, and the "
                            f"target's own divergence is destroyed. Declare the rule `forked`")
+
+    # ---- 3e: every descriptor key is one its table declares, every [[files]] rule names a source,
+    #          and every reader DESCRIPTOR_KEYS cites spells the key it is cited for.
+    #          DEPL-dBlankedReceipt-2 S5. Arm 3b grades a rule's `role` VALUE; no arm graded a key
+    #          NAME, so memory-tree's two seed rules spelled `path`, which nothing reads, and both
+    #          files shipped as `engine`. The note is the arm's liveness: an empty walk prints 0.
+    _dk_absent: list[str] = []
+    _dk_found, _dk_graded = check_descriptor_keys(root, descs, _dk_absent)
+    for _dk in _dk_found:
+        r.fail(_dk)
+    r.note(f"descriptor keys: {_dk_graded} occurrence(s) graded in {len(descs)} descriptor(s) "
+           f"against {len(DESCRIPTOR_KEYS)} declared table(s); {len(_dk_absent)} reader(s) that no "
+           f"descriptor here carries a key for and no registry row names, not graded"
+           f"{': ' + ', '.join(_dk_absent) if _dk_absent else ''}")
 
     # ---- 4: no two file rules across the whole registry write the SAME destination.
     #         One source reaching two destinations is legal; two sources contending for one is not.
@@ -3929,6 +4029,117 @@ FORK_DIRECTIONS = ("gov-from-target", "target-from-gov", "both")
 #: changed its keys), and a printer that raised on a missing key would convert a report into a crash
 #: on the single path that exists to avoid acting.
 FORK_RULE_KEYS = ("direction", "record")
+
+#: Every key an `[[outcome]] probe` may carry, mapped to whether the thing it names must be found.
+#: DECLARED ONCE (TOOL-dRedressedBar-11): `classify_outcome` loops over it, and the matrix reads it
+#: both for the agreement rule's union by `want` and for the rule that every shipped key is one here.
+#: `DESCRIPTOR_KEYS["outcome.probe"]` is built from it, never retyped (DEPL-dBlankedReceipt-2).
+OUTCOME_PROBE_KEYS = {"must_exist": True, "must_not_exist": False, "must_not_resolve": False}
+
+#: The reader of a key only a person reads: a reason, a note, a fallback described in prose.
+DOC_ONLY = "doc"
+
+#: The LEG_KEYS members the leg factory renders from a [[gate_leg]] declaration onto gov's manifest
+#: row, from the row or from its [gate_leg.gov] table: every member but `pass_leg`, which pass_legs.py
+#: derives and the factory refuses on a declaration, and `precommit`, which govkit.py reads.
+#: govkit selftest's catalog join reds when the factory's KEY_ORDER or LEG_KEYS holds a member that
+#: either table does not declare (DEPL-dBlankedReceipt-3, DEPL-dBlankedReceipt-4).
+LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces exclusive guard impure level name pack purpose "
+                     "reads scope_of signature stage subject tag tests")
+#: Every member a leg's `reads` table admits, on the row or under [gate_leg.gov]: the leg factory's
+#: READ_CLASSES, and `paths`, the one member that is no class (TOOL-aLoweredFloor-7).
+LEG_READ_MEMBERS = "base clock history paths remote"
+
+#: Every key each descriptor table admits, mapped to the repo file that reads it, spelled through
+#: the `{prefix}` token, or to DOC_ONLY. A table is named by its dotted path from the descriptor's
+#: top: "" for the top level, "files" for every [[files]] row, "gate_leg.gov.reads" for the table
+#: under each [[gate_leg]] row's `gov` table. A table whose keys are the kit's own names declares the
+#: single key "*". A key that holds a table or an array of tables is declared in its parent too.
+#: DEPL-dBlankedReceipt-2: a key no reader reads shipped silently (memory-tree's two seed rules
+#: spelled `path`, which govkit never read), and `check_descriptor_keys`, selfcheck arm 3e, now
+#: refuses any key this table does not declare. Each row below is (reader, keys). A key SPELLED
+#: BARE here, space-separated, is quoted nowhere in this declaration, so that arm's reader check
+#: finds it only where its reader quotes it. A table built from a declared tuple takes its keys from
+#: that tuple, so a key set has one spelling: `upgrade` from upgrade_steps.STEP_KEYS, `outcome.probe`
+#: from OUTCOME_PROBE_KEYS, and the fork-rule keys from FORK_RULE_KEYS. That tuple's own quoted
+#: spelling satisfies the reader check, and for `must_exist`, `must_not_exist` and every STEP_KEYS
+#: key it is the only one, so for those keys the check proves only that the cited file declares the
+#: key, not that it reads it, and only the descriptor walk grades them (DEPL-dBlankedReceipt-4). The
+#: four `gate_leg` sets are the leg factory's, spelled once above as LEG_RENDERED_KEYS and
+#: LEG_READ_MEMBERS, bare strings like the rest. `govkit selftest`'s CATALOG_JOINS joins
+#: each reader catalog it lists to this table, and a reader catalog that no row lists is not
+#: joined (DEPL-dBlankedReceipt-3).
+DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
+    table: {key: reader for reader, keys in rows
+            for key in (keys.split() if isinstance(keys, str) else keys)}
+    for table, rows in {
+        "": (("{prefix}/govkit/govkit.py",
+              "adopt check config contract files gate_leg gate_runner_seed generated hole home "
+              "home_root_relative id kind lf_pin marker_carriers outcome regenerate requires "
+              "requires_if scope selectable sentinel version_from why_conditional"),
+             ("{prefix}/playbook/check_layers.py", "layer optional"),
+             ("{prefix}/playbook/render_playbook.py", "block drive placeholder"),
+             ("{prefix}/lib/legacy_ledger.py", "ledger"),
+             ("{prefix}/run-gates/product_tests.py", "test_runner"),
+             ("{prefix}/run-gates/verdict_backends.py", "verdict_backend"),
+             ("{prefix}/loop/factories.py", "command"),
+             ("{prefix}/govkit/upgrade_steps.py", "upgrade"),
+             (DOC_ONLY, "why_two_ids")),
+        "adopt": (("{prefix}/govkit/govkit.py", "argv mutates_index via why_no_regenerate"),
+                  ("{prefix}/check-kit-placeholders.py", "why_no_adopter")),
+        "block": (("{prefix}/playbook/render_playbook.py", "legacy name why"),),
+        "check": (("{prefix}/govkit/govkit.py", "argv none"),),
+        "command": (("{prefix}/loop/factories.py", "run verb"),),
+        "config": (("{prefix}/govkit/govkit.py",
+                    "conditional_keys defaults file optional_keys required_keys_gate "
+                    "required_keys_render"),
+                   (DOC_ONLY, "owner")),
+        "config.defaults": (("{prefix}/govkit/govkit.py", "*"),),
+        "contract": (("{prefix}/govkit/govkit.py", "clause id source"),),
+        "contract.clause": (("{prefix}/govkit/govkit.py", "consumer expect imports probe"),),
+        "drive": (("{prefix}/playbook/render_playbook.py", "command role stage when"),),
+        "files": (("{prefix}/govkit/govkit.py",
+                   "block_id claims include insert link marker_style opt_in role root_relative "
+                   "scope side_effects to"),
+                  ("{prefix}/govkit/govkit.py", FORK_RULE_KEYS),
+                  ("{prefix}/check-kit-placeholders.py", "placeholders"),
+                  (DOC_ONLY, "note why")),
+        "gate_leg": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
+                     ("{prefix}/run-gates/leg_factory.py", "gov unguarded_why"),
+                     ("{prefix}/govkit/govkit.py", "history_depth precommit red_after_land")),
+        "gate_leg.gov": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
+                         ("{prefix}/govkit/govkit.py", "precommit")),
+        "gate_leg.gov.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
+        "gate_leg.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
+        "gate_runner_seed": (("{prefix}/govkit/govkit.py",
+                              "command dedupe_key file grammar kind observed_failed observed_held "
+                              "observed_ran observed_reused observed_skipped run_all_env"),),
+        "generated": (("{prefix}/govkit/govkit.py", "check generator path stage when why write"),),
+        "hole": (("{prefix}/govkit/govkit.py",
+                  "blocks_adopt blocks_gate discharge id kind stands_down why"),),
+        "hole.discharge": (("{prefix}/govkit/govkit.py", "command"),),
+        "hole.stands_down": (("{prefix}/govkit/govkit.py", "when_owned why"),),
+        "ledger": (("{prefix}/lib/legacy_ledger.py",
+                    "direction drain fields home key leg population seed verbatim"),
+                   ("{prefix}/memory-tree/ratchet.py", "count")),
+        "lf_pin": (("{prefix}/govkit/govkit.py", "pattern why"),),
+        "optional": (("{prefix}/playbook/check_layers.py", "part point"),
+                     (DOC_ONLY, "fallback")),
+        "outcome": (("{prefix}/govkit/govkit.py", "code means ok probe"),),
+        "outcome.probe": (("{prefix}/govkit/govkit.py", tuple(OUTCOME_PROBE_KEYS)),),
+        "placeholder": (("{prefix}/playbook/render_playbook.py", "class default key kit legacy probe"),
+                        (DOC_ONLY, "why")),
+        "regenerate": (("{prefix}/govkit/govkit.py", "argv check stage writes"),),
+        "requires_if": (("{prefix}/govkit/govkit.py", "kit when_any_key_set"),
+                        (DOC_ONLY, "why")),
+        "test_runner": (("{prefix}/run-gates/product_tests.py", "argv detect levels runner"),),
+        "upgrade": (("{prefix}/govkit/upgrade_steps.py", upgrade_steps.STEP_KEYS),),
+        "verdict_backend": (("{prefix}/run-gates/verdict_backends.py",
+                             "name off_node owner reader workflow"),
+                            ("{prefix}/run-gates/remote_verdict.py", "job step")),
+        "version_from": (("{prefix}/govkit/govkit.py", "file none pattern"),),
+    }.items()
+}
 
 #: DERIVED, never declared beside the table. A role added with any kind other than `write` is
 #: automatically not landable and a role added as `write` is automatically landed, in BOTH verbs,
@@ -6935,12 +7146,6 @@ def declares_outcome_for(desc: dict, rc: int) -> bool:
     """Does this descriptor declare ANY `[[outcome]]` block for exactly this exit code?"""
     return any(isinstance(b, dict) and b.get("code") == rc
                for b in (desc.get("outcome") or []))
-
-
-#: Every key an `[[outcome]] probe` may carry, mapped to whether the thing it names must be found.
-#: DECLARED ONCE (TOOL-dRedressedBar-11): `classify_outcome` loops over it, and the matrix reads it
-#: both for the agreement rule's union by `want` and for the rule that every shipped key is one here.
-OUTCOME_PROBE_KEYS = {"must_exist": True, "must_not_exist": False, "must_not_resolve": False}
 
 
 def classify_outcome(target: pathlib.Path, desc: dict, ctx: dict[str, str], rc: int) -> dict | None:

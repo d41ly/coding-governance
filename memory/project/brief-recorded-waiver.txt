@@ -55,6 +55,10 @@ TOOL-aTetheredBrood-13	1	52e98b9e58f406799cb5d9d18a72b2a56540d33f	widened:2026-1
 TOOL-dBoundRoles-111	1	8dac5193d74259821b5ab57cecdba16fa89c147e	widened:2026-12-01-build-TOOL-dBoundRoles-111-widen-59
 TOOL-aTetheredBrood-46	1	830cbbd00b15c68f3da6b159eb9c687656971b6d	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-1
 TOOL-dBoundRoles-110	1	830cbbd00b15c68f3da6b159eb9c687656971b6d	widened:2026-12-03-build-TOOL-dPardonedBriefs-1-widen-2
+KICK-dReboundCard-1	1	f8f04f44ca54cd0122f5e1f5d6344e415f05fbd1	widened:2026-12-15-build-KICK-dReboundCard-5-widen-4
+KICK-dReboundCard-2	1	f8f04f44ca54cd0122f5e1f5d6344e415f05fbd1	widened:2026-12-15-build-KICK-dReboundCard-5-widen-4
+KICK-dReboundCard-3	1	f8f04f44ca54cd0122f5e1f5d6344e415f05fbd1	widened:2026-12-15-build-KICK-dReboundCard-5-widen-4
+KICK-dReboundCard-4	1	f8f04f44ca54cd0122f5e1f5d6344e415f05fbd1	widened:2026-12-15-build-KICK-dReboundCard-5-widen-4
 TOOL-dLinkedLibrary-1	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-10	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-116	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
@@ -73,3 +77,9 @@ TOOL-dLinkedLibrary-77	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-1
 TOOL-dLinkedLibrary-78	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-8	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
 TOOL-dLinkedLibrary-9	1	9a763c1795073df1a1faa48fb8751cb534726e51	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28
+TOOL-dEarlyRed-8	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-9	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-10	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-12	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyRed-13	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
+TOOL-dEarlyVerdict-1	1	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9

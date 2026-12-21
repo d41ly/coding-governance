@@ -1589,6 +1589,22 @@ def resolve_code_record():
     return code_record
 
 
+def resolve_commit_trailers():
+    """The memory-tree kit's `commit_trailers` module, the one trailer reader, found and imported as
+    `resolve_code_record` reaches its own. Refused `unarmed` where no such kit resolves or loads."""
+    try:
+        kit = resolve_kit_dir("memory-tree", "commit_trailers.py", pathlib.Path(__file__).absolute().parent)
+    except LookupError as exc:
+        raise Refusal(f"unarmed: {exc}") from None
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    try:
+        import commit_trailers  # noqa: E402  the memory-tree kit's, on the path just added
+    except ImportError as exc:
+        raise Refusal(f"unarmed: {kit.as_posix()}/commit_trailers.py does not load ({exc})") from None
+    return commit_trailers
+
+
 def derive_code_population(repo, rev):
     """`{path: kit}` of P at `rev` (TOOL-dLinkedLibrary-16 section 4 "The counts"): the `code_file` rows of
     `derive_code_record(repo, rev)` outside `memory/`, not ending `.md` and not skipped, each with its kit, ""
@@ -1687,16 +1703,18 @@ def derive_code_corpus(repo=".", research=RESEARCH_UNIT):
                                 f"{MEMORY_ROOT}/builds/*/spec/*.md").splitlines():
         spec = line.partition(":")[2]
         specs[spec.rsplit("/", 1)[-1].partition("-spec-")[2].removesuffix(".md")] = spec
-    log = read_git_stdout(repo, "log", "--no-merges", "--no-renames", "--name-only", "--grep=^Pass: ",
-                          "--format=%x1e%H%x1f%(trailers:key=Pass,valueonly,separator=%x1f)", "HEAD")
+    try:
+        commits = resolve_commit_trailers().read_commits(
+            repo, ("--no-merges", "--grep=^Pass: ", "HEAD"), ("Pass",), files=True,
+            run=lambda top, argv: read_git_stdout(top, *argv).encode("utf-8"))
+    except ValueError as exc:
+        raise Refusal(f"corpus: {exc}") from None
     builds = {}
-    for chunk in log.split("\x1e")[1:]:
-        head, _, rest = chunk.partition("\n")
-        sha, *passes = head.split("\x1f")
-        changed = [f for f in rest.splitlines() if f and f.split("/")[0] != MEMORY_ROOT and not f.endswith(".md")]
+    for commit in commits:
+        changed = [f for f in commit["paths"] if f.split("/")[0] != MEMORY_ROOT and not f.endswith(".md")]
         if changed:
-            for unit in passes:
-                builds.setdefault(unit.strip(), []).append((sha, changed))
+            for unit in commit["trailers"]["Pass"]:
+                builds.setdefault(unit, []).append((commit["sha"], changed))
 
     def read_entry(unit, sha, changed):
         """The unit's corpus entry at `sha`'s parent, or None where it has no spec, brief or seed there."""

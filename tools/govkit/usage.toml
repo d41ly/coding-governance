@@ -353,6 +353,12 @@ entry = "{prefix}/run-gates/derive-ceilings.py"
 flags = ["--report", "--write", "--check", "--reset=", "--observed=", "--how="]
 
 [[usage]]
+id = "script:{prefix}/run-gates/run-gates.sh"
+shape = "verb"
+entry = "{prefix}/run-gates/run-gates.sh"
+flags = ["--hold", "--regen", "--regen-check", "--regen-list", "--precommit", "--calibrate-width", "--print-profile"]
+
+[[usage]]
 id = "script:{prefix}/run-gates/pass-legs.sh"
 shape = "verb"
 entry = "{prefix}/run-gates/pass-legs.sh"
@@ -363,6 +369,12 @@ id = "script:{prefix}/run-gates/pass_legs.py"
 shape = "verb"
 entry = "{prefix}/run-gates/pass_legs.py"
 flags = ["--write", "--apply", "--check", "--report", "--budget", "--figures", "--scope-check", "--scope-prove="]
+
+[[usage]]
+id = "script:{prefix}/unattended/replay.py"
+shape = "verb"
+entry = "{prefix}/unattended/replay.py"
+flags = ["--plan", "--fixture", "--base=", "--commit=", "--trailer-from=", "--trailer-to=", "--body=", "--map="]
 
 [[usage]]
 id = "script:{prefix}/policy/policy.py#get"
@@ -502,7 +514,7 @@ flags = []
 id = "script:{prefix}/loop/position.py"
 shape = "verb"
 entry = "{prefix}/loop/position.py"
-flags = ["--json", "--next-line", "--frontier", "--check-refusal=", "--mail-interrupts", "--local", "--fixture", "--plant=", "--selftest"]
+flags = ["--json", "--next-line", "--frontier", "--check-refusal=", "--mail-interrupts", "--local", "--open-decisions", "--fixture", "--plant=", "--selftest"]
 
 [[usage]]
 id = "script:{prefix}/loop/stage_coverage.py"

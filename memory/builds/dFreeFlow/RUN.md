@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+landed-by: attended
+landed-derived: cb7b7019c5e4a4553d57544b797fa127644f8038 cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 asks-at-landing: TOOL-dFreeFlow-5=OPEN TOOL-dFreeFlow-6=OPEN TOOL-dFreeFlow-7=OPEN TOOL-dFreeFlow-8=OPEN TOOL-dFreeFlow-9=OPEN TOOL-dFreeFlow-10=OPEN TOOL-dFreeFlow-11=OPEN TOOL-dFreeFlow-12=OPEN TOOL-dFreeFlow-16=OPEN TOOL-dFreeFlow-17=OPEN TOOL-dFreeFlow-18=OPEN TOOL-dFreeFlow-19=OPEN
 units-at-landing: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15
 hold-run: 
@@ -23,8 +25,8 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 775934369ab858c76fc384bc9a2212f1e2cd8334
-phase: HELD
+witness: cb7b7019c5e4a4553d57544b797fa127644f8038
+phase: LANDED
 may: none
 mode: prompt
 run-branch: refs/heads/branch/silly-heisenberg-a9d159

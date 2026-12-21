@@ -281,6 +281,10 @@ refuses the render, naming the key.
 - **Change the gates a role may run:** a role's `gates` field lists the only gate legs its agent may
   run, and a `[gates]` row of the house file applies only to a role carrying no such field.
   `gov-spec-writer` and `gov-builder` carry theirs as fields, so a house row does not change them.
+  The spec writer's grants include the leg `writing practice (records and units)`, run whole by its
+  own argv, so its pinned-facts arm reds a figure with no PINNED, DERIVED or id mark that a fold
+  leaves in a spec. The leg reads tracked files only: it grades a fold of a committed spec, never
+  a spec the writer has just created and not yet committed.
 - **Give a model its own levels:** add one `[effort.profiles.<name>]` table to the same file, with
   `match`, the words of the model id it answers, and `default`; `roles` and `stages.<workflow>`
   tables under it are optional. No code changes. The seeded `[effort.profiles.fable]` runs every
@@ -414,8 +418,14 @@ proceed-recorded
 The render writes that block for every policy key the role's text names in backticks that
 `roles_lib.HANDED_POLICY_KEYS` holds, today `build.divergence` alone, with the value the policy kit
 answers, its default where the file sets none. With no policy kit no block is written, and the builder
-takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's text
-names a policy key that the render or a harness spawning the role does not hand.
+takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's own text,
+as gov ships it, names a policy key that the render or a harness spawning the role does not hand.
+
+Your own rules for a role may name a policy key too. Where an overlay unit in
+`.governance/instructions.toml` cites one in backticks and a route that spawns the role does not hand its
+value, the checker prints a note and never a defect. The note names the unit's tag, the key and each such
+route. The agent on that route reads the key's name without its value, so state the value in the unit's own
+text. Excluding a role reds nothing under this rule either.
 
 Under either value, a spec whose goal and acceptance criteria cannot hold together is still handed
 back. Set `build.divergence = "hand-back"` through the policy file's door, `policy_edit.py`, to keep

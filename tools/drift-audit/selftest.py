@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the drift-audit kit's own falsifiability test.
 
-gov:kit drift-audit@1.39
+gov:kit drift-audit@1.41
 
     python <kit>/selftest.py
 
@@ -88,7 +88,16 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 496
+CHECK_FLOOR = 503
+# 501 -> 503, TOOL-dLightToll-3: the two checks of `test_spec_greps_in_spec_order`, COUNTED off the arm
+# rather than measured, because the unit pass runs no suite.
+# 499 + 496 -> 501, the merge of origin/main 16191ff7 into dEarlyVerdict: base 494, plus the five of
+# TOOL-dEarlyVerdict-5 and -10, plus the two of TOOL-dLinkedLibrary-4.
+# 498 -> 499, TOOL-dEarlyVerdict-10: the one check `test_cutoff_keys_armed` gains for the seed run over an
+# exported, an indented and a mixed-case key, COUNTED off the arm rather than measured, because the unit
+# pass runs no suite.
+# 494 -> 498, TOOL-dEarlyVerdict-5: the four checks `test_cutoff_keys_armed` gains for the pin derived
+# from the date-cutoffs ledger, COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 494 -> 496, TOOL-dLinkedLibrary-4 S1: the two checks of `test_note_refs_not_evidence`, COUNTED off the
 # arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
@@ -2833,6 +2842,46 @@ def test_note_refs_not_evidence(tmp: pathlib.Path) -> None:
           f"detail: {sig['detail']}")
 
 
+def test_spec_greps_in_spec_order(tmp: pathlib.Path) -> None:
+    """Signal 2's greps run side by side and are read in spec order (TOOL-dLightToll-3 AC7). Two live ids over
+    three specs, the cited id first in path order and again last, its grep held until the other id's has ended:
+    read as they end, the citation lands on the uncited spec's row. The held grep waits five seconds for the
+    other and says whether it came, which it cannot where the greps run in turn."""
+    import threading
+    import types
+    r = make_repo(tmp, name="specgreps")
+    cited, idle = "TOOL-aThing-1", "TOOL-aIdle-1"
+    for day, unit in (("02", idle), ("03", cited)):
+        (r / SPEC_DIR_FOR_FIXTURE / f"2026-01-{day}-spec-copy-{day}.md").write_text(
+            f"# {unit} — a live thing\n\n**Status:** OPEN · rev-1 · 2026-01-{day} · node a · Tier-2 · base 0000000\n",
+            encoding="utf-8", newline="\n")
+    (r / "src" / "app.py").write_text(f"# implements {cited}\n", encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite one of two live ids", "--no-verify"], r)
+    mod = load_fixture_report(r)
+    git, idle_ended, greps = mod.Git(r, "HEAD"), threading.Event(), []
+
+    def run_held(*argv):
+        if argv[0] != "grep":
+            return git.run(*argv)
+        greps.append((cited in argv, idle_ended.wait(5) if cited in argv else None))
+        out = git.run(*argv)
+        if cited not in argv:
+            idle_ended.set()
+        return out
+
+    sig = mod.signal_spec_status(types.SimpleNamespace(
+        root=r, memory_root=FIXTURE_MEMORY_ROOT, git=types.SimpleNamespace(run=run_held), evidence_globs=["src"],
+        not_evidence=[], own_id_re=re.compile(rf"^# ({cited}|{idle}) ", re.M)))
+    rows = [(row["file"].rsplit("/", 1)[1], row["id"], row["cited_in"]) for row in sig["detail"]]
+    check("spec greps: each result is read on its own spec's rows, in spec order, whichever grep ended first",
+          sig["of"] == 3 and rows == [("2026-01-01-spec-aThing-1.md", cited, ["src/app.py"]),
+                                      ("2026-01-03-spec-copy-03.md", cited, ["src/app.py"])],
+          f"of={sig['of']} rows={rows}")
+    check("spec greps: one grep per distinct id, and the slow one ran beside the other",
+          sorted(greps, key=str) == [(False, None), (True, True)], f"greps (cited, the other ended): {greps}")
+
+
 def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
     """The local fallback is not a second grammar, and this is what keeps it honest.
 
@@ -3149,6 +3198,60 @@ def test_cutoff_keys_armed(tmp: pathlib.Path) -> None:
     out = run([sys.executable, REPORT_REL, "--check"], r)
     check("cutoffs: arming a third key over a pin of 2 reds --check naming the signal",
           out.returncode == 1 and f"{name} = 3 (pin 2)" in out.stderr, out.stderr.strip()[-300:])
+
+    # TOOL-dEarlyVerdict-5: with no drift-pins row the pin is DERIVED from the date-cutoffs ledger's
+    # armed rows, so a key its one date-cutoffs widen admitted reads green with no second widen, and a
+    # key armed with no row, or a row reading the blank sentinel, still reds. The registration and the
+    # ratchet pack the sentinel is read from are this arm's alone, so no other fixture carries them.
+    ledger_kit = resolve_kit_dir(LEDGER_KIT_HOME, "legacy_ledger.py", KIT)
+    (r / ledger_kit.name / "ratchet.py").write_bytes((ledger_kit / "ratchet.py").read_bytes())
+    cutoffs_home = "memory/project/date-cutoffs.txt"
+    with (r / KIT_NAME / "kit.toml").open("a", encoding="utf-8", newline=NL) as fh:
+        fh.write(NL + "[[ledger]]" + NL + 'population = "date-cutoffs"' + NL + 'leg = "l"' + NL
+                 + "seed = []" + NL + 'key = "cutoff"' + NL + 'fields = ["conf", "key"]' + NL
+                 + 'drain = "none"' + NL + 'direction = "ceiling"' + NL + f'home = "{cutoffs_home}"' + NL)
+
+    def write_cutoffs(rows: dict) -> None:
+        body = "".join(f"{conf}\t{key}\t{day}\tabcdef12\tseeded{NL}" for (conf, key), day in rows.items())
+        (r / cutoffs_home).write_text("# ledger · date-cutoffs · key cutoff conf,key · direction ceiling · "
+                                      "drain none" + NL + body, encoding="utf-8", newline=NL)
+
+    two = {(".memory-tree.conf", "A_CUTOFF"): 20260101, (".other.conf", "D_CUTOFF"): 20260202}
+    write_cutoffs({**two, (".other.conf", "G_CUTOFF"): 20260404})
+    got = report(r).get(name, {})
+    check("cutoffs: a drift-pins row beside a date-cutoffs home still decides the pin",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 2, True), f"row {got}")
+    write_pins(r, {})
+    got = report(r).get(name, {})
+    check("cutoffs: with no drift-pins row the pin is the date-cutoffs ledger's armed rows, so a key "
+          "with its row needs no second widen",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 3, True), f"row {got}")
+    write_cutoffs(two)
+    out = run([sys.executable, REPORT_REL, "--check"], r)
+    check("cutoffs: a key armed with no date-cutoffs row reds --check over the derived pin",
+          out.returncode == 1 and f"{name} = 3 (pin 2)" in out.stderr, out.stderr.strip()[-300:])
+    write_cutoffs({**two, (".other.conf", "G_CUTOFF"): 99991231})   # ratchet.py's BLANK_CUTOFF
+    got = report(r).get(name, {})
+    check("cutoffs: a date-cutoffs row reading the blank sentinel is no armed row of the pin",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 2, True), f"row {got}")
+
+    # TOOL-dEarlyVerdict-10 S3: the ledger written from the rows the memory-tree kit's own seed prints over
+    # this fixture, so the derived pin and the count read one population. An exported, an indented and a
+    # mixed-case key are each armed for bash and counted by drift; BASE's seed matched `[A-Z0-9_]+_CUTOFF=` at
+    # a line's start, wrote no row for any of the three, and left the value over the pin.
+    (r / ".untracked.conf").unlink()
+    with (r / ".other.conf").open("a", encoding="utf-8", newline=NL) as fh:
+        fh.write('  H_CUTOFF="2026-05-05"' + NL + 'Low_CUTOFF="2026-06-06"' + NL)
+    seeded = run([sys.executable, str(ledger_kit / "ratchet.py"), "measure-cutoffs"], r)
+    write_cutoffs({(f[0], f[1]): int(f[2]) for f in (ln.split("\t") for ln in seeded.stdout.splitlines())
+                   if len(f) == 3 and f[2].isdigit()})
+    got = report(r).get(name, {})
+    out = run([sys.executable, REPORT_REL, "--check"], r)
+    check("cutoffs: the seed rows an exported, an indented and a mixed-case key, so the derived pin equals "
+          "the count and --check exits 0",
+          seeded.returncode == 0 and got.get("value") == got.get("tolerance") == 5 and out.returncode == 0,
+          f"seed rc {seeded.returncode}: {seeded.stdout.strip()} {seeded.stderr.strip()[-200:]}\nrow {got}\n"
+          f"--check rc {out.returncode}: {out.stderr.strip()[-300:]}")
 
 
 def _build_ci_rows(*conclusions) -> list:
@@ -4623,6 +4726,7 @@ def main() -> int:
         test_lang_mode_ratchet(tmp)
         test_evidence_oracle(tmp)
         test_note_refs_not_evidence(tmp)
+        test_spec_greps_in_spec_order(tmp)
         test_local_grammar_matches_the_extractor(tmp)
         test_report_only_signal_is_judged_against_its_pin(tmp)
         test_evidence_globs_exclude_test_templates(tmp)

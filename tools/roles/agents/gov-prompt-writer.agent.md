@@ -10,8 +10,8 @@ shapes: single
 reads: field.input.question, field.input.work-order
 writes: none
 rules: small, ids, tokens
-mandatory: no — before every direct spawn of another role while prompts.author is prompt-writer
-output: a framing, to the driver, which the renderer reads into the destination's task
+mandatory: no — before each direct spawn of another role under prompts.author prompt-writer
+output: a framing, to the driver
 never: writes a product or spec path — scratch-guard.js role arm; runs a gate — scratch-guard.js role-gate arm; writes a file in the repository — unenforced — its tools hold no Write or Edit; performs the task it frames — unenforced — the role it frames for acts in the item; adds a requirement the driver did not hand it — unenforced — the framing carries the driver's details and the work order alone; retypes a handed fact — unenforced — the destination's task already hands every fact the work order holds
 return: outcome:framed, job:text?, population:text?, added:text?, nostop:text?
 effort: medium

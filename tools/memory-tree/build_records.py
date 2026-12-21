@@ -167,6 +167,33 @@ build's authority (`check_mint_authority`) and mints: a typed kind through `writ
 reads the exact bytes before the file opens, an empty id rule by the caller's `--name`, a `SEQ_RULE` by the
 claim CLI's counter. The factory's own `new` doors stay their kinds' doors.
 
+THE SPEC FOLD (TOOL-dQuickFold-1): `build_records.py fold <record> [<record> ...] [--says <text>] [--root <dir>]`
+folds deviation records into the one spec under their build's `spec/` whose H1 defines their unit, the unit
+their file name `<date>-build-<unit>-deviation-<n>` names and never their address's (TOOL-dQuickFold-5)
+(`read_fold_spec`, through `tree_lib.parse_spec_h1`), with no agent: `write_spec_fold` bumps the status header's
+rev to the departed `N` plus one and its date to the newest record's file-name date, and appends one entry after
+the Revision log's last non-blank line, `derive_fold_line`'s `- rev-<N+1> · <date> · <scope> · fold: <clause>,
+per <stem>[, <stem>]; no design change.` wrapped at `FOLD_WIDTH`, the scope the `§n`, `ACn` and `Sn` tokens of
+the records' `Departs from` tails or else the log's own section number, the clause `--says` or `FOLD_CLAUSE`.
+It writes no other byte, each line keeping its own ending: the header keeps its own, and each entry line takes
+the ending of the line it follows. It commits nothing and renders no index. It folds only its own unit's
+revision, a `Departs from` of `<unit>@rev-<N>` for the file name's unit; THE ADDRESS ROUTES, another unit,
+another build's unit, a build slug or a clause, each exit 1 with one `FOLD_KEY` line naming the address, for
+the spec writer. It admits only a record reading `Hand-off: spec-revised` with `Risk` editorial or additive,
+the one hand-off saying the spec's text already moved; any other record exits 1 with one `FOLD_KEY` line
+naming it. Its steps run in order: the record reads, the two-unit and two-build checks, the spec lookup, the
+already-folded check, routing, then the checks only its own write needs. Exit 2 refuses through one helper,
+each reason a `FOLD_REFUSALS` row, naming the record or the spec: an unreadable, misnamed or malformed record, a
+path outside the root, records of two units, builds or departed revisions, no spec or two, no status header or
+Revision log, a header rev other than `N`, a log naming some of the stems, an unnumbered log with no scope token,
+and a `--says` blank or spanning lines. Exit 3 is a retry, every stem already named, a routed record's
+included. Every exit but 0 writes nothing. NOT CHECKED: that the spec already carries each record's `After`,
+and the record's approval. `--fixture --plant fold` replays dFreeFlow's fold of deviation 15 from this
+repository's objects, printing `PASS fold replay`, or skips that replay aloud where they are absent, printing
+`SKIP fold replay` and no replay PASS line; and prints `PASS fold refusals` over its synthetic cases, which
+stage every address route, the digit-boundary rule, the section-number fallback, a mixed-ending spec and every
+`FOLD_REFUSALS` key, cross-checked against the keys the verb passes.
+
 `build_records.py read <path>` prints one record's fields and every refusal: exit 0 well-formed, 1 malformed,
 2 an unreadable path or a pending kind. A kind with a reader of its own is read by it; `exception` by
 `read_exception`; every other kind, `widen`, `leg-tail`, `flake` and `gate-health` among them, by
@@ -191,6 +218,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import textwrap
 
 sys.dont_write_bytecode = True
 
@@ -347,7 +375,36 @@ if set(KINDS) != set(TYPED_RECORD_KINDS):
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
 PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "red-fix-seen", "recommendation", "ask-door",
-          "door-header")
+          "door-header", "fold")
+#: THE SPEC FOLD (TOOL-dQuickFold-1): the revision-log entry's wrap width, the one width that reproduces every
+#: multi-line entry of dFreeFlow spec 3's section 9; the default clause, never a copy of a record's `After`; and
+#: the one stable line a caller keys on to route a record to the spec writer
+FOLD_WIDTH = 98
+FOLD_CLAUSE = "the spec already carries each record's After"
+FOLD_KEY = "the spec writer folds it"
+FOLD_SAY = "build-records: fold · "
+FOLD_ADMITS = (("Hand-off", "hand", ("spec-revised",)), ("Risk", "risk", ("editorial", "additive")))
+FOLD_LOG = re.compile(r"^## (?:(\d+)\. )?Revision log\s*$")
+FOLD_SCOPE = re.compile(r"(?<![A-Za-z0-9])(?:§\d+|AC\d+|S\d+)(?![A-Za-z0-9])")   # a scope token of a `Departs from` tail
+#: THE SPEC FOLD (TOOL-dQuickFold-5 S4): every exit-2 reason of `write_spec_fold`, keyed by name, its
+#: values `str.format` fields; the fold plant stages each key and cross-checks the set against the verb
+FOLD_REFUSALS = {
+    "says": "--says is blank or spans lines: the entry's clause is one line",
+    "outside": "lies outside the root {root}",
+    "not-deviation": "is no deviation record: its name is not <date>-build-<unit id>-deviation-<n>.md in a "
+                     "build's build/ folder",
+    "unreadable": "cannot be read: {exc}",
+    "malformed": "is malformed: {field} {why}",
+    "two-units": "records of two units: {first} in {first_path}, {other} in {other_path}",
+    "two-builds": "records of two builds: {first} in {first_path}, {other} in {other_path}",
+    "two-revs": "records of two departed revisions: {first} in {first_path}, {other} in {other_path}",
+    "spec-count": "{count} specs under the {build} build's spec/ folder define {unit}, not one{listed}",
+    "no-header": "holds no status header",
+    "no-log": "holds no Revision log heading",
+    "partial": "its Revision log names {named} and not {unnamed}",
+    "header-rev": "the header reads rev-{header} and the records depart from rev-{rev}",
+    "no-scope": "no record names a section and its Revision log heading is unnumbered",
+}
 SHA40 = re.compile(r"[0-9a-f]{40}")
 #: how many taken `<n>` the mint steps past before it refuses (TOOL-dTotalRecall-43 S43), a bound, not a measure
 MINT_RETRIES = 64
@@ -2358,6 +2415,454 @@ def check_ask_plant():
     return bad, cases[0]
 
 
+def read_fold_spec(root, build, unit):
+    """The spec paths, repo-relative, under `<MEMORY_ROOT>/builds/<build>/spec/` at any depth whose
+    `tree_lib.parse_spec_h1` id is `unit`, sorted; `MEMORY_ROOT` and `FAMILIES` read by `read_design_conf`."""
+    from tree_lib import parse_spec_h1   # noqa: E402  the one predicate for the id a spec defines
+    conf = read_design_conf(root)
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").strip("/")
+    families = [p.split(":", 1)[1] for p in (conf.get("FAMILIES") or "").split() if ":" in p]
+    folder = pathlib.Path(root, memory_root, "builds", build, "spec")
+    found = []
+    for path in sorted(folder.rglob("*.md")) if folder.is_dir() else ():
+        rel = path.relative_to(root).as_posix()
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        hit = parse_spec_h1(rel, text.replace("\r\n", "\n"), memory_root, families)
+        if hit and hit[1] == unit:
+            found.append(rel)
+    return found
+
+
+def derive_fold_line(rev, date, scope, clause, stems):
+    """The revision-log entry of a fold, wrapped: `- rev-<rev> · <date> · <scope> · fold: <clause>, per
+    <stem>[, <stem>]; no design change.` at `FOLD_WIDTH`, a two-space continuation, no word or stem split."""
+    text = f"- rev-{rev} · {date} · {scope} · fold: {clause}, per {', '.join(stems)}; no design change."
+    return textwrap.wrap(text, width=FOLD_WIDTH, subsequent_indent="  ", break_long_words=False,
+                         break_on_hyphens=False)
+
+
+def write_spec_fold(root, paths, says=None):
+    """`build_records.py fold` (TOOL-dQuickFold-1 S1 to S5, TOOL-dQuickFold-5 S1 to S4): fold the deviation
+    records at `paths` into the one spec of the unit their file names name, a header rev bump and one
+    revision-log entry, writing no other byte; a record addressing anything else is routed with exit 1.
+    -> `(exit, lines)`: 0 folded, 1 a record the spec writer folds (`FOLD_KEY`), 2 refused, 3 already folded;
+    every exit but 0 writes nothing. NOT CHECKED: that the spec already carries each record's `After`, or
+    that the record's approval holds; both are read as the record states them."""
+    from deviation_join import ADDRESS_REV, read_record as read_deviation   # noqa: E402  the kind's reader
+    from legacy_ledger import _write_atomic   # noqa: E402  the kit's one temp-file-and-replace write
+    from tree_lib import HDR_RE   # noqa: E402  the status header grammar
+
+    def derive_refusal(what, key, **values):
+        return 2, [f"{FOLD_SAY}{what} · refused · {FOLD_REFUSALS[key].format(**values)}"]
+
+    def derive_other(key):
+        return next((r for r in records if r[key] != records[0][key]), None)
+
+    root = pathlib.Path(root).resolve()
+    shown = paths[0].replace("\\", "/")
+    if pathlib.Path(paths[0]).is_absolute() and pathlib.Path(paths[0]).resolve().is_relative_to(root):
+        shown = pathlib.Path(paths[0]).resolve().relative_to(root).as_posix()
+    if says is not None:
+        says = says.strip().removesuffix(".")
+        if says.splitlines() != [says] or not says.strip():
+            return derive_refusal(shown, "says")
+    records, seen = [], set()
+    for given in paths:
+        path = pathlib.Path(given)
+        if not path.is_absolute():
+            path = path if path.exists() or not (root / path).exists() else root / path
+        path = path.resolve()
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            return derive_refusal(given.replace("\\", "/"), "outside", root=root.as_posix())
+        if rel in seen:
+            continue
+        seen.add(rel)
+        if not derive_record_name("deviation").search(rel):
+            return derive_refusal(rel, "not-deviation")
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return derive_refusal(rel, "unreadable", exc=exc)
+        rec = read_deviation(rel, text)
+        if rec["malformed"]:
+            field, why = rec["malformed"][0]
+            return derive_refusal(rel, "malformed", field=field, why=why)
+        # the unit the verb acts on is the file name's; an address naming any other target is routed
+        rec["unit"] = rec["id"][len("0000-00-00-build-"):rec["id"].rindex("-deviation-")]
+        hit = ADDRESS_REV.fullmatch(rec["address"])
+        rec["rev"] = int(hit.group("n")) if hit and hit.group("unit") == rec["unit"] else None
+        records.append(rec)
+    first = records[0]
+    other = derive_other("unit")
+    if other:
+        return derive_refusal(first["path"], "two-units", first=first["unit"], first_path=first["path"],
+                              other=other["unit"], other_path=other["path"])
+    other = derive_other("build")
+    if other:
+        return derive_refusal(first["path"], "two-builds", first=first["build"], first_path=first["path"],
+                              other=other["build"], other_path=other["path"])
+    unit, build = first["unit"], first["build"]
+    specs = read_fold_spec(root, build, unit)
+    if len(specs) != 1:
+        return derive_refusal(first["path"], "spec-count", count=len(specs), build=build, unit=unit,
+                              listed=f": {', '.join(specs)}" if specs else "")
+    spec = specs[0]
+    raw = (root / spec).read_bytes().decode("utf-8")
+    # each line keeps its own ending: its `\r` before the `\n` is held beside it and written back
+    lines, cr = zip(*((p.removesuffix("\r"), p.endswith("\r")) for p in raw.split("\n")))
+    lines, cr = list(lines), list(cr)
+    head = next((i for i, ln in enumerate(lines) if HDR_RE.match(ln)), None)
+    log = next((i for i, ln in enumerate(lines) if FOLD_LOG.match(ln)), None)
+    end, number, section = 0, None, ""
+    if log is not None:
+        end = next((i for i in range(log + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+        number, section = FOLD_LOG.match(lines[log]).group(1), "\n".join(lines[log:end])
+    records.sort(key=lambda r: (r["id"][:10], r["n"]))
+    # a stem is named where no digit continues it, so deviation-1 is not read inside deviation-15
+    named = [r for r in records if re.search(r"(?<!\d)" + re.escape(r["id"]) + r"(?!\d)", section)]
+    if named and len(named) == len(records):
+        return 3, [f"{FOLD_SAY}{r['path']} · already folded · {spec} section {number or 'Revision log'} names "
+                   f"{r['id']}" for r in records]
+    if named:
+        return derive_refusal(spec, "partial", named=", ".join(r["id"] for r in named),
+                              unnamed=", ".join(r["id"] for r in records if r not in named))
+    routed = []
+    for r in records:
+        if r["rev"] is None:
+            routed.append(f"{FOLD_SAY}{r['path']} · {FOLD_KEY} · Departs from {r['departs']}, not {unit}@rev-<N>: "
+                          f"the verb folds only its own unit's revision")
+        elif any(r[k] not in allowed for _f, k, allowed in FOLD_ADMITS):
+            routed.append(f"{FOLD_SAY}{r['path']} · {FOLD_KEY} · Hand-off {r['hand']}, Risk {r['risk']}: the fold "
+                          f"rewrites a section")
+    if routed:
+        return 1, routed
+    if head is None:
+        return derive_refusal(spec, "no-header")
+    if log is None:
+        return derive_refusal(spec, "no-log")
+    other = derive_other("rev")
+    if other:
+        return derive_refusal(first["path"], "two-revs", first=f"rev-{first['rev']}", first_path=first["path"],
+                              other=f"rev-{other['rev']}", other_path=other["path"])
+    rev = first["rev"]
+    m = HDR_RE.match(lines[head])
+    if int(m.group("rev")) != rev:
+        return derive_refusal(spec, "header-rev", header=m.group("rev"), rev=rev)
+    scope = []
+    for r in records:
+        tail = re.search(r"\[([^\]]*)\]", r["departs"])
+        scope += [t for t in FOLD_SCOPE.findall(tail.group(1) if tail else "") if t not in scope]
+    if not scope:
+        if not number:
+            return derive_refusal(spec, "no-scope")
+        scope = [f"§{number}"]
+    date = max(r["id"][:10] for r in records)
+    entry = derive_fold_line(rev + 1, date, " ".join(scope), says or FOLD_CLAUSE, [r["id"] for r in records])
+    last = max(i for i in range(log, end) if lines[i].strip())
+    put = entry if last > log else ["", *entry]
+    lines[last + 1:last + 1] = put
+    cr[last + 1:last + 1] = [cr[last]] * len(put)   # an inserted line takes the ending of the line it follows
+    hdr = lines[head]
+    lines[head] = (hdr[:m.start("rev")] + str(rev + 1) + hdr[m.end("rev"):m.start("date")] + date
+                   + hdr[m.end("date"):])
+    out = "\n".join(ln + "\r" * ending for ln, ending in zip(lines, cr))
+    _write_atomic(root / spec, out.encode("utf-8"))
+    return 0, [f"{FOLD_SAY}{spec} · rev-{rev} -> rev-{rev + 1} · per {', '.join(r['id'] for r in records)}"]
+
+
+#: the fold plant's replay (TOOL-dQuickFold-1 S6): dFreeFlow spec 3 at rev-4 and at rev-5, deviation 15, the
+#: paths fold-3 (103e3e831) wrote them at, and the clause it wrote
+FOLD_BLOBS = {"before": "daea43fe3956104cfecb7203539c03f8119ec212", "after": "c6984824250d569a46142dc2db15b0548037a670",
+              "record": "e8247a81c8a40d64e7eead8293ba0aa16b4a1230"}
+FOLD_REPLAY = ("memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md",
+               "memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-15.md")
+FOLD_REPLAY_SAYS = ("each figure of the risks line, and the old budget, carries its own PINNED citation on its own "
+                    "line, and the rev-4 line names no figure")
+FOLD_DEFAULT_ENTRY = ("- rev-5 · 2026-12-14 · §5 §9 · fold: the spec already carries each record's After, per\n"
+                      "  2026-12-14-build-TOOL-dFreeFlow-3-deviation-15; no design change.\n")
+#: the plant's `fallback` entry (TOOL-dQuickFold-5 S5): the log's own section number, the newer file-name date,
+#: and a second line 97 characters wide, so a `FOLD_WIDTH` of 96 or less wraps it otherwise
+FOLD_SMALL_ENTRY = ("- rev-5 · 2026-01-03 · §9 · fold: the spec already carries each record's After, per\n"
+                    "  2026-01-02-build-TOOL-tFold-1-deviation-8, 2026-01-03-build-TOOL-tFold-1-deviation-9; no design\n"
+                    "  change.\n")
+
+
+def check_fold_plant():
+    """`--fixture --plant fold` (TOOL-dQuickFold-1 S6, AC1 to AC5): a scratch git repository holding dFreeFlow
+    spec 3 at rev-4 and deviation 15, read from the repository holding this kit, folded with fold-3's clause
+    and committed (`replay`, equal to the rev-5 blob outside the generated region), its diff (`body`), a
+    second fold over it (`retry`) and a fold with no `--says` (`default`); then, against small specs and
+    records written from one template each (TOOL-dQuickFold-5 S5), two records the spec writer folds, the
+    four address routes and the retry of a routed one, the digit-boundary rule, the section-number fallback
+    with its date and wrap rules, a mixed-ending spec, and one case per `FOLD_REFUSALS` key, every case
+    but the three that write comparing every spec's bytes before and after. The key cross-check last: the
+    table's keys, the keys staged, and the key literals `write_spec_fold` passes its refusal helper, with
+    one `return 2` in its source. NOT CHECKED: a key passed through a variable, which the literal scan
+    cannot read, and a refusal written without returning.
+    -> `(failures, refusal case names, skipped)`, `skipped` the why where the replay's blobs are absent."""
+    import ast
+    import contextlib
+    import inspect
+    import io
+    import string
+    import tempfile
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    from tree_lib import HDR_RE, SPEC_RECORDS_CLOSE, SPEC_RECORDS_OPEN, check_marker_line   # noqa: E402
+    bad, cases, names, staged = [], [0], [], set()
+    top = pathlib.Path(tempfile.mkdtemp(prefix="fold-")).resolve()
+
+    def run_git(*args):
+        return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c",
+                               "commit.gpgsign=false", "-c", "core.autocrlf=false", *args], cwd=str(top),
+                              capture_output=True, check=True).stdout
+
+    def run_fold(*argv):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            try:
+                rc = main(["fold", *argv, "--root", str(top)])
+            except SystemExit as exc:
+                rc = exc.code
+        return rc, buf.getvalue()
+
+    def read_specs():
+        return {p: p.read_bytes() for p in sorted((top / "memory/builds").glob("*/spec/*.md"))}
+
+    def run_case(argv):
+        return run_fold(*(str(top / a) if a.startswith("memory/") else a for a in argv))
+
+    def check_case(case, argv, rc, needles, key=None):
+        """One case writing nothing: its exit, its needles, and every spec's bytes as they were."""
+        cases[0] += 1
+        held = read_specs()
+        got = run_case(argv)
+        lack = [n for n in needles if n not in got[1]]
+        moved = [p.name for p, data in read_specs().items() if held.get(p) != data]
+        if got[0] != rc or lack or moved:
+            bad.append(f"{case}: exited {got[0]}, not {rc}; missing {lack}; spec(s) changed {moved}:"
+                       f" {got[1].strip()[:300]}")
+        print(f"build-records: fold · {case} · exit {got[0]}")
+        if case != "retry":   # the replay's own case, counted on its own PASS line
+            names.append(case)
+        staged.add(key)
+
+    def check_written(case, argv, spec, want, needles):
+        """One case folding `spec`: exit 0, its needles, `spec` equal to `want` where given and no other spec
+        moved; the spec's bytes restored after, so a later case reads the same template."""
+        cases[0] += 1
+        held = read_specs()
+        got = run_case(argv)
+        now = read_specs()
+        lack = [n for n in needles if n not in got[1]]
+        moved = [p.name for p, data in now.items() if held.get(p) != data and p != top / spec]
+        wrong = want is not None and now.get(top / spec) != want
+        if got[0] != 0 or lack or moved or wrong:
+            bad.append(f"{case}: exited {got[0]}, not 0; missing {lack}; other spec(s) changed {moved}"
+                       f"{'; the spec differs from its want' if wrong else ''}: {got[1].strip()[:300]}")
+        print(f"build-records: fold · {case} · exit {got[0]}")
+        names.append(case)
+        (top / spec).write_bytes(held[top / spec])
+
+    def derive_outside_region(data):
+        kept, inside = [], False
+        for ln in data.decode("utf-8").split("\n"):
+            if check_marker_line(ln, SPEC_RECORDS_CLOSE):
+                inside = False
+            if not inside:
+                kept.append(ln)
+            if check_marker_line(ln, SPEC_RECORDS_OPEN):
+                inside = True
+        return "\n".join(kept)
+
+    blobs = {}
+    for key, sha in FOLD_BLOBS.items():
+        p = subprocess.run(["git", "cat-file", "blob", sha], cwd=str(KIT), capture_output=True)
+        if p.returncode == 0:
+            blobs[key] = p.stdout
+    skipped = None if len(blobs) == len(FOLD_BLOBS) else (
+        f"blob(s) {', '.join(FOLD_BLOBS[k][:8] for k in FOLD_BLOBS if k not in blobs)} absent from the "
+        f"repository holding this kit")
+    small = "memory/builds/tFold/spec/2026-01-02-spec-TOOL-tFold-1.md"
+    folder = "memory/builds/tFold/build"
+
+    def derive_spec(unit, header=True, log="## 9. Revision log", named=""):
+        """A fixture spec from the one template: its H1, the status header at rev-4, a Revision log of one
+        entry with `named` after it, and a section 10; `header` or `log` falsy leaves that part out."""
+        status = "**Status:** CLOSED · rev-4 · 2026-01-02 · node d · Tier-2 · base 0123abcd\n\n" if header else ""
+        logged = f"{log}\n\n- rev-1 · 2026-01-01 · initial draft.\n{named}\n" if log else ""
+        return (f"# {unit} — a unit the fold plant folds into\n\n{status}{logged}## 10. Reuse audit\n\n"
+                "none\n").encode("utf-8")
+
+    def write_deviation(n, address, hand="spec-revised", risk="additive", unit="TOOL-tFold-1", date="2026-01-02",
+                        build="tFold", tail="§4"):
+        rel = f"memory/builds/{build}/build/{date}-build-{unit}-deviation-{n}.md"
+        fields = (("Departs from", f"{address} [{tail}]" if tail else address), ("Hand-off", hand),
+                  ("Before", "the spec said one thing"), ("After", "the code does another"),
+                  ("Cause", "builder discovery"), ("Reason", "the fold plant stages it"),
+                  ("Evidence", "the fold plant's constants"), ("Risk", risk), ("Approver", "author, the fold plant"),
+                  ("Follow-through", "usage spec-revised"), ("Caused-by", unit))
+        text = (f"# {unit} deviation {n} — a planted record\n\n**Serves:** deviation {unit}\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                + "".join(f"- **{k}:** {v}\n" for k, v in fields if v is not None))
+        (top / rel).parent.mkdir(parents=True, exist_ok=True)
+        (top / rel).write_bytes(text.encode("utf-8"))
+        return rel
+
+    def derive_needle(key):
+        """A refusal's reason text up to its first field, or its first literal where a field opens it."""
+        return next(lit for lit, *_ in string.Formatter().parse(FOLD_REFUSALS[key]) if lit.strip())
+
+    def derive_record_id(rel):
+        return pathlib.PurePosixPath(rel).stem
+
+    try:
+        spec_dir = "memory/builds/tFold/spec"
+        files = {".memory-tree.conf": b'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n',
+                 small: derive_spec("TOOL-tFold-1"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-2.md": derive_spec("TOOL-tFold-2"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-4.md": derive_spec("TOOL-tFold-4"),
+                 f"{spec_dir}/2026-01-03-spec-TOOL-tFold-4.md": derive_spec("TOOL-tFold-4"),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-5.md": derive_spec("TOOL-tFold-5", header=False),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-6.md": derive_spec("TOOL-tFold-6", log=None),
+                 f"{spec_dir}/2026-01-02-spec-TOOL-tFold-7.md": derive_spec("TOOL-tFold-7", log="## Revision log"),
+                 f"{folder}/2026-01-02-build-TOOL-tFold-1-red-fix-1.md":
+                     b"# TOOL-tFold-1 red-fix 1 - a record of another kind\n",
+                 f"{folder}/2026-01-02-build-TOOL-tFold-1-deviation-14.md": b"# TOOL-tFold-1 deviation 14 \xff\n"}
+        if not skipped:
+            files.update({FOLD_REPLAY[0]: blobs["before"], FOLD_REPLAY[1]: blobs["record"]})
+        for rel, data in files.items():
+            (top / rel).parent.mkdir(parents=True, exist_ok=True)
+            (top / rel).write_bytes(data)
+        recs = {"to-code": write_deviation(1, "TOOL-tFold-1@rev-4", "spec-to-code", "editorial"),
+                "loosening": write_deviation(2, "TOOL-tFold-1@rev-4", "spec-revised", "loosening"),
+                "rev": write_deviation(3, "TOOL-tFold-1@rev-3", "spec-revised", "editorial"),
+                "one": write_deviation(4, "TOOL-tFold-1@rev-4"),
+                "cross-unit": write_deviation(5, "`TOOL-tFold-2@rev-4`", risk="editorial"),
+                "foreign-build": write_deviation(6, "`TOOL-dOther-3@rev-4`"),
+                "7": write_deviation(7, "TOOL-tFold-1@rev-4"),
+                "71": write_deviation(71, "TOOL-tFold-1@rev-4"),
+                "8": write_deviation(8, "TOOL-tFold-1@rev-4", tail=None),
+                "9": write_deviation(9, "TOOL-tFold-1@rev-4", date="2026-01-03", tail=None),
+                "mixed": write_deviation(10, "TOOL-tFold-1@rev-4"),
+                "slug": write_deviation(11, "dFoldPlant"),
+                "clause": write_deviation(12, "cl-dFoldPlant-0001@0123abcd"),
+                "malformed": write_deviation(13, "TOOL-tFold-1@rev-4", risk=None),
+                "other-unit": write_deviation(15, "TOOL-tFold-2@rev-4", unit="TOOL-tFold-2"),
+                "other-build": write_deviation(16, "TOOL-tFold-1@rev-4", build="tOther"),
+                **{u: write_deviation(1, f"{u}@rev-4", unit=u, tail=None if u == "TOOL-tFold-7" else "§4")
+                   for u in ("TOOL-tFold-3", "TOOL-tFold-4", "TOOL-tFold-5", "TOOL-tFold-6", "TOOL-tFold-7")}}
+        run_git("init", "-q", "--template=")
+        run_git("add", "-A")
+        run_git("commit", "-qm", "the fold seed")
+        if not skipped:
+            spec, rec = FOLD_REPLAY
+            got = run_fold(str(top / rec), "--says", FOLD_REPLAY_SAYS + ".")
+            run_git("commit", "-qm", "the fold", "--", spec)
+            folded = run_git("cat-file", "blob", f"HEAD:{spec}")
+            cases[0] += 1
+            same = derive_outside_region(folded) == derive_outside_region(blobs["after"])
+            if got[0] != 0 or "rev-4 -> rev-5" not in got[1] or not same:
+                bad.append(f"replay: exited {got[0]} and the committed spec {'equals' if same else 'differs from'} "
+                           f"blob {FOLD_BLOBS['after'][:8]} outside the generated region: {got[1].strip()[:300]}")
+            print(f"build-records: fold · replay · exit {got[0]}")
+            diff = run_git("diff", "-U0", "HEAD~1", "HEAD", "--", spec).decode("utf-8").split("\n")
+            minus = [ln[1:] for ln in diff if ln.startswith("-") and not ln.startswith("---")]
+            plus = [ln[1:] for ln in diff if ln.startswith("+") and not ln.startswith("+++")]
+            cases[0] += 1
+            if (len(minus) != 1 or not HDR_RE.match(minus[0]) or len(plus) < 2 or not HDR_RE.match(plus[0])
+                    or not plus[1].startswith("- rev-5 · ") or not all(ln.startswith("  ") for ln in plus[2:])):
+                bad.append(f"body: the replay's diff moves more than the header and one appended entry: "
+                           f"-{minus} +{plus}")
+            print(f"build-records: fold · body · {len(minus)} line(s) out, {len(plus)} in")
+            check_case("retry", [rec], 3, ["already folded", rec])
+            (top / spec).write_bytes(blobs["before"])
+            got = run_fold(str(top / rec))
+            after = derive_outside_region(blobs["after"])
+            entry = after[after.index("- rev-5 · "):after.index("\n\n## 10. ")] + "\n"
+            want = after.replace(entry, FOLD_DEFAULT_ENTRY, 1)
+            cases[0] += 1
+            if got[0] != 0 or derive_outside_region((top / spec).read_bytes()) != want:
+                bad.append(f"default: exited {got[0]} and the entry is not the FOLD_CLAUSE entry byte for byte: "
+                           f"{got[1].strip()[:300]}")
+            print(f"build-records: fold · default · exit {got[0]}")
+            run_git("checkout", "-q", "--", spec)
+        held = (top / small).read_bytes()
+        for case, argv, rc, needles in (
+                ("spec-writer, spec-to-code", [recs["to-code"]], 1, [FOLD_KEY, recs["to-code"]]),
+                ("spec-writer, loosening", [recs["loosening"]], 1, [FOLD_KEY, recs["loosening"]]),
+                ("cross-unit", [recs["cross-unit"]], 1, [FOLD_KEY, "TOOL-tFold-2@rev-4", "TOOL-tFold-1@rev-<N>"]),
+                ("foreign-build", [recs["foreign-build"]], 1, [FOLD_KEY, "TOOL-dOther-3@rev-4"]),
+                ("slug", [recs["slug"]], 1, [FOLD_KEY, "Departs from dFoldPlant [§4]"]),
+                ("clause", [recs["clause"]], 1, [FOLD_KEY, "cl-dFoldPlant-0001@0123abcd"])):
+            check_case(case, argv, rc, needles)
+        # the routed record's retry: the already-folded check runs before routing
+        (top / small).write_bytes(derive_spec("TOOL-tFold-1", named=f"- rev-4 · 2026-01-02 · §4 · per "
+                                                                     f"{derive_record_id(recs['slug'])}.\n"))
+        check_case("slug-folded", [recs["slug"]], 3, ["already folded", recs["slug"]])
+        # a stem is named only where no digit continues it: deviation-7 is not read inside deviation-71
+        (top / small).write_bytes(derive_spec("TOOL-tFold-1", named=f"- rev-4 · 2026-01-02 · §4 · per "
+                                                                     f"{derive_record_id(recs['71'])}.\n"))
+        check_written("digit-boundary", [recs["7"]], small, None, ["rev-4 -> rev-5"])
+        check_case("partial", [recs["7"], recs["71"]], 2,
+                   ["refused", f"names {derive_record_id(recs['71'])} and not {derive_record_id(recs['7'])}"], "partial")
+        (top / small).write_bytes(held)
+        # no tail: the log's own section number, the newest file-name date, and the wrap at FOLD_WIDTH
+        want = held.decode("utf-8").replace("rev-4 · 2026-01-02", "rev-5 · 2026-01-03", 1)
+        check_written("fallback", [recs["8"], recs["9"]], small,
+                      want.replace("initial draft.\n", "initial draft.\n" + FOLD_SMALL_ENTRY, 1).encode("utf-8"),
+                      ["rev-4 -> rev-5"])
+        # one CRLF line, the header: it keeps its CRLF, the entry takes the LF of the line it follows
+        mixed = held.split(b"\n")
+        mixed[2] += b"\r"
+        (top / small).write_bytes(b"\n".join(mixed))
+        entry = "\n".join(derive_fold_line(5, "2026-01-02", "§4", FOLD_CLAUSE, [derive_record_id(recs["mixed"])])) + "\n"
+        want = b"\n".join(mixed).decode("utf-8").replace("rev-4 · 2026-01-02", "rev-5 · 2026-01-02", 1)
+        check_written("mixed-ending", [recs["mixed"]], small,
+                      want.replace("initial draft.\n", "initial draft.\n" + entry, 1).encode("utf-8"),
+                      ["rev-4 -> rev-5"])
+        (top / small).write_bytes(held)
+        for key, case, argv in (
+                ("says", "says, blank", [recs["one"], "--says", "  "]),
+                ("says", "says, spanning lines", [recs["one"], "--says", "one clause\nand a forged second line"]),
+                ("outside", "outside", [str(top.parent / f"{derive_record_id(recs['one'])}.md")]),
+                ("not-deviation", "not-deviation", [f"{folder}/2026-01-02-build-TOOL-tFold-1-red-fix-1.md"]),
+                ("unreadable", "unreadable", [f"{folder}/2026-01-02-build-TOOL-tFold-1-deviation-14.md"]),
+                ("malformed", "malformed", [recs["malformed"]]),
+                ("two-units", "two-units", [recs["one"], recs["other-unit"]]),
+                ("two-builds", "two-builds", [recs["one"], recs["other-build"]]),
+                ("two-revs", "two-revs", [recs["one"], recs["rev"]]),
+                ("spec-count", "spec-count, none", [recs["TOOL-tFold-3"]]),
+                ("spec-count", "spec-count, two", [recs["TOOL-tFold-4"]]),
+                ("no-header", "no-header", [recs["TOOL-tFold-5"]]),
+                ("no-log", "no-log", [recs["TOOL-tFold-6"]]),
+                ("header-rev", "header-rev", [recs["rev"]]),
+                ("no-scope", "no-scope", [recs["TOOL-tFold-7"]])):
+            check_case(case, argv, 2, ["refused", derive_needle(key)], key)
+    except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+        bad.append(f"the fixture could not be built: {exc}")
+    finally:
+        remove_tree(top)
+    # the key cross-check: the table, the keys staged, and the literals the verb passes its one refusal helper
+    source = inspect.getsource(write_spec_fold)
+    passed = {n.args[1].value for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Call)
+              and getattr(n.func, "id", None) == "derive_refusal" and len(n.args) > 1
+              and isinstance(n.args[1], ast.Constant)}
+    for key in sorted(set(FOLD_REFUSALS) - staged):
+        bad.append(f"refusal {key} has no case")
+    for key in sorted((passed | staged) - set(FOLD_REFUSALS) - {None}):
+        bad.append(f"refusal {key} is passed or staged and FOLD_REFUSALS lacks it")
+    for key in sorted(set(FOLD_REFUSALS) - passed):
+        bad.append(f"refusal {key} is in FOLD_REFUSALS and write_spec_fold never passes it")
+    spelled = len(re.findall(r"\breturn 2\b", source))
+    if spelled != 1:
+        bad.append(f"write_spec_fold spells `return 2` {spelled} times, not once in its refusal helper")
+    return bad, names, skipped
+
+
 def run_fixture(plant):
     """`--fixture --plant typed-kinds` (PLAY-dOrderedCharter-42 S4): one record of every kind of
     `TYPED_RECORD_KINDS`, read at run time, in a build folder of a scratch git repository under the host
@@ -2368,6 +2873,19 @@ def run_fixture(plant):
     from deviation_join import remove_tree, set_env_aside   # noqa: E402  the kit's fixture helpers
     from tree_lib import GIT_ENV_LEAKS, read_bindings        # noqa: E402
     unit, bad, written = "ARCH-tKinds-1", [], {}
+    if plant == "fold":   # TOOL-dQuickFold-1 S6: the replay of dFreeFlow's fold-3 and every refusal
+        with set_env_aside(GIT_ENV_LEAKS):
+            bad, names, skipped = check_fold_plant()
+        if skipped:   # a skipped replay prints no PASS line of its own, so an arm with no skip branch reds
+            print(f"build-records: SKIP fold replay — {skipped}, so its 4 cases are UNEXERCISED here")
+        for why in bad:
+            print(f"build-records: FAIL fold · {why}")
+        if bad:
+            return 1
+        print(f"build-records: PASS fold refusals — {len(names)} cases: {'; '.join(names)}")
+        if not skipped:
+            print("build-records: PASS fold replay — 4 cases: replay, body, retry, default")
+        return 0
     if plant in ("ask-door", "door-header"):   # TOOL-dTotalRecall-7, -19: a door's cases, each in a seed of its own
         with set_env_aside(GIT_ENV_LEAKS):
             bad, cases = check_ask_plant() if plant == "ask-door" else check_door_header_plant()
@@ -2669,6 +3187,11 @@ def main(argv):
     join.add_argument("joined", choices=("red-fix",))
     join.add_argument("--staged", action="store_true", help="grade HEAD alone against the records in the index")
     join.add_argument("--root", default=".")
+    fold = sub.add_parser("fold", help="fold spec-revised editorial or additive deviation records into their spec: "
+                                       "a rev bump and one revision-log entry")
+    fold.add_argument("records", nargs="+")
+    fold.add_argument("--says", help="the entry's clause, one line; default: " + FOLD_CLAUSE)
+    fold.add_argument("--root", default=".")
     seen = sub.add_parser("seen", help="list each red-fix record of a build's range whose leg is not seen green after it")
     seen.add_argument("seen", choices=("red-fix",))
     seen.add_argument("--build", required=True)
@@ -2682,7 +3205,13 @@ def main(argv):
     if args.plant:
         ap.error("--plant takes --fixture")
     if args.verb is None:
-        ap.error("a verb, new, read, join or seen, or --fixture --plant <case>")
+        ap.error("a verb, new, read, join, seen or fold, or --fixture --plant <case>")
+    if args.verb == "fold":
+        rc, lines = write_spec_fold(args.root, args.records, args.says)
+        if hasattr(sys.stdout, "reconfigure"):   # a caller keys on these lines: UTF-8 and LF whatever the host
+            sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        print("\n".join(lines))
+        return rc
     if args.verb in ("join", "seen"):
         root = pathlib.Path(args.root).absolute()
         rc, lines = (check_red_fix_join(root, args.staged) if args.verb == "join"

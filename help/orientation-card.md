@@ -11,6 +11,23 @@ The `node —` cell names your machine's row of the node registry: the row whose
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.
 
+The `tree —` cell names the tree the session-start payload's `cwd` resolves to: its toplevel,
+`worktree` or `primary`, and the branch, HEAD and dirt read there. So a desktop session started in a
+worktree gets a card naming that worktree, though its hooks run from the primary tree, and the
+scratch guard admits its commits there without a hand edit. With no payload, as for `--session`, or
+a `cwd` git places in no repository, the cell names the tree the verb runs in. The `now —` line and
+the `drift —` cell still read the tree the hook runs in.
+
+A session that resumes in, or moves to, another tree of the same repository re-points its card there
+with one command run in that tree: `manifest-check.sh --card --rebind --session <sid>`. It rewrites
+the `tree —` cell for that tree and the `READY` line's branch and `base` to that tree's branch and
+HEAD, so the scratch guard admits the session's commits there, and keeps every other part of the
+card; the `## pockets` section is re-derived, as at every write. It prints
+`rebound — <card file> · tree <old> → <new>`. It refuses, leaving the card as it was, a card that
+does not exist, one that holds other than one `READY` line, one whose `READY` line carries no
+`<branch> · base <sha>` pair, a tree with no commit, and, with exit 1, a card still reading
+`READY — none yet`, which has no kickoff to re-point: run `/session-kickoff` there instead.
+
 ## The retrofit cell
 
 The `retrofit —` cell, directly below `health —`, shows how much legacy each ledger population still
@@ -119,6 +136,12 @@ card — dExample · step unrecorded · published 2026-11-19T10:00:00+0000 · by
 Below that line come the card's cells, rendered afresh, then your session card's `## task`,
 `## route` and `READY` line. The card has the same cap as the session card, `CARD_CAP_BYTES`.
 
+A route's brief must be in the index, staged or committed, before the append takes the route.
+A brief you wrote and have not added is refused with `route R5 REFUSED`. The refusal names the
+remedy `git add -- '<path>'`, quoted, only for a brief under the build's `prompts/` or its `README.md`
+that is a plain relative path and a regular file in the tree, since only that brief is admitted once
+added; any other untracked brief gets the refusal alone.
+
 The card is written to each store the `card.store` policy key selects. All three are selected by
 default:
 
@@ -215,6 +238,12 @@ decides whether the build's card is published too: <!-- usage: policy:card.point
 - `at-transitions`: only your session card is rewritten; the build's card gets a fresh section at the
   next stage move.
 
+The read of the build's current item has its own bound, `CARD_BOUNDARY_BOUND`, 60 seconds by
+default, since the read runs the unattended driver's `--plan` and took up to 24.6 s on one node. A
+read past it prints `boundary — skipped: the position read did not answer within 60s
+(CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, and the section's `forks —` and
+`item —` lines read `skipped:` with the same reason.
+
 The verb's lines are reported to the session at the shell call after it finishes. Run
 `manifest-check.sh --card --pointers --build <slug> --session <sid>` to write the section by hand.
 A card the section would push past `CARD_CAP_BYTES` is not written and prints `card — pointers not
@@ -223,19 +252,41 @@ written: <n> bytes over the cap`.
 **With no item in flight.** While your session's card file reads `item — none`, the hooks hold each
 tool call to the `actions.free` policy key: <!-- usage: policy:actions.free c5786fdc -->
 
-- `read-only-probes` (the default): a read is admitted; a write, a commit, a push or an agent spawn
-  is refused.
+- `read-only-probes` (the default): a read is admitted, and so are the two acts below. Any other
+  write or commit, and every push and agent spawn, is refused.
 - `item-reads-only`: every call is refused except the two commands that move the session to its next
   item, the loop kit's position engine (`position.py <slug> --boundary <pointer>`) and the kickoff
   checker (`manifest-check.sh --card --boundary`).
 - `recorded-anything`: every call is admitted, and each one the default would refuse is written as one
   line to `gov-free-actions.log` in the repository's git directory.
 
+Under `read-only-probes` two acts need no item, so a run that has handed off, or whose position names
+no item, can still do them:
+
+- **A red fix.** While the [red-fix lane](red-fix-lane.md) is open, a file outside the builds' records
+  may be written and committed.
+- **The records of the build your card routes.** Any file below `<memory root>/builds/<build>/` may be
+  written and committed, with the generated indexes the memory-tree kit re-renders beside it.
+
+Every path the call names must be covered, so another build's records are refused under either. Only
+a real device is left out: `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`, and
+`NUL` or `CON`. Any other target, such as `/dev/zero` or `/dev/../<path>`, is judged where the shell
+writes it, so a record written beside it does not carry the call. A call whose only target is a
+device names no path and is refused. A commit is judged by what is staged. Stage first, then run `git commit -m <text>` in a call of its own:
+`git commit -a`, `--amend`, a path after the message and a `git add` on the same line are refused with
+that remedy. An admitted call prints one line naming what admitted it:
+
+```text
+scratch-guard: actions.free admits this Bash commit at item — none — the records of dExample
+```
+
 Once the line names an item, every call is admitted under all three values. A refusal names the
 value, the call and the build, and gives the remedy: run the act inside the item that owns it, or
-file it as an intake. A refused commit also lists every card precondition it does not meet (a real
+file it as an intake. Under the default, a refused write or commit also names the two admitted acts and
+the path, or the part of the command, that kept this one from being either. A refused commit also lists every card precondition it does not meet (a real
 READY line, the card's tree, a route naming a buildable unit, an item held), each with the command
-that meets it. A card file with no `## pointers` section holds no call to the key.
+that meets it. Under the default, a commit the two acts above cover needs no item, so one refused only for its READY line
+or its tree lists no `item` row. A card file with no `## pointers` section holds no call to the key.
 
 ## Finding the card on another session or machine
 
@@ -267,7 +318,9 @@ after the lookup a replay runs.
 ## What a rewrite of your card keeps
 
 Your kickoff's `## task`, `## route`, any other section it appended and its `READY` line are the
-part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them. Every
+part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them, and
+`--card --rebind` is the one writer besides it that changes the `READY` line, its branch and `base`
+alone. Every
 other writer re-renders what is derived and keeps that part byte for byte: the replay and its
 re-key, the lookup, the item boundary, `--card --pointers --session`, and `--card --write`. A
 follow and a publish write the build's card and never yours.

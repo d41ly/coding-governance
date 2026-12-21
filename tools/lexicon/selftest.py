@@ -6346,6 +6346,66 @@ with build_scratch_dir() as _td:
           f"rc={_ml_dark.returncode} {_ml_dark.stdout}{_ml_dark.stderr}")
 
 
+# ---- TOOL-dEarlyVerdict-6: `--staged`, the definitions a staged instrument ADDS over HEAD ----------
+#
+# One scratch history under BASE_CONF. An unborn HEAD first: a staged instrument holding an offender
+# verb and a banned-suffix type is refused naming both, with their lines. Restaged with a declared
+# verb it passes, one definition added. Then a committed instrument holding an offender: an edit to it
+# adds nothing, and `git mv` of it adds nothing either, because a rename is graded against its source.
+# Red on the base, where `--staged` is no mode and every run is the usage refusal, exit 2.
+with build_scratch_dir() as _td:
+    _r = Path(_td)
+    _git = lambda *a: subprocess.run(["git", *a], cwd=_r, capture_output=True, text=True, encoding="utf-8")  # noqa: E731
+    _git("init", "-q", "--template=", "-b", "main")
+    (_r / ".lexicon.conf").write_text(BASE_CONF, encoding="utf-8", newline="\n")
+    _sd = _r / "memory" / "builds" / "tX" / "build"
+    _sd.mkdir(parents=True)
+    _sp = "memory/builds/tX/build/zz-probe.py"
+
+    def run_staged(*paths):
+        got = subprocess.run([sys.executable, str(KIT / "lexicon.py"), "--staged", "--", *paths],
+                             cwd=_r, capture_output=True, text=True, encoding="utf-8")
+        return got.returncode, got.stdout + got.stderr
+
+    (_r / _sp).write_text("x = 1\n\ndef frobnicate_rows(): pass\n\nclass RowManager: pass\n",
+                          encoding="utf-8", newline="\n")
+    _git("add", "-A")
+    _st_new = run_staged(_sp)
+    (_r / _sp).write_text("def load_rows(): pass\n", encoding="utf-8", newline="\n")
+    _git("add", _sp)
+    _st_ok = run_staged(_sp)
+    _git("commit", "-qm", "base")
+    _so = "memory/builds/tX/build/old.py"
+    # Long enough that one appended comment keeps git's rename score far above its 50% floor.
+    (_r / _so).write_text('"""an instrument kept at the bytes that ran"""\n\n\ndef frobnicate_a(rows):\n'
+                          + "".join(f"    rows.append({_n})\n" for _n in range(12)) + "    return rows\n",
+                          encoding="utf-8", newline="\n")
+    _git("add", _so)
+    _git("commit", "-qm", "an instrument as it ran")
+    with open(_r / _so, "a", encoding="utf-8", newline="\n") as _fh:
+        _fh.write("# an unrelated comment\n")
+    _git("add", _so)
+    _st_edit = run_staged(_so)
+    _sm = "memory/builds/tX/build/moved.py"
+    _git("mv", _so, _sm)
+    _st_move = run_staged(_sm)
+check("dEV6 AC1: a staged new instrument's offender verb and banned-suffix type are refused, each "
+      "named with its line, over an unborn HEAD",
+      _st_new[0] == 1 and f"{_sp}:3 · frobnicate_rows ·" in _st_new[1]
+      and f"{_sp}:5 · RowManager ·" in _st_new[1] and "2 offender(s)" in _st_new[1], f"{_st_new}")
+check("dEV6 AC2: restaged with a declared verb it exits 0, one definition added",
+      _st_ok[0] == 0 and "1 definition(s) added · 0 offender(s)" in _st_ok[1], f"{_st_ok}")
+# A ZERO THAT READ SOMETHING: a path the index read missed prints its own line beside the same zero
+# summary, so each AC3 check also requires that no such line printed. The index read reaching the file
+# is what makes the HEAD read live: had HEAD's `frobnicate_a` gone unread, it would read as added.
+check("dEV6 AC3: an edit to a committed instrument holding an offender adds nothing and exits 0",
+      _st_edit[0] == 0 and "0 definition(s) added · 0 offender(s)" in _st_edit[1]
+      and "not in the index" not in _st_edit[1] and "not armed" not in _st_edit[1], f"{_st_edit}")
+check("dEV6 AC3: the same instrument moved by `git mv` is graded against its source and exits 0",
+      _st_move[0] == 0 and "0 definition(s) added · 0 offender(s)" in _st_move[1]
+      and "not in the index" not in _st_move[1] and "not armed" not in _st_move[1], f"{_st_move}")
+
+
 # ---- TOOL-aMendedFleet-6: the conf reader writes UTF-8 whatever the host's code page -----------
 #
 # `adopt-lexicon.sh` reads the glosses from `--print-rows` through a pipe. Outside Python's UTF-8

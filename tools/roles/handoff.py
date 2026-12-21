@@ -47,12 +47,14 @@ and only an `inline` task carries the blocks. Every route of today's one adapter
 key, the role and the file that carries its charter, since the charter would reach it twice. With no
 policy kit the render prints one `instructions.task-charter unread` note and takes `when-not-static`.
 THE HANDED POLICY KEYS (TOOL-dFreeFlow-13): each key of `roles_lib.HANDED_POLICY_KEYS` whose backticked
-spelling the role's rendered text holds is handed in the task as an authored `material` block, `### <key>`, a
+spelling the role's rendered text holds, as `roles_lib.scan_cited_keys` finds it and an overlay unit's text
+included, is handed in the task as an authored `material` block, `### <key>`, a
 blank line and the value `roles_lib.read_policy_setting` answers with its catalogue default, so a builder
 rendered here finds the `build.divergence` value its text names. The block carries no fact line, so a policy
 edit after the render refuses nothing at the spawn; with no policy kit no block is written; a refused read
 refuses the render as the reader raises it. `render_policy_blocks` writes them, and the catalogue checker's
-R17 grades the tuple against the roles' citations.
+R17 grades the tuple against the citations of gov's own role text, found by the same function; a key an overlay
+unit cites adds no member to the tuple, and one no route hands is a note there (TOOL-dGradedGrowth-2).
 Where the playbook kit's document registry reads, each block sits in the envelope of its level
 (PLAY-dOrderedCharter-5 S2), opened under its section's heading: the `## Role` body in the agent file's row,
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
@@ -113,7 +115,8 @@ writer's own, `--allowance` too, and the prompt writer's marker carries `item=-`
 error. `--framed-by` reads the prompt writer's return off its own transcript, `read_framing`, and refuses with
 exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, no session, no
 `agent-<id>.jsonl` in its `subagents` folder, a `.meta.json` type other than `gov-prompt-writer`, a first record
-opening with no marker of a `gov-prompt-writer` work order of this build, no return text, a return
+opening with no marker of a `gov-prompt-writer` work order of this build, no return text (a `SubagentHandback`
+message counting as the agent's last assistant text, TOOL-dQuickFold-3), a return
 `roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
 task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:population`,
 `### framing:added` and `### framing:no-stop`, one per field the return carries, each verbatim, the first
@@ -159,7 +162,8 @@ is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`,
 charter (TOOL-aOrientedCast-17).
 
 `agent-return --agent <id>` prints one JSON object, `{"agent", "type", "text"}`: the agent's id, its
-`.meta.json` `agentType` and its last assistant text, its transcript `subagents/agent-<id>.jsonl` beside the
+`.meta.json` `agentType` and its last assistant text, a `SubagentHandback` message counting as that text
+(TOOL-dQuickFold-3), its transcript `subagents/agent-<id>.jsonl` beside the
 session `agents` finds, the id reaching a path only in `PATH_ID_RE`'s shape; exit 1 naming the id, the
 session or the transcript it does not find (TOOL-dBoundRoles-43 S56). The loop kit's `placement.py place
 --agent` runs it, so a placement is bound to the orientation scout's own words.
@@ -190,7 +194,8 @@ parses. Any other stop, a harness stage's whose return its stage schema grades, 
 path or an unreadable first record included, exits 0 printing nothing and writing no record, so it never
 reaches the retry count. Its role is the payload's `agent_type`, an `agent`-true slot of
 `roles_lib.load_roles`; a payload naming none prints nothing. Its return is the payload's
-`last_assistant_message`, else the last assistant text of that transcript, and its work order the
+`last_assistant_message`, else the last assistant text of that transcript, a `SubagentHandback` message
+counting as it, and its work order the
 marker the route test read.
 `roles_lib.check_return` grades the return; on defects, while the attempts recorded for the agent are
 fewer than the policy key `roles.retries`, read by `roles_lib.read_policy_setting` with its catalogue
@@ -410,6 +415,8 @@ CARD_FILE_REL = ".claude/orientation-card.md"
 LEDGER_TAIL = "-agent-ledger.md"
 UNKNOWN = "unknown"
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+#: TOOL-dQuickFold-3 S1: the harness's hand-back tool, whose `input.message` is a background agent's return.
+HANDBACK_TOOL = "SubagentHandback"
 SESSION_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 #: A run id or an agent id reaches a path only in this shape.
 PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -797,13 +804,11 @@ def read_handoff_mode(root):
 
 def render_policy_blocks(root, role_text):
     """The `### <key>` blocks the task hands for the policy keys the role cites (TOOL-dFreeFlow-13 S2): for each
-    member of `lib.HANDED_POLICY_KEYS`, in order, whose backticked spelling `role_text` holds, its heading, a blank
+    member of `lib.HANDED_POLICY_KEYS` `lib.scan_cited_keys` finds in `role_text`, in order, its heading, a blank
     line and the value `lib.read_policy_setting` answers with its catalogue default. A value of None, which no
     policy kit answers, adds no block; a refused read raises RolesError as the reader raises it."""
     blocks = []
-    for key in lib.HANDED_POLICY_KEYS:
-        if "`%s`" % key not in role_text:
-            continue
+    for key in lib.scan_cited_keys(role_text, lib.HANDED_POLICY_KEYS):
         value = lib.read_policy_setting(key, root, with_default=True)
         if value is not None:
             blocks.append("### %s\n\n%s" % (key, value))
@@ -1995,6 +2000,25 @@ def print_agent_return(root, session_arg, agent_id):
     print(json.dumps({"agent": agent_id, "type": got["type"], "text": got["last"]}, ensure_ascii=False))
 
 
+def derive_record_return(msg):
+    """The return one `assistant` record's `message` carries, or None (TOOL-dQuickFold-3 S1): the
+    `input.message` of its last `tool_use` block named HANDBACK_TOOL holding a string with a non-blank
+    character, else its text, the string content or its `text` blocks joined by newlines. A hand-back whose
+    `message` is no string, or is blank, adds nothing (S2): it is never coerced to text."""
+    content = msg.get("content")
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return None
+    for b in reversed(content):
+        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == HANDBACK_TOOL:
+            said = b.get("input").get("message") if isinstance(b.get("input"), dict) else None
+            if isinstance(said, str) and said.strip():
+                return said
+    return "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
+                     and isinstance(b.get("text"), str))
+
+
 def load_agent_transcript(path):
     """What one agent's transcript and the `.meta.json` beside it record, each None when nothing does:
     `type` and `description` from the meta; `effort` and `model`, the last `assistant` record's
@@ -2002,9 +2026,11 @@ def load_agent_transcript(path):
     the sum over distinct `message.id` values of the largest `output_tokens`, because one response
     is split into records each carrying its usage as it streamed, which is the run-log kit's
     per-request rule; `files`, the set of distinct paths its WRITE_TOOLS uses name; and `first` and `last`
-    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and of
-    its last `assistant` record carrying any, a record's text its `message.content` string or the `text` of
-    its content blocks of type `text` joined by newlines. The one walk of an agent transcript: every reader,
+    (TOOL-dBoundRoles-43 S55), the text of its first `user` record, the prompt the agent was handed, and the
+    return of its last `assistant` record carrying one, `derive_record_return`'s: a `SubagentHandback`
+    message, else the record's text, its `message.content` string or the `text` of its content blocks of type
+    `text` joined by newlines, so a later hand-back wins over an earlier text and a later text over an earlier
+    hand-back (TOOL-dQuickFold-3 S1). The one walk of an agent transcript: every reader,
     `check-return`, `--framed-by` and `agent-return` among them, takes its fields from here."""
     out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last"))
     out["files"] = set()
@@ -2035,16 +2061,14 @@ def load_agent_transcript(path):
         except (KeyError, AttributeError, TypeError, ValueError):
             pass
         msg = rec.get("message")
-        content = msg.get("content") if isinstance(msg, dict) else None
-        if isinstance(content, list):
-            content = "\n".join(b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"
-                                and isinstance(b.get("text"), str))
-        if isinstance(content, str) and rec.get("type") == "user" and out["first"] is None:
-            out["first"] = content
-        elif isinstance(content, str) and rec.get("type") == "assistant" and content.strip():
-            out["last"] = content
+        if rec.get("type") == "user" and out["first"] is None and isinstance(msg, dict):
+            # a `user` record carries no hand-back, so its return is its text, read as before
+            out["first"] = derive_record_return(msg)
         if rec.get("type") != "assistant" or not isinstance(msg, dict):
             continue
+        text = derive_record_return(msg)   # TOOL-dQuickFold-3 S1, S2
+        if isinstance(text, str) and text.strip():
+            out["last"] = text
         if isinstance(rec.get("effort"), str) and rec["effort"]:
             out["effort"] = rec["effort"]
         # ponytail: `<synthetic>` marks a record Claude Code wrote itself, which no model ran

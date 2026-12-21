@@ -360,7 +360,8 @@ SHAPES = (
     build_shape("timeout-native-spawns-native", 'timeout 2 "@PY@" -c "%s"' % PY_CHILD, "exit", False,
                 "a timeout reaches the native child of a native child", constructs=("timeout",)),
     build_shape("stop-native-child", NATIVE, "stop", False, "the stop's walk reaches a direct native child"),
-    build_shape("monitor-until-loop", "until [ -e /nonexistent ]; do sleep 1; done", "stop", False,
+    # `sleep 5`: a held read is two reads a tick apart, and a loaded host takes longer than `sleep 1` lives.
+    build_shape("monitor-until-loop", "until [ -e /nonexistent ]; do sleep 5; done", "stop", False,
                 "the stop's walk reaches a loop shell and the sleep it is in"),
     build_shape("stop-bash-native-grandchild", "bash -c '" + NATIVE + "; true'; true", "stop", True,
                 "a Git Bash child's Windows parent has ended, so the stop's walk loses its tree"),

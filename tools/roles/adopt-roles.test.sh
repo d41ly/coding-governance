@@ -169,7 +169,10 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
 # +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
-FLOOR_ASSERTIONS=265
+# +13 for arm 55's cases (TOOL-dGradedGrowth-1).
+# +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
+# +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
+FLOOR_ASSERTIONS=286
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -1691,27 +1694,30 @@ check_arm "arm 30 with the house file deleted and no key set, stage-efforts prin
 # ---- (ac3a to ac3c), and with the scorer `scouted-seam` and every variant keyed exiting 0 (ac3d); gov-builder's
 # ---- shapes cut to `single` while its stages run per-unit, one line naming both stages and the kind (ac4a),
 # ---- and the role index listing each role's shapes as its file declares them after a render (ac4b);
-# ---- closing-review's orientation `unit.orient.nothing` (ac6a), the four tags resolved over the fixture
-# ---- (ac6b), and the join printed unarmed with the playbook kit's unit reader moved away (ac6c). The failing
+# ---- closing-review's orientation `unit.orient.nothing` (ac6a), every tag resolved over the fixture, its count
+# ---- read from the copied catalogue by `tomllib` and above zero (ac6b, TOOL-dEarlyRed-2), and the join printed unarmed with the playbook kit's unit reader moved away (ac6c). The failing
 # ---- cases, owed at the close and not observed by the pass that wrote this: only explicit row caps bounded
 # ---- (ac2), the table read without its exactly-one rule (ac3a, ac3b), `shapes` read by no check (ac4a), and
 # ---- the tag graded by its shape alone (ac6a). WHAT IT DOES NOT CHECK: a twin entry's `of`, a `merge` value,
 # ---- a stage row's own `kind`, a judge file's content, or a scorer join with no workflows kit.
 build_fixture; _rc31=$?
 _tr31=$FX; [[ $FXK == */* ]] && _tr31=$FX/${FXK%/*}
-A31=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+A31=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys, tomllib
 fx, kit, tool_root, src = (pathlib.Path(a).resolve() for a in sys.argv[1:5])
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "GOV_DEFAULT_BRANCH"}
 def git(*a):
-    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env,
-                          capture_output=True, text=True).returncode
+    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env, capture_output=True, text=True).returncode
 def run(cwd, *a):
-    p = subprocess.run([sys.executable, "-B", *a], cwd=str(cwd), env=env, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    return p.returncode, p.stdout
+    p = subprocess.run([sys.executable, "-B", *a], cwd=str(cwd), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    run.err = p.stderr or ""; return p.returncode, p.stdout
 def check(*extra):
     rc, out = run(kit, "check_roles.py", "--root", str(fx), *extra)
     return rc, out, [ln for ln in out.splitlines() if ": R9 — " in ln]
+# The evidence of a failing case (TOOL-dEarlyRed-2 S6): after its `<case> 0` line, the exit code of the checker
+# or renderer it ran, any lead the case names, then its first three R9 lines, or its first three output lines
+# where it printed none, so a red names its cause and not only its label.
+def report(case, good, rc, out, r9=(), lead=()):
+    print("\n".join(["%s %d" % (case, int(bool(good)))] + ([] if good else ["    evidence %s: %s" % (case, ln) for ln in ["exit %s" % rc, *lead, *(list(r9) or out.splitlines() + run.err.splitlines())[:3]]])))
 homes = {}
 for home in ("policy", "playbook"):
     homes[home] = tool_root / home
@@ -1727,13 +1733,13 @@ ok = git("symbolic-ref", "HEAD", "refs/heads/main") == 0 and git("add", "-A") ==
     and git("commit", "-q", "--allow-empty", "-m", "limit 6") == 0
 table, role = kit / "workflows.toml", kit / "agents" / "gov-builder.agent.md"
 held, role_held = table.read_text(encoding="utf-8"), role.read_text(encoding="utf-8")
+tags = {w[f] for w in tomllib.loads(held).get("workflow", []) for f in ("checklist", "orientation") if isinstance(w.get(f), str)} - {"none"}
 rc, out, r9 = check("--write")
-print("ac6b %d" % int(ok and rc == 0 and not r9 and "4 unit tag(s) resolved" in out))
+report("ac6b", ok and rc == 0 and not r9 and len(tags) > 0 and "%d unit tag(s) resolved" % len(tags) in out, rc, out, r9, ["expected %d unit tag(s) resolved" % len(tags)])
 table.write_text(held.replace("kind = \"panel\"\nfan = 5\ncap = 5", "kind = \"panel\"\nfan = 5\ncap = 9", 1), encoding="utf-8")
 rc, out, r9 = check()
-print("ac2 %d" % int(rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("panel", "9", "runtime.agents-in-flight"))))
-EXP = ("[workflow.experiment]\ncases = \"fx-cases.json\"\nvariants = [\"base\", \"house-index\"]\nfan = 4\n%s"
-       "reruns = { \"base.medium\" = 3, \"house-index.medium\" = 3%s }\n\n")
+report("ac2", rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("panel", "9", "runtime.agents-in-flight")), rc, out, r9)
+EXP = ("[workflow.experiment]\ncases = \"fx-cases.json\"\nvariants = [\"base\", \"house-index\"]\nfan = 4\n%sreruns = { \"base.medium\" = 3, \"house-index.medium\" = 3%s }\n\n")
 def plant(names, extra=""):
     text = held.replace("roles = [\"gov-reuse-scout\"]\nkind = \"single\"",
                         "roles = [\"gov-reuse-scout\"]\nkind = \"experiment\"", 1)
@@ -1745,38 +1751,38 @@ for case, names, extra, needle in (("ac3a", SCORER + JUDGE, "", "both scorer and
                                    ("ac3b", "", "", "neither scorer nor judge"),
                                    ("ac3c", SCORER, ", \"ghost.medium\" = 1", "ghost.medium")):
     rc, out, r9 = plant(names, extra)
-    print("%s %d" % (case, int(rc == 1 and len(r9) == 1 and needle in r9[0])))
+    report(case, rc == 1 and len(r9) == 1 and needle in r9[0], rc, out, r9)
 rc, out, r9 = plant(SCORER)
-print("ac3d %d" % int(rc == 0 and not r9 and "no scorer factory answers" not in out))
+report("ac3d", rc == 0 and not r9 and "no scorer factory answers" not in out, rc, out, r9)
 table.write_text(held, encoding="utf-8")
 check("--write")
 role.write_text(role_held.replace("shapes: per-unit", "shapes: single", 1), encoding="utf-8")
 rc, out, r9 = check()
-print("ac4a %d" % int(rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("per-unit", "build.builder", "spec-write.builder"))))
+report("ac4a", rc == 1 and len(r9) == 1 and all(s in r9[0] for s in ("per-unit", "build.builder", "spec-write.builder")), rc, out, r9)
 role.write_text(role_held, encoding="utf-8")
-rc, _out = run(fx, str(kit / "render_agents.py"), "--write")
+rc, rout = run(fx, str(kit / "render_agents.py"), "--write")
 index = json.loads((fx / ".claude" / "roles.json").read_text(encoding="utf-8")).get("roles", {})
 declared = {}
 for path in (kit / "agents").glob("*.agent.md"):
     head = path.read_text(encoding="utf-8").split("\n---", 1)[0]
     m = re.search(r"(?m)^shapes: *(.*?)\r?$", head)
     declared[path.name[:-len(".agent.md")]] = [s.strip() for s in m.group(1).split(",")] if m else []
-print("ac4b %d" % int(rc == 0 and len(declared) > 1 and any(declared.values())
-                      and {s: r.get("shapes") for s, r in index.items()} == declared))
-table.write_text(held.replace("orientation = \"unit.orient.verifier-cold\"\nenforced-by = [\"spawn-guard.js spawn guard\"]",
-                              "orientation = \"unit.orient.nothing\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", 1),
-                 encoding="utf-8")
+listed = {s: r.get("shapes") for s, r in index.items()}
+report("ac4b", rc == 0 and len(declared) > 1 and any(declared.values()) and listed == declared, rc, rout, (),
+       ["%s: index %s, file %s" % (s, listed.get(s), declared.get(s)) for s in sorted(set(listed) | set(declared)) if listed.get(s) != declared.get(s)][:3])
+planted = held.replace("orientation = \"unit.orient.verifier-cold\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", "orientation = \"unit.orient.nothing\"\nenforced-by = [\"spawn-guard.js spawn guard\"]", 1)
+table.write_text(planted, encoding="utf-8")
 rc, out, r9 = check()
-print("ac6a %d" % int(rc == 1 and len(r9) == 1 and "unit.orient.nothing" in r9[0] and "no declared unit" in r9[0]))
+report("ac6a", rc == 1 and len(r9) == 1 and "unit.orient.nothing" in r9[0] and "no declared unit" in r9[0], rc, out, r9, ["the plant %s" % ("landed" if planted != held else "matched no entry")])
 table.write_text(held, encoding="utf-8")
 reader = homes["playbook"].joinpath("instruction_units.py")
 reader.rename(reader.with_suffix(".away"))
 rc, out, r9 = check()
 reader.with_suffix(".away").rename(reader)
-print("ac6c %d" % int(rc == 0 and not r9 and "the unit join is unarmed" in out and "units unarmed" in out))
+report("ac6c", rc == 0 and not r9 and "the unit join is unarmed" in out and "units unarmed" in out, rc, out, r9)
 ' "$FX" "$FX/$FXK" "$_tr31" "$HERE/.." 2>&1)
 A31=${A31//$'\r'/}
-check_arm "arm 31 over the fixture the four orientation and checklist tags resolve and no R9 line prints" \
+check_arm "arm 31 over the fixture every orientation and checklist tag the catalogue names resolves and no R9 line prints" \
    "$([ "$_rc31" = 0 ] && [[ $A31 == *'ac6b 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 31 the panel kind row capping 9 over a committed limit of 6 is one R9 line naming panel and the limit" \
    "$([[ $A31 == *'ac2 1'* ]] && echo 1 || echo 0)"
@@ -3345,14 +3351,27 @@ check_arm "arm 53 AC3 ...and gov-tester, whose text cites no policy key, renders
 [ "$A53" = $'builder |hand-back\ntester none' ] || { printf '    exit %s %s %s: %s\n' "$_rc53" "$_rc53_gov_builder" \
    "$_rc53_gov_tester" "${A53//$'\n'/ | }"; sed 's/^/    /' "$TMP_ROOT/a53.gov-builder.err" "$TMP_ROOT/a53.gov-tester.err"; }
 
-# ---- arm 54 (TOOL-dFreeFlow-13 AC4 AC5 AC6 AC7): R17 over a fixture holding the policy kit and a stub harness at each
-# ---- of the two harness paths whose stage rows spawn gov-builder, each stub spelling `build.divergence`. Clean, no R17
-# ---- line and the summary's `R17 1 citation(s) over 3 route(s)`; the fixture's tuple emptied, one R17 line naming
-# ---- gov-builder.agent.md; restored and the unit harness stub's spelling removed, one naming that stub, the workflow
-# ---- build and the stage builder; restored and `roles.no-spawn` added to the tuple, one naming roles_lib.py and that
-# ---- key. The failing case, owed at the close and not observed by the pass that wrote this: `check_roles` with R17's
-# ---- three halves removed, under which no planted case prints an R17 line. WHAT IT DOES NOT CHECK: a tuple member
-# ---- naming no catalogue key, or the unarmed note with no policy kit, which the spec's probes observe.
+# ---- arm 54 (TOOL-dFreeFlow-13 AC4 AC5 AC6 AC7, TOOL-dGradedGrowth-2 AC3 to AC7): every outcome of R17, over a fixture
+# ---- holding the policy kit and a stub harness at each of the two harness paths whose stage rows spawn gov-builder, each
+# ---- stub spelling `build.divergence`. One slice stages each case, restores what it planted and prints `<case> <0|1>`:
+# ----   clean      no R17 line, and the summary's `R17 1 citation(s) over 3 route(s)`
+# ----   emptied    the tuple emptied: one line naming gov-builder.agent.md
+# ----   unspelled  the unit harness stub's spelling gone: one line naming the stub, the workflow build, the stage builder
+# ----   uncited    `roles.no-spawn` and `no.such-key` added to the tuple: two lines naming roles_lib.py, the first key cited
+# ----              by no role and the second in no catalogue
+# ----   wrapped    a code span wrapped over two lines and then `roles.no-spawn`, appended to gov-tester's role file, a role
+# ----              no stage row spawns: one line naming that file and the key
+# ----   unarmed    the policy kit's directory renamed aside: no line, one `R17 unarmed` note, and the summary saying so
+# ----   overlay    a committed level-5 unit of gov-builder citing `build.worktree`: no line, one note naming the unit's tag,
+# ----              the key and the routes and no role file, and the clean case's summary segment
+# ----   excluded   `role.gov-builder` in a committed `instructions.exclude`: no line, and 0 citations over 0 routes
+# ---- The last two need the composition and the overlay read, so the slice copies in the whole kits arm 46 names before
+# ---- them, commits, and resets to that commit after each. The failing cases, owed at the close and not observed in this
+# ---- suite by the passes that wrote them: emptied, unspelled and uncited under `check_roles` with the half each names
+# ---- removed, uncited under the catalogue branch removed, unarmed under the note's append removed; wrapped, overlay and
+# ---- excluded under the code before TOOL-dGradedGrowth-2, R17 reading a one-line regex over the composed roles' whole
+# ---- renders. WHAT IT DOES NOT CHECK: that a role obeys a handed value or a harness hands the key it spells; a key cited
+# ---- outside backticks or declared by the overlay alone; a policy kit holding no `catalogue.toml`; one unit selecting two roles.
 build_fixture; _rc54=$?
 write_fixture_policy '# arm 54' || _rc54=2
 _t54=$FX; [[ $FXK == */* ]] && _t54=$FX/${FXK%/*}
@@ -3360,55 +3379,107 @@ _h54=$("$PY" -B -c "$HARNESS_PAIRS_READ" "$HERE" 2>/dev/null | grep -m1 '/unatte
 _h54=${_h54%/*}; [ -n "$_h54" ] || _rc54=2
 mkdir -p "$_t54/$_h54" && printf '%s\n' '// stub: reads build.divergence' > "$_t54/$_h54/unattended-build.js" \
   && cp "$_t54/$_h54/unattended-build.js" "$_t54/$_h54/unattended-unit.js" || _rc54=2
-A54=$("$PY" -B -c 'import pathlib, subprocess, sys
-fx, kit, tools = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+A54=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+fx, kit, tools, source = (pathlib.Path(p).resolve() for p in (*sys.argv[1:4], sys.argv[5]))
 lib, unit = kit / "roles_lib.py", tools / sys.argv[4] / "unattended-unit.js"
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+def git(*args):
+    return subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True, env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 def grade():
     p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = p.stdout.splitlines()
-    return [ln for ln in lines if ": R17 — " in ln], [ln for ln in lines if ln.startswith("roles: graded ")]
-def plant(path, old, new):
+    return ([ln for ln in lines if ": R17 — " in ln], "".join(ln for ln in lines if ln.startswith("roles: graded ")),
+            [ln for ln in lines if ln.startswith("roles: note: ") and ("R17" in ln or "cites the policy key" in ln)])
+def plant(path, old, new):  # with no `old`, `new` is appended
     before = path.read_bytes()
     text = before.decode("utf-8")
-    if old not in text:
-        return before, False
-    path.write_bytes(text.replace(old, new).encode("utf-8"))
-    return before, True
-got, summary = grade()
-print("clean %d" % int(not got and len(summary) == 1 and "; R17 1 citation(s) over 3 route(s);" in summary[0]))
-tuple_line = "HANDED_POLICY_KEYS = (\"build.divergence\",)"
-for case, path, new, want in (
-        ("emptied", lib, "HANDED_POLICY_KEYS = ()", ("agents/gov-builder.agent.md", "`build.divergence`")),
-        ("unspelled", unit, None, ("unattended-unit.js", "workflow build", "stage builder")),
-        ("uncited", lib, "HANDED_POLICY_KEYS = (\"build.divergence\", \"roles.no-spawn\")", ("roles_lib.py", "`roles.no-spawn`"))):
-    old = tuple_line if path == lib else "build.divergence"
-    before, ok = plant(path, old, new if new is not None else "build.elsewhere")
+    path.write_bytes((text.replace(old, new) if old else text + new).encode("utf-8"))
+    return before, not old or old in text
+def say(case, ok, *got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % " | ".join(map(str, got)))
+clean = "; R17 1 citation(s) over 3 route(s);"
+got, summary, notes = grade()
+say("clean", not got and clean in summary, got, summary)
+tuple_line, builder = "HANDED_POLICY_KEYS = (\"build.divergence\",)", "gov-" + "builder"
+tester = kit / "agents" / "gov-tester.agent.md"
+for case, path, old, new, want in (
+        ("emptied", lib, tuple_line, "HANDED_POLICY_KEYS = ()", [("agents/gov-builder.agent.md", "`build.divergence`")]),
+        ("unspelled", unit, "build.divergence", "build.elsewhere", [("unattended-unit.js", "workflow build", "stage builder")]),
+        ("uncited", lib, tuple_line, tuple_line.replace(",)", ", \"roles.no-spawn\", \"no.such-key\")"),
+         [("roles_lib.py", "`roles.no-spawn`, which no citation names"),
+          ("roles_lib.py", "`no.such-key`, which names no key of the policy catalogue")]),
+        ("wrapped", tester, None, "\nRun `one command\nover two lines` and read `roles.no-spawn` first.\n",
+         [(tester.name, "`roles.no-spawn`")])):
+    before, ok = plant(path, old, new)
     try:
-        got, _summary = grade()
+        got, summary, notes = grade()
     finally:
         path.write_bytes(before)
-    print("%s %d" % (case, int(ok and len(got) == 1 and all(w in got[0] for w in want))))
-    if not (ok and len(got) == 1):
-        print("  got: %s" % " | ".join(got))
-' "$FX" "$FX/$FXK" "$_t54" "$_h54" 2>&1); A54=${A54//$'\r'/}
+    say(case, ok and len(got) == len(want) and all(w in ln for ln, ws in zip(got, want) for w in ws), got)
+aside = (shelf := next(tools.glob("*/catalogue.toml")).parent).rename(shelf.with_name(shelf.name + "-aside"))
+try:
+    got, summary, notes = grade()
+finally:
+    aside.rename(shelf)
+say("unarmed", not got and len(notes) == 1 and notes[0].startswith("roles: note: R17 unarmed") and "; R17 unarmed;" in summary,
+    got, notes, summary)
+for home in ("loop", "playbook", "memory-tree", "lib"):
+    shutil.copytree(source.parent / home, tools / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "the whole kits")
+base, tag = git("rev-parse", "HEAD"), "repo." + "fx-keys"
+def grade_planted(rel, text):  # the text appended to the file and committed, graded, then the fixture reset
+    with open(fx / rel, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    git("add", "-A")
+    git("commit", "-q", "--no-verify", "-m", "plant")
+    try:
+        return grade()
+    finally:
+        git("reset", "-q", "--hard", base)
+got, summary, notes = grade_planted(".governance/instructions.toml",
+    "\n[[unit]]\ntag = \"%s\"\nlevel = 5\ntype = \"adopter-rule\"\nscope = [\"role.%s\"]\nbudget = \"block\"\ntext = %s\n"
+    % (tag, builder, json.dumps("Read `build.worktree` first.")))
+say("overlay", not got and len(notes) == 1 and clean in summary and "%s.agent.md" % builder not in notes[0]
+    and all(w in notes[0] for w in ("#%s cites" % tag, "`build.worktree`", "handoff.py render to ", "the workflow build to ")),
+    got, notes, summary)
+got, summary, notes = grade_planted(".governance/policy.toml", "instructions.exclude = [\"role.%s\"]\n" % builder)
+say("excluded", not got and "; R17 0 citation(s) over 0 route(s);" in summary, got, summary)
+' "$FX" "$FX/$FXK" "$_t54" "$_h54" "$HERE" 2>&1); A54=${A54//$'\r'/}
 check_arm "arm 54 AC4 R17 over the fixture prints no R17 line and counts 1 citation over 3 routes" \
    "$([ "$_rc54" = 0 ] && [[ $A54 == *'clean 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 54 AC5 the fixture's tuple emptied, one R17 line names gov-builder.agent.md and build.divergence" \
    "$([[ $A54 == *'emptied 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 54 AC6 the unit harness stub's spelling removed, one R17 line names it, the workflow build and the stage builder" \
    "$([[ $A54 == *'unspelled 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names roles_lib.py and the uncited key" \
+check_arm "arm 54 AC7 roles.no-spawn and no.such-key added to the tuple, two R17 lines name roles_lib.py, one key cited by no role, one in no catalogue" \
    "$([[ $A54 == *'uncited 1'* ]] && echo 1 || echo 0)"
-[ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
+check_arm "arm 54 wrapped (TOOL-dGradedGrowth-2): a key cited after a code span wrapped over two lines is one R17 line naming gov-tester.agent.md" \
+   "$([[ $A54 == *'wrapped 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 unarmed (TOOL-dGradedGrowth-2): no policy kit, no R17 line, one unarmed note and the summary says R17 unarmed" \
+   "$([[ $A54 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 overlay (TOOL-dGradedGrowth-2): a key an overlay unit cites is one note naming the unit's tag, never an R17 line" \
+   "$([[ $A54 == *'overlay 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 excluded (TOOL-dGradedGrowth-2): gov-builder excluded by the repository, no R17 line and nothing graded" \
+   "$([[ $A54 == *'excluded 1'* ]] && echo 1 || echo 0)"
+[ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1\nwrapped 1\nunarmed 1\noverlay 1\nexcluded 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
 
-# ---- arm 55 (TOOL-dFreeFlow-14 AC8): R5's growth rule under `budgets.enforce = "warn"`. The fixture holds the policy
-# ---- kit with the key committed on `main`, pushed to a bare `origin` and fetched, so the compare base is `origin/main`'s
-# ---- tip. gov-spec-writer's source grown by a body line past its budget is one R5 defect naming the role, `grew from`
-# ---- and the base, exit 1; restored, with only its `budget:` lowered below its block, it is a `BUDGET WARN` note and
-# ---- exit 0. The failing case, owed at the close and not observed by the pass that wrote this: the growth rule cut
-# ---- from R5's warn branch, under which the grown role exits 0. WHAT IT DOES NOT CHECK: a base that does not resolve.
+# ---- arm 55 (TOOL-dFreeFlow-14 AC8, TOOL-dGradedGrowth-1): R5's growth rule under `budgets.enforce = "warn"`. The
+# ---- fixture holds the policy kit and a receipt reading `"mode": "source"`, without which no growth is graded, both
+# ---- committed on `main`, pushed to a bare `origin` and fetched, so the compare base is `origin/main`'s tip.
+# ---- gov-spec-writer's source grown by a body line past its budget is one R5 defect naming the role, `grew from` and
+# ---- the base, exit 1; restored, with only its `budget:` lowered below its block on a line LONGER than the one it
+# ---- replaces, it is a `BUDGET WARN` note and exit 0. The failing cases: the growth rule cut from R5's warn branch,
+# ---- under which the grown role exits 0, and the `BUDGET_KEY_RE` substitution cut from `measure_source_bytes`, under
+# ---- which the longer budget line is growth. The seventeen cases after them are described where they are staged.
+# ---- WHAT IT DOES NOT CHECK: growth an update merged into an adopter's file, a local edit the adoption recorded as
+# ---- gov's beyond the `pinned` case's row, or a kit directory moved since the base.
 build_fixture; _rc55=$?
+mkdir -p "$FX/.governance" && printf '%s\n' '{"mode": "source"}' > "$FX/.governance/install.json" || _rc55=2
 write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a55-origin.git" && cd "$FX" \
    && git remote add origin "$TMP_ROOT/a55-origin.git" && git push -q --no-verify origin main && git fetch -q origin) >/dev/null 2>&1 \
@@ -3423,11 +3494,116 @@ check_arm "arm 55 AC8 a role over its budget whose source grew since the base is
    "$([ "$_rc55" = 0 ] && [ "$rc" = 1 ] && [ "$(printf '%s\n' "$A55" | grep -c .)" = 1 ] && [[ $A55 == *gov-spec-writer* ]] \
       && [[ $A55 == *'grew from'*" since $_b55 "* ]] && echo 1 || echo 0)"
 [ "$rc" = 1 ] && [ -n "$A55" ] || { printf '    setup %s exit %s\n' "$_rc55" "$rc"; sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8; }
-sed 's/^budget: [0-9]*$/budget: 100/' "$TMP_ROOT/a55-role" > "$A55R"
+sed 's/^budget: [0-9]*$/budget: 0000000100/' "$TMP_ROOT/a55-role" > "$A55R"
 (cd "$FX" && "$PY" -B "$FXK/check_roles.py" > "$TMP_ROOT/a55.out" 2>&1); rc=$?
 check_arm "arm 55 AC8 ...and with only its budget lowered below its block, a BUDGET WARN note and exit 0" \
    "$([ "$rc" = 0 ] && grep -q 'BUDGET WARN — role-body · .*gov-spec-writer' "$TMP_ROOT/a55.out" && echo 1 || echo 0)"
 [ "$rc" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8
+# The thirteen cases TOOL-dGradedGrowth-1 adds and the four of TOOL-dGradedGrowth-11, staged and graded by one slice
+# printing `<case> <0|1>` each, the case that removes the remote last so that it blinds no other. Of the four, owned
+# and unattributed are red with their own test cut from `check_source_owned`, pinned with a `gov_oid` against `oid`
+# test added beside them, and git-dir with either half of the base read left inheriting: its GIT_DIR names an EMPTY
+# repository, since a clone of the origin holds the base and passes on both breaks, and it reads the R5 line, since R9
+# reds under a foreign GIT_DIR on any code. Red on the code before unit 1: body-key, update,
+# update-crlf, no-receipt, no-row, lost, install and install-owned. Its other cases are red with one thing cut from
+# check_roles.py: crlf the carriage-return removal in `measure_source_bytes`, edited the hash comparison in
+# `check_source_owned`, new-role the b"" of `read_base_source`, outside and no-remote the reason on the warn line.
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; printf '\n'; "$PY" -B -c 'import hashlib, json, os, pathlib, re, subprocess, sys
+fx, kit, saved, origin, twin = (pathlib.Path(p).resolve() for p in sys.argv[1:6])
+role, receipt = kit / "agents/gov-spec-writer.agent.md", fx / ".governance/install.json"
+rel, home = role.relative_to(fx).as_posix(), kit.relative_to(fx).as_posix()
+clean, source = saved.read_bytes().replace(b"\r\n", b"\n"), receipt.read_bytes()  # one ending, whatever the checkout wrote
+line = b"A body line the source grew by since the compare base.\n"
+grown, low = clean + line * 80, re.sub(rb"(?m)^budget: [0-9]+", b"budget: 0000000100", clean)
+def git(*args):
+    return subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
+def render_crlf(data):
+    return data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+def render_receipt(*held, **fields):
+    rows = [{"path": rel, "sha256": hashlib.sha256(data).hexdigest(), **fields} for data in held]
+    return json.dumps({"schema": 4, "mode": "apply", "files": rows}).encode("utf-8")
+def stage_base(*paths):  # origin/main becomes a commit without the paths, and HEAD the commit on top that adds them
+    git("rm", "-r", "-q", "--cached", "--", *paths)
+    git("commit", "-q", "--no-verify", "-m", "base")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    git("add", "-A")
+    git("commit", "-q", "--no-verify", "-m", "branch")
+    return git("rev-parse", "refs/remotes/origin/main")[:8]
+def grade(case, body, held, reason=None, defect=None, root=fx, **env):  # one line: the case and 1 where it printed what it owes
+    role.write_bytes(body)
+    receipt.write_bytes(held) if held is not None else receipt.unlink()
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(root)], cwd=str(fx),
+                       env={**os.environ, **env}, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = p.stdout.split("\n")
+    red = [ln for ln in lines if ": R5 " in ln]
+    warn = [ln for ln in lines if ln.startswith("BUDGET WARN — role-body") and role.name in ln]
+    if defect:
+        ok = p.returncode == 1 and not warn and len(red) == 1 and role.name in red[0] and defect in red[0]
+    else:
+        said = "".join(warn).partition("; growth not graded: ")[2]
+        ok = p.returncode == 0 and not red and len(warn) == 1 and (reason in said if reason else not said)
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  exit %d: %s" % (p.returncode, " | ".join(red + warn) or (p.stdout + p.stderr)[-600:]))
+tip = git("rev-parse", "HEAD")
+def restore_base():
+    git("reset", "-q", "--mixed", tip)
+    git("update-ref", "refs/remotes/origin/main", tip)
+grade("crlf", render_crlf(low), source)
+grade("body-key", clean + b"budget: " + b"x" * 4096 + b"\n", source, defect="grew from")
+kept = "kit-owned source, its bytes the ones .governance/install.json records"
+grade("update", grown, render_receipt(grown), kept)
+grade("update-crlf", render_crlf(grown), render_receipt(grown), kept)
+grade("edited", grown + line, render_receipt(grown), defect="grew from")
+grade("owned", grown, render_receipt(grown, role="adopter-owned", evidence="declared"), defect="grew from")
+grade("unattributed", grown, render_receipt(grown, role="engine", evidence="unattributed"), defect="grew from")
+grade("pinned", grown, render_receipt(grown, role="engine", evidence="pinned", gov_oid="1" * 40, oid="2" * 40), kept)
+grade("no-receipt", grown, None, "no install receipt reads at .governance/install.json")
+grade("no-row", grown, render_receipt(), ".governance/install.json records no bytes for the source")
+role.write_bytes(grown)
+stage_base(rel)
+grade("new-role", grown, source, defect="grew from 0 to ")
+restore_base()
+blob = git("rev-parse", tip + ":" + rel)
+loose, aside = fx / ".git/objects" / blob[:2] / blob[2:], fx / ".git/a55-lost"
+loose.rename(aside)
+try:
+    grade("lost", grown, source, "git show failed at the base: ")
+finally:
+    aside.rename(loose)
+subprocess.run(["git", "clone", "-q", "-b", "main", str(origin), str(twin)], check=True, capture_output=True)
+grade("outside", grown, source, "lies outside the repository at ", root=twin)
+receipt.write_bytes(render_receipt(grown))
+base = stage_base(home, ".governance/install.json")
+grade("install", grown, render_receipt(grown), kept)
+grade("install-owned", grown, source, "the base %s holds no roles kit" % base)
+restore_base()
+other = twin.with_name("a55-empty")
+subprocess.run(["git", "init", "-q", str(other)], check=True, capture_output=True)
+grade("git-dir", grown, source, defect="grew from", GIT_DIR=str(other / ".git"))
+git("remote", "remove", "origin")
+grade("no-remote", grown, source, "no remote to compare against")
+' "$FX" "$FX/$FXK" "$TMP_ROOT/a55-role" "$TMP_ROOT/a55-origin.git" "$TMP_ROOT/a55-twin") > "$TMP_ROOT/a55.cases" 2>&1
+IFS= read -r -d '' A55C < "$TMP_ROOT/a55.cases"; A55C=${A55C//$'\r'/}; _a55=""
+_v=0; [[ $A55C == *$'\ncrlf 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC7 crlf: the same lowered budget in a CRLF working copy, a BUDGET WARN note grading no growth" "$_v"
+_v=0; [[ $A55C == *$'\nbody-key 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC6 body-key: a long body line opening budget: is growth, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nupdate 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC1 update: a longer body its receipt row records is kit-owned, not graded, exit 0" "$_v"
+_v=0; [[ $A55C == *$'\nupdate-crlf 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC1 update-crlf: ...and the same in a CRLF working copy" "$_v"
+_v=0; [[ $A55C == *$'\nedited 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC3 edited: one line past the bytes the receipt records is the adopter's growth, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nowned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC1 owned: a row the receipt records as adopter-owned is the adopter's growth, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nunattributed 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC1 unattributed: ...and so is a row no gov vintage explains" "$_v"
+_v=0; [[ $A55C == *$'\npinned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC2 pinned: a pinned row, its gov_oid and oid apart, is kit-owned, not graded, exit 0" "$_v"
+_v=0; [[ $A55C == *$'\nno-receipt 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-receipt: no install receipt, growth not graded and the warn line says so" "$_v"
+_v=0; [[ $A55C == *$'\nno-row 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-row: a receipt with no row for the role, growth not graded and the warn line says so" "$_v"
+_v=0; [[ $A55C == *$'\nnew-role 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC4 new-role: a role file the base lacks beside its kit grew from 0, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nlost 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC5 lost: the base's object for the role lost, growth not graded and git's failure named" "$_v"
+_v=0; [[ $A55C == *$'\noutside 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 outside: --root naming a second repository, growth not graded and the path named" "$_v"
+_v=0; [[ $A55C == *$'\ninstall 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC2 install: a branch installing the kit over a base without it, kit-owned, exit 0" "$_v"
+_v=0; [[ $A55C == *$'\ninstall-owned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC2 install-owned: ...and with a source receipt, the base named as holding no roles kit" "$_v"
+_v=0; [[ $A55C == *$'\ngit-dir 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC3 git-dir: GIT_DIR naming an empty repository, the same growth graded, one R5 defect" "$_v"
+_v=0; [[ $A55C == *$'\nno-remote 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-remote: origin removed, growth not graded and the missing remote named" "$_v"
+[ "$_a55" = 11111111111111111 ] || sed 's/^/    /' "$TMP_ROOT/a55.cases"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

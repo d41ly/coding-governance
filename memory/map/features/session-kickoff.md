@@ -18,7 +18,8 @@ workflow-scripts = []
 skill-engines = []
 rendered-skills = []
 gotcha-classes = ["shipped-checker-edit-is-an-adopter-contract-change.md", "msys-grep-counts-cr-on-every-line.md",
-  "global-set-and-never-read.md"]
+  "global-set-and-never-read.md", "remedy-probe-opens-an-unchecked-path.md",
+  "remedy-offered-before-the-check-that-refuses-it.md"]
 guides = ["SESSION-KICKOFF.md"]
 backlog-shards = []
 lexicon-verbs = []
