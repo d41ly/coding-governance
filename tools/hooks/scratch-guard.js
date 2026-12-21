@@ -230,10 +230,10 @@
  * payload's session and its route names a build; a role agent's payload carries the parent's session
  * id, so its acts read the parent's pointer. An instance key admits every act. At `item — none` the
  * policy key `actions.free` decides, read in process by `readPolicyValue`: `read-only-probes`, the
- * default and what an absent or refused read takes, with a NOTE, admits a `read` alone;
- * `item-reads-only` admits only a `read` made of the two boundary commands, `position.py` and
- * `manifest-check.sh` (`BOUNDARY_HEADS`); `recorded-anything` admits every act and appends each one
- * the default would refuse to `gov-free-actions.log` under the git common dir. The class is
+ * default and what an absent or refused read takes, with a NOTE, admits a `read`, and a `write` or `commit`
+ * of a red fix or of the routed build's records (`checkFreeRoutes`); `item-reads-only` admits only a `read`
+ * made of the two boundary commands (`BOUNDARY_HEADS`); `recorded-anything` admits every act and appends
+ * each one that is no `read` to `gov-free-actions.log` under the git common dir. The class is
  * `deriveActClass`'s, strongest first: push, commit, write, spawn, read. No card file, or one with no
  * `## pointers`, adds no arm and prints nothing; a card with pointers owned by another session or
  * routing no build admits with one `actions.free unarmed` line, and so does an armed card whose
@@ -265,7 +265,11 @@
  * `scratch-guard-prompt.fragment.json`, `writeSuiteGrant` reads the prompt the owner typed and, on a
  * line `slow suites: <name>[, <name>…]` or `slow suites: all` (`SUITE_PHRASE`), appends one grant
  * line to `<common dir>/suite-grants/<session id>.tsv`, which `check_suite_grant` reads. It never
- * blocks a prompt, prints nothing and exits 0 on a throw. `checkGrantWrite` refuses a Bash,
+ * blocks a prompt, prints nothing and exits 0 on a throw. A typed refusal of slow suites, `no slow
+ * suites` and the wordings `SUITE_REFUSALS` lists, on a line that is no `>` quotation, is recorded by
+ * `writeSuiteRefusal` in `<common dir>/suite-grants/refusals.log` for the session and its branch, and the
+ * session's grant file is emptied; a later phrase line lifts it, the prompt's last line deciding
+ * (TOOL-dSettledFork-5). gate-guard.js grants nothing while it stands. `checkGrantWrite` refuses a Bash,
  * PowerShell or write-tool write to a `suite-grants/` path, FIRST on each path, because a fixture
  * under the temp root is a sanctioned scratch root. It stops forgetting, not evasion: a grant
  * written by an interpreter, a heredoc or a path assembled at run time, a launch with `CLAUDECODE`
@@ -273,10 +277,10 @@
  */
 'use strict'
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.60 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.61 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.60' // gov:kit agent-cap@1.60 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.61' // gov:kit agent-cap@1.61 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -1295,16 +1299,22 @@ const CARD_PRECONDITION_KEYS = ['ready', 'tree', 'route', 'item']
  *  item   the card file's `item —` line holds an instance key (readItemPointer) → met
  * `ready` and `tree` are unjudged where no card reads or its header names `--card --replay`, `route`
  * where no card reads, and `item` wherever the actions.free arm would not refuse for the item: no card
- * file, no `## pointers`, another owner, no routed build, a missing, skipped or malformed line, or
- * `actions.free` reading `recorded-anything`. That key is read only at `item — none` and only where
- * `itemRefused` is not set, an absent or refused read being `read-only-probes` as the arm reads it.
+ * file, no `## pointers`, another owner, no routed build, a missing, skipped or malformed line,
+ * `actions.free` reading `recorded-anything`, or, under `read-only-probes`, a commit checkFreeRoutes
+ * covers (TOOL-dSettledFork-7 S3), its `what` that check's witness. That key is read only at
+ * `item — none` and only where `itemRefused` is not set, an absent or refused read being
+ * `read-only-probes` as the arm reads it. checkFreeRoutes is asked only where `payload` is given,
+ * deriveActClass reads it `commit`, and resolveRoleRoot over its `cwd` (then `env`'s
+ * `CLAUDE_PROJECT_DIR`) is `toplevel`, the root the arm itself reads; a refusal or a throw there leaves
+ * the row `unmet`, as the arm refuses on both. So a refused commit of the routed build's records lists
+ * no `item` row. checkOriented passes `payload` and `env` on its list read after a refusal alone.
  * `card` is readCard's answer where the caller holds one; without it the first row that needs the
  * stored card spawns that read. IT NEVER THROWS: each row's read sits in its own try, and a throw is
  * `unjudged` with the error's first line as `what`. WHAT IT DOES NOT CHECK: that the route's unit is
  * buildable, which is the write gate's question; that a listed command succeeds; a card file and a
  * stored card that disagree.
  */
-function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRefused }) {
+function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRefused, payload, env }) {
   const path = require('path')
   const want = keys || CARD_PRECONDITION_KEYS
   const sid = String(sessionId || '')
@@ -1369,7 +1379,16 @@ function readCardPreconditions({ sessionId, toplevel, common, card, keys, itemRe
       if (ptr.item.key) return { state: 'met', what: `the card file ${shown} holds the item ${ptr.item.key}`, command: '' }
       if (!itemRefused) {
         const read = readPolicyValue('actions.free', toplevel)
-        if (!read.absent && read.refused === undefined && read.value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
+        const value = read.absent || read.refused !== undefined ? 'read-only-probes' : read.value
+        if (value === 'recorded-anything') return buildUnjudgedRow('actions.free reads recorded-anything, which admits a commit at item — none')
+        if (value === 'read-only-probes' && payload && deriveActClass(payload) === 'commit') {
+          let covered = null
+          try {
+            const root = resolveRoleRoot(typeof payload.cwd === 'string' ? payload.cwd : '', env || {})
+            if (root && buildComparablePath(root) === here) covered = checkFreeRoutes(payload, 'commit', toplevel, ptr.build, env || {}).witness || null
+          } catch { covered = null }
+          if (covered) return buildUnjudgedRow(covered)
+        }
       }
       return { state: 'unmet', what: `the card file ${shown} holds no item in flight`, command: `bash ${readChecker()} --card --boundary --build ${ptr.build} --session ${sid}, or run the act inside the item that owns it` }
     },
@@ -1410,7 +1429,9 @@ function renderCardPreconditions(rows) {
  *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns on an admit) → witness;
  *     else deny, the refusal ending with renderCardPreconditions over all four rows, so the route and
  *     the item are read only once the commit is refused (KICK-aKeptRoute-2 S3, S5). That second read
- *     sits in a try of its own: a throw leaves the refusal standing with one line saying so
+ *     carries the payload and process.env, so the item row reads the commit as the actions.free arm
+ *     would (TOOL-dSettledFork-7 S3), and sits in a try of its own: a throw leaves the refusal standing
+ *     with one line saying so
  */
 function checkOriented(cmd, data) {
   const path = require('path')
@@ -1441,7 +1462,7 @@ function checkOriented(cmd, data) {
   if (auth) return { witness: `orientation exempt — ${auth.path} creates a build authorized-by: ${auth.mode}` }
   let list = ''
   try {
-    list = renderCardPreconditions(readCardPreconditions(asked))
+    list = renderCardPreconditions(readCardPreconditions({ ...asked, payload: data, env: process.env }))
   } catch (e) {
     list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
   }
@@ -1474,9 +1495,20 @@ function readConfKey(bytes, key) {
   return v
 }
 
-/** An MSYS drive spelling (`/c/x`) folded to the native one on Windows, case kept, for the walk. */
+/**
+ * An MSYS drive spelling (`/c/x`) folded to the native one on Windows, case kept, for the walk. On
+ * win32 a string opening with one `/`, not two, that holds a `.` or `..` segment is first resolved
+ * through path.posix.normalize, as Git Bash resolves it, so `/dev/../c/x` folds to `c:/x` where the
+ * shell writes it and not to `<drive>:/c/x` (TOOL-dSettledFork-7 S2). A UNC spelling keeps its two
+ * slashes, which the normalize would fold to one. Off win32 it is the identity, path.resolve already
+ * reading the dot segments where the shell does. The fold is lexical: a symlink among the segments
+ * is not followed, as path.resolve follows none.
+ */
 function buildNativePath(p) {
-  return process.platform === 'win32' ? String(p).replace(/^\/([A-Za-z])(\/|$)/, '$1:/') : String(p)
+  if (process.platform !== 'win32') return String(p)
+  let s = String(p)
+  if (/^\/(?!\/)/.test(s) && /(?:^|\/)\.\.?(?:\/|$)/.test(s)) s = require('path').posix.normalize(s)
+  return s.replace(/^\/([A-Za-z])(\/|$)/, '$1:/')
 }
 
 /** The common dir in comparable form, 8.3 names expanded, or '' when `start` walks to no `.git`. */
@@ -2075,6 +2107,39 @@ function checkRedLane(w) {
 }
 
 /**
+ * The lane's ONE READING (TOOL-dSettledFork-3 S1), which checkRouted asks on a product refusal and
+ * checkFreeRoutes on a path at `item — none`, so the two cannot answer differently. `hit` is
+ * resolveToplevel's answer for the tree. Returns `{ admit, why }`: checkRedLane's `{ witness }` or
+ * null, and the one line a refused or unknown key owes, '' otherwise.
+ */
+function readRedLane(hit, agentType) {
+  const path = require('path')
+  const top = hit.toplevel
+  // The worktree's OWN git dir, where the runner wrote, never the common dir.
+  let gitDir = hit.gitPath
+  if (hit.isFile) {
+    let m = null
+    try { m = /gitdir:\s*(.+)/.exec(require('fs').readFileSync(hit.gitPath, 'utf8')) } catch { m = null }
+    gitDir = m ? path.resolve(top, m[1].trim()) : ''
+  }
+  // THE CHEAP TESTS FIRST (TOOL-aNimbleMend-15 S14). The ledger and the role index are files; the key is
+  // a policy read that spawns git. So checkRedLane is asked once with the lane taken as on: with no red
+  // open, a broken index or a writer its steps 4 to 6 would not admit, the key is never read, which is
+  // every refusal of a tree with no open red.
+  const reds = readOpenReds(gitDir, top)
+  const index = loadRoleIndex(top)
+  const governed = index.state === 'absent' && checkRoleGoverned(top)
+  if (!checkRedLane({ agentType, index, governed, lane: { on: true, why: '' }, reds })) return { admit: null, why: '' }
+  const read = readPolicyValue('bar.inline-red-fixes', top)
+  const v = read.value
+  const lane = read.absent ? { on: true, why: 'NOTE — no policy kit resolves beside this hook, so bar.inline-red-fixes reads on' }
+    : read.refused !== undefined ? { on: false, why: read.refused }
+      : v === 'on' ? { on: true, why: '' } : v === 'off' ? { on: false, why: '' }
+        : { on: false, why: `bar.inline-red-fixes reads ${JSON.stringify(v)}, neither on nor off, so the red-fix lane is closed` }
+  return { admit: checkRedLane({ agentType, index, governed, lane, reds }), why: lane.on ? '' : lane.why }
+}
+
+/**
  * One policy key of the repository at `top`, read in process (KICK-dKeptSession-8 S5): `{ value }`
  * from the policy kit's `readPolicy`, the helper this file's resolvePolicyHelper names;
  * `{ absent: true }` where that names no file; `{ refused: <the throw's first line> }` on any throw.
@@ -2268,31 +2333,9 @@ function checkRouted(data, env) {
   // through untouched, so the key and the ledger are read on a refusal only.
   const checkLane = (verdict) => {
     if (!verdict || !verdict.deny) return verdict
-    // THE CHEAP TESTS FIRST (TOOL-aNimbleMend-15 S14). The ledger and the role index are files; the
-    // key is a policy read that spawns git. So checkRedLane is asked once with the lane taken as
-    // on: with no red open, a broken index or a writer its steps 4 to 6 would not admit, the
-    // refusal stands as composed and the key is never read, which is every refusal of a tree with
-    // no open red. A refused key read there appends no line.
-    // The worktree's OWN git dir, where the runner wrote, never the common dir.
-    let gitDir = mine.hit.gitPath
-    if (mine.hit.isFile) {
-      let m = null
-      try { m = /gitdir:\s*(.+)/.exec(fs.readFileSync(mine.hit.gitPath, 'utf8')) } catch { m = null }
-      gitDir = m ? path.resolve(top, m[1].trim()) : ''
-    }
-    const reds = readOpenReds(gitDir, top)
-    const index = loadRoleIndex(top)
-    const governed = index.state === 'absent' && checkRoleGoverned(top)
-    if (!checkRedLane({ agentType, index, governed, lane: { on: true, why: '' }, reds })) return verdict
-    const read = readPolicyValue('bar.inline-red-fixes', top)
-    const v = read.value
-    const lane = read.absent ? { on: true, why: 'NOTE — no policy kit resolves beside this hook, so bar.inline-red-fixes reads on' }
-      : read.refused !== undefined ? { on: false, why: read.refused }
-        : v === 'on' ? { on: true, why: '' } : v === 'off' ? { on: false, why: '' }
-          : { on: false, why: `bar.inline-red-fixes reads ${JSON.stringify(v)}, neither on nor off, so the red-fix lane is closed` }
-    const admit = checkRedLane({ agentType, index, governed, lane, reds })
-    if (admit) return admit
-    return !lane.on && lane.why ? { deny: `${verdict.deny}${lane.why}\n` } : verdict
+    const lane = readRedLane(mine.hit, agentType)
+    if (lane.admit) return lane.admit
+    return lane.why ? { deny: `${verdict.deny}${lane.why}\n` } : verdict
   }
   const card = sid ? readCard(mine.common, sid) : null
   if (!card || card.text === null) {
@@ -2338,6 +2381,15 @@ const WORKFLOW_RUNS_DIR = 'workflows'
 function resolveSessionDir(transcriptPath) {
   return buildNativePath(String(transcriptPath).replace(/\.jsonl$/i, ''))
 }
+/**
+ * A write target that names a real device and no file (TOOL-dSettledFork-7 S1): exactly `/dev/null`,
+ * `/dev/stdout`, `/dev/stderr`, `/dev/tty` and `/dev/fd/<digits>`, lower case since `/DEV/NULL` is a
+ * file on Linux, and `nul` or `con` in any case with no separator, as Windows reads them. Its two
+ * readers, checkFreeRoutes and checkShellWrites, set a match aside before placing it. Every other
+ * target, `/dev/zero`, `/dev/tcp/<host>/<port>` and one holding a `..` segment such as `/dev/../<path>`
+ * among them, is placed and judged, so a spelling the set misses errs toward a refusal.
+ */
+const DEVICE_NAME = /^(?:[Nn][Uu][Ll]|[Cc][Oo][Nn]|\/dev\/(?:null|stdout|stderr|tty|fd\/[0-9]+))$/
 /** The bound on the agent transcript's first record the allowance read takes, in bytes (TOOL-dBoundRoles-43 S39). */
 const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
 
@@ -2440,8 +2492,10 @@ function renderShellDeny(tool, t, shown, reason) {
  *  2. scanWriteTargets(cmd, cwd, tool_name) finds no target but a temp-root assignment → null, with no
  *     file read
  *  3. each target, with `~` and `$HOME` expanded; one still holding `$` or a backtick (a computed
- *     path, §8 F4), a relative one with no payload `cwd`, and a device name (`nul`, `con`, `/dev/…`)
- *     are not placed; the rest placed by resolveTargetPlace against the payload `cwd`:
+ *     path, §8 F4), a relative one with no payload `cwd`, and a real device (DEVICE_NAME: `nul`, `con`,
+ *     `/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/tty`, `/dev/fd/<n>`) are not placed; the rest,
+ *     `/dev/../<path>` and `/dev/zero` among them, placed by buildNativePath, which resolves an MSYS
+ *     spelling's dot segments on win32, and resolveTargetPlace against the payload `cwd`:
  *     a. in no repository, or one whose common dir is not the session's (`CLAUDE_PROJECT_DIR`, else
  *        `cwd`) → skipped: checkCommand's rules own it
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
@@ -2474,7 +2528,7 @@ function checkShellWrites(cmd, data, env) {
   for (const t of targets) {
     let v = String(t.value)
     if (home) v = v.replace(/^(?:~|\$\{HOME\}|\$HOME)(?=\/|\\|$)/, () => home)
-    if (/[$`]/.test(v) || v.startsWith('~') || /^(?:nul|con|\/dev\/.+)$/i.test(v)) continue
+    if (/[$`]/.test(v) || v.startsWith('~') || DEVICE_NAME.test(v)) continue
     const native = buildNativePath(v)
     if (!path.isAbsolute(native) && !cwd) continue
     const target = resolveTargetPlace(native, cwd)
@@ -3037,23 +3091,108 @@ const SUITE_GRANT_DIR = 'suite-grants'
 /** One phrase line: `slow suites: all` or `slow suites: <name>[, <name>…]`, the prefix matched ignoring case. */
 const SUITE_PHRASE = /^[ \t]*slow suites:[ \t]*([A-Za-z0-9][A-Za-z0-9._-]*(?:[ \t]*,[ \t]*[A-Za-z0-9][A-Za-z0-9._-]*)*)[ \t]*$/i
 
-/** The names the prompt's phrase lines grant, their union in first-seen order, `['all']` when any is `all`, or null. */
+/** TOOL-dSettledFork-5: the owner's refusal log under SUITE_GRANT_DIR; gate-guard.js spells the same name, pinned equal by its suite. */
+const SUITE_REFUSAL_LOG = 'refusals.log'
+/**
+ * A typed refusal of slow suites (TOOL-dSettledFork-5 S6), on a line that is no `>` quotation, in any
+ * case: `no`, `without`, `no more` or `no further`, an optional `any`, then `slow suite(s)`; `do not`,
+ * `don't` or `never`, then `run` or `start`, an optional `any`, `the` or `more`, then `slow suite(s)`;
+ * and `slow suites:` whose whole list is `none` or `no`. Matching too much only withholds a grant, so
+ * `no slow suites were run` refuses too. NOT READ: a refusal in other words or another language.
+ */
+const SUITE_REFUSALS = [
+  /(?:^|[^A-Za-z0-9_])(?:no(?:[ \t]+(?:more|further))?|without)[ \t]+(?:any[ \t]+)?slow[ \t]+suites?(?![A-Za-z0-9_])/i,
+  /(?:^|[^A-Za-z0-9_])(?:do[ \t]+not|don['\u2019]t|never)[ \t]+(?:run|start)[ \t]+(?:(?:any|the|more)[ \t]+)?slow[ \t]+suites?(?![A-Za-z0-9_])/i,
+  /^[ \t]*slow suites:[ \t]*(?:none|no)[ \t]*$/i,
+]
+
+/**
+ * The prompt's lines read in order (TOOL-dSettledFork-5 S6): `{ names, refused }`. A phrase line adds its
+ * names, `all` folding them to `['all']`, and lifts a refusal above it; a refusal line empties the names
+ * collected so far and stands until a later phrase line, so the last line decides. `names` is null when
+ * none stands; a line quoted with `>` is neither.
+ */
 function extractSuiteGrant(prompt) {
-  const names = new Set()
+  let names = new Set()
+  let refused = false
   for (const line of String(prompt || '').replace(/\r/g, '').split('\n')) {
+    if (/^[ \t]*>/.test(line)) continue
+    if (SUITE_REFUSALS.some((re) => re.test(line))) { names = new Set(); refused = true; continue }
     const m = SUITE_PHRASE.exec(line)
     if (!m) continue
+    refused = false
     for (const n of m[1].split(',')) names.add(n.trim().toLowerCase() === 'all' ? 'all' : n.trim())
   }
-  if (names.size === 0) return null
-  return names.has('all') ? ['all'] : [...names]
+  return { names: names.size === 0 ? null : names.has('all') ? ['all'] : [...names], refused }
 }
 
-/** Appends `<epoch>\t<session id>\t<names>` to `<common>/suite-grants/<session id>.tsv` when the prompt holds a phrase line. */
+/** `ref: refs/heads/x` in `<gitDir>/HEAD` -> the ref; a detached HEAD or an unreadable file -> null. */
+function readHeadRef(gitDir) {
+  const fs = require('fs')
+  const path = require('path')
+  try {
+    const m = /^ref:\s*(\S+)/.exec(fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim())
+    return m ? m[1] : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The owner's refusal recorded (TOOL-dSettledFork-5 S6): one `<epoch> TAB refuse TAB <session id> TAB
+ * <branch>` row of `<common>/suite-grants/SUITE_REFUSAL_LOG` per distinct branch among the project
+ * directory's worktree and the payload directory's, each whose common dir is `at.common`, read by
+ * readHeadRef, a detached HEAD and a session id of the wrong shape each written `-`; THEN the session's
+ * `<id>.tsv` emptied where it exists, so a failure between the two leaves the refusal standing. `kind`
+ * `lift` appends the same rows as `lift` and empties nothing. gate-guard.js's readSuiteRefusal reads it.
+ */
+function writeSuiteRefusal(data, env, at, kind) {
+  const fs = require('fs')
+  const path = require('path')
+  const sid = typeof data.session_id === 'string' && SESSION_ID_SHAPE.test(data.session_id) ? data.session_id : '-'
+  const dir = path.join(at.common, SUITE_GRANT_DIR)
+  const now = Math.floor(Date.now() / 1000)
+  const refs = []
+  for (const start of [env.CLAUDE_PROJECT_DIR, typeof data.cwd === 'string' ? data.cwd : '']) {
+    if (!start) continue
+    const hit = resolveToplevel(path.resolve(buildNativePath(start)))
+    if (!hit || resolveCommonDir(hit) !== at.common) continue
+    let gitDir = hit.gitPath
+    if (hit.isFile) {
+      const m = /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))
+      if (!m) continue
+      gitDir = path.resolve(hit.toplevel, m[1].trim())
+    }
+    const ref = readHeadRef(gitDir) || '-'
+    if (!refs.includes(ref)) refs.push(ref)
+  }
+  const rows = (refs.length ? refs : ['-']).map((ref) => `${now}\t${kind}\t${sid}\t${ref}\n`).join('')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.appendFileSync(path.join(dir, SUITE_REFUSAL_LOG), rows, 'utf8')
+  if (kind !== 'refuse' || sid === '-') return
+  const own = path.join(dir, sid + '.tsv')
+  if (fs.existsSync(own)) fs.writeFileSync(own, '', 'utf8')
+}
+
+/**
+ * The prompt branch: on a standing phrase line appends `<epoch>\t<session id>\t<names>` to
+ * `<common>/suite-grants/<session id>.tsv`, and only where SUITE_REFUSAL_LOG exists a `lift` row for the
+ * session and its branches; on a standing refusal records it through writeSuiteRefusal. A refusal that
+ * could not be recorded prints one line on stdout saying so; nothing else is printed.
+ */
 function writeSuiteGrant(data, env) {
   const fs = require('fs')
   const path = require('path')
-  const names = extractSuiteGrant(data.prompt)
+  const { names, refused } = extractSuiteGrant(data.prompt)
+  if (refused) {
+    let done = false
+    try {
+      const at = resolveSessionCommon(data, env)
+      if (at) { writeSuiteRefusal(data, env, at, 'refuse'); done = true }
+    } catch { done = false }
+    if (!done) process.stdout.write('scratch-guard: the refusal of slow suites typed here could not be recorded, so a hook may still grant one; type it again from inside the repository\n')
+    return
+  }
   if (!names) return
   const sid = typeof data.session_id === 'string' ? data.session_id : ''
   if (!SESSION_ID_SHAPE.test(sid)) return
@@ -3062,6 +3201,7 @@ function writeSuiteGrant(data, env) {
   const dir = path.join(at.common, SUITE_GRANT_DIR)
   fs.mkdirSync(dir, { recursive: true })
   fs.appendFileSync(path.join(dir, sid + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${sid}\t${names.join(' ')}\n`, 'utf8')
+  if (fs.existsSync(path.join(dir, SUITE_REFUSAL_LOG))) writeSuiteRefusal(data, env, at, 'lift')
 }
 
 /** The first target whose comparable form holds a `suite-grants/` segment, or null: only the prompt hook writes a grant. */
@@ -3252,11 +3392,203 @@ function deriveActClass(data) {
   return scanWriteTargets(cmd, data.cwd, tool).length > 0 ? 'write' : 'read'
 }
 
+/** The heads that move a command to another directory, as buildBaseName spells them. */
+const DIRECTORY_MOVES = ['cd', 'pushd', 'popd', 'chdir', 'sl', 'set-location', 'push-location', 'pop-location']
+/** The options of a `git commit` that choose no path, the first list with a value (TOOL-dSettledFork-3 S3). */
+const COMMIT_VALUE_OPTIONS = ['-m', '--message', '-F', '--file', '--trailer', '--author', '--date', '--cleanup']
+const COMMIT_BARE_OPTIONS = ['-q', '--quiet', '-v', '--verbose', '-s', '--signoff', '--no-edit']
+/** The verbs a `git` command beside the judged commit may have: each reads, so the index stands. */
+const GIT_READ_VERBS = ['status', 'diff', 'log', 'show', 'rev-parse']
+
+/**
+ * Why the index of the tree at `top` cannot answer for the commit <cmd> makes, or '' where it can
+ * (TOOL-dSettledFork-3 S3). It answers for one plain `git commit` in that tree, under `-C` alone before
+ * the verb and the two option lists above after it, with every other `git` of the line a GIT_READ_VERBS
+ * one, at most one `cd`, and no word outside the commit's own arguments naming a `GIT_` variable. A
+ * value opening an unquoted expansion may split into more words, so it is not read. `heads` is
+ * scanCommandHeads' inline, reserved answer. What a script the line runs stages is not seen.
+ */
+function scanCommitShape(cmd, heads, top, cwd, tool) {
+  const path = require('path')
+  const gits = []
+  for (const c of heads) {
+    if (!c.raw) continue
+    const own = buildBaseName(c.head) === 'git'
+    c.raw.forEach((w, i) => { if (own ? i === 0 : w === 'git') gits.push({ c, own, argv: c.argv.slice(i), raw: c.raw.slice(i) }) })
+  }
+  for (const g of gits) {
+    g.at = 1
+    while (g.at < g.argv.length && g.argv[g.at].startsWith('-')) g.at += GIT_VALUE_FLAGS.includes(g.argv[g.at]) ? 2 : 1
+    g.verb = g.argv[g.at] || ''
+  }
+  const view = buildCommandView(cmd, tool)
+  const shaped = [...view.matchAll(new RegExp(COMMIT_SHAPED.source, 'g'))]
+  const commits = gits.filter((g) => g.verb === 'commit')
+  const one = commits[0]
+  if (commits.length !== 1 || shaped.length !== 1 || !one.own || !/^(?:time\s+|timeout\s+(?:(?:-\S+|\d\S*)\s+)+)*git\s/.test(one.c.text)) return 'the command is not one plain git commit'
+  const beside = gits.find((g) => g !== one && !GIT_READ_VERBS.includes(g.verb))
+  if (beside) return `git ${beside.verb} runs beside the commit`
+  for (let k = 1; k < one.at; k += 2) if (one.argv[k] !== '-C') return `${one.argv[k]} stands before the verb`
+  for (let k = one.at + 1; k < one.argv.length; k++) {
+    const w = one.argv[k]
+    if (COMMIT_BARE_OPTIONS.includes(w)) continue
+    const glued = COMMIT_VALUE_OPTIONS.some((o) => w !== o && w.startsWith(o.startsWith('--') ? `${o}=` : o))
+    if (!glued && !COMMIT_VALUE_OPTIONS.includes(w)) return `the index does not answer for ${w}`
+    if (!glued) k++
+    if (k >= one.argv.length) return `${w} has no value`
+    if (/^[^\x22\x27]*[$\x60]/.test(one.raw[k])) return `the value ${one.raw[k]} is unquoted and may be more than one word`
+  }
+  const from = shaped[0].index
+  const to = from + shaped[0][0].length
+  const stop = view.slice(to).search(/[;|&()\n]/)
+  for (const t of view.matchAll(new RegExp(VIEW_TOKEN, 'g'))) {
+    if (t.index >= to && (stop === -1 || t.index < to + stop)) continue
+    if (/(?:^|[^A-Za-z0-9_])GIT_/i.test(cmd.slice(t.index, t.index + t[0].length))) return 'the command names a GIT_ variable'
+  }
+  const moves = heads.filter((c) => c.raw && DIRECTORY_MOVES.includes(buildBaseName(c.head)))
+  if (moves.length > 1 || moves.some((c) => buildBaseName(c.head) !== 'cd')) return 'the command changes directory more than the one cd this check follows'
+  const targets = extractCommitTarget(cmd, view, from, to)
+  const start = cwd && !targets.some(checkUnwalkableTarget) ? path.resolve(buildNativePath(cwd), ...targets.map(buildNativePath)) : ''
+  const hit = start && require('fs').existsSync(start) ? resolveToplevel(start) : null
+  const buildTreeKey = (p) => buildComparablePath(resolveRealPath(p) || p)
+  return hit && buildTreeKey(hit.toplevel) === buildTreeKey(top) ? '' : `the commit's tree is not read as ${buildComparablePath(top)}, the tree of this card`
+}
+
+/**
+ * The repo-relative paths the index of the tree at `top` holds staged, both sides of a rename listed and
+ * a submodule among them, or null where git does not answer (TOOL-dSettledFork-3 S3).
+ */
+function readStagedPaths(top) {
+  let r = null
+  try {
+    r = require('child_process').spawnSync('git', ['diff', '--cached', '--name-only', '--no-renames', '--ignore-submodules=none', '-z'], { cwd: top, encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024, windowsHide: true })
+  } catch { return null }
+  return r.status === 0 && !r.error ? String(r.stdout || '').split('\0').filter(Boolean) : null
+}
+
+/**
+ * The indexes the memory-tree kit's `gen_build_index.py` writes beside a build change, repo-relative
+ * (TOOL-dSettledFork-3 S2): the `path` of each `[[generated]]` row of that kit's `kit.toml` whose
+ * `generator` is that program, `{memory_root}` filled in. A row whose `when` is `<conf>:<KEY>=<value>`
+ * counts where that conf at `top` says so; one of another shape, or a path still holding a token, is
+ * dropped. No kit, or no descriptor, is the empty list. The unattended kit's
+ * `resolve_generated_indexes` reads the same rows of every kit.
+ */
+function readGeneratedIndexes(top, memRoot) {
+  const fs = require('fs')
+  const path = require('path')
+  const generator = 'gen_build_index.py'
+  let lines
+  try { lines = fs.readFileSync(path.join(resolveKitDir('memory-tree', generator, __dirname), 'kit.toml'), 'utf8').split(/\r?\n/) } catch { return [] }
+  const rows = []
+  let row = null
+  for (const l of lines) {
+    if (/^\[/.test(l)) {
+      row = /^\[\[generated\]\]\s*$/.test(l) ? {} : null
+      if (row) rows.push(row)
+      continue
+    }
+    const m = row && /^(path|generator|when)\s*=\s*"([^"]*)"/.exec(l)
+    if (m) row[m[1]] = m[2]
+  }
+  const checkWhen = (when) => {
+    if (when === undefined) return true
+    const m = /^([^:]+):([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(when)
+    try { return Boolean(m) && readConfKey(fs.readFileSync(path.join(top, m[1]), 'utf8'), m[2]) === m[3] } catch { return false }
+  }
+  return rows.filter((r) => r.generator === generator && r.path && checkWhen(r.when))
+    .map((r) => r.path.replace('{memory_root}/', memRoot ? `${memRoot}/` : '').replace(/\/+$/, ''))
+    .filter((p) => p && !/[{}]/.test(p))
+}
+
+/**
+ * THE TWO ROUTES a `write` or a `commit` has at `item — none` under read-only-probes
+ * (TOOL-dSettledFork-3 S2 to S4): `{ witness }` where every path of the act is covered, else `{ lines }`,
+ * the two a refusal adds. The paths are the write targets, a real device (DEVICE_NAME) dropped and every
+ * other target placed through buildNativePath, `/dev/../<path>` where the shell writes it, and for a commit
+ * the staged paths too, once scanCommitShape says the index answers for it. The records route covers a path
+ * below `<MEMORY_ROOT>/builds/<build>/`, and a staged one readGeneratedIndexes names; nothing else under
+ * `builds/` is covered, nor is another tree's path or one that cannot be placed; readRedLane, read once
+ * and only where a path needs it, covers the rest. An act with no path to judge is refused.
+ */
+function checkFreeRoutes(data, cls, top, build, env) {
+  const path = require('path')
+  const tool = data.tool_name
+  const ti = data.tool_input && typeof data.tool_input === 'object' ? data.tool_input : {}
+  const cwd = typeof data.cwd === 'string' ? data.cwd : ''
+  const shell = TOOLS.includes(tool)
+  const cmd = shell ? String(ti.command || '') : ''
+  const heads = shell ? scanCommandHeads(cmd, 0, { inline: true, reserved: true, tool }) : []
+  let conf = ''
+  try { conf = require('fs').readFileSync(path.join(top, ROUTE_CONF), 'utf8') } catch { conf = '' }
+  const declared = (readConfKey(conf, 'MEMORY_ROOT') || '').trim()
+  const memRoot = declared.replace(/\\/g, '/').replace(/^\.(?:\/|$)/, '').replace(/\/+$/, '')
+  const builds = declared ? `${memRoot ? `${memRoot}/` : ''}builds` : ''
+  const where = builds ? `below ${builds}/${build}/` : `which no MEMORY_ROOT of ${ROUTE_CONF} places`
+  const buildRefusal = (why) => ({ lines: `Two acts are admitted at item — none: a red fix, while a leg is recorded red on this branch, and the records of ${build}, ${where}.\nThis one is neither: ${why}.\n` })
+  const staging = 'stage first, then commit in a call of its own'
+
+  let staged = []
+  if (cls === 'commit') {
+    const why = scanCommitShape(cmd, heads, top, cwd, tool)
+    if (why) return buildRefusal(`${why}; ${staging}`)
+    staged = readStagedPaths(top)
+    if (staged === null) return buildRefusal('git did not list the staged paths')
+    if (staged.length === 0) return buildRefusal(`nothing is staged; ${staging}`)
+  }
+
+  // One path's route: `{ shown }` with `records`, `lane` or the `why` nothing covers it.
+  let generated = null
+  const derivePathRoute = (shown, rel, isStaged) => {
+    if (builds) {
+      const own = `${builds}/${build}/`
+      if (rel.startsWith(own) && rel.length > own.length) return { shown, records: true }
+      if (isStaged) {
+        if (generated === null) generated = readGeneratedIndexes(top, memRoot)
+        if (generated.some((g) => checkUnderRoot(rel, g))) return { shown, records: true }
+      }
+      if (checkUnderRoot(buildComparablePath(rel), buildComparablePath(builds))) return { shown, why: `it lies under ${builds}/ and outside the records of ${build}` }
+    }
+    return { shown, lane: true }
+  }
+  const checkGit = (c) => c.raw && buildBaseName(c.head) === 'git' && c.argv.includes('apply')
+  const moved = heads.some((c) => c.raw && (DIRECTORY_MOVES.includes(buildBaseName(c.head)) || /(?:^|\s)env\s(?:.*\s)?(?:-C|--chdir)/.test(c.text)))
+  const patched = heads.some((c) => checkGit(c) && (c.argv[1] !== 'apply' || c.argv.some((w) => /^(?:-p|--directory)/.test(w))))
+  const home = env.HOME || env.USERPROFILE || ''
+  const deriveTargetRoute = (t) => {
+    const shown = t.value
+    const v = home ? shown.replace(/^(?:~|\$\{HOME\}|\$HOME)(?=\/|\\|$)/, () => home) : shown
+    if (/[$\x60]/.test(v) || v.startsWith('~')) return { shown, why: 'it is computed when the command runs, so it cannot be placed' }
+    const native = buildNativePath(v)
+    if (!path.isAbsolute(native)) {
+      if (!cwd) return { shown, why: 'it is relative and the payload carries no cwd, so it cannot be placed' }
+      if (moved || (patched && t.why === 'git apply')) return { shown, why: 'it is relative in a command that changes directory, so it cannot be placed' }
+    }
+    const target = resolveTargetPlace(native, cwd)
+    const at = resolveToplevel(target)
+    if (!at) return { shown, lane: true }
+    if (buildComparablePath(at.toplevel) !== buildComparablePath(resolveRealPath(top) || top)) return { shown, why: 'it lies in another repository or worktree' }
+    return derivePathRoute(shown, path.relative(at.toplevel, target).split(path.sep).join('/'), false)
+  }
+  const named = shell ? scanWriteTargets(cmd, cwd, tool) : cls === 'write' ? [{ value: String(ti.file_path || ti.notebook_path || ''), why: '' }] : []
+  const writes = named.filter((t) => t.value && !DEVICE_NAME.test(t.value) && !(tool === 'PowerShell' && /^\$null$/i.test(t.value)))
+  const routes = [...writes.map(deriveTargetRoute), ...staged.map((rel) => derivePathRoute(rel, rel, true))]
+  if (routes.length === 0) return buildRefusal('it names no path this check can judge')
+
+  const lane = routes.some((r) => r.lane) ? readRedLane(resolveToplevel(top), typeof data.agent_type === 'string' ? data.agent_type : '') : { admit: null, why: '' }
+  const stop = routes.find((r) => r.why || (r.lane && !lane.admit))
+  if (stop) return buildRefusal(`${stop.shown} — ${stop.why || lane.why || `it lies outside the records of ${build}, and the red-fix lane is shut`}`)
+  const said = []
+  if (lane.admit) said.push(lane.admit.witness.replace(/^.*? — /, ''))
+  if (routes.some((r) => r.records)) said.push(`the records of ${build}`)
+  return { witness: `actions.free admits this ${tool} ${cls} at item — none — ${said.join(' · ')}` }
+}
+
 /**
  * THE SEVENTH CHECK'S ONE EVALUATION ORDER (KICK-dKeptSession-8 S3, S4, S7): null to admit silently,
- * `{ unarmed }` to admit with that line, `{ deny }` with the refusal's two lines and no hook prefix,
- * which rule 9 of spawn-guard.js prefixes with its own; a `note` rides a deny, or admits alone, when the
- * value read the default. A throw is the caller's refusal.
+ * `{ unarmed }` or `{ witness }` to admit with that line, `{ deny }` with the refusal's lines and no hook
+ * prefix, which rule 9 of spawn-guard.js prefixes with its own; a `note` rides a deny or a witness, or
+ * admits alone, when the value read the default. A throw is the caller's refusal.
  *  1. no checkout root (resolveRoleRoot over the payload `cwd`, then `CLAUDE_PROJECT_DIR`) → null
  *  2. readItemPointer: no card file, or no `## pointers` heading → null; a card file that exists and
  *     does not read throws
@@ -3265,9 +3597,9 @@ function deriveActClass(data) {
  *     <line>`; a skipped one → unarmed, `item pointer skipped: <why>` (KICK-dKeptSession-43); an
  *     instance key → null, under every value
  *  5. `item — none`: readPolicyValue('actions.free'); absent or refused reads read-only-probes, noted
- *  6. read-only-probes admits a `read`; item-reads-only admits a `read` whose every simple command's
- *     head is in BOUNDARY_HEADS; recorded-anything admits every act, appending one line to
- *     FREE_ACTIONS_LOG for each act read-only-probes would refuse; anything else refuses
+ *  6. read-only-probes admits a `read`, and a `write` or `commit` checkFreeRoutes covers; item-reads-only
+ *     a `read` whose every simple command's head is in BOUNDARY_HEADS; recorded-anything every act, one
+ *     line in FREE_ACTIONS_LOG for each that is no `read`; anything else refuses
  */
 function checkFreeAction(data, env) {
   const fs = require('fs')
@@ -3293,8 +3625,11 @@ function checkFreeAction(data, env) {
   const off = `this ${tool} ${cls} — the card of ${ptr.build} reads item — none.`
   const remedy = 'Run the act inside the item that owns it, or file it as an intake.'
   let admit = false
-  if (value === 'read-only-probes') admit = cls === 'read'
-  else if (value === 'item-reads-only') {
+  let routes = {}
+  if (value === 'read-only-probes') {
+    if (cls === 'write' || cls === 'commit') routes = checkFreeRoutes(data, cls, top, ptr.build, env || {})
+    admit = cls === 'read' || Boolean(routes.witness)
+  } else if (value === 'item-reads-only') {
     const heads = TOOLS.includes(tool) ? scanCommandHeads(String((data.tool_input && data.tool_input.command) || ''), 0, { tool }) : []
     admit = cls === 'read' && heads.length > 0 && heads.every((c) => BOUNDARY_HEADS.includes(buildBaseName(c.head)))
   } else if (value === 'recorded-anything') {
@@ -3308,8 +3643,9 @@ function checkFreeAction(data, env) {
   } else {
     return { deny: `actions.free reads ${JSON.stringify(value)}, none of read-only-probes, item-reads-only and recorded-anything, so it refuses ${off}\nSet the key to one of the three, or run the act inside the item that owns it.\n`, note }
   }
+  if (routes.witness) return { witness: routes.witness, note }
   if (admit) return note ? { note } : null
-  return { deny: `actions.free (${value}) refuses ${off}\n${remedy}\n`, note }
+  return { deny: `actions.free (${value}) refuses ${off}\n${remedy}\n${routes.lines || ''}`, note }
 }
 
 /**
@@ -3342,6 +3678,7 @@ function runFreeAction(data) {
     process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}${list}`)
     process.exit(2)
   }
+  if (free && free.witness) process.stderr.write(`scratch-guard: ${free.witness}\n`)
   if (free && free.unarmed) process.stderr.write(`scratch-guard: actions.free unarmed — ${free.unarmed}\n`)
   if (free && free.note) process.stderr.write(`scratch-guard: ${free.note}\n`)
 }
