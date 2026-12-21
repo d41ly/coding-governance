@@ -47,17 +47,17 @@ owner's prompt and the evidence are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dSummedRow-1 TOOL-dSummedRow-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dSummedRow-1 — a ledger row both sides changed merges by its direction's reconcile rule, or conflicts](spec/2026-12-22-spec-TOOL-dSummedRow-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
-| [TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions](spec/2026-12-22-spec-TOOL-dSummedRow-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions](spec/2026-12-22-spec-TOOL-dSummedRow-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 11 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,9 +87,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md`, `2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md` and 3 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md`, `2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md` and 4 more under prompts/ |
 | deviation | `2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md`, `2026-12-22-build-TOOL-dSummedRow-1-deviation-1.md` |
 | disposition | `2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md` |
+| widen | `2026-12-22-build-TOOL-dSummedRow-1-widen-1.md` |
 | logs | `2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dSummedRow/card` |
 <!-- /gen:build-routes -->
