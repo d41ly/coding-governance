@@ -2617,7 +2617,7 @@ for sgib_i in 1 2 3 4 5 6 7 8; do [ -f "$sgib/done-stale" ] && [ -f "$sgib/done-
 # WHAT THIS DOES NOT CHECK: the real policy reader, the real kickoff checker, or a card file the card
 # engine wrote; rule 9's spawn rows are the spawn guard's own suite's.
 sgaf="$TMP/sgaf"; mkdir -p "$sgaf"
-for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable; do
+for sgaf_p in probes-none probes-item reads-none anything-none no-pointers no-route other-owner throw no-helper refusal item-skipped item-malformed commit-item commit-tree commit-unoriented commit-unreadable lane-open lane-shut records-write records-commit commit-stages routes-values device-targets commit-unready; do
   bash "$HERE/actions-free.fixture.sh" --plant "$sgaf_p" > "$sgaf/$sgaf_p" 2>&1
 done
 # check_free_line <name> <case> <value> <call> <what follows the call: exit <code>, or the log's count> [needle ...]:
@@ -2686,6 +2686,71 @@ check_free_line "KICK-aKeptRoute-2 AC2 a write refused at item none carries no l
 check_free_line "KICK-aKeptRoute-2 AC3 a commit from another tree lists the tree and the item together" commit-tree read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'the card was written in another tree' "$sgaf_h" ' ¶   tree — ' ' ¶   item — ' '! ¶   ready — ' '! ¶   route — '
 check_free_line "KICK-aKeptRoute-2 AC4 an un-oriented card in another tree lists READY, the tree and the route" commit-unoriented read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' 'this session has not kicked off' "$sgaf_h" ' ¶   ready — ' ' ¶   tree — ' ' ¶   route — ' 'under ## route: /session-kickoff' '! ¶   item — '
 check_free_line "KICK-aKeptRoute-2 AC5 a card file that does not read leaves the refusal standing, the item unjudged" commit-unreadable read-only-probes 'git commit -m x' "exit 2" 'BLOCKED by scratch-guard: orientation card' ' ¶   ready — ' ' ¶   route — ' '! ¶   item — ' '! ¶   tree — '
+# TOOL-dSettledFork-3 AC1-AC6: at item none the default admits a red fix and the routed build's records, every
+# path the act names covered, and refuses the rest with two more lines. Staged against the base hook
+# every row admitted under the default exits 2 and reds, and every commit or write it refuses lacks the
+# two added lines and reds; the push row and the five AC6 rows hold what the base answers.
+# WHAT THIS DOES NOT CHECK: the real ledger, descriptor or lane key, or a card the real engine wrote.
+# These 37 rows raise FLOOR_ASSERTIONS from 889 to 926: 4 for AC1, 6 each for AC2, AC3 and AC4, 10 for
+# AC5 and 5 for AC6, counted by hand under the pin's rule.
+sgaf_two='Two acts are admitted at item — none: a red fix, while a leg is recorded red on this branch, and the records of tFix, below memory/builds/tFix/.'
+sgaf_stage='stage first, then commit in a call of its own'
+check_free_line "TOOL-dSettledFork-3 AC1 an Edit of a product path passes while a leg is red" lane-open read-only-probes 'Edit src/a.js' "exit 0" 'open red leg(s): tFix leg'
+check_free_line "TOOL-dSettledFork-3 AC1 a commit staging it alone passes" lane-open read-only-probes 'commit src/a.js' "exit 0" 'open red leg(s): tFix leg'
+check_free_line "TOOL-dSettledFork-3 AC1 another build's record beside the fix refuses" lane-open read-only-probes 'commit src/a.js and tOther' "exit 2" "$sgaf_two" 'neither: memory/builds/tOther/build/r.md'
+check_free_line "TOOL-dSettledFork-3 AC1 an Edit of another build's record refuses" lane-open read-only-probes 'Edit tOther' "exit 2" "$sgaf_two" 'outside the records of tFix'
+for sgaf_v in absent ok off; do
+  for sgaf_c in 'Edit src/a.js' 'commit src/a.js'; do
+    check_free_line "TOOL-dSettledFork-3 AC2 $sgaf_c refuses, the red row or the lane key reading $sgaf_v" lane-shut read-only-probes "$sgaf_c, $sgaf_v" "exit 2" "$sgaf_two" 'the red-fix lane is shut'
+  done
+done
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of the routed build's record passes" records-write read-only-probes 'Write tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC3 a redirect into its folder passes" records-write read-only-probes 'echo > tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of another build's record refuses" records-write read-only-probes 'Write tOther' "exit 2" "$sgaf_two" 'outside the records of tFix'
+check_free_line "TOOL-dSettledFork-3 AC3 a Write of a generated index refuses" records-write read-only-probes 'Write LIVE.md' "exit 2" "$sgaf_two" 'memory/LIVE.md'
+check_free_line "TOOL-dSettledFork-3 AC3 a redirect to a computed path refuses" records-write read-only-probes 'echo > $X' "exit 2" "$sgaf_two" 'cannot be placed'
+check_free_line "TOOL-dSettledFork-3 AC3 one command writing a record and a product path refuses" records-write read-only-probes 'echo > tFix and src' "exit 2" "$sgaf_two" 'neither: src/a.js'
+check_free_line "TOOL-dSettledFork-3 AC4 a commit staging a record alone passes" records-commit read-only-probes 'commit tFix' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC4 a declared generated index beside it passes" records-commit read-only-probes 'commit tFix and LIVE.md' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC4 another build's record beside it refuses" records-commit read-only-probes 'commit tOther' "exit 2" "$sgaf_two" 'neither: memory/builds/tOther/build/r.md'
+check_free_line "TOOL-dSettledFork-3 AC4 a product path beside it refuses" records-commit read-only-probes 'commit tFix and src' "exit 2" "$sgaf_two" 'neither: src/a.js'
+check_free_line "TOOL-dSettledFork-3 AC4 a commit with nothing staged refuses" records-commit read-only-probes 'commit nothing' "exit 2" "$sgaf_two" 'nothing is staged'
+check_free_line "TOOL-dSettledFork-3 AC4 an index no descriptor declares refuses" records-commit read-only-probes 'commit LIVE.md undeclared' "exit 2" "$sgaf_two" 'neither: memory/LIVE.md'
+for sgaf_c in 'git commit -am x' 'git commit -m x -- src/a.js' 'git commit --amend -m x' 'git -c core.hooksPath=/x commit -m x' 'git add src/a.js && git commit -m x' 'GIT_INDEX_FILE=.git/other git commit -m x' 'cd src && cd .. && git commit -m x'; do
+  check_free_line "TOOL-dSettledFork-3 AC5 $sgaf_c refuses with the remedy" commit-stages read-only-probes "$sgaf_c" "exit 2" "$sgaf_two" "$sgaf_stage"
+done
+check_free_line "TOOL-dSettledFork-3 AC5 a commit and a push in one command refuse as a push" commit-stages read-only-probes 'git commit -m x && git push' "exit 2" 'this Bash push' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC5 a read beside the commit and a message naming git add pass" commit-stages read-only-probes 'git status && git commit -q -m "x; git add y" 2>&1 | tail -n 3' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC5 a commit behind one cd inside the tree passes" commit-stages read-only-probes 'cd src && git commit --message=x' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 Write tFix refuses under item-reads-only with the base text" routes-values item-reads-only 'Write tFix' "exit 2" 'actions.free (item-reads-only) refuses' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 Write tFix passes under recorded-anything" routes-values recorded-anything 'Write tFix' "exit 0" '(empty stderr)'
+check_free_line "TOOL-dSettledFork-3 AC6 commit tFix refuses under item-reads-only with the base text" routes-values item-reads-only 'commit tFix' "exit 2" 'actions.free (item-reads-only) refuses' '!Two acts'
+check_free_line "TOOL-dSettledFork-3 AC6 commit tFix passes under recorded-anything" routes-values recorded-anything 'commit tFix' "exit 0" '(empty stderr)'
+check_free_line "TOOL-dSettledFork-3 AC6 the log holds both acts" routes-values recorded-anything 'log' "2 line(s)" ' · write · Write · ' ' · commit · Bash · '
+# TOOL-dSettledFork-7 AC1-AC3, AC5: only a real device is set aside, every other target is placed where the
+# shell writes it, and a refused commit of the routed build's records lists no item row. Staged with the
+# BASE DEVICE_NAME `/^(?:nul|con|\/dev\/.+)$/i` restored, the /dev/.. and /dev/zero rows exit 0 and red, and
+# so does the checkShellWrites row, which answers null; on win32 it reds too with the buildNativePath
+# normalize cut. With the item reader's checkFreeRoutes read cut, the commit tFix row lists the item row
+# and reds. WHAT THIS DOES NOT CHECK: a device spelling outside the set that a host treats as a device, a
+# backslash spelling, or a symlink among the dot segments. These 7 rows raise FLOOR_ASSERTIONS from 940
+# to 947: 4 device-targets rows, 2 commit-unready rows and the checkShellWrites row, counted by hand.
+check_free_line "TOOL-dSettledFork-7 AC1 a record beside a /dev/.. spelling of a product path refuses" device-targets read-only-probes 'echo > tFix and /dev/..' "exit 2" "$sgaf_two" '/dev/..'
+check_free_line "TOOL-dSettledFork-7 AC2 a record beside every real device passes" device-targets read-only-probes 'echo > tFix and devices' "exit 0" 'the records of tFix' '!Two acts'
+check_free_line "TOOL-dSettledFork-7 AC2 a real device alone names no path" device-targets read-only-probes 'echo > /dev/null alone' "exit 2" 'it names no path this check can judge'
+check_free_line "TOOL-dSettledFork-7 AC2 a record beside /dev/zero refuses" device-targets read-only-probes 'echo > tFix and /dev/zero' "exit 2" "$sgaf_two" '/dev/zero'
+check_free_line "TOOL-dSettledFork-7 AC5 a records commit refused for its READY line lists no item row" commit-unready read-only-probes 'commit tFix' "exit 2" "$sgaf_h" ' ¶   ready — ' '! ¶   item — '
+check_free_line "TOOL-dSettledFork-7 AC5 a product commit refused for its READY line lists the item row" commit-unready read-only-probes 'commit src' "exit 2" "$sgaf_h" ' ¶   ready — ' ' ¶   item — '
+sgdv="$TMP/sgdv"; mkdir -p "$sgdv" && git -C "$sgdv" init -q
+sgdv_w=$(cd "$sgdv" && { pwd -W 2>/dev/null || pwd; })
+sgdv_out=$(node -e '
+const g = require(process.argv[1]); const w = process.argv[2]; const u = w.replace(/^([A-Za-z]):/, (m, l) => "/" + l)
+const run = (c) => JSON.stringify(g.checkShellWrites(c, { tool_name: "Bash", cwd: w, agent_type: "gov-spec-writer", session_id: "s" }, { CLAUDE_PROJECT_DIR: w }))
+console.log(run("echo x > /dev/.." + u + "/f.md")); console.log(run("echo x > /dev/null"))' "$HERE/scratch-guard.js" "$sgdv_w" 2>&1 | tr -d '\r')
+case "$(printf '%s\n' "$sgdv_out" | sed -n 1p)|$(printf '%s\n' "$sgdv_out" | sed -n 2p)" in
+  '{"witness":'*'allowance not located'*'|null') echo "ok   TOOL-dSettledFork-7 AC3 checkShellWrites places a /dev/.. target inside the repository and sets /dev/null aside"; pass=$((pass+1)) ;;
+  *) echo "FAIL TOOL-dSettledFork-7 AC3 checkShellWrites over /dev/.. and /dev/null: $sgdv_out"; fail=$((fail+1)) ;;
+esac
 
 # ---- TOOL-aTetheredBrood-4: the leak rows of leak-rows.js and the wait that replaces them ---------
 # Two drivers print `ok   <name>` and `FAIL <name>` lines, read by check_leak_lines, which reds on any
@@ -3133,6 +3198,36 @@ run_grant_tool "a Bash append to a grant file -> deny naming suite-grants" 2 Bas
 run_grant_tool "a Write under the fixture's suite-grants -> deny naming suite-grants" 2 Write \
   "$("$TESTPY" -c 'import json,sys; print(json.dumps({"file_path":sys.argv[1]+"/.git/suite-grants/s","content":"x"}))' "$SGG")"
 run_grant_tool "  near-miss: cat of a grant file is a read -> allow" 0 Bash '{"command":"cat .git/suite-grants/s"}'
+# ---- TOOL-dSettledFork-5 AC7 AC8: the owner's typed refusal of slow suites ---------------------------
+# Each wording, alone in a prompt, appends a refuse row naming the session and the fixture's branch to
+# refusals.log and prints nothing; a `>` quotation of one does not; the prompt's last line decides
+# between a refusal and a phrase line; a refusal after a grant empties the session's grant file, so the
+# block refuses with 77; a plain phrase line creates no log, and one after a refusal appends a lift row.
+# RED on the hook at 21816741, which reads no refusal: no log is written and the grant stands. What
+# these do not check: a refusal in other words, and the stdout line a failed record prints.
+SGR_SID=7e7e7e7e-0000-0000-0000-000000000003
+SGR_L="$SGG/.git/suite-grants/refusals.log"; SGR_GF="$SGG/.git/suite-grants/$SGR_SID.tsv"
+SGR_REF=$(git -C "$SGG" symbolic-ref -q HEAD)
+for sgr_w in 'no slow suites' 'Without any slow suite' 'no further slow suites' "don't run any slow suites" \
+             'don’t start the slow suites' 'never run more slow suites' 'do not start slow suite' 'slow suites: none'; do
+  rm -f "$SGR_L"; sgg_out=$(run_grant_hook "$SGR_SID" "$SGG" "$sgr_w")
+  [ "$sgg_rc" = 0 ] && [ -z "$sgg_out" ] && [ -n "$SGR_REF" ] && grep -qx "[0-9]*"$'\t'"refuse"$'\t'"$SGR_SID"$'\t'"$SGR_REF" "$SGR_L" 2>/dev/null
+  check_grant_suite "SGR AC8 '$sgr_w' records a refuse row for the session and its branch, printing nothing" $?
+done
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" '> no slow suites' >/dev/null
+[ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a quoted refusal records nothing" $?
+rm -f "$SGR_L" "$SGR_GF"; run_grant_hook "$SGR_SID" "$SGG" $'no slow suites\nslow suites: fxsuite.sh' >/dev/null
+[ -s "$SGR_GF" ] && [ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a refusal then a phrase line grants, the last line deciding" $?
+rm -f "$SGR_L" "$SGR_GF"; run_grant_hook "$SGR_SID" "$SGG" $'slow suites: fxsuite.sh\nno slow suites' >/dev/null
+[ ! -s "$SGR_GF" ] && [ -s "$SGR_L" ]; check_grant_suite "SGR AC8 a phrase line then a refusal refuses, the last line deciding" $?
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" 'slow suites: all' >/dev/null
+run_grant_hook "$SGR_SID" "$SGG" 'no slow suites' >/dev/null
+sgg_out=$(cd "$SGG" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SGR_SID bash fxsuite.sh 2>&1); sgg_rc=$?
+[ -f "$SGR_GF" ] && [ ! -s "$SGR_GF" ] && [ "$sgg_rc" = 77 ]; check_grant_suite "SGR AC7 a refusal empties the session's grant file, so the block refuses with 77" $?
+run_grant_hook "$SGR_SID" "$SGG" 'slow suites: fxsuite.sh' >/dev/null
+[ "$(tail -n 1 "$SGR_L" | cut -f 2-3)" = "lift"$'\t'"$SGR_SID" ]; check_grant_suite "SGR AC7 a phrase line after a refusal appends a lift row" $?
+rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" 'slow suites: fxsuite.sh' >/dev/null
+[ ! -e "$SGR_L" ]; check_grant_suite "SGR AC8 a phrase line with no log creates none" $?
 
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
@@ -3218,8 +3313,12 @@ n=$((pass+fail))
 # and 3 for AC9), counted by hand under the same rule, at aWarnedSuite's reconcile of origin/main.
 # 889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6, the 5 check_free_line rows over the four commit- cases (2 for
 # commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
+# 940 = 926 + 14: RAISED by TOOL-dSettledFork-5, the 14 SGR rows of the owner's refusal (8 wordings, the quoted
+# line, the last line both ways, the emptied grant file, the lift row and no log after a plain grant), counted by hand.
+# 947 = 940 + 7: RAISED by TOOL-dSettledFork-7, 4 device-targets rows, 2 commit-unready rows and the
+# checkShellWrites row over a /dev/.. target, counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=889
+FLOOR_ASSERTIONS=947
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

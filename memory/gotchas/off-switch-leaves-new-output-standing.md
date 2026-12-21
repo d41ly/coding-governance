@@ -28,6 +28,12 @@ section of `help/red-fix-lane.md` described the write gate and the pushed range 
 review's round 1 found it as L4
 (`memory/builds/aNimbleMend/reviews/2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1.md`).
 
+It bit again in dSettledFork. The build added the `--pay-leg` verb, the `is payable here` line at the
+move into `VERIFYING` and the close's `OWED` rows beside the switch, none of which reads the key, and
+the switch section listed none of them. The closing review found it as L3
+(`memory/builds/dSettledFork/reviews/2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md`),
+and `TOOL-dSettledFork-8` added the three parts to the section.
+
 ## The fix
 
 A help page's switch section lists everything that still runs with the key off: each part, the

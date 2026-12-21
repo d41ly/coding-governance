@@ -94,6 +94,14 @@ other root reads as a Refusal, and the `kit-root-threaded` sub-case swapped one 
 check_policy's. The `design_lib` load resolves through policy's, so it could drop its kit and the
 sub-case stayed green. `TOOL-aDeferredReader-1` rev-9 swaps both modules' resolvers.
 
+It bit again in dSettledFork's closing review, as M4, 2026-12-21
+(`memory/builds/dSettledFork/reviews/2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1.md`).
+`check_hold_decision` still let an untailed `veto 2` or `veto 3` row hold a READY ask until a later
+pick, for a record written before picks. `--park` had stopped writing untailed rows, the diff rewrote
+every arm that parked one, and no arm planted one by `printf`, so deleting the branch or the pick that
+settles it left the suite green. `TOOL-dSettledFork-8` planted the row and its settling pick, each seen
+red with its line deleted.
+
 ## The fix
 
 - A rule lands with the check that fails on its breach, named in the same commit: a pair rule in the
@@ -108,6 +116,8 @@ sub-case stayed green. `TOOL-aDeferredReader-1` rev-9 swaps both modules' resolv
 - A rule made of several clauses gets one sub-case per clause, each seen red with that clause alone
   dropped from the code. One full revert of the rule does not count, because it reds every clause's
   sub-case at once and cannot show that any one of them pins its clause.
+- A verb change that makes a row shape unwritable through the verb owes a `printf` plant for every
+  reader branch that still accepts that shape.
 
 It has no machine gate yet: dDeclaredLoop's preset check owes the pair rules, and dOrderedCharter's
 layer check owes EX-1's arm (`gap-found-17`).

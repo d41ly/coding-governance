@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.18 -->
+<!-- gov:kit loop@1.19 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -798,16 +798,24 @@ mailbox through the transition guard's one launch, `read_mail_rows`, with `--loc
 `local`; the kickoff engine's boundary verb runs it after a crossing, and every other call keeps the
 `unarmed` mailbox line.
 
-The `owner-decision` interrupts are the parked `decision` rows `read_open_decisions` finds no answer for,
-and a hold while the `phase` fact reads `HELD` (TOOL-aAnsweredPark-1), which replaces the interrupt wording of
+The `owner-decision` interrupts are the parked `decision` rows `read_open_decisions` finds open, their `cause`
+`row`, and, its `cause` `hold`, a hold while the `phase` fact reads `HELD` (TOOL-aAnsweredPark-1), which replaces the interrupt wording of
 TOOL-dDeclaredLoop-7, where every owed kind counted. A row is answered by its own disposition record, read
 through `adapt.py`'s `read_newest_dispositions`: `Item` the tag `item.parked.<timestamp>` the interrupt
-prints, ending `.2` on the second row of one timestamp, `Disposition` `answered` and a `Reason`, the newest tracked one of the tag deciding. A newly parked
-decision stops the run until it is answered. The driver's `--park` writes no row for an item and reason already
+prints, ending `.2` on the second row of one timestamp, `Disposition` `answered` and a `Reason`, the newest tracked one of the tag deciding. A
+row's reason ends in a tail `parse_decision_tail` reads (TOOL-dSettledFork-1), typed to the driver's `--park` as
+`--pick <resolution>` or `--withheld <class>`: a picked row settles itself and every earlier untailed row of its
+item unless its own record says a word other than `answered`, and each one prints a `NOTE · pick` line. A
+withheld or untailed row stays open, and `derive_held_units` has it hold the unit its item's first word names
+while that spec is open, or every unit under `withheld policy` naming the build or `flow.on-exhausted`. The pick
+of the next item leaves out held units and the `DEFERRED` and `WONTDO` ones, so a row answers `awaiting` only
+where no item can run. The driver's `--park` writes no row for an item, reason and tail already
 parked, so a question asked again in the same words after its answer raises no interrupt and must be parked
 with a different reason; a second `flow.on-exhausted` ending keeps the first row (ask TOOL-aAnsweredPark-6).
 The record is written by `build_records.py new disposition`, and an agent types it, so the quoted words in its
-`Reason` are the evidence.
+`Reason` are the evidence. `<slug> --open-decisions` (TOOL-dSettledFork-2) is that reader's command line:
+`render_open_decisions` prints each open row and `loop: open decisions · <n>` and derives no position, exit 2 where
+the run-state file does not read, and the unattended driver's `--handoff --code owner-decision` reads its count.
 
 `--fixture --plant <case>` runs one of `PLANTS` over a scratch repository and bare remote, the `FX_DRIVER`
 plants over the unattended driver, and `--selftest` runs every case through `run_selftest_cases`; it is gov's
@@ -816,6 +824,7 @@ plants over the unattended driver, and `--selftest` runs every case through `run
 ```bash
 python <prefix>/loop/position.py <slug> [--json | --next-line]
 python <prefix>/loop/position.py <slug> --mail-interrupts [--local]
+python <prefix>/loop/position.py <slug> --open-decisions
 python <prefix>/loop/position.py --fixture --plant steps
 python <prefix>/loop/position.py --selftest
 ```
