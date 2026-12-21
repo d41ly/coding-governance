@@ -9,7 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-179782246465565723294-19307 a523ad16
+units-at-landing: TOOL-dLeanLanding-1 TOOL-dLeanLanding-2 TOOL-dLeanLanding-3 TOOL-dLeanLanding-4 TOOL-dLeanLanding-5
+gates-run: unattended-179782720563809317388-64786 bcbef8b9
 parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: 5de5f342fef17ab851b9e309c4eb4b304af725ad · park · 0 touching
@@ -23,7 +24,7 @@ hold-code: host-degraded
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 32e8daf83ac401a8fcbdc73b8cbe7caa505d0432
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: slug
 run-branch: refs/heads/branch/dLeanLanding
