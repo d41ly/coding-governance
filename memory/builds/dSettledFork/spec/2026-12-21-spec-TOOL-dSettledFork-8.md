@@ -1,6 +1,6 @@
 # TOOL-dSettledFork-8 — the open-decision rule has one copy, every reader branch has an arm, and every remedy and exit list says what the verb does
 
-**Status:** INPROGRESS · rev-1 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-21 · node d · Tier-2 · base 720fb892 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -8,8 +8,13 @@
 |---|---|---|
 | [2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md](../build/2026-12-21-build-TOOL-dSettledFork-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md](../build/2026-12-21-build-TOOL-dSettledFork-8-deviation-12.md) | deviation | — |
+| [2026-12-21-build-TOOL-dSettledFork-8-widen-16.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-16.md) | widen | — |
+| [2026-12-21-build-TOOL-dSettledFork-8-widen-17.md](../build/2026-12-21-build-TOOL-dSettledFork-8-widen-17.md) | widen | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-1-prompt-writer.md) | log | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-2-spec-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-3-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-8-4-spec-writer.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-4-spec-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dSettledFork-8-fold.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-fold.md) | research | — |
 | [2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief.md](../prompts/2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -202,10 +207,15 @@ The three sites:
 No `fail` site is added, so the count of sites the driver holds does not move.
 
 The three pins in the suite are rewritten to the `resolve` clause for their slug, which is the
-fixture's default. A new arm sits beside the pin of the close's override refusal. It calls
-`render_park_clause tRun` in process under `resolve`, under `park-item` set by `write_tracking_policy`,
-and under a stub reader that refuses. After each it runs `--park` with the flags that clause names
-first, and asserts that the row is parked.
+fixture's default. Region 8 of the suite keeps only the rewritten pin of fail 104. The new arm sits in
+region 4, after the `TOOL-dSettledFork-1 AC6` block, in an `in_shard 4` block of its own opened at that
+top-level seam. `write_tracking_policy`, and the driver copy with its stub roles kit, are defined only
+inside region 4's block, so an arm in region 8 could reach neither when its shard runs alone. The seam
+also keeps the region's blocks under the suite's own block-length arm. The arm calls
+`render_park_clause tRun` in process under `resolve` and under `park-item` set by
+`write_tracking_policy`. Its refusing-reader reading sits beside `run_stub_dispatch`'s stub reader over
+the driver copy: the copy's own `render_park_clause`, sourced, under the stub that exits 1. After each
+reading it runs `--park` with the flags that clause names first, and asserts that the row is parked.
 
 ### The switch section (S5)
 
@@ -364,7 +374,7 @@ self-test suite.
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 · the owner-decision arm's `miss` lines on its primary readings, then the shadowed-resolver arm over a pick, legacy-then-pick, an untailed row and a withheld row, and the primary reading over an overruled pick; red on the driver at 720fb892, whose fallback admits legacy-then-pick · FLOOR_ASSERTIONS and the floor of the shard holding the block, each raised by the arm's assertions
 New arm: tools/unattended/unattended.test.sh · covers AC4 · the printf-planted `veto 2` row that holds the READY ask and the later pick that settles it; red where the `veto [23]` line or `delete held[item]` is deleted · FLOOR_ASSERTIONS and the shard floor, raised by the arm's assertions
-New arm: tools/unattended/unattended.test.sh · covers AC5 AC6 · the three remedy pins rewritten to the `resolve` clause, and `render_park_clause` under `resolve`, `park-item` and a refusing reader, each followed by the `--park` form it names; red on the driver at 720fb892, whose fixed remedies the verb refuses under `resolve` · FLOOR_ASSERTIONS and the shard floor, raised by the arm's assertions
+New arm: tools/unattended/unattended.test.sh · covers AC5 AC6 · the three remedy pins rewritten to the `resolve` clause, the fail 104 one left in region 8, and in region 4's `in_shard 4` block after the `TOOL-dSettledFork-1 AC6` block, `render_park_clause` under `resolve` and `park-item`, and beside `run_stub_dispatch`'s stub reader under a refusing reader, each followed by the `--park` form it names; red on the driver at 720fb892, whose fixed remedies the verb refuses under `resolve` · FLOOR_ASSERTIONS and the shard floor, raised by the arm's assertions
 
 `tools/unattended/unattended.test.sh` is a slow suite the owner has not opted into. It is named OWED,
 and the main loop observes each arm RED and then GREEN through the probes of section 4.
@@ -424,6 +434,11 @@ and the main loop observes each arm RED and then GREEN through the probes of sec
 - rev-1 · 2026-12-21 · initial draft, from the spec brief
   2026-12-21-prompt-TOOL-dSettledFork-8-spec-brief and the closing review
   2026-12-21-review-TOOL-dSettledFork-1-closing-diff-round1, read at `720fb892`.
+- rev-2 · 2026-12-21 · §4 The park clause (S4), §7 the AC5 AC6 New arm line · folds
+  `2026-12-21-build-TOOL-dSettledFork-8-deviation-12`: the park-clause arm sits in region 4's own
+  `in_shard 4` block after the `TOOL-dSettledFork-1 AC6` block, its refusing reader beside
+  `run_stub_dispatch`'s, and region 8 keeps only the fail 104 pin. No status, criterion label or
+  criterion number moves.
 
 ## 10. Reuse audit
 

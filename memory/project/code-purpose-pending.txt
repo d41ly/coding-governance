@@ -4773,6 +4773,7 @@ tools/unattended/unattended.test.sh::run_rx	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/unattended.test.sh::run_rx_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_sf4_steps	none	1	c23d7aa0442c3282232722311b8f78711377eaa3	seeded
 tools/unattended/unattended.test.sh::run_sf5_verb	none	1	c707f26556464b38dc3630634ad4ffaea95d7781	seeded
+tools/unattended/unattended.test.sh::run_sf8_handoff	none	1	0ab8fbf39aaacc009bcf56bf9b182802251a623f	seeded
 tools/unattended/unattended.test.sh::run_sr	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_sr_add	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_sr_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

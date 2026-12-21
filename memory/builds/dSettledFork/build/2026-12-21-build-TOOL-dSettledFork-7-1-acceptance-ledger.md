@@ -19,3 +19,5 @@ owed whole.
 - AC4 — `q:/x q:/y //sv/hh/../x q:/x` — `NP` printed `/dev/../q/x /aa/./../q/y //sv/hh/../x q:/x` over the base hook and the pinned four after.
 - AC5 — `commit-unready` — over the base hook `commit tFix` listed the `item` row; after, it lists `ready` and no `item` row, and `commit src` lists both.
 - AC6 — `fd/<n>` — each `git grep` printed a line for each file it names, the `DEVICE_NAME.test(` grep printed exactly the two readers, and the `require` exited 0.
+- seen-red — `scratch-guard self-test` — red `1407d7ea8a` — green `1407d7ea8a` — in a scratch clone, the BASE `DEVICE_NAME` restored: the `device-targets` rows for `/dev/..` and `/dev/zero` and the `checkShellWrites` row (which printed `null` twice) read FAIL, and all three read ok once restored
+- seen-red — `scratch-guard self-test` — red `1407d7ea8a` — green `1407d7ea8a` — in a scratch clone, `readCardPreconditions`' new `checkFreeRoutes` read cut to `if (false)`: the `commit-unready` row for `commit tFix` read FAIL, listing the item row, and ok once restored

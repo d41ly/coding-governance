@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	738	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/stall-recorder.test.sh	350	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/stop-guard.test.sh	618	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/unattended/unattended.sh	12788	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-11
-tools/unattended/unattended.test.sh	18172	2b14126efae487be36b21d2b3295eb2ce6cce0a8	widened:2026-12-21-build-TOOL-dSettledFork-5-widen-12
+tools/unattended/unattended.sh	12804	0ab8fbf39aaacc009bcf56bf9b182802251a623f	widened:2026-12-21-build-TOOL-dSettledFork-8-widen-16
+tools/unattended/unattended.test.sh	18235	0ab8fbf39aaacc009bcf56bf9b182802251a623f	widened:2026-12-21-build-TOOL-dSettledFork-8-widen-17
 tools/workflows/check-protocol-parity.test.sh	713	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/check-review-join.sh	219	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6
