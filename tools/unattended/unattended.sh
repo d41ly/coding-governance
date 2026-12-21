@@ -8653,6 +8653,13 @@ units_refusal() { # build README path
 ASK_TSV_HEAD="ask"
 ASK_TSV_FIELDS=11
 ASK_TSV_EXAMINED="examined"
+# TOOL-dLeanLanding-1 S1 S2 - THE CLOSE'S TWO HELD READS, beside the projection they parse: the
+# generator's live listing (`AL_STATE` unread, read or failed; `AL_ROWS` its `id TAB status TAB home
+# TAB sev` rows, newline-framed; `AL_WHY` why the last load failed) and the candidate scan over every
+# tracked BACKLOG.md (`AF_ROWS`, one `file TAB id TAB summary` entry per filed row). Both are loaded
+# lazily by the first lookup that has a candidate, and dropped by `remove_ask_listing`, which
+# `write_backlog_rows` calls before every write. Empty here reads as unread.
+AL_STATE=""; AL_ROWS=""; AL_WHY=""; AF_ROWS=()
 
 # The `asks:` VALUE out of a build README blob's front matter.
 #
@@ -14086,8 +14093,12 @@ derive_ask_seq() { # family · slug -> one past the highest <family>-<slug>-<n> 
 
 # An EMPTY ask or KEEP row is not written, so an existing file takes one disposition row alone, under its
 # `## Dispositions`, as `write_ask_closing`'s `CLOSED` row (TOOL-dWitnessedBar-30 S6).
+# TOOL-dLeanLanding-1 S1 - THE HELD READS ARE DROPPED FIRST, before a byte is written: this is the one
+# path by which the driver changes a BACKLOG.md (a filing, a closing, and the rollback's restore of a
+# file one of those changed), so the next lookup loads both reads again from the tree as it then stands.
 write_backlog_rows() { # BACKLOG.md path · slug · ask row · SEV row · KEEP row
   local f=$1 tmp
+  remove_ask_listing
   tmp=$(mktemp) || return 1
   if [ ! -f "$f" ]; then
     printf '# %s — asks\n\n## Asks\n%s\n\n## Dispositions\n%s\n%s\n' "$2" "$3" "$4" "$5" > "$tmp"
@@ -14241,18 +14252,103 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
   return 0
 }
 
+# TOOL-dLeanLanding-1 S5 - THE 4-FIELD PROJECTION, one copy for both readers of the generator's rows:
+# `id TAB status TAB home TAB sev` for a row of the declared width led by the declared head, `EX TAB <n>`
+# for the `examined` line, carried out as `run_ask_witness` carries it, and `BAD TAB <line>` for any
+# other non-empty line. `run_ask_witness` keeps its own eight-field projection, which reads other
+# columns and stops at its first bad line.
+parse_ask_rows() { # the generator's --tsv stream on stdin -> one projected, EX or BAD line per non-empty line
+  ASK_HEAD="$ASK_TSV_HEAD" ASK_EX="$ASK_TSV_EXAMINED" ASK_N="$ASK_TSV_FIELDS" awk -F'\t' '
+    BEGIN { h = ENVIRON["ASK_HEAD"]; ex = ENVIRON["ASK_EX"]; want = ENVIRON["ASK_N"] + 0 }
+    $0 == "" { next }
+    $1 == ex { print "EX\t" $2; next }
+    $1 == h && NF == want { print $2 "\t" $3 "\t" $5 "\t" $6; next }
+    { print "BAD\t" $0 }'
+}
+
+# TOOL-dLeanLanding-1 S1 - THE LIVE LISTING, ONE START: `$ASKS_CMD --tsv` with no other argument lists
+# every non-terminal ask, each graded alone, and a row's status, home and severity depend on its id
+# alone. READ only when the stream is not empty, the exit is 0, no line is BAD, and exactly one
+# `examined` line counts the rows; otherwise FAILED with the reason in `AL_WHY`, and every lookup until
+# the next write reads each candidate back alone, as before. Never in a substitution: its state is the
+# driver shell's.
+load_ask_listing() { # -> 0 with AL_STATE read and AL_ROWS, or 1 with AL_STATE failed and AL_WHY
+  local rc line rows="" n=0 exn=0 exv="" bad="" nl=$'\n'
+  AL_STATE=failed; AL_ROWS=""; AL_WHY=""
+  run_bounded $ASKS_CMD --tsv; rc=$?
+  if [ -z "$RB_STDOUT" ]; then AL_WHY=$(derive_stream_verdict "$rc"); return 1; fi
+  if [ "$rc" != 0 ]; then AL_WHY="the declared ask generator exited $rc after ${RB_TOOK}s"; return 1; fi
+  while IFS= read -r line; do
+    case "$line" in
+      BAD$'\t'*) bad=${line#BAD$'\t'}; break ;;
+      EX$'\t'*) exn=$((exn + 1)); exv=${line#EX$'\t'} ;;
+      ?*) n=$((n + 1)); rows="$rows$line$nl" ;;
+    esac
+  done < <(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)
+  if [ -n "$bad" ]; then
+    AL_WHY="the listing holds a line that is not the $ASK_TSV_FIELDS-field $ASK_TSV_HEAD projection: $bad"
+    return 1
+  fi
+  if [ "$exn" != 1 ] || [ "$exv" != "$n" ]; then
+    AL_WHY="the listing's examined line does not count its $n row(s)"
+    return 1
+  fi
+  AL_ROWS="$nl$rows"; AL_STATE=read
+  return 0
+}
+
+# TOOL-dLeanLanding-1 S2 - THE CANDIDATE SCAN, ONE AWK over every tracked BACKLOG.md: the file list
+# travels on stdin, so no argument list grows with the tree, and each file is opened with `getline` and
+# closed. A listed file that does not open is skipped. Each `- <id> · filed <date> · ` row is one
+# `file TAB id TAB summary` entry, the summary cut as `write_leg_ask`'s prefix match reads it.
+scan_filed_asks() { # -> AF_ROWS, one entry per filed row of every tracked BACKLOG.md, in scan order
+  local e
+  AF_ROWS=()
+  while IFS= read -r e; do
+    [ -z "$e" ] || AF_ROWS+=("$e")
+  done < <(GIT ls-files -- ":(glob)$M/builds/*/BACKLOG.md" 2>/dev/null \
+             | awk -v idre="^- $UNIT_ID_ERE · filed [^ ]+ · " '
+                 { f = $0
+                   while ((getline l < f) > 0) {
+                     if (l !~ idre) continue
+                     r = l; sub(/^- [^ ]+ · filed [^ ]+ · /, "", r); split(l, w, " ")
+                     print f "\t" w[2] "\t" r
+                   }
+                   close(f) }' 2>/dev/null)
+}
+
+remove_ask_listing() { # -> both held reads dropped; the next lookup loads them again
+  AL_STATE=unread; AL_ROWS=""; AL_WHY=""; AF_ROWS=()
+}
+
+# TOOL-dLeanLanding-1 S3 S4 - THE ONE READER every reuse loop asks: 0 when the listing holds the row
+# `<id> TAB OPEN TAB <home> TAB <SEV>`, matched by a `case`, so no process starts per lookup. The first
+# lookup after a write loads the listing; a listing that does not read prints ONE line, and each
+# candidate is then read back alone through `read_ask_back`, today's call, so an unreadable listing never
+# files a duplicate. WHAT IT DOES NOT CHECK: a backlog another process edits during the close, and the
+# listing's completeness beyond its own `examined` count.
+check_ask_listed() { # ask id · home slug · SEV -> 0 when listed as one OPEN ask of that SEV homed there, else 1
+  local id=$1 home=$2 sev=$3 nl=$'\n'
+  case "${AL_STATE:-}" in
+    read|failed) ;;
+    *) load_ask_listing \
+         || echo "${ASK_SAY:-gates-green}: the declared ask generator's listing did not read, so each candidate is read back alone, as before: $AL_WHY" ;;
+  esac
+  if [ "$AL_STATE" = failed ]; then read_ask_back "$id" "$home" "$sev"; return; fi
+  case "$AL_ROWS" in *"$nl$id"$'\t'OPEN$'\t'"$home"$'\t'"$sev$nl"*) return 0 ;; esac
+  return 1
+}
+
 read_ask_back() { # ask id · slug · SEV -> 0 when ASKS_CMD reads it back as ONE OPEN ask of that SEV homed at slug; AB_WHY
-  local id=$1 slug=$2 sev=$3 rc rows n
+  local id=$1 slug=$2 sev=$3 rc rows="" line n nl=$'\n'
   AB_WHY=""
   run_bounded $ASKS_CMD --tsv --ready "$id" --target "$slug"; rc=$?
   if [ -z "$RB_STDOUT" ]; then AB_WHY=$(derive_stream_verdict "$rc"); return 1; fi
   if [ "$rc" != 0 ]; then AB_WHY="the declared ask generator exited $rc after ${RB_TOOK}s"; return 1; fi
-  rows=$(printf '%s\n' "$RB_STDOUT" \
-    | ASK_HEAD="$ASK_TSV_HEAD" ASK_EX="$ASK_TSV_EXAMINED" ASK_N="$ASK_TSV_FIELDS" awk -F'\t' '
-        BEGIN { h = ENVIRON["ASK_HEAD"]; ex = ENVIRON["ASK_EX"]; want = ENVIRON["ASK_N"] + 0 }
-        $0 == "" || $1 == ex { next }
-        $1 == h && NF == want { print $2 "\t" $3 "\t" $5 "\t" $6; next }
-        { print "BAD\t" $0 }')
+  # The `examined` line is dropped here, so the answers do not change from the copy this replaced.
+  while IFS= read -r line; do
+    case "$line" in EX$'\t'*|'') ;; *) rows="$rows${rows:+$nl}$line" ;; esac
+  done < <(printf '%s\n' "$RB_STDOUT" | parse_ask_rows)
   n=$(printf '%s\n' "$rows" | awk 'NF' | wc -l | tr -d ' ')
   if [ "$n" != 1 ]; then AB_WHY="the declared ask generator returned $n row(s) for $id, and one is the only answer"; return 1; fi
   case "$rows" in
@@ -14341,7 +14437,7 @@ write_inherited_asks() { # slug · R · run dir
     if [ -f "$bl" ] && [ -n "${ASKS_CMD:-}" ]; then
       while IFS= read -r cand; do
         [ -n "$cand" ] || continue
-        if read_ask_back "$cand" "$slug" "$sev"; then
+        if check_ask_listed "$cand" "$slug" "$sev"; then
           echo "gates-green: ask $cand already OPEN for leg $leg at $r8 · reused"; reused=1; break
         fi
       done < <(grep -F -- "$cls red: leg $leg red at $r8," "$bl" 2>/dev/null \
@@ -14428,24 +14524,23 @@ write_inherited_asks() { # slug · R · run dir
 # and KEEP rows are written and read back through `write_ask_rows`, the two reasons their text, and the
 # views rendered. With ASKS_CMD blank nothing is written and the rows it would have filed are printed.
 # WHAT IT DOES NOT CHECK: that the leg is a leg of the bar, or that the text is true: the caller's.
+# TOOL-dLeanLanding-1 S2 S3 - THE SCAN AND THE LOOKUP ARE THE CLOSE'S HELD READS: the entries of
+# `scan_filed_asks`, loaded when empty, kept by the same prefix, and each kept one decided in scan order by
+# `check_ask_listed`, so a close starts the generator once for every reuse it reads, not once per candidate.
 write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP reason -> 0 filed or reused, 1 not; one line each
-  local slug=$1 leg=$2 form=$3 text=$4 sev=$5 bl f home cand fam id a s k at8=""
+  local slug=$1 leg=$2 form=$3 text=$4 sev=$5 bl f home cand fam id a s k at8="" e r key
   load_slug_class || return 1
   bl="$M/builds/$slug/BACKLOG.md"
   if [ -n "${ASKS_CMD:-}" ]; then
-    for f in $(GIT ls-files -- ":(glob)$M/builds/*/BACKLOG.md" 2>/dev/null); do
-      [ -f "$f" ] || continue
+    [ -n "${AF_ROWS[*]+x}" ] || scan_filed_asks
+    key="$form $leg ${text%% *} "
+    for e in ${AF_ROWS[@]+"${AF_ROWS[@]}"}; do
+      f=${e%%$'\t'*}; r=${e#*$'\t'}; cand=${r%%$'\t'*}; r=${r#*$'\t'}
+      [ -n "$cand" ] && [[ $r == "$key"* ]] || continue
       home=${f%/BACKLOG.md}; home=${home##*/}
-      while IFS= read -r cand; do
-        [ -n "$cand" ] || continue
-        if read_ask_back "$cand" "$home" "$sev"; then
-          echo "${ASK_SAY:-gates-green}: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
-        fi
-      done < <(WLA_KEY="$form $leg ${text%% *} " awk -v idre="^- $UNIT_ID_ERE · filed [^ ]+ · " '
-                 $0 ~ idre {
-                   r = $0; sub(/^- [^ ]+ · filed [^ ]+ · /, "", r)
-                   if (substr(r, 1, length(ENVIRON["WLA_KEY"])) == ENVIRON["WLA_KEY"]) print $2
-                 }' "$f" 2>/dev/null)
+      if check_ask_listed "$cand" "$home" "$sev"; then
+        echo "${ASK_SAY:-gates-green}: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
+      fi
     done
   fi
   fam=$(read_roster_family "$slug")
@@ -15560,8 +15655,92 @@ print_authorization() { # slug -> 0 met · 1 refused · 2 not evaluated
   status=2; return 2
 }
 
+# TOOL-dLeanLanding-4 S1 - THE DEFINITION OF DONE IN ONE BODY, WALKED BY TWO PASSES. `early` runs
+# before the merge bar and skips `gates-green`, the one item whose arm reads the bar's result or its
+# writes (the spec's table of `dod_met`'s arms), and it announces nothing for a met item, so a close
+# whose items are all met prints what it printed before. `all` is the walk as it was, after the bar,
+# and judges every item again: nothing the early pass met is trusted after the bar. An overridden item
+# is skipped by both. The unmet count is DOD_UNMET; 1 is a numbered refusal, which printed itself.
+check_dod_items() { # slug · run-state file · early|all -> DOD_UNMET; 1 on a numbered refusal
+  local slug="$1" rel="$2" pass="$3" item ck
+  DOD_UNMET=0
+  for item in $(dod); do
+    item=${item%%:*}; ck=$(checker_of "$item")
+    is_overridden "$item" && continue
+    [ "$pass" = early ] && [ "$item" = gates-green ] && continue
+    # CLEARED BEFORE THE CALL, not only after a print. `dod_met` does not clear it on entry, so an
+    # item that says nothing would otherwise inherit whatever the previous item left behind and
+    # attribute one item's explanation to another.
+    DOD_OUT=""
+    GG_HARD=""
+    if ! dod_met "$slug" "$rel" "$item" "$ck"; then
+      # TOOL-dDerivedDocket-3 - A NUMBERED REFUSAL ENDS THE VERB, and is never counted as an unmet
+      # item. An unmet item invites `--override`, and the preconditions that set this flag are what
+      # keep an UNGRADED merge from landing: overriding one would land exactly that. The refusal has
+      # already printed itself; this says only that nothing was written.
+      if [ -n "$GG_HARD" ]; then
+        echo "unattended: --close refused; the run-state file is unchanged"
+        return 1
+      fi
+      DOD_UNMET=$((DOD_UNMET + 1))
+      if [ "$ck" = agent ]; then
+        # TOOL-aBoundedVerdict-12 S5 - the RECORD KEY, not only the item. `parked-decisions-surfaced`
+        # is read from a line spelled `parked-surfaced:`, so an operator obeying this refusal wrote a
+        # key nothing reads and re-ran forever. --abort already carries this mapping and says the key
+        # is not always the item name; this is that fix at the call site its author did not grep for.
+        local _akey
+        case "$item" in parked-decisions-surfaced) _akey=parked-surfaced ;; *) _akey="$item" ;; esac
+        fail 13 "an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: $item"
+        # The DETAIL, when the item computed one. An agent-attested item is not necessarily
+        # detail-free: the parked-decisions count is machine-COMPARABLE even though the surfacing
+        # itself is not observable, and this branch used to discard that text — a message written
+        # into a channel nobody reads, which is the class this kit refuses by name elsewhere. Printed
+        # BEFORE the record-key hint, which stays because it is the remedy for the ordinary case.
+        [ -n "${DOD_OUT:-}" ] && printf '%s
+' "$DOD_OUT" | sed 's/^/    /'
+        DOD_OUT=""
+        printf '    write the RECORD KEY, which is not always the item name: %s: yes
+' "$_akey"
+      else
+        fail 13 "a machine-checked DoD item is unmet, so --close blocks: $item"
+        # What the item had to SAY, indented under the refusal that is still the headline. The
+        # bar's own output for gates-green; the missing region for build-complete. Empty for an
+        # item with nothing to add, so this prints nothing rather than a blank indent block.
+        # FILTERED, not dumped. The first cut printed all 95 lines of a 69-leg bar under one refusal,
+        # 68 of them "GATE ok" -- which buries the one line the operator needs in the noise the
+        # unit exists to remove. Anything that is not an ok/skip line survives, so a FAIL, a
+        # summary and any stderr all reach the operator while the roll-call does not.
+        [ -n "${DOD_OUT:-}" ] && printf '%s\n' "$DOD_OUT" | grep -vE '^(GATE (ok|skip) )' | sed 's/^/    /'
+        DOD_OUT=""
+        # TOOL-aRepatriatedFork-6 S5 - THE REMEDY, which this branch did not print while
+        # `build-complete`'s comment claimed it did. A run whose one open unit was honestly BLOCKED
+        # read the bare refusal, concluded no exit existed, and stopped at a non-terminal phase. The
+        # override RECORDS the shortfall and surfaces it in the wrap-up. SUPPRESSED for gates-green
+        # and every DOD_NO_OVERRIDE member: a red bar is not a paperwork problem, and printing the
+        # flag there would make the one move that must never look routine look routine.
+        case " $DOD_NO_OVERRIDE gates-green " in
+          *" $item "*) ;;
+          *) printf '    if that is TRUE rather than merely inconvenient, say so ON THE RECORD instead of stopping:\n'
+             printf '      --close %s --override %s --reason "<why it is unmet, and what would meet it>"\n' "$slug" "$item" ;;
+        esac
+      fi
+    else
+      # the playbook-authoring unit - A MET ITEM WITH SOMETHING TO SAY SAYS IT. The piece-scoped items
+      # carry a term zero that is MET for every non-recipe run and sets DOD_OUT to announce the skip,
+      # under a comment reading "a silent pass is indistinguishable from coverage" - and the print
+      # above reached only the UNMET arm, so the announcement went nowhere and the skip was silent.
+      # The defect the announcing branch exists to prevent, one level up from where it was written,
+      # and found by an acceptance criterion asking to OBSERVE the announcement rather than the code.
+      # TOOL-dLeanLanding-4 S1 - under `all` only: the early pass would announce it a second time.
+      [ "$pass" = all ] && [ -n "${DOD_OUT:-}" ] && printf 'unattended: %s
+' "$DOD_OUT"
+      DOD_OUT=""
+    fi
+  done
+  return 0
+}
 verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
-  local slug="$1" rel item ck unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
+  local slug="$1" rel unmet=0 i=0 n ov reason _why _ck _lnrec _lnwant gab
   n=${#OV_ITEMS[@]}
   GG_RUN_FACT=""; GG_INH_FACT=""; GG_FIX_ROWS=""
   check_slug "$slug" || return 1
@@ -15699,77 +15878,19 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # because the agent-attested `keepalive-reaped` item is read back from the record and the list is
   # what the attestation is made over.
   print_reap_targets "$rel" "$slug"
-  for item in $(dod); do
-    item=${item%%:*}; ck=$(checker_of "$item")
-    is_overridden "$item" && continue
-    # CLEARED BEFORE THE CALL, not only after a print. `dod_met` does not clear it on entry, so an
-    # item that says nothing would otherwise inherit whatever the previous item left behind and
-    # attribute one item's explanation to another.
-    DOD_OUT=""
-    GG_HARD=""
-    if ! dod_met "$slug" "$rel" "$item" "$ck"; then
-      # TOOL-dDerivedDocket-3 - A NUMBERED REFUSAL ENDS THE VERB, and is never counted as an unmet
-      # item. An unmet item invites `--override`, and the preconditions that set this flag are what
-      # keep an UNGRADED merge from landing: overriding one would land exactly that. The refusal has
-      # already printed itself; this says only that nothing was written.
-      if [ -n "$GG_HARD" ]; then
-        echo "unattended: --close refused; the run-state file is unchanged"
-        return 1
-      fi
-      unmet=$((unmet + 1))
-      if [ "$ck" = agent ]; then
-        # TOOL-aBoundedVerdict-12 S5 - the RECORD KEY, not only the item. `parked-decisions-surfaced`
-        # is read from a line spelled `parked-surfaced:`, so an operator obeying this refusal wrote a
-        # key nothing reads and re-ran forever. --abort already carries this mapping and says the key
-        # is not always the item name; this is that fix at the call site its author did not grep for.
-        local _akey
-        case "$item" in parked-decisions-surfaced) _akey=parked-surfaced ;; *) _akey="$item" ;; esac
-        fail 13 "an agent-attested DoD item is unmet; the driver can only read back what the agent recorded, so this is an attestation, not a machine verdict: $item"
-        # The DETAIL, when the item computed one. An agent-attested item is not necessarily
-        # detail-free: the parked-decisions count is machine-COMPARABLE even though the surfacing
-        # itself is not observable, and this branch used to discard that text — a message written
-        # into a channel nobody reads, which is the class this kit refuses by name elsewhere. Printed
-        # BEFORE the record-key hint, which stays because it is the remedy for the ordinary case.
-        [ -n "${DOD_OUT:-}" ] && printf '%s
-' "$DOD_OUT" | sed 's/^/    /'
-        DOD_OUT=""
-        printf '    write the RECORD KEY, which is not always the item name: %s: yes
-' "$_akey"
-      else
-        fail 13 "a machine-checked DoD item is unmet, so --close blocks: $item"
-        # What the item had to SAY, indented under the refusal that is still the headline. The
-        # bar's own output for gates-green; the missing region for build-complete. Empty for an
-        # item with nothing to add, so this prints nothing rather than a blank indent block.
-        # FILTERED, not dumped. The first cut printed all 95 lines of a 69-leg bar under one refusal,
-        # 68 of them "GATE ok" -- which buries the one line the operator needs in the noise the
-        # unit exists to remove. Anything that is not an ok/skip line survives, so a FAIL, a
-        # summary and any stderr all reach the operator while the roll-call does not.
-        [ -n "${DOD_OUT:-}" ] && printf '%s\n' "$DOD_OUT" | grep -vE '^(GATE (ok|skip) )' | sed 's/^/    /'
-        DOD_OUT=""
-        # TOOL-aRepatriatedFork-6 S5 - THE REMEDY, which this branch did not print while
-        # `build-complete`'s comment claimed it did. A run whose one open unit was honestly BLOCKED
-        # read the bare refusal, concluded no exit existed, and stopped at a non-terminal phase. The
-        # override RECORDS the shortfall and surfaces it in the wrap-up. SUPPRESSED for gates-green
-        # and every DOD_NO_OVERRIDE member: a red bar is not a paperwork problem, and printing the
-        # flag there would make the one move that must never look routine look routine.
-        case " $DOD_NO_OVERRIDE gates-green " in
-          *" $item "*) ;;
-          *) printf '    if that is TRUE rather than merely inconvenient, say so ON THE RECORD instead of stopping:\n'
-             printf '      --close %s --override %s --reason "<why it is unmet, and what would meet it>"\n' "$slug" "$item" ;;
-        esac
-      fi
-    else
-      # the playbook-authoring unit - A MET ITEM WITH SOMETHING TO SAY SAYS IT. The piece-scoped items
-      # carry a term zero that is MET for every non-recipe run and sets DOD_OUT to announce the skip,
-      # under a comment reading "a silent pass is indistinguishable from coverage" - and the print
-      # above reached only the UNMET arm, so the announcement went nowhere and the skip was silent.
-      # The defect the announcing branch exists to prevent, one level up from where it was written,
-      # and found by an acceptance criterion asking to OBSERVE the announcement rather than the code.
-      [ -n "${DOD_OUT:-}" ] && printf 'unattended: %s
-' "$DOD_OUT"
-      DOD_OUT=""
-    fi
-  done
+  # TOOL-dLeanLanding-4 S2 - EVERY ITEM BUT THE BAR IS JUDGED BEFORE THE BAR. An unmet one refuses
+  # here, all of them named at once with the text and remedy the walk prints, and the line after them
+  # says the bar did not run and why, so nothing reads it as a bar's verdict. The early pass writes
+  # nothing (S3). A close that overrides `gates-green` runs no bar, so it keeps its one pass (S4).
+  if ! is_overridden gates-green; then
+    check_dod_items "$slug" "$rel" early || return 1
+    unmet=$DOD_UNMET
+    [ "$unmet" = 0 ] || echo "unattended: --close refused before the merge bar — $unmet Definition-of-Done item(s) above are unmet, so the bar did not run and gates-green was not judged; nothing was written. Meet them, then close again"
+  fi
+  if [ "$unmet" = 0 ]; then
+    check_dod_items "$slug" "$rel" all || return 1
+    unmet=$DOD_UNMET
+  fi
   # TOOL-aMendedFleet-49 S6 - after the set is evaluated, so the bar's own reading is in the history,
   # and BEFORE the unmet return, so a refused close shows the delta too.
   print_drift_delta "$rel"

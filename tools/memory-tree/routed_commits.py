@@ -889,14 +889,52 @@ def read_newest_unit(repo, rev_range: str, path: str | None = None) -> str:
     `path` limits the walk to the commits touching it, `git log ... <range> -- <path>`, read as a
     literal pathspec: the runner's size-warning attribution (TOOL-dWitnessedBar-29 S4, S5)."""
     repo = pathlib.Path(repo)
+    specs = load_unit_specs(repo)
+    if specs is None:
+        return ""
+    return read_path_unit(repo, rev_range, path, *specs)
+
+
+def load_unit_specs(repo):
+    """`(id_map, id_re)` for the tree at HEAD, or None where the conf declares no family: the half of
+    `read_newest_unit` every path shares, the conf, the families, the `ls-tree` and the spec map
+    (TOOL-dLeanLanding-2 S1). A conf that does not read is a Refusal, as `load_conf` raises it."""
+    repo = pathlib.Path(repo)
     conf = load_conf(repo)
     families = extract_families(conf)
     if not families:
-        return ""
+        return None
     memory_root = (conf.get("MEMORY_ROOT") or "memory").strip().strip("/")
     tracked = [p for p in run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").decode("utf-8", "replace").split("\0") if p]
     id_map, _ = load_spec_paths(repo, tracked, memory_root, families)
-    id_re = build_id_re(families)
+    return id_map, build_id_re(families)
+
+
+def read_newest_units(repo, rev_range: str, paths) -> list:
+    """One answer per entry of `paths`, in order: a unit id, '' for none, or the exception that path's
+    walk raised (TOOL-dLeanLanding-2 S1, S2). The shared load runs once, and its Refusal is raised from
+    the call; each path is then walked by `read_path_unit`, today's argv, under
+    `min(deviation_join.PICKAXE_JOBS_MAX, the host's CPUs)` workers, the kit's one bound on its concurrent
+    logs. A worker's exception is that path's answer alone, so one bad path spoils no other: the
+    deviation join's pool surfaces the first from the whole call, which is why it is not reused."""
+    repo = pathlib.Path(repo)
+    paths = list(paths)
+    specs = load_unit_specs(repo)
+    if specs is None:
+        return ["" for _ in paths]
+    if not paths:
+        return []
+    import concurrent.futures
+    import deviation_join  # a sibling, loaded only here, for its pool bound
+    with concurrent.futures.ThreadPoolExecutor(min(deviation_join.PICKAXE_JOBS_MAX, os.cpu_count() or 1)) as pool:
+        walks = [pool.submit(read_path_unit, repo, rev_range, p, *specs) for p in paths]
+        return [w.exception() or w.result() for w in walks]
+
+
+def read_path_unit(repo, rev_range: str, path, id_map, id_re) -> str:
+    """The first id a spec defines, walking the non-merge commits of `rev_range` touching `path` newest
+    first, every commit where `path` is None; '' when none does. A log that cannot be read is a
+    Refusal, as `read_newest_unit` raised it before its split (TOOL-dLeanLanding-2 S1)."""
     try:
         # The path rides after its own `--`; the reader's trailing `--` is then one more literal
         # pathspec, `--`, which names no file.
@@ -1322,6 +1360,7 @@ def run_selftest() -> int:
             {"msg": "init", "files": {"README.md": "x\n"}},
             {"msg": "spec TOOL-tFix-1 and TOOL-tFix-2", "files": {SPEC1: "# TOOL-tFix-1 — one\n", SPEC2: "# TOOL-tFix-2 — two\n"}},
             {"msg": "TOOL-tFix-1: grows the guide", "files": {"src/guide.md": "grown\n"}},
+            {"msg": "TOOL-tFix-1: a spaced name", "files": {"src/a b.md": "s\n"}},
             {"msg": "TOOL-tFix-2: elsewhere, newest", "files": {"src/other.txt": "o\n"}},
         ])
         set_fixture_conf(repo)
@@ -1329,6 +1368,29 @@ def run_selftest() -> int:
         print_arm(newest == "TOOL-tFix-1", f"dWB29 AC5 --newest-unit with a path names the unit that touched it (got '{newest}')")
         newest = read_newest_unit(repo, "HEAD")
         print_arm(newest == "TOOL-tFix-2", f"dWB29 AC5 --newest-unit with no path names the newest unit (got '{newest}')")
+        # TOOL-dLeanLanding-2 AC1 AC2: the many-path form answers each path as the single-path form does,
+        # the spaced name one path, and a planted failure of one walk is that path's answer alone. Red at
+        # its BASE, where the module has no `read_newest_units` and the call is an AttributeError.
+        many = ["src/guide.md", "src/a b.md", "src/other.txt", "roster slot x"]
+        got = read_newest_units(repo, "HEAD", many)
+        single = [read_newest_unit(repo, "HEAD", p) for p in many]
+        print_arm(got == single == ["TOOL-tFix-1", "TOOL-tFix-1", "TOOL-tFix-2", ""],
+                  f"dLL2 AC1 the many-path form answers each path as the single-path form (got {got!r}, single {single!r})")
+        reader = globals()["read_commits"]
+
+        def read_planted(at, revs, *rest, **kw):
+            if any(r.endswith("src/other.txt") for r in revs):
+                raise ValueError("planted")
+            return reader(at, revs, *rest, **kw)
+
+        globals()["read_commits"] = read_planted
+        try:
+            got = read_newest_units(repo, "HEAD", many)
+        finally:
+            globals()["read_commits"] = reader
+        print_arm(isinstance(got[2], Refusal) and str(got[2]) == "the commit log cannot be read: planted"
+                  and [got[0], got[1], got[3]] == ["TOOL-tFix-1", "TOOL-tFix-1", ""],
+                  f"dLL2 AC2 a planted failure of one walk is that path's answer alone (got {got!r})")
 
         # ---- TOOL-aWrappedRoster-1 AC1: the manifest parser reads both shapes an adopter commits, a
         # bare list of rows and an object holding them under `legs`, and still refuses an object without.

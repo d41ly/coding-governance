@@ -786,7 +786,11 @@ without touching the verdict, the item reads the latest completed scheduled run 
 files one ask per held suite whose job concluded `failure` or `timed_out`, in the same grammar and
 through the same read-back and rollback: SEV HIGH, a KEEP row, and an `accept` clause asking for the
 suite green on the daily held job. An OPEN HIGH ask for the same suite in ANY build's `BACKLOG.md`
-is reused and named. A name carrying a backtick, a control character, ` · ` or ` → `, and a head sha
+is reused and named. Every reuse lookup of one close reads the declared generator's live listing,
+`--tsv` with no `--ready`, once, and scans the tracked backlogs once; any write to a `BACKLOG.md`
+drops both, so the next lookup reads them again. A listing that does not read prints one line,
+`the declared ask generator's listing did not read, so each candidate is read back alone, as before:
+<why>`, and each candidate is then read back alone, so it files no duplicate. A name carrying a backtick, a control character, ` · ` or ` → `, and a head sha
 R does not descend from, are refused and named. Every way the read can fail is a `DEAD PROBE` line
 that files nothing, and blank `HELD_CI_WORKFLOW` is DARK, announced, with no request made.
 
