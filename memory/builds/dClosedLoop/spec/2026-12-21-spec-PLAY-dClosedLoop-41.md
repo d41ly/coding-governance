@@ -1,6 +1,6 @@
 # PLAY-dClosedLoop-41 — carries.py reads spec revisions only where used, in one batch
 
-**Status:** OPEN · rev-1 · 2026-12-21 · node a · Tier-1 · base 2dd07553 · streams playbook
+**Status:** INPROGRESS · rev-2 · 2026-12-21 · node a · Tier-1 · base 2dd07553 · streams playbook
 
 <!-- gen:spec-records -->
 
@@ -43,8 +43,9 @@ each, with the same printed bytes, which answers ask TOOL-dGroundRules-112 in
 
 ### Edges
 
-- **hands-off** external — TOOL-dClosedLoop-1 moves the door's carries pin to this unit's blob and
-  re-pins every chain packet; it has no spec under this build's folder yet.
+- **hands-off** `TOOL-dClosedLoop-1` — moves the door's carries pin to this unit's blob and
+  re-pins every chain packet, as its spec in this build's folder,
+  2026-12-21-spec-TOOL-dClosedLoop-1.md, states.
 
 ## 4. Design
 
@@ -157,6 +158,8 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-21 · initial draft.
+- rev-2 · 2026-12-21 · §3 Edges · the hands-off line names TOOL-dClosedLoop-1 by its spec, now
+  drafted.
 
 ## 9. Reuse audit
 
