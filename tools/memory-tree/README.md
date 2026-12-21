@@ -1141,8 +1141,10 @@ method.
 Nothing can check that you performed it.
 
 **M3's vetoes 2 and 3** — a new dependency or install location, and a widened security, data or write surface — are
-what a run under token pressure reads generously, because both are phrased as judgements about scope. Park is the
-brake, and "no survivors → park" means park, not the least-bad option.
+what a run under token pressure reads generously, because both are phrased as judgements about scope. Under a mandate
+either one ranks an option last, picked only where no other survives and recorded with the veto it trips; "no
+survivors" means the unit is deferred against an ask the run files, not the least-bad option. What a run may never
+pick is the closed list under "What still waits for the owner" in the unattended protocol.
 
 **M7's honest limit:** a compaction landing mid-pass is not caught until the next boundary. Small passes are the
 only mitigation; there is no detector.

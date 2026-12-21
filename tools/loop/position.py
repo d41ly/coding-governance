@@ -4,6 +4,7 @@
     python position.py <slug> [--json | --next-line [--frontier]]   # the position of <slug> in this working directory
     python position.py <slug> --boundary <key|none>     # the item boundary, I12, against a held pointer
     python position.py <slug> --mail-interrupts [--local]   # the build's open mail, as mailbox.reads says
+    python position.py <slug> --open-decisions          # the parked decision rows still open, no position derived
     python position.py --check-refusal <tag> <key>      # may the driver record this refusal row
     python position.py --fixture --plant <case>         # one fixture case
     python position.py --selftest                       # every case
@@ -79,20 +80,36 @@ reflog entry, or, where none of those is read, the default branch's newest `clon
 ref's `read —` line ends `fetched <n>s ago · from FETCH_HEAD|reflog|clone`, or `fetched never`, which gains
 ` · core.logAllRefUpdates=false` where the repository's setting reads false (TOOL-dDeclaredLoop-75 S34), and each
 skipped `FETCH_HEAD` follows it as `read — <name> · skipped — empty`, `no line for <branch> of <remote>`
-or `unreadable`), `terminal` (the state is a `[states]` terminal, or every unit is deployed
-and no ask stands), `awaiting` on an open owner decision or a live hold, `blocked` on a `parents:` or
-`depends-on:` build neither recorded nor derived `LANDED` whose cause holds the build's step, `act` with a next item, `awaiting` on an undecided ask, and
+or `unreadable`), `terminal` (the state is a `[states]` terminal, or every unit not set aside is deployed
+and no ask stands), `awaiting` on a live hold, `blocked` on a `parents:` or
+`depends-on:` build neither recorded nor derived `LANDED` whose cause holds the build's step, `act` with a next
+item, `awaiting` on an open decision row, `awaiting` on an undecided ask, and
 `stuck` naming the step's unwitnessed exit. Line output is §4's six line kinds; `--json` the same fields
 as one object, each unit carrying `acceptance_armed`, false exactly where its line ends `· acceptance
 unarmed` (TOOL-dDeclaredLoop-67 S50); `--next-line` the `next:` shape `render_next_line` picks from `NEXT_SHAPES`. Exit 0 for
 every answer but `invalid-input`, which exits 2.
 
-THE OWNER DECISION (TOOL-aAnsweredPark-1). Two things interrupt as `owner-decision`: a parked `decision` row
-of the run-state file that no record of its own settles, and a hold, `hold-code` with an unpassed
-`hold-until`, while the `phase` fact reads `HELD`. This replaces the interrupt wording of
-TOOL-dDeclaredLoop-7, which counted every owed kind: a `rescope`, `handoff`, `abort`, `override` or `waiver`
-row raises nothing. A newly parked decision stops the run, the whole build answering `awaiting`, until it is
-answered. The driver's `--park` writes no row for an item and reason already parked, so a question asked
+THE OWNER DECISION (TOOL-aAnsweredPark-1, TOOL-dSettledFork-1). Two things interrupt as `owner-decision`,
+told apart by the interrupt's `cause`: `row`, an open parked `decision` row of the run-state file, and
+`hold`, `hold-code` with an unpassed `hold-until`, while the `phase` fact reads `HELD`. This replaces the
+interrupt wording of TOOL-dDeclaredLoop-7, which counted every owed kind: a `rescope`, `handoff`, `abort`,
+`override` or `waiver` row raises nothing. A hold stops the run; a row does not. A row ends in one of two
+tails, its last ` · pick ` or ` · withheld ` token: `pick <resolution>`, what the run itself decided, and
+`withheld <class>`, why the run may not decide it, the class `owner-refusal`, `safety`, `permission`,
+`spending` or `others-work` typed to the driver's `--park`, or `policy`, which the driver alone writes where
+the owner's key keeps the question. A row with neither is a legacy one, written before the tails.
+
+A picked row settles itself, prints one `position: NOTE · pick · <item> · <resolution> · answer <tag>` line,
+and settles every earlier legacy row of the same whole item; a record of its tag whose word is other than
+`answered` overrules it, and it reads open. A withheld or legacy row is open until its own record answers it.
+An open row holds the unit its item's first word names while that unit's spec is none of `TERMINAL_SPECS`;
+a `withheld policy` row naming the slug or `flow.on-exhausted` holds every unit; any other row holds nothing.
+A unit whose spec reads `DEFERRED` or `WONTDO` is set aside, with a row or without one. The least-advanced
+unit, and so the build's step, the next item and the frontier, come from the units neither held nor set
+aside. Where only held units are left there is no next item and the build awaits the row; where every unit
+is set aside, the first reads as `built` for the pick alone, so the build acts on the step after the units.
+
+The driver's `--park` writes no row for an item, reason and tail already parked, so a question asked
 again in the same words after its answer raises no interrupt and must be parked with a different reason; a
 second `flow.on-exhausted` ending keeps the first row (ask TOOL-aAnsweredPark-6). The answer is written as
 `build_records.py new disposition --build <slug> --unit <id> --item <tag> --disposition answered
@@ -103,6 +120,12 @@ An agent types the record, so the quoted words in its `Reason` are the evidence,
 verifies. The newest well-formed record of the tag decides: the word exactly `answered` and a `Reason`
 that is not blank settle the row, and anything else leaves it open, so a later record of another word
 re-opens it. Each record that decided a row is a `read —` line.
+
+`--open-decisions` (TOOL-dSettledFork-2) prints the rows `read_open_decisions` answers open and nothing else of
+the position, so a stale remote or an unread hand-over changes nothing: one `open — <item> · withheld <class>`,
+`· legacy` or `· overruled` line each, ending ` · answer <tag>`, then `loop: open decisions · <n>`, exit 0 for any
+count. A run-state file absent or unreadable prints `loop: open decisions · unread · <why>` and exits 2. The
+unattended driver's `--handoff --code owner-decision` reads that count.
 
 THE ITEM BOUNDARY, I12 (KICK-dKeptSession-13 S1). `derive_item_boundary(repo, slug, pointer, pos=None)`
 reads one position, or the `pos` its caller already derived, and returns the build's current item where
@@ -165,11 +188,13 @@ needs does not resolve. Every case runs with `GIT_CONFIG_GLOBAL` and `GIT_CONFIG
 file under its scratch top, so no setting of the machine's reaches it (TOOL-dDeclaredLoop-75 S34). `frontier-refused`, `frontier-bad-key`, `refusal-typed`, `plan-frontier`, `built-unarmed`,
 `plan-line`, `status-line`, `mail-open`, `mail-transitions-only`, `mail-amendments`, `mail-unarmed`,
 `mail-refused`, `mail-forged`, `deps-wait`, `deps-unreachable`, `deps-order`, `deps-confirmed`, `deps-design-only`,
-`deps-anything` and `deps-strict` run the unattended driver found by `resolve_kit_dir`. `--selftest` runs every case
+`deps-anything`, `deps-strict`, `park-tails` and `park-policy` run the unattended driver found by `resolve_kit_dir`. `--selftest` runs every case
 through `loop_lib.run_selftest_cases`.
 
 WHAT THIS DOES NOT CHECK: a witness reader for any item outside the three kinds above, which lands with
-the build that arms the item; that a record settling a parked decision quotes the owner; the mailbox on
+the build that arms the item; that a pick was the best one, that a withheld class is honest or that a
+decision was not picked where it should have been withheld; that a DEFERRED spec carries its `rescope` row
+and open ask, which the driver's `--close` refuses without; that a record settling a parked decision quotes the owner; the mailbox on
 every call but `--mail-interrupts`, printed `unarmed`; a list read from the cache after a failed fetch,
 listed unmarked; that a `gates-run` fact names a
 green bar rather than the last bar run; a fetch run with `--no-write-fetch-head`, which leaves no
@@ -205,7 +230,7 @@ from loop_lib import (NO_STEP, ROUTE_STAND_IN, LoopError, check_computed_witness
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_table import check_recorded_move, derive_from_states, read_transition_rows  # noqa: E402
 from loop_transition import (MAIL_GUARD_SECONDS, check_parent_interfaces, derive_interface_listing,  # noqa: E402
-                             read_mail_rows, read_transitions, render_fixture_mail)
+                             read_build_specs, read_mail_rows, read_transitions, render_fixture_mail)
 from scenario import read_activated_rows  # noqa: E402
 from loop_witness import read_clean_env, read_git, remove_tree, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
 
@@ -229,17 +254,33 @@ NEXT_SHAPES = {"live-unit": "<id> (READY - build it)",
 read_memory_tree("id_grammar.py")
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
 UNIT_ID = SlugPattern(lambda g: r"[A-Za-z]+-(?:" + g.slug_class + r")-\d+")
-#: A parked `decision` row of the run-state file: its timestamp and its item's first word.
-DECISION_ROW = re.compile(r"^([0-9][0-9-]*T[0-9:]*Z) decision · item (\S+)")
+#: A parked `decision` row of the run-state file: its timestamp and the rest of it, its item first.
+DECISION_ROW = re.compile(r"^([0-9][0-9-]*T[0-9:]*Z) decision · item (\S.*)")
+#: The two tails that end a decision row's line-final reason (TOOL-dSettledFork-1), the last one read.
+DECISION_TAILS = {"pick": " · pick ", "withheld": " · withheld "}
+#: The class of a withheld row the driver alone writes, where the owner's own key says the owner decides.
+OWNER_CLASS = "policy"
+#: The spec statuses under which an open row holds its unit no longer, and those a run sets aside: it builds
+#: neither, while a CLOSED unit's step is read from its commits.
+TERMINAL_SPECS = ("CLOSED", "WONTDO", "DEFERRED")
+ASIDE_SPECS = ("DEFERRED", "WONTDO")
 #: `--plant`'s cases and what each owes.
 PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 3's step",
           "typed-status": "unit 2's header typed CLOSED, no pass commit: designed, never built",
           "idempotent": "item 1 witnessed by a recorded move naming it: next is item 2, and the key moves with an input",
-          "owner-decision": "a decision park no record answers: awaiting, its answer tag printed",
-          "parked-decisions": "a parked decision and its answer record: answered acts; unanswered, untracked, another "
-                              "row's, another word's and no Reason await; three rows of one second settle apart; "
-                              "another build's and a malformed one are refused; the newest wins by date, then by "
-                              "n, a tenth over a second",
+          "owner-decision": "a decision park no record answers: act, its answer tag printed",
+          "parked-decisions": "a parked decision and its answer record: answered settles; unanswered, untracked, "
+                              "another row's, another word's and no Reason stay listed open, and the build acts; "
+                              "three rows of one second settle apart; another build's and a malformed one are "
+                              "refused; the newest wins by date, then by n, a tenth over a second; a pick settles "
+                              "itself and an earlier row of no tail, another word re-opens it; a withheld row holds "
+                              "the unit it names while its spec is open, a withheld policy row the build; and "
+                              "--open-decisions lists the same open tags for every variant",
+          "park-tails": "the driver's --park: --pick and --withheld each write their tail, a repeat writes none, six "
+                        "malformed calls are refused with the bytes unchanged, and --status prints the pick and "
+                        "counts the withheld row alone",
+          "park-policy": "the same under run.on-owner-question park-item: --pick is refused naming the key, and a bare "
+                         "--park writes withheld policy",
           "parked-kinds": "the five other row kinds: act; a hold: awaiting in phase HELD alone, act in BUILDING, in "
                           "SPECCING, with no phase fact and once passed",
           "parent-unlanded": "parents: names a build with no landed move and no derived LANDED: blocked",
@@ -322,36 +363,72 @@ FX_ASK = "TOOL-tAsk-1"
 #: writing order, a fourth member `(old, new)` replaced once in the path and once in the text the door wrote, the
 #: records' word, `read`, `untracked` or, staged and held back by one filter, `refused`, and the answer and the
 #: open tags owed, a hold's whole subject standing for its tag. The tags are literals, an oracle apart from the
-#: engine's own derivation.
+#: engine's own derivation. A variant of a tailed row (TOOL-dSettledFork-1) may end in a mapping: `spec`, the
+#: status word each named unit's spec reads for that variant; `next`, the `(item step, unit)` the next item owes,
+#: None for no next item and no frontier; and `picks`, the items whose `pick` NOTE is owed. Without `next`, an
+#: `act` answer owes some next item; without `picks`, no such NOTE is owed.
 FX_DECISION = "2026-01-01T00:00:00Z decision · item which-way · reason the fixture's decision"
 FX_TAG = "item.parked.2026-01-01t00-00-00z"
 FX_ANSWER = (FX_TAG, "answered", "the owner: go left")
+FX_OVERRULE = (FX_TAG, "overruled", "the owner: go right")
 FX_HOLD = "hold-code: host-owner-action\nhold-until: %s\n"
+FX_TAILED = "2026-01-01T00:00:00Z decision · item %s · reason the fixture's decision · %s"
+FX_HELD_ALL = tuple(FX_TAILED % (u + " which port", "withheld permission") for u in FX_IDS)
+FX_HELD_TAGS = [FX_TAG, FX_TAG + ".2", FX_TAG + ".3"]
 FX_PARKED = {
     "parked-decisions": (
-        ("unanswered", "BUILDING", "", (FX_DECISION,), (), "read", "awaiting", [FX_TAG]),
+        ("unanswered", "BUILDING", "", (FX_DECISION,), (), "read", "act", [FX_TAG]),
         ("answered", "BUILDING", "", (FX_DECISION,), (FX_ANSWER,), "read", "act", []),
-        ("untracked", "BUILDING", "", (FX_DECISION,), (FX_ANSWER,), "untracked", "awaiting", [FX_TAG]),
+        ("untracked", "BUILDING", "", (FX_DECISION,), (FX_ANSWER,), "untracked", "act", [FX_TAG]),
         ("other-row", "BUILDING", "", (FX_DECISION,),
-         (("item.parked.2026-01-01t00-00-01z", "answered", "the owner: go left"),), "read", "awaiting", [FX_TAG]),
+         (("item.parked.2026-01-01t00-00-01z", "answered", "the owner: go left"),), "read", "act", [FX_TAG]),
         ("other-word", "BUILDING", "", (FX_DECISION,), (FX_ANSWER, (FX_TAG, "withdrawn", "the owner: not yet")), "read",
-         "awaiting", [FX_TAG]),
-        ("no-reason", "BUILDING", "", (FX_DECISION,), ((FX_TAG, "answered", None),), "read", "awaiting", [FX_TAG]),
+         "act", [FX_TAG]),
+        ("no-reason", "BUILDING", "", (FX_DECISION,), ((FX_TAG, "answered", None),), "read", "act", [FX_TAG]),
         ("one-second", "BUILDING", "", (FX_DECISION,) * 3,
-         (FX_ANSWER, (FX_TAG + ".3", "answered", "the owner: go right")), "read", "awaiting", [FX_TAG + ".2"]),
+         (FX_ANSWER, (FX_TAG + ".3", "answered", "the owner: go right")), "read", "act", [FX_TAG + ".2"]),
         ("other-build", "BUILDING", "", (FX_DECISION,), (FX_ANSWER + (("builds/tPos/", "builds/tOth/"),),), "refused",
-         "awaiting", [FX_TAG]),
+         "act", [FX_TAG]),
         ("malformed", "BUILDING", "", (FX_DECISION,),
-         (FX_ANSWER + (("- **Channel:** terminal", "- **Channel:** elsewhere"),),), "refused", "awaiting", [FX_TAG]),
+         (FX_ANSWER + (("- **Channel:** terminal", "- **Channel:** elsewhere"),),), "refused", "act", [FX_TAG]),
         ("tenth", "BUILDING", "", (FX_DECISION,),
          (FX_ANSWER + (("-disposition-1.md", "-disposition-2.md"),),
           (FX_TAG, "withdrawn", "the owner: not yet", ("-disposition-3.md", "-disposition-10.md"))),
-         "read", "awaiting", [FX_TAG]),
+         "read", "act", [FX_TAG]),
         ("later-date", "BUILDING", "", (FX_DECISION,),
          (FX_ANSWER + (("-disposition-1.md", "-disposition-3.md"),),
           (FX_TAG, "withdrawn", "the owner: not yet", ("2026-01-01-build-TOOL-tPos-1-disposition-4.md",
                                                        "2026-01-02-build-TOOL-tPos-1-disposition-2.md"))),
-         "read", "awaiting", [FX_TAG])),
+         "read", "act", [FX_TAG]),
+        ("picked", "BUILDING", "", (FX_TAILED % ("which-way", "pick go left"),), (), "read", "act", [],
+         {"picks": ["which-way"]}),
+        ("withheld", "BUILDING", "", (FX_TAILED % ("which-way", "withheld safety"),), (), "read", "act", [FX_TAG]),
+        ("overruled", "BUILDING", "", (FX_TAILED % ("which-way", "pick go left"),), (FX_OVERRULE,), "read", "act",
+         [FX_TAG]),
+        ("unknown-class", "BUILDING", "", (FX_TAILED % ("which-way", "withheld whim"),), (), "read", "act", [FX_TAG]),
+        ("last-token", "BUILDING", "", (FX_TAILED % ("which-way", "pick go left · withheld safety"),), (), "read", "act",
+         [FX_TAG]),
+        ("legacy-then-pick", "BUILDING", "", (FX_DECISION, FX_TAILED % ("which-way", "pick go left")), (), "read", "act",
+         [], {"picks": ["which-way"]}),
+        ("pick-then-legacy", "BUILDING", "", (FX_TAILED % ("which-way", "pick go left"), FX_DECISION), (), "read", "act",
+         [FX_TAG + ".2"], {"picks": ["which-way"]}),
+        ("withheld-then-pick", "BUILDING", "", (FX_TAILED % ("which-way", "withheld safety"),
+                                                FX_TAILED % ("which-way", "pick go left")), (), "read", "act",
+         [FX_TAG], {"picks": ["which-way"]}),
+        ("names-unit", "BUILDING", "", FX_HELD_ALL[:1], (), "read", "act", FX_HELD_TAGS[:1],
+         {"next": ("step.build", FX_IDS[1])}),
+        ("names-closed", "BUILDING", "", FX_HELD_ALL[:1], (), "read", "act", FX_HELD_TAGS[:1],
+         {"spec": {FX_IDS[0]: "CLOSED"}, "next": ("step.build", FX_IDS[0])}),
+        ("names-every-unit", "BUILDING", "", FX_HELD_ALL, (), "read", "awaiting", FX_HELD_TAGS, {"next": None}),
+        ("names-deferred", "BUILDING", "", FX_HELD_ALL, (), "read", "act", FX_HELD_TAGS,
+         {"spec": dict.fromkeys(FX_IDS, "DEFERRED"), "next": ("step.test", FX_IDS[0])}),
+        ("deferred-alone", "BUILDING", "", (), (), "read", "act", [],
+         {"spec": {FX_IDS[0]: "DEFERRED"}, "next": ("step.build", FX_IDS[1])}),
+        ("policy-build", "BUILDING", "", (FX_TAILED % (FX_SLUG, "withheld policy"),), (), "read", "awaiting", [FX_TAG],
+         {"next": None}),
+        ("policy-ending", "BUILDING", "", (FX_TAILED % ("flow.on-exhausted", "withheld policy"),), (), "read", "awaiting",
+         [FX_TAG], {"spec": dict.fromkeys(FX_IDS, "DEFERRED"), "next": None}),
+        ("safety-build", "BUILDING", "", (FX_TAILED % (FX_SLUG, "withheld safety"),), (), "read", "act", [FX_TAG])),
     "parked-kinds": (
         ("no-question", "BUILDING", "", tuple("2026-01-01T00:00:00Z %s · reason the fixture's row" % r for r in (
             "rescope · item defer %s" % FX_IDS[2], "handoff · item which-way", "abort · item which-way",
@@ -371,7 +448,7 @@ FX_UNIT = "item.build.acceptance"
 FX_DRIVER = ("frontier-refused", "frontier-bad-key", "refusal-typed", "plan-frontier", "built-unarmed", "plan-line",
              "status-line", "mail-open", "mail-transitions-only", "mail-amendments", "mail-unarmed", "mail-refused",
              "mail-forged", "deps-wait", "deps-unreachable", "deps-order", "deps-confirmed", "deps-design-only",
-             "deps-anything", "deps-strict")
+             "deps-anything", "deps-strict", "park-tails", "park-policy")
 #: The rule, the remedy and the actor the `refusal-typed` plant records (TOOL-dBoundRoles-92 S6).
 FX_TYPED = {"rule": "practice.yagni", "remedy": "cut it smaller", "actor": "driver"}
 #: The dependency plants' policy files (KICK-dKeptSession-7), each the only revision, committed in the fixture
@@ -743,40 +820,101 @@ def derive_dependency_hold(coordination, early_build, reach, confirmed):
     return cause, cause != "confirmed"
 
 
+def parse_decision_tail(body):
+    """`(item, kind, text)` of one decision row (TOOL-dSettledFork-1), `body` the row after its `· item `: the
+    item the text before the first ` · reason `, the kind `pick` or `withheld` by the LAST tail token after it,
+    and the text after that token; a row with neither, written before the tail, is `legacy` with no text."""
+    item, _sep, reason = body.partition(" · reason ")
+    reason = " " + reason
+    at, kind = max((reason.rfind(token), kind) for kind, token in DECISION_TAILS.items())
+    return (item, kind, reason[at + len(DECISION_TAILS[kind]):].strip()) if at >= 0 else (item, "legacy", "")
+
+
 def read_open_decisions(root, build, text):
-    """`(open, records)`: `open` the `(item, tag)` of each decision row of `text` no record settles, in file
-    order; `records` the path of each record that decided a row. `text` is the run-state file's text; no
-    record is read where it holds no decision row."""
+    """`(open, picks, records)` of the decision rows of `text`, the run-state file's text, in file order:
+    `open` the rows no owner answered and no pick settled, `picks` the picked rows that stand, each row its
+    `item`, its answer's `tag`, its tail's `kind`, `legacy`, `withheld` or `pick`, and the tail's `text`;
+    `records` the path of each record that decided a row, none read where there is no decision row.
+
+    A row is settled in two steps (TOOL-dSettledFork-1). By its own newest record: a picked row stands unless
+    that record's word is other than `answered`, the owner overruling it; a withheld or legacy row is open
+    unless the word is `answered` with a Reason that is not blank, a class outside the closed set included.
+    Then by a later pick: one that stands settles every earlier legacy row of its whole item text, and no
+    withheld row and no overruled pick."""
     rows, seen = [], {}
     for ln in text.splitlines():
         m = DECISION_ROW.match(ln.rstrip("\r"))
         if m:
-            stamp, item = m.groups()
+            stamp = m.group(1)
             n = seen[stamp] = seen.get(stamp, 0) + 1
-            rows.append((item, "item.parked.%s%s" % (stamp.lower().replace(":", "-"), ".%d" % n if n > 1 else "")))
+            item, kind, tail = parse_decision_tail(m.group(2))
+            rows.append({"item": item, "kind": kind, "text": tail,
+                         "tag": "item.parked.%s%s" % (stamp.lower().replace(":", "-"), ".%d" % n if n > 1 else "")})
     if not rows:
-        return [], []
+        return [], [], []
     from adapt import read_newest_dispositions   # it imports loop_transition, as this module does, so here
     newest = read_newest_dispositions(root, build)
-    still, records = [], []
-    for item, tag in rows:
-        r = newest.get(tag)
+    still, picks, records = [], [], []
+    for row in rows:
+        r = newest.get(row["tag"])
         if r:
             records.append(r["path"])
-        if not r or r.get("Disposition", "").strip("`") != "answered" or not r.get("Reason", "").strip():
-            still.append((item, tag))
-    return still, records
+        answered = bool(r) and r.get("Disposition", "").strip("`") == "answered"
+        if row["kind"] == "pick" and (answered or not r):
+            picks.append(row)
+            still = [o for o in still if o["kind"] != "legacy" or o["item"] != row["item"]]
+        elif row["kind"] == "pick" or not answered or not r.get("Reason", "").strip():
+            still.append(row)
+    return still, picks, records
+
+
+def render_open_decisions(root, slug):
+    """`(lines, exit)` of `--open-decisions` (TOOL-dSettledFork-2): one line per row `read_open_decisions` answers
+    open over the run-state file of the working tree at `root`, then the count. A pick reads open only where its
+    record overruled it, so its line says `overruled`. A file that is absent or does not read, and a record the
+    reader raises on, answer `unread` with the reason, exit 2, so no caller reads a count nobody took."""
+    root = pathlib.Path(root).absolute()
+    try:
+        run = root / resolve_memory_root(root) / "builds" / slug / "RUN.md"
+        if not run.is_file():
+            raise ValueError("no run-state file at %s" % run.relative_to(root).as_posix())
+        rows = read_open_decisions(root, slug, run.read_bytes().decode("utf-8"))[0]
+    except (LoopError, ValueError, OSError, LookupError, subprocess.SubprocessError) as e:
+        return ["loop: open decisions · unread · %s" % " ".join((str(e) or type(e).__name__).split())], 2
+    said = {"withheld": "withheld %s", "legacy": "legacy%.0s", "pick": "overruled%.0s"}
+    return ["open — %s · %s · answer %s" % (r["item"], said[r["kind"]] % r["text"], r["tag"]) for r in rows] + [
+        "loop: open decisions · %d" % len(rows)], 0
+
+
+def derive_held_units(decisions, slug, specs):
+    """`(held, build_held)`: the unit ids the open rows `decisions` hold and whether one holds the build
+    (TOOL-dSettledFork-1). `specs` maps each unit id of the build to its spec's status, empty where it has
+    none. A row holds the unit its item's first word names while that status is not in `TERMINAL_SPECS`; a
+    `withheld policy` row whose first word is the slug or `flow.on-exhausted`, which the owner's own key alone
+    writes, holds every unit; any other row holds nothing."""
+    held, build_held = set(), False
+    for row in decisions:
+        word = row["item"].split()[0]
+        if word in specs:
+            if specs[word] not in TERMINAL_SPECS:
+                held.add(word)
+        elif word in (slug, "flow.on-exhausted") and (row["kind"], row["text"]) == ("withheld", OWNER_CLASS):
+            build_held = True
+    return held, build_held
 
 
 def derive_interrupts(text, handover, owed, decisions, parents_open, claims, now, remote_absent=False):
     """The interrupts in `[position]`'s order: owner decisions, the mailbox, invalidated witnesses, an
     absent remote, dependency gates, the undecided ask. `text` is the run-state file's text, `owed` the
     policy kit's `read_run_fact` where that file exists, `decisions` the open rows `read_open_decisions`
-    answers, a hold read only while the `phase` fact reads `HELD` (TOOL-aAnsweredPark-1), `parents_open` one row per parent not landed,
+    answers, a withheld one's subject naming its class, a hold read only while the `phase` fact reads `HELD`
+    (TOOL-aAnsweredPark-1), the two told apart by their `cause`, `row` or `hold` (TOOL-dSettledFork-1), `parents_open` one row per parent not landed,
     its `parent`, `reach`, `cause`, `value` and `holds` (KICK-dKeptSession-7 S2), each a `dependency`
     interrupt carrying them and the subject `<parent> · <reach> · <cause> (deps.coordination: <value>)`,
     `remote_absent` the remote reading absent, `remote · none` (TOOL-dDeclaredLoop-56 S36)."""
-    out = [{"kind": "owner-decision", "subject": "decision · item %s · answer %s" % d} for d in decisions]
+    out = [{"kind": "owner-decision", "cause": "row", "subject": "decision · item %s · answer %s" % (
+        "%s · withheld %s" % (d["item"], d["text"]) if d["kind"] == "withheld" else d["item"].split()[0], d["tag"])}
+        for d in decisions]
     code = owed(text, "hold-code") if owed and (owed(text, "phase") or "").strip() == "HELD" else None
     until = (owed(text, "hold-until") or "") if owed else ""
     if code:
@@ -784,7 +922,7 @@ def derive_interrupts(text, handover, owed, decisions, parents_open, claims, now
         passed = bool(m) and now >= datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=datetime.timezone.utc)
         if not passed:
-            out.append({"kind": "owner-decision", "subject": "hold %s · until %s" % (code, until or "-")})
+            out.append({"kind": "owner-decision", "cause": "hold", "subject": "hold %s · until %s" % (code, until or "-")})
     out.append({"kind": "mailbox", "subject": "unarmed"})
     out += [{"kind": "invalidated", "subject": c["name"]} for c in claims if c["verdict"] == "re-derived"]
     out += [{"kind": "remote", "subject": "none"}] if remote_absent else []
@@ -798,8 +936,10 @@ def derive_interrupts(text, handover, owed, decisions, parents_open, claims, now
 def derive_answer(pos, terminal, remote_fresh, every_deployed, nxt, exit_item):
     """`(answer, reason)` by §4's precedence, invalid-input already decided by the caller: `blocked`, at the
     landed gate's rung, on a dependency interrupt whose `holds` is true, the reason its subjects joined by
-    `; ` (KICK-dKeptSession-7 S2); a dependency interrupt that does not hold changes no answer."""
-    kinds = [i["kind"] for i in pos["interrupts"]]
+    `; ` (KICK-dKeptSession-7 S2); a dependency interrupt that does not hold changes no answer. A live hold
+    stops the run above both, and an open decision row only where no item can run (TOOL-dSettledFork-1)."""
+    owner = {i["cause"]: "an owner decision: %s" % i["subject"] for i in reversed(pos["interrupts"])
+             if i["kind"] == "owner-decision"}
     ask = next((i["subject"] for i in pos["interrupts"] if i["kind"] == "ask"), None)
     held = [i["subject"] for i in pos["interrupts"] if i["kind"] == "dependency" and i["holds"]]
     if not remote_fresh:
@@ -808,13 +948,14 @@ def derive_answer(pos, terminal, remote_fresh, every_deployed, nxt, exit_item):
         return "terminal", "the build's state %s is terminal" % pos["state"]
     if every_deployed and not ask:
         return "terminal", "every unit is past its last step"
-    if "owner-decision" in kinds:
-        return "awaiting", "an owner decision: %s" % next(i["subject"] for i in pos["interrupts"]
-                                                          if i["kind"] == "owner-decision")
+    if "hold" in owner:
+        return "awaiting", owner["hold"]
     if held:
         return "blocked", "; ".join(held)
     if nxt:
         return "act", "%s for %s" % (nxt["item"], nxt["unit"])
+    if "row" in owner:
+        return "awaiting", owner["row"]
     if ask:
         return "awaiting", "the undecided ask %s" % ask
     return "stuck", "no item of %s can run and its exit %s is unwitnessed" % (pos["build_step"], exit_item or "-")
@@ -1019,7 +1160,8 @@ def derive_position_into(pos, repo, slug, definition):
         pos["read"].append("%s@%s" % (run.relative_to(repo).as_posix(), read_blob_id(run)))
         owed = read_policy_kit()[1].read_run_fact
         pos["refusals"] = read_refusals(text)
-    decisions, answers = read_open_decisions(repo, slug, text)
+    decisions, picks, answers = read_open_decisions(repo, slug, text)
+    pos["notes"] += ["%s: NOTE · pick · %s · %s · answer %s" % (SAY, p["item"], p["text"], p["tag"]) for p in picks]
     pos["read"] += ["%s@%s" % (p, read_blob_id(repo / p)) for p in answers]
     gates = (owed(text, "gates-run") or "").split() if owed else []
     gates_tip = None
@@ -1032,11 +1174,12 @@ def derive_position_into(pos, repo, slug, definition):
     if remote_claim:
         pos["claims"].append(remote_claim)
     order = ["none"] + list(tables["states"].get("unit", []))
-    units, pass_of = [], {}
+    units, pass_of, specs = [], {}, dict(read_build_specs(slug, repo))
     for uid, word in handover["units"]:
         step, sha, unarmed = derive_unit_step(word, passes.get(uid, []), records.get(uid, []), gates_tip,
                                               remote_sha, repo, armed)
-        units.append({"id": uid, "step": step, "state": word, "unarmed": unarmed})
+        units.append({"id": uid, "step": step, "state": word, "unarmed": unarmed,
+                      "aside": specs.get(uid) in ASIDE_SPECS})
         pass_of[uid] = sha
     pos["units"] = units
     if not units and not handover["ask"]:
@@ -1048,8 +1191,17 @@ def derive_position_into(pos, repo, slug, definition):
         for s in derive_from_states(row, tables["states"].get("unit", [])):
             if s in order[:-1] and row.get("to") == order[order.index(s) + 1]:
                 forward.setdefault(s, row)
-    least = min(units, key=lambda u: order.index(u["step"])) if units else None
-    every_deployed = all(u["step"] == order[-1] for u in units)
+    # TOOL-dSettledFork-1: the pick leaves out each unit an open row holds and each set aside. With none left,
+    # the build waits on the row that holds a unit, its step and claims still read, or, every unit set aside
+    # and no row holding the build, acts on the step after the units, the first read as `built`.
+    held, build_held = derive_held_units(decisions, slug, {u["id"]: specs.get(u["id"], "") for u in units})
+    mine = [u for u in units if not u["aside"]]
+    free = [] if build_held else [u for u in mine if u["id"] not in held]
+    waits = not free and (build_held or bool(held))
+    least = min(free or mine or units, key=lambda u: order.index(u["step"])) if units else None
+    if least and least["aside"] and not waits:
+        least = dict(units[0], step="built")
+    every_deployed = all(u["step"] == order[-1] for u in mine)
     if least and least["step"] in forward:
         pos["build_step"] = item_step.get(forward[least["step"]]["item"], NO_STEP)
     exit_item = steps[pos["build_step"]]["exit"] if pos["build_step"] in steps else None
@@ -1076,6 +1228,8 @@ def derive_position_into(pos, repo, slug, definition):
     if least and pos["build_step"] != NO_STEP:
         nxt, item_claims, frontier = derive_next_item([r for r in items if r.get("step") == pos["build_step"]],
                                                       read_witness, least["id"], head)
+    if waits:
+        nxt, frontier = None, []
     pos["next"], pos["frontier"] = nxt, frontier
     pos["claims"] += item_claims
     # the walked path's two reads (TOOL-dDeclaredLoop-28): each item of the step as the engine reads its
@@ -1133,7 +1287,7 @@ def derive_position_into(pos, repo, slug, definition):
                                           remote_claim is None)
     pos["answer"], pos["reason"] = derive_answer(pos, tables["terminal"],
                                                  remote_claim is None or remote_claim["verdict"] == "fresh",
-                                                 every_deployed and bool(units), nxt, exit_item)
+                                                 every_deployed and bool(mine), nxt, exit_item)
 
 
 # ------------------------------------------------------------------------------------------ the output
@@ -1144,7 +1298,7 @@ def render_next_line(pos):
     answer = pos["answer"]
     if answer == "act" and pos["next"]:
         unit = next(u for u in pos["units"] if u["id"] == pos["next"]["unit"])
-        if unit["step"] in ("built", "tested"):
+        if unit["step"] in ("built", "tested") or unit["aside"]:   # set aside, it is never offered for building
             return NEXT_SHAPES["undecided-ask"].replace("<id>", ask) if ask else NEXT_SHAPES["everything-terminal"]
         if unit["state"] == "MISSING":
             return NEXT_SHAPES["missing-unit"].replace("<id>", unit["id"])
@@ -1237,6 +1391,8 @@ def write_position_plant(top, case, root, policy=None):
             fh.write('\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="on"\n')
     if case in FX_MAIL_READS:   # in the fixture commit, pushed as main, since `resolve` reads the landed revision
         files[".governance/policy.toml"] = '[mailbox]\nreads = "%s"\n' % FX_MAIL_READS[case]
+    if case == "park-policy":
+        files[".governance/policy.toml"] = '[run]\non-owner-question = "park-item"\n'
     run_fixture_git(repo, "init", "-q", "--template=", "-b", "main")
     write_fixture_files(repo, files)
     run_fixture_git(repo, "add", "-A")
@@ -1516,7 +1672,7 @@ def check_plant(case, pos, rc, repo):
             "typed-status": lambda: steps[1] == "designed",
             "idempotent": lambda: pos["next"] and pos["next"]["item"] == "item.build.unit-lease"
             and any(n.startswith("item.build.base@") and c["verdict"] == "fresh" for n, c in claims.items()),
-            "owner-decision": lambda: pos["answer"] == "awaiting"
+            "owner-decision": lambda: pos["answer"] == "act" and pos["next"]
             and "interrupt — owner-decision · decision · item which-way · answer %s" % FX_TAG in lines,
             "parent-unlanded": lambda: pos["answer"] == "blocked" and "tPar" in pos["reason"],
             "terminal": lambda: pos["answer"] == "terminal",
@@ -1686,13 +1842,21 @@ def run_parked_plant(case, repo, definition, handover):
     carries a change, and staged unless `untracked`, one position derived, and the records removed. Each record
     is asserted read under its tag where the word is `read`, else unread, and each staged one present, refused
     by exactly one of the build and malformed filters under `refused` and by neither under `read`, so no
-    variant holds by finding nothing (TOOL-aAnsweredPark-5)."""
+    variant holds by finding nothing (TOOL-aAnsweredPark-5). A variant's mapping (TOOL-dSettledFork-1) changes
+    the status word of the specs it names for that variant alone, and owes the next item and the `pick` NOTEs."""
     read_memory_tree("build_records.py")
     from adapt import read_newest_dispositions
     from build_records import read_disposition, read_records, write_disposition
     run_path = repo / ("memory/builds/%s/RUN.md" % FX_SLUG)
     base, misses = run_path.read_text(encoding="utf-8"), []
-    for variant, phase, hold, rows, records, kept, answer, tags in FX_PARKED[case]:
+    step_of = {r.get("tag"): r.get("step") for r in definition["item"]}
+    for variant, phase, hold, rows, records, kept, answer, tags, *more in FX_PARKED[case]:
+        owed = more[0] if more else {}
+        specs = {}
+        for uid, status in owed.get("spec", {}).items():
+            rel = "memory/builds/%s/spec/2026-01-01-spec-%s.md" % (FX_SLUG, uid)
+            specs[rel] = (repo / rel).read_text(encoding="utf-8")
+            write_fixture_files(repo, {rel: render_spec(uid, status)})
         text = base.replace("phase: BUILDING\n", "phase: %s\n" % phase if phase else "", 1) + hold
         if ("\nphase:" in text) != bool(phase):
             misses.append("%s planted the phase %r and its run-state file disagrees" % (variant, phase))
@@ -1715,9 +1879,26 @@ def run_parked_plant(case, repo, definition, handover):
         pos = derive_plant_position(repo, definition, handover)
         lines = render_position_lines(pos)
         got = [i["subject"].split(" · answer ")[-1] for i in pos["interrupts"] if i["kind"] == "owner-decision"]
-        print("%s: fixture · %s · %s · %s · %s" % (SAY, case, variant, pos["answer"], " ".join(got) or "none"))
+        nxt = pos["next"] and (step_of.get(pos["next"]["item"]), pos["next"]["unit"])
+        print("%s: fixture · %s · %s · %s · %s · next %s" % (SAY, case, variant, pos["answer"], " ".join(got) or "none",
+                                                             "%s %s" % nxt if nxt else "none"))
         if (pos["answer"], got) != (answer, tags):
             misses.append("%s answered %s with %r, owed %s with %r" % (variant, pos["answer"], got, answer, tags))
+        if nxt != owed.get("next", nxt) or (answer == "act" and not nxt) or bool(pos["frontier"]) != bool(nxt):
+            misses.append("%s named the next item %r, owed %r" % (variant, nxt, owed.get("next", "one where it acts")))
+        # TOOL-dSettledFork-2: the verb lists the tags this variant owes open, a hold's subject being no row
+        rowed, (said, rc) = [t for t in tags if t.startswith("item.parked.")], render_open_decisions(repo, FX_SLUG)
+        if (rc, said[-1], [ln.split(" · answer ")[-1] for ln in said[:-1]]) != (
+                0, "loop: open decisions · %d" % len(rowed), rowed):
+            misses.append("%s: --open-decisions exit %d printed %r, owed %r" % (variant, rc, said, rowed))
+        notes = ["%s: NOTE · pick · %s · go left · answer %s" % (SAY, i, "") for i in owed.get("picks", [])]
+        mine = [ln for ln in lines if ln.startswith("%s: NOTE · pick · " % SAY)]
+        if len(mine) != len(notes) or any(not m.startswith(n + FX_TAG) for m, n in zip(mine, notes)):
+            misses.append("%s printed the pick notes %r, owed one per %r" % (variant, mine, owed.get("picks", [])))
+        if set(owed.get("spec", {}).values()) == {"DEFERRED"} and len(specs) == len(FX_IDS) and nxt and render_next_line(
+                pos) != NEXT_SHAPES["everything-terminal"]:
+            misses.append("%s offered a deferred unit: next: %s" % (variant, render_next_line(pos)))
+        write_fixture_files(repo, specs)
         for tag, (path, word) in {r[0]: (p, r[1]) for r, p in zip(records, paths)}.items():
             held = newest.get(tag, {})
             if not (repo / path).is_file() or (held.get("path"), held.get("Disposition")) != (
@@ -1737,6 +1918,56 @@ def run_parked_plant(case, repo, definition, handover):
             run_fixture_git(repo, "rm", "-q", "--cached", "--", *paths)
         for path in paths:
             (repo / path).unlink()
+    return misses
+
+
+def run_park_plant(case, repo, definition, handover):
+    """The misses of the two plants that run the driver's `--park` (TOOL-dSettledFork-1 AC5 AC6 AC7): each call
+    printed, a written row read back from the run-state file with its timestamp cut, and a refused call held to
+    a non-zero exit, the one malformed-row message and the file's bytes unchanged."""
+    run_path = repo / ("memory/builds/%s/RUN.md" % FX_SLUG)
+    row, misses = "decision · item which-way · reason because", []
+
+    def check_park(label, argv, written=None, says=""):
+        """One `--park` call: `written` the rows it owes after their timestamp, None where it is refused."""
+        before = run_path.read_bytes()
+        out, rc = run_driver(repo, "--park", FX_SLUG, "--item", "which-way", *argv)
+        rows = [[ln.split(" ", 1)[1] for ln in b.decode("utf-8").splitlines() if " decision · item " in ln]
+                for b in (before, run_path.read_bytes())]
+        rows = rows[1][len(rows[0]):]
+        print("%s: fixture · %s · %s · exit %d · %s" % (SAY, case, label, rc, " / ".join(rows) or "no row"))
+        refused = written is None
+        if (rc != 0) != refused or rows != (written or []) or (refused and run_path.read_bytes() != before) or (
+                refused and "the parked row is malformed, so nothing is recorded" not in out) or says not in out:
+            misses.append("%s: exit %d, wrote %r, owed %r: %r" % (label, rc, rows, written, out.strip()[-400:]))
+
+    reason = ("--reason", "because")
+    if case == "park-policy":
+        check_park("a pick", (*reason, "--pick", "go left"), says="run.on-owner-question answers park-item")
+        check_park("a bare park", reason, [row + " · withheld policy"])
+        check_park("a class", (*reason, "--withheld", "safety"), [row + " · withheld safety"])
+        return misses
+    check_park("a pick", (*reason, "--pick", "go left"), [row + " · pick go left"])
+    check_park("the pick again", (*reason, "--pick", "go left"), [], says="already parked, unchanged")
+    check_park("a class", (*reason, "--withheld", "safety"), [row + " · withheld safety"])
+    for label, argv in (("both flags", (*reason, "--pick", "go left", "--withheld", "safety")), ("neither flag", reason),
+                        ("the class policy", (*reason, "--withheld", "policy")),
+                        ("an unknown class", (*reason, "--withheld", "whim")),
+                        ("a class and a half", (*reason, "--withheld", "safety permission")),
+                        ("an empty pick", (*reason, "--pick", " ")),
+                        ("a reason ending in the token", ("--reason", "because · pick", "--withheld", "safety")),
+                        ("a pick spelling the other token", (*reason, "--pick", "go · withheld left"))):
+        check_park(label, argv)
+    out, rc = run_driver(repo, "--status", FX_SLUG)
+    line = next((ln for ln in out.splitlines() if ln.startswith("unattended: %s · phase " % FX_SLUG)), "")
+    picks = [ln for ln in out.splitlines() if ln.startswith("pick — ")]
+    print("%s: fixture · %s · --status exit %d · %s · %s" % (SAY, case, rc, line, " / ".join(picks) or "no pick line"))
+    if rc != 0 or not re.search(r" · parked 1 · noted 1( |$)", line) or picks != ["pick — which-way · go left · because"]:
+        misses.append("--status printed %r and %r" % (line, picks))
+    open_rows = [i["subject"] for i in derive_plant_position(repo, definition, handover)["interrupts"]
+                 if i["kind"] == "owner-decision"]
+    if len(open_rows) != 1 or " · withheld safety · answer item.parked." not in open_rows[0]:
+        misses.append("the engine listed %r, owed the withheld row alone" % open_rows)
     return misses
 
 
@@ -1901,6 +2132,8 @@ def run_plant(case):
             misses, rc = check_mail_plant(case, repo, definition, handover), 0
         elif case in FX_PARKED:
             misses, rc = run_parked_plant(case, repo, definition, handover), 0
+        elif case in ("park-tails", "park-policy"):
+            misses, rc = run_park_plant(case, repo, definition, handover), 0
         elif case.startswith("deps-"):
             misses, rc = run_dependency_plant(case, top, repo, definition, handover, root), 0
         else:
@@ -1968,12 +2201,21 @@ def main(argv):
     ap.add_argument("--mail-interrupts", action="store_true",
                     help="the build's open mail as interrupt — mailbox lines, as mailbox.reads says")
     ap.add_argument("--local", action="store_true", help="with --mail-interrupts, the node's cached mailbox, no fetch")
+    ap.add_argument("--open-decisions", action="store_true", help="the parked decision rows still open, and their count")
     ap.add_argument("--fixture", action="store_true", help="run one fixture case")
     ap.add_argument("--plant", choices=list(PLANTS))
     ap.add_argument("--selftest", action="store_true", help="run every fixture case")
     args = ap.parse_args(argv)
     if args.local and not args.mail_interrupts:
         ap.error("--local is a flag of --mail-interrupts")
+    if args.open_decisions:
+        if (not args.slug or args.json or args.next_line or args.frontier or args.boundary is not None or args.local
+                or args.check_refusal or args.mail_interrupts or args.fixture or args.plant or args.selftest):
+            ap.error("--open-decisions takes a slug and nothing else")
+        rc, top = read_git(".", "rev-parse", "--show-toplevel")
+        lines, rc = render_open_decisions(top if rc == 0 and top else ".", args.slug)
+        print("\n".join(lines))
+        return rc
     if args.mail_interrupts:
         if (not args.slug or args.json or args.next_line or args.frontier or args.boundary is not None
                 or args.check_refusal or args.fixture or args.plant or args.selftest):

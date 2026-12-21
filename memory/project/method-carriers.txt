@@ -51,3 +51,4 @@ tools/loop/placement.py	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 .claude/agents/gov-prompt-writer.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
 .claude/agents/gov-reviewer.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
 tools/workflows/instructions.toml	1	648298d536442b5e365d95ff4c80b4186ee786b2	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92
+tools/unattended/landing_run.py	1	a34696d00c134ac47e5fa1b65cf724d9052dcff3	widened:2026-12-21-build-TOOL-dSettledFork-6-widen-13

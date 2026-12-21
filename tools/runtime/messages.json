@@ -22,7 +22,7 @@
       ]
     },
     "hooks.gate-guard.run-lease.park": {
-      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run its liveness verdict calls unfinished, and a leased run never asks: `AskUserQuestion` stalls it until the owner is back. Below, one per line: the slug, phase, verdict, record, route and each question asked.\nIf no resolver the mandate delegates can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added; a question the protocol lets you decide is decided instead: take the option that makes no measured observable worse, and record why.\n{slug}\n{phase}\n{verdict}\n{record}\n{route}\n{asked}",
+      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run its liveness verdict calls unfinished, and a leased run never asks: `AskUserQuestion` stalls it until the owner is back. Below, one per line: the slug, phase, verdict, record, route and each question asked.\nAn unattended run never asks: the question is yours to decide. Take the option that makes no measured observable worse and run the route line with `--item \"<the question, and its options>\" --reason \"<why this option>\" --pick \"<the option taken>\"` added, then go on. Only an act of the list under the protocol heading \"What still waits for the owner\" is withheld, under its class, and the run goes on with the units it does not name: run the route line with `--item \"<the question, and its options>\" --reason \"<why the run may not decide it>\" --withheld <owner-refusal|safety|permission|spending|others-work>` added.\n{slug}\n{phase}\n{verdict}\n{record}\n{route}\n{asked}",
       "slots": [
         "slug",
         "phase",
@@ -33,7 +33,7 @@
       ]
     },
     "hooks.gate-guard.run-lease.unread": {
-      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run whose liveness could not be read, so its recorded phase stands, and a leased run never asks (`AskUserQuestion`). Below, one per line: the slug, phase, record, route and each question asked.\nIf the run is live and no delegated resolver can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added, and the run goes on to its next READY unit or holds.\n{slug}\n{phase}\n{record}\n{route}\n{asked}",
+      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run whose liveness could not be read, so its recorded phase stands, and a leased run never asks (`AskUserQuestion`). Below, one per line: the slug, phase, record, route and each question asked.\nAn unattended run never asks: the question is yours to decide. Take the option that makes no measured observable worse and run the route line with `--item \"<the question, and its options>\" --reason \"<why this option>\" --pick \"<the option taken>\"` added, then go on. Only an act of the list under the protocol heading \"What still waits for the owner\" is withheld, under its class, and the run goes on with the units it does not name: run the route line with `--item \"<the question, and its options>\" --reason \"<why the run may not decide it>\" --withheld <owner-refusal|safety|permission|spending|others-work>` added.\n{slug}\n{phase}\n{record}\n{route}\n{asked}",
       "slots": [
         "slug",
         "phase",

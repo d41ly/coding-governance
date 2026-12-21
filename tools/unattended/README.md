@@ -177,7 +177,9 @@ the run is not finished. A lease is finished when the driver's `--liveness` read
 (`TOOL-aOrientedCast-24`), read through `stop-guard.js`'s own reader, so the two hooks ask one
 question and get one answer; any other verdict denies and is named, and a liveness that cannot be
 read leaves the recorded phase standing and says so. The deny names the run, its phase, liveness and
-record, and `unattended.sh --park` with the question and its option labels quoted from the payload;
+record, and `unattended.sh --park` with the question and its option labels quoted from the payload,
+once with `--pick` for a fork the run decides and once with `--withheld <class>` for an act of the
+protocol's "What still waits for the owner" (`TOOL-dSettledFork-2`);
 at `FINISHED-UNSTAMPED` it names `unattended.sh --landed` instead, the one act left. It keys on the
 session, not the branch, so an owner's attended session in the same checkout holds no lease and may
 still ask. The desktop app's `mcp__ccd_turn__wrap_up` is refused the same way when it asks: a
@@ -214,6 +216,19 @@ is granted. It does not check that the session it grants is the one the suite re
 diff is the unit's rather than a merge's, a suite launched through a path assembled at run time or
 outside the payload's `cwd` tree, or that the session holds the run's lease. A grant lives the
 block's twelve hours in that session. `help/slow-suites.md` is the page.
+
+The driver's `--pay-leg <slug> --leg "<leg name>"` verb (`TOOL-dSettledFork-5`) pays a held leg a
+red-fix record of the run's range names `OWED` or `RED`: at `VERIFYING` or `LANDING`, on a tracked tree
+equal to `HEAD`, it runs the leg's manifest argv under its ceiling through `run_bounded` and writes one
+row to the worktree's gate ledger in the bar's nine-field form, so `seen red-fix` then reads it `SEEN`
+or `RED`. It refuses a leg no record names, a leg the plain bar runs, and a tree that moved during the
+run; a suite's exit 77 writes no row and the verb exits 77. The move into VERIFYING names the paying
+command once per held leg. `gate-guard.js` treats the verb's command as a suite command:
+`resolvePaidLeg` reads the `--leg` value from `gate-legs.json` beside the driver's kit and hands the
+suite's path to the grant above, on its conditions. Before any grant `readSuiteRefusal` reads the
+owner's `suite-grants/refusals.log`, which scratch-guard writes from a typed `no slow suites`; while
+the last row for the session or the branch refuses, the hook grants nothing and prints one
+`gate-guard: no grant` line, and a log that does not read refuses too.
 
 `govkit update` and `govkit apply` wire every fragment an install lands, before the kit's own
 `[check]` runs, through the target's `settings-merge.py` (a required kit since 1.33); a verify
@@ -514,6 +529,46 @@ target outside the range, a missing trailer line, a signed or non-UTF-8 commit a
 ref, each before any write. `--plan` writes nothing, and `--fixture` stages every refusal and one
 rewrite. It never pushes and never commits the remap. Git reads go through `commit_trailers.run_git`,
 the kit's pinned runner. The user's page is gov's `help/replay.md`.
+
+## The landing run
+
+`landing_run.py` (`TOOL-dSettledFork-6`) carries one small build through a whole unattended run, from
+preflight to LANDED, with no owner turn in it. It is for whoever edits this kit, and it is withheld
+from `govkit apply` with the self-tests.
+
+```
+python landing_run.py --fixture               # the kits of this working tree, uncommitted edits included
+python landing_run.py --fixture --kits <rev>  # the same run over that commit's kits, by git archive
+```
+
+It builds a throwaway repository in the system temp directory with a bare remote beside it, and copies
+in eight kits at the tool root this repository has: this one, loop, memory-tree, policy, hooks,
+run-gates, runlog and playbook. Then it drives one unit through the shipped verbs. A delegated decision
+is parked with `--park --pick`, and the position engine must answer `act`. The unit is dispatched,
+built and closed. A held leg is fixed through the scratch-guard hook at a card reading `item — none`,
+and the fix gets its red-fix record. The run moves to VERIFYING, closes with the held leg landed OWED,
+lands in place and runs `--landed`. Last, it reads what the run left: one `pick —` line per picked row,
+and no `handoff`, `hold` or `override` row, no `hold-code` fact and no disposition record. A red step
+does not end the run. Each step prints one line, and one summary line closes the run:
+
+```
+landing-run: <step> · ok | RED · <what was read>
+landing-run: LANDED | STOPPED · <green> of <all> steps · first red <step> | none · <n> driver calls · <s> s · kits <the tree | sha>
+```
+
+Exit 0 is every step green and exit 1 any step red. Exit 2 is a fixture that could not be staged,
+an unknown `--kits` revision included, with one line naming what failed. Over the kits of an older
+commit, the summary shows where that commit stopped. One invocation is one full run: nine driver
+calls on a green run, about a minute on a quiet node. Its row in `<prefix>/run-gates/selftest-budgets.txt`
+schedules it. It is no gate leg, as the self-tests are not.
+
+**What it does not check.** The lander and the bar are stubs: the stub lander pushes and the stub bar
+exits 0, so a landing that `push-main.sh`, the pre-push hook or the real bar would refuse is not seen
+here. It is no proof of the real lander. It does not check that the planted card and gate ledger have
+the shapes the kickoff engine and the runner write. It does not run the primary landing mode, where
+`--landed` writes the phase. It does not test the withheld half of a decision row or the owner's keys:
+the fixture has no policy file, so each key takes its default. It does not show that an agent would
+choose to pick, only that the verbs let it.
 
 ## Running the kit's own checks
 
