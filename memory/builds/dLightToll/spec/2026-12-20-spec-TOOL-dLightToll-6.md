@@ -1,6 +1,6 @@
 # TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from
 
-**Status:** INPROGRESS · rev-3 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
+**Status:** CLOSED · rev-3 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 

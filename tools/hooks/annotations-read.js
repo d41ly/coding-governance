@@ -215,12 +215,13 @@ function deriveGrammarKey(hit, common, files) {
 }
 
 /** The landed `annotations.grammar` of `hit`'s worktree, or undefined where the policy read is refused or absent:
- * the answer kept under the common dir where its key still matches, else the policy's own, then kept
- * (TOOL-dLightToll-6). A torn, misshapen or foreign item is a miss. Nothing is kept from a refused or absent
+ * the answer kept in the common dir's `gov/` folder where its key still matches, else the policy's own, then kept
+ * (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers, so the file adds no top-level entry
+ * to the shared common dir. A torn, misshapen or foreign item is a miss. Nothing is kept from a refused or absent
  * read, with no key, or where the key moved during the read. One file per worktree, HEAD being an input. */
 function readGrammar(hit, common) {
   const id = crypto.createHash('sha1').update(hit.toplevel).digest('hex').slice(0, 16)
-  const file = path.join(common, 'annotations', `grammar-${id}.json`)
+  const file = path.join(common, 'gov', `annotations-grammar-${id}.json`)
   /** True where `v` is a value a file may keep. */
   const checkValue = (v) => typeof v === 'string' && v !== ''
   try {
