@@ -70,6 +70,7 @@
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-6.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-7.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-55.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-55.md) | red-fix | — |
+| [2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-56.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-red-fix-56.md) | red-fix | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-108.md) | widen | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110.md) | widen | — |
 | [2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md](../build/2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111.md) | widen | — |
