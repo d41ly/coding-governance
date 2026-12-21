@@ -45,7 +45,9 @@ const HOOKS = ['args', 'agent', 'parallel', 'pipeline', 'phase', 'log', 'budget'
 const MARKER = /^\s*export\s+const\s+meta\s*=/m
 // A `git commit` anywhere on a code line, through any `-c`/`-C` global options (S2's pass, widened by
 // TOOL-aGraftedHelix-36 S7). The `(?![-\w])` tail keeps `git commit-tree` out of the population.
-const COMMIT_LITERAL = /\bgit(\s+-[cC]\s+\S+)*\s+commit(?![-\w])/
+// TOOL-dWellOiledMachine-969 - a `git` after a JSON `\n` escape counts too: a rendered `PROMPTS` region holds
+// a prompt's lines as one JSON string, the spec commit block's among them, and `\b` reads no edge after `\n`.
+const COMMIT_LITERAL = /(?:\b|(?<=\\n))git(\s+-[cC]\s+\S+)*\s+commit(?![-\w])/
 
 // --cached AND --others: a workflow script is parsed the moment it exists rather than the moment it
 // is staged, which is when its syntax actually matters — the runtime will happily be handed an

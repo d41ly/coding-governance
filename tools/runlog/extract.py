@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""extract.py — the runlog kit's transcript extractor (TOOL-dLoggedFlight-6). gov:kit runlog@1.23
+"""extract.py — the runlog kit's transcript extractor (TOOL-dLoggedFlight-6). gov:kit runlog@1.24
 
 The driver's journal lines cover a small share of what a run does. The rest — every tool call, every
 owner turn, the compactions, the limits and the token cost — is recorded only in Claude Code's session
@@ -213,9 +213,13 @@ def _check_inside(path: pathlib.Path, root: pathlib.Path) -> bool:
 
 # ---------------------------------------------------------------------------------- locations
 
-def resolve_projects_root(env=None, platform=None, override=None) -> pathlib.Path:
+# >>> session_glob_py — canonical copy: extract.py in the runlog kit (byte-identical; gated)
+def resolve_projects_root(env=None, platform=None, override=None):
     """Where Claude Code keeps its transcripts: `override`, else `$CLAUDE_CONFIG_DIR/projects`, else the
     profile's `.claude/projects`. Every root is read from `env`, so a caller can aim all of them."""
+    import os
+    import pathlib
+    import sys
     if override:
         return pathlib.Path(override)
     env = os.environ if env is None else env
@@ -229,33 +233,80 @@ def resolve_projects_root(env=None, platform=None, override=None) -> pathlib.Pat
     return pathlib.Path(home) / ".claude" / "projects"
 
 
-def resolve_state_dir(env=None, platform=None) -> pathlib.Path:
-    """The user-profile store: `RUNLOG_STATE_DIR`, else the platform's per-user state dir + `runlog`.
+def read_session_hits(sid, projects_root):
+    """The main transcripts of `sid`, sorted, found by ONE glob of `<projects_root>/*/<sid>.jsonl`.
 
-    Refuses by name rather than guessing, and refuses a RELATIVE override, which would put extracts
-    inside whatever tree the command ran in, where git can commit them.
-    """
+    The id is shape-checked before any path sees it, a lowercase UUID, and a hit resolving outside
+    the root is refused by name: ValueError for both. No hit is an empty list, a state and not a
+    refusal (TOOL-dWellOiledMachine-34 S2)."""
+    import pathlib
+    import re
+    if not isinstance(sid, str) or re.fullmatch(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", sid) is None:
+        raise ValueError(f"runlog: {str(sid)[:80]!r} is not a session id; a session id is a lowercase "
+                         "UUID, and nothing else reaches a path")
+    root = pathlib.Path(projects_root)
+    inside = root.resolve()
+    hits = sorted(root.glob(f"*/{sid}.jsonl"))
+    outside = []
+    for hit in hits:
+        try:
+            if not hit.resolve().is_relative_to(inside):
+                outside.append(hit)
+        except OSError:
+            outside.append(hit)
+    if outside:
+        raise ValueError(f"runlog: session {sid} resolves outside the transcripts root through "
+                         f"{len(outside)} project dir(s), and nothing outside the root is read")
+    return hits
+# <<< session_glob_py
+
+
+# >>> node_home_py — canonical copy: node_home.py in gov's lib dir (byte-identical; gated)
+def resolve_user_state_dir(override_var, name, env=None, platform=None):
+    """The per-user state directory `name`: `env[override_var]` where set, else the platform's
+    per-user state dir + `name` — `LOCALAPPDATA` on Windows, `~/Library/Application Support` on macOS,
+    `XDG_STATE_HOME` or `~/.local/state` elsewhere. Refuses by name rather than guessing, and refuses a
+    RELATIVE override, which would put the state inside whatever tree the command ran in, where git can
+    commit it. Raises ValueError naming the variable to set; spawns nothing."""
+    import os
+    import pathlib
+    import sys
     env = os.environ if env is None else env
     plat = sys.platform if platform is None else platform
-    override = env.get("RUNLOG_STATE_DIR")
+    override = env.get(override_var)
     if override:
         path = pathlib.Path(override)
         if not path.is_absolute():
-            raise ValueError(f"runlog: RUNLOG_STATE_DIR is relative ({override!r}); the store is "
-                             "absolute or extracts land in whatever tree the command ran in")
+            raise ValueError(f"{name}: {override_var} is relative ({override!r}); the directory is "
+                             "absolute or its state lands in whatever tree the command ran in")
         return path
     if plat.startswith("win"):
         base = env.get("LOCALAPPDATA")
         if not base:
-            raise ValueError("runlog: no store resolves: LOCALAPPDATA is unset; set RUNLOG_STATE_DIR")
-        return pathlib.Path(base) / STATE_DIR_NAME
+            raise ValueError(f"{name}: no directory resolves: LOCALAPPDATA is unset; set {override_var}")
+        return pathlib.Path(base) / name
     home = env.get("HOME")
     if not home:
-        raise ValueError("runlog: no store resolves: HOME is unset; set RUNLOG_STATE_DIR")
+        raise ValueError(f"{name}: no directory resolves: HOME is unset; set {override_var}")
     if plat == "darwin":
-        return pathlib.Path(home) / "Library" / "Application Support" / STATE_DIR_NAME
+        return pathlib.Path(home) / "Library" / "Application Support" / name
     xdg = env.get("XDG_STATE_HOME") or os.path.join(home, ".local", "state")
-    return pathlib.Path(xdg) / STATE_DIR_NAME
+    return pathlib.Path(xdg) / name
+
+
+def resolve_node_home(env=None, platform=None):
+    """The node's one home outside every repository (I5): `GOV_NODE_HOME`, else the per-user state
+    dir + `gov`. It holds `profile.toml`, `facts.toml` and `ledgers/`."""
+    return resolve_user_state_dir("GOV_NODE_HOME", "gov", env, platform)
+# <<< node_home_py
+
+
+def resolve_state_dir(env=None, platform=None) -> pathlib.Path:
+    """The user-profile store: `RUNLOG_STATE_DIR`, else the platform's per-user state dir + `runlog`,
+    through the shared `node_home_py` block (TOOL-dWellOiledMachine-61 S1). Refuses by name, and refuses
+    a RELATIVE override, which would put extracts inside whatever tree the command ran in."""
+    return resolve_user_state_dir("RUNLOG_STATE_DIR", STATE_DIR_NAME, env, platform)
 
 
 def resolve_repo_key(start=None) -> str:
@@ -300,16 +351,7 @@ def resolve_session_tree(sid, projects_root) -> SessionTree:
     The id is shape-checked before any path sees it, and a hit resolving outside the root is refused
     by name. No hit is a state, not a refusal: the tree comes back with `main` None.
     """
-    if not isinstance(sid, str) or SID_RE.fullmatch(sid) is None:
-        raise ValueError(f"runlog: {str(sid)[:80]!r} is not a session id; a session id is a lowercase "
-                         "UUID, and nothing else reaches a path")
-    root = pathlib.Path(projects_root)
-    inside = root.resolve()
-    hits = sorted(root.glob(f"*/{sid}.jsonl"))
-    outside = [h for h in hits if not _check_inside(h, inside)]
-    if outside:
-        raise ValueError(f"runlog: session {sid} resolves outside the transcripts root through "
-                         f"{len(outside)} project dir(s), and nothing outside the root is read")
+    hits = read_session_hits(sid, projects_root)
     if not hits:
         return SessionTree(sid=sid)
     main = max(hits, key=lambda p: (p.stat().st_size, p.as_posix()))

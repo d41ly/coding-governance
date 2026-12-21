@@ -395,7 +395,7 @@ id = "script:{prefix}/policy/policy.py#lists"
 shape = "verb"
 entry = "{prefix}/policy/policy.py"
 verb = "lists"
-flags = ["--write", "--check"]
+flags = ["--write", "--check", "--derived="]
 
 [[usage]]
 id = "script:{prefix}/policy/policy.py#mirror"
@@ -733,7 +733,7 @@ id = "script:{prefix}/loop/budget.py#ending"
 shape = "verb"
 entry = "{prefix}/loop/budget.py"
 verb = "ending"
-flags = ["--build=", "--explain"]
+flags = ["--build=", "--explain", "--any-state"]
 
 [[usage]]
 id = "script:{prefix}/loop/budget.py#state"
@@ -1047,7 +1047,7 @@ flags = ["--list", "--undocumented", "--fixture", "--plant=", "--enforce=", "--f
 id = "script:{prefix}/playbook/render_playbook.py"
 shape = "verb"
 entry = "{prefix}/playbook/render_playbook.py"
-flags = ["--reference", "--check", "--render-scope="]
+flags = ["--reference", "--check", "--render-scope=", "--target=", "--answers=", "--user="]
 
 [[usage]]
 id = "script:{prefix}/playbook/instructions_edit.py#list"
@@ -1098,8 +1098,47 @@ entry = "{prefix}/process-monitor/wait.py"
 flags = ["--bound=", "--every=", "--exists=", "--matches"]
 
 [[usage]]
+id = "script:{prefix}/runtime/profile.py#show"
+shape = "verb"
+entry = "{prefix}/runtime/profile.py"
+verb = "show"
+flags = ["--repo="]
+
+[[usage]]
+id = "script:{prefix}/runtime/profile.py#set"
+shape = "verb"
+entry = "{prefix}/runtime/profile.py"
+verb = "set"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/runtime/run.py"
+shape = "verb"
+entry = "{prefix}/runtime/run.py"
+flags = ["--follow", "--host-act"]
+
+[[usage]]
+id = "script:{prefix}/runtime/purposes.py#review"
+shape = "verb"
+entry = "{prefix}/runtime/purposes.py"
+verb = "review"
+flags = ["--write", "--ask="]
+
+[[usage]]
 id = "script:{prefix}/runlog/runlog.py#memory"
 shape = "verb"
 entry = "{prefix}/runlog/runlog.py"
 verb = "memory"
 flags = ["--from=", "--to=", "--landed=", "--transcripts=", "--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/settings-merge.py"
+shape = "verb"
+entry = "{prefix}/settings-merge.py"
+flags = ["--fragment=", "--hook-path=", "--check", "--unwire", "--resolve-fragment=", "--resolve-pack=", "--resolve-foreign", "--resolve-hook=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/check-wiring.sh"
+shape = "verb"
+entry = "{prefix}/check-wiring.sh"
+flags = ["--check", "--fix", "--session", "--resolve-fragment="]

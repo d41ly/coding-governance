@@ -13,7 +13,7 @@ dScopedBuild's `build.acceptance` writes it, the main loop's acceptance-ledger l
 THE OWED SET, `derive_owed_gates`: (a) every leg whose manifest row at HEAD is absent at the base or
 carries another `argv`, the manifest `routed_commits.resolve_leg_manifest` locates, both revisions read
 in one `tree_lib.read_blobs_at` call; (b) every `New arm:` line inside the Gates section of a spec
-under the build's `spec/`, read by the `arm_walk` block, the spec-token checker's own walk carried inline
+under the build's `spec/`, read by the `arm_walk` block, this kit's design_lib.py walk carried inline
 (indented continuation lines joined, a line quoted in any other section never read): its suite path is
 the first whitespace-delimited word of its first ` · ` field and each later word of that field a further
 argv element (TOOL-dWitnessedBar-51 S4, S20), resolved to the HEAD legs whose `argv`, each `{prefix}`
@@ -61,7 +61,7 @@ BASE_RE = re.compile(r"[0-9a-f]{7,40}")
 RUN_FACTS = "## Run facts"
 
 
-# >>> arm_walk -- canonical copy: check-spec-tokens.py in the gov tools dir (byte-identical; gated)
+# >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
 # The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
 # carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
 GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)

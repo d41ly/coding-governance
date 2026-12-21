@@ -2,7 +2,7 @@
 /**
  * procmon-hook — put the process monitor's verdict where a session actually reads it.
  *
- * gov:kit process-monitor@0.29
+ * gov:kit process-monitor@0.30
  *
  * Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-5.md, and for the
  * owner half memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
@@ -48,7 +48,7 @@
  */
 'use strict'
 
-const { execFileSync, spawnSync } = require('child_process')
+const { spawnSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 
@@ -130,11 +130,31 @@ function checkThrottled(stamp, windowS) {
   }
 }
 
+// The launcher names after PROCMON_PYTHON and GOV_PYTHON, in the order format-guard.js#PYTHON_LAUNCHERS tries them
+// (TOOL-dWellOiledMachine-94 S20). ponytail: one split string, so no quoted launcher literal reads as a bare spawn.
+const PYTHON_LAUNCHERS = 'python3 python py'.split(' ')
+
+/**
+ * spawnSync of `args` under the first python launcher that runs: PROCMON_PYTHON, GOV_PYTHON, then
+ * PYTHON_LAUNCHERS. A launcher failing ENOENT or exiting 9009, the Microsoft Store stub's exit, is passed
+ * over; any other outcome is the answer, and the last launcher's is returned where none ran.
+ */
+function runPython(args, opts) {
+  const launchers = [process.env.PROCMON_PYTHON, process.env.GOV_PYTHON, ...PYTHON_LAUNCHERS]
+    .filter((c) => typeof c === 'string' && c)
+  let done
+  for (const exe of launchers) {
+    done = spawnSync(exe, args, { ...opts, encoding: 'utf8' })
+    if (!((done.error && done.error.code === 'ENOENT') || done.status === 9009)) return done
+  }
+  return done
+}
+
 /** Runs one verb of the tether.py beside this hook: "" or the first line of what went wrong. */
 function runTether(root, args) {
   const tether = path.join(__dirname, 'tether.py')
   if (!fs.existsSync(tether)) return 'there is no tether.py beside this hook'
-  const done = spawnSync(process.env.PROCMON_PYTHON || 'python', [tether, ...args, '--root', root], {
+  const done = runPython([tether, ...args, '--root', root], {
     cwd: root,
     encoding: 'utf8',
     timeout: TETHER_BOUND_MS,
@@ -295,28 +315,24 @@ function main() {
 
   // The stamp is written AFTER the work, not before it. Written first, a crashing hook throttles
   // itself out of ever running again and the silence reads exactly like a clean tree.
-  let out = ''
-  try {
-    out = execFileSync(
-      process.env.PROCMON_PYTHON || 'python',
-      // Beside this hook, derived the way the remedy line below derives it (TOOL-aRepatriatedFork-2 S2).
-      [path.join(__dirname, 'reap.py'), '--sweep', '--dry-run'],
-      {
-        cwd: root,
-        encoding: 'utf8',
-        timeout: CENSUS_BOUND_MS,
-        env: { ...process.env, PROCMON_ROOT: root, PROCMON_REAP_MODE: 'report' },
-      },
-    )
-  } catch (err) {
-    const why = err && err.signal === 'SIGTERM' ? 'the census did not answer within its bound'
-      : (err && (err.stderr || err.message) ? String(err.stderr || err.message).trim().split('\n')[0]
-        : 'unknown failure')
+  // Beside this hook, derived the way the remedy line below derives it (TOOL-aRepatriatedFork-2 S2).
+  const census = runPython([path.join(__dirname, 'reap.py'), '--sweep', '--dry-run'], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: CENSUS_BOUND_MS,
+    env: { ...process.env, PROCMON_ROOT: root, PROCMON_REAP_MODE: 'report' },
+  })
+  if (census.error || census.status !== 0) {
+    const err = census.error
+    const why = (err && err.code === 'ETIMEDOUT') || census.signal === 'SIGTERM' ? 'the census did not answer within its bound'
+      : err ? `python did not start (${err.code})`
+        : (String(census.stderr || '').trim().split('\n')[0] || `exit ${census.status}`)
     // A named failure, never silence, and never a non-zero exit.
     process.stdout.write(`process-monitor: could NOT run — ${why}\n`)
     writeStamp(stamp)
     return 0
   }
+  const out = census.stdout || ''
   writeStamp(stamp)
 
   const lines = out.split('\n').filter((l) => l.trim())

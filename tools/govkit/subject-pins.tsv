@@ -36,6 +36,8 @@ codebase-map adopter e2e	kit	e2e
 codebase-map coverage + freshness	repo	declarations
 codebase-map gate coverage	repo	declarations
 codebase-map kit selftest	kit	selftests
+commit keys name their act	repo	declarations
+commit-keys selftest	kit	selftests
 core kinds	repo	declarations
 core meta-check	repo	declarations
 core practices conformance	repo	declarations
@@ -179,6 +181,7 @@ recall floor	repo	declarations
 recall floor arms	repo	selftests
 receipt sync (installed files match the receipt)	repo	declarations
 record causes (causes and orphans over the legacy population)	repo	records
+record door fixtures	kit	selftests
 record origin (stored origin against history)	repo	records
 record origin selftest	kit	selftests
 record-kinds	repo	records
@@ -209,6 +212,19 @@ run-selftests self-test	kit	selftests
 runlog record schema	repo	declarations
 runlog selftest	kit	selftests
 runlog skill wiring	repo	wiring
+runtime bindings fixtures	kit	selftests
+runtime graph fixtures	kit	selftests
+runtime hook-cap fixtures	kit	selftests
+runtime lifecycle fixtures	kit	selftests
+runtime limits fixtures	kit	selftests
+runtime next tails	repo	declarations
+runtime owner fixtures	kit	selftests
+runtime points registry	repo	declarations
+runtime progress fixtures	kit	selftests
+runtime selftest	kit	selftests
+runtime session-binding fixtures	kit	selftests
+runtime waits fixtures	kit	selftests
+runtime workspace fixtures	kit	selftests
 scratch-guard self-test	kit	selftests
 selftest harness self-test	kit	selftests
 settings-merge selftest	kit	selftests

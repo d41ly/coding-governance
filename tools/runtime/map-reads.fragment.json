@@ -1,0 +1,14 @@
+{
+  "name": "map-reads",
+  "purpose": "journals each gov map call by a role whose slice under memory.project-map holds no map",
+  "event": "PostToolUse",
+  "matcher": "Bash|PowerShell",
+  "marker": "map-reads.js",
+  "hook_path": "{here}/map-reads.js",
+  "interpreter": "node",
+  "owner": "dWellOiledMachine",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 3000,
+  "key": "memory.project-map"
+}

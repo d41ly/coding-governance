@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "messages": {
+    "hooks.spec-audit-optin.optin-undeclared.conf-undated": {
+      "text": "BLOCKED by agent-cap: the build README declares no `spec-audit:` key, and the project's .unattended.conf declares a `SPEC_AUDIT_DEFAULT` that is not a date; a project-wide opt-in is dated or it is not one. Below, one per line: the README, the conf, and the value it declares.\n{readme}\n{conf}\n{value}\n{explain}",
+      "slots": [
+        "readme",
+        "conf",
+        "value",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.conf-unread": {
+      "text": "BLOCKED by agent-cap: the project's .unattended.conf could not be read for its `SPEC_AUDIT_DEFAULT` key, and a conf this hook cannot read is not one it may approve from. Below, one per line: the file and why its read failed.\n{conf}\n{cause}\n{explain}",
+      "slots": [
+        "conf",
+        "cause",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.explain": {
+      "text": "A pre-code spec audit is OPT-IN (TOOL-aBlindedTrial-6): to run one, the build README's FRONT MATTER carries `spec-audit: <YYYY-MM-DD>`, the owner's date; a value that is not a date, or the key inside the body, reads as absent. Or the project's .unattended.conf declares `SPEC_AUDIT_DEFAULT=\"<YYYY-MM-DD>\"` for every build whose README declares no key (TOOL-aBlindedTrial-7).\nThe opt-in is the OWNER's (TOOL-aWardedAudit-4): never a key in an `authorized-by: prompt` or `recipe` README, which the run writes itself, and in a live unattended run only the `spec-audit:` fact its preflight pinned. This rule reads the Workflow call's structured args only, never the script text.",
+      "slots": []
+    },
+    "hooks.spec-audit-optin.optin-undeclared.msys": {
+      "text": "BLOCKED by agent-cap: a spec-audit Workflow call whose `repo` is an MSYS mount path other than /<drive>/… cannot be placed from Node on Windows; pass the Windows or /<drive>/ spelling. Below: that `repo`.\n{repo}\n{explain}",
+      "slots": [
+        "repo",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.other-build": {
+      "text": "BLOCKED by agent-cap: a Workflow call carrying `specAudit` names a `reviewDir` under another build than its `slug`'s, whose README and run-state file are not this run's, so it cannot be admitted. Below, one per line: the `slug` and the `reviewDir`.\n{slug}\n{dir}\n{explain}",
+      "slots": [
+        "slug",
+        "dir",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.pin-differs": {
+      "text": "BLOCKED by agent-cap: the live run's run-state file pins a `spec-audit:` date, and this call passes a different `specAudit`; the harness takes the pinned date or nothing. Below, one per line: the file, the pinned date, and the `specAudit` passed.\n{record}\n{pinned}\n{passed}\n{explain}",
+      "slots": [
+        "record",
+        "pinned",
+        "passed",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.readme": {
+      "text": "BLOCKED by agent-cap: the build README declares no `spec-audit:` date in its front matter: a key that is absent, or whose value is not a date, admits nothing. Below, one per line: the README, and the value its key reads, `null` where it carries none.\n{readme}\n{value}\n{explain}",
+      "slots": [
+        "readme",
+        "value",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.readme-unread": {
+      "text": "BLOCKED by agent-cap: the build README could not be read for its `spec-audit:` key, and a README this hook cannot read is not one it may approve. Below, one per line: the README and why its read failed.\n{readme}\n{cause}\n{explain}",
+      "slots": [
+        "readme",
+        "cause",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.repo": {
+      "text": "BLOCKED by agent-cap: a spec-audit Workflow call whose `repo` is not a non-empty string cannot be placed, so it cannot be admitted.\n{explain}",
+      "slots": [
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.review-dir": {
+      "text": "BLOCKED by agent-cap: a spec-audit Workflow call whose `reviewDir` is not directly under a `builds/<slug>/` folder, or climbs through `..`, cannot be placed, so it cannot be admitted. Below: that `reviewDir`.\n{dir}\n{explain}",
+      "slots": [
+        "dir",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.run-unpinned": {
+      "text": "BLOCKED by agent-cap: the run-state file names a live unattended run that pins no dated `spec-audit:` fact, so its preflight found no owner opt-in, and a key or default written into the worktree since is the run's own. Below, one per line: the file and the run's phase.\n{record}\n{phase}\n{explain}",
+      "slots": [
+        "record",
+        "phase",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.run-unread": {
+      "text": "BLOCKED by agent-cap: the run-state file beside the build README could not be read for its `phase:` and `spec-audit:` facts, and a run-state file this hook cannot read is not one it may approve from. Below, one per line: the file and why its read failed.\n{record}\n{cause}\n{explain}",
+      "slots": [
+        "record",
+        "cause",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.self-key": {
+      "text": "BLOCKED by agent-cap: the build README declares `spec-audit:` under an `authorized-by:` mode other than `slug`, a README the run writes itself, so the key admits nothing. Below, one per line: the README, its `spec-audit:` value, and its `authorized-by:` mode.\n{readme}\n{value}\n{mode}\n{explain}",
+      "slots": [
+        "readme",
+        "value",
+        "mode",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.slug": {
+      "text": "BLOCKED by agent-cap: a Workflow call carrying `specAudit` whose `slug` is not one path segment, and which names no `reviewDir`, cannot be placed, so it cannot be admitted. Below: that `slug`.\n{slug}\n{explain}",
+      "slots": [
+        "slug",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.subjects": {
+      "text": "BLOCKED by agent-cap: a spec-audit Workflow call whose `subjects` name a path outside the `builds/<slug>/` folder its `reviewDir` places it in would audit a build whose README this rule never read, so it cannot be admitted. Below, one per line: that build's slug and the path.\n{build}\n{subject}\n{explain}",
+      "slots": [
+        "build",
+        "subject",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.optin-undeclared.unit-spec": {
+      "text": "BLOCKED by agent-cap: a Workflow call carrying `specAudit` names a `units[].specPath` outside its `slug`'s build folder, so it would audit a build whose opt-in this rule never read. Below, one per line: the `slug` and that `units[].specPath`.\n{slug}\n{spec}\n{explain}",
+      "slots": [
+        "slug",
+        "spec",
+        "explain"
+      ]
+    },
+    "hooks.spec-audit-optin.reader-unloaded": {
+      "text": "BLOCKED by spec-audit-optin: the hooks kit's readers did not load, so this Workflow call, whose args may be a spec audit, cannot be judged against its build's opt-in (TOOL-aBlindedTrial-6), and a call this rule cannot judge is not admitted. Below: why the load failed.\nIf the line below names the places the pack looked, install the hooks kit at one of them: `govkit apply --kits agent-cap`, or `govkit update --kits agent-cap` where the install receipt already claims it.\n{cause}",
+      "slots": [
+        "cause"
+      ]
+    }
+  }
+}

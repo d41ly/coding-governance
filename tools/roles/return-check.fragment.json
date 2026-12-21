@@ -1,8 +1,17 @@
 {
   "name": "return-check",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SubagentStop",
   "matcher": "*",
   "marker": "return-check.sh",
   "hook_path": "{kit}/roles/return-check.sh",
-  "interpreter": "bash"
+  "interpreter": "bash",
+  "owner": "roles",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 30000,
+  "key": "none",
+  "refusal": [
+    {"rule": "return-shape", "remedy": "return one corrected json block holding every field of the role's return template", "actor": "self", "remedy-call": "none"}
+  ]
 }

@@ -67,7 +67,10 @@ by `check_breakpoint` (TOOL-dPlacedRequest-5): a `breakpoint:` name `breakpoints
 <tag>`, a live build as `continue` reads one, an `item <tag>` among the build's composed rows, and the
 request this session's own, the driver's `--request-consent` answering 0, a 1 refused `relayed`, since a
 request known by its record's id alone is data with provenance and never consent; `ask` an ask of the build the evidence names, among the
-rows the index generator's `--asks --build` prints; `none` a session card routing no unit. A claimed
+rows the index generator's `--asks --build` prints; `none` a session card routing no unit. A request whose
+intake record holds receipts none of which ratifies, the runtime kit's `intake.py ratifies` answering so, is
+refused `intake <origins> does not ratify` under every disposition but `breakpoint` and `ask`, so a request no
+owner session typed reaches an owner breakpoint or an ask and never a build (TOOL-dWellOiledMachine-27 S4). A claimed
 observation under `verify-before-place` is `observations-unverified` until its probe record carries a
 verdict. A failed fact under `placement.check` = `refuse` prints `placement: refused — <disposition> ·
 <fact>` and exits 1, the route back to `item.entry.place`; under `record` it writes `recorded <fact>` and
@@ -115,7 +118,11 @@ BASE by `check_authorization`.
 
 RECORD. `record` prints the newest block's `disposition`, its `reenters` where it is not `none`, `build`,
 `playbook`, `reason`, `scenarios` and `facts` lines, the lines the claim commit carries, when its `check:`
-reads `pass` or `recorded`; any other block prints nothing and exits 1.
+reads `pass` or `recorded`; any other block prints nothing and exits 1. Its `disposition`, `build`, `playbook`
+and `reason` are read through the runtime kit's `ratify.py disposition --build <the block's build> --request
+<key>`, found by `resolve_kit_dir` and run as a subprocess, so a build placed on another node, whose disposition
+only its claim commit carries, reads as placed (TOOL-dWellOiledMachine-5 S5); a verb answering none, or not
+within its bound, refuses, exit 1, and with no runtime kit the block's own lines print.
 
 Exit 0 placed, passed, recorded, held or declared · 1 a refusal, named · 2 a usage error, a kit that does not
 resolve or a pre-claim draw that drew nothing · 3 the pre-claim budget exhausted.
@@ -195,6 +202,12 @@ PLACE_ITEM = "item.entry.place"
 DRAW_BOUND = 900
 #: The bound on a driver verb that pushes nothing, the consent read and a trigger, in seconds.
 VERB_BOUND = 300
+#: The dispositions a request whose intake holds no ratifying receipt may take (TOOL-dWellOiledMachine-27 S4): the
+#: owner's breakpoint, or an ask; and the bound on the runtime kit's `intake.py ratifies`, one proof check inside it.
+UNRATIFIED_DISPOSITIONS = ("breakpoint", "ask")
+INTAKE_BOUND = 180
+#: The claim lines `record` reads through the runtime kit's `ratify.py disposition` (TOOL-dWellOiledMachine-5 S5).
+RATIFY_LINES = ("disposition", "build", "playbook", "reason")
 #: The dispositions that open or reopen a build, the ones a claim carries.
 NO_VALUE = "none"
 #: One row per route a passed placement enters while its step's items are unbuilt (C2-F7): the dispositions
@@ -765,11 +778,13 @@ def read_build_lease(root, build):
     return None if cls in ("free", "mine") else cls
 
 
-def read_lease_class(root, build):
+def read_lease_class(root, build, session=None):
     """`free` where the build lease of `build` is free, `mine` where it is held under this node's fleet tag by
     this session, as the unattended driver's `--lease status build <build>` prints it (TOOL-dPlacedRequest-34
     S22), else the fact that fails (TOOL-dTotalRecall-2 S6). An unreadable lease is a fact, never a pass; a
-    session the harness exposes none of holds no lease."""
+    session the harness exposes none of holds no lease. `session`, where given, is compared in place of
+    `CLAUDE_CODE_SESSION_ID`: the record door's node writer passes its build run's session
+    (TOOL-dWellOiledMachine-32 S12)."""
     import shlex
     from breakpoints import run_sourced   # it runs the driver, so here and only for the facts that read a lease
     try:
@@ -791,7 +806,7 @@ def read_lease_class(root, build):
     _tail, tag, sess, _status, verdict, _epoch = row
     if verdict in FREE_VERDICTS:
         return "free"
-    me = os.environ.get("CLAUDE_CODE_SESSION_ID") or "absent"
+    me = (session if session is not None else os.environ.get("CLAUDE_CODE_SESSION_ID")) or "absent"
     if verdict in ("live", "held") and tag == mine and mine != "-" and sess == me and me != "absent":
         return "mine"
     return "the build lease of %s reads %s, held by %s session %s" % (build, verdict, tag, sess)
@@ -880,6 +895,28 @@ def check_disposition_fact(root, common, store, key, block):
         units = read_session_route(common)
         return "the session's card routes %s, a tracked write" % " ".join(units) if units else None
     return "%s is no disposition this check reads" % word
+
+
+def check_intake_fact(root, key, word):
+    """None where request `key`'s intake ratifies it, holds no receipt, or `word` is one of
+    `UNRATIFIED_DISPOSITIONS`, else the fact `intake <origins> does not ratify` (TOOL-dWellOiledMachine-27 S4), read
+    from the runtime kit's `intake.py ratifies <key>`, found by `resolve_kit_dir` and run in `root`; an unread answer
+    is a fact, never a pass. LookupError where the runtime kit does not resolve."""
+    if word in UNRATIFIED_DISPOSITIONS:
+        return None
+    script = resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
+    try:
+        p = subprocess.run([sys.executable, str(script), "ratifies", key], cwd=str(root), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=INTAKE_BOUND)
+    except subprocess.TimeoutExpired:
+        return "the intake of %s was not read within %d s" % (key, INTAKE_BOUND)
+    line = (p.stdout.replace("\r", "").strip().splitlines() or [""])[-1]
+    said = line.rpartition(" · does not ratify · ")
+    if p.returncode == 0 or (p.returncode == 1 and line.endswith("%s · none" % key)):
+        return None
+    if p.returncode == 1 and said[1]:
+        return "intake %s does not ratify" % said[2]
+    return "the intake of %s was not read: %s" % (key, line or p.stderr.strip()[-200:] or "exit %d" % p.returncode)
 
 
 def check_breakpoint(root, key, block):
@@ -995,7 +1032,8 @@ def check_placement(root, common, store, key):
     if block.get("observations", "0") not in ("0", "") and value["probe.observations"] == "verify-before-place" \
             and read_probe_verdict(store, key) is None:
         fact = "observations-unverified: requests/%s.probe.md carries no verdict" % key
-    fact = fact or check_disposition_fact(root, common, store, key, block)
+    fact = fact or check_intake_fact(root, key, block.get("disposition", "")) \
+        or check_disposition_fact(root, common, store, key, block)
     try:
         failed, chosen, evaluated, notes = check_placement_scenarios(root, block)
     except ValueError as e:   # a malformed line in a block written by hand
@@ -1043,6 +1081,32 @@ def print_claim_lines(block):
     keys = ["disposition"] + (["reenters"] if block.get("reenters", NO_VALUE) != NO_VALUE else []) + [
         "build", "playbook", "reason", "scenarios", "facts"]
     return 0, ["%s: %s" % (k, block.get(k, NO_VALUE)) for k in keys]
+
+
+def read_record_lines(root, key, block):
+    """`record`'s lines: `print_claim_lines` of `block`, its `disposition`, `build`, `playbook` and `reason` read
+    through the runtime kit's `ratify.py disposition --build <block's build> --request <key>`, found by
+    `resolve_kit_dir` and run in `root` (TOOL-dWellOiledMachine-5 S5), the block's own where the runtime kit does
+    not resolve. -> `(exit, lines)`: 1 and one refusal line where that verb answers none or not within its bound."""
+    rc, lines = print_claim_lines(block)
+    if rc != 0:
+        return rc, lines
+    try:
+        script = resolve_kit_dir("runtime", "ratify.py", KIT) / "ratify.py"
+    except LookupError:
+        return rc, lines
+    try:
+        p = subprocess.run([sys.executable, str(script), "disposition", "--build", block.get("build", NO_VALUE),
+                            "--request", key], cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=INTAKE_BOUND, env=read_clean_env())
+    except subprocess.TimeoutExpired:
+        return 1, ["%s — refused · the disposition of %s was not read within %d s" % (SAY, key, INTAKE_BOUND)]
+    read = dict(ln.split(": ", 1) for ln in p.stdout.replace("\r", "").splitlines() if ": " in ln)
+    if p.returncode != 0 or not set(RATIFY_LINES) <= set(read):
+        said = p.stdout.strip() or p.stderr.strip() or "exit %d" % p.returncode
+        return 1, ["%s — refused · the disposition of %s was not read: %s" % (SAY, key, said[-200:])]
+    return 0, [("%s: %s" % (k, read[k])) if k in RATIFY_LINES else line
+               for line, k in ((ln, ln.split(": ", 1)[0]) for ln in lines)]
 
 
 # ------------------------------------------------------------------------------------------ the breakpoint
@@ -1888,7 +1952,8 @@ def main(argv):
         elif args.verb == "breakpoint":
             rc, lines = write_breakpoint_declaration(root, store, args.request)
         else:
-            rc, lines = print_claim_lines(read_placement(store / ("%s.placement" % args.request)))
+            block = read_placement(store / ("%s.placement" % args.request))
+            rc, lines = read_record_lines(root, args.request, block)
         for line in lines:
             print(line)
         return rc

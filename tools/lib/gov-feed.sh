@@ -3,7 +3,8 @@
 #
 # USAGE: `<prefix>/lib/` ships nothing, so a writer cannot source this file. Each writer that carries
 # the `gov_ref_sh` block carries the block between the markers below INLINE beside it, byte-identical,
-# and the parity table in `resolve-python.test.sh` beside this file reds a copy that drifts. Every
+# or reaches it through a library it sources, as the unattended driver reaches the kit library's copy
+# (TOOL-dWellOiledMachine-83), and the parity table in `resolve-python.test.sh` beside this file reds a copy that drifts. Every
 # carrier also holds the `health_log_sh` block inline, or reaches it through a library it sources,
 # because the lock's self-heals append through it (TOOL-dPlacedRequest-36). A probe
 # sources this file whole, beside gov-ref.sh. The writer census BELOW the closing marker is no
@@ -30,7 +31,8 @@ NODE_LOCK_BOUND=10
 # `owner` and only then its deadline into `until` (TOOL-dPlacedRequest-49 S5), so a taken lock always
 # carries the token `remove_dir_lock` matches, even where an abort stops the take. A lock it cannot
 # make is broken only when `check_dir_lock_stale` reads it stale - a deadline already passed,
-# or none and a directory older than two minutes - and only by the writer that takes the guard
+# or none and a directory older than two minutes - or the stale test a caller names in an optional
+# fifth argument does, at both reads (TOOL-dWellOiledMachine-83), and only by the writer that takes the guard
 # `<lock>.break` with `mkdir`. Holding the guard it re-reads the rule, breaks a lock still stale,
 # makes it again and writes both files before it releases the guard; a re-read finding the lock live,
 # or a re-make losing to a plain `mkdir`, releases the guard and reports busy. So no breaker removes
@@ -107,10 +109,10 @@ write_dir_lock_pid() { # lock dir · role · pid, or - for pending · end file, 
   printf '%s %s %s %s\n' "$3" "$PT_TOKEN" "${HOSTNAME:-}:${OSTYPE:-}" "${4:-}" >"$1/pid.$2" 2>/dev/null || :
   return 0
 }
-write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem -> 0 taken, 1 busy
-  local lk="$1" g="$1.break" broke=""
+write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem · stale test, optional, else check_dir_lock_stale -> 0 taken, 1 busy
+  local lk="$1" g="$1.break" broke="" st="${5:-check_dir_lock_stale}"
   if ! mkdir "$lk" 2>/dev/null; then
-    check_dir_lock_stale "$lk" || return 1
+    "$st" "$lk" || return 1
     if ! mkdir "$g" 2>/dev/null; then
       if [ -n "$(find "$g" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
         rm -rf "$g"
@@ -118,7 +120,7 @@ write_dir_lock() { # lock dir · owner token · seconds it may hold · health-ev
       fi
       return 1
     fi
-    if ! check_dir_lock_stale "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
+    if ! "$st" "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
     rm -rf "$lk"
     mkdir "$lk" 2>/dev/null || { rmdir "$g" 2>/dev/null; return 1; }
     broke=1
@@ -277,7 +279,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   fi
   write_feed_lines "$d" "this write of $ref at $c" derive_feed_row "$ref" "$k" "$t" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so this write of %s at %s is not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the append exited %s\n' "$ref" "$rc" >&2 ;;
   esac
@@ -351,7 +353,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
   write_feed_lines "$d" "the record events of $ref to $c" derive_record_rows "$ref" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so the record events of %s to %s are not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     4) printf 'feed: NOTE - git could not walk the records of %s to %s, so no record event was appended\n' "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the record append exited %s\n' "$ref" "$rc" >&2 ;;
@@ -381,11 +383,11 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
   return 0
 }
 add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
+  local pre="${1:-refs/gov/remote/}" l
   [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
   [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
+  while IFS= read -r l; do
+    [ -z "${l##*$'\t'}" ] || add_feed_event "${l%%$'\t'*}" "${l##*$'\t'}"
   done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
   return 0
 }
