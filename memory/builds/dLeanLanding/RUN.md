@@ -9,9 +9,17 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+hold-run: 
+hold-streak: 1 · at 89bee747
+resume-owed: unattended-resume-dleanlanding · fire 2026-12-21T02:17:44Z
+held-at: 2026-12-21T01:47:44Z
+hold-reason: every unit is built, merged and folded at VERIFYING; the close bar waits for the node's one full-bar slot, held by another session's full bar, and dGradedGrowth, prepared at 81403975 and not yet on origin/main, lands first
+hold-until: probe gate
+hold-code: host-degraded
+held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: dbf12ba830dbfb41b0a9c91e5f7f34a01cf11a84
-phase: VERIFYING
+witness: 89bee747fb3202c56c4ce3e2f59ef05bdddb04d5
+phase: HELD
 may: none
 mode: slug
 run-branch: refs/heads/branch/dLeanLanding
@@ -75,3 +83,5 @@ base: 8350e9ec10fd381c65e4621618fc753f25574622
 2026-12-21T00:58:48Z brief · item TOOL-dLeanLanding-5 · reason 944bbad6a2d6 memory/builds/dLeanLanding/prompts/2026-12-21-prompt-TOOL-dLeanLanding-5-brief.md
 
 2026-12-21T01:02:46Z dispatch · item 7c5d1d8e TOOL-dLeanLanding-5 · reason tools/unattended/unattended.test.sh tools/run-gates/run-gates.test.sh tools/run-gates/selftest-budgets.txt memory/gotchas/timestamp-units-mixed-in-one-comparison.md memory/gotchas/INDEX.md memory/map/features/run-gates.md memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json memory/builds/dLeanLanding/build/2026-12-21-build-TOOL-dLeanLanding-5-1-acceptance-ledger.md memory/builds/dLeanLanding/spec/2026-12-21-spec-TOOL-dLeanLanding-5.md memory/builds/dLeanLanding/README.md memory/LIVE.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/project/code-purpose-pending.txt
+
+2026-12-21T01:47:45Z hold · item host-degraded · reason until probe gate · reaped 91ad595c · resume unattended-resume-dleanlanding
