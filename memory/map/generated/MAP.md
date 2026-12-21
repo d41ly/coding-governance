@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 199 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 22 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 202 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -36,6 +36,8 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `codebase-map coverage + freshness` | codebase-map |
 | `codebase-map gate coverage` | codebase-map |
 | `codebase-map kit selftest` | codebase-map |
+| `commit keys name their act` | runtime |
+| `commit-keys selftest` | runtime |
 | `core kinds` | playbook |
 | `core meta-check` | playbook |
 | `core practices conformance` | playbook |
@@ -179,6 +181,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `recall floor arms` | memory-recall |
 | `receipt sync (installed files match the receipt)` | run-gates |
 | `record causes (causes and orphans over the legacy population)` | memory-tree-hygiene |
+| `record door fixtures` | memory-tree-hygiene |
 | `record origin (stored origin against history)` | memory-tree-hygiene |
 | `record origin selftest` | memory-tree-hygiene |
 | `record-kinds` | memory-tree-hygiene |
@@ -209,6 +212,19 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `runlog record schema` | runlog |
 | `runlog selftest` | runlog |
 | `runlog skill wiring` | runlog |
+| `runtime bindings fixtures` | runtime |
+| `runtime graph fixtures` | runtime |
+| `runtime hook-cap fixtures` | runtime |
+| `runtime lifecycle fixtures` | runtime |
+| `runtime limits fixtures` | runtime |
+| `runtime next tails` | runtime |
+| `runtime owner fixtures` | runtime |
+| `runtime points registry` | runtime |
+| `runtime progress fixtures` | runtime |
+| `runtime selftest` | runtime |
+| `runtime session-binding fixtures` | runtime |
+| `runtime waits fixtures` | runtime |
+| `runtime workspace fixtures` | runtime |
 | `scratch-guard self-test` | agent-cap |
 | `selftest harness self-test` | run-gates |
 | `settings-merge selftest` | baseline |
@@ -275,6 +291,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `roles` | roles |
 | `run-gates` | run-gates |
 | `runlog` | runlog |
+| `runtime` | runtime |
 | `unattended` | unattended |
 | `workflows` | baseline |
 
@@ -286,6 +303,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `pre-commit` | baseline |
 | `pre-push` | push-main |
 | `pre-rebase` | memory-tree-hygiene |
+| `prepare-commit-msg` | runtime |
 
 ## harness-hooks
 
@@ -295,19 +313,23 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `PostToolUse tools/hooks/annotations-read.js` | annotation-style |
 | `PostToolUse tools/memory-recall/recall-opened.js` | memory-recall |
 | `PostToolUse tools/process-monitor/procmon-hook.js` | process-monitor |
-| `PostToolUse tools/unattended/mail-notice.js` | unattended |
+| `PostToolUse tools/runtime/mail-notice.js` | runtime |
+| `PostToolUse tools/runtime/map-reads.js` | runtime |
+| `PreCompact tools/runtime/session-binding.sh` | runtime |
 | `PreToolUse tools/hooks/scratch-guard.js` | agent-cap |
 | `PreToolUse tools/roles/spawn-guard.js` | roles |
-| `PreToolUse tools/unattended/gate-guard.js` | unattended |
+| `PreToolUse tools/runtime/gate-guard.js` | runtime |
 | `PreToolUse tools/workflows/spec-audit-optin.js` | review-harnesses |
 | `SessionStart skills/session-kickoff/manifest-check.sh` | session-kickoff |
 | `SessionStart tools/check-wiring.sh` | foundation |
 | `SessionStart tools/process-monitor/procmon-hook.js` | process-monitor |
+| `SessionStart tools/runtime/session-binding.sh` | runtime |
 | `Stop tools/hooks/format-guard.js` | agent-cap |
-| `Stop tools/unattended/stop-guard.js` | unattended |
-| `StopFailure tools/unattended/stall-recorder.js` | unattended |
+| `Stop tools/runtime/stop-guard.js` | runtime |
+| `StopFailure tools/runtime/stall-recorder.js` | runtime |
 | `SubagentStart tools/hooks/scratch-guard.js` | agent-cap |
 | `SubagentStop tools/roles/return-check.sh` | roles |
+| `SubagentStop tools/runtime/pyrun.sh` | runtime |
 | `UserPromptSubmit tools/hooks/scratch-guard.js` | agent-cap |
 
 ## workflow-scripts
@@ -330,6 +352,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `unattended-build.js` | unattended |
 | `unattended-build.template.js` | review-harnesses |
 | `unattended-unit.js` | unattended |
+| `unit-harness-probe.js` | unattended |
 
 ## skill-engines
 
@@ -473,6 +496,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
 | `off-switch-leaves-new-output-standing.md` | policy |
 | `one-crlf-line-sets-the-whole-file-ending.md` | memory-tree-hygiene |
+| `one-raising-case-ends-the-whole-run.md` | memory-tree-hygiene |
 | `one-run-claim-recorded-as-agreed.md` | build-method |
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
@@ -489,6 +513,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `portability-sweep.md` | review-harnesses |
 | `predicate-bounded-by-its-own-count.md` | run-gates-turnstile |
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
+| `prefix-allowance-guard-speaks-one-shell.md` | runtime |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |
@@ -506,6 +531,7 @@ Inventories: gate-legs: 242 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
+| `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |
 | `row-driver-emits-a-plausible-file-with-rows-missing.md` | memory-tree-merge-driver |

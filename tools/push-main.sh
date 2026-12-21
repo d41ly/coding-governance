@@ -71,6 +71,15 @@
 # the same attempt bound and without re-preparing, the next attempt's fence read fencing on the new
 # tip; only a refusal, a later epoch or another holder, is `fenced`. A re-fence read that does not
 # answer, `lease refused — offline`, is `unreachable`, exit 1 with no abort remedy (TOOL-dPlacedRequest-43).
+# THE `landed` NOTICE RIDES THE SAME PUSH (TOOL-dWellOiledMachine-60). After a fence line, each attempt
+# asks the driver for the notice of the sha it will push, `--mail landing <slug> <sha>`: a `notice —
+# <mail ref> <tip> <chain tip>` line adds the chain as a third refspec under its own
+# `--force-with-lease`, so the branch, the beat and the notice land together or not at all, and an
+# `unfenced` line names all three refspecs; `notice — none` (no dependent, leases off) pushes the two;
+# a refused or unparsed notice refuses the landing, nothing pushed. The beat must release nothing: one
+# whose `status` differs from the tip's or whose `renews` is not `no` is refused before the push, so
+# the lease lives on after the landing. A re-run whose sha the remote already holds says `already
+# held` and pushes nothing, no beat and no notice.
 #
 # WHY THE FLAGS EXIST — TOOL-dDerivedDocket-2. The attended path lands only from the primary tree
 # with the default branch checked out, and it pushes that branch, which every build on the node
@@ -88,6 +97,8 @@
 # help, because the push already happened; the landing needs a bar and a decision.
 # The no-argument invocation keeps BASE's codes, its own exit 2 included.
 set -u
+# The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
+PUSH_MAIN_VERSION=1.1   # gov:kit push-main@1.1 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -213,6 +224,32 @@ if [ -z "$def" ]; then
 fi
 max=${GOV_PUSH_MAIN_MAX_RETRIES:-3}
 gd=$(git rev-parse --git-dir)
+# THE TRUSTED HOOKS (TOOL-dWellOiledMachine-10 S14). A landing runs the hooks core.hooksPath names, and only
+# the copy check-wiring's session arm takes from the default branch, `<git-common-dir>/gov/hooks`, is one a
+# branch cannot have weakened; a landing under any other value is refused, exit 2, naming both paths. The
+# two read-only flags land nothing and are not refused. WHAT THIS DOES NOT CHECK: the copy's freshness, and
+# a `-c core.hooksPath=` given to a git this script does not start.
+# Both sides pass through ONE normaliser (TOOL-dWellOiledMachine-79 S22), so `C:\…`, `C:/…` and `/c/…` spellings
+# of one directory compare equal: `pwd -W` where the shell has it (MSYS), else `pwd -P`.
+derive_abs_dir() { # <dir> -> its absolute spelling on stdout; rc 1 where it is no directory
+  (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd -P; })
+}
+case "$MODE" in
+  carry|prepared) ;;
+  *) _hp_trusted=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/gov/hooks
+     _hp_cur=$(git config core.hooksPath 2>/dev/null || true)
+     _hp_a=$(derive_abs_dir "$_hp_trusted") || _hp_a=""
+     _hp_b=""; [ -z "$_hp_cur" ] || _hp_b=$(derive_abs_dir "$_hp_cur") || _hp_b=""
+     # TOOL-dWellOiledMachine-90 S24: a Windows path compares case-blind, so `C:/PROJECTS/…` is `c:/projects/…`.
+     case "${OSTYPE:-}" in msys*|cygwin*) _hp_a=${_hp_a,,}; _hp_b=${_hp_b,,} ;; esac
+     # A clone not yet moved (§4 Rollout, §8 F11): with no trusted copy, one line, and the landing goes on.
+     if [ -z "$_hp_a" ]; then
+       echo "hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree" >&2
+     elif [ "$_hp_a" != "$_hp_b" ]; then
+       echo "push-main: REFUSING — core.hooksPath is '${_hp_cur:-unset}', not the trusted copy $_hp_trusted, so the hooks that would grade this landing are not the default branch's. Run: bash ${self_dir:-<prefix>}/check-wiring.sh --fix" >&2
+       exit 2
+     fi ;;
+esac
 marker="$gd/push-main-active"
 # THE HOOK'S VERDICT (S2): `<token><TAB><message>`, written by .githooks/pre-push on every refusal and
 # on a red bar, cleared by it on every run and by this script before every push.
@@ -288,6 +325,8 @@ export GIT_SSH_COMMAND
 derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fenced | unfenced | race on stdout
   local tok msg lt fr ft rc
   tok=""; msg=""
+  # THE RECORD DOOR REFUSED BEFORE ANY PUSH (TOOL-dWellOiledMachine-58 S2): its line is printed.
+  [ -z "$PUSH_DOOR_REFUSED" ] || { echo refused; return 0; }
   [ -f "$refusal" ] && IFS=$'\t' read -r tok msg < "$refusal"
   case "$tok" in
     gate-red)
@@ -342,7 +381,7 @@ derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fen
       echo "push-main: fenced — the lease $fr was taken after the fence read it at ${ft:0:8} and is now ${lt:-deleted}, so the atomic push landed nothing; end the run with --abort $SLUG --code claim-lost." >&2
       echo fenced; return 0
     fi
-    echo "push-main: unfenced — the remote refused the atomic push while the lease $FENCE_REF still reads ${FENCE_TIP:0:8}, so nothing landed; a remote without atomic pushes cannot fence a landing, and leases stay off there: RUN_CLAIMS=\"off\" in .unattended.conf lands unfenced again." >&2
+    echo "push-main: unfenced — the remote refused the atomic push of $PUSH_REFSPECS while the lease $FENCE_REF still reads ${FENCE_TIP:0:8}, so nothing landed; a remote without atomic pushes cannot fence a landing, and leases stay off there: RUN_CLAIMS=\"off\" in .unattended.conf lands unfenced again." >&2
     echo unfenced; return 0
   fi
   echo race
@@ -546,15 +585,30 @@ FENCE_REF=""; FENCE_TIP=""; FENCE_BEAT=""
 # `check_fence_beat <tip> <beat>` holds the beat to the one shape the remote checks: a commit other
 # than the tip whose first parent is the tip. A beat equal to the tip re-pushes an unchanged lease
 # ref, for which git sends no command, so nothing would compare it; it is refused before any push.
-check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip and is not it; else its line and 1
-  local p
+# THE LANDING RELEASES NOTHING (TOOL-dWellOiledMachine-60 S4): a beat whose record's `status` differs
+# from the tip's, or whose `renews` is not `no`, is refused too, so the lease lives on after the landing
+# for the Deploy items after it, and a build dying between its landing and its close keeps a lease that
+# expires or hands over by the lease rules.
+check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip, is not it and releases nothing; else its line and 1
+  local p a b
   if [ "$1" = "$2" ]; then
     echo "push-main: the fence beat ${2:0:8} IS the lease tip, an unchanged lease ref the remote never checks, so the landing would carry no fence; nothing was pushed." >&2
     return 1
   fi
   p=$(git rev-parse --verify --quiet "$2^" 2>/dev/null) || p=""
-  [ "$p" = "$1" ] && return 0
-  echo "push-main: the fence beat ${2:0:8} has ${p:-no parent here} as its first parent, not the lease tip ${1:0:8}, so it does not stand on the tip the fence read; nothing was pushed." >&2
+  if [ "$p" != "$1" ]; then
+    echo "push-main: the fence beat ${2:0:8} has ${p:-no parent here} as its first parent, not the lease tip ${1:0:8}, so it does not stand on the tip the fence read; nothing was pushed." >&2
+    return 1
+  fi
+  a=$(git log -1 --format=%B "$1" 2>/dev/null | tr -d '\r' | sed -n 's/^status: //p' | head -n 1)
+  b=$(git log -1 --format=%B "$2" 2>/dev/null | tr -d '\r' | sed -n 's/^status: //p' | head -n 1)
+  if [ -z "$b" ] || [ "$a" != "$b" ]; then
+    echo "push-main: the landing beat must release nothing (status) — the beat ${2:0:8} reads '${b:-none}' where the lease tip reads '${a:-none}'; nothing was pushed." >&2
+    return 1
+  fi
+  b=$(git log -1 --format=%B "$2" 2>/dev/null | tr -d '\r' | sed -n 's/^renews: //p' | head -n 1)
+  [ "$b" = no ] && return 0
+  echo "push-main: the landing beat must release nothing (renews) — the beat ${2:0:8} reads '${b:-none}', not 'no'; nothing was pushed." >&2
   return 1
 }
 
@@ -621,19 +675,100 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
   return 4
 }
 
+# THE LANDING'S NOTICE (TOOL-dWellOiledMachine-60 S2, S3): the mail ref, the tip the driver read, empty
+# for a ref the remote lacks, and the chain tip, or all three empty for none. Set by `read_notice_line`.
+NOTICE_REF=""; NOTICE_TIP=""; NOTICE_CHAIN=""
+# The refspecs the landing's push sent, for `derive_push_failure`'s `unfenced` line (S5).
+PUSH_REFSPECS=""
+# Set where the record door refused a coordination refspec before the push (TOOL-dWellOiledMachine-58 S2).
+PUSH_DOOR_REFUSED=""
+
+# `read_notice_line <sha>` asks the driver beside this lander for the `landed` notice of the sha it will
+# push, `--mail landing <slug> <sha>`, once per fenced attempt after the fence read, so a `refenced`
+# retry reads the mail tip afresh; with no fence it reads nothing, and the push is the single ref.
+# One `notice — <mail ref> <tip or 0> <chain tip>` line is a notice, each field checked; one `notice —
+# none · …` line is none, the push carrying the branch and the beat; anything else, the driver's exit-2
+# refusal of a message included, refuses the landing, exit 1, nothing pushed.
+read_notice_line() {  # sha to push -> 0 with NOTICE_REF, NOTICE_TIP and NOTICE_CHAIN set, or all empty for none; 1 refused; its line printed
+  local got out rc rest nr nt nc kit=unattended anchor=unattended.sh
+  NOTICE_REF=""; NOTICE_TIP=""; NOTICE_CHAIN=""
+  [ -n "$FENCE_REF" ] || return 0
+  if ! got=$(resolve_lander_kit "$kit" "$anchor"); then
+    echo "push-main: the landing notice of '$SLUG' was not built — the driver that fenced it no longer resolves; nothing was pushed." >&2
+    return 1
+  fi
+  out=$("${BASH:-bash}" "$top/${got#*$'\t'}/$anchor" --mail landing "$SLUG" "$1"); rc=$?
+  out=${out//$'\r'/}
+  case "$rc:$out" in
+    *$'\n'*) ;;
+    "0:notice — none · "?*)
+      echo "push-main: $out" >&2
+      return 0 ;;
+    "0:notice — "*)
+      rest=${out#"notice — "}; nr=${rest%% *}; rest=${rest#* }; nt=${rest%% *}; nc=${rest#* }
+      if [[ $nr == refs/gov/mail/"$SLUG"/?*/?* ]] && [[ $nt =~ ^(0|[0-9a-f]{40}([0-9a-f]{24})?)$ ]] && [[ $nc =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
+        echo "push-main: $out" >&2
+        [ "$nt" != 0 ] || nt=""
+        NOTICE_REF=$nr; NOTICE_TIP=$nt; NOTICE_CHAIN=$nc
+        return 0
+      fi ;;
+    "2:notice — not built · "?*)
+      echo "push-main: the landing notice of '$SLUG' was refused, so nothing was pushed — $out" >&2
+      return 1 ;;
+  esac
+  echo "push-main: notice read unparsed, so nothing was pushed — exit $rc · ${out%%$'\n'*}" >&2
+  return 1
+}
+
+# THE RECORD DOOR ON THE LANDING'S COORDINATION REFSPECS (TOOL-dWellOiledMachine-58 S2): the lease beat and
+# the notice chain are pushed here, outside `write_gov_ref`, so each runs the memory-tree kit's
+# `gov_record.py door <ref> <tip read> <src>` first, under GOV_DOOR_VERB `land`; a refusal, or a door that
+# does not resolve, prints its line and pushes nothing. Its stderr is this lander's, so the owner's
+# terminal reaches it.
+check_push_door() {  # ref · tip read or empty · src -> 0 admitted; 1 refused, its line printed
+  local got out
+  if ! got=$(resolve_lander_kit memory-tree gov_record.py); then
+    echo "push-main: door — not wired · $1 · $got, so the landing's coordination write is refused; nothing was pushed." >&2
+    return 1
+  fi
+  out=$(GOV_DOOR_VERB=land "${got%%$'\t'*}" "$top/${got#*$'\t'}/gov_record.py" door "$1" "$2" "$3") && return 0
+  out=${out//$'\r'/}
+  echo "push-main: ${out##*$'\n'} — nothing was pushed." >&2
+  return 1
+}
+
 # `write_effect_push <refspec>` is the landing's one push. With no fence it is the single-ref push
 # both paths always made; with one, the refspec and the beat go in ONE `--atomic` push whose lease is
 # the fence's tip, and once it lands the beat joins this node's change feed (TOOL-dPlacedRequest-13).
+# With a notice (TOOL-dWellOiledMachine-60 S3) the chain tip rides as a third refspec under its own
+# `--force-with-lease=<mail ref>:<mail tip>`, a ref the remote lacks expected absent, and once it lands
+# each chain commit joins the feed oldest first, as the beat does.
 # Its output is SHOWN and never read (S2); a failure is classified by `derive_push_failure`.
 write_effect_push() {  # refspec -> git's exit
-  local rc
+  local rc c
+  local -a leases specs
+  PUSH_REFSPECS=$1
   if [ -z "$FENCE_REF" ]; then
     git push "$remote" "$1" >&2
     return
   fi
-  git push --atomic "--force-with-lease=$FENCE_REF:$FENCE_TIP" "$remote" "$1" "$FENCE_BEAT:$FENCE_REF" >&2 && rc=0 || rc=$?
-  [ "$rc" != 0 ] || write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)
-  return "$rc"
+  leases=("--force-with-lease=$FENCE_REF:$FENCE_TIP"); specs=("$1" "$FENCE_BEAT:$FENCE_REF")
+  if [ -n "$NOTICE_REF" ]; then
+    leases+=("--force-with-lease=$NOTICE_REF:$NOTICE_TIP"); specs+=("$NOTICE_CHAIN:$NOTICE_REF")
+  fi
+  PUSH_REFSPECS="${specs[*]}"
+  PUSH_DOOR_REFUSED=""
+  check_push_door "$FENCE_REF" "$FENCE_TIP" "$FENCE_BEAT" || { PUSH_DOOR_REFUSED=1; return 1; }
+  [ -z "$NOTICE_REF" ] || check_push_door "$NOTICE_REF" "$NOTICE_TIP" "$NOTICE_CHAIN" || { PUSH_DOOR_REFUSED=1; return 1; }
+  git push --atomic "${leases[@]}" "$remote" "${specs[@]}" >&2 && rc=0 || rc=$?
+  [ "$rc" = 0 ] || return "$rc"
+  write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)
+  if [ -n "$NOTICE_REF" ]; then
+    for c in $(git rev-list --reverse --first-parent "$NOTICE_CHAIN" ${NOTICE_TIP:+"^$NOTICE_TIP"} 2>/dev/null); do
+      write_feed_success "$NOTICE_REF" "$c"
+    done
+  fi
+  return 0
 }
 
 # The change feed's appender and the health log's, inlined byte-identical from the lib dir's
@@ -659,7 +794,8 @@ NODE_LOCK_BOUND=10
 # `owner` and only then its deadline into `until` (TOOL-dPlacedRequest-49 S5), so a taken lock always
 # carries the token `remove_dir_lock` matches, even where an abort stops the take. A lock it cannot
 # make is broken only when `check_dir_lock_stale` reads it stale - a deadline already passed,
-# or none and a directory older than two minutes - and only by the writer that takes the guard
+# or none and a directory older than two minutes - or the stale test a caller names in an optional
+# fifth argument does, at both reads (TOOL-dWellOiledMachine-83), and only by the writer that takes the guard
 # `<lock>.break` with `mkdir`. Holding the guard it re-reads the rule, breaks a lock still stale,
 # makes it again and writes both files before it releases the guard; a re-read finding the lock live,
 # or a re-make losing to a plain `mkdir`, releases the guard and reports busy. So no breaker removes
@@ -736,10 +872,10 @@ write_dir_lock_pid() { # lock dir · role · pid, or - for pending · end file, 
   printf '%s %s %s %s\n' "$3" "$PT_TOKEN" "${HOSTNAME:-}:${OSTYPE:-}" "${4:-}" >"$1/pid.$2" 2>/dev/null || :
   return 0
 }
-write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem -> 0 taken, 1 busy
-  local lk="$1" g="$1.break" broke=""
+write_dir_lock() { # lock dir · owner token · seconds it may hold · health-event stem · stale test, optional, else check_dir_lock_stale -> 0 taken, 1 busy
+  local lk="$1" g="$1.break" broke="" st="${5:-check_dir_lock_stale}"
   if ! mkdir "$lk" 2>/dev/null; then
-    check_dir_lock_stale "$lk" || return 1
+    "$st" "$lk" || return 1
     if ! mkdir "$g" 2>/dev/null; then
       if [ -n "$(find "$g" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
         rm -rf "$g"
@@ -747,7 +883,7 @@ write_dir_lock() { # lock dir · owner token · seconds it may hold · health-ev
       fi
       return 1
     fi
-    if ! check_dir_lock_stale "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
+    if ! "$st" "$lk"; then rmdir "$g" 2>/dev/null; return 1; fi
     rm -rf "$lk"
     mkdir "$lk" 2>/dev/null || { rmdir "$g" 2>/dev/null; return 1; }
     broke=1
@@ -906,7 +1042,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   fi
   write_feed_lines "$d" "this write of $ref at $c" derive_feed_row "$ref" "$k" "$t" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so this write of %s at %s is not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the append exited %s\n' "$ref" "$rc" >&2 ;;
   esac
@@ -980,7 +1116,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
   write_feed_lines "$d" "the record events of $ref to $c" derive_record_rows "$ref" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so the record events of %s to %s are not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     4) printf 'feed: NOTE - git could not walk the records of %s to %s, so no record event was appended\n' "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the record append exited %s\n' "$ref" "$rc" >&2 ;;
@@ -1010,11 +1146,11 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
   return 0
 }
 add_feed_sightings() { # cache prefix -> 0 always; every unseen commit of a cached ref appended oldest first
-  local pre="${1:-refs/gov/remote/}" r k t c
+  local pre="${1:-refs/gov/remote/}" l
   [ -n "${GOVFEED_DIR:-}" ] || GOVFEED_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || GOVFEED_DIR=""
   [ -n "${GOVFEED_DIR%$'\r'}" ] || return 0
-  while IFS=$'\t' read -r r k t c; do
-    [ -z "$c" ] || add_feed_event "$r" "$c"
+  while IFS= read -r l; do
+    [ -z "${l##*$'\t'}" ] || add_feed_event "${l%%$'\t'*}" "${l##*$'\t'}"
   done < <(derive_feed_events "$pre" "${GOVFEED_DIR%$'\r'}/gov-feed.log")
   return 0
 }
@@ -1135,19 +1271,23 @@ read_first_seen() {  # `ref TAB commit` pairs on stdin -> one `seen-utc` or `-` 
 }
 # <<< gov_feed_sh
 # >>> health_log_sh — canonical copy: health-log.sh in gov's lib dir (byte-identical; gated)
-# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8): `<git-common-dir>/health.log`, one LF-terminated UTF-8
-# line per automatic self-heal, four TAB-separated fields: utc (`YYYY-MM-DDTHH:MM:SS+00:00`), source
-# and event (each `^[a-z][a-z0-9-]*$`), and a detail whose TAB, CR and LF are each folded to one space
-# and which is cut to 240 characters. At HEALTH_LOG_CAP_LINES lines the appender first keeps the
-# newest half, through a temp file and a rename, then appends. `derive_health_log <common-dir>` prints
-# the path and spawns nothing; `resolve_health_log <repo-dir>` asks git once and prints it, or fails
-# printing nothing; `add_health_event <log> <source> <event> <detail>` is the only writer. A refused
-# token, an empty path or a failed write prints ONE `health: NOTE -` line on stderr and returns 0: it
-# never fails its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a trim racing an append
-# can lose that line; ponytail: one rename, a lock file if a lost line is ever observed); validate
-# what a detail means; or tell a repository with no writer installed from one where nothing healed.
+# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
+# S8): `<git-common-dir>/runlog/health.log`, the journal's `health` producer, one LF-terminated UTF-8
+# grammar-v1 line per automatic self-heal, TAB-separated: `v=1 t=<epoch> p=health ev=once
+# class=<event> source=<source> <key> detail=<detail>`. Source and event are each `^[a-z][a-z0-9-]*$`;
+# the key is `act=$GOV_ACT`, else `session=$CLAUDE_CODE_SESSION_ID`, else `session=none`; the detail's
+# TAB, CR and LF are each folded to one space, it is cut to 240 characters, and a backslash in it or
+# the key is doubled, the grammar's one escape a folded value can need. The appender makes `runlog/`
+# (one level, never its parents), and at HEALTH_LOG_CAP_LINES lines it first keeps the newest half,
+# through a temp file and a rename, then appends. `derive_health_log <common-dir>` prints the path and
+# spawns nothing; `resolve_health_log <repo-dir>` asks git once and prints it, or fails printing
+# nothing; `add_health_event <log> <source> <event> <detail>` is the only writer. A refused token, an
+# empty path or a failed write prints ONE `health: NOTE -` line on stderr and returns 0: it never
+# fails its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a trim racing an append can
+# lose that line; ponytail: one rename, a lock file if a lost line is ever observed); validate what a
+# detail means; or tell a repository with no writer installed from one where nothing healed.
 HEALTH_LOG_CAP_LINES=500
-derive_health_log() { printf '%s/health.log\n' "$1"; }
+derive_health_log() { printf '%s/runlog/health.log\n' "$1"; }
 resolve_health_log() {
   local _hl_c
   _hl_c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
@@ -1156,26 +1296,30 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_u="" _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
   [ -n "$_hl_log" ] || _hl_why="no log path resolved"
   if [ -z "$_hl_why" ]; then
     _hl_d=${_hl_d//$'\t'/ }; _hl_d=${_hl_d//$'\r'/ }; _hl_d=${_hl_d//$'\n'/ }; _hl_d=${_hl_d:0:240}
-    _hl_t=$(date -u +%Y-%m-%dT%H:%M:%S+00:00 2>/dev/null) || _hl_t=""
-    [ -n "$_hl_t" ] || _hl_why="date printed no UTC stamp"
+    _hl_d=${_hl_d//"$_hl_b"/"$_hl_b$_hl_b"}
+    if [ -n "${GOV_ACT:-}" ]; then _hl_k="act=$GOV_ACT"; else _hl_k="session=${CLAUDE_CODE_SESSION_ID:-none}"; fi
+    _hl_k=${_hl_k//$'\t'/ }; _hl_k=${_hl_k//$'\r'/ }; _hl_k=${_hl_k//$'\n'/ }; _hl_k=${_hl_k//"$_hl_b"/"$_hl_b$_hl_b"}
+    _hl_t=$(date -u +%s 2>/dev/null) || _hl_t=""
+    case "$_hl_t" in ''|*[!0-9]*) _hl_why="date printed no epoch" ;; esac
+    case "$_hl_log" in */*) [ -d "${_hl_log%/*}" ] || mkdir "${_hl_log%/*}" 2>/dev/null || : ;; esac
   fi
   if [ -z "$_hl_why" ] && [ -f "$_hl_log" ]; then
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
     _hl_n=${_hl_n//[!0-9]/}
     if [ "${_hl_n:-0}" -ge "$HEALTH_LOG_CAP_LINES" ]; then
-      { tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_log.trim.$$" && mv -f "$_hl_log.trim.$$" "$_hl_log"; } 2>/dev/null \
-        || { rm -f "$_hl_log.trim.$$" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
+      { _hl_u=$(mktemp -u "$_hl_log.XXXXXXXX") && tail -n $((HEALTH_LOG_CAP_LINES / 2)) "$_hl_log" > "$_hl_u" && mv -f "$_hl_u" "$_hl_log"; } 2>/dev/null \
+        || { rm -f "$_hl_u" 2>/dev/null; _hl_why="the trim to the newest $((HEALTH_LOG_CAP_LINES / 2)) lines failed"; }
     fi
   fi
   if [ -z "$_hl_why" ]; then
-    { printf '%s\t%s\t%s\t%s\n' "$_hl_t" "$_hl_src" "$_hl_ev" "$_hl_d" >> "$_hl_log"; } 2>/dev/null && return 0
+    { printf 'v=1\tt=%s\tp=health\tev=once\tclass=%s\tsource=%s\t%s\tdetail=%s\n' "$_hl_t" "$_hl_ev" "$_hl_src" "$_hl_k" "$_hl_d" >> "$_hl_log"; } 2>/dev/null && return 0
     _hl_why="the append failed"
   fi
   printf 'health: NOTE - %s: %s; nothing written\n' "${_hl_log:-(no path)}" "$_hl_why" >&2
@@ -1349,6 +1493,28 @@ check_carry_set() {  # R -> 1 when a member belongs to another build
     return 1
   fi
   return 0
+}
+
+# THE ACT BINDINGS OF THE LANDING (TOOL-dWellOiledMachine-39 S8): the runtime kit's `bindings.py --check`
+# over `R..HEAD`, R the tip `resolve_tip` has just read, so the range starts at the CURRENT default and
+# never at a frozen base. Its lines are printed after the carry lines, and any exit but 0 refuses: an
+# act-made commit whose binding neither this clone nor the remote holds, a `Gov-Act:` naming no act,
+# a half-marked commit, or a check that could not answer. Found the way the merge-loss check finds the
+# lexicon kit, from this script's own directory; no python or no runtime kit prints one line and
+# returns 0, because an install without the kit launches no act.
+check_carry_bindings() {  # R -> 1 when the act bindings check exits anything but 0
+  local got rc py dir out
+  got=$(resolve_lander_kit runtime bindings.py); rc=$?
+  if [ "$rc" != 0 ]; then
+    echo "push-main: the act bindings check did not run — $got." >&2
+    return 0
+  fi
+  py=${got%%$'\t'*} dir=${got#*$'\t'}
+  out=$("$py" "$top/$dir/bindings.py" --check --repo "$top" --default-tip "$1" 2>&1); rc=$?
+  printf '%s\n' "${out//$'\r'/}"
+  [ "$rc" = 0 ] && return 0
+  echo "push-main: REFUSING — the act bindings check over ${1:0:8}..HEAD exited $rc: an act-made commit this landing would publish is not bound, or the check could not answer." >&2
+  return 1
 }
 
 # ---- MERGE LOSS, before --prepare moves the branch — TOOL-aMendedFleet-3 ------------------------
@@ -1836,6 +2002,33 @@ read_mint_unit() {  # range -> the unit id on stdout, or nothing
   printf '%s\n' "$out" | head -n 1
 }
 
+# THE Gov-* TRAILERS (TOOL-dWellOiledMachine-33 S3). The lander is a commit site of its own: it asks the
+# runtime kit's `commit_keys.py trailers` ONCE per run, under the binding it runs under, an act's (`GOV_ACT`)
+# or the owner's session, and writes the lines into every commit it makes: the prepared merge's message, as
+# its trailer paragraph, so each fold reuses it; the attended landing's reconcile merge, in a trailer
+# paragraph of its own; and its `mint:`, `steps:` and `regen:` commits, in the paragraph holding `Pass: none`.
+# No binding, no runtime kit or no python writes none and says why on one line.
+GOV_TRAILERS="" gov_read=""
+read_gov_trailers() {  # -> GOV_TRAILERS set, once per run · 0
+  [ -n "$gov_read" ] && return 0
+  gov_read=1
+  local got rc py dir err out
+  got=$(resolve_lander_kit runtime commit_keys.py); rc=$?
+  if [ "$rc" != 0 ]; then
+    echo "push-main: no binding to take Gov-* trailers from ($got)" >&2
+    return 0
+  fi
+  py=${got%%$'\t'*} dir=${got#*$'\t'}
+  err=$(mktemp)
+  if ! out=$(cd "$top" && "$py" "$top/$dir/commit_keys.py" trailers 2>"$err"); then
+    echo "push-main: no binding to take Gov-* trailers from ($(tail -n 1 "$err" | tr -d '\r'))" >&2
+    rm -f "$err"
+    return 0
+  fi
+  rm -f "$err"
+  GOV_TRAILERS=${out//$'\r'/}
+}
+
 # `write_merge_fold <first> <second> <message>` rewrites the detached prepared merge over the working
 # tree, same parents and message, when the tree differs from HEAD, and leaves the new merge in the
 # caller's `t`. `commit-tree`, so no pre-commit hook fires (the MINT note in `cmd_prepare`). Its two
@@ -2018,11 +2211,13 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
     echo "push-main: prepared ${oldb:0:8} — first parent ${R:0:8} (the advertised tip) · second parent ${t:0:8}"
     return 0
   fi
+  read_gov_trailers   # before the checkout, so the kit it runs is the branch's
   if ! git checkout --detach "$R" >/dev/null 2>&1; then
     echo "push-main: could not check out the advertised tip ${R:0:8} to merge onto; nothing was changed." >&2
     return 1
   fi
   msg="merge: $SLUG — land onto $remote/$def at ${R:0:8}"
+  [ -z "$GOV_TRAILERS" ] || msg="$msg"$'\n\n'"$GOV_TRAILERS"
   if ! git merge --no-ff "$oldb" -m "$msg" >/dev/null 2>&1; then
     git merge --abort >/dev/null 2>&1 || true
     git checkout "$branch" >/dev/null 2>&1 || true
@@ -2130,6 +2325,12 @@ cmd_land() {
   while [ "$attempt" -le "$max" ]; do
     R=$(resolve_tip) || exit 3
     read_tip_object "$R" || exit 3
+    # A RE-RUN LANDING FINDS ITS SHA ALREADY HELD (TOOL-dWellOiledMachine-60 S6), before any fence or
+    # notice is read: no beat, no notice and no push, so the first landing's notice is the only one.
+    if [ "$(git rev-parse --verify HEAD)" = "$R" ]; then
+      check_push_allow "$R" "$R"
+      exit 0
+    fi
     if [ "$VERDICT_TREE" = build-tip ] && ! check_prepared_merge "$R" >/dev/null 2>&1; then
       echo "push-main: verdict.tree is build-tip and HEAD carries no merge onto ${R:0:8}, so the landing merge is made now" >&2
       branch=$(check_run_branch) || exit 1
@@ -2140,10 +2341,13 @@ cmd_land() {
       exit 1
     fi
     check_carry_set "$R" || exit 1
+    # arm-signature: not-local · 1 red
+    check_carry_bindings "$R" || exit 1
     check_landing_verdict "$(git rev-parse --verify HEAD)" || exit 1
     # THE FENCE READ, once per attempt and before the verdict files are cleared (TOOL-dPlacedRequest-15
-    # S3): a refusal has printed its line and pushes nothing, and the case below exits 1 on it.
-    if ! read_fence_line; then
+    # S3): a refusal has printed its line and pushes nothing, and the case below exits 1 on it. Then
+    # the landing's notice for the sha it will push, beside the fence (TOOL-dWellOiledMachine-60 S3).
+    if ! read_fence_line || ! read_notice_line "$(git rev-parse --verify HEAD)"; then
       cls=refused
     else
       # IN THIS WORKTREE'S OWN GIT DIR, which is the one the pre-push hook reads when the push is
@@ -2213,6 +2417,8 @@ cmd_carry() {
     read_tip_object "$R" || exit 3
   fi
   check_carry_set "$R" || exit 1
+  # arm-signature: not-local · 1 red
+  check_carry_bindings "$R" || exit 1
   exit 0
 }
 
@@ -2293,13 +2499,16 @@ if [ -n "$dirt" ]; then
   exit 2
 fi
 
+read_gov_trailers
+pass_para="Pass: none"
+[ -z "$GOV_TRAILERS" ] || pass_para="$pass_para"$'\n'"$GOV_TRAILERS"
 attempt=1
 while [ "$attempt" -le "$max" ]; do
   git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; exit 2; }
 
   if ! git merge-base --is-ancestor "$remote/$def" HEAD 2>/dev/null; then
     echo "push-main: $remote/$def advanced — reconciling before the gate (attempt $attempt/$max)..." >&2
-    if ! git merge --no-ff "$remote/$def" -m "Merge $remote/$def into $def (push-main reconcile)"; then
+    if ! git merge --no-ff "$remote/$def" -m "Merge $remote/$def into $def (push-main reconcile)" ${GOV_TRAILERS:+-m "$GOV_TRAILERS"}; then
       git merge --abort
       echo "push-main: reconcile CONFLICT — resolve manually, commit, then re-run push-main. Aborted (no push)." >&2
       exit 1
@@ -2325,7 +2534,7 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     mint_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "mint: kit versions onto $remote/$def at ${mt:0:8}${mint_unit:+ for $mint_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "mint: kit versions onto $remote/$def at ${mt:0:8}${mint_unit:+ for $mint_unit}" -m "$pass_para"; then
       echo "push-main: could not commit the minted versions. Aborted (no push)." >&2
       exit 1
     fi
@@ -2354,7 +2563,7 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     gf_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "steps: gov first onto $remote/$def at ${mt:0:8}${gf_unit:+ for $gf_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "steps: gov first onto $remote/$def at ${mt:0:8}${gf_unit:+ for $gf_unit}" -m "$pass_para"; then
       echo "push-main: could not commit gov's receipt of the upgrade steps. Aborted (no push)." >&2
       exit 1
     fi
@@ -2382,16 +2591,24 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     regen_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "regen: generated outputs onto $remote/$def at ${mt:0:8}${regen_unit:+ for $regen_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "regen: generated outputs onto $remote/$def at ${mt:0:8}${regen_unit:+ for $regen_unit}" -m "$pass_para"; then
       echo "push-main: could not commit the regenerated outputs. Aborted (no push)." >&2
       exit 1
     fi
   fi
 
+  # A RE-RUN LANDING FINDS ITS SHA ALREADY HELD (TOOL-dWellOiledMachine-60 S6), before the fence read:
+  # no beat, no notice and no push.
+  was=$(git rev-parse -q --verify "refs/remotes/$remote/$def") || was=""
+  if [ "$(git rev-parse --verify "refs/heads/$def")" = "$was" ]; then
+    check_push_allow "$was" "$was"
+    exit 0
+  fi
   check_landing_verdict "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   # THE FENCE READ under `--slug`, once per attempt and before the clear (TOOL-dPlacedRequest-15 S3,
-  # S6); with no slug it reads nothing and the push below is today's. A refusal pushes nothing.
-  if ! read_fence_line; then
+  # S6); with no slug it reads nothing and the push below is today's. A refusal pushes nothing. Then
+  # the landing's notice, beside the fence (TOOL-dWellOiledMachine-60 S3).
+  if ! read_fence_line || ! read_notice_line "$(git rev-parse --verify "refs/heads/$def")"; then
     cls=refused
   else
     # The marker first, then the clear; the marker stays until the verdict files have been read. No

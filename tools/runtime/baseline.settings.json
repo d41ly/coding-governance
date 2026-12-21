@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "ask": ["Bash", "PowerShell", "Write", "Edit", "MultiEdit", "NotebookEdit", "Agent", "Workflow"]
+  }
+}

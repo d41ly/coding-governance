@@ -1,0 +1,8 @@
+name = "hold-30"
+kind = "hold"
+backend = "in-session"
+triggered = true
+binary-version = "2.1.332"
+hold = 30
+timeout = 60
+recorded = "live hold-30, 2026-12-04"
