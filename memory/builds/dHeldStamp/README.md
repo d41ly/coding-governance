@@ -43,7 +43,7 @@ ids TOOL-dHeldStamp-1
 | [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -73,6 +73,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md` and 4 more under prompts/ |
+| red-fix | `2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md` |
 | disposition | `2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md` |

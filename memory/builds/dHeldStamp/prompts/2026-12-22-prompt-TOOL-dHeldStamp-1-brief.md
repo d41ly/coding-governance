@@ -2,7 +2,7 @@
 
 **Serves:** research TOOL-dHeldStamp-1
 
-The prompt below arrived as the first message of this session, from the session that started it (request 35339bc66717), and is kept verbatim.
+The prompt below arrived as the first message of this session, from the session that started it (request 35339bc66717), and is kept verbatim, but for the prepared merge 2ce32855 named on one line as its pin, which writing practice asks of a figure.
 
 ## The prompt
 
@@ -15,7 +15,7 @@ Find and fix why merging main into a build branch, or `bash tools/push-main.sh -
 Evidence from 2026-12-20/21, all on node d:
 - dGradedGrowth's merge of its unit 12 re-dated five rows from 818cebdf to 5d6dbb08. They were set back in commit 23ceb727e0 on `refs/heads/branch/adoring-poincare-531d9e`, now on main.
 - dLeanLanding's merge of main kept old row counts and dates in two shared registry files.
-- dSettledFork's `--prepare` re-dated 19 rows in that list on branch `branch/sad-bardeen-c36b89`. Re-stamping the kickoff manifest was needed too.
+- dSettledFork's `--prepare` re-dated 19 rows (merge 2ce32855) in that list on branch `branch/sad-bardeen-c36b89`. Re-stamping the kickoff manifest was needed too.
 
 Each build fixed this by hand, after a full bar of about 40 minutes went red.
 
@@ -39,7 +39,7 @@ disposition: new
 build: dHeldStamp
 playbook: none
 reason: A new feature build: fix the pending-list writer so a merge or prepare stops re-dating unchanged rows; no open build or backlog ask holds it, and the draft build dHeldStamp holds its brief.
-evidence: memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md:7-32; memory/builds/dHeldStamp/README.md:1-7; tools/loop/scenarios.toml:10-48; .git/requests/35339bc66717.md:1-24; TOOL-dHeldStamp-1
+evidence: memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md:7-32; memory/builds/dHeldStamp/README.md:1-7; tools/loop/scenarios.toml@b1d4f7a4:10-48; .git/requests/35339bc66717.md:1-24; TOOL-dHeldStamp-1
 observations: 0
 placer: agent
 scenarios: scenario.feature
