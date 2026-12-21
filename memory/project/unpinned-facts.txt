@@ -6969,7 +6969,7 @@ memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-45-round2-fix-
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	272 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	339 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	368 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	74 specs	1	e0179ebc011f2d6e8a62a215ea1a406769c42473	widened:2026-11-25-build-TOOL-dBoundRoles-96-widen-23
+memory/builds/dBoundRoles/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	76 specs	1	52b98ed3c2009003d23d37a2edd493b2947681ef	widened:2026-12-21-build-PLAY-dClosedLoop-40-widen-1
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-fix-brief.md	22 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-fix-brief.md	26 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

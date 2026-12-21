@@ -102,6 +102,7 @@ and dClosedLoop's own asks-disposed carry; and in a fixture, the tree's own `asb
 the report runs in the worktree since the fixture holds none of its inputs.
 """
 import argparse
+import concurrent.futures
 import datetime
 import functools
 import importlib.util
@@ -158,6 +159,8 @@ bareids = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bareids)
 gbi = bareids.gbi        # the build-index generator: its header, H1, Serves and roster grammars
 import row_grammar  # noqa: E402  the memory-tree kit's row regex, on the path bare-ids.py puts the kit on
+import tree_lib  # noqa: E402  the kit's one `git cat-file --batch` blob reader, read_blobs_at (PLAY-dClosedLoop-40 S2)
+from deviation_join import PICKAXE_JOBS_MAX, read_ancestors  # noqa: E402  the pool bound and the parent-map walk (S3, S4)
 
 
 class Unmeasured(Exception):
@@ -171,8 +174,31 @@ def run_git(root, *args, env=None):
     return done.stdout if done.returncode == 0 else None
 
 
-def check_ancestor(root, a, b):
-    return subprocess.run(["git", "-C", root, "merge-base", "--is-ancestor", a, b], capture_output=True).returncode == 0
+def read_blobs(root, requests):
+    """{(rev, path): the text `run_git(root, "show", f"{rev}:{path}")` returns, or None} for every pair, through ONE
+    `tree_lib.read_blobs_at` batch (PLAY-dClosedLoop-40 S2). A lone CR is folded to LF, as that read's `text=True`
+    folds it. The batch answers None for a non-blob and a non-UTF-8 blob as well as a missing object, so its None
+    answers are asked again in ONE `git cat-file --batch-check`, and each object still there is read by that show."""
+    requests = list(dict.fromkeys(requests))
+    if not requests:
+        return {}
+    try:
+        got = {k: v if v is None else v.replace("\r", "\n") for k, v in tree_lib.read_blobs_at(root, requests).items()}
+        ask = [k for k in requests if got[k] is None and not any(c in f"{k[0]}:{k[1]}" for c in "\r\n")]
+        heads = tree_lib.read_git_output(root, ("cat-file", "--batch-check"),
+                                         "".join(f"{r}:{p}\n" for r, p in ask).encode("utf-8")) if ask else b""
+    except OSError as exc:
+        raise Unmeasured(f"the blobs of {len(requests)} revision(s) could not be read: {exc}") from None
+    heads = heads.decode("utf-8", "replace").split("\n")
+    if len(heads) < len(ask):
+        raise Unmeasured(f"`git cat-file --batch-check` answered {len(heads)} of {len(ask)} request(s)")
+    for (rev, path), head in zip(ask, heads):
+        if not head.endswith((" missing", " ambiguous")):
+            got[(rev, path)] = run_git(root, "show", f"{rev}:{path}")
+    for rev, path in requests:
+        if got[(rev, path)] is None and any(c in f"{rev}:{path}" for c in "\r\n"):
+            got[(rev, path)] = run_git(root, "show", f"{rev}:{path}")
+    return got
 
 
 def read_chain_clauses(v2_text):
@@ -250,7 +276,10 @@ def read_gen_strip():
     return awk, found[0]
 
 
+@functools.lru_cache(maxsize=None)
 def extract_outside_gen(text):
+    """`text` less every gen region, one awk per distinct text (PLAY-dClosedLoop-40 S5): a revision's after is the
+    next revision's before."""
     awk, prog = read_gen_strip()
     return subprocess.run([awk, prog], input=text.encode("utf-8"), capture_output=True, check=True).stdout
 
@@ -277,15 +306,16 @@ def read_specs(root, builds, conf, families):
 
 
 def read_commit_log(root):
-    """[(sha, subject, its Pass trailer's value)] of every commit reachable from HEAD, oldest first."""
+    """[(sha, subject, its Pass trailer's value, its parents)] of every commit reachable from HEAD, oldest first; the
+    parents answer ancestry with no git call (PLAY-dClosedLoop-40 S3)."""
     out = run_git(root, "log", "--date-order", "--reverse",
-                  "--format=%H%x1f%s%x1f%(trailers:key=Pass,valueonly,separator=%x20)%x1e", "HEAD") or ""
+                  "--format=%H%x1f%s%x1f%(trailers:key=Pass,valueonly,separator=%x20)%x1f%P%x1e", "HEAD") or ""
     rows = []
     for rec in out.split("\x1e"):
         rec = rec.strip("\n")
         if rec:
-            h, s, t = (rec.split("\x1f") + ["", ""])[:3]
-            rows.append((h, s, t.strip()))
+            h, s, t, p = (rec.split("\x1f") + ["", "", ""])[:4]
+            rows.append((h, s, t.strip(), tuple(p.split())))
     return rows
 
 
@@ -298,7 +328,7 @@ def check_product_commit(root, sha):
 def read_first_pass(root, unit, log):
     """The unit's first pass (P0.1 row 3): a `Pass:` trailer naming it, or no trailer, the unit a whole token of the
     subject, and a product path written."""
-    for sha, subject, trailer in log:
+    for sha, subject, trailer, _parents in log:
         if trailer:
             names = re.sub(r"[^A-Za-z0-9-]", " ", trailer).split()
             if "none" not in names and unit in names:
@@ -308,20 +338,25 @@ def read_first_pass(root, unit, log):
     return None
 
 
-def read_spec_revisions(root, path):
-    """[(sha, text before, text after)] of each non-merge commit changing the spec, oldest first; its creation is no
-    revision. Before is the text at the commit's first parent."""
-    out = run_git(root, "log", "--full-history", "--no-merges", "--date-order", "--reverse", "--format=%H %P", "--",
-                  path) or ""
-    revs = []
-    for ln in out.split("\n"):
-        if not ln.strip():
-            continue
-        sha, *parents = ln.split()
-        before = run_git(root, "show", f"{parents[0]}:{path}") if parents else None
-        if before is not None:
-            revs.append((sha, before, run_git(root, "show", f"{sha}:{path}") or ""))
-    return revs
+def read_spec_revisions(root, paths):
+    """{path: [(sha, text before, text after)]} of each non-merge commit changing each spec, oldest first; its creation
+    is no revision. Before is the text at the commit's first parent. One `git log` per spec, run under the kit's
+    pickaxe bound (PLAY-dClosedLoop-40 S4), and every text read in one blob batch (S2)."""
+    paths = list(paths)
+    with concurrent.futures.ThreadPoolExecutor(min(PICKAXE_JOBS_MAX, os.cpu_count() or 1)) as pool:
+        logs = list(pool.map(lambda p: run_git(root, "log", "--full-history", "--no-merges", "--date-order",
+                                               "--reverse", "--format=%H %P", "--", p) or "", paths))
+    commits = {}
+    for path, out in zip(paths, logs):
+        commits[path] = [(sha, parents[0] if parents else None)
+                         for ln in out.split("\n") if ln.strip() for sha, *parents in [ln.split()]]
+    blobs = read_blobs(root, [(r, path) for path, rows in commits.items() for sha, parent in rows if parent
+                              for r in (parent, sha)])
+    out = {}
+    for path, rows in commits.items():
+        out[path] = [(sha, blobs[(parent, path)], blobs[(sha, path)] or "") for sha, parent in rows
+                     if parent and blobs[(parent, path)] is not None]
+    return out
 
 
 def read_adding_commit(root, path):
@@ -329,13 +364,17 @@ def read_adding_commit(root, path):
     return out[-1] if out else None
 
 
-def scan_audit_pins(root, builds, conf, fam_re):
-    """{unit: (N, the commit adding the newest `spec-audit` record whose **Serves:** pins `<unit>@rev-N`)}."""
+def scan_audit_pins(root, builds, conf, fam_re, units):
+    """{unit: (N, the commit adding the newest `spec-audit` record whose **Serves:** pins `<unit>@rev-N`)}, for each
+    unit of `units`: every build's reviews are read, since one build's review may pin another's unit, and an adding
+    commit is asked only of a review pinning one of `units` (PLAY-dClosedLoop-40 S1)."""
     found = {}
     for b in builds:
         for p in sorted(Path(root, conf["MEMORY_ROOT"], "builds", b, "reviews").glob("*.md")):
             kind, ids = read_serves(p.read_text(encoding="utf-8"), fam_re)
-            add = read_adding_commit(root, os.path.relpath(p, root).replace("\\", "/")) if kind == "spec-audit" else None
+            ids = [(unit, rev) for unit, rev in ids if unit in units]
+            add = read_adding_commit(root, os.path.relpath(p, root).replace("\\", "/")) \
+                if kind == "spec-audit" and any(rev is not None for _u, rev in ids) else None
             for unit, rev in ids:
                 if add and rev is not None:
                     found.setdefault(unit, []).append((rev, add))
@@ -349,13 +388,17 @@ def scan_audit_pins(root, builds, conf, fam_re):
 def derive_revision_members(root, specs, log, pins):
     """The members of the two revision arms: after the first pass, and after the audited revision a pin names."""
     members = []
+    parents, reach = {sha: ps for sha, _s, _t, ps in log}, {}
+    revisions = read_spec_revisions(root, [path for _b, path, unit in specs if unit])
     for b, path, unit in specs:
-        revs = read_spec_revisions(root, path) if unit else []
+        revs = revisions[path] if unit else []
         first = read_first_pass(root, unit, log) if revs else None
         pin = pins.get(unit)
         for sha, before, after in revs:
-            after_pass = first is not None and not check_ancestor(root, sha, first)
-            after_audit = pin is not None and not check_ancestor(root, sha, pin[1])
+            # `git merge-base --is-ancestor sha x`, answered from HEAD's parent map: every sha asked is reachable
+            # from HEAD, and the walk holds x itself (PLAY-dClosedLoop-40 S3)
+            after_pass = first is not None and sha not in read_ancestors(parents, first, reach)
+            after_audit = pin is not None and sha not in read_ancestors(parents, pin[1], reach)
             if not (after_pass or after_audit) or not check_material(before, after):
                 continue
             rev = read_header_rev(before)
@@ -401,7 +444,7 @@ def read_row_commit(root, row, folder):
 
 def scan_rescope_members(root, builds, conf, spec_of):
     """The add, retire and supersede rows of each chain build's RUN.md and rotated RUN.*.md."""
-    members = []
+    rows = []
     for b in builds:
         folder = Path(root, conf["MEMORY_ROOT"], "builds", b)
         for p in sorted(folder.glob("RUN*.md")):
@@ -410,22 +453,26 @@ def scan_rescope_members(root, builds, conf, spec_of):
             rel = os.path.relpath(p, root).replace("\\", "/")
             for m in RESCOPE.finditer(p.read_text(encoding="utf-8")):
                 act, item = m.group(1), m.group(2)
-                if act == "add":
-                    members.append({"kind": "add", "build": b, "address": f"new unit {item}", "hand": "design-to-spec",
-                                    "what": f"the rescope add of {item}, in {rel}"})
-                elif act in ("retire", "supersede"):
-                    sha = read_row_commit(root, m.group(0), os.path.relpath(folder, root).replace("\\", "/"))
-                    rev = read_header_rev(run_git(root, "show", f"{sha}:{spec_of[item]}")) \
-                        if sha and item in spec_of else None
-                    members.append({"kind": "rescope", "build": b, "hand": "spec-revised",
-                                    "address": f"{item}@rev-{rev if rev is not None else '?'}",
-                                    "what": f"the rescope {act} of {item}, in {rel}"})
+                sha = read_row_commit(root, m.group(0), os.path.relpath(folder, root).replace("\\", "/")) \
+                    if act in ("retire", "supersede") else None
+                rows.append((b, rel, act, item, sha))
+    blobs = read_blobs(root, [(sha, spec_of[item]) for _b, _r, _a, item, sha in rows if sha and item in spec_of])
+    members = []
+    for b, rel, act, item, sha in rows:
+        if act == "add":
+            members.append({"kind": "add", "build": b, "address": f"new unit {item}", "hand": "design-to-spec",
+                            "what": f"the rescope add of {item}, in {rel}"})
+        elif act in ("retire", "supersede"):
+            rev = read_header_rev(blobs[(sha, spec_of[item])]) if sha and item in spec_of else None
+            members.append({"kind": "rescope", "build": b, "hand": "spec-revised",
+                            "address": f"{item}@rev-{rev if rev is not None else '?'}",
+                            "what": f"the rescope {act} of {item}, in {rel}"})
     return members
 
 
 def scan_handback_members(root, builds, conf, fam_re, spec_of):
     """Each revision record under a chain build's prompts/ whose Goal opens DIVERGENCE:."""
-    members = []
+    rows = []
     for b in builds:
         for p in sorted(Path(root, conf["MEMORY_ROOT"], "builds", b, "prompts").glob("*.md")):
             text = p.read_text(encoding="utf-8")
@@ -433,12 +480,14 @@ def scan_handback_members(root, builds, conf, fam_re, spec_of):
                 continue
             rel = os.path.relpath(p, root).replace("\\", "/")
             ids = read_serves(text, fam_re)[1]
-            unit = ids[0][0] if ids else None
-            add = read_adding_commit(root, rel)
-            rev = read_header_rev(run_git(root, "show", f"{add}:{spec_of[unit]}")) if add and unit in spec_of else None
-            members.append({"kind": "handback", "build": b, "hand": "spec-to-code",
-                            "address": f"{unit}@rev-{rev if rev is not None else '?'}",
-                            "what": f"{unit}'s divergence hand-back in {rel}"})
+            rows.append((b, rel, ids[0][0] if ids else None, read_adding_commit(root, rel)))
+    blobs = read_blobs(root, [(add, spec_of[unit]) for _b, _r, unit, add in rows if add and unit in spec_of])
+    members = []
+    for b, rel, unit, add in rows:
+        rev = read_header_rev(blobs[(add, spec_of[unit])]) if add and unit in spec_of else None
+        members.append({"kind": "handback", "build": b, "hand": "spec-to-code",
+                        "address": f"{unit}@rev-{rev if rev is not None else '?'}",
+                        "what": f"{unit}'s divergence hand-back in {rel}"})
     return members
 
 
@@ -478,16 +527,20 @@ def read_population(root, pin, slug=None):
                 members.append({"kind": "clause", "build": b, "address": f"{cid}@{h}", "hand": "design-revised",
                                 "what": what})
     specs = read_specs(root, builds, conf, families)
-    spec_of = {u: p for _b, p, u in specs if u}
-    pins = scan_audit_pins(root, builds, conf, fam_re)
+    spec_of = {u: p for _b, p, u in specs if u}       # every chain build's: a row may name another build's unit
+    # Each arm's members carry the build it iterated, so with a slug the arms read that build alone; the closing
+    # filter still scopes the baseline and clause members (PLAY-dClosedLoop-40 S1).
+    arms = [slug] if slug else builds
+    if slug:
+        specs = [s for s in specs if s[0] == slug]
+    pins = scan_audit_pins(root, builds, conf, fam_re, {u for _b, _p, u in specs if u})
     if specs:
         members += derive_revision_members(root, specs, read_commit_log(root), pins)
-    members += scan_ledger_members(root, builds, conf, fam_re)
-    members += scan_rescope_members(root, builds, conf, spec_of)
-    members += scan_handback_members(root, builds, conf, fam_re, spec_of)
+    members += scan_ledger_members(root, arms, conf, fam_re)
+    members += scan_rescope_members(root, arms, conf, spec_of)
+    members += scan_handback_members(root, arms, conf, fam_re, spec_of)
     if slug:
         members = [m for m in members if m["build"] in (None, slug)]
-        specs = [s for s in specs if s[0] == slug]
     nopin = [u for _b, _p, u in specs if u and u not in pins]
     return members, read_records(root, slug), {"baseline": old is not None, "specs": len(specs), "nopin": nopin,
                                                 "conf": conf, "spec_of": spec_of}
@@ -604,8 +657,10 @@ def derive_run_kind(root, slug, base, conf, families):
     asks = [a for a, is_open in bareids.read_asks(backlog, conf) if is_open and a.split("-")[1] == slug]
     roster = bareids.read_roster_units(readme, gbi.build_roster_id_re(set(families)))
     defined = set()
-    for rel in (run_git(root, "ls-tree", "-r", "--name-only", base, "--", f"{m}/builds/{slug}/spec/") or "").split():
-        hit = gbi.parse_spec_h1(rel, run_git(root, "show", f"{base}:{rel}") or "", m, families)
+    rels = (run_git(root, "ls-tree", "-r", "--name-only", base, "--", f"{m}/builds/{slug}/spec/") or "").split()
+    blobs = read_blobs(root, [(base, rel) for rel in rels])
+    for rel in rels:
+        hit = gbi.parse_spec_h1(rel, blobs[(base, rel)] or "", m, families)
         if hit:
             defined.add(hit[1])
     missing = [u for u in roster if u not in defined]
@@ -667,9 +722,9 @@ def read_switch_ask(root, slug, families):
     return None
 
 
-def check_gen_only(root, start, path):
-    """True when the file exists at both ends of the range and differs only inside gen regions: a render."""
-    a, b = run_git(root, "show", f"{start}:{path}"), run_git(root, "show", f"HEAD:{path}")
+def check_gen_only(a, b):
+    """True when the file's texts at both ends of the range, `a` and `b`, exist and differ only inside gen regions: a
+    render. The caller reads both in its one blob batch (PLAY-dClosedLoop-40 S2)."""
     return a is not None and b is not None and extract_outside_gen(a) == extract_outside_gen(b)
 
 
@@ -782,9 +837,11 @@ def derive_entries(src):
         carried.append(("carried", f"carried · {u} · ask {tail.group(1) if tail else 'none'}"))
     carried += [("added", f"added · {u} · " + ("carried to the build run" if u in src["deferred"] else "built in this run"))
                 for u in src["added"]]
-    outside = [("outside", f"outside · {p}") for p in src["paths"]
-               if not p.startswith(f"memory/builds/{src['slug']}/") and p not in src["product"]
-               and not p.startswith(SHARED_RENDERS) and not check_gen_only(src["root"], src["start"], p)
+    paths = [p for p in src["paths"] if not p.startswith(f"memory/builds/{src['slug']}/") and p not in src["product"]
+             and not p.startswith(SHARED_RENDERS)]
+    blobs = read_blobs(src["root"], [(rev, p) for p in paths for rev in (src["start"], "HEAD")])
+    outside = [("outside", f"outside · {p}") for p in paths
+               if not check_gen_only(blobs[(src["start"], p)], blobs[("HEAD", p)])
                and not check_ask_rows_only(src["root"], src["start"], p)]
     return choices + members + forks + carried + outside
 
