@@ -12118,6 +12118,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "check_reconcile_rules",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
       "id": "check_reconstruct_plant",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -12791,6 +12796,11 @@
       "id": "check_rule_home",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
+      "id": "check_rule_table",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "check_rule_tags",
@@ -36098,6 +36108,11 @@
       "file": "tools/loop/budget.py"
     },
     {
+      "id": "read_merge_attrs",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
       "id": "read_merge_heads",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -37756,6 +37771,11 @@
       "id": "read_recommendation",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_reconcile_class",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "read_record",
@@ -65733,6 +65753,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "write_ledger_home",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
       "id": "write_ledger_row",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -67326,6 +67351,11 @@
       "id": "write_staged_change",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_staged_driver",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
       "id": "write_staging_line",

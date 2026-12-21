@@ -178,6 +178,9 @@ whether every tracked governed path still resolves `merge=rows`, and then drives
 over a view rendered by the view unit's own renderer against an authored shard, asserting the
 refusal fires. It is a REPO-subject gate leg for that reason — the attribute and the refusal are two
 facts a commit anywhere in the tree can break, and the replay suite that also covers them is held.
+After the probe it runs the reconcile-rule grade (TOOL-dSummedRow-2): `RECONCILE_RULES` against the
+factory's directions both ways, and every tracked `merge=rows` path classed as `merge` classes it, so a
+direction with no rule, a rule for no direction and a `# ledger` header that does not parse each red.
 Its own header states what it cannot see.
 
 Exit 0 = merged clean, or `--check` passed. Exit 1 = conflict markers written to %A (git leaves the
@@ -1721,6 +1724,78 @@ def _git(root: pathlib.Path, *args: str, stdin: bytes = b"") -> bytes:
     return done.stdout
 
 
+def read_merge_attrs(root: pathlib.Path, paths) -> dict:
+    """`{path: value}` of the `merge` attribute git resolves for each of `paths`, in ONE `check-attr` call.
+
+    `check-attr -z` emits <path> NUL <attr> NUL <value> NUL per path, so the triples are read
+    positionally. A path is keyed back by its own field rather than by input order, because git is free
+    to answer in any order and a positional zip would then mislabel every row after the first divergence.
+    """
+    out = _git(root, "check-attr", "-z", "merge", "--stdin",
+               stdin="\0".join(paths).encode("utf-8", "surrogateescape"))
+    fields = out.decode("utf-8", "surrogateescape").split("\0")
+    return {fields[i]: fields[i + 2] for i in range(0, len(fields) - 2, 3)}
+
+
+def check_rule_table(rules, directions) -> list:
+    """The reconcile-rule table graded against the ledger factory's directions, both ways (TOOL-dSummedRow-2):
+    one finding per direction with no rule, in `directions` order, then one per rule keyed by no direction,
+    sorted. Empty when the two key sets agree."""
+    findings = [f"direction {d} has no reconcile rule" for d in directions if d not in rules]
+    findings += [f"rule for {k} names no direction legacy_ledger declares"
+                 for k in sorted(k for k in rules if k not in directions)]
+    return findings
+
+
+def read_reconcile_class(path: str, lines: list[str], rules) -> tuple:
+    """`(class, rule word)` of one side, decided as `merge` decides it and through the same predicates: an
+    instruction manifest `("manifest", "")`, a ledger `("ledger", <its direction's rule>)`, or the generic
+    bullet plane `("generic", "")`. `ValueError` for a parsed direction `rules` lacks, which `merge` fails
+    closed on, and for a first line opening `# ledger` that does not parse, which `merge` would quietly
+    take onto the generic plane."""
+    if check_manifest(path):
+        return "manifest", ""
+    if check_ledger(path, [lines, lines, lines]):
+        direction = resolve_ledger_factory().parse_header(_split_term(lines[0])[0])["direction"]
+        if direction not in rules:
+            raise ValueError(f"{path}: the ledger header names direction {direction}, which no "
+                             f"reconcile rule covers")
+        return "ledger", rules[direction]
+    if lines and _split_term(lines[0])[0].startswith("# ledger"):
+        raise ValueError(f"{path}: the `# ledger` header does not parse, so the driver would merge "
+                         f"it on the generic plane")
+    return "generic", ""
+
+
+def check_reconcile_rules(root: pathlib.Path, tracked, rules, *, attrs: dict | None = None) -> tuple:
+    """`(findings, tally)` over every tracked path whose `merge` attribute reads `rows`, each read from the
+    working tree under `root` by `read` and classed by `read_reconcile_class`. A path that cannot be read
+    is a finding. `tally` maps each class to its count and `"rules"` to every rule word of `rules` with
+    its count of ledger homes, a word no home uses at 0. `attrs` is a `read_merge_attrs` answer over
+    `tracked` the caller already holds; absent, it is read here."""
+    attrs = read_merge_attrs(root, tracked) if attrs is None else attrs
+    findings: list = []
+    tally: dict = {"manifest": 0, "ledger": 0, "generic": 0,
+                   "rules": {word: 0 for word in sorted(set(rules.values()))}}
+    for p in tracked:
+        if attrs.get(p) != "rows":
+            continue
+        try:
+            lines = read(str(root / p))
+        except OSError as exc:
+            findings.append(f"{p}: cannot be read ({exc.__class__.__name__}), so its rule is unknown")
+            continue
+        try:
+            cls, word = read_reconcile_class(p, lines, rules)
+        except ValueError as exc:
+            findings.append(str(exc))
+            continue
+        tally[cls] += 1
+        if cls == "ledger":
+            tally["rules"][word] += 1
+    return findings, tally
+
+
 def load_generator():
     """`gen_build_index`, LOADED BY PATH from beside this driver and never imported by name.
 
@@ -1760,6 +1835,16 @@ def cmd_check(argv: list[str]) -> int:
     two spellings to each other is the view unit's own parity arm and is deliberately not duplicated
     here; what this probe buys is that the refusal is WIRED and reachable over this install's real
     header, which no fixture copy of that header could tell you.
+
+    THE RECONCILE-RULE GRADE (TOOL-dSummedRow-2), a third fact, run after the probe. `check_rule_table`
+    holds `RECONCILE_RULES` to the ledger factory's `DIRECTIONS` both ways, and `check_reconcile_rules`
+    classes every tracked path `check-attr` reads `merge=rows` for as `merge` would: a manifest, a ledger
+    whose direction carries a rule, or the generic plane. A direction with no rule, a rule for no
+    direction, and a `# ledger` header that does not parse each red, so the next direction or registry
+    added without a rule reds here rather than at a landing. The green run counts every class and every
+    rule word. WHAT THE GRADE DOES NOT CHECK: a path another driver merges, `merge=ours` included, or an
+    untracked one; whether a rule is RIGHT for its population, only that one exists; and a manifest's
+    entries or the generic plane's rows, whose both-changed case is already a row conflict.
     """
     if argv:
         print(f"merge-rows: --check takes no arguments, got {' '.join(argv)!r}", file=sys.stderr)
@@ -1783,14 +1868,9 @@ def cmd_check(argv: list[str]) -> int:
         print(f"merge-rows: check · no tracked {memory_root}/builds/*/BACKLOG.md yet — a young "
               f"builds tree is legal and this half of the population is empty, announced rather "
               f"than passed over", file=sys.stderr)
-    out = _git(root, "check-attr", "-z", "merge", "--stdin",
-               stdin="\0".join(governed).encode("utf-8", "surrogateescape"))
-    fields = out.decode("utf-8", "surrogateescape").split("\0")
-    # `check-attr -z` emits <path> NUL <attr> NUL <value> NUL per path, so the triples are read
-    # positionally. A path is keyed back by its own field rather than by input order, because git
-    # is free to answer in any order and a positional zip would then mislabel every row after the
-    # first divergence.
-    attrs = {fields[i]: fields[i + 2] for i in range(0, len(fields) - 2, 3)}
+    # ONE `check-attr` read over every tracked path: the governed half reads its paths' values from it,
+    # and the reconcile-rule grade below takes its `merge=rows` population from it.
+    attrs = read_merge_attrs(root, tracked)
     wrong = [f"{p} -> {attrs.get(p, '<no answer>')}" for p in governed if attrs.get(p) != "rows"]
     if wrong:
         print(f"merge-rows: check FAILED — {len(wrong)} governed path(s) do not resolve "
@@ -1826,8 +1906,24 @@ def cmd_check(argv: list[str]) -> int:
               f"an authored shard, or a straggler branch's rows are line-merged into a generated "
               f"table with nothing refusing", file=sys.stderr)
         return 1
+    # THE RECONCILE-RULE GRADE (TOOL-dSummedRow-2), both halves run before either verdict so one run
+    # names every finding: the rule table against the factory's directions, and every `merge=rows` path
+    # classed as `merge` would class it.
+    findings = check_rule_table(RECONCILE_RULES, resolve_ledger_factory().DIRECTIONS)
+    graded, tally = check_reconcile_rules(root, tracked, RECONCILE_RULES, attrs=attrs)
+    findings += graded
+    if findings:
+        print(f"merge-rows: check FAILED — {len(findings)} reconcile-rule finding(s): a merge=rows path "
+              f"or a ledger direction has no declared rule", file=sys.stderr)
+        for row in findings:
+            print(f"    {row}", file=sys.stderr)
+        return 1
     print(f"merge-rows: check · {len(governed)} governed path(s) resolve merge=rows · mode {mode} "
           f"· view refusal armed")
+    total = tally["manifest"] + tally["ledger"] + tally["generic"]
+    words = ", ".join(f"{word} {n}" for word, n in sorted(tally["rules"].items()))
+    print(f"merge-rows: check · {total} merge=rows path(s) graded: {tally['manifest']} manifest, "
+          f"{tally['ledger']} ledger, {tally['generic']} generic · ledger rules: {words}")
     return 0
 
 

@@ -1,11 +1,15 @@
 # TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 83efb38c · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dSummedRow-2-deviation-3.md](../build/2026-12-22-build-TOOL-dSummedRow-2-deviation-3.md) | deviation | — |
+| [2026-12-22-build-TOOL-dSummedRow-2-deviation-4.md](../build/2026-12-22-build-TOOL-dSummedRow-2-deviation-4.md) | deviation | — |
+| [2026-12-22-build-TOOL-dSummedRow-2-deviation-5.md](../build/2026-12-22-build-TOOL-dSummedRow-2-deviation-5.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-brief.md) | research | TOOL-dSummedRow-1 |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md) | research | TOOL-dSummedRow-1 |
 | [2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-2-build-brief.md) | research | — |

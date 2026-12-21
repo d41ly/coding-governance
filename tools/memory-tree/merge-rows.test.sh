@@ -2442,6 +2442,47 @@ mkcheckrepo "$Q" shards ""
   printf '\nMEMORY_ROOT=nowhere\n' >> .memory-tree.conf
   git add -A; git commit -q -m 'a memory root nothing is filed under' )
 check_says "an empty governed population refuses" "$Q" 1 "no tracked path under nowhere/"
+# (g) THE RECONCILE-RULE GRADE (TOOL-dSummedRow-2) over the fixture driver's REAL table, each staged
+# break `cmp`-guarded as (e) is: a direction whose row is deleted, then a row keyed by no direction.
+# What this does not check: whether a rule is right for its population, only that one exists.
+# The repo's driver copy rewritten by a sed program, refused by name when the program changed nothing.
+write_staged_driver() {  # $1 = the repo · $2 = a sed program over its driver copy · $3 = label
+  sed "$2" "$1/${PFX}${KIT}/merge-rows.py" > "$1/${PFX}${KIT}/merge-rows.staged"
+  cmp -s "$1/${PFX}${KIT}/merge-rows.py" "$1/${PFX}${KIT}/merge-rows.staged" \
+    && bad "--check $3: the staged break changed nothing, so the arm runs the UNMODIFIED driver and proves nothing"
+  mv "$1/${PFX}${KIT}/merge-rows.staged" "$1/${PFX}${KIT}/merge-rows.py"
+}
+R=$(mktemp -d); SCRATCH="$SCRATCH $R"
+mkcheckrepo "$R" shards ""
+write_staged_driver "$R" '/^    "ceiling": "lower",$/d' "a rule table with no ceiling row"
+check_says "a direction with no rule is named" "$R" 1 "direction ceiling has no reconcile rule"
+R=$(mktemp -d); SCRATCH="$SCRATCH $R"
+mkcheckrepo "$R" shards ""
+write_staged_driver "$R" 's/^    "append-only": "conflict",$/&\n    "widening": "sum",/' "a rule table with a widening row"
+check_says "a rule for no direction is named" "$R" 1 "rule for widening names no direction"
+# (h) ...a `merge=rows` ledger home whose header names a direction no rule covers, then one whose
+# `# ledger` header does not parse, which `merge` alone would quietly take onto the generic plane.
+# A committed `memory/project/zprobe.txt` holding the given first line and one ledger row.
+write_ledger_home() {  # $1 = the repo · $2 = the home's first line
+  ( cd "$1" || exit 2
+    mkdir -p memory/project
+    printf '%s\nx.sh\t3\tabcdef12\tseeded\n' "$2" > memory/project/zprobe.txt
+    git add -A; git commit -q -m 'a ledger home' )
+}
+R=$(mktemp -d); SCRATCH="$SCRATCH $R"
+mkcheckrepo "$R" shards 'memory/project/*.txt merge=rows'
+write_ledger_home "$R" '# ledger · zprobe · key site path · direction widening · drain hunk'
+check_says "a home whose direction has no rule is named" "$R" 1 "memory/project/zprobe.txt: the ledger header names direction widening"
+write_ledger_home "$R" '# ledger · zprobe · direction shrink-only'
+check_says "a home whose header does not parse is named" "$R" 1 "memory/project/zprobe.txt: the \`# ledger\` header does not parse"
+# (i) ...and green: a valid shrink-only home counts one ledger under its rule, and mkcheckrepo's plain
+# tree counts none, every rule word still printed at 0 rather than the line printed only on a ledger.
+write_ledger_home "$R" '# ledger · zprobe · key site path · direction shrink-only · drain hunk'
+check_says "a valid home counts one ledger" "$R" 0 "0 manifest, 1 ledger, 2 generic"
+check_says "a valid home counts its rule" "$R" 0 "ledger rules: conflict 0, lower 0, sum 1"
+R=$(mktemp -d); SCRATCH="$SCRATCH $R"
+mkcheckrepo "$R" shards ""
+check_says "a ledger-less tree prints its zeros" "$R" 0 "0 ledger, 2 generic · ledger rules: conflict 0, lower 0, sum 0"
 
 # --- 54. THE MANIFESTS MERGE PER ENTRY, AND A LINE MERGE FAILS THE SAME ASSERTIONS (PLAY-dOrderedCharter-45)
 # The table class over the inputs of the seven merge plants of `instructions_edit.py fixture`, spelled
