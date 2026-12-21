@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
+**Build status:** INPROGRESS · 6 unit(s) · node d · opened 2026-12-20 · streams tooling
 ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 TOOL-dLightToll-6 TOOL-dLightToll-7
 
 <!-- gen:build-units -->
@@ -70,10 +70,10 @@ ids TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL
 | [TOOL-dLightToll-3 — the index writer computes each conf, module, import walk and region answer once per run](spec/2026-12-20-spec-TOOL-dLightToll-3.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dLightToll-4 — the packet door answers the packet's git reads from one process and starts its asks read first](spec/2026-12-20-spec-TOOL-dLightToll-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-20 |
 | [TOOL-dLightToll-5 — a dispatch checks its own build's packet alone, and the whole-tree check runs the packets side by side](spec/2026-12-20-spec-TOOL-dLightToll-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-20 |
-| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-20 |
+| [TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from](spec/2026-12-20-spec-TOOL-dLightToll-6.md) | 6 | 2 | INPROGRESS | rev-2 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 4 record folder(s).
+Records: 36 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -106,7 +106,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dLightToll-1-fold.md`, `2026-12-20-prompt-TOOL-dLightToll-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-21-prompt-TOOL-dLightToll-6-fix.md`, `2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md` and 4 more under prompts/ |
 | reviews | `2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-20-build-TOOL-dLightToll-6-deviation-2.md`, `2026-12-20-build-TOOL-dLightToll-6-deviation-1.md` and 9 more under build/ |
 | red-fix | `2026-12-20-build-TOOL-dLightToll-6-red-fix-1.md` |

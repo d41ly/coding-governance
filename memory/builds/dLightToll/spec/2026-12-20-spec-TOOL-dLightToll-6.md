@@ -1,6 +1,6 @@
 # TOOL-dLightToll-6 — the annotations hook keeps the landed grammar answer, keyed on every file it is read from
 
-**Status:** CLOSED · rev-2 · 2026-12-20 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
+**Status:** INPROGRESS · rev-2 · 2026-12-21 · node d · Tier-2 · base 5de5f342 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,8 @@
 | [2026-12-20-build-TOOL-dLightToll-6-widen-8.md](../build/2026-12-20-build-TOOL-dLightToll-6-widen-8.md) | widen | — |
 | [2026-12-20-prompt-TOOL-dLightToll-1-brief.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-brief.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 | [2026-12-20-prompt-TOOL-dLightToll-1-fold.md](../prompts/2026-12-20-prompt-TOOL-dLightToll-1-fold.md) | research | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
+| [2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-1-prompt-writer.md) | log | — |
+| [2026-12-21-prompt-TOOL-dLightToll-6-fix.md](../prompts/2026-12-21-prompt-TOOL-dLightToll-6-fix.md) | research | — |
 | [2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md](../reviews/2026-12-20-review-TOOL-dLightToll-1-closing-diff-round1.md) | diff-review | TOOL-dLightToll-1 TOOL-dLightToll-2 TOOL-dLightToll-3 TOOL-dLightToll-4 TOOL-dLightToll-5 |
 
 <!-- /gen:spec-records -->
