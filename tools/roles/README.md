@@ -370,20 +370,38 @@ earlier text and a later text over an earlier hand-back, and a non-string messag
 (TOOL-dQuickFold-3): a prompt writer spawned in the background returns that way. `agent-return --agent <id>`
 prints the same `last` as its `text`, so the loop kit's `placement.py place --agent` binds a hand-back return
 too. The destination's `reads`
-fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:population`,
-`### framing:added` and `### framing:no-stop`, one per field the return carries, `job`, `population`, `added`
-and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
+fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:open`,
+`### framing:population`, `### framing:added` and `### framing:no-stop`, one per field the return carries, `job`,
+`open`, `population`, `added` and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
 `Framed by: <prompt path> task-sha=<12hex>`, all inside the bytes the task-sha covers. `--framed-by` on the
 prompt writer, and `--for` naming it, refuse: its own task is the driver's details, unframed. While the policy
 key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn of any other role only
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor a forged line inside a framing field.
+THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
+`- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
+one site both routes place a framing, refuses with exit 1 a path git does not track or the working tree lacks, a
+symbol the playbook kit's `positional.read_symbol_defs` does not find defined in the file, a symbol on a file that is
+no py, sh or js, any other line, and none or more than `roles_lib.FRAME_LIST_BOUND` entries; each refusal names the
+entry or the count. With no playbook kit the paths are graded and one note says the symbols were not. `frame` refuses
+a framing with no `open` where the recorded arguments hold a `spec`; `--framed-by` renders one without it.
+THE DRIFT BLOCK (TOOL-aCountedHours-27): a `--for` render given `--input spec=` fills the prompt writer's
+`input:spec-drift`, which `INPUT_NAMES` leaves out as it does `input:work-order`, keyed `cmd:` over the argv
+`--spec-drift`, NUL, the spec's path. `handoff.render_spec_drift` finds the commit that minted the spec's current
+`rev-<N>` (`handoff.read_spec_commit`: a status flip or a re-rendered records region is no new start), then lists the
+paths under `### Files touched` gone since, those absent then and now, and the commits since that touch one, newest
+first, at most twelve under a whole count. A state it cannot measure is one line, `unarmed — ` with no memory-tree kit,
+else `unmeasured — ` and why, and never a refused render. The prompt writer judges the block: a spec that no longer
+matches the tree comes back as the refusal arm with `actor` `producer`, before any destination prompt exists, and
+`route-refusal` prints `route driver`, since no upstream row names an item: the driver spawns `gov-spec-writer` on the
+spec the `remedy` names. NOT CHECKED: that an entry point is useful or was opened, that the prompt writer judged the
+block well, a path the spec cites outside `### Files touched`, and in a shallow clone the true minting commit.
 THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
-`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
+`reads` block, `### inputs` and `### framing:open` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
 `### allow` in `boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
@@ -1044,7 +1062,7 @@ key holds.
 | `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped\|probe, record:path?, reason:text |
-| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |
+| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order, field.input.spec-drift? | small, ids, tokens | true | outcome:framed, job:text?, open:text?, population:text?, added:text?, nostop:text?, spawn:text?, description:text? |
 | `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, matches:text, index:text, seam:path?, evidence:text |
 | `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |

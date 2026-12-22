@@ -1026,7 +1026,11 @@ def check_frame_cases(state, handoff, root, sub):
               and "handoff.py frame %s\n" % rel in task and checked[0] == 0,
               "destination-args: %d heading(s) recording %r, check exiting %d, not the builder's role and spec alone"
               % (len(heads), args, checked[0]))
-    good = {"outcome": "framed", "job": "Build PLAY-fxFix-1 as the spec says.", "nostop": "Stop once it is committed."}
+    # TOOL-aCountedHours-27 S3: a destination handed a spec owes an entry point, a file git tracks
+    subprocess.run(["git", "-C", str(root), "add", "spec.md"], capture_output=True, stdin=subprocess.DEVNULL,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    good = {"outcome": "framed", "job": "Build PLAY-fxFix-1 as the spec says.", "open": "- spec.md",
+            "nostop": "Stop once it is committed."}
     before = set(prompts.iterdir())
     rc, out, said = run_handoff_verb(handoff, ["frame", rel], json.dumps(good))
     made = sorted(set(prompts.iterdir()) - before)
@@ -1256,6 +1260,163 @@ def check_frame_arm(state):
                 check_arm(state, 25, ok, "policy-low-owner under %s read %r, not %r" % (guard, got, want))
         finally:
             lib.read_policy_setting = reader
+
+
+def check_orienting_arm(state):
+    """Arm 28 (TOOL-aCountedHours-27 AC1-AC5): the entry points a framing lists and the drift block its writer judges,
+    `handoff.main` run in process over a git fixture, the policy reader bound to answer None and the playbook and
+    memory-tree kits found at this install's own. The fixture spec, at rev-2, declares `src/moved.py`, changed since,
+    `src/old.py`, deleted since, and `src/new.py`, never made; a later commit rewrites its records region alone.
+    `open-placed`: `frame` puts both lines of `open` in one `### framing:open` block between the spec and the no-stop
+    line. `open-refused`: each bad `open`, and none at all, exits 1 naming the entry, the count or the field, the
+    `prompts/` folder unchanged. `open-framed-by`: that route refuses the untracked path too, and renders a return
+    with no `open` and no block. `open-unarmed`: with no playbook kit a symbol goes ungraded under one note, and an
+    untracked path is still refused. `drift`: the block names the deletion as gone, the third path as absent then and
+    now and the two commits newest first, the same before and after the records commit, and cuts its list at the
+    bound under a whole count. `drift-unmeasured`: a spec with no rev token, an uncommitted rev or no declared path,
+    a refused git read and no memory-tree kit each answer their one line, the render exiting 0, and `--input
+    spec-drift=x` exits 2. Staged against a `check_entry_points` returning `[]`, `open-refused` and `open-framed-by`
+    red; against a `read_spec_commit` answering the spec's last commit, `drift` reds. WHAT IT DOES NOT CHECK: what a
+    prompt writer makes of either."""
+    import unittest.mock as mock
+    import handoff
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    keys = lib.load_roles(KIT_DIR)[handoff.PROMPT_WRITER]["keys"]
+    roles = {handoff.PROMPT_WRITER: ("workflow: w4\nreads: %s\nwrites: none\nreturn: %s\n"
+                                     % (keys["reads"], keys["return"]), ""),
+             "gov-builder": ("workflow: w1\nreads: input:spec\nwrites: product\n"
+                             "return: outcome:committed|returned, checks:list\n", "")}
+    sid = "0123abcd-0000-4000-8000-00000000f4f6"
+    own_resolver, absent = lib.resolve_kit_dir, set()
+
+    def resolve_real_kit(home, anchor, here):
+        if anchor in absent:
+            raise LookupError("no %s kit in this fixture" % home)
+        return own_resolver(home, anchor, KIT_DIR if anchor in ("positional.py", "design_lib.py") else here)
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = pathlib.Path(tmp)
+
+        def run_git(*args):
+            return subprocess.run(["git", "-C", str(root), "-c", "user.name=fx", "-c", "user.email=fx@example.invalid",
+                                   "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *args], env=env, check=True,
+                                  capture_output=True, encoding="utf-8", stdin=subprocess.DEVNULL).stdout.strip()
+
+        def write_commit(subject, **files):
+            for name, text in files.items():
+                path = root / {"spec": "spec.md", "doc": "src/note.md"}.get(name, "src/%s.py" % name)
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
+            run_git("add", "spec.md", "src")
+            run_git("commit", "-q", "-m", subject)
+            return run_git("rev-parse", "--short", "HEAD")
+
+        run_git("init", "-q")
+        kit, _tool_root = build_fixture(root, roles)
+        prompts = root / "mem" / "builds" / "fxFix" / "prompts"
+        prompts.mkdir(parents=True)
+        spec = ("# PLAY-fxFix-1\n\n**Status:** SPECCED · rev-2 · 2026-01-02 · node a\n\n<!-- records -->\n\n"
+                "### Files touched (estimate)\n\n- `src/moved.py`\n- `src/old.py`\n- `src/new.py`, and `tools/` at large\n")
+        write_commit("spec at rev-1", spec=spec.replace("rev-2", "rev-1"), moved="A = 1\n", old="B = 1\n", doc="note\n")
+        write_commit("spec at rev-2", spec=spec)
+        moved = write_commit("the reader moved", moved="def read_it():\n    return 1\n")
+        (root / "src" / "old.py").unlink()
+        gone = write_commit("the old file goes")
+        writer = ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input", "question=q", "--input", "spec=spec.md")
+        builder = ("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by")
+        with contextlib.chdir(root), mock.patch.object(lib, "resolve_kit_dir", resolve_real_kit), \
+                mock.patch.object(lib, "read_policy_setting", lambda key, root, with_default=False: None), \
+                mock.patch.multiple(handoff, KIT_DIR=kit, WORK_ORDER=KIT_DIR / lib.WORK_ORDER_REL), \
+                mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(root / "cfg"), CLAUDE_CODE_SESSION_ID=sid):
+            first = handoff.render_spec_drift(root, "spec.md")
+            write_commit("the records region re-rendered", spec=spec.replace("records -->", "records -->\n\n| a row |"))
+            rc, rel, said = run_handoff_render(handoff, writer)
+            order = lib.load_text(root / rel.strip()) if rc == 0 else ""
+            marker = lib.extract_unfenced_marker(order)
+            want = ("gone since: 1\n- src/old.py\nabsent then and now: 1\n- src/new.py\ncommits since on a declared path: "
+                    "2, newest first\n- %s the old file goes\n- %s the reader moved" % (gone, moved))
+            drift = handoff.render_spec_drift(root, "spec.md")
+            check_arm(state, 28, marker is not None and drift.split("\n", 1)[1:] == [want] and first == drift
+                      and "3 declared path(s)" in drift and "\n%s\n" % drift in order
+                      and order.count("\n### %s\n" % handoff.SPEC_DRIFT_KEY) == 1,
+                      "drift: the render exited %d with %r, its block %r after %r, not the lines %r"
+                      % (rc, said[-300:], drift, first, want))
+            if marker is None:
+                return
+            with mock.patch.object(lib, "FRAME_LIST_BOUND", 1):
+                cut = handoff.render_spec_drift(root, "spec.md").split("\n")
+            check_arm(state, 28, cut[5].endswith(": 2, newest first") and len(cut) == 8 and cut[7].startswith(
+                "… and 1 more; git log --oneline "), "drift: past a bound of 1 the list read %r" % cut[5:])
+            for plant, text, said_at in (
+                    ("no rev", spec.replace("rev-2 · ", ""), "unmeasured — spec.md carries no status header with a rev"),
+                    ("uncommitted rev", spec.replace("rev-2", "rev-3"),
+                     "unmeasured — no commit in this clone minted rev-3 of spec.md"),
+                    ("no declared path", spec.replace("### Files touched", "### Files"),
+                     "unmeasured — spec.md declares no path under Files touched")):
+                (root / "spec.md").write_text(text, encoding="utf-8", newline="\n")
+                rc, out, said = run_handoff_render(handoff, writer + ("--stdout",))
+                check_arm(state, 28, rc == 0 and "\n%s\n" % said_at in out,
+                          "drift-unmeasured (%s) exited %d with %r, not 0 handing %r" % (plant, rc, said[-300:], said_at))
+            (root / "spec.md").write_text(spec, encoding="utf-8", newline="\n")
+            refused = subprocess.CalledProcessError(128, ["git", "-C", "x", "log"], stderr="fatal: planted\nmore\n")
+            with mock.patch.object(handoff, "read_spec_commit", side_effect=refused):
+                got = handoff.render_spec_drift(root, "spec.md")
+            absent.add("design_lib.py")
+            got = (got, handoff.render_spec_drift(root, "spec.md"))
+            absent.clear()
+            check_arm(state, 28, got == ("unmeasured — git log: fatal: planted", "unarmed — no memory-tree kit holds "
+                                         "design_lib.py, so nothing was measured"),
+                      "drift-unmeasured: a refused git read and no memory-tree kit read %r" % (got,))
+            try:
+                rc = run_handoff_render(handoff, writer + ("--input", "spec-drift=x"))[0]
+            except SystemExit as e:
+                rc = e.code
+            check_arm(state, 28, rc == 2, "--input spec-drift=x exited %r, not 2" % rc)
+
+            good = {"outcome": "framed", "job": "Build it.", "nostop": "Stop once committed.",
+                    "open": "- src/moved.py#read_it\n- src/moved.py"}
+            path = marker.group("path")
+            before = set(prompts.iterdir())
+            rc, _out, said = run_handoff_verb(handoff, ["frame", path], json.dumps(good))
+            made = "".join(lib.load_text(p) for p in set(prompts.iterdir()) - before)
+            heads = [line for _n, line in lib.read_unfenced_lines(made) if line and line.startswith("### ")]
+            at = [heads.index(h) if heads.count(h) == 1 else -1
+                  for h in ("### input:spec", "### framing:open", "### framing:no-stop")]
+            check_arm(state, 28, rc == 0 and -1 < at[0] < at[1] < at[2]
+                      and at[1] > max(n for n, h in enumerate(heads) if h.startswith("### input:"))
+                      and "\n### framing:open\n\n%s\n\n" % good["open"] in made,
+                      "open-placed exited %d with %r, the headings %r" % (rc, said[-300:], heads))
+            count = lib.FRAME_LIST_BOUND + 1
+            for text, naming in (("- src/planted.py", "`src/planted.py`"), ("- src", "`src`"),
+                                 ("- src/moved.py#read_that", "`src/moved.py#read_that`"),
+                                 ("- src/note.md#note", "`src/note.md#note`"), ("src/moved.py", "`src/moved.py`"),
+                                 ("", "open — "), ("- src/moved.py\n" * count, "%d entries" % count),
+                                 ("- ../out.py", "../out.py"), (None, "open — the role is handed a spec")):
+                framing = {k: v for k, v in dict(good, open=text).items() if v is not None}
+                before = set(prompts.iterdir())
+                rc, out, said = run_handoff_verb(handoff, ["frame", path], json.dumps(framing))
+                check_arm(state, 28, rc == 1 and naming in said and not out and set(prompts.iterdir()) == before,
+                          "open-refused (%r) exited %d with %r, not 1 naming %r and nothing written"
+                          % (text, rc, said[-300:], naming))
+            check_arm(state, 28, len(handoff.check_entry_points(root, " \n", None)) == 1,
+                      "open-refused: a text of no entry met no refusal of check_entry_points' own")
+            sub = build_session_fixture(root, sid)
+            task = marker.group(0) + "\n\n" + order[handoff.TASK_HEAD_RE.search(order).start():]
+            write_agent_transcript(sub, "pw1", handoff.PROMPT_WRITER, task, dict(good, open="- src/planted.py"))
+            write_agent_transcript(sub, "pw2", handoff.PROMPT_WRITER, task,
+                                   {k: v for k, v in good.items() if k != "open"})
+            rc, out, said = run_handoff_render(handoff, builder + ("pw1", "--stdout"))
+            check_arm(state, 28, rc == 1 and "`src/planted.py`" in said and not out,
+                      "open-framed-by exited %d with %r, not 1 naming the untracked path" % (rc, said[-300:]))
+            rc, out, said = run_handoff_render(handoff, builder + ("pw2", "--stdout"))
+            check_arm(state, 28, rc == 0 and "\n### framing:job\n" in out and "### framing:open" not in out,
+                      "open-framed-by with no open exited %d with %r, not 0 with no framing:open block" % (rc, said[-300:]))
+            absent.add("positional.py")
+            notes = []
+            got = handoff.check_entry_points(root, "- src/moved.py#read_that\n- src/planted.py", notes)
+            check_arm(state, 28, len(got) == 1 and "`src/planted.py`" in got[0] and len(notes) == 1
+                      and notes[0].startswith("open — unarmed: "),
+                      "open-unarmed read %r with the notes %r, not the untracked path and one note" % (got, notes))
 
 
 def read_return_dir():
@@ -1745,6 +1906,7 @@ def run_selftest():
     check_no_spawn_arm(state, roles)
     check_framing_arm(state)
     check_frame_arm(state)
+    check_orienting_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)

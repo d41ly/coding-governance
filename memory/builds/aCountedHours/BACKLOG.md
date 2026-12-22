@@ -66,3 +66,27 @@
 - SEV · TOOL-aCountedHours-26 · MED · each framed spawn costs the main session a second render and a turn
 - SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
 - SEV · TOOL-aCountedHours-28 · HIGH · a dry run on 2026-12-22 would have started drivers for four builds, one of them being built by another session
+- KEEP · TOOL-aCountedHours-1 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-2 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-3 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-4 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-5 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-6 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-7 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-8 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-9 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-11 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-12 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-13 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-14 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-15 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-16 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-17 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-18 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-19 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-20 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-21 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-22 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-23 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-24 · units 25 to 27 build its prompt-writer half, and no unit answers its other half, the pins of frozen prompt logs
+- KEEP · TOOL-aCountedHours-28 · still open when the build's three units closed; no unit of it answers this ask

@@ -121,8 +121,8 @@ refuses. The hooks kit's spawn guard admits such a work order only in a session 
 A research return names the work order it answers on a `**Answers:** <path> task-sha=<12hex>` line,
 `roles_lib.derive_answers_value`'s value, which the catalogue checker's R16 grades.
 THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): render `gov-prompt-writer` with `--for <role>`, spawn it, and it
-runs `frame` itself, below; the fallback renders the role with `--framed-by <its agent id>`. `--for` fills `input:work-order`, the one `reads` key no
-`--input` supplies (`INPUT_NAMES` leaves it out), with `render_for_work_order`'s content: the role's `## Role`
+runs `frame` itself, below; the fallback renders the role with `--framed-by <its agent id>`. `--for` fills
+`input:work-order`, which no `--input` supplies (`INPUT_NAMES` leaves it out), with `render_for_work_order`'s content: the role's `## Role`
 and `## Task` sections as this render composes them for it, unranked, from the same build, unit, card, the
 inputs that role reads, rows file, item and allowance, and with no `--item` its `### allowance` and its
 `### return` template after them; the inputs and the rows file the role reads are admitted beside the prompt
@@ -134,9 +134,9 @@ exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, n
 opening with no marker of a `gov-prompt-writer` work order of this build, no return text (a `SubagentHandback`
 message counting as the agent's last assistant text, TOOL-dQuickFold-3), a return
 `roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
-task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:population`,
-`### framing:added` and `### framing:no-stop`, one per field the return carries, each verbatim, the first
-closing with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`, inside the bytes `task-sha`
+task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:open`,
+`### framing:population`, `### framing:added` and `### framing:no-stop`, one per field the return carries, each
+verbatim, the first closing with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`, inside the bytes `task-sha`
 covers. The prompt writer's own task is framed by no prompt writer: `--framed-by` on it and `--for` naming it
 refuse.
 THE FRAME VERB (TOOL-aCountedHours-26): a `--for` render closes the prompt writer's task with `### destination`,
@@ -149,9 +149,18 @@ no single `### destination` block, a framing `check_framing_return` refuses, the
 population past `roles_lib.FRAME_LIST_BOUND`, which the prompt writer returns for the `--framed-by` route instead,
 and whatever the role's own render refuses, a refused `--read` set with exit 2. The hooks kit's scratch guard admits
 the verb from a `gov-prompt-writer` agent alone, since this script cannot see who runs it.
+THE ENTRY POINTS AND THE DRIFT BLOCK (TOOL-aCountedHours-27): the framing's `open` lists what the role opens first,
+`- <path>` or `- <path>#<symbol>` a line. On both routes `check_entry_points` refuses, exit 1, a path git does not
+track, a symbol the file does not define, any other line, and none or more than `roles_lib.FRAME_LIST_BOUND` of them;
+`frame` refuses a framing with no `open` where the recorded arguments hold a `spec`, and `--framed-by` admits one.
+A `--for` render given `--input spec=` also fills `input:spec-drift`, which no `--input` supplies, with
+`render_spec_drift`'s text: the paths under the spec's `### Files touched` gone since the commit that minted its
+current revision, those absent then and now, and the commits since that touch one. Where that cannot be measured the
+text is one `unarmed — ` or `unmeasured — ` line and the render goes on. The renderer judges none of it: the prompt
+writer returns a stale spec as a refusal by `producer`.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
-`role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
+`role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`, `### framing:open`), `boundaries`
 (`### allowance`, `### script`, `### allow`), `population` (`### framing:population`), `upstream`
 (`### upstream:rows`), `contract`
 (`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
@@ -398,7 +407,8 @@ so a caller granting a whole `ROUTED_PATHS` entry is admitted. For `--framed-by`
 anything the work order supports, a heading, fact or marker line inside a framing field, which only the fence
 walk reads, and whether the session read is the one that spawned the prompt writer. For `frame`: who ran it, which
 the hooks kit reads, and that a source is unchanged since the prompt writer's render, whose facts it cuts again. For
-`check-return-file`:
+`open`: that an entry point is useful or was opened. For `input:spec-drift`: that the prompt writer read it or judged
+it well, and a commit landing after the render. For `check-return-file`:
 that the return's `task-sha` is the answered marker's, and that the agent which wrote the file was spawned
 from the work order it names, since the file carries no transcript. For `route-refusal`: that the actor a
 refusal names can truly perform its remedy, which its writer declares, that `--budget-spent` is true of the
@@ -432,9 +442,9 @@ import roles_lib as lib  # noqa: E402  (the kit's own library, beside this file)
 #: (TOOL-aOrientedCast-15 S3), so the checker that grades a card is the one source of its labels. The keys
 #: are the `task` family of the closed `reads` vocabulary, never typed here (TOOL-dBoundRoles-43 S54).
 TASK_FIELDS = lib.READ_FAMILIES["task"]
-#: The inputs only a render fills, which no `--input` supplies: `work-order`, `render --for`'s
-#: (TOOL-dBoundRoles-43 S45, S54).
-RENDER_FILLED_INPUTS = ("work-order",)
+#: The inputs only a render fills, which no `--input` supplies: `work-order` and `spec-drift`, `render --for`'s
+#: (TOOL-dBoundRoles-43 S45, S54; TOOL-aCountedHours-27 S4).
+RENDER_FILLED_INPUTS = ("work-order", "spec-drift")
 #: Every role's `code` slot (PLAY-dOrderedCharter-27): derived for each role, never written into its `reads`,
 #: so its key is read as optional and the CLI admits it for any role; its block holds the file's text.
 CODE_INPUT = "code"
@@ -454,15 +464,22 @@ UPSTREAM_CONTRACT = ("Answer every row id above exactly once, in a `## Upstream`
                      "per row: `- <row id> · used|bypassed|not-applicable · <reason>`, a reason on every line, "
                      "and no row id this block does not list. `used` means your work honours the row, "
                      "`bypassed` that it departs from it, and `not-applicable` that the row does not bear on it.")
-#: The prompt writer's cycle (TOOL-dBoundRoles-4): its slot; the `reads` key only `--for <role>` fills, the
-#: destination's resolved work order, which `INPUT_NAMES` leaves out so no `--input` supplies it; the four
-#: blocks `--framed-by` appends to the destination's task, each `(return field, block key)` in this order; and
-#: the line `### framing:job` closes with, naming the prompt writer's work order.
+#: The prompt writer's cycle (TOOL-dBoundRoles-4): its slot; the `reads` keys only `--for <role>` fills, the
+#: destination's resolved work order and what moved under its spec (TOOL-aCountedHours-27), which `INPUT_NAMES`
+#: leaves out so no `--input` supplies one; the blocks a framing appends to the destination's task, each `(return
+#: field, block key)` in this order; and the line `### framing:job` closes with, naming the prompt writer's work order.
 PROMPT_WRITER = "gov-prompt-writer"
 WORK_ORDER_KEY = "input:work-order"
-FRAMING_FIELDS = (("job", "framing:job"), ("population", "framing:population"), ("added", "framing:added"),
-                  ("nostop", "framing:no-stop"))
+SPEC_DRIFT_KEY = "input:spec-drift"
+FRAMING_FIELDS = (("job", "framing:job"), ("open", "framing:open"), ("population", "framing:population"),
+                  ("added", "framing:added"), ("nostop", "framing:no-stop"))
 FRAMED_BY_LEAD = "Framed by:"
+#: One entry point of the `open` field, `- <path>` or `- <path>#<symbol>`: the entry, its path and its symbol.
+ENTRY_POINT_RE = re.compile(r"^- (([^\s#]+)(?:#(\S+))?)\s*$")
+#: The revision token of a spec's status header, and a word under `### Files touched` that reads as a path: path
+#: characters, no leading slash, and a `/` inside it or an extension (TOOL-aCountedHours-27 §4 "The drift block").
+SPEC_REV_RE = re.compile(r"^\*\*Status:\*\*.*?(· rev-[0-9]+ ·)", re.M)
+DECLARED_PATH_RE = re.compile(r"^(?=.*/.|.*\.[A-Za-z][A-Za-z0-9]*$)[A-Za-z0-9_.-][A-Za-z0-9_./-]*$")
 #: The block a `--for` render closes the prompt writer's task with and `frame` reads (TOOL-aCountedHours-26 S1).
 DESTINATION_HEAD = "### destination"
 #: The frame (TOOL-dBoundRoles-23 §4 "The slots"): each fixed block's slot, keyed by its heading; a `reads`
@@ -470,7 +487,7 @@ DESTINATION_HEAD = "### destination"
 ROW_CONTRACT_HEAD = "### row contract"
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
                      **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"),
-                     "### framing:job": "role", "### framing:population": "population",
+                     "### framing:job": "role", "### framing:open": "material", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
                      ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
 #: A population entry is a line opening with this (main-loop decision 2026-11-23, item 1); past
@@ -1271,6 +1288,114 @@ def read_framing(root, slug, agent_id):
     return fields, lib.derive_answers_value(*work_order), path.as_posix()
 
 
+def check_entry_points(root, text, notes):
+    """One refusal line per bad entry of a framing's `open` field `text`, naming the entry (TOOL-aCountedHours-27 S2);
+    `[]` where every one holds. An entry is `- <path>` or `- <path>#<symbol>`, one a line, at least one and at most
+    `lib.FRAME_LIST_BOUND` of them. Its path is a file git tracks under `root`, spelled exactly, and present in the
+    working tree; its symbol one the playbook kit's `positional.read_symbol_defs` finds defined in that file, which
+    reads py, sh and js alone. With no playbook kit the paths are graded and one line on `notes` says the symbols
+    were not."""
+    out, entries = [], []
+    lines = [line for line in text.replace("\r\n", "\n").split("\n") if line.strip()]
+    if not 1 <= len(lines) <= lib.FRAME_LIST_BOUND:
+        return ["open — it lists %d entries, not 1 to %d: name the files to open first, most useful first"
+                % (len(lines), lib.FRAME_LIST_BOUND)]
+    for line in lines:
+        m = ENTRY_POINT_RE.match(line)
+        if m:
+            entries.append(m.groups())
+        else:
+            out.append("open — `%s` is neither `- <path>` nor `- <path>#<symbol>`" % line.strip()[:120])
+    if not entries:
+        return out
+    try:
+        tracked = set(git(root, "--literal-pathspecs", "ls-files", "-z", "--", *{p for _e, p, _s in entries}).split("\0"))
+    except subprocess.CalledProcessError as e:   # a path outside the repository, which git's line names
+        return out + ["open — git ls-files: %s" % ((e.stderr or "").strip().split("\n")[0] or "exit %d" % e.returncode)]
+    positional = None
+    if any(symbol for _e, _p, symbol in entries):
+        try:
+            kit = str(lib.resolve_kit_dir("playbook", "positional.py", KIT_DIR))
+            if kit not in sys.path:
+                sys.path.insert(0, kit)
+            import positional  # the playbook kit's symbol reader, found above
+        except (LookupError, ImportError) as exc:
+            if notes is not None:
+                notes.append("open — unarmed: no playbook kit holds positional.py, so no entry point's symbol was "
+                             "graded: %s" % exc)
+    for entry, path, symbol in entries:
+        if path not in tracked or not (root / path).is_file():
+            out.append("open — `%s`: %s is no file git tracks in this tree" % (entry, path))
+        elif symbol and positional is not None:
+            if path.rsplit(".", 1)[-1] not in positional.SYMBOL_EXTENSIONS:
+                out.append("open — `%s`: a symbol is read in %s files alone; name the path, `- %s`"
+                           % (entry, ", ".join(positional.SYMBOL_EXTENSIONS), path))
+            elif symbol not in positional.read_symbol_defs(
+                    path, (root / path).read_text(encoding="utf-8", errors="replace")):
+                out.append("open — `%s`: %s defines no %s" % (entry, path, symbol))
+    return out
+
+
+def read_spec_commit(root, rel, rev):
+    """The full sha of the commit that minted the revision of the spec at `rel`, or None where no commit did: the
+    newest one that changed how often `rev`, the header's `· rev-<N> ·`, stands in the file. The spec's last commit
+    is no answer, since a status flip or a re-rendered records region moves it with no change of design
+    (TOOL-aCountedHours-27 §8 F1)."""
+    return git(root, "log", "-1", "--format=%H", "-S" + rev, "--", rel).strip() or None
+
+
+def render_spec_drift(root, rel):
+    """The text of `input:spec-drift` (TOOL-aCountedHours-27 S4): what moved under the spec at `rel` since the commit
+    that minted its current revision, `read_spec_commit`'s. Its declared paths are the words the memory-tree kit's
+    `design_lib.read_spec_writes` finds under `### Files touched` that `DECLARED_PATH_RE` reads as a path. It lists
+    each one gone since, each absent then and now, which the spec creates or misspells, and the commits since that
+    touch one, newest first, at most `lib.FRAME_LIST_BOUND` of them under a whole count. A count of none prints as
+    0. Where nothing can be measured it is one line opening `unarmed — ` or `unmeasured — `, so no state refuses the
+    render. WHAT IT DOES NOT CHECK: a path the spec cites elsewhere, nor a clone cut short, whose first commit reads
+    as the one that minted every revision it holds."""
+    try:
+        kit = str(lib.resolve_kit_dir("memory-tree", "design_lib.py", KIT_DIR))
+        if kit not in sys.path:
+            sys.path.insert(0, kit)
+        import design_lib  # the memory-tree kit's spec readers, found above
+    except (LookupError, ImportError):
+        return "unarmed — no memory-tree kit holds design_lib.py, so nothing was measured"
+    text = lib.load_text(root / rel)
+    rev = SPEC_REV_RE.search(text)
+    if not rev:
+        return "unmeasured — %s carries no status header with a rev" % rel
+    name = rev.group(1).strip("· ")
+    paths = [w for w in design_lib.read_spec_writes(text) or () if DECLARED_PATH_RE.match(w) and ".." not in w.split("/")]
+    if not paths:
+        return "unmeasured — %s declares no path under Files touched" % rel
+    try:
+        since = read_spec_commit(root, rel, rev.group(1))
+        if since is None:
+            return "unmeasured — no commit in this clone minted %s of %s" % (name, rel)
+        moved = git(root, "--literal-pathspecs", "log", "--format=%h %s", since + "..HEAD", "--", *paths)
+    except subprocess.CalledProcessError as e:
+        verb = next(a for a in e.cmd[3:] if not a.startswith("-"))   # past `git -C <root>`
+        return "unmeasured — git %s: %s" % (verb, (e.stderr or "").strip().split("\n")[0] or "exit %d" % e.returncode)
+    commits = [line for line in moved.split("\n") if line]
+    gone, never = [], []
+    for path in paths:   # held at HEAD, else at the minting commit, else at neither
+        at = next((at for at in ("HEAD", since) if subprocess.run(
+            ["git", "-C", str(root), "cat-file", "-e", "%s:%s" % (at, path.rstrip("/"))],
+            capture_output=True, stdin=subprocess.DEVNULL).returncode == 0), None)
+        if at != "HEAD":
+            (gone if at else never).append(path)
+    shown = commits[:lib.FRAME_LIST_BOUND]
+    out = ["spec %s · %s · minted at %s · %d declared path(s)" % (rel, name, since[:12], len(paths)),
+           "gone since: %d" % len(gone), *("- " + p for p in gone),
+           "absent then and now: %d" % len(never), *("- " + p for p in never),
+           "commits since on a declared path: %d%s" % (len(commits), ", newest first" if commits else ""),
+           *("- " + c for c in shown)]
+    if len(commits) > len(shown):
+        out.append("… and %d more; git log --oneline %s..HEAD -- <the declared paths> lists them"
+                   % (len(commits) - len(shown), since[:12]))
+    return "\n".join(out)
+
+
 def render_framing_blocks(fields, framed_by, transcript=None):
     """One `### <block key>` block per `FRAMING_FIELDS` field `fields` carries, in that order, each holding the
     field's text verbatim, its trailing newlines dropped, and `### framing:job` closing with the line
@@ -1414,6 +1539,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             raise lib.RolesError("%s: the item %s's work order hands no population lister, so its "
                                  "framing carries framing:population, the needs-then-sketch steps, and the "
                                  "prompt writer's return holds no population" % (said, item))
+        # TOOL-aCountedHours-27 S2: both routes place a framing here, so neither places an ungraded entry point
+        bad = check_entry_points(root, str(fields["open"]), notes) if "open" in fields else []
+        if bad:
+            raise lib.RolesError("\n".join("%s: %s" % (said, line) for line in bad))
         framing = render_framing_blocks(fields, answers, transcript)
         bound = len(measure_population_entries(fields.get("population", ""))) or bound
     # TOOL-dBoundRoles-3 S1 S3: the item's declaration and its allowance, refused before any value is read;
@@ -1450,6 +1579,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             root, memory_root, charter_path, for_role, slug, unit, card_arg, inputs, upstream, item, allowance,
             memory_reads)
         fact_keys[WORK_ORDER_KEY] = lib.derive_fact_key("cmd", ["--for", for_role], values[WORK_ORDER_KEY])
+        if inputs.get("spec"):   # TOOL-aCountedHours-27 S4: what moved under the spec, for the prompt writer to judge
+            spec_rel = pathlib.Path(os.path.normpath(root / inputs["spec"])).relative_to(root).as_posix()
+            values[SPEC_DRIFT_KEY] = render_spec_drift(root, spec_rel)
+            fact_keys[SPEC_DRIFT_KEY] = lib.derive_fact_key("cmd", ["--spec-drift", spec_rel], values[SPEC_DRIFT_KEY])
     # PLAY-dOrderedCharter-11 S4: the role's load set and its block's budget, before any card or brief is read;
     # a supplied code block is measured beside it, CR stripped (PLAY-dOrderedCharter-27 S4)
     # TOOL-dBoundRoles-2 S6: the role closes with its never list, its ceiling and its return, the ceiling's
@@ -1858,6 +1991,9 @@ def print_framed_spawn(root, memory_root, charter_path, path, text):
     args = read_destination_args(order[TASK_HEAD_RE.search(order, marker.end()).start():])
     work_order = (marker.group("path"), marker.group("task_sha"))
     fields = check_framing_return(text, root, work_order, "frame")
+    if "spec" in args.get("input", {}) and "open" not in fields:   # TOOL-aCountedHours-27 S3
+        raise lib.RolesError("frame: open — the role is handed a spec and the framing lists no entry point; add "
+                             "`open`, one `- <path>` or `- <path>#<symbol>` line per file to open first")
     count = len(measure_population_entries(fields.get("population", "")))
     if count > lib.FRAME_LIST_BOUND:
         raise lib.RolesError("frame: population — %d entries, past the bound of %d a task lists; return the framing "
@@ -3284,8 +3420,8 @@ def main(argv):
         for item in a.input:
             name, eq, value = item.partition("=")
             if name in RENDER_FILLED_INPUTS:   # TOOL-dBoundRoles-43 S45: only `render --for <role>` fills it
-                ap.error("--input %s: input:%s is filled only by render --for <role>, from that role's resolved "
-                         "work order, so no --input supplies it" % (item[:80], name))
+                ap.error("--input %s: input:%s is filled only by render --for <role>, which derives it, so no "
+                         "--input supplies it" % (item[:80], name))
             if not eq or name not in INPUT_NAMES or name in inputs:
                 ap.error("--input %s: the name must be one of %s, given once as <name>=<value>; '%s' is not"
                          % (item, ", ".join(INPUT_NAMES), name))

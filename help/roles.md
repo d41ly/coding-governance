@@ -120,11 +120,20 @@ reference; this page is the short version.
    it reads, its allowance and its return template. Only `--for` fills that input, and
    `--input work-order=` is refused. The order's last block, `### destination`,
    records the arguments you gave. The prompt writer runs `handoff.py frame <its own prompt file>` with its
-   framing, `job` and `nostop`, and `population` and `added` where it has them, as one JSON object on standard
-   input. That checks the framing, renders the role's prompt file from the recorded arguments and prints the
-   role's two lines and its name. The prompt writer returns `framed` with those lines as `spawn` and the name as
+   framing, `job`, `open` and `nostop`, and `population` and `added` where it has them, as one JSON object on
+   standard input. `open` lists what the role opens first, at most twelve lines of `- <path>` or
+   `- <path>#<symbol>`; a path git does not track or a symbol the file does not define is refused, and so is a
+   framing with no `open` when you gave a `spec`. That checks the framing, renders the role's prompt file from
+   the recorded arguments and prints the role's two lines and its name. The prompt writer returns `framed` with those lines as `spawn` and the name as
    `description`, and you spawn the role with them. It may return a refusal instead (see "When a role refuses
    its item").
+
+   Give the prompt writer what it needs to read: `--input spec=` and `--input prompt=` name the spec and the brief,
+   and your details name any previous return by its path. With a spec, its order also carries `input:spec-drift`: the
+   paths under the spec's `### Files touched` that are gone since the spec's revision was committed, and the commits
+   since that touched one. Only the render fills it, so `--input spec-drift=` is refused. Where the spec no longer
+   matches the tree, the prompt writer returns a refusal with `actor` `producer` and renders nothing. Its `remedy`
+   names the spec and what no longer holds: spawn `gov-spec-writer` on that spec, then start this step again.
 
    Where the prompt writer cannot render, it returns the framing itself, `job` and `nostop` with no `spawn`. Then
    `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
@@ -132,7 +141,7 @@ reference; this page is the short version.
    role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
    `job` and `nostop`; anything else is refused, naming what failed. The role's task then ends with one
-   block per field, `### framing:job`, `### framing:population`, `### framing:added` and
+   block per field, `### framing:job`, `### framing:open`, `### framing:population`, `### framing:added` and
    `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
@@ -141,7 +150,7 @@ reference; this page is the short version.
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
-   block, then `### inputs`), the boundaries (`### allowance`), the population
+   block, then `### inputs`, then `### framing:open`), the boundaries (`### allowance`), the population
    (`### framing:population`), the upstream rows (`### upstream:rows`), the row contract
    (`### row contract`, one row per member: id, evidence of search, a verdict from the role's
    `outcome` set or `undecided`, and a reason), the added hunts (`### framing:added`), the no-stop

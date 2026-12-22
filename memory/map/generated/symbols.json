@@ -8988,6 +8988,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_entry_points",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_entry_producer",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -11131,6 +11136,11 @@
       "id": "check_order_fa12",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "check_orienting_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_origin",
@@ -39758,6 +39768,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_spec_commit",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_spec_disposal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -45766,6 +45781,11 @@
       "id": "render_spec",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "render_spec_drift",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_spec_records",

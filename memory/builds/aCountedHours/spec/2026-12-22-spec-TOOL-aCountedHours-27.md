@@ -1,12 +1,17 @@
 # TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md](../build/2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |
+| [2026-12-22-build-TOOL-aCountedHours-27-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-27-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-27-deviation-10.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-10.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-27-deviation-11.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-11.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-27-deviation-8.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-8.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-27-deviation-9.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-9.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-25-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-25-brief.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |
 
 <!-- /gen:spec-records -->
