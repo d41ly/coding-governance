@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-15 — the tester re-founded with its allowance, and the `probe` outcome on every role's return template
 
-**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0206@e18404dd whole
 
@@ -34,6 +34,8 @@
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-15-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-fold.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md) | research | TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-12 |
@@ -55,15 +57,17 @@ every-role arm.
 
 - **S1** — The arm factory (shared interface J3). `derive_return_arms(schema)` in
   `tools/roles/roles_lib.py` reads every `[return.<arm>]` table of `tools/roles/role-schema.toml` in
-  declaration order and returns one `(arm, outcome, fields)` per table. It replaces the refusal-only
-  close of `tools/roles/roles_lib.py#render_role_fields`, whose `## Return` ends with
+  declaration order and returns one `(arm, outcome, fields)` per table that declares an `outcome`; a
+  table that declares none is no arm: it yields no triple and is not refused. It replaces the
+  refusal-only close of `tools/roles/roles_lib.py#render_role_fields`, whose `## Return` ends with
   `render_refusal_arm(load_refusal_arm())` (TOOL-dBoundRoles-26 S1, TOOL-dBoundRoles-43 S13) and which
   `render_role` reaches only through that call. `render_role_fields` now renders every arm the factory
   returns, in that order, after the role's own field sentence, each through `render_return_arm(table)`,
   which replaces `render_refusal_arm` and writes `Or <lead>, returning outcome: <outcome>; <fields>.`
   from the arm's own table. `lead` is a key every arm's table carries (§8 F5), and `[return.refusal]`
   gains `lead = "refuse"`, so the refusal sentence keeps its bytes, its `optional` fields still unnamed.
-  A table declaring `outcome` and no non-empty one-line `lead` is a `RolesError` naming the table. Of
+  A table declaring `outcome` and no non-empty one-line `lead` is a `RolesError` naming the table, and
+  so is a table whose `outcome` an earlier arm already holds. Of
   `load_refusal_arm`'s readers, `check_return` takes its arm from the factory too (S2);
   `check_refusal_arm`, `resolve_refusal_route` and `tools/roles/handoff.py`'s two readers read the
   refusal alone and keep it. The
@@ -82,28 +86,25 @@ every-role arm.
   ```
 
   `tools/roles/roles_lib.py#check_return` (TOOL-dBoundRoles-5 S1) refuses a return whose `outcome`
-  is `probe` and whose `subject` or `question` is empty, or whose `kind` is outside `kinds`, naming
-  the field, as `check_refusal_arm` refuses a malformed refusal (TOOL-dBoundRoles-26 S2), the
-  precedent the probe arm's field check follows. The driver hands a valid one to
+  is `probe` and whose `subject` or `question` is empty or holds a line break or the record separator
+  ` · `, or whose `kind` is outside `kinds`, naming the field, as
+  `check_refusal_arm` refuses a malformed refusal (TOOL-dBoundRoles-26 S2), the precedent the probe
+  arm's field check follows. One check, `check_return_arm`, grades both arms' fields. The driver hands a valid one to
   TOOL-dPlacedRequest-7 S3's `probe.py trigger --cause raised --subject <subject>`, the asker the
   returning item, and S4's `pin` takes `--kind` and `--question` from it. Observed by AC2 and AC3.
 - **S3** — The re-founded role file `tools/roles/agents/gov-tester.agent.md`, per §4 "### The role":
   its `tools` gain `Write` and `Edit` for experiments under its scratch path; `writes` stays `none`, so
-  no repository class is granted; `reads` gains `input:question`; `verifies` is `verdict, claim`
+  no repository class is granted; `reads` is unchanged, since it already holds
+  `field.input.question?`; `verifies` is `verdict, claim`
   (TOOL-dFurnishedOrders-5's field), since it attributes each red and judges each claimed probe
   verdict; `slices` names the two sections its body cites; and its `return` template carries the
   four items' outcomes, keeping TOOL-dBoundRoles-2 §8 F4's `code-miss`, `spec-wrong` and `answered`
   with its `answer` field and adding `designed` and `judged`. Its body states the four acts. Observed
   by AC4 and AC5.
-- **S4** — The probe items the tester takes over. The two `[[stand-in]]` rows of `tools/loop/loop.toml`
-  that TOOL-dPlacedRequest-7 S2 declares for `item.probe.design` and `item.probe.judge-claimed`
-  (TOOL-dDeclaredLoop-13 S8's table) are deleted, and the four tester items' `actor` cells name one
-  slot, the form `item.test.attribute`'s row carries after TOOL-dWitnessedBar-23 S7. Observed by AC6.
-  **Readers:** by name: READER NOT IN TREE — `read_stand_ins` (TOOL-dDeclaredLoop-13 S8),
-  `check_transition_tables` and TOOL-dPlacedRequest-7's fixture plants read the table whole, and none
-  is built at base ·
-  by value: the engine's `move`, which answers `stand-in <owner>` for an item a row names, and now
-  resolves the actor instead.
+- **S4** — The probe items the tester takes over. `tools/loop/loop.toml` is unchanged:
+  TOOL-dPlacedRequest-7 landed `item.probe.design` and `item.probe.judge-claimed` with their actor in
+  place and no `[[stand-in]]` row, and the `actor` cells of the four tester items already name one
+  slot, `role:gov-tester`. Observed by AC6.
 - **S5** — The browser, a stand-in. The tester's body says a visual check runs only where the harness
   grants a browser tool, and that where none is granted it designs the check as unrunnable, as
   night-pass point 2 item 9 states; no harness declares one at base. The hand-over is
@@ -140,11 +141,11 @@ every-role arm.
 ### The factory
 
 ```
-derive_return_arms(schema) -> [(arm, outcome, fields), ...]   # every [return.<arm>] table, in file order
+derive_return_arms(schema) -> [(arm, outcome, fields), ...]   # each [return.<arm>] table with an outcome, in file order
 render_role_fields(...)  ## Return: the role's field sentence, then render_return_arm(table) per arm
 render_return_arm(table) -> "Or <lead>, returning outcome: <outcome>; <field> (<type>); ..."
 check_roles R2    a role whose return names any arm's outcome is refused, naming the arm
-check_return      a return whose outcome is an arm's is read against that arm's table, as check_refusal_arm reads refusal
+check_return      a return whose outcome is an arm's is read against that arm's table, each field by check_return_arm
 ```
 
 Each arm keeps its `lead` and its own value sets beside `outcome` and `fields` (`actors` for refusal,
@@ -168,17 +169,21 @@ description: Attributes the reds handed to it, answers the Test step's question,
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: inherit
 workflow: gate-bar
-reads: input:spec, input:diff?, input:question?
+reads: field.input.spec, field.input.diff?, field.input.question?
 writes: none
 verifies: verdict, claim
 slices: doc.build-method#m6-passes-commits-parallelism, doc.build-method#m12-research-test-choose-when-the-solution-is-not-given
+mandatory: no — when Test, a fix pass or a probe asks
 return: outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
 ---
 ```
 
 The keys TOOL-dBoundRoles-1, -2 and -15 give every role (`layer`, `acts-as`, `never`, `budget`,
-`rules`, `mandatory`, `output`) keep the values those units set; the block shows the keys this unit
-moves. The body, under its `budget`, says: for each red you are handed, return `code-miss` or
+`rules`, `mandatory`, `output`) keep the values those units set, but for `mandatory`, `never` and
+`budget`; the block shows the keys this unit moves, and `reads`, which it keeps. `mandatory` is
+shortened because the new description beside its old value runs the tester's charter roster line past
+`ROSTER_LINE_MAX`, where `tools/roles/handoff.py#print_roster` refuses in a tree with no policy kit.
+The body, under its `budget`, says: for each red you are handed, return `code-miss` or
 `spec-wrong` with the evidence (`test.attribute`); for the Test step's question, return `answered`
 with the answer in `answer` and its evidence (`test.reason`), TOOL-dBoundRoles-2 §8 F4's outcome for
 the act, the body stating what the template cannot, that `answer` is present exactly then; for a
@@ -186,9 +191,12 @@ pinned probe, write its method and the outcome that would make it lose before an
 return `designed` (`probe.design`); for a verdict held as claimed, judge it from its recorded outputs
 and return `judged` (`probe.judge-claimed`); an experiment's files go under the scratch path your task
 names; a visual check runs where the harness grants a browser tool, and is designed unrunnable where
-none is granted. Its `never` entries are TOOL-dBoundRoles-2's grammar: `runs a gate leg —
-scratch-guard.js role-gate arm` and `writes a repository path — unenforced — the role arm grades the
-spec and product classes, and this role declares neither`.
+none is granted. Its `never` entries, in TOOL-dBoundRoles-2's grammar, include `runs a gate leg —
+scratch-guard.js role-gate arm`; `writes a repository path — scratch-guard.js role arm`, since the hook
+refuses a role whose `writes` is `none` on every repository path
+(`tools/hooks/scratch-guard.js#checkRoleClass`); and `writes outside the scratch path its task names —
+unenforced — no hook reads which path the task named`. The entry saying the tester holds no Write or
+Edit is gone.
 
 The two `slices` are the sections the body cites: M6 for the no-gate rule, M12 for writing the losing
 outcome first.
@@ -211,8 +219,8 @@ words the `lead` of `[return.probe]`.
 
 ### Inventory
 
-Minted: `derive_return_arms`; `render_return_arm`, in place of `render_refusal_arm`; the `lead` key of
-an arm's table; the `[return.probe]` table and its `kinds`; the outcomes `designed` and
+Minted: `derive_return_arms`; `render_return_arm`, in place of `render_refusal_arm`;
+`check_return_arm`; the `lead` key of an arm's table; the `[return.probe]` table and its `kinds`; the outcomes `designed` and
 `judged` on the tester's template, beside TOOL-dBoundRoles-2 §8 F4's `answered` and `answer`, kept.
 `python tools/lexicon/lexicon.py --suggest derive_return_arms --as py.function` answered OK, as it did
 for `render_return_arm`;
@@ -222,8 +230,8 @@ for `render_return_arm`;
 
 Every agent file gains the probe line, so every role-sha moves; landed handoffs are frozen. An
 adopter's roles gain the arm through the roles kit's update, and an adopter role whose own `return`
-spells `outcome: probe` is refused by name, its remedy to drop the line. The two stand-in rows leave
-an adopter's `loop.toml` through the loop kit's update.
+spells `outcome: probe` is refused by name, its remedy to drop the line. No row of an
+adopter's `loop.toml` moves with this unit.
 
 ### Rollout
 
@@ -237,15 +245,18 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
 - `tools/roles/roles_lib.py`
 - `tools/roles/role-schema.toml`
 - `tools/roles/check_roles.py`
-- `tools/roles/render_agents.py`
-- `tools/roles/handoff.py`
 - `tools/roles/agents/gov-tester.agent.md`
 - `tools/roles/agents/` (every role file's `budget`, re-derived for the probe line)
 - `tools/roles/README.md`
-- `tools/roles/adopt-roles.test.sh`
-- `tools/loop/loop.toml`
+- `tools/roles/adopt-roles.test.sh` (the new arm; the planted role's `budget`, raised by the probe
+  line's bytes; arm 56, which replaces the tester's `slices` line where it added a second one)
+- `tools/loop/factories.py` (the fixture role's `--ceiling` in `NEW_ARGV`, raised by the same bytes)
 - `.claude/agents/` and `.claude/roles.json` (renders)
+- `AGENTS.md` and its row in `.governance/instructions.lock` (the charter's roster, re-rendered)
 - `help/roles.md`
+
+`tools/roles/render_agents.py` and `tools/roles/handoff.py` need no edit: the renderer reaches the arms
+through `render_role_fields`, and the two readers in `handoff.py` keep the refusal alone (S1).
 
 ### Alternatives rejected
 
@@ -285,8 +296,8 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
   role items are one spelling.
   Red when: the template arm and the item outcome spell the outcome two ways.
 - **AC4** — When `python check_roles.py` runs over gov after the pass, it exits 0; `gov-tester`'s
-  index entry in `.claude/roles.json` has `writes` `none`, `verifies` `["verdict", "claim"]` and no
-  `gates` list.
+  index entry in `.claude/roles.json` has `writes` `none`, `verifies` `["verdict", "claim"]` and
+  `gates` an empty list, the form every role with no granted leg takes.
   Red when: the tester gains a repository write class or a gate leg.
 - **AC5** — When `grep -c` runs over the rendered `gov-tester.md` for `probe.design`,
   `probe.judge-claimed`, `scratch path` and `browser tool`, each prints at least 1, its `## Trust`
@@ -303,9 +314,12 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `govkit selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema with a third arm table and a role redeclaring `outcome:probe`, staged by a factory that composes the refusal arm alone · none
+
+Beside the new arm, three fixtures change with the probe line and the tester's `slices`: the two fixture
+roles' budgets and arm 56, as §4 "Files touched" says.
 
 ## 8. Open questions
 
@@ -363,6 +377,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema w
   `judged`, and the body returns `answered` for `test.reason`; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1, S2 · §3 Edges · §4 "The factory", "Rendered return" · §6 AC2 · §7 · §8 F4, F5 · §10 · the return checker respelled `check_return` with `check_refusal_arm` its precedent, S1 re-seated on the `render_refusal_arm` close of `render_role_fields`, the rendered return restated in the as-built sentence form, F4 restated against the built parents, the open fork F5 written for each arm's lead words, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 33, 34, 35, 36.
 - rev-5 · 2026-12-22 · §2 S1 S2 · §4 "The factory", "Rendered return", Inventory · §6 AC1 · §8 F5 · §10 · F5 resolved to (a): every arm's table carries `lead`, `render_return_arm` replaces `render_refusal_arm` and writes it, `[return.refusal]` gains `lead = "refuse"` and its sentence keeps its bytes, the factory's triple unchanged; S1 names the readers of `load_refusal_arm` that stay on it, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, item 2.
+- rev-6 · 2026-12-22 · §2 S1 S2 S3 S4, §4 The factory, The role, Inventory, Migration and Files touched, §6 AC4, §7 · folds nine deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-628` (a table with no outcome is no arm), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-629` (`loop.toml` is unchanged), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-630` (the repository limit names the hook, the scratch path the unenforced entry), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-631` (the shortened `mandatory`, the charter's re-rendered roster and the leg `AGENTS.md` trips), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-632` (the fixtures that price the probe line, and arm 56), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-633` (`gates` is an empty list), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-634` (the renderer and `handoff.py` need no edit), `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-635` (`reads` is unchanged, in the tag spelling) and `2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-636` (one-line free fields, and no outcome shared by two arms).
 
 ## 10. Reuse audit
 
