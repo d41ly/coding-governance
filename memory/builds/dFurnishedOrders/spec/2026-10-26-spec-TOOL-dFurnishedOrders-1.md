@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale
 
-**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0192@e52307f5 whole
 
@@ -63,6 +63,8 @@
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-3-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-4-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold-2.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold-2.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md) | research | — |
@@ -113,9 +115,11 @@ and `:314-316`).
   the tree's `MEMORY_ROOT` is handed to S3's verb, found by `resolve_kit_file codebase-map
   map_diff.py` (`:854`) and bounded as the `overlaps —` cell bounds its probe. Each stale record gets
   the annotation line `RECALL — stale <record> stale=<source path>@<blob12>` beneath the row citing
-  it, as `UNVERIFIED — ` lines sit beneath theirs; the `appended —` line gains `· <n> stale`. No
-  kit, no Python or a verb that fails writes one `RECALL — unchecked: <why>` line under the
-  `## records` heading and the append proceeds: unknown, never clean. Observed by AC4 and AC5.
+  it, as `UNVERIFIED — ` lines sit beneath theirs; the `appended —` line gains `· <n> stale`,
+  or `· ? stale` where the verb did not answer. No kit, no Python or a verb that fails writes one
+  `RECALL — unchecked: <why>` line under the `## records` heading and the append proceeds: unknown,
+  never clean. Where the verb answered but could not measure some records, that one line names the
+  first of them with its reason and counts the rest. Observed by AC4 and AC5.
 - **S5** — The annotation is not a citation. `extract_card_tokens` (`:886`) blanks a line opening
   `RECALL — ` as it blanks `UNVERIFIED — `, so `--card --check` never judges the `stale=` token as a
   path. Observed by AC6.
@@ -292,7 +296,8 @@ raise and argues the raise in place, under that file's run-may-raise terms (§8 
   7,085 commits on node d (PINNED 2026-10-26, `time git log --topo-order --name-only HEAD`).
 - error / empty / loading states — every failure is one `RECALL — unchecked: <why>` line; a shallow
   clone is `unmeasured`, never fresh.
-- observability — the `appended —` line counts stale records; the verb names the source and blob.
+- observability — the `appended —` line counts stale records, or prints `?` for the count where the verb
+  did not answer; the verb names the source and blob.
 - risks — a record citing a path in a code span it only mentions is marked stale when that path
   moves; the mark is evidence for the reader, never a refusal.
 - testing — AC1 to AC8 by a pass over scratch fixtures; the arms of §7 at the close.
@@ -388,6 +393,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC7 · a render of a scratch 
 - rev-3 · 2026-12-03 · §2 S1 S6, §4 Rollout and Files touched, §7, §10 · the JavaScript `FACT_RE` copy, the Files touched entry and the version constant point at `tools/roles/spawn-guard.js` and `KIT_ROLES_VERSION`, since `tools/hooks/agent-cap.js` is gone; `render_handoff` and `measure_dossier_staleness` are cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 1, 2.
 - rev-4 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `AGENTS.md` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-5 · 2026-12-22 · §2 S1 S2 S3 S7 S8, §4 The rule, once, The sidechain, Rollout and Files touched, §6 AC4 AC7 · folds ten deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-654` (no version line moves in the pass), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-655` (the size row and its decision row are the main loop's), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-656` (the `scope` keyword and the second call), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-657` (the symbol tail, and no record its own source), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-658` (a record missing from the working tree, and git's top level), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-660` (AC4's record under the memory root), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-661` (the scout spawned from a rendered work order), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-662` (the orienter's budget), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-663` (AC7 renders the builder's order) and `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664` (three more files touched).
+- rev-6 · 2026-12-22 · §2 S4, §5 observability · folds the deviation record `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-659` of the built unit: the count is a question mark where the verb did not answer, and the one unchecked line names the first record it could not measure and counts the rest.
 
 ## 10. Reuse audit
 
