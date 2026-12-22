@@ -1,0 +1,53 @@
+# aCountedHours — asks
+
+## Asks
+- TOOL-aCountedHours-1 · filed 2026-12-22 · FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and say what is fixed and what still costs. Both runs opened on 2026-12-04 and landed on 2026-12-18 and 2026-12-22 · accept a research record under this folder accounts for the wall-clock of each run, names every bottleneck with its measured cost and its state on origin/main, and proposes a fix for each
+- TOOL-aCountedHours-2 · filed 2026-12-22 · TIME THE REPAIRED DISPATCH AND PASS LEGS ON A LARGE BUILD, and give the open-pass reader one history walk for all units. read_open_passes still runs inside --dispatch and --audit and grew the audit from 4 s to over 200 s · accept one dispatch, one audit and one pass-leg run on a build of 100 or more dispatched units are timed, and the first two finish in under a minute
+- TOOL-aCountedHours-3 · filed 2026-12-22 · OWNER DECISION. LET THE NEXT DISJOINT UNIT START WHILE THE PASS LEGS RUN. The unattended protocol section 12 and BUILD-METHOD M6 make the build wait · accept the owner rules on the wait, and the protocol, the method and the harness say the same thing
+- TOOL-aCountedHours-4 · filed 2026-12-22 · DERIVE THE COMPANION FILES INTO A WRITE SET AT DISPATCH, the stamp, manifest, map, ledger and generated outputs, and let a builder with no open sibling widen its own set · accept a builder whose commit needs only a derived companion commits without a second dispatch
+- TOOL-aCountedHours-5 · filed 2026-12-22 · ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the map and the index. It also covers a commit given paths, which switches off the index render · accept a commit with three planted faults is refused once, naming all three
+- TOOL-aCountedHours-6 · filed 2026-12-22 · ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9, each paying the hooks and an index write · accept a unit of the next build makes at most two commits outside its fix passes
+- TOOL-aCountedHours-7 · filed 2026-12-22 · LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits · accept a unit is dispatched and built with no separate card append
+- TOOL-aCountedHours-8 · filed 2026-12-22 · RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick reads FULL · accept a tick whose claim alone is due answers HEALTHY after renewing it, and a stalled run still reads FULL
+- TOOL-aCountedHours-9 · filed 2026-12-22 · RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT. positional.py check accepts a file name and ignores it, so it must honour the name first · accept positional.py check on one file reads that file alone, and the builder runs it before committing
+- TOOL-aCountedHours-10 · filed 2026-12-22 · OWNER DECISION. RUN ONE BACKGROUND BAR AT INTERVALS DURING A LONG BUILD. BUILD-METHOD M6 runs the bar once, after the last unit · accept the owner rules on the interval, and a build of more than one interval shows a bar before its last unit
+- TOOL-aCountedHours-11 · filed 2026-12-22 · CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the close's bar the push base, so a green close means what the push means · accept a red-fix commit over a limit is refused before it is pushed, and the close reds on one that was
+- TOOL-aCountedHours-12 · filed 2026-12-22 · SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own unit, and list every owner-only write before the run starts · accept a build that adds an owner-only key learns of it at that unit's pass, and its landing does not wait for the value
+- TOOL-aCountedHours-13 · filed 2026-12-22 · OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS REPOSITORY'S OWN SCRIPT past its ceiling, and fail a pass-leg run in which no leg starts · accept the owner rules on the kill, and a planted wedged process neither hangs nor reds a bar
+- TOOL-aCountedHours-14 · filed 2026-12-22 · A LANDING TICKET HELD FROM PREPARE TO PUSH, and a list of owed reds filed with each override against the build that skipped the bar · accept two builds that prepare together land one after the other with no prepared merge voided
+- TOOL-aCountedHours-15 · filed 2026-12-22 · SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold local ones into the target spec, retire units that only amend specs, and merge units that name one module · accept every non-terminal build's roster holds no unit whose write set is another unit's spec alone
+- TOOL-aCountedHours-16 · filed 2026-12-22 · OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later ones as scope until their parents are built · accept the owner rules on the horizon, and the method and the harness follow it
+- TOOL-aCountedHours-17 · filed 2026-12-22 · OWNER DECISION. A REPAIR OF A JUST-BUILT UNIT OR A FINDING BELOW A BLOCKER IS A FIX PASS, not a unit, and scope landed on main later joins a later build · accept the owner rules on it, and the charter's spec practice and BUILD-METHOD M4 say the same thing
+- TOOL-aCountedHours-18 · filed 2026-12-22 · OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES REPORT, and drop the console-only re-pin where the output is byte-identical. No gate or driver reads the report · accept the owner rules on each of the three
+- TOOL-aCountedHours-19 · filed 2026-12-22 · SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full resume · accept a spec amended on main is named by the next full resume
+- TOOL-aCountedHours-20 · filed 2026-12-22 · SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return section, one co-author line, the refused status change in the builder prompt, the sequential comment in unattended-build.js, the worktree route in the kickoff note, a check-spec-tokens --help that prints usage, and forked or deferred specs named by --check-specs · accept each named text is corrected and the refusal it caused does not recur in the next build
+- TOOL-aCountedHours-21 · filed 2026-12-22 · ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs · accept one call answers all four over a list of specs
+- TOOL-aCountedHours-22 · filed 2026-12-22 · TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from outside the session · accept a planted authentication error reaches the owner within one tick
+- TOOL-aCountedHours-23 · filed 2026-12-22 · PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in --wake · accept --plan names two disjoint ready units of a fixture build
+- TOOL-aCountedHours-24 · filed 2026-12-22 · OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and stop grading frozen prompt logs for pins · accept the owner rules on both
+
+## Dispositions
+- SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
+- SEV · TOOL-aCountedHours-2 · HIGH · rows 1 and 2 are the largest waits and their repairs are untimed here
+- SEV · TOOL-aCountedHours-3 · HIGH · the pass-leg wait held W for 40 h and L for 16 h
+- SEV · TOOL-aCountedHours-4 · HIGH · finished work was handed back 39 times over a path a tool generates
+- SEV · TOOL-aCountedHours-5 · HIGH · 582 commit attempts failed, 12.2 h in the failed attempts
+- SEV · TOOL-aCountedHours-6 · MED · records work took 22 h in W and 19 h in L
+- SEV · TOOL-aCountedHours-7 · MED · the card took 6 to 11 h in W and about 4 h in L
+- SEV · TOOL-aCountedHours-8 · MED · it adds a full resume and audit to a third of W's ticks
+- SEV · TOOL-aCountedHours-9 · MED · pass legs were red in 153 of 208 runs, half of W's on record wording
+- SEV · TOOL-aCountedHours-10 · HIGH · late reds cost W 11.8 h and L up to 20.6 h
+- SEV · TOOL-aCountedHours-11 · HIGH · L waited 13.7 h for an override of its own pushed fixes
+- SEV · TOOL-aCountedHours-12 · HIGH · L waited 24.3 h after its product was on main
+- SEV · TOOL-aCountedHours-13 · MED · one wedged process cost L 10.5 h and the hang recurred on 21 December
+- SEV · TOOL-aCountedHours-14 · MED · main moved 12 times under W's landing
+- SEV · TOOL-aCountedHours-15 · HIGH · audit units took about 64 h of W's slots and 59 h of L's
+- SEV · TOOL-aCountedHours-16 · MED · W spent 8.4 h and L 13.6 h of agent time realigning specs
+- SEV · TOOL-aCountedHours-17 · MED · new units took 62.7 h of W's slots and review fixes 5.9 to 9.7 h
+- SEV · TOOL-aCountedHours-18 · LOW · the speed is fixed, the duty is what remains
+- SEV · TOOL-aCountedHours-19 · MED · ten approved items reached W 15 days late, 8.6 h
+- SEV · TOOL-aCountedHours-20 · LOW · each costs an hour or two and most are one line
+- SEV · TOOL-aCountedHours-21 · LOW · about 7.6 h of agent time over both builds
+- SEV · TOOL-aCountedHours-22 · LOW · an expired login stopped W for 5.7 h unseen
+- SEV · TOOL-aCountedHours-23 · LOW · the runs never tried before the owner objected
+- SEV · TOOL-aCountedHours-24 · LOW · only part of 11.7 h is avoidable
