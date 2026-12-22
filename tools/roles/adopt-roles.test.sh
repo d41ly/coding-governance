@@ -5568,7 +5568,7 @@ whole = rows("a.py", "b.py", "c.py") + "\n… 1 row(s) past 2048 B: " + "; ".joi
 say("notes", body.startswith("slot code-notes · filled\n\n````\n") and "\n".join(fenced) == whole and len(whole.encode("utf-8")) <= 2048
     and [ln for ln in asked() if ln.startswith("bundle")] == ["bundle %s --inline --bytes 2048" % t for t in FEATURES], (body, task[:300]))
 
-shutil.copytree(policy_src, kit.parent / "policy")
+shutil.copytree(policy_src, kit.parent / pathlib.Path(policy_src).name)
 got = []
 for value in ("on-demand", "off", "work-order"):
     commit("annotations.delivery = \"%s\"" % value, "instructions.slices = \"pointer\"")
