@@ -27,8 +27,8 @@ attended units and four that repair the review's findings. It authorizes no unat
 - Units 25, 26 and 27 change the roles and hooks kits, in that order. Units 29, 30, 31 and 33 then repair what the
   closing review confirmed. No other unit changes them. They share files, so they build one after another. Every other fix waits for a build the owner opens.
 - The owner declined a spec audit on 2026-12-22. The closing diff review ran three rounds that day and has ended.
-- Four criteria need a live session running this branch's hooks, and are owed until one is watched: AC10 of
-  TOOL-aCountedHours-25 and of TOOL-aCountedHours-26, AC8 of TOOL-aCountedHours-27, AC5 of TOOL-aCountedHours-30.
+- Three criteria need a session opened after the merge, and are owed until one is watched: AC10 of
+  TOOL-aCountedHours-26, AC8 of TOOL-aCountedHours-27, AC5 of TOOL-aCountedHours-30.
 - An ask that opens with OWNER DECISION waits for the owner's ruling before anyone builds it.
 
 ## Parked decisions
@@ -56,7 +56,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 74 bound to this build, across 4 record folder(s).
+Records: 77 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,12 +90,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-aCountedHours-33-fold.md`, `2026-12-22-prompt-TOOL-aCountedHours-33-brief.md` and 30 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-aCountedHours-33-fold.md`, `2026-12-22-prompt-TOOL-aCountedHours-33-brief.md` and 32 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-31-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md`, `2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md` and 18 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-aCountedHours-29-red-fix-1.md`, `2026-12-22-build-TOOL-aCountedHours-27-red-fix-2.md` |
 | widen | `2026-12-22-build-TOOL-aCountedHours-33-widen-8.md`, `2026-12-22-build-TOOL-aCountedHours-31-widen-7.md` and 6 more under build/ |
-| research | `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
+| research | `2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-31-1-acceptance-ledger.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 25 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |

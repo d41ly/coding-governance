@@ -43,9 +43,10 @@ brief as inputs and the question `Build unit 25 from its spec.`
 - AC9 — `wc -m` — on the prompt writer's handoff, 9,058 characters under `--part task` and 474 under
   `--part pointer` (PINNED at the pass, on the handoff named above). On the builder's handoff for this unit,
   unframed, 3,391 and 456 (PINNED at the pass).
-- AC10 — owed after the pass: `--part pointer` lines spawned for real by the main loop, whose agent's transcript must show a
-  read of the prompt file before any other tool call, and whose record under `.git/return-check/` must hold no
-  defect. A builder cannot spawn.
+- AC10 — `--part pointer` — observed by the main loop on 2026-12-22, on local main at `7a8e33d9`, the hooks being this
+  build's. A `gov-prompt-writer` and a `gov-reuse-scout` were each spawned with two lines. Each one's first tool call
+  read its prompt file, and each one's record under `.git/return-check/` holds no defect. The scout's first reply was
+  sent back once before that.
 - seen-red — `spawn-guard self-test` — red `1fd9b201bc` — green `1fd9b201bc` — the pointer comparison cut from `checkHandoffSpawn`, which admits the five changed prompts, and the hook at `0ca044ccbe`, which refuses the two admitted ones; by a direct probe over the suite's own variants, the suite itself not run
 - seen-red — `roles adopter self-test` — red `1fd9b201bc` — green `1fd9b201bc` — the pointer line's number moved by one, which the guard then refuses; by a direct probe of the renderer's line through the guard, the suite itself not run
 
