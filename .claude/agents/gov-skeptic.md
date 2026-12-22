@@ -88,20 +88,14 @@ re-run it once, and hold on a second.
   prose about the design rather than in the design. Building is both cheaper and stricter — upstream
   measured a build that found four defects a seventh review had not.
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:184-235
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:183-228
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
 **Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
-
-```bash
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
-```
-
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+`passes-committed`; the subject line joins the pass to its unit. The builder checks its change
+against the classes its spec names, its work order's `### bug-classes` block.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code

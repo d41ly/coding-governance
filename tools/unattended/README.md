@@ -76,13 +76,13 @@ rule that would not fit. The sentence lived in the protocol itself until `TOOL-d
 needed the bytes; it is the kit's own history rather than a rule any run follows, so it belongs
 here, where nothing is capped.
 
-**One Skill placeholder is probed rather than read.** The Skill tells a run to execute the
-memory-tree kit's bug-class checklist, so it names that kit's `gotchas.py` by path. An adopter may
-install the memory-tree kit flat in its tool root, so the adopter takes the first TRACKED of the
+**One Skill placeholder is probed rather than read.** The Skill names the memory-tree kit's
+`migrate_backlog.py` by path, and the conf stamp that kit's index generator, so the adopter needs the
+directory that kit sits in, found by its `gotchas.py`. An adopter may install the memory-tree kit flat in its tool root, so the adopter takes the first TRACKED of the
 nested and the flat spelling, and refuses when git tracks neither. Nothing is written in that case.
 `MEMORY_TREE_DIR=<dir>` in the environment overrides the probe, and it must name a directory whose
-`gotchas.py` is tracked. The review-harness kit's build harness carries the same command and fills
-it the same way.
+`gotchas.py` is tracked. The review-harness kit's build harness probes for the same directory the
+same way.
 
 **The Skill's harness citations resolve through the install receipt first** (`TOOL-dRenderedAnchor-6`).
 Its `{{TOOL_ROOT}}<home>/<file>` citations name the review-harness kit's build harness and the child

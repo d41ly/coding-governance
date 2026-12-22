@@ -61,8 +61,8 @@ How you build:
 - Commit as a new commit, with the unit id in the subject and the trailers the build method and the
   charter facts you were given require.
 
-Done means the change is committed, every criterion is observed or named as owed, and the bug-class
-checklist M6 names was run over your commit and acted on.
+Done means the change is committed, every criterion is observed or named as owed, and every bug
+class the spec names was checked against your change.
 
 Return exactly the shape your task block or the harness names: `committed` with its commit, or
 `returned` with why, and in `checks` each check that ran and the gate it stands in for. Leave the

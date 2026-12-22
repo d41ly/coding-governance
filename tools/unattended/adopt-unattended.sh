@@ -195,14 +195,14 @@ case "$AUTH_EFFECTIVE" in
       exit 2 ;;
 esac
 
-# MEMORY_TREE_DIR — the directory holding the memory-tree kit's `gotchas.py`, which the Skill's
-# bug-class checklist names by path. PROBED, never derived from TOOL_ROOT: an adopter may install
+# MEMORY_TREE_DIR — the directory holding the memory-tree kit, found by its `gotchas.py`: the Skill
+# names that kit's `migrate_backlog.py` in it, and the conf stamp its index generator. PROBED, never derived from TOOL_ROOT: an adopter may install
 # that kit FLAT in its tool root, and both adopters measured when this was written do, so TOOL_ROOT
 # plus `memory-tree/` named a file neither of them had and the Skill told every run to execute it.
 # The first TRACKED of the nested and the flat spelling wins. Neither is a REFUSAL that names the
-# override, and nothing is written, because a guessed path renders a command that runs nothing and
-# reads exactly like a clean checklist. The review-harness kit's parity script probes the same way
-# for the same line in the build harness, so the two carriers of one command cannot disagree.
+# override, and nothing is written, because a guessed path renders a command that runs nothing. The
+# review-harness kit's parity script probes the same way for its build harness, so the two kits
+# cannot disagree.
 #
 # The override is asserted exactly as a probe answer is. It is an ENVIRONMENT variable and a
 # hand-install channel only: `--check` re-derives on every run, so a tree whose bar needs the
@@ -699,7 +699,7 @@ if [ -n "$_MTD_OVERRIDE" ]; then
   if check_tracked "$_mtd/gotchas.py"; then MEMORY_TREE_DIR="$_mtd"
   else
     echo "unattended: MEMORY_TREE_DIR is set to '$_MTD_OVERRIDE', and '$_mtd/gotchas.py' is not tracked"
-    echo "  in this repo. The Skill would tell every run to execute a checklist that does not exist."
+    echo "  in this repo. The Skill would name a memory-tree script that does not exist."
     exit 2
   fi
 else
@@ -713,7 +713,7 @@ else
   if [ -z "$MEMORY_TREE_DIR" ]; then
     echo "unattended: cannot derive MEMORY_TREE_DIR — neither the memory-tree kit's gotchas.py (install receipt, or beside this kit) nor"
     echo "  ${TOOL_ROOT}gotchas.py is tracked in this repo. The Skill names the memory-tree kit's"
-    echo "  bug-class checklist by path, and a guessed path is a command that runs nothing."
+    echo "  migrate_backlog.py by path, and a guessed path is a command that runs nothing."
     echo "  If that kit is installed somewhere else, set MEMORY_TREE_DIR=<the directory holding"
     echo "  gotchas.py> and re-run. Nothing was written."
     exit 2

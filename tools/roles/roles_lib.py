@@ -220,6 +220,14 @@ FRAME_LIST_BOUND = 12
 #: reads it back by, so the bound lives in the rendered work order and nowhere else.
 RETURN_BOUND_LINE = "%s: at most %d entries"
 RETURN_BOUND_RE = re.compile(r"^(?P<field>[A-Za-z][A-Za-z0-9_-]*): at most (?P<bound>[0-9]+) entries$")
+#: The work order's slots an optional component fills (TOOL-dFurnishedOrders-4 S1, shared interface J4): the
+#: closed set of their heads and of the states one renders in, each spelled by `render_slot` and nowhere else.
+ORDER_SLOTS = ("memory", "code-notes", "legacy", "house-index", "map", "code", "problems", "bug-classes",
+               "instructions")
+SLOT_STATES = ("filled", "searched-empty", "not-installed")
+#: A spec's sub-head naming its bug classes, and one bullet of it (TOOL-dFurnishedOrders-4 S2, J5).
+BUG_CLASS_HEAD = "### Bug classes"
+BUG_CLASS_RE = re.compile(r"^- `([^`\s]+)`")
 #: The charter's drive section heading and one drive line, `- <stage> · <role> — ` (PLAY-dOrderedCharter-6).
 DRIVE_HEAD = "## Drive — "
 DRIVE_LINE_RE = re.compile(r"^- \S+ · (\S+) — ")
@@ -2436,6 +2444,41 @@ def resolve_refusal_route(refusal, role, build, repo, budget_spent=False):
         route = "%s %s" % (route, actor)
     fields += ["build %s" % build, "draw %s" % draw]
     return {"actor": actor, "route": route, "reoffer": reoffer, "draw": draw, "fields": fields}
+
+
+def render_slot(point, state, body=""):
+    """One slot block of a work order (TOOL-dFurnishedOrders-4 S1): `### <point>`, a blank line and the state line
+    `slot <point> · <state>`; `filled` then carries a blank line and `body`, and `not-installed` its fallback on
+    the state line, `slot <point> · not-installed: <body>`. The state line is always there, so a slot nobody
+    filled is read as one. A point outside `ORDER_SLOTS`, a state outside `SLOT_STATES`, or `filled` with an
+    empty body raises RolesError naming both values."""
+    if point not in ORDER_SLOTS or state not in SLOT_STATES or (state == "filled" and not body.strip()):
+        raise RolesError("the slot %r in the state %r does not render: a slot is one of %s, its state one of %s, and "
+                         "a filled slot carries a body" % (point, state, ", ".join(ORDER_SLOTS), ", ".join(SLOT_STATES)))
+    line = "### %s\n\nslot %s · %s" % (point, point, state)
+    if state == "not-installed":
+        return "%s: %s" % (line, body)
+    return "%s\n\n%s" % (line, body) if state == "filled" else line
+
+
+def read_bug_class_names(spec_text):
+    """The class names a spec's `### Bug classes` sub-head lists, in order, each once (TOOL-dFurnishedOrders-4 S4):
+    the backticked name opening each bullet, up to the next heading of its level or above, read outside fences.
+    [] with no such sub-head. A bullet that opens with no backticked name raises RolesError quoting it, so a
+    misspelled bullet is never a class dropped without a word."""
+    names, inside = [], False
+    for _n, line in read_unfenced_lines(spec_text):
+        if line is None:
+            break
+        if re.match(r"#{1,3} ", line):
+            inside = line.rstrip() == BUG_CLASS_HEAD
+        elif inside and line.startswith("- "):
+            m = BUG_CLASS_RE.match(line)
+            if m is None:
+                raise RolesError("%s — the bullet %r opens with no backticked class name; write - `<name>` — <why this "
+                                 "unit can hit it>, or drop the sub-head where the unit names none" % (BUG_CLASS_HEAD, line))
+            names.append(m.group(1))
+    return list(dict.fromkeys(names))
 
 
 def derive_frame(blocks):

@@ -42,20 +42,14 @@ writes: product
 
 ### Method slices
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:184-235
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:183-228
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
 **Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
-
-```bash
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
-```
-
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+`passes-committed`; the subject line joins the pass to its unit. The builder checks its change
+against the classes its spec names, its work order's `### bug-classes` block.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
@@ -135,8 +129,8 @@ How you build:
 - Commit as a new commit, with the unit id in the subject and the trailers the build method and the
   charter facts you were given require.
 
-Done means the change is committed, every criterion is observed or named as owed, and the bug-class
-checklist M6 names was run over your commit and acted on.
+Done means the change is committed, every criterion is observed or named as owed, and every bug
+class the spec names was checked against your change.
 
 Return exactly the shape your task block or the harness names: `committed` with its commit, or
 `returned` with why, and in `checks` each check that ran and the gate it stands in for. Leave the

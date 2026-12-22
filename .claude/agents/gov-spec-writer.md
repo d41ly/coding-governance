@@ -127,7 +127,7 @@ AGAINST the better measurement for that reason, so a testing rule without this e
 
 **Mark it in place**, in the shape `memory/TEMPLATE-SPEC.md` §8 states with what its readers grade.
 
-#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:154-183
+#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:154-182
 
 The obligation is `reuse-first`, written as `memory/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
 spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:
@@ -141,23 +141,22 @@ The recall CLI is offline and cannot coin terms — you write them, 8–14, or i
 spec's §10** the seam you will extend, cited by its scout record or path, or an explicit "no existing seam fits" with the evidence —
 **and the recall terms you used**, because composing them is the expensive half and M7 re-runs the query.
 
-**The context for a path set** — kickoff's entrypoints, a spec's Files touched — is two more
-commands, and the kickoff engine points here rather than spelling them:
+**The context for a path set**, kickoff's entrypoints or, for the asks, a spec's Files touched:
 
 ```bash
-python tools/memory-tree/gotchas.py --for-paths <paths>            # the bug classes those paths can hit
+python tools/memory-tree/gotchas.py --for-paths <paths>            # entrypoints only; a spec names its own, `### Bug classes`
 python tools/memory-tree/gen_build_index.py --asks --path <paths>  # the open asks targeting them, ranked and capped
 ```
 
-Two rules you cannot afford to look up: **a probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
-never a failure to retry with softer words; and **a hit can be STALE**, so verify any claim about current code
-against source before building on it and say in §10 where the two disagreed. The rest of the probe-failure
-taxonomy — blind layers, absent tools, which phrasing to try next — is in `tools/memory-tree/README.md`.
+**A probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
+never a failure to retry with softer words; and **a hit can be STALE**, so verify a claim about current code
+against source first and say in §10 where the two disagreed. The rest of the probe-failure
+taxonomy is in `tools/memory-tree/README.md`.
 
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
 
-#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:219-253
+#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:222-256
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC_EDGES_CUTOFF` (`.memory-tree.conf`;
 blank turns it off). A `### Edges` sub-head inside `## 3. Non-goals (OUT)`, holding one bullet per
@@ -192,7 +191,7 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
-#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:254-300
+#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:257-303
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
 it reads only lines that ARE the list: a line carrying nothing but backticked names and `·` or `,`
@@ -239,7 +238,7 @@ beside an id. A line without the field is legal and ungraded. The rest of the li
 not machine-graded, and it never satisfies the rule above — the `New arm:` prefix is exactly what
 keeps it out of the leg join. A §7 carrying only an arm-home line still names no leg.
 
-#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:301-336
+#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:304-339
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). Check 12 refuses the section naming whichever is absent.
@@ -275,7 +274,7 @@ Before this arm existed the section was graded on presence and non-emptiness alo
 a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
 probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:364-389
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:367-392
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading

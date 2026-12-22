@@ -67,11 +67,11 @@ role = "engine"
 include = ["adopt-unattended.test.sh", "check-arms-groups.test.sh", "check-pass-order.test.sh", "cross-component.test.sh", "landing_run.py", "pass-tree.test.sh", "runlog-writer.test.sh"]
 role = "project-owned"
 
-# `MEMORY_TREE_DIR` is the directory holding the memory-tree kit's `gotchas.py`, which the Skill's
-# bug-class checklist names by path. The adopter PROBES the tracked tree for it rather than deriving
+# `MEMORY_TREE_DIR` is the directory holding the memory-tree kit, found by its `gotchas.py`: the Skill names
+# that kit's `migrate_backlog.py` in it, and the conf stamp its index generator. The adopter PROBES the tracked tree for it rather than deriving
 # it from `TOOL_ROOT`, because an adopter may install that kit flat in its tool root, and it refuses
-# when neither spelling is tracked. The review-harness kit's build harness carries the same command
-# and fills it the same way, so the two carriers cannot disagree about where the checklist lives.
+# when neither spelling is tracked. The review-harness kit's build harness probes the same way, so the
+# two kits cannot disagree about where that kit lives.
 [[files]]
 include = ["SKILL.template.md"]
 role = "rendered"
@@ -493,6 +493,17 @@ up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "up", "{targe
 down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "down", "{target}", "{prefix}"]
 witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U3", "witness", "{target}", "{prefix}"]
 surfaces = ["conf-key:.unattended.conf#RESUME_SCHEDULE", "conf-key:.unattended.conf#RESUME_SCHEDULE_CREATE", "conf-key:.unattended.conf#RESUME_SCHEDULE_DELETE", "conf-key:.unattended.conf#RESUME_SCHEDULE_DELAY", "conf-key:.unattended.conf#RESUME_SCHEDULE_LIMIT"]
+needs-target = false
+
+# TOOL-dFurnishedOrders-4 S7: the per-pass bug-class command retired, the unit harness's `checklist` argument with it.
+# `update` renders this kit's files; what it cannot move is the adopter's own code, so up writes nothing and exits 1
+# listing each tracked file that still passes the key or spells the command.
+[[upgrade]]
+id = "unattended/retire-pass-checklist"
+up = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "up", "{target}", "checklist"]
+down = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "down", "{target}", "checklist"]
+witness = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "witness", "{target}", "checklist"]
+surfaces = ["workflow-arg:unattended-unit.js#checklist", "command:gotchas.py --for-diff HEAD~1..HEAD"]
 needs-target = false
 
 # THE CONVERTED REGISTRIES (TOOL-dWitnessedBar-16): each list a check of this kit reads, converted in place

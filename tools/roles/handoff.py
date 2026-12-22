@@ -139,10 +139,14 @@ refuse.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
-(`### allowance`, `### script`, `### allow`), `population` (`### framing:population`), `upstream`
+(`### allowance`, `### script`, `### allow`, `### bug-classes`), `population` (`### framing:population`), `upstream`
 (`### upstream:rows`), `contract`
 (`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
-last; a slot with no block renders nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
+last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
+(TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
+`### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
+where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
+refuses is exit 1, writing nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
 item's `### return` states `<field>: at most <n> entries` for each `list` field, `n` the population's entry
 count or the bound, which `roles_lib.check_return` reads back; with rows handed, it restates
@@ -452,7 +456,7 @@ FRAMED_BY_LEAD = "Framed by:"
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
 ROW_CONTRACT_HEAD = "### row contract"
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
-                     **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"),
+                     **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"), "### bug-classes": "boundaries",
                      "### framing:job": "role", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
                      ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
@@ -1261,6 +1265,38 @@ def read_reuse_slot(root, slug, unit, role):
     return text or None
 
 
+def read_bug_class_slot(root, inputs):
+    """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
+    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
+    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run under CHECKER_BOUND_S, fills
+    it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
+    RolesError naming the spec and why, so an unknown class is never an empty slot."""
+    if not inputs.get("spec"):
+        return lib.render_slot("bug-classes", "searched-empty")
+    rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+    try:
+        names = lib.read_bug_class_names(text)
+    except lib.RolesError as exc:
+        raise lib.RolesError("%s: %s" % (rel, exc))
+    if not names:
+        return lib.render_slot("bug-classes", "searched-empty")
+    try:
+        script = lib.resolve_kit_dir("memory-tree", "gotchas.py", KIT_DIR) / "gotchas.py"
+    except LookupError:
+        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the spec's ### Bug classes")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        r = subprocess.run([sys.executable, str(script), "--for-names", *names], cwd=str(root), env=env,
+                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                           timeout=CHECKER_BOUND_S)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise lib.RolesError("%s: its %s could not be looked up — %s" % (rel, lib.BUG_CLASS_HEAD, exc))
+    if r.returncode != 0:
+        said = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()] or ["exit %d" % r.returncode]
+        raise lib.RolesError("%s: its %s names a class the catalogue refuses — %s" % (rel, lib.BUG_CLASS_HEAD, said[-1]))
+    return lib.render_slot("bug-classes", "filled", r.stdout.strip())
+
+
 class ReadRefused(lib.RolesError):
     """TOOL-dTotalRecall-9 S8: the memory read set refused, so the render is refused, exit 2."""
 
@@ -1629,6 +1665,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         blocks += [(FRAME_BLOCK_SLOTS.get(head), text, offsets if head == "### inputs" else None)
                    for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
                    for head in [text.split("\n", 1)[0]]]
+    if unit:   # TOOL-dFurnishedOrders-4 S4: a core field, so every order for a unit carries it, whatever its state
+        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs), None))
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
     # checked by the fence walk below as every authored block is; with a population, the row contract
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]

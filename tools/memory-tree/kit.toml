@@ -687,7 +687,7 @@ id = "memory-tree/gotchas"
 [[contract.clause]]
 probe = ["python3", "{own}", "--for-paths", "{own}"]
 expect = "(?m)^# "
-consumer = "kickoff-manifest:SKILL.md unattended:SKILL.template.md"
+consumer = "kickoff-manifest:SKILL.md"
 # TOOL-aHastenedSweep-5 (closing review round 1, H1). One clause per launch the hygiene shell makes of
 # this program: `--check-with-ids` on an unscoped run, `--check` under `--only`. An owned copy that
 # predates the one-process verb lacks `cmd_check_with_ids` and is named here, where the shell would

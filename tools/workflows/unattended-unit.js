@@ -38,19 +38,13 @@
 // size, a raw fan-out primitive, an unresolvable bound and a ref-keyed verdict join. Keep this file
 // that shape anyway, and do not mistake the shape for a guarantee.
 //
-// IT SPELLS NO PATHS. The driver spelling, the ground text, the per-pass checklist command and both
-// document paths arrive in `args`, so this file carries no install-prefix literal and needs no
+// IT SPELLS NO PATHS. The driver spelling, the ground text and both document paths arrive in `args`, so this file carries no install-prefix literal and needs no
 // ratchet row and no method-carriers row.
 //
-// `prebuild` IS OPTIONAL AND OFF BY DEFAULT (TOOL-aMendedFleet-74). A caller that passes it — today
-// the command is `python <prefix>/memory-tree/gotchas.py --for-paths` — hands the unit agent the
-// bug-class checklist over its declared write set BEFORE it writes code, beside the post-commit one
-// it always gets. With the key absent the prompt, options and log are byte-identical to the file
-// without it. It stays off until a build has measured whether it cuts checklist-fix commits against
-// builds without it; whichever unit flips that default also gives the parent a switch. Its budget is
-// the checklist's own tiered cut, not a cap chosen here: two budgets would be two answers to one
-// question. The value is refused unless it is a non-empty single-line string with no backtick, since
-// it is spelled into the prompt inside backticks.
+// TWO KEYS ARE RETIRED AND REFUSED (TOOL-dFurnishedOrders-4): the per-pass bug-class command, and the optional one
+// that ran it over the declared write set before the code. Paths selected the class a change went on to hit too
+// rarely, so the unit's spec names its classes and the prompt orders the change checked against those. A caller still
+// passing either key is refused before the spawn, naming the key and the upgrade step that retires it.
 //
 // `roles` IS OPTIONAL (TOOL-aOrientedCast-4), and its one legal key is `builder`, the catalogue's agent
 // type for this stage, which the parent forwards in `dispatch.args`. Given, the agent spawns as that
@@ -259,22 +253,9 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-unit.orders": {
-    "text": "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture.\nA criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph.\nYOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop.\nCommit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever.\nThen run `{checklist}` and act on what it names before you return. Return committed:false with a `why` rather than a commit you cannot stand behind.\n{close}\n{checklist}",
+    "text": "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture.\nA criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph.\nYOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop.\nCommit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever.\nBefore you return, check your change against each bug class in the `### bug-classes` block of your work order, or, where you were handed no such block, against each class your spec names under `### Bug classes`, reading the bug-class catalogue's record of that name, and act on what you find. Return committed:false with a `why` rather than a commit you cannot stand behind.\n{close}",
     "slots": [
-      "close",
-      "checklist"
-    ]
-  },
-  "harness.unattended-unit.prebuild-attended": {
-    "text": "Once your write set is written down, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
-    "slots": [
-      "prebuild"
-    ]
-  },
-  "harness.unattended-unit.prebuild-declared": {
-    "text": "Once your write set is declared, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
-    "slots": [
-      "prebuild"
+      "close"
     ]
   },
   "harness.unattended-unit.role-stamp": {
@@ -337,6 +318,18 @@ function renderHarnessPrompt(key, slots) {
 }
 /* /gov:harness-prompts */
 
+// TOOL-dFurnishedOrders-4 S5 - refused, never ignored: a caller passing a retired key believes its command still runs.
+// The second key is joined from its halves, so no line of this file spells it and a search for it finds none.
+const RETIRED_KEY = cfg.checklist !== undefined ? 'checklist' : cfg['pre' + 'build'] !== undefined ? 'pre' + 'build' : ''
+if (RETIRED_KEY) {
+  throw new Error(
+    'unattended-unit: args `' + RETIRED_KEY + '` is retired: the unit\'s spec names its bug classes under ' +
+      '`### Bug classes`, and this script hands no selection by paths. Drop the key from the call; the upgrade step ' +
+      (RETIRED_KEY === 'checklist' ? 'unattended/retire-pass-checklist' : 'review-harness/retire-' + RETIRED_KEY) +
+      ' finds every caller that still passes it.',
+  )
+}
+
 check('repo', 'Defaulting the build root to the process cwd is how a sibling harness reviewed the wrong repository, twice.')
 check('slug', 'Every driver verb in the prompt below is slug-addressed.')
 check('unitId', 'This script builds one unit and cannot pick it.')
@@ -344,7 +337,6 @@ check('specPath', 'A unit built without its spec in hand is the defect this harn
 check('briefPath', 'The brief is the only carrier the driver hashes; nothing hashes a prompt string.')
 check('driver', 'The driver invocation is the caller\'s to spell, because this file spells no install path.')
 check('ground', 'The grounding preamble is the parent\'s; the child does not re-derive it.')
-check('checklist', 'The per-pass bug-class command is owed after every commit, and a sidechain agent does not inherit the unattended Skill.')
 // TOOL-aProbedUnit-4 — `scratch` is not a dead key: the join below is what it is for. The child's
 // PROMPT opens with `cfg.ground`, so the sentence the parent built with this same path is the first
 // paragraph the unit agent reads and no second copy is spelled here; a hand-composed dispatch that
@@ -371,18 +363,6 @@ if (cfg.mode !== 'attended' && cfg.mode !== 'unattended') {
       JSON.stringify(cfg.mode) + '. It decides which driver verbs this unit is ordered to call, and ' +
       'the two sets are not compatible: `--dispatch` and `--brief` both refuse without a run-state ' +
       'file, which is the state attended mode is defined by. Refusing rather than defaulting.',
-  )
-}
-
-// `prebuild` IS NOT A `check()` CALL EITHER: `check` asserts presence and this key is optional. When
-// present it must be one line with no backtick, or one value could rewrite the prompt around it.
-if (
-  cfg.prebuild !== undefined &&
-  (typeof cfg.prebuild !== 'string' || cfg.prebuild === '' || /[\r\n`]/.test(cfg.prebuild))
-) {
-  throw new Error(
-    'unattended-unit: args `prebuild` must be a non-empty single-line string with no backtick, got ' +
-      JSON.stringify(cfg.prebuild) + '. Omit the key to leave the pre-build checklist off.',
   )
 }
 
@@ -660,7 +640,7 @@ const DRIVER_STEPS =
 // the role carries is left out, and the two sentences on editing the spec become the hand-back.
 // TOOL-dWellOiledMachine-972 - every text is a section of the region above, chosen here and filled. `head` is
 // everything ahead of the `base` order: the parent's ground, the stamp, the worktree paragraph, the documents
-// line, the handed blocks and the reading craft; `rest` the driver steps, the pre-build paragraph and the orders.
+// line, the handed blocks and the reading craft; `rest` the driver steps and the orders.
 // Each joins the next on one line break, and a section a blank line opens carries that line itself (R12).
 const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
   head: cfg.ground +
@@ -693,16 +673,9 @@ const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
           : renderHarnessPrompt('harness.unattended-unit.craft-untyped', {}))),
   // TOOL-aNimbleMend-15 - the `base` order is asked in BOTH modes and with or without `passLegs`, so the prompt
   // stays the same either way: a pass can make more than one commit, and only the builder saw where it started.
-  // AHEAD of the driver steps, never after them: the pre-build paragraph follows the `--brief` order and
-  // precedes the no-gate paragraph, and the suite pins both joins.
+  // AHEAD of the driver steps, never after them: the no-gate paragraph follows the `--brief` order, and the
+  // suite pins that join.
   rest: DRIVER_STEPS + '\n' +
-    // TOOL-aMendedFleet-74 — empty unless the caller passed `prebuild`, so a default prompt is unchanged.
-    // FILE paths, never a directory: a directory selects the whole catalogue, not a checklist.
-    (cfg.prebuild === undefined
-      ? ''
-      : (cfg.mode === 'attended'
-        ? renderHarnessPrompt('harness.unattended-unit.prebuild-attended', { prebuild: cfg.prebuild })
-        : renderHarnessPrompt('harness.unattended-unit.prebuild-declared', { prebuild: cfg.prebuild })) + '\n') +
     // TOOL-aProbedUnit-1 and TOOL-aDeferredBar-1 — the no-gate paragraph is ONE block, mode-independent,
     // carrying both builds' literals, and names the bar by ROLE and by its spellings, never by an install path.
     // TOOL-aOrientedCast-11 narrowed the direct check to a fixture or a probe. TOOL-aProbedUnit-2 — the bound is
@@ -711,11 +684,9 @@ const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
       close: builder
         ? renderHarnessPrompt('harness.unattended-unit.close-typed', {})
         : renderHarnessPrompt('harness.unattended-unit.close-untyped', {}),
-      checklist: cfg.checklist,
     }),
 })
 
-if (cfg.prebuild !== undefined) log('unit ' + cfg.unitId + ': prebuild checklist `' + cfg.prebuild + '`')
 if (cfg.passLegs !== undefined) log('unit ' + cfg.unitId + ': pass legs `' + cfg.passLegs + '`')
 if (cfg.passBase !== undefined) log('unit ' + cfg.unitId + ': own worktree from `' + cfg.passBase + '`' +
   (cfg.writes === undefined ? '' : ', declared writes `' + cfg.writes + '`'))

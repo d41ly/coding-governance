@@ -186,7 +186,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 56 (TOOL-dFurnishedOrders-8).
 # +7 for arm 57 (TOOL-dFurnishedOrders-5).
 # +5 for arm 58 (TOOL-dFurnishedOrders-15).
-FLOOR_ASSERTIONS=309
+# +5 for arm 59 (TOOL-dFurnishedOrders-4).
+FLOOR_ASSERTIONS=314
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2184,7 +2185,7 @@ print(t.split("\n### allowance\n\n", 1)[-1].split("\n\n", 1)[0].replace("\n", "|
   [ "$_t" = tspec ] && _want="- $MR/builds/tFix/spec/" || _want=none
   check_arm "arm 35 AC3 the $_t item's allowance block reads $_want" "$([ "$_a" = "$_want" ] && echo 1 || { printf '    %s\n' "$_a" >&2; echo 0; })"
   _a=$([ -n "$_w" ] && "$PY" -B -c 'import pathlib, sys
-print("\n### script\n\nnone\n\n### allow\n\nnone\n\n### return\n" in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))' "$FX/$_w")
+print("\n### script\n\nnone\n\n### allow\n\nnone\n\n### bug-classes\n" in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))' "$FX/$_w")
   check_arm "arm 35 1001 AC4 the $_t item, declaring neither, reads none under ### script and ### allow" "$([ "${_a%$'\r'}" = True ] && echo 1 || echo 0)"
   rm -f "$FX/$_w"
 done
@@ -2199,7 +2200,7 @@ sha = hashlib.sha256(text[text.index("\n## Task\n") + 1:].encode("utf-8")).hexdi
 line = m.group(0).replace("path=" + m.group(1), "path=" + rel).replace("task-sha=" + m.group(2), "task-sha=" + sha)
 dst.write_text(text.replace(m.group(0), line), encoding="utf-8", newline="\n")' "$FX/$A35W" "$A35K" "$MR/builds/tFix/prompts/${A35K##*/}" "$@"
 }
-write_cut35 '### script' '### return'
+write_cut35 '### script' '### bug-classes'
 (cd "$FX" && "$PY" -B "$FXK/handoff.py" check "$MR/builds/tFix/prompts/${A35K##*/}") >/dev/null 2>&1; _rc=$?
 check_arm "arm 35 1001 AC5 the work order without its ### script and ### allow blocks, re-hashed, passes check" \
    "$([ "$_rc" = 0 ] && ! grep -qxE '### (script|allow)' "$A35K" && echo 1 || echo 0)"
@@ -3964,6 +3965,84 @@ check_arm "arm 58 an arm table with no lead is refused naming the table" \
 check_arm "arm 58 AC2 a role redeclaring probe is one R2 line naming the role and the probe arm, exit 1" \
    "$([[ $A58 == *'redeclared 1'* ]] && echo 1 || echo 0)"
 [ "$A58" = $'shipped 1\ncomposed 1\ngraded 1\nleadless 1\nredeclared 1' ] || printf '    %s\n' "${A58//$'\n'/$'\n'    }"
+
+# ---- arm 59 (TOOL-dFurnishedOrders-4 AC1 AC3 AC4): the slot renderer and the `### bug-classes` slot of a unit's order,
+# ---- over a scaffolded fixture given the memory-tree kit's gotchas.py, one universal class and two others anchored on the
+# ---- same path. The builder's order is rendered over a spec the slice writes, printing `<case> <0|1>`:
+# ----   renderer    each state's block, and a RolesError naming the value for an unknown point and an unknown state
+# ----   filled      a spec naming one class hands `slot bug-classes · filled`, the universal and that class, never the other
+# ----   none        a spec with no sub-head, and an order handed no spec, hand `slot bug-classes · searched-empty`
+# ----   unknown     a spec naming no-such-class exits 1 naming the spec and the class, writing no file; and so does a bullet
+# ----               opening with no backticked name
+# ----   absent      with gotchas.py gone from the kit, `slot bug-classes · not-installed:` and the fallback
+# ---- The failing case, `render_handoff` appending the block for a filled slot alone, prints none 0 and absent 0: seen by
+# ---- the pass that wrote this over this slice, and owed at the close over the suite. WHAT IT DOES NOT CHECK: that the builder acts
+# ---- on a class it is handed, or that the spec names the right ones.
+build_fixture; _rc59=$?
+A59K="$FX/memory-tree"; [[ $FXK == */* ]] && A59K="$FX/${FXK%/*}/memory-tree"
+mkdir -p "$FX/$MR/builds/tFix/spec" "$FX/$MR/builds/tFix/prompts" "$FX/$MR/gotchas" && cp "$MT_SRC/gotchas.py" "$A59K/" || _rc59=2
+A59=$("$PY" -B -c 'import os, pathlib, subprocess, sys
+fx, kit, mt = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr = sys.argv[4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def refuse(*args):
+    try:
+        return "rendered " + lib.render_slot(*args)
+    except lib.RolesError as e:
+        return str(e)
+got = [lib.render_slot("map", "not-installed", "no renderer"), lib.render_slot("bug-classes", "filled", "x"),
+       lib.render_slot("map", "searched-empty", ""), refuse("maps", "filled", "x"), refuse("map", "empty", ""),
+       refuse("map", "filled", "")]
+say("renderer", got[:3] == ["### map\n\nslot map · not-installed: no renderer", "### bug-classes\n\nslot bug-classes · filled\n\nx",
+                            "### map\n\nslot map · searched-empty"]
+    and not any(g.startswith("rendered") for g in got[3:]) and "maps" in got[3] and "empty" in got[4], got)
+for name, more in (("named-one", ""), ("left-off", ""), ("every-time", "universal: true\n")):
+    (fx / mr / "gotchas" / (name + ".md")).write_text(
+        "---\nname: %s\ndescription: what %s is\nkind: class\n%s---\n\nFires on `AGENTS.md`.\n" % (name, name, more),
+        encoding="utf-8", newline="\n")
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+def render(classes, *more):   # None hands no spec, to the researcher, whose `reads` asks for none
+    (fx / spec).write_text("# TOOL-tFix-1\n\n## 4. Design\n%s\n### Rollout\n\n- `left-off` is prose here\n" % classes,
+                           encoding="utf-8", newline="\n")
+    role, handed = ("gov-researcher", "question=what is it") if classes is None else ("gov-builder", "spec=" + spec)
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", role, "--build", "tFix",
+                        "--unit", "TOOL-tFix-1", "--input", handed, *more],
+                       cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", ""), p.stderr.replace("\r", "")
+one = "\n### Bug classes\n\n- `named-one` — it can hit this\n"
+rc, out, err = render(one, "--stdout")
+block = out.partition("### bug-classes\n\n")[2]
+say("filled", rc == 0 and block.startswith("slot bug-classes · filled\n") and "- [ ] every-time (universal)" in block
+    and "- [ ] named-one (named)\n      what named-one is\n" in block and "left-off (" not in out, (rc, out, err))
+got = [render("", "--stdout"), render(None, "--stdout")]
+say("none", all(rc == 0 and out.count("### bug-classes\n\nslot bug-classes · searched-empty\n") == 1 for rc, out, _e in got), got)
+prompts = fx / mr / "builds/tFix/prompts"
+got = [render("\n### Bug classes\n\n- `no-such-class` — why\n"), render("\n### Bug classes\n\n- named-one, unquoted\n")]
+say("unknown", all(rc == 1 and spec in err and word in err for (rc, _o, err), word in zip(got, ("no-such-class", "unquoted")))
+    and not list(prompts.iterdir()), (got, list(prompts.iterdir())))
+(mt / "gotchas.py").unlink()
+rc, out, err = render(one, "--stdout")
+say("absent", rc == 0 and "slot bug-classes · not-installed: no memory-tree kit; read the spec\x27s ### Bug classes\n" in out,
+    (rc, out, err))
+' "$FX" "$FX/$FXK" "$A59K" "$MR" 2>&1); A59=${A59//$'\r'/}
+check_arm "arm 59 AC1 the slot renderer spells each state's block, and refuses an unknown point or state naming it" \
+   "$([ "$_rc59" = 0 ] && [[ $A59 == *'renderer 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 59 AC3 a spec naming one class hands its item after the universal's, and no class it does not name" \
+   "$([[ $A59 == *'filled 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 59 AC3 a spec naming none, and an order handed no spec, still carry the slot, searched-empty" \
+   "$([[ $A59 == *'none 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 59 AC4 an unknown class, or a bullet naming none, exits 1 naming the spec, and writes no file" \
+   "$([[ $A59 == *'unknown 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 59 AC3 with no gotchas.py in the memory-tree kit the slot is not-installed and names its fallback" \
+   "$([[ $A59 == *'absent 1'* ]] && echo 1 || echo 0)"
+[ "$A59" = $'renderer 1\nfilled 1\nnone 1\nunknown 1\nabsent 1' ] || printf '    %s\n' "${A59//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

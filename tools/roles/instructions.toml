@@ -36,6 +36,17 @@ help = "The bug classes a change's paths have met are read before the first chan
 owner = "dBoundRoles"
 
 [[unit]]
+tag = "unit.checklist.named"
+level = 5
+type = "directive"
+scope = ["role.gov-builder"]
+trigger = "Before a builder returns its commit"
+budget = "line"
+text = "MUST check the change against each bug class the work order's `### bug-classes` block carries."
+help = "The classes are the ones the unit's spec names, since the paths a change touches seldom select the class it goes on to hit."
+owner = "dFurnishedOrders"
+
+[[unit]]
 tag = "unit.checklist.for-diff"
 level = 5
 type = "pointer"

@@ -1517,12 +1517,6 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     before `--close`, where the fold commit lands first.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
-- **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
-  `gotchas.py --for-diff HEAD~1..HEAD`. It takes a COMMITTED range, so before the commit it prints
-  "touches no file", which reads like a clean checklist and is not one. Its stdout IS the checklist
-  and it exits 0 whenever it prints one, and 1 with a `HYGIENE gotchas:` line when it refuses the
-  range, so finish it rather than reading its status; a class already violated is the next pass. An adopter without that kit
-  follows whatever its own build method names.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
   `--plan <slug>`, which joins the README's roster against the tracked specs so a planned unit nobody
   specced reads MISSING. Out-of-session readers share `--liveness <slug>`. `--version` prints which

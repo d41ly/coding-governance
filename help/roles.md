@@ -52,7 +52,12 @@ reference; this page is the short version.
    the loop kit's `upstream.py rows` prints, then the line telling the agent to answer each row
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
    not supplied; for a role not reading it, `--upstream` is refused. A required input that is missing
-   or still a placeholder refuses by name. The prompt carries no charter text: the charter rides once, in the agent file.
+   or still a placeholder refuses by name. Every prompt rendered for a unit carries a `### bug-classes` block: the bug
+   classes the unit's spec lists under `### Bug classes`, each with its description and its record's path, after the
+   universal ones. Its `slot bug-classes ·` line reads `filled`, `searched-empty` where the spec names none, or
+   `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
+   render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
+   files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
    What a render hands for the spec, the brief and the session card is the policy key
    `roles.handoff-inputs`. Under `reference`, the default in every preset, `--input spec=<path>` and
    `--input prompt=<path>` are each handed as the fact line pinning the file's blob and one line

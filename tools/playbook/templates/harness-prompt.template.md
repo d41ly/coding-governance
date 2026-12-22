@@ -1790,18 +1790,9 @@
 <!-- slot: unit-id -->
 <!-- slot: brief -->
 
-## harness.unattended-unit.prebuild-attended
-<!-- units: message.harness.unattended-unit.prebuild-attended -->
-<!-- slot: prebuild -->
-
-## harness.unattended-unit.prebuild-declared
-<!-- units: message.harness.unattended-unit.prebuild-declared -->
-<!-- slot: prebuild -->
-
 ## harness.unattended-unit.orders
 <!-- units: message.harness.unattended-unit.orders -->
 <!-- slot: close -->
-<!-- slot: checklist -->
 
 ## harness.unattended-unit.close-typed
 <!-- units: message.harness.unattended-unit.close-typed -->

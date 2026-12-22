@@ -6,6 +6,7 @@
     python <prefix>/memory-tree/gotchas.py --report                # the counts the budget is measured on
     python <prefix>/memory-tree/gotchas.py --for-diff <base>..<head>   # STDOUT IS THE CHECKLIST
     python <prefix>/memory-tree/gotchas.py --for-paths [--base <rev>] <path>...   # the same checklist, no diff yet
+    python <prefix>/memory-tree/gotchas.py --for-names <name>...   # the checklist of exactly the named classes
     python <prefix>/memory-tree/gotchas.py --observe <class>|--all  # run a class's leg clean and planted, write `observed:`
     python <prefix>/memory-tree/gotchas.py --front-matter          # each class record's from: and its line, JSON
     python <prefix>/memory-tree/gotchas.py --leg-names             # LEG_MANIFEST's leg names, one per line
@@ -19,6 +20,11 @@ leg, the `observed:` line `--observe` writes, current at the plant's index blob 
 `--for-diff`'s STDOUT IS THE CHECKLIST. That is the point: a reviewer is handed the classes their
 diff can actually hit instead of being pointed at a catalogue and trusted to remember which entries
 apply. A checklist nobody can finish is not a checklist.
+
+A BUILDER'S CLASSES ARE NAMED, NEVER SELECTED (TOOL-dFurnishedOrders-4). `--for-names` prints the classes a
+spec names under `### Bug classes`, after the universals, and reads no anchor: the paths a change
+touches selected the class it went on to hit too rarely to be worth a run. A named class prints whether
+or not its gate holds; a name with no class record is refused.
 
 ANCHORS ARE DERIVED, NOT DECLARED. A record's anchors are the backtick-quoted path-like tokens in its
 body. An authored `anchors:` list is a second copy of what the body already says, and this catalogue
@@ -1123,6 +1129,29 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
     return 0
 
 
+def cmd_for_names(root: str, conf: dict, names) -> int:
+    """STDOUT IS THE CHECKLIST of exactly the named classes (TOOL-dFurnishedOrders-4 S3): every ungated
+    universal as `cmd_for_paths` prints it, then each named class once, in the order given. Selection is
+    by name, never by anchor. A name with no record, or whose record is not `kind: class`, raises `Problem`
+    before anything prints, so an unknown name is never an empty checklist."""
+    recs = records(root, conf["MEMORY_ROOT"])
+    by_name = {r["name"]: r for r in recs}
+    names = list(dict.fromkeys(names))
+    for name in names:
+        kind = by_name[name]["kind"] if name in by_name else None
+        if kind != "class":
+            raise Problem(f"gotchas: --for-names: {name}: "
+                          + (f"its record is kind: {kind}, not a class" if kind else "no record carries this name"))
+    legs = load_leg_names(root, conf) if any(r["kind"] == "class" and r["gate"] for r in recs) else None
+    blobs = read_plant_blobs(root, recs)
+    uni = [r for r in recs if r["kind"] == "class" and r["universal"] and r["name"] not in names
+           and derive_gate_status(r, legs, blobs)[0] != "gated"]
+    print(f"# recurring-bug-class checklist for {len(names)} named class(es) + {len(uni)} universal")
+    for r, how in [(r, "universal") for r in uni] + [(by_name[n], "named") for n in names]:
+        print(f"\n- [ ] {r['name']} ({how})\n      {r['description']}\n      {r['path']}")
+    return 0
+
+
 def derive_moved_invariants(recs: list, at_base: list, changed, paths, m: str) -> list:
     """The invariants a subject MOVED, to print as items (TOOL-aGraftedHelix-29): every record of kind
     `invariant` at either end whose path is in `changed`, and whose own path is one of `paths` or
@@ -1468,6 +1497,30 @@ def cmd_selftest() -> int:
         c5 = _scratch(t5, {"u.md": _rec("u", "d", "Applies everywhere. No machine gate.\n", universal=True)})
         cmd_write(t5, c5); run("git", "add", "-A", cwd=t5); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=t5)
         arm("a universal record needs no anchor", None, lambda: cmd_check(t5, c5))
+
+        # ---- TOOL-dFurnishedOrders-4 AC2 --for-names: by name, never by anchor. RED with the mode handed to
+        # ---- `cmd_for_paths`, which selects nothing by a bare name and exits 0 on an unknown one.
+        tn = os.path.join(base, "names"); os.makedirs(tn)
+        cn = _scratch(tn, {"good-class.md": GOOD,
+                           "other-class.md": _rec("other-class", "d", f"Fires on `{PFX}some-gate.sh`. No machine gate.\n"),
+                           "uni-class.md": _rec("uni-class", "d", "Applies everywhere. No machine gate.\n", universal=True),
+                           "old-class.md": _rec("old-class", "d", "Gone.\n", kind="superseded")})
+        arm("TOOL-dFurnishedOrders-4 --for-names prints the named class", "\n- [ ] good-class (named)\n      a real class\n"
+            "      memory/gotchas/good-class.md\n[rc=0]", lambda: cmd_for_names(tn, cn, ["good-class"]))
+        arm("TOOL-dFurnishedOrders-4 --for-names prints every universal first", "# recurring-bug-class checklist for 1 named "
+            "class(es) + 1 universal\n\n- [ ] uni-class (universal)\n", lambda: cmd_for_names(tn, cn, ["good-class"]))
+
+        def run_unnamed():
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                cmd_for_names(tn, cn, ["good-class"])
+            print(out.getvalue())
+            return 0 if "good-class (named)" in out.getvalue() and "other-class" not in out.getvalue() else 1
+        arm("TOOL-dFurnishedOrders-4 --for-names leaves off an unnamed class anchored on the same path", None, run_unnamed)
+        arm("TOOL-dFurnishedOrders-4 --for-names refuses an unknown name", "gotchas: --for-names: no-such-class: no record "
+            "carries this name", lambda: cmd_for_names(tn, cn, ["good-class", "no-such-class"]))
+        arm("TOOL-dFurnishedOrders-4 --for-names refuses a record that is no class", "gotchas: --for-names: old-class: its "
+            "record is kind: superseded, not a class", lambda: cmd_for_names(tn, cn, ["old-class"]))
 
         # 19 — the dead-anchor ADVISORY (TOOL-aMendedFleet-23): one live anchor, one dead, exit 0.
         td = os.path.join(base, "dead"); os.makedirs(td)
@@ -2272,6 +2325,11 @@ def main(argv: list) -> int:
                 print("usage: gotchas.py --for-paths [--base <rev>] <path>...")
                 return 2
             return cmd_for_paths(root, conf, args, base=base)
+        if mode == "--for-names":
+            if len(argv) < 3:
+                print("usage: gotchas.py --for-names <name>...")
+                return 2
+            return cmd_for_names(root, conf, argv[2:])
         if mode == "--observe" and len(argv) == 3:
             return cmd_observe(root, conf, argv[2])
         if mode == "--front-matter" and len(argv) == 2:
@@ -2279,7 +2337,7 @@ def main(argv: list) -> int:
         if mode == "--leg-names" and len(argv) == 2:
             return cmd_leg_names(root, conf)
         print("usage: gotchas.py [--check|--check-with-ids|--write|--report|--for-diff <range>|"
-              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--front-matter|--leg-names|--selftest]")
+              "--for-paths [--base <rev>] <path>...|--for-names <name>...|--observe <class|--all>|--front-matter|--leg-names|--selftest]")
         return 2
     except Problem as exc:
         print(f"HYGIENE {exc}")

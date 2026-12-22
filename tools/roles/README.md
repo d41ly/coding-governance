@@ -407,11 +407,19 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
-carry none. THE BOUNDS: `roles_lib.FRAME_LIST_BOUND` is 12, pinned from the night pass two's "at most twelve
+carry none. THE SLOTS AN OPTIONAL COMPONENT FILLS (TOOL-dFurnishedOrders-4): `roles_lib.render_slot(point, state, body)`
+is the one spelling of such a block, `### <point>` and then `slot <point> · <state>`, the point one of
+`ORDER_SLOTS` and the state one of `SLOT_STATES`: `filled`, a blank line and the body after it; `searched-empty`; or
+`not-installed: <fallback>`. Any other point or state is a RolesError. `### bug-classes` is the first: every order
+rendered for a unit carries it, over the classes the spec `--input spec=` hands lists under its `### Bug classes`
+(`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A class
+that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
+WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
+THE BOUNDS: `roles_lib.FRAME_LIST_BOUND` is 12, pinned from the night pass two's "at most twelve
 seams". `### framing:population`'s entries are its lines opening with `- `; past the bound it renders its
 text up to the thirteenth entry and closes with `… and <n> more; the full list is <the prompt writer's
 transcript>`. A population adds `### row contract` (per member, id, evidence of search, a verdict from the
@@ -1041,7 +1049,7 @@ default to:
   unit the playbook kit's `read_units` reads, and prints one note calling the join unarmed where that
   kit does not resolve. This kit's `instructions.toml` holds the units gov's entries name:
   `unit.orient.producer`, `unit.orient.verifier-cold`, `unit.orient.reader`,
-  `unit.checklist.for-paths` and `unit.checklist.for-diff`.
+  `unit.checklist.for-paths`, `unit.checklist.for-diff` and the build entry's `unit.checklist.named`.
 - An `experiment` entry carries a `[workflow.experiment]` table, refused on any other: `cases`, a
   tracked file; `variants`, distinct words; `fan`, from 1 to the agent limit; exactly one of
   `scorer`, an `INSTANCES` key of the workflows kit's `replay_scorer.py` (a note where that kit does
@@ -1064,7 +1072,7 @@ key holds.
 | reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | unit.orient.reader | — | — | — | — |
 | spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit | panel | none | unit.orient.verifier-cold | — | — | — | — |
-| build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.named | unit.orient.producer | — | — | — | — |
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |

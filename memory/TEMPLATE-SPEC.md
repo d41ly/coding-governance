@@ -155,7 +155,10 @@ an absent region cannot be told from a spec nobody has recorded against.
 - **Recurring §4 sub-heads** — use these names, don't invent synonyms: `### Data model` ·
   `### Inventory` (name every identifier the unit will MINT, and where this repo declares naming
   cells, name each one beside the cell that grades it) · `### Migration` · `### Rollout` ·
-  `### Files touched (estimate)` · `### Alternatives rejected`.
+  `### Files touched (estimate)` · `### Bug classes` · `### Alternatives rejected`. `### Bug classes` holds one
+  bullet per class, `` - `<name>` — <why this unit can hit it> ``, `<name>` the `name` key of a `kind: class`
+  record chosen from `memory/gotchas/INDEX.md`; the builder's work order carries exactly those, and a name
+  with no such record refuses its render. A unit that names none leaves the sub-head out.
 - **A watched path brings its manifest.** Where the project keeps a kickoff manifest, a unit that
   edits a path the manifest's `watch:` line names lists the manifest under
   `### Files touched (estimate)` as well, with its `last-audit` re-stamp named beside it. The

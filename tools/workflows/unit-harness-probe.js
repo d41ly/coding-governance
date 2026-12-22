@@ -4,7 +4,7 @@ const fs = require('fs')
 const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const base = { repo: '/tmp/r', slug: 'tBFix', unitId: 'A-tBFix-1', specPath: 's1', briefPath: 'b1', driver: 'bash d.sh',
-  ground: 'G under /tmp/s', checklist: 'python g.py', scratch: '/tmp/s', mode: 'attended' }
+  ground: 'G under /tmp/s', scratch: '/tmp/s', mode: 'attended' }
 const label = 'tBFix · A-tBFix-1 · build'
 // Evaluates the whole harness with a stub `agent()` that counts its spawns, and returns that count, the labels and the result.
 async function runUnit(extra, answer) {

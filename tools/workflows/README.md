@@ -46,7 +46,7 @@ an install from before that migrates them the way the build harness migrated at 
 render and skip the template.
 
 **Edit the template, never the render.** The build harness names install paths: the driver,
-the bug-class checklist, the build-index generator `gen_build_index.py` its spec commit runs, the
+the spec commit's bug-class checklist, the build-index generator `gen_build_index.py` that commit runs, the
 review sub-workflow it awaits and the child it hands the caller. A
 workflow script has no filesystem when it runs, so it cannot find its siblings, and apply would
 write a shipped copy verbatim, naming this repo's `tools/` layout in every adopter. So the kit

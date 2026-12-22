@@ -86,3 +86,18 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T04:58:32Z dispatch · item 83bf0088 TOOL-dFurnishedOrders-4 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-builder.agent.md tools/memory-tree/gotchas.py tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/BUILD-METHOD.template.md tools/memory-tree/kit.toml tools/memory-tree/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.test.sh tools/workflows/kit.toml tools/workflows/README.md tools/unattended/SKILL.template.md tools/unattended/VERBS.template.md tools/unattended/kit.toml tools/unattended/README.md tools/unattended/adopt-unattended.sh tools/govkit/steps/retired_dispatch_args.py memory/TEMPLATE-SPEC.md memory/guides/BUILD-METHOD.md memory/guides/UNATTENDED-VERBS.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T04:58:35Z brief · item TOOL-dFurnishedOrders-4 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T05:06:46Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 8/124 · 20261222T050646Z-a8570d
+
+2026-12-22T05:06:46Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason tools/workflows/instructions.toml tools/playbook/templates/harness-prompt.template.md tools/roles/instructions.toml tools/roles/workflows.toml tools/roles/render_agents.py tools/unattended/adopt-unattended.test.sh
+2026-12-22T05:18:36Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 9/124 · 20261222T051836Z-5f1482
+
+2026-12-22T05:18:36Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason tools/workflows/unit-harness-probe.js
+2026-12-22T05:42:08Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 10/124 · 20261222T054208Z-f083c1
+
+2026-12-22T05:42:09Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason memory/guides/SESSION-KICKOFF.md
+2026-12-22T05:47:55Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 11/124 · 20261222T054755Z-93e0f5
+
+2026-12-22T05:47:55Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-builder.agent.md tools/memory-tree/gotchas.py tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/BUILD-METHOD.template.md tools/memory-tree/kit.toml tools/memory-tree/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.test.sh tools/workflows/kit.toml tools/workflows/README.md tools/unattended/SKILL.template.md tools/unattended/VERBS.template.md tools/unattended/kit.toml tools/unattended/README.md tools/unattended/adopt-unattended.sh tools/govkit/steps/retired_dispatch_args.py memory/TEMPLATE-SPEC.md memory/guides/BUILD-METHOD.md memory/guides/UNATTENDED-VERBS.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md memory/builds/dFurnishedOrders/build
+2026-12-22T05:48:50Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 12/124 · 20261222T054850Z-e27fb4
+
+2026-12-22T05:48:50Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason .claude/skills/unattended/SKILL.md

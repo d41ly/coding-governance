@@ -1312,7 +1312,7 @@ d=$(printf '%s\n' "$o" | grep '^RESULT ' | sed 's/.*"dispatch"://')
 has    "AC8 dispatch.args carries the repo" "$d" '"repo":"/tmp/r"'
 has    "AC8 dispatch.args carries the slug" "$d" '"slug":"tBFix"'
 has    "AC8 dispatch.args carries the driver" "$d" '"driver":"bash '"${PFX}${UNATTENDED}/unattended.sh"'"'
-has    "AC8 dispatch.args carries the bug-class checklist" "$d" '"checklist":"python '"${PFX}${MT_KIT}/gotchas.py"' --for-diff HEAD~1..HEAD"'
+hasnt_ "AC8 dispatch.args hands out no bug-class command, the spec naming its classes (TOOL-dFurnishedOrders-4)" "$d" '"checklist":'
 has    "AC8 dispatch names the three per-unit fields and only those" "$d" '"perUnit":["unitId","specPath","briefPath"]'
 hasnt_ "AC8 the child never receives the roster list" "$d" '"roster"'
 
@@ -1362,7 +1362,7 @@ has "passLegs: ...under the key the child reads — attended" "$d" '"passLegs":"
 # `--<verb> <slug>` and never the bare word: the attended text NAMES three of these verbs in the
 # sentence explaining that they are unavailable, and an arm aimed at the word would fail on the
 # explanation. That trap is already recorded against the attended preamble arm above.
-CHILD_ARGS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","mode":"%s"}'
+CHILD_ARGS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","mode":"%s"}'
 printf -v _wfj "$CHILD_ARGS" unattended; childU=$(run_wf "$_wfj" '{}' "$C")
 printf -v _wfj "$CHILD_ARGS" attended; childA=$(run_wf "$_wfj" '{}' "$C")
 norun_out=''
@@ -1413,10 +1413,10 @@ for verb in $norun_verbs; do
 done
 # AND THE MODE IS A CLOSED SET IN THE CHILD TOO. A typo silently selecting the unattended text by
 # default is this same defect wearing a different hat, so the child refuses rather than defaults.
-o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","mode":"atttended"}' '{}' "$C")
+o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","mode":"atttended"}' '{}' "$C")
 has "F2 the child REFUSES a mode outside the closed set" "$o" "THROW"
 has "F2 ...and names the value it was given" "$o" '"atttended"'
-o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK"}' '{}' "$C")
+o=$(run_wf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. "}' '{}' "$C")
 has "F2 the child REFUSES an absent mode rather than defaulting one" "$o" "THROW"
 # TOOL-aProbedUnit-4 — the child refuses without `scratch`, and refuses a `ground` that does not
 # NAME the scratch it was handed: the sentence reaches the unit agent through the parent's ground
@@ -1428,35 +1428,25 @@ o=$(run_wf "$(printf "$CHILD_ARGS" unattended | sed 's#"ground":"G. goes under /
 has "scratch: the child REFUSES a ground that names no scratch" "$o" "names no \`/tmp/s\`"
 has "scratch: the child prompt opens with the ground that names it" "$childU" "prompt:build:G. goes under /tmp/s. "
 
-# TOOL-aMendedFleet-74 — `prebuild` is OPTIONAL and DARK. With it, the paragraph sits between the
-# driver steps and the no-gate paragraph (the two joins pin both neighbours) and a log line names it;
-# attended mode gets the paragraph and still no recording-verb order. Without it nothing appears:
-# the base child read no such key, so its absence is the base prompt. The value is refused before
-# any spawn unless it is a non-empty one-line string with no backtick. TOOL-dWellOiledMachine-972 - each join reads
-# the rendered prompt: the steps section ends on its value lines, the driver, slug, unit and brief, and the
-# paragraph on its command's (spec 968 R3). Staged break: a prompt whose prebuild paragraph loses a line reds both.
-CHILD_PB='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","prebuild":%s,"mode":"%s"}'
-o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' unattended)" '{}' "$C")
-has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. bash drv.sh tBFix A-tBFix-1 b1 Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
-has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. PB --for-paths NO GATE, SUITE OR BAR RUNS"
-has "prebuild: the log names the unit and the command" "$o" "log:unit A-tBFix-1: prebuild checklist \`PB --for-paths\`"
-o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' attended)" '{}' "$C")
-has "prebuild: the ATTENDED prompt carries the paragraph" "$o" "Once your write set is written down, and before you write any code, run \`PB --for-paths\`"
-hasnt_ "prebuild: ...and still no --dispatch order" "$o" "--dispatch tBFix"
-hasnt_ "prebuild absent: no paragraph in the UNATTENDED prompt" "$childU" "Once your write set is"
-hasnt_ "prebuild absent: no paragraph in the ATTENDED prompt" "$childA" "Once your write set is"
-hasnt_ "prebuild absent: no log line" "$childU" "prebuild checklist"
-for v in 7 '""' '"a\nb"' '"a`b"'; do
-  o=$(run_wf "$(printf "$CHILD_PB" "$v" unattended)" '{}' "$C")
-  has "prebuild: the child REFUSES $v" "$o" "THROW unattended-unit: args \`prebuild\`"
-  hasnt_ "prebuild: ...before any spawn for $v" "$o" "agent:build"
+# ---- TOOL-dFurnishedOrders-4 AC5: the two retired keys are refused before any spawn, each naming itself and the upgrade
+# ---- step that retires it, and the prompt orders the change checked against the spec's named classes. The failing case is
+# ---- a child that ignores the key, under which all six refusal rows red. The join row pins the no-gate paragraph right
+# ---- after the driver steps' value lines (spec 968 R3), where the retired paragraph stood.
+for v in checklist:unattended/retire-pass-checklist prebuild:review-harness/retire-prebuild; do
+  o=$(run_wf "$(printf "$CHILD_ARGS" unattended | sed "s#^{#{\"${v%%:*}\":\"CK\",#")" '{}' "$C")
+  has "FO4 the child REFUSES the retired key ${v%%:*}" "$o" "THROW unattended-unit: args \`${v%%:*}\` is retired"
+  has "FO4 ...naming the upgrade step ${v#*:}" "$o" "the upgrade step ${v#*:} finds every caller"
+  hasnt_ "FO4 ...before any spawn for ${v%%:*}" "$o" "agent:build"
 done
+has "FO4 the UNATTENDED prompt names the work order's bug-class block, else the spec's classes" "$childU" "in the \`### bug-classes\` block of your work order, or, where you were handed no such block, against each class your spec names under \`### Bug classes\`"
+has "FO4 ...and so does the ATTENDED prompt" "$childA" "in the \`### bug-classes\` block of your work order"
+has "FO4 the no-gate paragraph follows the driver steps" "$childU" "--path b1\`. bash drv.sh tBFix A-tBFix-1 b1 NO GATE, SUITE OR BAR RUNS"
 
 # TOOL-aNimbleMend-7 — `passLegs` is OPTIONAL and reaches the RETURN, never the prompt. With it and a
 # commit, the return's `nextAction` names the command and the sha and a log line names the command;
 # with no commit, a divergence included, there is no `nextAction`; absent, nothing appears. The
 # builder's prompt and spawn options are the same with and without it, so the pass stays gate-free.
-CHILD_PL='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","passLegs":%s,"mode":"unattended"}'
+CHILD_PL='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","passLegs":%s,"mode":"unattended"}'
 # TOOL-aNimbleMend-15 — the command arrives with NO base and the child appends the commit the builder
 # says it started from, as a THIRD sha here so neither the pass commit nor a relative rev can pass for it.
 PL_OK='{"build":{"committed":true,"sha":"abc1234","base":"def5678","why":"","summary":"s"}}'
@@ -1503,7 +1493,7 @@ done
 # TOOL-dFreeFlow-3 AC6 AC7 AC8 — `fold` is returned on a committed pass whose `sha` is a commit and whose
 # `specPath` lies in its own build folder, and never otherwise. Its range opens at `passFrom`, the base
 # `nextAction` reads, so `nextAction` keeps every byte. RED with `fold` deleted from the return.
-CHILD_FF3='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"%s","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","mode":"unattended"%s}'
+CHILD_FF3='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"%s","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","mode":"unattended"%s}'
 FF3_SHA=1111111111111111111111111111111111111111
 FF3_BASE=2222222222222222222222222222222222222222
 FF3_SPEC='mem/builds/tBFix/spec/s1.md'
@@ -2523,7 +2513,7 @@ has    "BT3-AC7 the render carries the engine version 1.13" "$(sed -n '3p' "$F")
 # ================================== TOOL-dPolishedVitrine-1 — THE HARNESS IS RENDERED AT INSTALL
 # The harness shipped as an ENGINE file, and apply writes those verbatim, so every install path it
 # spelled reached a tree installed at another prefix naming files that tree does not have: the
-# driver, the bug-class checklist, the review sub-workflow it awaits and the child it hands out.
+# driver, the spec commit's checklist, the review sub-workflow it awaits and the child it hands out.
 # Both adopters measured when this landed install at `scripts`, and both install the memory-tree kit
 # FLAT. So the fixture carrying the weight is the flat one: a fix that derived only the prefix passes
 # a nested layout and still names a checklist script the flat one does not have.
@@ -2533,8 +2523,11 @@ has    "BT3-AC7 the render carries the engine version 1.13" "$(sed -n '3p' "$F")
 # in an adopter. The expected values are TYPED per layout and never read back out of a render: an
 # expectation derived by the same derivation it grades agrees with whatever that derivation did.
 #
+# ARM (iv) READS THE RENDERED SCRIPT, not its return (TOOL-dFurnishedOrders-4): the hand-out carries no checklist, and
+# the one command naming the memory-tree kit on every route is the spec commit's own, spelled in the file.
+#
 # ARM (v) IS THE CLASS ARM and the independent oracle. Every `.js`, `.sh` and `.py` path the harness
-# emits, in its trace or its return, has to be one `git ls-files` answers for in the fixture. The
+# emits, in its trace, its return or arm (iv)'s command, has to be one `git ls-files` answers for in the fixture. The
 # other four arms name the four sites this unit knows about; this one catches a fifth nobody named.
 #
 # TWO NEGATIVE CONTROLS keep the five arms honest on every run, because an arm only ever seen to pass
@@ -2599,7 +2592,7 @@ read_field() { # json · dotted key -> the value, or an empty line
   node -e 'let v = JSON.parse(process.argv[1]); for (const k of process.argv[2].split(".")) v = v == null ? v : v[k]; console.log(v == null ? "" : v)' "$1" "$2"
 }
 check_layout() { # label · dir · kit dir · tool root · checklist dir · five expected verdicts, G or R
-  local label=$1 d=$2 kd=$3 tr=$4 mt=$5 want=$6 o res toks tok miss="" pop got="" k g w
+  local label=$1 d=$2 kd=$3 tr=$4 mt=$5 want=$6 o res cl toks tok miss="" pop got="" k g w
   o=$(run_wf "$UNITS" "$(returns CONVERGED 0)" "$d/$kd/unattended-build.js")
   res=$(printf '%s\n' "$o" | sed -n 's/^RESULT //p')
   # A HARNESS THAT DID NOT RETURN CANNOT BE GRADED. Five reds from a throw would satisfy a negative
@@ -2612,10 +2605,11 @@ check_layout() { # label · dir · kit dir · tool root · checklist dir · five
   printf '%s\n' "$o" | grep -qxF "workflow:$kd/tier2-review.js" && got="${got}G" || got="${got}R"
   [ "$(read_field "$res" dispatch.scriptPath)" = "$kd/unattended-unit.js" ] && got="${got}G" || got="${got}R"
   [ "$(read_field "$res" dispatch.args.driver)" = "bash ${tr}${UNATTENDED}/unattended.sh" ] && got="${got}G" || got="${got}R"
-  [ "$(read_field "$res" dispatch.args.checklist)" = "python $mt/gotchas.py --for-diff HEAD~1..HEAD" ] && got="${got}G" || got="${got}R"
+  cl=$(sed -n "s/^  : '\\(python [^ ]*gotchas\\.py --for-diff HEAD~1\\.\\.HEAD\\)'\$/\\1/p" "$d/$kd/unattended-build.js")
+  [ "$cl" = "python $mt/gotchas.py --for-diff HEAD~1..HEAD" ] && got="${got}G" || got="${got}R"
   # The population is every path-shaped token in the whole output, NOT the four sites above, and its
   # size is asserted: fewer than four means the extraction found nothing to grade.
-  toks=$(printf '%s\n' "$o" | grep -v '^promptjson:' | grep -oE '(^|[^A-Za-z0-9_./~-])[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.(js|sh|py)' \
+  toks=$(printf '%s\n%s\n' "$o" "$cl" | grep -v '^promptjson:' | grep -oE '(^|[^A-Za-z0-9_./~-])[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.(js|sh|py)' \
          | sed -E 's#^[^A-Za-z0-9_.-]##' | sort -u)
   pop=$(printf '%s\n' "$toks" | grep -c . || true)
   while IFS= read -r tok; do
@@ -2628,7 +2622,7 @@ EOF
   set -- "(i) the AUDIT stage awaits $kd/tier2-review.js" \
          "(ii) dispatch.scriptPath is $kd/unattended-unit.js" \
          "(iii) dispatch.args.driver runs ${tr}${UNATTENDED}/unattended.sh" \
-         "(iv) dispatch.args.checklist runs $mt/gotchas.py" \
+         "(iv) the spec commit's checklist runs $mt/gotchas.py" \
          "(v) all $pop emitted js/sh/py path(s) are tracked in the layout"
   for k in 1 2 3 4 5; do
     g=${got:k-1:1}; w=${want:k-1:1}; n=$((n+1))
@@ -2641,7 +2635,7 @@ EOF
   done
   if [ "$got" != "$want" ]; then
     echo "     driver    '$(read_field "$res" dispatch.args.driver)'"
-    echo "     checklist '$(read_field "$res" dispatch.args.checklist)'"
+    echo "     checklist '$cl'"
     echo "     untracked:${miss:- none}"
   fi
 }
@@ -2923,41 +2917,8 @@ sed -i 's|{{MEMORY_TREE_DIR}}/gotchas.py|{{TOOL_ROOT}}memory-tree/gotchas.py|' "
 run_layout "$HF" scripts/$WFK --render >/dev/null
 check_layout "PV-AC6 the prefix-only half-fix:" "$HF" scripts/$WFK scripts/ scripts GGGRR
 
-# ---- PV-AC12: THE TWO CARRIERS OF ONE COMMAND AGREE. The build harness hands each child the
-# ---- bug-class checklist, and the unattended Skill tells the run to execute the same checklist.
-# ---- Each kit derives the path with ITS OWN copy of the probe, because kits install separately and
-# ---- share no code — and two copies of one derivation drift apart without anyone deciding to change
-# ---- either. So this arm renders BOTH in one layout, through each kit's own renderer, and compares
-# ---- the two commands they produce, rather than trusting two sources to stay alike.
 UK="$ROOT/$KIT_REL/unattended"
 if [ -f "$UK/adopt-unattended.sh" ]; then
-  for shape in flat nested; do
-    X="$LAY/carriers-$shape"
-    case $shape in flat) gp=scripts/gotchas.py ;; *) gp=scripts/$MTK/gotchas.py ;; esac
-    build_layout "$X" scripts/$WFK scripts/$UNK "$gp"
-    cp "$UK/adopt-unattended.sh" "$UK/unattended.sh" "$UK/lib-unattended.sh" "$UK/check-unattended.sh" \
-       "$UK"/*.template.md "$X/scripts/$UNK/"
-    # The durable-restart carrier pair is DECLARED (TOOL-dDerivedDocket-5 S1): with the switch at its
-    # default `on` the adopter keeps both placeholders standing and refuses to install the Skill, so a
-    # conf without them compared the harness's command against an empty string. Distinct from the
-    # keepalive pair, which S2 refuses as a carrier.
-    printf 'MEMORY_ROOT=memory\nLANDER="true"\nKEEPALIVE_CREATE="c"\nKEEPALIVE_DELETE="d"\nKEEPALIVE_INTERVAL="i"\nRESUME_SCHEDULE_CREATE="rc"\nRESUME_SCHEDULE_DELETE="rd"\n' \
-      > "$X/.unattended.conf"
-    ( cd "$X" && git add -A )
-    run_layout "$X" scripts/$WFK --render >/dev/null
-    ( cd "$X" && bash scripts/$UNK/adopt-unattended.sh >/dev/null 2>&1 )
-    o=$(run_wf "$UNITS" "$(returns CONVERGED 0)" "$X/scripts/$WFK/unattended-build.js")
-    hc=$(read_field "$(printf '%s\n' "$o" | sed -n 's/^RESULT //p')" dispatch.args.checklist)
-    sc=""
-    [ -f "$X/.claude/skills/unattended/SKILL.md" ] && \
-      sc=$(grep -oE 'python [^ ]*gotchas[.]py --for-diff HEAD~1[.][.]HEAD' "$X/.claude/skills/unattended/SKILL.md" | head -1)
-    n=$((n+1))
-    if [ -n "$hc" ] && [ "$hc" = "$sc" ]; then
-      echo "ok   PV-AC12 $shape: the harness and the Skill name one checklist command -- $hc"
-    else
-      echo "FAIL PV-AC12 $shape: the harness hands out '$hc' and the Skill tells the run '$sc'"; st=1
-    fi
-  done
   # ---- RA6-1, RA6-2 (TOOL-dRenderedAnchor-6): A RENAMED KIT BEHIND A RECEIPT. govkit homes the
   # ---- review-harness kit by its entry id, so the protocol and the Skill cited harnesses at the tool
   # ---- root plus gov's home, which the install does not hold. One layout: the kit at `scripts/rh`,
@@ -3076,7 +3037,7 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
   ra7_l=${o%$'\n'rc=*}; ra7_l=${ra7_l##*$'\n'}
   same "RA7-4 ...and the resolver's reason is the last line it prints" "$ra7_l" "resolve_python: tried: python3 python py"
 else
-  echo "SKIP PV-AC12 -- no unattended adopter at $UK, so the two carriers were NOT compared on this run, and RA6-1, RA6-2 and RA7-1 to RA7-4 did not run"
+  echo "SKIP RA6-1 -- no unattended adopter at $UK, so RA6-1, RA6-2 and RA7-1 to RA7-4 did not run"
 fi
 
 # ---- TOOL-aGraftedHelix-16: THE SPEC COMMIT BLOCK, RUN FOR REAL. Every GH15 arm grades the stage through
@@ -4413,7 +4374,7 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # over it, 326 at 1d8530e7 (TOOL-aWokenSentinel-21) — at ~10 % headroom, rounded down, because the
 # pass that wrote this line may not run the suite; the first green under GATE_SELFTESTS=1 or
 # run-selftests.sh --kit <prefix>/workflows confirms the executed count against it. The inline
-# `n=$((n+1))` sites — the PV-AC12 branch's among them, the one region that can SKIP — are not in
+# `n=$((n+1))` sites — the RA6 branch's among them, the one region that can SKIP — are not in
 # the static count, so it is a LOWER bound on what a green run executes. Lower it in a reviewed
 # diff or not at all.
 # On the origin/main side: TOOL-aEvidencedLens-8 raised it by the 17 static sites its arms added (478 to
@@ -4489,7 +4450,7 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # still. Not measured by a run: the pass that wrote it runs no suite.
 # RAISED 658 -> 667 by TOOL-dRenderedAnchor-6: its 9 static sites, counted by hand off the RA6 block —
 # RA6-1's three counts and its check mode's two, RA6-2's three counts and its --check. Each runs once,
-# inside the unattended-adopter guard PV-AC12 shares. Not measured by a run: the pass that wrote it
+# inside the unattended-adopter guard. Not measured by a run: the pass that wrote it
 # runs no suite.
 # RAISED 667 -> 686 by TOOL-dRenderedAnchor-7: its 19 static sites, counted by hand off the RA6 and RA7
 # blocks — RA6-1's re-run count and exit (2), RA7-1's line and exit (2), RA7-2's suppressed run (3) and
@@ -4581,7 +4542,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1141 -> 1144 by TOOL-dQuickFold-5: its 6 `QF5` rows, AC6's one and AC7's five, in place of the three QF2
 # AC2 rows. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1144
+# LOWERED 1144 -> 1135 by TOOL-dFurnishedOrders-4: the 16 `prebuild` rows and the two PV-AC12 rows go with what they
+# read, and its 9 `FO4` rows stand in. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1135
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

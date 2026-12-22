@@ -37,20 +37,14 @@ writes: none
 
 ### Method slices
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:184-235
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:183-228
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
 **Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
-
-```bash
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
-```
-
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+`passes-committed`; the subject line joins the pass to its unit. The builder checks its change
+against the classes its spec names, its work order's `### bug-classes` block.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
@@ -89,7 +83,7 @@ code; nothing in either script refuses a pass. What refuses is `--dispatch` at t
 on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
 refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 
-#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:342-370
+#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:335-363
 
 Reached from M5's "no existing seam fits", and only there. A build whose specs already name a solution passes
 through unchanged; one started from an owner's prose does not, because nobody has chosen yet.
