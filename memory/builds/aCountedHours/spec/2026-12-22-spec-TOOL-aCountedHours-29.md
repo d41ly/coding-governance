@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-29 — the frame command belongs to one caller and one work order
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
 
 <!-- gen:spec-records -->
 
