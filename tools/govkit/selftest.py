@@ -6124,12 +6124,12 @@ def check_retired_args_step(tmp: pathlib.Path,
 
     lone = tmp / "ra-lone"
     lib = KIT_DIRS["memory-tree"] / "tree_lib.py"
-    for src, dest in ((step_py, lone / "govkit" / "steps" / step_py.name),
-                      (HERE / "upgrade_steps.py", lone / "govkit" / "upgrade_steps.py"),
+    for src, dest in ((step_py, lone / HERE.name / "steps" / step_py.name),
+                      (HERE / "upgrade_steps.py", lone / HERE.name / "upgrade_steps.py"),
                       (lib, lone / lib.parent.name / lib.name)):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
-    step_py = lone / "govkit" / "steps" / step_py.name
+    step_py = lone / HERE.name / "steps" / step_py.name
     w = run_step("witness", "checklist")
     check("[dFO-35 AC3] a step whose govkit.py is missing exits 1 naming that file and scans nothing",
           w.returncode == 1 and "govkit.py" in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
