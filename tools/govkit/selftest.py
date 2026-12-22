@@ -6049,8 +6049,11 @@ def check_retired_args_step(tmp: pathlib.Path,
     TOOL-dFurnishedOrders-35 AC1 AC3: nor a kit's own files, on a second target holding a copied kit, then a
     receipt, then gov's registry. The failing case: the kit-source and `kit.toml` rules dropped, so the kit's own
     file hits.
+    TOOL-dFurnishedOrders-36 AC1: nor a kit's own suites, on a third target whose receipt names none of them. The
+    failing case: the suite subtraction dropped, so the suite hits.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
-    command = "gotchas.py --for-diff HEAD~1..HEAD"
+    shipped = step_py
+    command ="gotchas.py --for-diff HEAD~1..HEAD"
     call = "// unattended-unit.js\nrun({ checklist: 'x' })\n"
 
     def run_step(verb: str, key: str) -> subprocess.CompletedProcess:
@@ -6133,6 +6136,39 @@ def check_retired_args_step(tmp: pathlib.Path,
     w = run_step("witness", "checklist")
     check("[dFO-35 AC3] a step whose govkit.py is missing exits 1 naming that file and scans nothing",
           w.returncode == 1 and "govkit.py" in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    shutil.copy2(HERE / "govkit.py", lone / HERE.name / "govkit.py")
+    broken = lone / pathlib.PurePosixPath(kit).name / "kit.toml"
+    broken.parent.mkdir()
+    broken.write_text("id =\n", encoding="utf-8", newline="\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-36 S1] a kit descriptor of gov's that does not parse refuses the step, naming it, before any scan",
+          w.returncode == 1 and broken.as_posix() in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    step_py = shipped
+
+    kit, suite_call = f"{PFX}{KIT_NAMES['workflows']}", '// unattended-unit.js\n{"checklist": "CK", "prebuild": true}\n'
+    rows = [{"path": f"{kit}/unattended-unit.js", "role": "engine", "source": f"{kit}/unattended-unit.js"},
+            {"path": "seeded.conf", "role": "seed", "source": f"{kit}/seeded.conf"}]
+    t = build_target(tmp, None, "ra-suites", {
+        ".governance/install.json": json.dumps({"files": rows}), rows[0]["path"]: suite_call,
+        f"{kit}/unattended-build.test.sh": suite_call})
+    for key in ("checklist", "prebuild"):
+        w = run_step("witness", key)
+        check(f"[dFO-36 AC1] a kit's own suite, which no receipt row names, is no call site for `{key}`",
+              w.returncode == 0 and "1 kit suite(s), 1 kit file(s) by receipt" in w.stdout, w.stdout + w.stderr)
+    script = f"{kit}/run-mine.js"
+    write_tracked(script, call)
+    w = run_step("witness", "checklist")
+    check("[dFO-36 AC1] an adopter's script beside the kit's suite is named, and it alone",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout,
+          w.stdout + w.stderr)
+    held = next(n for n in govkit_module().derive_withheld_names(KIT_DIRS["workflows"]) if not n.endswith(".test.sh"))
+    write_tracked(f"{kit}/{held}", suite_call)
+    write_tracked("scripts/own.test.sh", suite_call)
+    w = run_step("witness", "checklist")
+    check("[dFO-36 S1] a name the kit's descriptor withholds leaves the scan too, and an adopter's suite outside "
+          "every kit home stays, though a receipt row landed at the target's root",
+          "2 kit suite(s)" in w.stdout and "scripts/own.test.sh:2 " in w.stdout
+          and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
 
 
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
