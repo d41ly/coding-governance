@@ -9,6 +9,7 @@ acts-as: item
 shapes: per-unit
 reads: field.input.spec, field.card.route?, field.brief.non-goals?
 writes: product
+verifies: none
 rules: yagni, reuse, core, derive, verify, gate, docs, security, portable, tools
 slices: doc.build-method#m6-passes-commits-parallelism
 mandatory: for every unit built
@@ -17,7 +18,7 @@ never: edits a spec beyond its status header — scratch-guard.js role arm; writ
 return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 effort: high
 gates: lexicon naming predicates?
-budget: 12311
+budget: 12640
 ---
 
 You are a software engineer building ONE unit of a larger build: the one your task names, from its

@@ -53,7 +53,9 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       playbook kit's `layers.toml`, joined only where that register resolves and a `roles: note:`
       otherwise; an `acts-as` other than `item` or `cycle`. The summary counts the roles per layer
       and per `acts-as` value (TOOL-dBoundRoles-1). A `shapes` value that is no list of distinct
-      kinds of `roles_lib.WORKFLOW_KINDS` (TOOL-dBoundRoles-16 S5). THE FIELD JOIN (TOOL-dBoundRoles-20
+      kinds of `roles_lib.WORKFLOW_KINDS` (TOOL-dBoundRoles-16 S5). A `verifies` value that is neither
+      `none` alone nor a list of distinct classes of `roles_lib.VERIFY_CLASSES`, whether the class a verifier
+      names is the one its work order hands it ungraded (TOOL-dFurnishedOrders-5 S1). THE FIELD JOIN (TOOL-dBoundRoles-20
       S2): a `[[field]]` row of `role-row-schema.toml` naming no key here, a key no row names, or a row
       shaped other than its key, a `list`, `entries` or `class` key a `set`; a repository row whose
       `name` is not its tag's name; and the role composition's refusals, `check_core_fields`' among them
@@ -637,6 +639,10 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         if off or len(set(shapes)) != len(shapes):
             add_defect(p, "R2", "shapes '%s' is not a list of distinct kinds of %s"
                        % (keys["shapes"], " ".join(lib.WORKFLOW_KINDS)))
+        # TOOL-dFurnishedOrders-5 S1: what the role re-checks, which its `## Trust` block states
+        what = lib.check_role_verifies(keys.get("verifies"))
+        if what:
+            add_defect(p, "R2", what)
         if keys.get("agent", "true") not in ("true", "false"):
             add_defect(p, "R2", "agent '%s' is not true or false" % keys["agent"])
         if keys.get("agent", "true") == "true":
@@ -1079,9 +1085,10 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     except lib.RolesError as e:
         rows = False
         defects.append("roles: %s; R5 measures no static block" % e)
-    slice_mode = lib.SLICE_MODES[0]
+    slice_mode, posture = lib.SLICE_MODES[0], lib.ROLE_POSTURE
     try:
         slice_mode = lib.read_slice_mode(root)
+        posture = lib.read_role_posture(root)   # TOOL-dFurnishedOrders-5 S3: the `## Trust` block's two keys
     except lib.RolesError as e:
         rows = False
         defects.append("roles: %s; R5 measures no static block" % e)
@@ -1120,7 +1127,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
             continue   # a repository row renders no static block, its note above; its budget is graded as written
         try:
             block = lib.render_static_block(kit_dir, slot, r, memory_root, charter, None, granted.get(slot, ()),
-                                            (), rows, doc, role_slices[slot], slice_mode)
+                                            (), rows, doc, role_slices[slot], slice_mode, posture)
         except lib.RolesError:
             continue   # a rules tag or a body token that does not render: R4's or R5's defect, named above
         size = len(block.replace("\r", "").encode("utf-8"))
@@ -1183,7 +1190,8 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         keys, cited_keys, citations, unit_cites, n_routes = sorted(catalogue), set(), [], {}, 0
         for slot in parsed:
             try:
-                body, units, fields = lib.read_role_parts(kit_dir, slot, memory_root, granted.get(slot, ()))
+                body, units, fields = lib.read_role_parts(kit_dir, slot, memory_root, granted.get(slot, ()),
+                                                           posture)
             except lib.RolesError:
                 continue   # a role that does not render: R5's skip, its defect named above
             found = lib.scan_cited_keys(body + "\n\n" + fields, keys)

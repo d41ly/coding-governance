@@ -18,7 +18,8 @@ carrier of its charter, so the policy key `instructions.task-charter` keeps it o
 block holds `roles_lib.render_role`'s output, which closes the role with its
 `## Never`, `## Ceiling` and `## Return` sections, the gate legs the merged grant gives it, its
 `gates` field else the house file's `[gates]` row (TOOL-dBoundRoles-21 S6), handed in
-(TOOL-dBoundRoles-2 S6), and, under `## Charter`,
+(TOOL-dBoundRoles-2 S6), and its `## Trust` block under the policy keys `roles.trust` and
+`roles.verifier-context`, read once per render (TOOL-dFurnishedOrders-5), and, under `## Charter`,
 `roles_lib.render_charter_blocks` for the role: the practice lines its `rules` key cites, then
 the charter's carried section, `## Facts`, whole (TOOL-aOrientedCast-16), then, under `### Method slices`,
 the protocol sections its `slices` key names, their text or one pointer line each as the policy key
@@ -31,7 +32,8 @@ that does not read refuses, naming it. A pre-tag charter renders no
 index `.claude/roles.json`: every role with its `workflow`, `writes`, `agent` and `gates`, the gate legs
 the merged grant lets it run (empty where neither home names any), its `layer` and `acts-as`, which
 the playbook kit's layer check reads as data (TOOL-dBoundRoles-1 S6), its `shapes`, the list of workflow
-kinds it runs in (TOOL-dBoundRoles-16 S5), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
+kinds it runs in (TOOL-dBoundRoles-16 S5), its `verifies`, the list of input classes it re-checks, empty for a
+role that verifies nothing (TOOL-dFurnishedOrders-5), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
 section `roles_lib.render_role_section` composes, the hash a handoff's marker carries and the hooks kit's
 spawn guard compares (TOOL-dBoundRoles-6 S5), `harnesses`, the repo-relative
 scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld one printed and
@@ -188,7 +190,8 @@ def load_catalogue(kit_dir, target_root):
 
 
 def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, missing=(), rows=None,
-                      charter_doc="", gates=(), model=None, slices=(), mode=lib.SLICE_MODES[0]):
+                      charter_doc="", gates=(), model=None, slices=(), mode=lib.SLICE_MODES[0],
+                      posture=lib.ROLE_POSTURE):
     """One agent type's text: Claude keys, its effort, the trim, gov's two keys, then the body. `model`,
     where given, is the `model:` line's value, `roles_lib.resolve_role_model`'s for `claude-code`
     (TOOL-dBoundRoles-21 S5); else the role's declared one. The body is `roles_lib.render_static_block`'s,
@@ -197,13 +200,14 @@ def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, 
     each `Missing required unit:` line of `missing`, all in the agent file's own envelope; with `rows`
     None, the role first and the charter after it, unenveloped. `gates` is the role's granted gate legs,
     which its `## Ceiling` names. `slices` are the role's resolved protocol sections, `lib.resolve_slices`', and
-    `mode` how they render, `lib.read_slice_mode`'s."""
+    `mode` how they render, `lib.read_slice_mode`'s; `posture` the pair its `## Trust` block states,
+    `lib.read_role_posture`'s."""
     keys = dict(role["keys"], **({"model": model} if model is not None else {}))
     head = ["---"] + ["%s: %s" % (k, keys[k]) for k in CLAUDE_KEYS if k in keys]
     head += ["effort: %s" % effort, "omitClaudeMd: true", "workflow: %s" % keys.get("workflow", ""),
              "writes: %s" % keys.get("writes", ""), "---"]
     return "\n".join(head) + "\n" + lib.render_static_block(kit_dir, slot, role, memory_root, charter, notes,
-                                                            gates, missing, rows, charter_doc, slices, mode)
+                                                            gates, missing, rows, charter_doc, slices, mode, posture)
 
 
 def derive_harness_paths(workflows, tool_root, target_root):
@@ -289,8 +293,8 @@ def derive_effort_index(policy, roles, workflows, tool_root, target_root):
 
 def render_roles_index(roles, harnesses, policy, manifest, effort, role_shas):
     """The index bytes: every role's `workflow`, `writes`, `agent`, `gates`, `layer` and `acts-as`
-    (TOOL-dBoundRoles-1 S6), `shapes`, the kinds it runs in, a list (TOOL-dBoundRoles-16 S5), and
-    `role-sha`, its value in `role_shas` (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's
+    (TOOL-dBoundRoles-1 S6), `shapes`, the kinds it runs in, a list (TOOL-dBoundRoles-16 S5), `verifies`,
+    the input classes it re-checks, a list empty for `none` (TOOL-dFurnishedOrders-5 S4), and `role-sha`, its value in `role_shas` (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's
     path, `derive_effort_index`'s `effort`, and `classes`, each write class's folder as the library's
     `WRITE_FOLDERS` spells it, token and placeholder kept (TOOL-dBoundRoles-9 S2). A repository or scenario
     row of the composition carries `origin` beside them, `repository` or `scenario`, and an empty `role-sha`,
@@ -304,6 +308,7 @@ def render_roles_index(roles, harnesses, policy, manifest, effort, role_shas):
                                  "layer": r["keys"].get("layer", ""),
                                  "role-sha": role_shas[slot],
                                  "shapes": lib.parse_role_shapes(r["keys"].get("shapes")),
+                                 "verifies": lib.parse_role_verifies(r["keys"].get("verifies")),
                                  "workflow": r["keys"].get("workflow", ""),
                                  "writes": r["keys"].get("writes", "")},
                                 **({"origin": r["origin"]} if r.get("origin", "gov") != "gov" else {}))
@@ -376,14 +381,15 @@ def run_mode(mode, kit_dir, tool_root, target_root):
             cat["notes"].append(lib.UNRANKED_NOTE % exc)
         # TOOL-dFurnishedOrders-8 S4: the key once per render, and each role's slices, one its resolver cannot
         # place refusing the render before any file is written
-        mode = lib.read_slice_mode(target_root)
+        slice_mode = lib.read_slice_mode(target_root)
+        posture = lib.read_role_posture(target_root)   # TOOL-dFurnishedOrders-5 S3: the two trust keys, once too
         slices = lib.resolve_role_slices(target_root, {s: cat["roles"][s] for s in agents}, kit_dir, cat["notes"])
         # PLAY-dOrderedCharter-11 S4: every agent type's load set and static block, ONE check before writing;
         # the block is the whole one its `budget` prices, charter included (TOOL-dBoundRoles-15 §8 F7)
         refused, gate = lib.check_load_set(target_root, kit_dir, [
             (slot, len(lib.render_static_block(kit_dir, slot, cat["roles"][slot], cat["memory_root"],
                                                cat["charter"], None, granted.get(slot, ()), (), rows,
-                                               cat["charter_doc"], slices[slot], mode).encode("utf-8")))
+                                               cat["charter_doc"], slices[slot], slice_mode, posture).encode("utf-8")))
             for slot in agents])
         if refused:
             raise lib.RolesError("\n".join(gate))
@@ -396,13 +402,14 @@ def run_mode(mode, kit_dir, tool_root, target_root):
                 kit_dir, slot, cat["roles"][slot], cat["memory_root"], cat["charter"], cat["notes"],
                 lib.resolve_effort(cat["policy"], slot, None, target_root), missing[slot], rows,
                 cat["charter_doc"], granted.get(slot, ()),
-                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir), slices[slot], mode)
+                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir), slices[slot], slice_mode,
+                posture)
         harnesses, absent = derive_harness_paths(cat["workflows"], tool_root, target_root)
         manifest = resolve_gate_manifest(tool_root, target_root)
         # TOOL-dBoundRoles-6 S5: each role's `role-sha`, the hash of the `## Role` section a handoff of it
         # carries, so the spawn guard compares a handoff with the role text its agent type was rendered from
         role_shas = {slot: lib.derive_section_sha(lib.render_role_section(
-            kit_dir, slot, cat["memory_root"], cat["charter_text"], granted.get(slot, ()), rows))
+            kit_dir, slot, cat["memory_root"], cat["charter_text"], granted.get(slot, ()), rows, posture))
             if r.get("origin", "gov") == "gov" else "" for slot, r in cat["roles"].items()}
         rendered[INDEX_REL] = render_roles_index(
             cat["roles"], harnesses, cat["policy"], manifest,
@@ -598,8 +605,8 @@ FIELDS_ROLE = ("workflow: w1\nreads: input:spec\nwrites: product\nrules: one\n"
 
 def check_fields_arm(state):
     """Arm 21 (TOOL-dBoundRoles-2 AC5): the rendered role closes with exactly one `## Never` holding its
-    two entries, one `## Ceiling` naming its write class's folder and its one granted leg, and one
-    `## Return`, in that order after the body and before the unranked `## Charter`."""
+    two entries, one `## Ceiling` naming its write class's folder and its one granted leg, one
+    `## Return` and one `## Trust` (TOOL-dFurnishedOrders-5 S2), in that order after the body and before the unranked `## Charter`."""
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         kit, tool_root = build_fixture(root, {"r-one": (FIELDS_ROLE, "")},
@@ -610,11 +617,13 @@ def check_fields_arm(state):
             rc = run_mode("write", kit, tool_root, root)
         agent = root / AGENTS_REL / "r-one.md"
         text = agent.read_text(encoding="utf-8") if agent.is_file() else ""
-        heads = [ln for ln in text.split("\n") if ln in ("## Never", "## Ceiling", "## Return", "## Charter")]
-        check_arm(state, 21, rc == 0 and heads == ["## Never", "## Ceiling", "## Return", "## Charter"]
+        heads = [ln for ln in text.split("\n") if ln in ("## Never", "## Ceiling", "## Return", "## Trust",
+                                                          "## Charter")]
+        check_arm(state, 21, rc == 0 and heads == ["## Never", "## Ceiling", "## Return", "## Trust",
+                                                      "## Charter"]
                   and text.index("Body of r-one") < text.index("## Never"),
-                  "the role's sections are %r, not one Never, Ceiling and Return after the body, before "
-                  "the Charter" % heads)
+                  "the role's sections are %r, not one Never, Ceiling, Return and Trust after the body, "
+                  "before the Charter" % heads)
         check_arm(state, 21, "\n- edits the spec — unenforced: a fixture limit\n- writes elsewhere — enforced by "
                   "a.js stub arm\n" in text and "\n- writes: product, in ROUTED_PATHS\n- gate legs: leg a\n" in text
                   and "outcome (one of done, failed); note (text, optional)." in text,

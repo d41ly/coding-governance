@@ -12663,6 +12663,11 @@
       "file": "tools/roles/adopt-roles.test.sh"
     },
     {
+      "id": "check_role_verifies",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_roles",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -28753,6 +28758,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "parse_role_verifies",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "parse_row",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -37318,6 +37328,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "read_policy_token",
+      "kind": "function",
+      "file": "tools/workflows/check-protocol-parity.test.sh"
+    },
+    {
       "id": "read_policy_usage",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
@@ -38589,6 +38604,11 @@
     },
     {
       "id": "read_role_parts",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_role_posture",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -45891,6 +45911,11 @@
       "id": "render_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_trust_block",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_twin",

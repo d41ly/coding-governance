@@ -9,6 +9,7 @@ acts-as: item
 shapes: single, twin
 reads: field.input.question, field.brief.goal?, field.brief.non-goals?
 writes: none
+verifies: none
 rules: reuse, verify, class, memory
 slices: doc.build-method#m12-research-test-choose-when-the-solution-is-not-given, doc.build-method#m5-recall-and-reuse
 mandatory: no — when no seam decides a design
@@ -16,7 +17,7 @@ output: candidates, to its caller
 never: writes a product or spec path — scratch-guard.js role arm; runs a gate — scratch-guard.js role-gate arm; writes a file or runs a command that changes the repository — unenforced — its tools hold no Write or Edit, and every probe reads; builds a candidate to test it — unenforced — the test the build must run is described instead; chooses the design — unenforced — it recommends, and the design is chosen by its caller
 return: outcome:picked|none, candidates:list, pick:text?, reason:text
 effort: medium
-budget: 9950
+budget: 10279
 ---
 
 You are a researcher for a governed repository. You are handed one question a design must answer,

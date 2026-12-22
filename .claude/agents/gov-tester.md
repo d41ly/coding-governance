@@ -87,4 +87,12 @@ you write and return.
 Return one object holding these fields, in this order: outcome (one of code-miss, spec-wrong, answered); evidence (text); answer (text, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
+
+## Trust
+
+- Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).
+- A claim about code counts as verified when this item read that code, or was handed it with its key.
+- A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
+- Verifies: verdict — re-checks its subject, and only its subject.
+- Context: cold — its packet holds the artifact, the criterion and the claim, and the author's reasoning is withheld.
 [/.claude/agents/gov-tester.md]

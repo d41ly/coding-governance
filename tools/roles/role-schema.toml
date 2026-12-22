@@ -80,6 +80,16 @@ owner = "gov"
 shape = "class"
 required = "every"
 
+# `verifies` (TOOL-dFurnishedOrders-5 S1): the input classes the role re-checks, comma-separated, each one of
+# roles_lib.py's VERIFY_CLASSES, or `none` alone; a role with a class is a verifier. Declared, never derived:
+# `gov-reviewer` and `gov-researcher` both write nothing, and only the first verifies. Read through
+# roles_lib.parse_role_verifies, graded by R2 by its key, and stated by the role's `## Trust` block.
+[[field]]
+key = "verifies"
+owner = "gov"
+shape = "list"
+required = "every"
+
 [[field]]
 key = "rules"
 owner = "gov"

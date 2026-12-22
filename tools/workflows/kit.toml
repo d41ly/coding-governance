@@ -93,11 +93,13 @@ placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_TREE_DIR", "FANOUT_CAP", "SLUG_C
 # lens literal marked `gov:lens-slots`, filled from this kit's `lenses.toml` by `render_lenses.py`.
 # And a third, `TOOL_ROOT` (TOOL-dFairHearing-8), for the default of its `gateManifest` argument, the leg
 # manifest its resume probe reads: the drift-audit-state harness's idiom, `{{TOOL_ROOT}}gate-legs.json`.
+# And `VERIFIER_CONTEXT` (TOOL-dFurnishedOrders-5): the policy key `roles.verifier-context` as the policy reader answers
+# it at HEAD, which decides whether a diff review's finders and skeptics are handed the range's commit messages.
 [[files]]
 include = ["tier2-review.template.js"]
 role = "rendered"
 to = "{kit}/tier2-review.js"
-placeholders = ["FANOUT_CAP", "LENS_SLOTS", "TOOL_ROOT", "SLUG_CLASS"]
+placeholders = ["FANOUT_CAP", "LENS_SLOTS", "TOOL_ROOT", "SLUG_CLASS", "VERIFIER_CONTEXT"]
 
 [[files]]
 include = ["drift-audit-code.template.js"]

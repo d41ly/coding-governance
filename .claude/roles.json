@@ -139,10 +139,11 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "4e54591cb591",
+      "role-sha": "b6d92ea487ee",
       "shapes": [
         "single"
       ],
+      "verifies": [],
       "workflow": "design",
       "writes": "records"
     },
@@ -153,10 +154,11 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "bf9ed652cffb",
+      "role-sha": "c00f45dbc5c5",
       "shapes": [
         "per-unit"
       ],
+      "verifies": [],
       "workflow": "build",
       "writes": "product"
     },
@@ -165,10 +167,11 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "a33d88eeaa0e",
+      "role-sha": "67b12b757494",
       "shapes": [
         "single"
       ],
+      "verifies": [],
       "workflow": "orient",
       "writes": "none"
     },
@@ -177,10 +180,11 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "6915b7ec8ea3",
+      "role-sha": "da0922f71e82",
       "shapes": [
         "single"
       ],
+      "verifies": [],
       "workflow": "plan",
       "writes": "records"
     },
@@ -189,10 +193,11 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "05124eca6a8e",
+      "role-sha": "3f1de14986a9",
       "shapes": [
         "single"
       ],
+      "verifies": [],
       "workflow": "handoff",
       "writes": "none"
     },
@@ -201,11 +206,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "a66025cbeb3c",
+      "role-sha": "8882ffe05d21",
       "shapes": [
         "single",
         "twin"
       ],
+      "verifies": [],
       "workflow": "research",
       "writes": "none"
     },
@@ -214,11 +220,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "377096456178",
+      "role-sha": "51e91c110f31",
       "shapes": [
         "single",
         "experiment"
       ],
+      "verifies": [],
       "workflow": "reuse",
       "writes": "none"
     },
@@ -227,10 +234,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "1b05784bdb5b",
+      "role-sha": "edb7a46b4322",
       "shapes": [
         "panel",
         "twin"
+      ],
+      "verifies": [
+        "subject"
       ],
       "workflow": "closing-review",
       "writes": "none"
@@ -240,10 +250,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "6fced8c2e5a0",
+      "role-sha": "666464967333",
       "shapes": [
         "panel",
         "twin"
+      ],
+      "verifies": [
+        "claim"
       ],
       "workflow": "closing-review",
       "writes": "none"
@@ -258,10 +271,11 @@
         "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "f31fda2fe1f9",
+      "role-sha": "61ef90f45cee",
       "shapes": [
         "per-unit"
       ],
+      "verifies": [],
       "workflow": "spec-write",
       "writes": "spec"
     },
@@ -270,11 +284,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "d6884a72e9b4",
+      "role-sha": "035165d983e3",
       "shapes": [
         "panel",
         "twin"
       ],
+      "verifies": [],
       "workflow": "closing-review",
       "writes": "review"
     },
@@ -283,9 +298,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "e43db65760fd",
+      "role-sha": "f6bd72281c55",
       "shapes": [
         "single"
+      ],
+      "verifies": [
+        "verdict"
       ],
       "workflow": "gate-bar",
       "writes": "none"

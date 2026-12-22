@@ -1313,12 +1313,41 @@ async function runWholeScriptArms() {
       'specs reach every finder and skeptic prompt: ' + ip.length + ' prompts')
   }
   // ---- AC2: no specs - the commit log over the RESOLVED shas. The base is handed as an abbreviation
-  // ---- and the head as a ref, so a command built from the refs as given cannot match.
-  r = await runReview(Object.assign({}, DIFF, { base: 'bbbbbbb', head: 'HEAD' }), ALL_OK)
+  // ---- and the head as a ref, so a command built from the refs as given cannot match. Under a warm verifier
+  // ---- context, the one that hands it (TOOL-dFurnishedOrders-5 S5), whatever this repository's own key says.
+  const writeContext = (value) => whole.replace(/^const VERIFIER_CONTEXT = '[^'\n]*'/m, 'const VERIFIER_CONTEXT = \'' + value + '\'')
+  r = await runReview(Object.assign({}, DIFF, { base: 'bbbbbbb', head: 'HEAD' }), ALL_OK, writeContext('warm'))
   if (checkNoThrow(r, 'commit log default')) {
     const lf = scanPrompts(r, 'find:')
     ck(lf.length === 5 && lf.every((t) => t.prompt.indexOf('log --format=%B ' + B + '..' + H) !== -1 && t.prompt.indexOf('these are the statement of intent') !== -1),
       'no specs: every diff finder is handed the commit log over the resolved shas')
+  }
+  // ==== TOOL-dFurnishedOrders-5 AC6/AC7 — `roles.verifier-context`, rendered as VERIFIER_CONTEXT ========
+  // The failing case, owed at the close: `renderIntent` with its cold branch removed, under which each cold prompt
+  // orders the commit messages read. WHAT IT DOES NOT CHECK: a caller's `context`, `specs` or notes quoting the
+  // author's reasoning, or an agent running `git log` on its own.
+  const COMMIT_READ = 'Read the range\'s commit messages'
+  const COLD_LINE = 'VERIFIER CONTEXT: cold — the artifact, the criterion and the claim; the author\'s commit messages are withheld (roles.verifier-context)'
+  const scanJudges = (x) => scanPrompts(x, 'find:').concat(scanPrompts(x, 'verify:'))
+  for (const [what, over] of [['no specs', {}], ['specs', { specs: ['a.md'] }]]) {
+    const cold = await runReview(Object.assign({}, DIFF, over), ALL_OK, writeContext('cold'))
+    const warm = await runReview(Object.assign({}, DIFF, over), ALL_OK, writeContext('warm'))
+    ck(!cold.threw && scanJudges(cold).length === 10 && scanJudges(cold).every((t) => t.prompt.split('\n').indexOf(COLD_LINE) !== -1 && t.prompt.indexOf(COMMIT_READ) === -1 && t.prompt.indexOf('log --format=%B') === -1),
+      'verifier context: cold, ' + what + ' - every finder and skeptic prompt carries the cold line and no commit-message read')
+    ck(!warm.threw && scanJudges(warm).length === 10 && scanJudges(warm).every((t) => t.prompt.indexOf(COMMIT_READ) !== -1 && t.prompt.indexOf('VERIFIER CONTEXT:') === -1),
+      'verifier context: warm, ' + what + ' - every finder and skeptic prompt carries the commit-message read and no context line')
+  }
+  {
+    const cold = await runReview(SPEC, ALL_OK, writeContext('cold'))
+    const warm = await runReview(SPEC, ALL_OK, writeContext('warm'))
+    ck(!cold.threw && cold.trace.length > 0 && JSON.stringify(cold.trace.map((t) => t.prompt)) === JSON.stringify(warm.trace.map((t) => t.prompt)),
+      'verifier context: a spec audit\'s prompts, its review key among them, are the same under cold and warm')
+    const tepid = await runReview(DIFF, ALL_OK, writeContext('tepid'))
+    ck(!!tepid.threw && tepid.threw.indexOf('VERIFIER_CONTEXT') !== -1 && tepid.threw.indexOf('tepid') !== -1 && tepid.trace.length === 0,
+      'verifier context: an unknown value throws before any agent, naming VERIFIER_CONTEXT')
+    const shown = [writeContext('cold'), writeContext('warm')].map((s) => runReview(DIFF, ALL_OK, s))
+    const dirs = (await Promise.all(shown)).map((x) => (/review-lenses\/([^\/\s`"]+)/.exec((scanPrompts(x, 'find:')[0] || { prompt: '' }).prompt) || [])[1])
+    ck(!!dirs[0] && !!dirs[1] && dirs[0] !== dirs[1], 'verifier context: a cold and a warm diff review key apart: ' + dirs.join(' '))
   }
   // ---- AC3: neither context nor specs is announced twice; the control supplies specs.
   const NOCTX = Object.assign({}, DIFF)
@@ -2591,8 +2620,8 @@ async function runPresetArms() {
 
 // ==== TOOL-dFairHearing-3 — the opt-in swap over scratch renders, and review_pin.py (AC2-AC5, AC7, AC8) ====
 // The shipped catalogue ships no opt-in, so each swap arm renders the TEMPLATE over a scratch copy of
-// `lenses.toml` with the named opt-in rows flipped to `optin = true`, fills `{{FANOUT_CAP}}` with the
-// live harness's cap, and runs that render whole. Every arm is RED against the base harness, which
+// `lenses.toml` with the named opt-in rows flipped to `optin = true`, fills `{{FANOUT_CAP}}`,
+// `{{SLUG_CLASS}}` and `{{VERIFIER_CONTEXT}}` with the live harness's own, and runs that render whole. Every arm is RED against the base harness, which
 // reads no `optIn` and renders no `deriveSlotLens`, and against a tree with no `review_pin.py`. The
 // python is the one this shell resolved, so an absent one reds these arms by name.
 async function runOptInArms() {
@@ -2603,6 +2632,7 @@ async function runOptInArms() {
   const tpl = fs.readFileSync(path.join(kit, 'tier2-review.template.js'), 'utf8')
   const cap = (/async function boundedParallel\(thunks, cap = (\d+)\)/.exec(src) || [])[1]
   const slug = (/^const PIN_ID = \/\^\[A-Z\]\+-\((.+)\)-\[0-9\]\+\$\/\r?$/m.exec(src) || [])[1]
+  const held = (/^const VERIFIER_CONTEXT = '([a-z]+)'\r?$/m.exec(src) || [])[1]
   const scratch = fs.mkdtempSync(path.join(require('os').tmpdir(), 'optin-'))
   // A scratch render with `keys` shipped as opt-ins, or the refusal that stopped it, as `why`.
   const renderOptIns = (keys) => {
@@ -2615,11 +2645,12 @@ async function runOptInArms() {
     if (!py) return { why: 'no python was resolved' }
     if (!cap) return { why: 'no `cap = <n>` in the live harness to fill {{FANOUT_CAP}} with' }
     if (!slug) return { why: 'no `PIN_ID` in the live harness to fill {{SLUG_CLASS}} with' }
+    if (!held) return { why: 'no `VERIFIER_CONTEXT` in the live harness to fill {{VERIFIER_CONTEXT}} with' }
     const cat = path.join(scratch, keys.join('_') + '.toml')
     fs.writeFileSync(cat, text)
     const r = spawnSync(py, ['-B', path.join(kit, 'render_lenses.py'), cat], { input: tpl, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONUTF8: '1' }) })
     if (r.status !== 0) return { why: 'the render exited ' + r.status + ': ' + (r.stderr || String(r.error)) }
-    return { src: r.stdout.split('{{FANOUT_CAP}}').join(cap).split('{{SLUG_CLASS}}').join(slug).replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =') }
+    return { src: r.stdout.split('{{FANOUT_CAP}}').join(cap).split('{{SLUG_CLASS}}').join(slug).split('{{VERIFIER_CONTEXT}}').join(held).replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =') }
   }
   const readSlots = (text, name) => {
     const ls = text.split('\n')
@@ -4171,7 +4202,7 @@ printf '%s\n' "$out"
 # RAISED 638 -> 640 by TOOL-dDeclaredLoop-20: 2 assertions, the `trigger:` arms — the refused cause (1) and the
 # owed cause on the review-shape line (1). The re-pinned SHAPE_RE adds none. Counted by hand, not by a run: the
 # pass runs no suite.
-FLOOR_ASSERTIONS=640
+FLOOR_ASSERTIONS=647
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

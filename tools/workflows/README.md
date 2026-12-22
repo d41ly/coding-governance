@@ -21,7 +21,7 @@ argument is the leg that grades them:
 |---|---|---|
 | `<memory root>/guides/REVIEW-PROTOCOL.md` | `REVIEW-PROTOCOL.template.md` | `TOOL_ROOT` |
 | `unattended-build.js`, beside its template | `unattended-build.template.js` | `KIT_DIR`, `TOOL_ROOT`, `MEMORY_TREE_DIR`, `FANOUT_CAP` |
-| `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS` |
+| `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS`, `TOOL_ROOT`, `SLUG_CLASS`, `VERIFIER_CONTEXT` |
 | `drift-audit-code.js`, beside its template | `drift-audit-code.template.js` | `FANOUT_CAP` |
 | `drift-audit-state.js`, beside its template | `drift-audit-state.template.js` | `FANOUT_CAP` |
 
@@ -31,8 +31,16 @@ HEAD, `policy.py get runtime.agents-in-flight --rev HEAD`, a `FANOUT_CAP` loweri
 included, so a policy write and the widths rendered from it land together. It carries the concurrency
 widths and the build harness's `SPEC_WRITERS`, never the verify total: the review and drift-audit
 templates write the agent-cap hook's `MAX_VERIFIERS` as a literal. No policy kit, a refused read, or an
-answer that is not a positive integer makes the render refuse, naming why. The
-three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
+answer that is not a positive integer makes the render refuse, naming why.
+
+**`VERIFIER_CONTEXT` is what a verifier is handed** (TOOL-dFurnishedOrders-5): the policy key
+`roles.verifier-context`, read at HEAD the way `FANOUT_CAP` is and refused the same way. Under `cold`, the
+default, no finder or skeptic of a diff review is told to read the range's commit messages, and each prompt
+carries one `VERIFIER CONTEXT: cold` line saying so; under `warm` each is handed that read. A spec audit's
+prompts are the same under both. A rendered value that is neither throws when the harness loads, before any
+agent runs. After setting the key, commit it and re-run `--render`.
+
+The three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
 an install from before that migrates them the way the build harness migrated at 1.8, below. A
 `*.template.js` is a render source, not a harness: the verifier fan-out and syntax gates judge its
 render and skip the template.
@@ -207,7 +215,8 @@ denies is stated in `<prefix>/hooks/README.md`.
 
 A diff review fans out over five finder lenses, in this order: `security`, `correctness`, `seams`,
 `verification` and `intent`. Since 1.17 `verification` asks whether every changed behaviour has a
-check that can fail, and `intent` whether the diff does what its commit messages and specs say; the
+check that can fail, and `intent` whether the diff does what its stated intent says: the specs, and under
+a warm verifier context the range's commit messages; the
 old `regressions` lens is retired. A spec audit runs five lenses of its own, in this order:
 `coherence`, `grounding`, `reuse`, `blast-radius` and `failure-envelope` (TOOL-aEvidencedLens-1),
 or, under the `design-audit` preset (below), the five of `DESIGN_LENSES`, and under `whole-design` the five
@@ -255,9 +264,11 @@ args: { repo, base, head, reviewDir,
         specs: ['memory/builds/<slug>/spec/<date>-spec-<unit>.md'] }
 ```
 
-Every finder and skeptic prompt then opens with an `INTENT` block that lists them, and, on a diff
-review, always names the range's commit log, `git log --format=%B <base>..<head>` over the resolved
-shas. With no `specs` that log is the statement of intent. On a spec audit `specs` is sibling context
+Every finder and skeptic prompt then opens with an `INTENT` block that lists them. On a diff review
+under `roles.verifier-context = "warm"` it also names the range's commit log,
+`git log --format=%B <base>..<head>` over the resolved shas, which with no `specs` is the statement of
+intent. Under `cold`, the default, the log is withheld, so a diff review with no `specs` has only the
+documents its diff touches to judge intent by: pass `specs`. On a spec audit `specs` is sibling context
 the subjects must agree with, never reported against, and naming a subject there refuses. Each member
 must be a non-empty repo-relative path: no backslash, no leading `/` or `~`, no drive letter, no `..`
 segment and no character below 0x20, or the run refuses before any agent spawns. The harness cannot check that a listed document

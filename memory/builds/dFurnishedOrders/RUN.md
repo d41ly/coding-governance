@@ -57,3 +57,12 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T03:19:28Z dispatch · item 7b4738e4 TOOL-dFurnishedOrders-5 · reason tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/roles_lib.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/check-protocol-parity.test.sh tools/workflows/kit.toml tools/workflows/tier2-review.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T03:19:30Z brief · item TOOL-dFurnishedOrders-5 · reason 8d26086718d4 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md
+2026-12-22T03:28:50Z draw · re-dispatch · TOOL-dFurnishedOrders-5 · 3/124 · 20261222T032850Z-73c8f8
+
+2026-12-22T03:28:50Z dispatch · item 4d934dc5 TOOL-dFurnishedOrders-5 · reason tools/workflows/lenses.toml tools/workflows/instructions.toml tools/playbook/templates/harness-prompt.template.md tools/loop/factories.py
+2026-12-22T03:34:02Z draw · re-dispatch · TOOL-dFurnishedOrders-5 · 4/124 · 20261222T033402Z-25bc1c
+
+2026-12-22T03:34:02Z dispatch · item 4d934dc5 TOOL-dFurnishedOrders-5 · reason tools/loop/loop_items.py
+2026-12-22T03:50:56Z draw · re-dispatch · TOOL-dFurnishedOrders-5 · 5/124 · 20261222T035056Z-6ca420
+
+2026-12-22T03:50:57Z dispatch · item 4d934dc5 TOOL-dFurnishedOrders-5 · reason tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/roles_lib.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/check-protocol-parity.test.sh tools/workflows/kit.toml tools/workflows/tier2-review.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md memory/builds/dFurnishedOrders/build

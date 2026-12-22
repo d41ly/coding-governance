@@ -36,7 +36,8 @@ workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composi
 `render` fills the work-order template, `templates/work-order.template.md` in this kit, whose slots are
 `role`, `roles_lib.render_role`'s output, closing with the role's `## Never`, `## Ceiling` and `## Return`
 sections, the ceiling's gate legs the merged grant, the role's `gates` field else the house file's
-`[gates]` row (TOOL-dBoundRoles-2 S6, TOOL-dBoundRoles-21 S6), then a `### Drive` block holding the charter's drive lines for the
+`[gates]` row (TOOL-dBoundRoles-2 S6, TOOL-dBoundRoles-21 S6), and its `## Trust` block under the policy keys
+`roles.trust` and `roles.verifier-context` (TOOL-dFurnishedOrders-5), then a `### Drive` block holding the charter's drive lines for the
 role where it has any (PLAY-dOrderedCharter-6); `opening`; `reads`, a block per input the role's `reads`
 declares, in that order, then the optional `input:code` every role carries (PLAY-dOrderedCharter-27): the
 text of the file `--input code=` names, measured against `memory.code-budget` by the load-set check; and
@@ -1379,7 +1380,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     kind, carrier = lib.derive_harness_kind(keys, stand_in, doc)
     lib.check_single_carry(carry, kind, role, carrier)
     granted = lib.load_policy(KIT_DIR, roles, workflows).get("gates", {})
-    role_text = lib.render_role(KIT_DIR, role, memory_root, granted.get(role, ()))
+    # TOOL-dFurnishedOrders-5 S3: the two trust keys once per render, so the role's `## Trust` and its hash are the
+    # agent type's
+    posture = lib.read_role_posture(root)
+    role_text = lib.render_role(KIT_DIR, role, memory_root, granted.get(role, ()), posture)
     charter_text = lib.load_text(charter_path)
     try:   # a doc that is no charter refuses where it always has, after the load set and the reads
         charter, charter_error = lib.parse_charter(charter_text, doc), None
@@ -1404,7 +1408,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         try:
             slices = lib.resolve_role_slices(root, {role: roles[role]}, KIT_DIR, notes)[role]
             block = lib.render_static_block(KIT_DIR, role, roles[role], memory_root, charter, notes,
-                                            granted.get(role, ()), (), rows, doc, slices, lib.read_slice_mode(root))
+                                            granted.get(role, ()), (), rows, doc, slices, lib.read_slice_mode(root),
+                                            posture)
         except lib.RolesError as e:
             tag_refusals = str(e).split("\n")
     code = values.get("input:" + CODE_INPUT)
@@ -1671,7 +1676,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         practices = practices.rstrip("\n") + "\n\n" + card_block if practices else card_block
     # TOOL-dBoundRoles-6 S4: the role section is the library's one composition, the one the role index's
     # `role-sha` hashes, with its drive lines and its agent file's envelope; the task part is the template's
-    role_sec = lib.render_role_section(KIT_DIR, role, memory_root, charter_text, granted.get(role, ()), shown_rows)
+    role_sec = lib.render_role_section(KIT_DIR, role, memory_root, charter_text, granted.get(role, ()), shown_rows,
+                                       posture)
     task_part = lib.extract_work_order_parts(WORK_ORDER)[1]
     task_sec = lib.render_work_order_section(WORK_ORDER, task_part, {
         "opening": opening, "reads": "\n\n".join(blocks), "practices": practices}, wraps) + "\n"

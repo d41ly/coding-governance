@@ -166,4 +166,11 @@ write and return.
 Return one object holding these fields, in this order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
+
+## Trust
+
+- Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).
+- A claim about code counts as verified when this item read that code, or was handed it with its key.
+- A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
+- Verifies: none.
 [/.claude/agents/gov-builder.md]

@@ -114,10 +114,10 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # whose subject is one plants this fixture-only role, `gov-fx-off`, for the one case that reads it and no other.
 OFF_ROLE="$TMP_ROOT/gov-fx-off.agent.md"
 printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent type renders.' 'workflow: handoff' \
-  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'rules: ids, memory' \
+  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'verifies: none' 'rules: ids, memory' \
   'mandatory: no — when a fixture plants it' 'output: nothing' \
   'never: acts on a task it was not handed — unenforced — a fixture role' 'return: outcome:sent' 'agent: false' \
-  'budget: 4954' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
+  'budget: 5283' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
 # 10, then +3 for arm 7 (TOOL-aOrientedCast-15). The floor is the EXECUTED count, read from source
 # (TOOL-dBoundRoles-64): a call site counts once per execution, so one in a loop over a literal list counts
 # once per item, and a loop over a computed list counts the fewest items its own arm admits: arm 42's typed
@@ -184,7 +184,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
 # +5 for arm 56 (TOOL-dFurnishedOrders-8).
-FLOOR_ASSERTIONS=297
+# +7 for arm 57 (TOOL-dFurnishedOrders-5).
+FLOOR_ASSERTIONS=304
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2938,7 +2939,7 @@ RET = "outcome:done|returned, why:text?"
 def role_row(name, ret=RET, shapes="single", workflow="triage"):
     return ('\n[[role]]\ntag = "role.adopter.%s"\nname = "%s"\ndescription = "Triages a request."\n'
             'tools = ["Read"]\nmodel = "inherit"\nworkflow = "%s"\nlayer = "layer.roles"\nacts-as = "item"\n'
-            'shapes = ["%s"]\nreads = ["field.input.spec"]\nwrites = ["none"]\nrules = ["verify"]\n'
+            'shapes = ["%s"]\nreads = ["field.input.spec"]\nwrites = ["none"]\nverifies = ["none"]\nrules = ["verify"]\n'
             'mandatory = "no"\noutput = "a triage line in its return"\n'
             'never = ["edits a file \\u2014 unenforced \\u2014 the role writes nothing"]\nreturn = "%s"\n'
             'agent = "true"\neffort = "medium"\nbudget = "4000"\n' % (name, name, workflow, shapes, ret))
@@ -3801,6 +3802,93 @@ check_arm "arm 56 AC5 a protocol's file name in a role body is an R5 line naming
 check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming the unit's tag, exit 1" \
    "$([[ $A56 == *'overlay 1'* ]] && echo 1 || echo 0)"
 [ "$A56" = $'clean 1\nunresolved 1\nunarmed 1\nbody 1\noverlay 1' ] || printf '    %s\n' "${A56//$'\n'/$'\n'    }"
+
+# ---- arm 57 (TOOL-dFurnishedOrders-5 AC2 AC3 AC4 AC5 AC9): the `verifies` field and the `## Trust` block, over a
+# ---- fixture holding the whole kits arm 46 names and the policy kit, committed with no policy file. One slice stages
+# ---- each case and prints `<case> <0|1>`:
+# ----   default   `--write` with no policy file: gov-skeptic closes its role with one `## Trust` after `## Return`,
+# ----             keyed, `Verifies: claim` and `Context: cold`; gov-builder says
+# ----             `Verifies: none.` with no Context line; the index holds `["claim"]` and `[]`
+# ----   fallback  the two values the kit types for a missing policy kit are the ones `policy.py get` prints
+# ----   keys      a committed policy file setting both keys: gov-builder's block names witnessed-only, gov-skeptic's warm
+# ----   beside    gov-tester's `verifies` set to `none, subject`: one R2 line naming the file and the value, exit 1
+# ----   outside   ...and set to `lens`, the same
+# ----   twice     ...and set to `claim, claim`, the same
+# ----   missing   ...and its line removed: one R2 line naming the file and the key, exit 1
+# ---- The failing cases, owed at the close and not observed by the pass that wrote this: `render_trust_block` printing
+# ---- CONTEXT_LINES for a role with no class, under which default prints 0; and check_roles.py with its
+# ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0. WHAT IT DOES NOT CHECK: that a
+# ---- verifier's work order hands it the class its field names, or that its packet is as cold as its block says.
+build_fixture; _rc57=$?
+_t57=$FX; [[ $FXK == */* ]] && _t57=$FX/${FXK%/*}
+A57=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+fx, kit, tools, source = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+def git(*args):
+    subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True, env=env,
+                   capture_output=True)
+def run(script, *args):
+    p = subprocess.run([sys.executable, "-B", str(script), *args], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def render():
+    rc, out = run(kit / "render_agents.py", "--write")
+    texts = [(fx / ".claude/agents" / ("gov-%s.md" % s)).read_text(encoding="utf-8") for s in ("skeptic", "builder")]
+    index = json.loads((fx / ".claude/roles.json").read_text(encoding="utf-8"))["roles"]
+    return rc, out, texts, [t.partition("\n## Trust\n")[2].partition("\n## ")[0] for t in texts], index
+for home in ("loop", "playbook", "memory-tree", "lib", "policy"):
+    shutil.copytree(source.parent / home, tools / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+git("symbolic-ref", "HEAD", "refs/heads/main")
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "the whole kits, no policy file")
+rc, out, texts, (skeptic, builder), index = render()
+say("default", rc == 0 and all(t.count("\n## Trust\n") == 1 and t.index("\n## Return\n") < t.index("\n## Trust\n") for t in texts)
+    and all("- Acts on: every keyed fact" in b and "(roles.trust: keyed)" in b for b in (skeptic, builder))
+    and "- Verifies: claim " in skeptic and "- Context: cold " in skeptic
+    and "- Verifies: none." in builder and "Context:" not in builder
+    and (index["gov-skeptic"]["verifies"], index["gov-builder"]["verifies"]) == (["claim"], []), (rc, out, skeptic, builder))
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+got = [run(tools / "policy" / "policy.py", "get", key) for key in ("roles.trust", "roles.verifier-context")]
+say("fallback", got == [(0, value + "\n") for value in lib.ROLE_POSTURE], got)
+(fx / ".governance").mkdir(exist_ok=True)
+(fx / ".governance" / "policy.toml").write_text("[roles]\ntrust = \"witnessed-only\"\nverifier-context = \"warm\"\n",
+                                                encoding="utf-8", newline="\n")
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "both keys")
+rc, out, texts, (skeptic, builder), index = render()
+say("keys", rc == 0 and "(roles.trust: witnessed-only)" in builder and "Context:" not in builder
+    and "- Context: warm " in skeptic and "cold" not in skeptic, (rc, out, skeptic, builder))
+tester = kit / "agents" / "gov-tester.agent.md"
+clean = tester.read_bytes()
+for case, value in (("beside", b"none, subject"), ("outside", b"lens"), ("twice", b"claim, claim"), ("missing", None)):
+    tester.write_bytes(re.sub(rb"(?m)^verifies: .*\n", b"" if value is None else b"verifies: %s\n" % value,
+                              clean.replace(b"\r\n", b"\n")))
+    rc, out = run(kit / "check_roles.py", "--root", str(fx))
+    red = [ln for ln in out.split("\n") if ": R2 " in ln]
+    said = "\x27verifies\x27 is missing" if value is None else "verifies \x27%s\x27 is not none" % value.decode()
+    say(case, rc == 1 and len(red) == 1 and tester.name in red[0] and said in red[0], (rc, red or out))
+tester.write_bytes(clean)
+' "$FX" "$FX/$FXK" "$_t57" "$HERE" 2>&1); A57=${A57//$'\r'/}
+check_arm "arm 57 AC3 AC5 with no policy file each agent type closes its role with ## Trust, keyed and a verifier's cold, and the index carries verifies" \
+   "$([ "$_rc57" = 0 ] && [[ $A57 == *'default 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 AC9 the values the kit types for a missing policy kit are the catalogue's defaults" \
+   "$([[ $A57 == *'fallback 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 AC4 a committed policy file setting both keys moves both lines" \
+   "$([[ $A57 == *'keys 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 AC2 none beside a class is one R2 line naming the file and the value, exit 1" \
+   "$([[ $A57 == *'beside 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 AC2 ...and so is a class outside the set" \
+   "$([[ $A57 == *'outside 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 ...and a class named twice" \
+   "$([[ $A57 == *'twice 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 ...and a role file with no verifies line, naming the key" \
+   "$([[ $A57 == *'missing 1'* ]] && echo 1 || echo 0)"
+[ "$A57" = $'default 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

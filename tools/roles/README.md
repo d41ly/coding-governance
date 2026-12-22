@@ -71,6 +71,12 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   stage. A role file of your own that lacks it is an R2 defect on update; `core.py new role` writes
   the kind of its `--workflow` entry, and refuses, writing nothing, where that entry carries none.
   The role index, `.claude/roles.json`, lists each role's `shapes`.
+- `verifies` is the input classes the role re-checks, comma-separated, each one of `subject` (the pinned
+  artifact a reviewer reads), `claim` (a finding a skeptic judges) and `verdict` (a red a tester judges),
+  or `none` alone (TOOL-dFurnishedOrders-5). A role with a class is a verifier; every other role acts on
+  what it is handed. It is required on every role and graded by R2, which refuses a class outside the set,
+  `none` beside a class and a class named twice. A role file of your own that lacks it is an R2 defect on
+  update; `core.py new role` writes `none`. The role index lists it, an empty list for `none`.
 - `effort` is the role's declared reasoning effort, one of the five levels under "The effort
   policy" at or above the floor `medium`, required on every agent role and graded by R2
   (TOOL-dBoundRoles-21, TOOL-dBoundRoles-23). It is the last step
@@ -84,8 +90,16 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   cannot be granted through the field; it stays a `[gates]` row.
 
 A rendered role closes with `## Never`, `## Ceiling` (its tools, its write class and the gate legs
-its grant gives it, its `gates` field else its house `[gates]` row) and `## Return`, by every route
-that renders a role.
+its grant gives it, its `gates` field else its house `[gates]` row), `## Return` and `## Trust`, by every
+route that renders a role. `## Trust` (TOOL-dFurnishedOrders-5) states what the role acts on as given, when
+a claim counts as verified, and what its `verifies` names. Two policy keys word it, each read once per
+render. `roles.trust` is `keyed`, the default, under which every keyed fact is acted on as given, or
+`witnessed-only`, under which an upstream role's claimed fact is re-checked first. `roles.verifier-context`
+is `cold`, the default, or `warm`, and adds one line to a verifier's block alone, saying whether its packet
+may hold the author's reasoning. With no policy kit the two defaults render and one note names the kit. After
+setting either key, commit it and run `render_agents.py --write`. A role's `budget` prices the block as the
+defaults render it, and the `witnessed-only` line is longer, so under that value a role with little headroom
+can pass its `budget`: raise it with an `amends`.
 
 A base block POINTS at the document that owns a rule — the spec format, the build method, the
 review protocol, all under `{{MEMORY_ROOT}}` — and never restates it. Stage protocol (return
@@ -738,8 +752,8 @@ the slice is its tag alone, `not installed:` and why. The first resolve in a fre
 which can take a minute.
 
 Beside the types sits `.claude/roles.json`, the generated index the hooks read: every role
-with its `workflow`, `writes`, `agent`, `layer` and `acts-as`, `agent: false` roles included, its
-`role-sha`, and `harnesses`, the
+with its `workflow`, `writes`, `agent`, `layer`, `acts-as` and `verifies`, `agent: false` roles included,
+its `role-sha`, and `harnesses`, the
 repo-relative scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld
 one printed and left out (TOOL-dBoundRoles-20 S8); a repository role of the composition carries
 `origin: repository` and an empty `role-sha`. `role-sha` is

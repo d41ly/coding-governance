@@ -688,6 +688,16 @@ help = "The lens should know that it is judging against thin evidence and weigh 
 owner = "dWellOiledMachine"
 
 [[unit]]
+tag = "unit.harness.tier2-review.verifier-cold.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verifier-cold"]
+budget = "line"
+text = "VERIFIER CONTEXT: cold — the artifact, the criterion and the claim; the author's commit messages are withheld (roles.verifier-context)"
+help = "Under a cold verifier context a diff review hands no reader the range's commit messages, and the line says so rather than leaving the reader to look for them."
+owner = "dFurnishedOrders"
+
+[[unit]]
 tag = "unit.harness.tier2-review.probe-policy.p1"
 level = 6
 type = "constraint"

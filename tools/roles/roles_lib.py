@@ -31,7 +31,8 @@ word and a repeated one silently keeps the last. The keys are the rows of `role-
 this file, read by `load_role_schema` at import (TOOL-dBoundRoles-2): `never` is parsed by
 `parse_never_entries` and graded by `check_never_entries`, `return` by `parse_return_template`, and
 `render_role` closes a role with the `## Never`, `## Ceiling` and `## Return` sections
-`render_role_fields` composes.
+`render_role_fields` composes, then the `## Trust` block `render_trust_block` composes from its `verifies`
+and the two policy keys `read_role_posture` reads (TOOL-dFurnishedOrders-5).
 """
 import datetime
 import hashlib
@@ -109,6 +110,26 @@ SLICE_MODES = ("handed", "pointer")
 #: The line of an entry no resolver could place, and the note a render prints once for that case.
 NO_RESOLVER = "no tag resolver"
 NO_RESOLVER_NOTE = "doc tags unresolved: no gov_tag.py; each slice renders as its tag alone"
+#: The input classes a role's `verifies` may name (TOOL-dFurnishedOrders-5 S1): the pinned artifact a reviewer
+#: checks, a finding a skeptic checks, a red a tester checks. `none` alone says the role verifies nothing.
+VERIFY_CLASSES = ("subject", "claim", "verdict")
+#: The `roles.trust` and `roles.verifier-context` values a render takes where no policy kit answers, the one
+#: place this kit types them; with one, each key's own value or catalogue default is read.
+ROLE_POSTURE = ("keyed", "cold")
+#: The `## Trust` block's lines (TOOL-dFurnishedOrders-5 §4): the first keyed by `roles.trust`, the next two
+#: under either value, and a verifier's context line keyed by `roles.verifier-context`.
+TRUST_LINES = {
+    "keyed": "- Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).",
+    "witnessed-only": "- Acts on: witnessed and decided facts as given; an upstream role's claimed fact is re-checked "
+                      "against its source before use (roles.trust: witnessed-only)."}
+TRUST_FIXED_LINES = (
+    "- A claim about code counts as verified when this item read that code, or was handed it with its key.",
+    "- A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a "
+    "re-derivation.")
+CONTEXT_LINES = {
+    "cold": "- Context: cold — its packet holds the artifact, the criterion and the claim, and the author's "
+            "reasoning is withheld.",
+    "warm": "- Context: warm — its packet may also hold the author's packet and reasoning."}
 #: A v3.x charter's numbered heading, kept only to tell a pre-tag charter from an unknown doc.
 SECTION_RE = re.compile(r"^## (§\d+) — ")
 LEGACY_NOTE = ("%s is a pre-tag charter: it carries `## §<n> — ` headings and no practice rule tag, "
@@ -536,6 +557,43 @@ def render_role_fields(keys, gates=()):
         out.append("## Return\n\nReturn one object holding these fields, in this order: %s.\n\n%s"
                    % ("; ".join(fields), render_refusal_arm(load_refusal_arm())))
     return "\n\n".join(out)
+
+
+def parse_role_verifies(value):
+    """The input classes a role's raw `verifies` value names, comma-separated, in order; `[]` for `none`, an
+    empty value and None, so a role with classes is a verifier (TOOL-dFurnishedOrders-5 S1)."""
+    entries = [e.strip() for e in (value or "").split(",") if e.strip()]
+    return [] if entries == ["none"] else entries
+
+
+def check_role_verifies(value):
+    """The defect of a non-empty raw `verifies` value, or None: an entry outside VERIFY_CLASSES, `none` beside a
+    class among them, or a class named twice."""
+    entries = parse_role_verifies(value)
+    if (value or "").strip() and (any(e not in VERIFY_CLASSES for e in entries) or len(set(entries)) != len(entries)
+                                  or not entries and value.strip() != "none"):
+        return "verifies '%s' is not none, nor a list of distinct classes of %s" % (value, " ".join(VERIFY_CLASSES))
+    return None
+
+
+def read_role_posture(root):
+    """`(roles.trust, roles.verifier-context)` in the repository at `root`, each its catalogue default where
+    unset; with no policy kit, which `read_policy_setting` notes, ROLE_POSTURE (TOOL-dFurnishedOrders-5 S3)."""
+    return tuple(read_policy_setting(key, root, with_default=True) or fallback
+                 for key, fallback in zip(("roles.trust", "roles.verifier-context"), ROLE_POSTURE))
+
+
+def render_trust_block(keys, trust, context):
+    """The `## Trust` block of a role's front matter `keys` under the two policy values (TOOL-dFurnishedOrders-5
+    S2): what the role acts on as given, when a claim counts as verified, and what it verifies, a verifier's
+    context line last. RolesError naming the key for a value it holds no line for."""
+    for key, value, lines in (("roles.trust", trust, TRUST_LINES), ("roles.verifier-context", context, CONTEXT_LINES)):
+        if value not in lines:
+            raise RolesError("%s — the value %r is not one of %s" % (key, value, " ".join(lines)))
+    classes = parse_role_verifies(keys.get("verifies"))
+    said = (["- Verifies: %s — re-checks its subject, and only its subject." % ", ".join(classes),
+             CONTEXT_LINES[context]] if classes else ["- Verifies: none."])
+    return "## Trust\n\n" + "\n".join([TRUST_LINES[trust], *TRUST_FIXED_LINES, *said])
 
 
 def derive_allowance(declaration, slug, granted, memory_root, routed):
@@ -2648,12 +2706,12 @@ def check_credential_role(slot, ref):
     return "launch — refused · credential-role · %s is not %s's" % (ref, slot)
 
 
-def read_role_parts(kit_dir, name, memory_root, gates=()):
+def read_role_parts(kit_dir, name, memory_root, gates=(), posture=ROLE_POSTURE):
     """`(body, units, fields)`, the three parts `render_role` joins, held apart and each with `{{MEMORY_ROOT}}`
     substituted, so a reader can tell gov's text from the repository's (TOOL-dGradedGrowth-2 S3): the role's base
     body; `((unit, text), ...)`, the overlay's level-5 units selecting `role.<name>` at HEAD of the repository
     holding `kit_dir` (`read_role_units`); and the closing sections, `render_role_fields`' of its front matter and
-    the gate legs `gates` granted it. Any other render token in the body or a unit is a RolesError."""
+    the gate legs `gates` granted it, then `render_trust_block`'s under `posture`, `read_role_posture`'s. Any other render token in the body or a unit is a RolesError."""
     kit = pathlib.Path(kit_dir).absolute()
     path = kit / "agents" / (name + ".agent.md")
     keys, body = parse_front_matter(path.as_posix(), load_text(path))
@@ -2670,16 +2728,18 @@ def read_role_parts(kit_dir, name, memory_root, gates=()):
                                  % (OVERLAY_FILE, unit.tag, token, MEMORY_ROOT_TOKEN))
     return (body.replace(MEMORY_ROOT_TOKEN, memory_root),
             tuple((unit, text.replace(MEMORY_ROOT_TOKEN, memory_root)) for unit, text in units),
-            render_role_fields(keys, gates).replace(MEMORY_ROOT_TOKEN, memory_root))
+            (render_role_fields(keys, gates) + "\n\n" + render_trust_block(keys, *posture)).replace(
+                MEMORY_ROOT_TOKEN, memory_root))
 
 
-def render_role(kit_dir, name, memory_root, gates=()):
+def render_role(kit_dir, name, memory_root, gates=(), posture=ROLE_POSTURE):
     """The role's base body, then the repository's own rules for it, the overlay units selecting it, between the
     playbook render's marked pair `<!-- gov:repo -->` and `<!-- /gov:repo -->` (TOOL-dBoundRoles-19 S3), then its
-    `## Never`, `## Ceiling` and `## Return` sections (TOOL-dBoundRoles-2 S6), so every route closes the role
+    `## Never`, `## Ceiling` and `## Return` sections (TOOL-dBoundRoles-2 S6) and its `## Trust` block under
+    `posture`, `read_role_posture`'s pair (TOOL-dFurnishedOrders-5 S2), so every route closes the role
     alike: the parts `read_role_parts` reads, joined. A house text file under the kit is read by no render: the
     upgrade step `HOUSE_STEP` moves it into the overlay."""
-    body, units, fields = read_role_parts(kit_dir, name, memory_root, gates)
+    body, units, fields = read_role_parts(kit_dir, name, memory_root, gates, posture)
     if units:
         import render_playbook  # the playbook kit, on the path `read_role_units` put it on
         body += "\n\n" + "\n".join([render_playbook.REPO_OPEN, "\n\n".join(t for _u, t in units),
@@ -2729,10 +2789,10 @@ def read_role_units(root, kit_dir, slot=None):
 
 
 def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=(), missing=(), rows=None,
-                        charter_doc="", slices=(), mode=SLICE_MODES[0]):
+                        charter_doc="", slices=(), mode=SLICE_MODES[0], posture=ROLE_POSTURE):
     """The role's static block, the one composition of the bytes an agent file carries after its front
     matter (TOOL-dBoundRoles-15 S1): `render_role`'s output with `gates`, the legs its `## Ceiling`
-    names, then each of `missing`, the `Missing required unit:` lines the load-set check printed for it;
+    names, and `posture`, `read_role_posture`'s pair its `## Trust` block states, then each of `missing`, the `Missing required unit:` lines the load-set check printed for it;
     and `## Charter` with `render_charter_blocks`' blocks for `role`'s `rules` and its resolved `slices`,
     `resolve_slices`' for its front matter, under `mode`, `read_slice_mode`'s. With `rows`, the document
     registry, the charter comes first, in the envelope of the charter's row at `charter_doc`, then the
@@ -2740,7 +2800,7 @@ def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=
     comes first and the charter after it, unenveloped. A charter that yields no block renders no
     `## Charter`. R5 measures these bytes against the role's `budget`, so the charter is inside its
     ceiling."""
-    body = render_role(kit_dir, slot, memory_root, gates)
+    body = render_role(kit_dir, slot, memory_root, gates, posture)
     if missing:
         body += "\n" + "\n".join(missing) + "\n"
     blocks = render_charter_blocks(charter, role["path"].as_posix(), role["keys"].get("rules", ""), notes,
@@ -2896,17 +2956,17 @@ def render_work_order_section(template, section, fills, wraps=None):
     return "\n\n".join(p for p in paras if p)
 
 
-def render_role_section(kit_dir, slot, memory_root, charter_text, gates=(), rows=None):
+def render_role_section(kit_dir, slot, memory_root, charter_text, gates=(), rows=None, posture=ROLE_POSTURE):
     """The `## Role` section a handoff carries and the role index's `role-sha` hashes (TOOL-dBoundRoles-6 S4):
     the work-order template's role part under `kit_dir`, its slot filled with `render_role`'s output for
-    `slot` and `gates`, its blank edges trimmed, then, where `charter_text` holds drive lines for the role,
+    `slot`, `gates` and `posture`, its blank edges trimmed, then, where `charter_text` holds drive lines for the role,
     its `### Drive` block; with `rows`, the document registry, the body in the envelope of the agent file's
     row; then two newlines. One composition, so a handoff and its agent type agree exactly when both were
     rendered from one role text and one charter's drive lines."""
     template = pathlib.Path(kit_dir) / WORK_ORDER_REL
     role_part, _task = extract_work_order_parts(template)
     drive = extract_drive_lines(charter_text, slot)
-    fill = render_role(kit_dir, slot, memory_root, gates).strip("\n") + (
+    fill = render_role(kit_dir, slot, memory_root, gates, posture).strip("\n") + (
         "\n\n### Drive\n\n" + "\n".join(drive) if drive else "")
     wraps = None
     agent = "%s/%s.md" % (AGENTS_REL, slot)

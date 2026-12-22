@@ -174,6 +174,9 @@
 ## harness.tier2-review.intent-no-spec
 <!-- units: message.harness.tier2-review.intent-no-spec -->
 
+## harness.tier2-review.verifier-cold
+<!-- units: message.harness.tier2-review.verifier-cold -->
+
 ## harness.tier2-review.probe-policy
 <!-- units: message.harness.tier2-review.probe-policy -->
 <!-- slot: repo -->

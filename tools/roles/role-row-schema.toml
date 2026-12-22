@@ -70,6 +70,10 @@ shape = "set"
 widens = "add"
 
 [[field]]
+name = "verifies"
+shape = "set"
+
+[[field]]
 name = "rules"
 shape = "set"
 
