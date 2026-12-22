@@ -709,3 +709,70 @@ print('colliding pairs, with A',pairs(lambda v:gx(set(v['first'])|(derive(v['fir
 print('colliding pairs, with A plus dossier/lexicon standing files',pairs(lambda v:gx(set(v['first'])|(derive(v['first'])-set(EX))|({'.lexicon.conf','memory/map/features/runtime.md'} if any(q.startswith('tools/') for q in v['first']) else set()))))
 json.dump(rows_,open(sys.path[0]+'/replay2.json','w'),indent=1)
 ````
+
+## Test 3 again, which paths are compared (2026-12-23)
+
+### `t4/gi.sh`
+
+````bash
+. tools/unattended/unattended.sh
+load_driver_conf >&2
+printf '%s\n' $GENERATED_INDEXES
+````
+
+### `t4/sim6.py`
+
+````python
+import json,re,subprocess,collections,sys
+T='C:/Temp/claude/s/090782440212/scratchpad/ct/t4/'
+src=open(T+'sim5.py').read()
+gi=[l.strip().split(':')[0] for l in open(T+'gi.txt') if l.strip()]
+import posixpath
+gi=[posixpath.normpath(g) for g in gi]
+D=json.load(open(T+'deps.json'))
+allp=sorted({p for b in 'WL' for u in D[b] for p in D[b][u]['first']})
+out=subprocess.run(['git','check-attr','--stdin','merge'],input='\n'.join(allp),capture_output=True,text=True).stdout
+rows={l.rsplit(': merge: ',1)[0] for l in out.splitlines() if l.endswith(': rows')}
+cov=lambda p,s:any(p==g or p.startswith(g.rstrip('/')+'/') for g in s)
+kick='memory/guides/SESSION-KICKOFF.md'
+variants={
+ 'A replay as reported':None,
+ 'B spec 39 as written':lambda p:cov(p,gi),
+ 'C B + row-merged files':lambda p:cov(p,gi) or p in rows,
+ 'D C + kickoff stamp':lambda p:cov(p,gi) or p in rows or p==kick,
+ 'E D + .lexicon.conf':lambda p:cov(p,gi) or p in rows or p in(kick,'.lexicon.conf'),
+ 'F E + build folder':lambda p:cov(p,gi) or p in rows or p in(kick,'.lexicon.conf') or p.startswith('memory/builds/'),
+}
+for n,f in variants.items():
+    print('##',n)
+    s=src if f is None else src.replace("if not p.startswith(gen)]","if not EX(p)]")
+    exec(s,{'EX':f,'__name__':'x'})
+for b in 'WL':
+    c=collections.Counter(p for u in D[b] for p in set(D[b][u]['first']) if not cov(p,gi))
+    print(b,len(D[b]),c.most_common(25))
+````
+
+### `t4/share.py`
+
+````python
+# neighbours sharing a written file: how many share only bookkeeping (row-merged registers, the kickoff stamp)?
+import json,subprocess,collections,posixpath
+T='C:/Temp/claude/s/090782440212/scratchpad/ct/t4/'
+gi=[posixpath.normpath(l.strip().split(':')[0]) for l in open(T+'gi.txt') if l.strip()]
+D=json.load(open(T+'deps.json')); R=json.load(open(T+'replay.json'))
+W={u:subprocess.run(['git','diff-tree','--no-commit-id','--name-only','-r',r['sha']],capture_output=True,text=True).stdout.split() for u,r in R.items()}
+allp=sorted({p for v in W.values() for p in v})
+out=subprocess.run(['git','check-attr','--stdin','merge'],input='\n'.join(allp),capture_output=True,text=True).stdout
+rows={l.rsplit(': merge: ',1)[0] for l in out.splitlines() if l.endswith(': rows')}
+cov=lambda p:p.startswith('memory/builds/') or any(p==g or p.startswith(g.rstrip('/')+'/') for g in gi)
+kick='memory/guides/SESSION-KICKOFF.md'
+for b in 'WL':
+    L=[u for u in sorted(D[b],key=lambda u:D[b][u]['t']) if u in W];n=o=r=k=0;c=collections.Counter()
+    for a,x in zip(L,L[1:]):
+        n+=1; s={p for p in set(W[a])&set(W[x]) if not cov(p)}
+        if not s: continue
+        o+=1; h=s-rows
+        if not h: r+=1
+        if not h-{kick}: k+=1; c.update(s)
+    print(b,'neighbours',n,'| share a written file',o,'| only row-merged',r,'| only row-merged or the kickoff stamp',k,c.most_common(6), '| units writing shell-role',sum('memory/project/shell-role.txt' in W[u] for u in L),'kickoff',sum(kick in W[u] for u in L))
+````

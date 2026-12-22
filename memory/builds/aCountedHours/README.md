@@ -44,7 +44,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 7 unit(s) · node a · opened 2026-12-22 · streams tooling
+**Build status:** SPECCED · 11 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
 ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32 TOOL-aCountedHours-33 TOOL-aCountedHours-34 TOOL-aCountedHours-35 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39
@@ -59,15 +59,19 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired](spec/2026-12-22-spec-TOOL-aCountedHours-30.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-31 — the frame guard reads quotes as the shell does, and walks a quoted word only where something runs it](spec/2026-12-22-spec-TOOL-aCountedHours-31.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-22 |
+| [TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history](spec/2026-12-23-spec-TOOL-aCountedHours-36.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them](spec/2026-12-23-spec-TOOL-aCountedHours-37.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 85 bound to this build, across 4 record folder(s).
+Records: 87 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-33.
+Ids no `spec-audit` record has ever named: TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-33 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39.
 
-Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 11 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -81,6 +85,10 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | 5 | `TOOL-aCountedHours-30` | no |
 | 6 | `TOOL-aCountedHours-31` | no |
 | 7 | `TOOL-aCountedHours-33` | no |
+| 8 | `TOOL-aCountedHours-36` | no |
+| 9 | `TOOL-aCountedHours-37` | no |
+| 10 | `TOOL-aCountedHours-38` | no |
+| 11 | `TOOL-aCountedHours-39` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -95,13 +103,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aCountedHours-36-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-33-fold.md` and 37 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aCountedHours-36-brief.md`, `2026-12-23-prompt-TOOL-aCountedHours-36-2-spec-writer.md` and 39 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-31-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md`, `2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md` and 19 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-aCountedHours-29-red-fix-1.md`, `2026-12-22-build-TOOL-aCountedHours-27-red-fix-2.md` |
 | widen | `2026-12-22-build-TOOL-aCountedHours-33-widen-8.md`, `2026-12-22-build-TOOL-aCountedHours-31-widen-7.md` and 6 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` and 2 more under build/ |
 | logs | `2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-31-1-acceptance-ledger.md` and 5 more under build/ |
-| open asks | `BACKLOG.md`, 31 open |
+| open asks | `BACKLOG.md`, 22 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->

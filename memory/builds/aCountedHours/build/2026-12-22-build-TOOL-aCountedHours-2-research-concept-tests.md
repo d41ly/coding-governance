@@ -72,6 +72,10 @@ A pair is truly dependent when the later unit's code uses a name the earlier one
 - C18, added likewise. 341 pairs of free neighbours were merged as if each had been built in its own copy. Leaving out what that tool or the
   main loop already settles, the generated files, the generated regions of the build README and the run-state file, a hand-written file conflicted in at
   most 3 of 225 pairs on W and 0 of 116 on L. Four units also edited the README by hand, which this count does not separate.
+- C19, added on 2026-12-23 while unit 39 was specced, and checked by nobody else. C9 left the build folder, the kickoff stamp and the lexicon file
+  out of the compared paths, and the draft spec did not. With only generated files left out, two lanes give 1.16x on W and 1.38x on L.
+  Leaving out the build's own folder too gives 1.25x and 1.41x, the order refusal kept in both. 79 of 172 W units declared the build's README. Of
+  neighbouring units, 3 of 171 on W and 1 of 82 on L shared only a register or the kickoff stamp. (PINNED 2026-12-23)
 - A change of behaviour behind an unchanged name is only bounded: at most 1 pair on W and 5 on L.
 
 ## Test 4: missing files
