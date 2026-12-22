@@ -10,15 +10,19 @@
 | [2026-12-22-build-TOOL-dSummedRow-1-deviation-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-deviation-1.md) | deviation | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md](../build/2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md) | deviation | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md) | disposition | — |
+| [2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md) | research | TOOL-dSummedRow-2 |
 | [2026-12-22-build-TOOL-dSummedRow-1-widen-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-widen-1.md) | widen | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-4-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-4-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-5-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-5-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-6-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-6-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dSummedRow-1-7-reuse-scout.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-7-reuse-scout.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-brief.md) | research | TOOL-dSummedRow-2 |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-build-brief.md) | research | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-fold.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-fold.md) | research | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-spec-brief.md) | research | TOOL-dSummedRow-2 |
+| [2026-12-22-review-TOOL-dSummedRow-1-closing-diff-round1.md](../reviews/2026-12-22-review-TOOL-dSummedRow-1-closing-diff-round1.md) | diff-review | TOOL-dSummedRow-2 |
 
 <!-- /gen:spec-records -->
 
