@@ -9,12 +9,15 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17979038606208898414-436328 8fa232f1
+asks-at-landing: TOOL-dSummedRow-3=OPEN TOOL-dSummedRow-4=OPEN
+units-at-landing: TOOL-dSummedRow-1 TOOL-dSummedRow-2
+gates-inherited: 2c86de81 product-test contract (tests.product)
+gates-run: unattended-179791260029151424690-594244 75cff807
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: ecbb8c8f04edca9b5acaf72a0c5f3b9fead23ded
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/nervous-volhard-d6db24

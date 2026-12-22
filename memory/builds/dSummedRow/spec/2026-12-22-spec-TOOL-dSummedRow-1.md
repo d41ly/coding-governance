@@ -11,6 +11,7 @@
 | [2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md](../build/2026-12-22-build-TOOL-dSummedRow-1-deviation-2.md) | deviation | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md) | disposition | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-flake-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-flake-1.md) | flake | — |
+| [2026-12-22-build-TOOL-dSummedRow-1-flake-2.md](../build/2026-12-22-build-TOOL-dSummedRow-1-flake-2.md) | flake | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-leg-tail-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-leg-tail-2.md](../build/2026-12-22-build-TOOL-dSummedRow-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-leg-tail-3.md](../build/2026-12-22-build-TOOL-dSummedRow-1-leg-tail-3.md) | leg-tail | — |

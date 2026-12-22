@@ -805,6 +805,7 @@ Cite ids, never line numbers.
 | [TOOL-dSpentCeiling-8](../builds/dSpentCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | THE FULL BAR IS NONDETERMINISTIC UNDER ITS OWN CONCURRENCY, on at least… |
 | [TOOL-dSummedRow-3](../builds/dSummedRow/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE CLOSING REVIEW'S MEDIUM AND FOUR LOWS, BATCHED. Round 1 of the… |
 | [TOOL-dSummedRow-4](../builds/dSummedRow/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
+| [TOOL-dSummedRow-5](../builds/dSummedRow/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
 | [TOOL-dSweptBranches-22](../builds/dSweptBranches/BACKLOG.md) | OPEN | LOW | — | 2026-10-13 | two staged-set readers read a merge of the default branch as additions… |
 | [TOOL-dSweptBranches-25](../builds/dSweptBranches/BACKLOG.md) | OPEN | HIGH | — | 2026-10-13 | held red: suite process-monitor census selftest red at 37200355 on the… |
 | [TOOL-dTendedCadence-19](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | MED | TOOL-dTendedCadence-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |

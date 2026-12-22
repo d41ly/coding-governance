@@ -1,7 +1,7 @@
 ---
 slug: dSummedRow
 opened: 2026-12-22
-ids: TOOL-dSummedRow-1 TOOL-dSummedRow-2 TOOL-dSummedRow-3 TOOL-dSummedRow-4
+ids: TOOL-dSummedRow-1 TOOL-dSummedRow-2 TOOL-dSummedRow-3 TOOL-dSummedRow-4 TOOL-dSummedRow-5
 authorized-by: prompt
 ---
 
@@ -48,7 +48,7 @@ owner's prompt and the evidence are recorded under `prompts/`.
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
-ids TOOL-dSummedRow-1 TOOL-dSummedRow-2 TOOL-dSummedRow-3 TOOL-dSummedRow-4
+ids TOOL-dSummedRow-1 TOOL-dSummedRow-2 TOOL-dSummedRow-3 TOOL-dSummedRow-4 TOOL-dSummedRow-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -57,7 +57,7 @@ ids TOOL-dSummedRow-1 TOOL-dSummedRow-2 TOOL-dSummedRow-3 TOOL-dSummedRow-4
 | [TOOL-dSummedRow-2 — `merge-rows.py --check` grades every `merge=rows` path's reconcile rule, and the rule table against the factory's directions](spec/2026-12-22-spec-TOOL-dSummedRow-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,9 +94,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | disposition | `2026-12-22-build-TOOL-dSummedRow-1-disposition-1.md` |
 | widen | `2026-12-22-build-TOOL-dSummedRow-2-widen-2.md`, `2026-12-22-build-TOOL-dSummedRow-1-widen-1.md` |
 | leg-tail | `2026-12-22-build-TOOL-dSummedRow-1-leg-tail-5.md`, `2026-12-22-build-TOOL-dSummedRow-1-leg-tail-4.md` and 3 more under build/ |
-| flake | `2026-12-22-build-TOOL-dSummedRow-1-flake-1.md` |
+| flake | `2026-12-22-build-TOOL-dSummedRow-1-flake-2.md`, `2026-12-22-build-TOOL-dSummedRow-1-flake-1.md` |
 | research | `2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dSummedRow-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dSummedRow/card` |
 <!-- /gen:build-routes -->
