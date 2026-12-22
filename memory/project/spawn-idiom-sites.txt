@@ -292,7 +292,7 @@ tools/workflows/tier2-review.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/workflows/tier2-review.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	cat-file	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/workflows/unattended-build.test.sh	printf-subst	95	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
+tools/workflows/unattended-build.test.sh	printf-subst	92	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/workflows/unattended-build.test.sh	pure-fn-subst	36	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	var-pipe	71	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
 tools/roles/spawn-guard.test.sh	cat-file	18	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38

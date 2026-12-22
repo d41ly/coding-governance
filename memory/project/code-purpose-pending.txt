@@ -2564,6 +2564,7 @@ tools/memory-tree/gotchas.py::cmd_selftest.run_capture_rc	none	1	a052fc6b1c3de8f
 tools/memory-tree/gotchas.py::cmd_selftest.run_cli	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.run_kit_copy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.run_spied	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gotchas.py::cmd_selftest.run_unnamed	none	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.write_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_write	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::load_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
