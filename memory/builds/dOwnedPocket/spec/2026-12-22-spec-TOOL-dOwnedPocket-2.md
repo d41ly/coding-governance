@@ -11,6 +11,8 @@
 | [2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md](../build/2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-2-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-2-4-builder.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

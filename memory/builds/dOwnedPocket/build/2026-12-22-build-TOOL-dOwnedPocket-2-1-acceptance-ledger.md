@@ -23,7 +23,7 @@ deduplicated run list; deviation 2, two nested helpers outside the inventory.
   `pocket-base-not-toml` and `pocket-base-refused` each exited 1 with `record-kinds: RED pocket foreign`.
   `pocket-refs-unstartable` ended in a traceback, `OSError: planted: for-each-ref --format=%(refname) refs/heads
   could not start`. `pocket-base-timeout` ended in a traceback, `subprocess.TimeoutExpired: Command '['git', '-C',
-  ..., 'merge-base', 'HEAD', 'refs/heads/b']' timed out after 120 seconds`. Each fixture's temp directory was
+  ..., 'merge-base', 'HEAD', 'refs/heads/b']' timed out after 120 seconds` (PINNED in tools/memory-tree/record_kinds.py@ae4be7f9:304). Each fixture's temp directory was
   removed after the traceback (no `rk-*` directory left under the temp root, a count of 0, PINNED at the pass).
 - AC1 — `--plant pocket-base-not-utf8` — at the fix it exited 1 with `record-kinds: RED pocket foreign`, the one
   red line, after `pocket · branches · 2 read · 1 merge-base(s)`. Before the fix it exited 0 with the
@@ -75,8 +75,7 @@ deduplicated run list; deviation 2, two nested helpers outside the inventory.
   new `read_batch_objects` batch and returned no pair and `pocket · branches · 24 read · 0 merge-base(s)` (PINNED at
   the pass). The same call with a line feed in `kit_rel` returned no pair and `pocket · branches unread: the
   registry's path ... holds a line break`.
-- seen-red — owed: the `memory-hygiene self-test` pair AC10 names is the main loop's at the close, under the
-  owner's `slow suites:` opt-in.
+- seen-red — `memory-hygiene self-test` — red `1dcd3f8476` — green `1dcd3f8476` — `run_git` mapping a timeout to exit 1 in place of 124, so the arm's `--plant pocket-base-timeout` exited 0 reading `foreign` as another branch's, and exited 1 with `RED pocket foreign` once restored; the `--selftest` runs AC10 names stay owed under the owner's `slow suites:` opt-in
 
 What this does not check: a real slow git or a real missing binary, since every fault is planted beneath
 `run_git` in-process; the `0 merge-base(s)` count; which exit a timeout maps to beyond its being neither 0 nor 1;

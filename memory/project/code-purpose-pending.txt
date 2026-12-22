@@ -2750,6 +2750,7 @@ tools/memory-tree/record_find.py::run_fixture_git	none	1	a052fc6b1c3de8f630a8aa8
 tools/memory-tree/record_find.py::write_fixture_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::build_fixture.derive_sibling_rel	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::build_fixture.write_fixture_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/record_kinds.py::build_git_fault.run_faulted	none	1	1dcd3f847649350fe46ccc0255365413aff23c5f	seeded
 tools/memory-tree/record_kinds.py::check_purpose.read_cell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::check_record_kinds.render_view_names	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::check_repeats_name.derive_words	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2759,6 +2760,7 @@ tools/memory-tree/record_kinds.py::remove_tree.remove_read_only	none	1	a052fc6b1
 tools/memory-tree/record_kinds.py::render_kind_region.render_cell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::render_kind_region.render_join	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::render_kind_region.render_purpose	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/record_kinds.py::run_selftest.test_no_branch_read	none	1	1dcd3f847649350fe46ccc0255365413aff23c5f	seeded
 tools/memory-tree/record_kinds.py::run_selftest.test_pipe_cell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::run_selftest.test_review	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::run_selftest.test_review_write	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

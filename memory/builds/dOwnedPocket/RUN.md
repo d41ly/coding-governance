@@ -37,3 +37,7 @@ base: f2236caf4556826f7fb86fa936693bb5442ce288
 2026-12-22T00:49:41Z review · item dOwnedPocket · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 9 · CONVERGED · highs 0 · minors 9 · to units · disposition promote
 
 2026-12-22T00:49:53Z rescope · item add TOOL-dOwnedPocket-2 · reason the closing diff review's round 1 exit promotes its 9 confirmed minors (items M1 M2 L1 L2 of memory/builds/dOwnedPocket/reviews/2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md) into one batched unit, per M4
+
+2026-12-22T01:09:17Z dispatch · item a41518b9 TOOL-dOwnedPocket-2 · reason tools/memory-tree/record_kinds.py memory/builds/dOwnedPocket/spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md
+
+2026-12-22T01:09:18Z brief · item TOOL-dOwnedPocket-2 · reason f9cd36703e09 memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md

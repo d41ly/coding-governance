@@ -57,7 +57,7 @@ ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 | [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 4 record folder(s).
+Records: 23 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-2-1-prompt-writer.md` and 9 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-2-4-builder.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-2-3-prompt-writer.md` and 11 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md`, `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1.md` and 3 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
