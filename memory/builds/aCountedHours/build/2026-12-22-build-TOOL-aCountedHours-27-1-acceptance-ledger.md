@@ -24,9 +24,10 @@ Four deviations are recorded beside this file.
 - AC6 — `render_static_block` — 6102 bytes (PINNED 2026-12-22) of the role's 6144. The three `grep` calls over the agent
   file printed 1, 1 and 2.
 - AC7 — `help/roles.md` — the first `grep` printed both paths, and the second, over the re-rendered Skill, printed 1.
-- AC8 — owed after the pass: a real `gov-prompt-writer` spawned by the main loop over a scratch spec whose declared path was
-  deleted, observed through `handoff.py route-refusal`. A builder cannot spawn. That verb, given a typed refusal by
-  `producer`, printed `refusal — producer · route driver`.
+- AC8 — `gov-prompt-writer` — observed on 2026-12-22 in a session opened on the merged code. Spawned for `gov-builder` over a
+  scratch spec whose declared path a later commit deleted, it returned `refused` with `actor` `producer`, and its remedy
+  named the spec, the path and the commit. `handoff.py route-refusal` over that return printed
+  `refusal — producer · route driver`.
 - seen-red — `roles render selftest` — red `1fd9b201bc` — green `1fd9b201bc` — `check_entry_points` answering no refusal, and `read_spec_commit` answering the spec's last commit, each redding arm 28
 
 **On this build's own records.** The writer rendered for this unit's spec carried the drift block with two commits, units
