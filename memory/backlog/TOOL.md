@@ -457,6 +457,9 @@ Cite ids, never line numbers.
 | [TOOL-cBriefedPilot-27](../builds/cBriefedPilot/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | check-arms certifies an assertion EXISTS in a test file; the suite… |
 | [TOOL-cBriefedPilot-28](../builds/cBriefedPilot/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | the parallelism routes are re-openable on evidence: R2+R5 was re-opened… |
 | [TOOL-cBriefedPilot-29](../builds/cBriefedPilot/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-15 | M7 re-reads BUILD-METHOD.md WHOLE at every pass boundary and nothing… |
+| [TOOL-cFencedWalk-5](../builds/cFencedWalk/BACKLOG.md) | OPEN | LOW | — | 2026-10-13 | tools/codebase-map/map_lib.py derive_present_layers lists the layers… |
+| [TOOL-cFencedWalk-6](../builds/cFencedWalk/BACKLOG.md) | OPEN | MED | — | 2026-10-13 | the memory-hygiene self-test's adopter-declared-paths arm… |
+| [TOOL-cFencedWalk-9](../builds/cFencedWalk/BACKLOG.md) | OPEN | LOW | — | 2026-10-13 | when the attribution's landable verdict set grew from INHERITED to… |
 | [TOOL-cFinalBerth-4](../builds/cFinalBerth/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-13 | the three named refusals aMooredAnchor S4 scoped for check 9's silent… |
 | [TOOL-cFinalBerth-5](../builds/cFinalBerth/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-13 | the run-gates canary's par*2 < ser ratio FLIPS run to run on one tree:… |
 | [TOOL-cGradedDebt-3](../builds/cGradedDebt/BACKLOG.md) | OPEN | — | — | 2026-09-13 | ARMS_FLOORS FOR THE HYGIENE GATE TRAILS ITS POPULATION BY FOUR.… |
