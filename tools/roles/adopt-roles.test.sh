@@ -4589,6 +4589,7 @@ ours = [(lib.check_answered_range(h, *read) or {}).get("key") for h, read, _w in
 theirs = ask_node("answered-calls.js", "g.map(([h,r])=>(M.checkAnsweredRange(h,...r)||{key:null}).key)", [t[:2] for t in table])
 say("table", len(table) >= 8 and ours == theirs == [w for _h, _r, w in table], (ours, theirs))
 
+asks_verb = lib.resolve_kit_dir("memory-tree", "gen_build_index.py", kit) / "gen_build_index.py"
 conf = fx / ".memory-tree.conf"
 conf.write_text(conf.read_text(encoding="utf-8") + "FAMILIES=\"tooling:TOOL\"\nDISCIPLINES=\"tooling\"\nBACKLOG_MODE=\"builds\"\n",
                 encoding="utf-8", newline="\n")
@@ -4634,7 +4635,7 @@ say("stale", " stale=%s -->" % now in block(text, "repair:TOOL-tProd-7") and hel
 write(mr + "/builds/tProd/spec/2026-12-01-spec-TOOL-tProd-2.md", "# TOOL-tProd-2 — a fix\n\n**Status:** INPROGRESS · rev-1 · 2026-12-01 · "
       "node t · Tier-1 · base 0123abcd · streams tooling · order 1 · advances TOOL-tProd-7\n")
 run("git", "add", "-A")
-said = run(sys.executable, "-B", str(kit.parent / "memory-tree" / "gen_build_index.py"), "--asks", "TOOL-tProd-7", "--json")[1]
+said = run(sys.executable, "-B", str(asks_verb), "--asks", "TOOL-tProd-7", "--json")[1]
 picked = json.loads(said)["asks"][0]["status"], render()[1]
 plant([(7, S, "the limit is 8", R)], closed=(7,))
 rc, text, err = render()
@@ -4647,7 +4648,7 @@ plant([(8, P, "c is d", R)])
 rc, text, err = render("--input", "code=code.py")
 say("placed", got[0] == 0 and want in got[1] and "ask TOOL-tProd-9" in got[1] and "\na\nb\n" not in got[1] and "ask TOOL-tProd-8" in got[2]
     and rc == 0 and "\na\nb\nc\nd\n" in block(text, "input:code") and "ask TOOL-tProd-8" in block(text, "repair:TOOL-tProd-8"), (got, rc, text, err))
-(kit.parent / "memory-tree" / "gen_build_index.py").unlink()
+asks_verb.unlink()
 rc, text, err = render()
 say("unread", rc == 0 and "repair:" not in text and err.count("note — repairs unread: ") == 1, (rc, text, err))
 ' "$FX" "$FX/$FXK" "$MR" "$HERE" 2>&1); A65=${A65//$'\r'/}
