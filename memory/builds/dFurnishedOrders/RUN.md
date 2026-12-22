@@ -105,3 +105,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T06:06:22Z dispatch · item 10f17db0 TOOL-dFurnishedOrders-25 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-25-1-acceptance-ledger.md
 
 2026-12-22T06:06:25Z brief · item TOOL-dFurnishedOrders-25 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T06:22:28Z dispatch · item 2b77ff10 TOOL-dFurnishedOrders-1 · reason tools/codebase-map/map_lib.py tools/codebase-map/map_diff.py tools/codebase-map/selftest.py tools/codebase-map/README.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/SKILL.md tools/template-size-limits.txt tools/roles/agents/gov-orienter.agent.md tools/roles/workflows.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/spawn-guard.js help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-1-1-acceptance-ledger.md tools/roles/README.md AGENTS.md .governance/instructions.lock tools/roles/instructions.toml
+
+2026-12-22T06:22:30Z brief · item TOOL-dFurnishedOrders-1 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
