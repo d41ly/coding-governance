@@ -3625,7 +3625,9 @@ tools/roles/render_agents.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc335
 tools/roles/return-check.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::load_policy.check_level	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/roles_lib.py::parse_charter.read_section	none	1	6ffdd71fa61e74baf197ff2adc7824fce463360b	seeded
 tools/roles/roles_lib.py::read_role_units.test_scope	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/roles_lib.py::read_slice_rows.run_where	none	1	6ffdd71fa61e74baf197ff2adc7824fce463360b	seeded
 tools/roles/roles_lib.py::run_role_act_fixture.check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/roles/roles_lib.py::run_role_act_fixture.read_refusal	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/roles/roles_lib.py::run_role_act_fixture.run_verb	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
