@@ -731,7 +731,8 @@ def render_role_fields(keys, gates=()):
 def parse_role_verifies(value):
     """The input classes a role's raw `verifies` value names, comma-separated, in order; `[]` for `none`, an
     empty value and None, so a role with classes is a verifier (TOOL-dFurnishedOrders-5 S1). A `subject-reads`
-    value has the same grammar and is read here too, its entries `input:` slots (TOOL-dFurnishedOrders-22)."""
+    value has the same grammar and is read here too, its entries `input:` slots (TOOL-dFurnishedOrders-22), a group
+    of them joined by `|` kept as the one entry it is written as (TOOL-dFurnishedOrders-32)."""
     entries = [e.strip() for e in (value or "").split(",") if e.strip()]
     return [] if entries == ["none"] else entries
 
@@ -749,8 +750,10 @@ def check_role_verifies(value):
 def check_role_subject(keys):
     """The defects of a role's `subject-reads` against its own `verifies` and `reads`, front matter `keys`
     (TOOL-dFurnishedOrders-22 S2): a verifier declaring no slot, a slot on a role that verifies nothing, and an
-    entry that is no `input:` key, that `reads` does not list or that is named twice. `[]` where either field is
-    absent, which R2 names."""
+    entry that is no `input:` key, that `reads` does not list or that is named twice. An entry may be a group, two
+    or more slots joined by `|` that name one subject, the first the work order hands: each member is held to the
+    same three, and a group of fewer than two is a defect (TOOL-dFurnishedOrders-32 S1). `[]` where either field
+    is absent, which R2 names."""
     if not keys.get("verifies") or not keys.get("subject-reads"):
         return []
     classes, entries = parse_role_verifies(keys["verifies"]), parse_role_verifies(keys["subject-reads"])
@@ -761,13 +764,25 @@ def check_role_subject(keys):
                    % (keys["subject-reads"], keys["verifies"]))
     if entries and not classes:
         out.append("subject-reads '%s' is a subject slot on a role that verifies nothing" % keys["subject-reads"])
-    for i, entry in enumerate(entries):
-        if not entry.startswith("input:"):
-            out.append("subject-reads entry '%s' is no 'input:<slot>' key, the spelling of a work order's heading" % entry)
-        elif entry not in reads:
-            out.append("subject-reads entry '%s' is a slot the role's reads does not list" % entry)
-        if entry in entries[:i]:
-            out.append("subject-reads entry '%s' is named twice" % entry)
+    seen = set()
+    for entry in entries:
+        members, where = entry.split("|"), ""
+        if len(members) > 1:
+            where = " of the group '%s'" % entry
+            named = [m for m in members if m]
+            if len(named) < 2:
+                out.append("subject-reads entry '%s' is a group of %s member: a group joins two or more slots by '|'"
+                           % (entry, "one" if named else "no"))
+                members = named
+        for slot in members:
+            if not slot.startswith("input:"):
+                out.append("subject-reads entry '%s'%s is no 'input:<slot>' key, the spelling of a work order's heading"
+                           % (slot, where))
+            elif slot not in reads:
+                out.append("subject-reads entry '%s'%s is a slot the role's reads does not list" % (slot, where))
+            if slot in seen:
+                out.append("subject-reads entry '%s'%s is named twice" % (slot, where))
+            seen.add(slot)
     return out
 
 

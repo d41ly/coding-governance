@@ -10,7 +10,8 @@
  * cannot be read as a work order. An answered call is one of three (`checkAnsweredCall`): a read inside a handed
  * `blob:` range at the file's blob now, a `Read` of a whole method document whose slice the work order holds, and a
  * STATE_READERS command whose handed `cmd:` value still holds. A verifier's read of a range handed under a
- * `### <slot>` heading its role's `subject-reads` lists is its subject, and runs (TOOL-dFurnishedOrders-23).
+ * `### <slot>` heading its role's `subject-reads` lists is its subject, and runs (TOOL-dFurnishedOrders-23). Of a group
+ * entry, slots joined by `|`, only the first one the work order hands is (TOOL-dFurnishedOrders-32).
  *
  * THE RECORD. One JSON line per decision in `<git common dir>/gov/answered-calls/<session_id>.jsonl`, which
  * `roles_lib.read_answered_calls` reads. A throw is a `hook-failed` line: below CLI 2.1.295, where a rule on an ungated
@@ -230,7 +231,9 @@ function readAnsweredPolicy(top) {
  * Where the work order <text> answers the payload <data> of the index role <role>: `{ call, block, key }`, `call` the
  * call in words, or null where it runs. In order: a range handed under a slot the role's `subject-reads` lists, which
  * runs; a handed range; a whole method document whose slices are handed; a state command. A `subject-reads` that is
- * absent or no list of strings exempts nothing (TOOL-dFurnishedOrders-23 S2).
+ * absent or no list of strings exempts nothing (TOOL-dFurnishedOrders-23 S2). A group entry `a|b` names one slot, the
+ * first member with an unfenced `### ` heading in the order, whatever that block holds: `readHandedRanges` would miss a
+ * subject handed as text and take the criterion beside it for the subject (TOOL-dFurnishedOrders-32 S3).
  */
 function deriveAnswer(data, top, text, role) {
   const read = deriveCallRead(data, top)
@@ -238,7 +241,12 @@ function deriveAnswer(data, top, text, role) {
     const handed = readHandedRanges(text)
     const at = [read.path, read.blob12, read.lo, read.hi]
     const declared = role['subject-reads']
-    const subjects = Array.isArray(declared) && declared.every((s) => typeof s === 'string') ? declared : []
+    let subjects = Array.isArray(declared) && declared.every((s) => typeof s === 'string') ? declared : []
+    if (subjects.some((s) => s.includes('|'))) {
+      const slots = new Set()
+      for (const [, line] of loadScratchGuard().readUnfencedLines(String(text).replace(/\r/g, ''))) if (line !== null && line.startsWith('### ')) slots.add(line.slice(4).trim())
+      subjects = subjects.map((s) => s.split('|').find((slot) => slots.has(slot)))
+    }
     if (checkAnsweredRange(handed.filter((h) => subjects.includes(h.block)), ...at)) return null
     const call = `${data.tool_name} of ${read.path} lines ${read.lo}-${read.hi}`
     const hit = checkAnsweredRange(handed, ...at)

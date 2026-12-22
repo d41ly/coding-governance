@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for answered-calls.js, the roles kit's PreToolUse hook on Read, Grep and Bash that refuses, warns on
 # or records a role agent's call its work order already answers (TOOL-dFurnishedOrders-6). Labels name that unit's
-# criteria, and an `FO23` label those of TOOL-dFurnishedOrders-23. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
+# criteria, an `FO23` label those of TOOL-dFurnishedOrders-23 and an `FO32` one those of TOOL-dFurnishedOrders-32. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
 #
 # Every arm pipes one payload to a COPY of the hook in a fixture repository holding copies of the hooks and policy kits
 # it reads, since the policy value is the landed revision's of the repository the call is made in. The work order is an
@@ -13,8 +13,9 @@
 # the adopter suite's arm 65.
 #
 # The staged breaks the close observes RED: `deriveAnswer` keying its exemption on `verifies` again, each class under an
-# `input:` prefix, under which every FO23 subject row and the FO23 floor row red; and `checkAnsweredRange` answering
-# every read of a handed path, under which the AC3 partial row reds.
+# `input:` prefix, under which every FO23 subject row and the FO23 floor row red; `deriveAnswer` exempting every member
+# of a group, under which each FO32 refused row reds; and `checkAnsweredRange` answering every read of a handed path,
+# under which the AC3 partial row reds.
 set -u
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}
 HERE="$(cd "$HERE" && pwd)"
@@ -299,7 +300,10 @@ check_call "AC3: an order with no marker runs" 0 - -
 
 # ---- FO23 AC1, AC2, AC4: every `input:` slot each shipped role reads, under the repository's own rendered index: a slot
 # its `subject-reads` lists runs unrecorded, any other is refused. The pairs come from the index and the role files, so
-# no heading is typed here. Each row of $TMP/pairs is <role> <verifier|subject|handed> <slot, or - on a verifier row>.
+# no heading is typed here. Each row of $TMP/pairs is <role> <verifier|group|subject|handed> <slot>, the slot `-` on a
+# verifier row and the whole entry on a group row. A subject or handed row's order hands its one slot, so there every
+# member of a group is the subject. FO32 AC3: a group row's order hands every member, each its own line of a.txt and the
+# first member last, so the entry's order and not the order's decides; and one more hands the first member as text alone.
 SHIPPED="$(git -C "$HERE" rev-parse --show-toplevel)/.claude/roles.json"
 cp "$SHIPPED" "$R/.claude/roles.json"
 "$PY" -B -c '
@@ -313,14 +317,34 @@ with open(sys.argv[2], encoding="utf-8") as fh:
 for name, entry in index.items():
     if entry["verifies"]:
         print(name, "verifier -")
+    for group in (e for e in entry["subject-reads"] if "|" in e):
+        print(name, "group", group)
+    subjects = [slot for e in entry["subject-reads"] for slot in e.split("|")]
     for slot in (lib.parse_read_key(e)[0] for e in roles[name]["keys"]["reads"].split(",")):
         if slot.startswith("input:"):
-            print(name, "subject" if slot in entry["subject-reads"] else "handed", slot)' \
+            print(name, "subject" if slot in subjects else "handed", slot)' \
   "$(read_native_dir "$HERE")" "$RW/.claude/roles.json" > "$TMP/pairs" || : > "$TMP/pairs"
 ORDER=$(render_block @SLOT@ "$KEY")
-verifiers=0; handed=0; unmet=" "; S_ROLE=""; S_SLOT=""
+verifiers=0; handed=0; groups=0; unmet=" "; S_ROLE=""; S_SLOT=""
 while read -r -u 3 role kind slot; do
   if [ "$kind" = verifier ]; then verifiers=$((verifiers+1)); unmet+="$role "; continue; fi
+  if [ "$kind" = group ]; then
+    groups=$((groups+1)); body=""
+    IFS='|' read -r -a members <<< "$slot"
+    for i in "${!members[@]}"; do
+      block=$(render_block "${members[i]#input:}" "blob:a.txt@${BLOB:0:12}:$((i+1))-$((i+1))"); body="$block"$'\n\n'"$body"
+    done
+    write_order "$role" "$body"
+    for i in "${!members[@]}"; do
+      run_call "$role" Read "{\"file_path\": \"$RW/a.txt\", \"offset\": $((i+1)), \"limit\": 1}"
+      if [ "$i" = 0 ]; then check_call "FO32: $role runs its read under ${members[i]}, the first of $slot handed" 0 - -
+      else check_call "FO32: $role is refused its read under ${members[i]}, a later member of $slot" 2 refused "### ${members[i]}"$'\n'; fi
+    done
+    write_order "$role" "### ${members[0]}"$'\n\ntext\n\n'"$block"
+    run_call "$role" Read "{\"file_path\": \"$RW/a.txt\", \"offset\": ${#members[@]}, \"limit\": 1}"
+    check_call "FO32: $role is refused it too where ${members[0]} is handed as text" 2 refused "### ${members[i]}"$'\n'
+    continue
+  fi
   write_order "$role" "${ORDER/@SLOT@/${slot#input:}}"
   run_call "$role" Read "$READ23"
   if [ "$kind" = subject ]; then
@@ -332,9 +356,9 @@ while read -r -u 3 role kind slot; do
     check_call "FO23: $role is refused the range handed under $slot" 2 refused "### $slot"$'\n'
   fi
 done 3< "$TMP/pairs"
-# The arm's own floor, derived from the index: a verifier, a subject read that ran for each one, and a refused slot.
-if [ "$verifiers" -gt 0 ] && [ "$unmet" = " " ] && [ "$handed" -gt 0 ]; then pass=$((pass+1)); else
-  fail=$((fail+1)); echo "FAIL FO23: $verifiers verifiers planted, no subject read ran for '$unmet', $handed other slots planted"; fi
+# The arm's own floor, derived from the index: a verifier, a subject read that ran for each one, a refused slot, a group.
+if [ "$verifiers" -gt 0 ] && [ "$unmet" = " " ] && [ "$handed" -gt 0 ] && [ "$groups" -gt 0 ]; then pass=$((pass+1)); else
+  fail=$((fail+1)); echo "FAIL FO23: $verifiers verifiers planted, no subject read ran for '$unmet', $handed other slots and $groups groups planted"; fi
 # ---- FO23 AC3: an entry whose `subject-reads` is absent or no list of strings exempts nothing, and is no hook failure.
 write_order "$S_ROLE" "${ORDER/@SLOT@/${S_SLOT#input:}}"
 for shape in absent string mixed; do
@@ -399,7 +423,8 @@ check_call "AC7: ...and the pointer form answers nothing" 0 - -
 
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per typed check_call, the three FO23 AC3 shapes, AC8's
-# and the FO23 floor's. The FO23 pairs are not in it: the index sets their count, and that floor row holds them.
+# and the FO23 floor's. The FO23 pairs and FO32 groups are not in it: the index sets their count, and that floor row
+# holds them.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
 FLOOR_ASSERTIONS=25
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }

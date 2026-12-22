@@ -64,6 +64,7 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       each entry read through `parse_read_key`, so `task:title` and its tag `field.task.title` are one key;
       a `subject-reads` entry that is no `input:` key, that the role's `reads` does not list or that is named
       twice, a verifier declaring none, and one on a role that verifies nothing (TOOL-dFurnishedOrders-22 S2),
+      each member of a group `a|b` held to the same, and a group of fewer than two (TOOL-dFurnishedOrders-32 S1),
       whether a slot is the role's subject or only its criterion ungraded;
       and THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6): a `slices` entry that is no `doc.<name>#<seg>` tag,
       that the playbook kit's `gov_tag.py where` does not resolve to one `##` section, or that the role names

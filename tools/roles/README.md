@@ -100,7 +100,10 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   never refuses it, so a slot holding its criterion stays off the list: the tester's `input:spec` is one. Write an
   entry as `input:diff`, the spelling of a work order's heading, never `field.input.diff`. R3 refuses an entry that
   is no such key, that `reads` lacks or that is named twice, `none` on a verifier, and a slot on a role that
-  verifies nothing. It is required on every role, so a role file of your own that lacks it is an R2 defect on
+  verifies nothing. An entry may be a group, two or more slots joined by `|` (TOOL-dFurnishedOrders-32): it names
+  one subject, the first slot the work order hands, and R3 holds each member to the same rules and refuses a group
+  of one. The reviewer's `input:diff|input:spec` is one: a diff review's subject is its diff and the spec beside it
+  the criterion, while a spec review, handed no diff, has its spec as subject. It is required on every role, so a role file of your own that lacks it is an R2 defect on
   update; `core.py new role` writes `none`. The role index lists it under the same name, an empty list for `none`.
 - `effort` is the role's declared reasoning effort, one of the five levels under "The effort
   policy" at or above the floor `medium`, required on every agent role and graded by R2
@@ -192,7 +195,8 @@ method document while the task's `### Method slices` block holds one of its slic
 commands, `rev-parse`, `branch --show-current`, `merge-base` and `ls-files`, whose handed `cmd:` value still holds when
 the hook runs it again. A read of a range handed under a `### <slot>` heading the role's `subject-reads` lists is a
 verifier's own subject and runs, unrecorded; a role index entry with no such list exempts nothing
-(TOOL-dFurnishedOrders-23).
+(TOOL-dFurnishedOrders-23). Of a group entry only the first slot with a heading in the work order is the subject, and a
+read under another member's heading is judged as any other (TOOL-dFurnishedOrders-32).
 
 The policy key `roles.answered-calls` decides an answered call, as the landed revision sets it: `refuse`, the default,
 refuses it naming the block and the key; `warn` runs it with one stderr line, which the runtime kit's dispatcher does not

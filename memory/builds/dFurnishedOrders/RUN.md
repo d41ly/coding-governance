@@ -289,3 +289,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T18:15:21Z dispatch · item e9a309a9 TOOL-dFurnishedOrders-32 · reason tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/answered-calls.js tools/roles/answered-calls.test.sh tools/roles/adopt-roles.test.sh tools/roles/roles_lib.py tools/roles/agents tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-22T18:15:24Z brief · item TOOL-dFurnishedOrders-32 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T18:21:56Z draw · re-dispatch · TOOL-dFurnishedOrders-32 · 47/124 · 20261222T182156Z-f0fd6a
+
+2026-12-22T18:21:57Z dispatch · item bb8701a7 TOOL-dFurnishedOrders-32 · reason tools/roles/role-schema.toml tools/run-gates/selftest-budgets.txt
+2026-12-22T18:31:49Z draw · re-dispatch · TOOL-dFurnishedOrders-32 · 48/124 · 20261222T183149Z-157484
+
+2026-12-22T18:31:49Z dispatch · item bb8701a7 TOOL-dFurnishedOrders-32 · reason tools/roles/role-schema.toml tools/run-gates/selftest-budgets.txt help/roles.md memory/builds/dFurnishedOrders/build memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents tools/roles/answered-calls.js tools/roles/answered-calls.test.sh tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/roles_lib.py

@@ -93,6 +93,8 @@ required = "every"
 # `subject-reads` (TOOL-dFurnishedOrders-22 S1): the `input:` slots a verifier's subject arrives in, comma-separated,
 # each one its `reads` lists, or `none` for a role that verifies nothing. Spelled `input:<slot>` and no other way,
 # since the index carries the entry as written and the hooks compare it with a work order's `### input:<slot>` heading.
+# An entry may be a group, `input:diff|input:spec`: one subject, the first member the work order hands
+# (TOOL-dFurnishedOrders-32 S1).
 # Graded by R3 through roles_lib.check_role_subject.
 [[field]]
 key = "subject-reads"

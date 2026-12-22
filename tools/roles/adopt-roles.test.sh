@@ -197,7 +197,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 57's subject-reads cases (TOOL-dFurnishedOrders-22).
 # +3 for arm 66 (TOOL-dFurnishedOrders-9).
 # +4 for arm 67 (TOOL-dFurnishedOrders-10).
-FLOOR_ASSERTIONS=364
+# +3 for arm 57's group cases (TOOL-dFurnishedOrders-32).
+FLOOR_ASSERTIONS=367
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3826,17 +3827,23 @@ check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming 
 # ----   outside   ...and set to `lens`, the same
 # ----   twice     ...and set to `claim, claim`, the same
 # ----   missing   ...and its line removed: one R2 line naming the file and the key, exit 1
-# ----   subjects  (TOOL-dFurnishedOrders-22 AC1) the index's `subject-reads`: the three verifiers' slots, each an
-# ----             `input:` key its role's `reads` lists, and `[]` for every other role
+# ----   subjects  (TOOL-dFurnishedOrders-22 AC1, TOOL-dFurnishedOrders-32 AC1) the index's `subject-reads`: the three
+# ----             verifiers' slots, the reviewer's one group, each member an `input:` key its role's `reads` lists, and
+# ----             `[]` for every other role
 # ----   shipped   (TOOL-dFurnishedOrders-22 AC2) the role files as shipped: no R3 line
 # ----   unread    ...gov-skeptic's `subject-reads` set to `input:claim`: one R3 line naming both, exit 1
 # ----   bare      ...and set to `none`: one R3 line, a verifier with no subject slot, exit 1
 # ----   idle      ...and gov-builder's set to `input:spec`: one R3 line, a role that verifies nothing, exit 1
+# ----   member    (TOOL-dFurnishedOrders-32 AC2) ...and gov-reviewer's set to `input:diff|input:claim`: one R3 line
+# ----             naming the member, exit 1
+# ----   single    ...and to `input:diff|`: one R3 line, a group of one member, exit 1
+# ----   group     ...and gov-skeptic's set to `input:diff|input:spec`: no R3 line
 # ---- The failing cases, owed at the close and not observed by the pass that wrote this: `render_trust_block` printing
 # ---- CONTEXT_LINES for a role with no class, under which default prints 0; and check_roles.py with its
 # ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0; render_agents.py writing `verifies`
 # ---- into `subject-reads`, under which subjects prints 0; and check_roles.py with its `check_role_subject` call removed,
-# ---- under which unread, bare and idle exit 0. WHAT IT DOES NOT CHECK: that a
+# ---- under which unread, bare, idle, member and single exit 0; and gov-reviewer's two plain entries put back, under
+# ---- which subjects prints 0. WHAT IT DOES NOT CHECK: that a
 # ---- verifier's work order hands it the class its field names, or that its packet is as cold as its block says.
 build_fixture; _rc57=$?
 _t57=$FX; [[ $FXK == */* ]] && _t57=$FX/${FXK%/*}
@@ -3874,9 +3881,9 @@ sys.path.insert(0, str(kit))
 import roles_lib as lib
 reads = {slot: [lib.parse_read_key(e)[0] for e in r["keys"]["reads"].split(",")] for slot, r in lib.load_roles(kit).items()}
 subjects = {slot: r.get("subject-reads") for slot, r in index.items()}
-say("subjects", {s: v for s, v in subjects.items() if v != []} == {"gov-reviewer": ["input:spec", "input:diff"],
+say("subjects", {s: v for s, v in subjects.items() if v != []} == {"gov-reviewer": ["input:diff|input:spec"],
     "gov-skeptic": ["input:diff", "input:spec"], "gov-tester": ["input:diff", "input:question"]}
-    and all(e.startswith("input:") and e in reads[s] for s, v in subjects.items() for e in v), subjects)
+    and all(m.startswith("input:") and m in reads[s] for s, v in subjects.items() for e in v for m in e.split("|")), subjects)
 got = [run(next(tools.glob("*/policy.py")), "get", key) for key in ("roles.trust", "roles.verifier-context")]
 say("fallback", got == [(0, value + "\n") for value in lib.ROLE_POSTURE], got)
 (fx / ".governance").mkdir(exist_ok=True)
@@ -3899,14 +3906,17 @@ for case, value in (("beside", b"none, subject"), ("outside", b"lens"), ("twice"
 tester.write_bytes(clean)
 for case, slot, value, said in (("shipped", None, None, None), ("unread", "gov-skeptic", b"input:claim", "input:claim"),
                                 ("bare", "gov-skeptic", b"none", "a verifier with no subject slot"),
-                                ("idle", "gov-builder", b"input:spec", "a role that verifies nothing")):
+                                ("idle", "gov-builder", b"input:spec", "a role that verifies nothing"),
+                                ("member", "gov-reviewer", b"input:diff|input:claim", "\x27input:claim\x27 of the group"),
+                                ("single", "gov-reviewer", b"input:diff|", "a group of one member"),
+                                ("group", "gov-skeptic", b"input:diff|input:spec", None)):
     path = slot and kit / "agents" / (slot + ".agent.md")
     held = path and path.read_bytes()
     if path:
         path.write_bytes(re.sub(rb"(?m)^subject-reads: .*\n", b"subject-reads: %s\n" % value, held.replace(b"\r\n", b"\n"), count=1))
     rc, out = run(kit / "check_roles.py", "--root", str(fx))
     red = [ln for ln in out.split("\n") if ": R3 " in ln]
-    say(case, rc == 1 and len(red) == 1 and slot in red[0] and said in red[0] if path else "roles: graded %d roles" % len(index) in out and not red, (rc, red or out))
+    say(case, rc == 1 and len(red) == 1 and slot in red[0] and said in red[0] if said else "roles: graded %d roles" % len(index) in out and not red, (rc, red or out))
     if path:
         path.write_bytes(held)
 ' "$FX" "$FX/$FXK" "$_t57" "$HERE" 2>&1); A57=${A57//$'\r'/}
@@ -3934,7 +3944,13 @@ check_arm "arm 57 22 AC2 ...and so is a verifier with no subject slot" \
    "$([[ $A57 == *'bare 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 22 AC2 ...and a subject slot on a role that verifies nothing" \
    "$([[ $A57 == *'idle 1'* ]] && echo 1 || echo 0)"
-[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
+check_arm "arm 57 32 AC2 a group member its role does not read is one R3 line naming the role and the member, exit 1" \
+   "$([[ $A57 == *'member 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 32 AC2 ...and so is a group of one member" \
+   "$([[ $A57 == *'single 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 32 AC2 a group of two slots its role reads draws no R3 line" \
+   "$([[ $A57 == *'group 1'* ]] && echo 1 || echo 0)"
+[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1\nmember 1\nsingle 1\ngroup 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
 
 # ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
 # ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:

@@ -34,7 +34,8 @@ the merged grant lets it run (empty where neither home names any), its `layer` a
 the playbook kit's layer check reads as data (TOOL-dBoundRoles-1 S6), its `shapes`, the list of workflow
 kinds it runs in (TOOL-dBoundRoles-16 S5), its `verifies`, the list of input classes it re-checks, empty for a
 role that verifies nothing (TOOL-dFurnishedOrders-5), its `subject-reads`, the `input:` slots its subject arrives in,
-empty for the same role (TOOL-dFurnishedOrders-22), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
+empty for the same role (TOOL-dFurnishedOrders-22), a group one string as the role file spells it
+(TOOL-dFurnishedOrders-32 S2), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
 section `roles_lib.render_role_section` composes, the hash a handoff's marker carries and the hooks kit's
 spawn guard compares (TOOL-dBoundRoles-6 S5), `harnesses`, the repo-relative
 scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld one printed and
@@ -296,8 +297,9 @@ def render_roles_index(roles, harnesses, policy, manifest, effort, role_shas):
     """The index bytes: every role's `workflow`, `writes`, `agent`, `gates`, `layer` and `acts-as`
     (TOOL-dBoundRoles-1 S6), `shapes`, the kinds it runs in, a list (TOOL-dBoundRoles-16 S5), `verifies`,
     the input classes it re-checks, a list empty for `none` (TOOL-dFurnishedOrders-5 S4), `subject-reads`, the
-    `input:` slots its subject arrives in, a list empty for `none` (TOOL-dFurnishedOrders-22 S3), and `role-sha`, its value in `role_shas` (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's
-    path, `derive_effort_index`'s `effort`, and `classes`, each write class's folder as the library's
+    `input:` slots its subject arrives in, a list empty for `none` (TOOL-dFurnishedOrders-22 S3), a group one string,
+    `input:diff|input:spec` (TOOL-dFurnishedOrders-32 S2), and `role-sha`, its value in `role_shas`
+    (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's path, `derive_effort_index`'s `effort`, and `classes`, each write class's folder as the library's
     `WRITE_FOLDERS` spells it, token and placeholder kept (TOOL-dBoundRoles-9 S2). A repository or scenario
     row of the composition carries `origin` beside them, `repository` or `scenario`, and an empty `role-sha`,
     since it renders no `## Role` section; gov's carry no `origin` (TOOL-dBoundRoles-20 S3)."""

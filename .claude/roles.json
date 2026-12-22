@@ -247,8 +247,7 @@
         "twin"
       ],
       "subject-reads": [
-        "input:spec",
-        "input:diff"
+        "input:diff|input:spec"
       ],
       "verifies": [
         "subject"

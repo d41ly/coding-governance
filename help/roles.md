@@ -416,7 +416,9 @@ An agent's own text says what it trusts. Its role file's `verifies` names the in
 check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
 probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
 it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
-`none`: these are the only reads the answered-call hook never refuses it. The `## Trust` block at the end of its role text states that, and two policy keys word it:
+`none`: these are the only reads the answered-call hook never refuses it. Slots joined by `|`, as the
+reviewer's `input:diff|input:spec`, are a group and name one subject, the first slot the work order hands:
+a diff review checks its diff again and takes the spec as given, and a spec review checks its spec. The `## Trust` block at the end of its role text states that, and two policy keys word it:
 
 - **`roles.trust`** is `keyed` by default: an agent acts on every keyed fact its work order hands it.
   Under `witnessed-only` it first re-checks a fact another agent claimed.
