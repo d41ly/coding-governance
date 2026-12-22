@@ -128,6 +128,13 @@
         "tool"
       ]
     },
+    "hooks.scratch-guard.frame-caller": {
+      "text": "BLOCKED by scratch-guard: only a gov-prompt-writer agent runs `handoff.py frame`. The driver's route is to render the prompt writer with `handoff.py render --role gov-prompt-writer --for <role> --part pointer`, spawn it, and spawn the role with the two lines and the description it returns. Below, in order: the caller and the command it ran.\n{caller}\n{command}",
+      "slots": [
+        "caller",
+        "command"
+      ]
+    },
     "hooks.scratch-guard.free-action.deny": {
       "text": "BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet.\n{deny}\n{note}\n{list}",
       "slots": [

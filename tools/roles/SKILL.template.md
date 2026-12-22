@@ -93,12 +93,16 @@ follow it instead.
 - You write no freeform agent prompt. A direct spawn is an `Agent` call whose `subagent_type` is the
   role rendered, whose `prompt` is the two lines the render prints, unchanged, and whose `description` is the name
   the render prints on stderr after `handoff: description — `; the spawn guard refuses any other.
-  While `prompts.author` is `prompt-writer`, its default, a direct spawn is the prompt writer's three
-  calls: render the prompt writer with `--for`, spawn it, render the role with `--framed-by` and spawn that:
+  While `prompts.author` is `prompt-writer`, its default, a direct spawn takes one render and two spawns: render
+  the prompt writer with `--for`, spawn it, and spawn the role with the `spawn` lines as `prompt` and the
+  `description` it returned:
   `python {{KIT_DIR}}/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part pointer`
+  Give that render every `--input`, `--item`, `--allowance` and `--read` the role needs: the prompt writer's own
+  `handoff.py frame` renders the role from them, and a hook refuses that verb to you. Where its return holds
+  `job` and no `spawn`, render the role yourself and spawn that:
   `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
-  The second render reads the prompt writer's return from its transcript, so you retype none of it.
-  Under `requesting-worker-rendered` the second line alone, with no `--framed-by`, is the spawn.
+  This render reads the prompt writer's return from its transcript, so you retype none of it.
+  Under `requesting-worker-rendered` that line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.
   Every harness call carries `roles`, the JSON `handoff.py harness-args <harness>` prints, and

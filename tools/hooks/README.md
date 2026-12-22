@@ -845,7 +845,7 @@ duration), a file named like a follow option without `--`, or PowerShell's own w
 not read `run_in_background`, so a backgrounded poll is refused too, and a PowerShell loop keyword
 spelled in a comment refuses a short `sleep` beside it. No PowerShell brace without a partner, block inside
 quotes or block a here-string holds is read as a block. It stops forgetting, not evasion, and the push-boundary bar
-is still the guarantee. The main loop, which carries no `agent_type`, is never refused.
+is still the guarantee. The main loop, which carries no `agent_type`, is never refused by this arm.
 
 **What the field measurement found** (`TOOL-dBoundRoles-8`, gap-orient-09). A field count of typed
 gate runs the arm let through was a count of commands that only NAME a gate script: a suite path
@@ -862,6 +862,15 @@ following `tail`, a lone `sleep` or an endless loop with no way out, and R2, a f
 neither `--pid` nor an enclosing `timeout`. Each always leaves a process behind it, and the refusal
 names the process-monitor kit's `wait.py` in its place. It fails open on a fault of its own. Its
 ceiling is the header of `leak-rows.js`; `help/process-cleanup.md` is the page for a person.
+
+**The frame caller binds every caller too** (`TOOL-aCountedHours-26`). After the role-gate arm and before the
+fifth check, `checkFrameCaller` refuses a command running the roles kit's `handoff.py frame` unless the payload's
+`agent_type` is `gov-prompt-writer`, the main loop refused with the rest: the script cannot see who runs it. The verb
+is a simple command whose script's basename is `handoff.py` and whose next word is `frame`, found by
+`scanCommandHeads`, so an unquoted `$( )`, a shell `-c` body and a PowerShell call are read, and `render`, `check` or a
+`grep` for the words are admitted. A throw refuses every caller, and only a command naming both words reaches the
+walk. It does not see the module imported by a script, a renamed copy, a name built at run time, or a call inside a
+quoted `$( )`; a machine without the hook has no such check.
 
 ## scratch-guard's fifth check: a role agent's shell write
 

@@ -624,6 +624,19 @@ enforced-by = ["scratch-guard.js refuses every tool write to a slow-suite grant 
 help = "An agent that could write the grant could start the slow suites the owner alone pays for."
 owner = "dWellOiledMachine"
 
+# ---- frame-caller -------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.frame-caller.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.frame-caller"]
+budget = "block"
+text = "BLOCKED by scratch-guard: only a gov-prompt-writer agent runs `handoff.py frame`. The driver's route is to render the prompt writer with `handoff.py render --role gov-prompt-writer --for <role> --part pointer`, spawn it, and spawn the role with the two lines and the description it returns. Below, in order: the caller and the command it ran."
+enforced-by = ["scratch-guard.js refuses handoff.py frame from any caller but the prompt writer"]
+help = "The script cannot see who runs it, and a driver framing its own task would skip the one reader who checks the details against the work order."
+owner = "aCountedHours"
+
 # ---- guard-threw --------------------------------------------------------------------------------------------------
 
 [[unit]]

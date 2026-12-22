@@ -1695,6 +1695,19 @@ run_role_bash "W9-AC4 F7 sleep 4s, under the floor -> allow, stderr EMPTY" 0 emp
 run_role_bash "BR93-AC2 PowerShell: the bar in a glued block -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "if (\$c) {bash kit/$RUN_GATES/run-gates.sh}"
 run_role_bash "BR93-AC8 PowerShell: the bar after a quoted path ending in a backslash -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "ls \"C:\\x\\\"; bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell 'ls "C:\x\"; sleep 30'
+# ---- TOOL-aCountedHours-26 AC6: `handoff.py frame` is the prompt writer's alone, for every other caller, ---
+# ---- the main session among them, and in each form the scan reads. Against a checkFrameCaller returning --
+# ---- null each deny row exits 0; the last three rows are the near-misses. --------------------------------
+sg26_frame="python kit/$SG_K_ROLES/handoff.py frame mem/builds/xFix/prompts/p.md"
+for sg26_form in "Bash;$sg26_frame" "Bash;out=\$($sg26_frame)" "Bash;bash -c '$sg26_frame'" "PowerShell;$sg26_frame"; do
+  run_role_bash "CH26-AC6 gov-prompt-writer, $sg26_form -> allow, stderr EMPTY" 0 empty gov-prompt-writer "${sg26_form%%;*}" "${sg26_form#*;}"
+  for sg26_type in - gov-builder general-purpose; do
+    run_role_bash "CH26-AC6 $sg26_type, $sg26_form -> deny naming frame-caller" 2 "any;;rule — frame-caller;;--for <role>" "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
+  done
+done
+run_role_bash "CH26-AC6 the main loop runs handoff.py render -> allow, stderr EMPTY" 0 empty - Bash "python kit/$SG_K_ROLES/handoff.py render --role gov-prompt-writer --for gov-builder --build frame"
+run_role_bash "CH26-AC6 the main loop runs handoff.py check -> allow, stderr EMPTY" 0 empty - Bash "python kit/$SG_K_ROLES/handoff.py check mem/frame/p.md"
+run_role_bash "CH26-AC6 the main loop greps for the words -> allow, stderr EMPTY" 0 empty - Bash "grep -rn 'handoff.py frame' help"
 # ---- AC3: the anchor — a cwd under no checkout falls back to CLAUDE_PROJECT_DIR; against a ---------
 # ---- checkRoleGate reading the payload cwd alone, the first row exits 0 and the third says nothing -
 run_role_bash "O-AC3 cwd under no checkout, CLAUDE_PROJECT_DIR the fixture -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO" "$SG_CWD_WT"
@@ -3431,8 +3444,10 @@ n=$((pass+fail))
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
 # 965 = 960 + 5: TOOL-aCountedHours-25's 5 run_shell_write rows over a pointer prompt (AC7), counted by hand under the
 # same rule.
+# 984 = 965 + 19: TOOL-aCountedHours-26's run_role_bash rows for its AC6 (4 forms by 4 callers, and 3 near-misses),
+# counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=965
+FLOOR_ASSERTIONS=984
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

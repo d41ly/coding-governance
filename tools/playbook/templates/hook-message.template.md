@@ -347,6 +347,12 @@
 <!-- slot: row -->
 <!-- slot: floor -->
 
+## hooks.scratch-guard.frame-caller
+
+<!-- units: message.hooks.scratch-guard.frame-caller -->
+<!-- slot: caller -->
+<!-- slot: command -->
+
 ## hooks.scratch-guard.role-gate.no-root
 
 <!-- units: message.hooks.scratch-guard.role-gate.no-root -->

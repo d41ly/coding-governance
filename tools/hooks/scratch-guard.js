@@ -188,6 +188,13 @@
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
  *
+ * THE FRAME CALLER (TOOL-aCountedHours-26). Between the role-gate arm and the fifth check, on a Bash or
+ * PowerShell payload of ANY caller, `checkFrameCaller` refuses a command that runs the roles kit's
+ * `handoff.py frame` unless its `agent_type` is `gov-prompt-writer`: the script cannot see who runs it, and a
+ * framing is the prompt writer's own. The main session's payload carries no type, so it is refused too. A
+ * throw refuses every caller. WHAT ESCAPES IT: the module imported by a script, a renamed copy, a verb or a
+ * script name assembled at run time or split by quotes, and a call inside a quoted `$( )` or backticks.
+ *
  * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
  * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
  * scanner, scanWriteTargets, finds — `sed -i` and `sed --in-place`, `perl -i`, an interpreter's
@@ -3011,6 +3018,30 @@ function checkRoleGate(cmd, data, env) {
   return g.legs ? null : { witness: `role-gate row G1 leg unarmed — ${g.why}; rows G2 runner and G3 suite still bind` }
 }
 
+// ---- the frame caller (TOOL-aCountedHours-26) ----------------------------------------------------
+
+/** The one agent type that may run the roles kit's `handoff.py frame`. */
+const FRAME_CALLER = 'gov-prompt-writer'
+
+/** The refusal of a `frame` call: who ran it, the command, and the route the message states. */
+function renderFrameDeny(data, command) {
+  return loadMessages().renderRefusal('hooks.scratch-guard.frame-caller', { caller: data.agent_type || 'the main session', command: `\`${command}\`` }, __dirname)
+}
+
+/**
+ * `{ deny }` where <cmd> runs the roles kit's `handoff.py frame` and the payload's `agent_type` is not
+ * FRAME_CALLER, the main session's absent one included, else null. A command whose text lacks either word is
+ * never walked, so a fault in the walk cannot hold other work. The verb is a simple command whose head's
+ * basename is `handoff.py` and whose next word is `frame`, read by scanCommandHeads with the reserved words
+ * stepped and each unquoted substitution and shell `-c` body scanned.
+ */
+function checkFrameCaller(cmd, data) {
+  if (!/handoff\.py/i.test(cmd) || !/\bframe\b/.test(cmd)) return null
+  const hit = scanCommandHeads(cmd, 0, { inline: true, reserved: true, tool: data.tool_name })
+    .find((c) => buildBaseName(c.head) === 'handoff.py' && c.argv[1] === 'frame')
+  return hit && data.agent_type !== FRAME_CALLER ? { deny: renderFrameDeny(data, hit.text) } : null
+}
+
 // ---- the subagent context (TOOL-aRoutedQuill-4) ------------------------------------------------
 
 /** The harness's cap on a hook's additionalContext, in characters (Claude Code's documentation). */
@@ -3862,6 +3893,18 @@ function main() {
     process.exit(2)
   }
   if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
+  // The frame caller (TOOL-aCountedHours-26), for every caller, and it FAILS CLOSED for every caller: only a command
+  // naming both of its words reaches the walk, so a defect in it holds nothing else.
+  let frame = null
+  try {
+    frame = checkFrameCaller(cmd, data)
+  } catch (e) {
+    frame = { deny: renderFrameDeny(data, `${cmd} (the check threw: ${(e && e.message) || e})`) }
+  }
+  if (frame && frame.deny) {
+    process.stderr.write(frame.deny)
+    process.exit(2)
+  }
   // The shell-write arm (TOOL-dBoundRoles-7), after the role-gate arm, and it FAILS CLOSED for a role
   // agent as that arm does (S6). The main loop is never judged by it, and never refused by its throw.
   let shell = null
@@ -4031,4 +4074,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance,checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkFrameCaller, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance,checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

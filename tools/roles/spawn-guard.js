@@ -64,8 +64,8 @@
  * step above admits it, is admitted only when its task carries exactly one `### framing:job` block and exactly
  * one `Framed by: <path> task-sha=<12hex>` line inside it, outside every fence, the path a file under
  * `builds/<build>/prompts/` holding exactly one marker, of role `gov-prompt-writer` and that task-sha
- * (TOOL-dBoundRoles-4 S4, `checkFraming`); the refusal names the three-call route: render the prompt writer with
- * `--for`, spawn it, render the destination with `--framed-by`.
+ * (TOOL-dBoundRoles-4 S4, `checkFraming`); the refusal names the route: render the prompt writer with
+ * `--for`, spawn it, spawn the destination with the lines it returns, `--framed-by` the fallback.
  * CEILING, said rather than implied: it stops forgetting, not evasion. A hook-less or `--bare` run,
  * the agents a running harness spawns through its own `agent()`, a nested harness call the text scan cannot
  * see (NESTED CEILING below), a session-to-session message, a self-consistent hand-written prompt file whose
@@ -585,7 +585,7 @@ function checkPromptPath(p, build) {
 // the next `### ` or `## ` heading), spelled `Framed by: <path> task-sha=<12hex>`, its path a file under
 // `builds/<the marker's build>/prompts/` (`checkPromptPath`) holding exactly one marker, read by
 // `extractHandoffMarker`, whose role is the prompt writer and whose task-sha is the line's. null to admit, else
-// the refusal naming the key, its value and the three-call route. The task-sha binds the framing's bytes to the
+// the refusal naming the key, its value and the prompt writer's route. The task-sha binds the framing's bytes to the
 // prompt writer's work order; WHAT IT DOES NOT CHECK: that the framing is that agent's return, which the
 // renderer read, nor that the named work order was spawned at all.
 const PROMPT_WRITER = 'gov-prompt-writer'

@@ -87,7 +87,7 @@
       ]
     },
     "hooks.spawn-guard.role-handoff.author-framed": {
-      "text": "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`.\n{value}",
+      "text": "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff it renders with `handoff.py frame` or the driver with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`.\n{value}",
       "slots": [
         "value"
       ]
@@ -280,7 +280,7 @@
       ]
     },
     "hooks.spawn-guard.role-handoff.framing-route": {
-      "text": "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, then render this task with the second, its `--framed-by` the prompt writer's agent id, and spawn that.\n{type}\n{writer}\n{task}",
+      "text": "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, and spawn the role with the two lines and the description it returns. Where it returns `job` and no `spawn`, render the role with the second command, its `--framed-by` the prompt writer's agent id, and spawn that.\n{type}\n{writer}\n{task}",
       "slots": [
         "type",
         "writer",

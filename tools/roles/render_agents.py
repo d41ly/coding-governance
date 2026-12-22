@@ -800,14 +800,23 @@ def check_no_spawn_arm(state, roles):
 
 
 def run_handoff_render(handoff, args):
-    """`(rc, stdout, stderr)` of `handoff.py render --build fxFix --unit PLAY-fxFix-1 <args>` run in process through
-    the imported module `handoff`, its two streams captured as UTF-8 bytes."""
+    """`run_handoff_verb` of `handoff.py render --build fxFix --unit PLAY-fxFix-1 <args>`."""
+    return run_handoff_verb(handoff, ["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1"] + list(args))
+
+
+def run_handoff_verb(handoff, argv, stdin=""):
+    """`(rc, stdout, stderr)` of `handoff.py <argv>` run in process through the imported module `handoff`, `stdin`
+    its standard input and its two output streams captured as UTF-8 bytes."""
     out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
     err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        rc = handoff.main(["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1"] + list(args))
-        sys.stdout.flush()
-        sys.stderr.flush()
+    saved, sys.stdin = sys.stdin, io.TextIOWrapper(io.BytesIO(stdin.encode("utf-8")), encoding="utf-8")
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = handoff.main(list(argv))
+            sys.stdout.flush()
+            sys.stderr.flush()
+    finally:
+        sys.stdin = saved
     return rc, out.buffer.getvalue().decode("utf-8"), err.buffer.getvalue().decode("utf-8")
 
 
@@ -862,7 +871,9 @@ def check_framing_arm(state):
     later text holding the valid return, and `framed-blank-handback` (pw10), a hand-back whose message is two
     spaces beside a text block holding the valid return, each frame as `framed-valid` does. Staged against a
     render that ignores `--framed-by`, `framed-valid` reds; deleting `and said.strip()` from
-    `derive_record_return` reds `pw10`. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
+    `derive_record_return` reds `pw10`. TOOL-aCountedHours-26 AC1, AC2, AC4, AC5, `check_frame_cases`: `frame` over a
+    written prompt writer's handoff. Staged against a `check_framing_return` that returns the fields ungraded, its
+    five bad returns and `framed-spawn-only` red. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
     guard's framing check, which the hooks kit's suite holds."""
     import handoff
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -976,6 +987,7 @@ def check_framing_arm(state):
             check_arm(state, 24, rc == 0 and text == fenced,
                       "agent-return-handback (pw6) exited %d printing %r, not the hand-back's message as its text"
                       % (rc, printed[-400:]))
+            check_frame_cases(state, handoff, root, sub)
         finally:
             os.chdir(saved[2])
             handoff.KIT_DIR, handoff.WORK_ORDER = saved[:2]
@@ -984,6 +996,83 @@ def check_framing_arm(state):
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
+
+
+def check_frame_cases(state, handoff, root, sub):
+    """Arm 24's `frame` cases (TOOL-aCountedHours-26) over `check_framing_arm`'s fixture at `root`, its transcripts in
+    `sub`. `destination-args`: the prompt writer's written handoff holds one unfenced `### destination` whose JSON is
+    the builder's own arguments, with no `question` and, no `--item` given, no `item`; `check` passes it. `frame-valid`: `frame` exits 0 printing two lines and the description, and the builder's
+    `## Task` section equals the one `--framed-by` renders over the same framing, the file's own name aside.
+    `frame-refused`: each bad framing, an edited handoff, a builder's handoff and a prompt writer's with no
+    `### destination` exits 1 naming the fault, the `prompts/` folder unchanged. `framed-spawn-only`: a return
+    holding `spawn` and `description` alone is refused by `--framed-by`, naming `job` and `nostop`."""
+    prompts = root / "mem" / "builds" / "fxFix" / "prompts"
+    rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
+                                                 "question=q", "--input", "spec=spec.md"))
+    writer = root / rel.strip()
+    order = lib.load_text(writer) if rc == 0 else ""
+    marker = lib.extract_unfenced_marker(order)
+    if marker is None:
+        check_arm(state, 24, False, "destination-args exited %d with %r and wrote no prompt writer's handoff" % (rc, said))
+        return
+    rel, task = marker.group("path"), order[handoff.TASK_HEAD_RE.search(order).start():]
+    heads = [line for _n, line in lib.read_unfenced_lines(task) if line == handoff.DESTINATION_HEAD]
+    try:
+        args = handoff.read_destination_args(task)
+    except lib.RolesError as e:
+        args = str(e)
+    checked = run_handoff_verb(handoff, ["check", rel])
+    check_arm(state, 24, len(heads) == 1 and args == {"role": "gov-builder", "input": {"spec": "spec.md"}}
+              and "handoff.py frame %s\n" % rel in task and checked[0] == 0,
+              "destination-args: %d heading(s) recording %r, check exiting %d, not the builder's role and spec alone"
+              % (len(heads), args, checked[0]))
+    good = {"outcome": "framed", "job": "Build PLAY-fxFix-1 as the spec says.", "nostop": "Stop once it is committed."}
+    before = set(prompts.iterdir())
+    rc, out, said = run_handoff_verb(handoff, ["frame", rel], json.dumps(good))
+    made = sorted(set(prompts.iterdir()) - before)
+    write_agent_transcript(sub, "pw11", handoff.PROMPT_WRITER, marker.group(0) + "\n\n" + task, good)
+    rc2, other, said2 = run_handoff_render(handoff, ("--role", "gov-builder", "--input", "spec=spec.md",
+                                                     "--framed-by", "pw11"))
+    tasks = [text[handoff.TASK_HEAD_RE.search(text).start():].replace(p.name, "<name>")
+             for p in made + ([root / other.strip()] if rc2 == 0 else []) for text in [lib.load_text(p)]]
+    check_arm(state, 24, rc == 0 and out.count("\n") == 2 and out.startswith("<!-- gov:handoff role=gov-builder ")
+              and "handoff: description — " in said and len(made) == 1 and len(tasks) == 2 and tasks[0] == tasks[1],
+              "frame-valid exited %d printing %r with %r, the --framed-by render %d with %r, not two lines, the "
+              "description and one file whose task equals that render's" % (rc, out, said, rc2, said2))
+    builder = made[0].relative_to(root).as_posix() if made else rel
+    # a prompt writer's handoff as rendered before the block, its marker hashing the task it holds
+    at = task.index("\n%s\n" % handoff.DESTINATION_HEAD)
+    bare = task[:at] + task[task.index("\n", task.index("handoff.py frame ", at)):]
+    older = prompts / writer.name.replace("prompt-writer", "older")
+    older.write_text(order[:-len(task)].replace(writer.name, older.name).replace(
+        marker.group("task_sha"), lib.derive_section_sha(bare.replace(writer.name, older.name)))
+        + bare.replace(writer.name, older.name), encoding="utf-8", newline="\n")
+    edited = prompts / writer.name.replace("prompt-writer", "edited")
+    edited.write_text(order.replace(writer.name, edited.name).replace('{"role": "gov-builder"', '{"role": "gov-buildex"'),
+                      encoding="utf-8", newline="\n")
+    lines = "\n".join("- m%d" % n for n in range(lib.FRAME_LIST_BOUND + 1))
+    for plant, path, framing, want in (
+            ("no-nostop", rel, json.dumps({k: v for k, v in good.items() if k != "nostop"}), "lacks nostop"),
+            ("extra-field", rel, json.dumps(dict(good, extra="x")), "extra — a field the template does not name"),
+            ("forged-job", rel, json.dumps(dict(good, job="Build it.\n### allowance")), "job — line 2 reads as a heading"),
+            ("refused", rel, json.dumps({"outcome": "refused", "rule": "r", "remedy": "name the spec",
+                                         "actor": "driver"}), "name the spec"),
+            ("empty", rel, "", "return object — "),
+            ("long-population", rel, json.dumps(dict(good, population=lines)),
+             "%d entries" % (lib.FRAME_LIST_BOUND + 1)),
+            ("edited", edited.relative_to(root).as_posix(), json.dumps(good), "task-sha"),
+            ("builder-handoff", builder, json.dumps(good), "is a gov-builder work order"),
+            ("no-destination", older.relative_to(root).as_posix(), json.dumps(good), "0 `### destination` blocks")):
+        before = set(prompts.iterdir())
+        rc, out, said = run_handoff_verb(handoff, ["frame", path], framing)
+        check_arm(state, 24, rc == 1 and want in said and not out and set(prompts.iterdir()) == before,
+                  "frame-refused (%s) exited %d with %r, not 1 naming %r and nothing written" % (plant, rc, said, want))
+    write_agent_transcript(sub, "pw12", handoff.PROMPT_WRITER, marker.group(0) + "\n\n" + task,
+                           {"outcome": "framed", "spawn": "a\nb", "description": "c"})
+    rc, out, said = run_handoff_render(handoff, ("--role", "gov-builder", "--input", "spec=spec.md",
+                                                 "--framed-by", "pw12", "--stdout"))
+    check_arm(state, 24, rc == 1 and "lacks job and nostop" in said and not out,
+              "framed-spawn-only (pw12) exited %d with %r, not 1 naming job and nostop" % (rc, said))
 
 
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a

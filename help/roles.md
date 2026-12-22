@@ -110,16 +110,23 @@ reference; this page is the short version.
    marker. `check_roles.py`'s R16 refuses a work order whose marker carries no `item=`, and a return
    with no such line, one naming another work order or one whose `task-sha` differs. The paths
    `work-order-legacy.txt` lists, the records written before the rule armed, are not refused.
-5. **The prompt writer frames the task: render it with `--for`, spawn it, render the role with `--framed-by`.**
+5. **The prompt writer frames the task: render it with `--for`, spawn it, spawn the role with what it returns.**
    While the policy key `prompts.author` is `prompt-writer`, its default, a direct spawn of any role
-   takes these three calls. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
-   --unit <id> --input question=<your details> --part pointer`, adding the `--input` values the role reads, and
+   takes these three steps. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
+   --unit <id> --input question=<your details> --part pointer`, adding the `--input` values the role reads and any
+   `--item`, `--allowance` or `--read` it needs, and
    spawn the prompt writer with the two lines and the name it prints. `--for` hands it your details under
    `input:question` and the role's whole work order under `input:work-order`: its role text, every input
    it reads, its allowance and its return template. Only `--for` fills that input, and
-   `--input work-order=` is refused. The prompt writer writes nothing. It returns `framed` with `job` and
-   `nostop`, and `population` and `added` where it has them, or a refusal (see "When a role refuses
-   its item"). Then
+   `--input work-order=` is refused. The order's last block, `### destination`,
+   records the arguments you gave. The prompt writer runs `handoff.py frame <its own prompt file>` with its
+   framing, `job` and `nostop`, and `population` and `added` where it has them, as one JSON object on standard
+   input. That checks the framing, renders the role's prompt file from the recorded arguments and prints the
+   role's two lines and its name. The prompt writer returns `framed` with those lines as `spawn` and the name as
+   `description`, and you spawn the role with them. It may return a refusal instead (see "When a role refuses
+   its item").
+
+   Where the prompt writer cannot render, it returns the framing itself, `job` and `nostop` with no `spawn`. Then
    `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
    return from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
    role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
@@ -379,8 +386,9 @@ separate spec and diff reviewer roles, and both review stages spawn it. It write
 <!-- usage: agent:gov-reviewer -->
 
 The `gov-prompt-writer` role frames the task a role agent is handed. It is a cycle role: the
-driver calls it around an item, and no checklist item names it as its actor. It writes nothing: the
-prompt writer's route, `--for`, its spawn, then `--framed-by`, is step 5 of "How a task reaches an agent".
+driver calls it around an item, and no checklist item names it as its actor. The one file it writes is the
+next role's prompt, through `handoff.py frame`. Its route, `--for`, its spawn, then the role's spawn with the lines
+it returns, is step 5 of "How a task reaches an agent".
 <!-- usage: agent:gov-prompt-writer -->
 
 The `gov-planner` role drafts and judges a build's plan, and the `gov-architect` role inventories a
@@ -538,7 +546,7 @@ No role writes a prose prompt for another session. Work leaves your session in o
 boundary, it frames the message through the prompt writer:
 `handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
 `<role>` being the one its `for:` line names. It spawns
-the prompt writer with that task, then renders the role with `--framed-by <its agent id>`, as step 5 of
+the prompt writer with that task, then spawns the role with the lines it returns, as step 5 of
 "How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that
 render's `--for`, and nothing is spawned.
 
@@ -557,7 +565,10 @@ keeps it and names it.
   task carries no single `### framing:job` block, no single `Framed by:` line inside it, or a
   `Framed by:` line naming anything but a prompt writer's work order under the build's `prompts/`
   folder whose marker holds that task-sha. The refusal names the key, its value and the prompt
-  writer's three calls: render it with `--for`, spawn it, render the role with `--framed-by`.
+  writer's route: render it with `--for`, spawn it, spawn the role with the lines it returns, with
+  `--framed-by` for a prompt writer that could not render.
+- A framing by anyone else: `handoff.py frame` from any caller but a `gov-prompt-writer` agent, your own session
+  among them. The refusal shows the caller and the command. Render the prompt writer with `--for` and spawn it.
 - A changed pointer: an `Agent` call whose prompt holds no `## Task` section and is not exactly the two lines
   `handoff.py render --part pointer` prints. The refusal shows the line 2 it wanted. Resend those lines, or
   render again if the prompt file changed.

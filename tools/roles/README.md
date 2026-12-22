@@ -338,8 +338,19 @@ dWellOiledMachine's. `python handoff.py check <file>` refuses a work order with 
 any of the five blocks of `WORK_ORDER_BLOCKS`, naming it; one lacking `### script` or `### allow`, as every work
 order rendered before them does, passes. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
 grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
-THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): three calls, render the prompt writer with `--for`, spawn it,
-render the destination with `--framed-by`. `render --role gov-prompt-writer --for <role>` fills the `reads` key
+THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4, TOOL-aCountedHours-26): render the prompt writer with `--for`,
+spawn it, and spawn the destination with the two lines and the description it returns. A written `--for` render
+closes its `### reads` block with `### destination`: the destination's arguments as one JSON object (`role`,
+`input`, a map of every `--input` but the prompt writer's own `question`, `item`, `allowance`, `read`, `card`,
+`upstream`, each present only where given), and the `frame` call over the order's own path.
+`python handoff.py frame <own handoff>` reads the framing on standard input as one JSON object, grades the file by
+`check_handoff`, reads the arguments, grades the framing with `handoff.check_framing_return`, the one rule
+`--framed-by` applies too, renders the destination and prints its two pointer lines, the description on stderr
+(`handoff.print_framed_spawn`). It exits 1 on a refusal with nothing written, and 2 on a refused `--read`. The
+session hook's `checkFrameCaller` holds it to the prompt writer (the hooks kit's README). Its return carries `spawn`
+and `description`; one carrying `job` and `nostop` instead is the fallback, taken up by `--framed-by`. NOT CHECKED
+by `frame`: who called it, that the arguments still suit the build, or that the prompt writer returns the lines it
+printed, which the spawn guard's line-2 rule sees. `render --role gov-prompt-writer --for <role>` fills the `reads` key
 `input:work-order`, which `READ_FAMILIES` lists and `INPUT_NAMES` leaves out, so `--input work-order=` is
 refused and the key unsupplied names `--for`: its content, `handoff.render_for_work_order`'s, is the
 destination's own `## Role` and `## Task` sections as `render_handoff` renders them, unranked, from the same

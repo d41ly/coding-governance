@@ -502,7 +502,7 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.spawn-guard.role-handoff.author-framed"]
 budget = "block"
-text = "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
+text = "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff it renders with `handoff.py frame` or the driver with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
 help = "This value adds a second spawn ahead of every worker, which looks like a fault to a driver who has not been told."
 owner = "dWellOiledMachine"
@@ -692,9 +692,9 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.spawn-guard.role-handoff.framing-route"]
 budget = "block"
-text = "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, then render this task with the second, its `--framed-by` the prompt writer's agent id, and spawn that."
+text = "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, and spawn the role with the two lines and the description it returns. Where it returns `job` and no `spawn`, render the role with the second command, its `--framed-by` the prompt writer's agent id, and spawn that."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
-help = "The framing takes two renders and a spawn in a fixed order, which no caller would guess from a bare refusal."
+help = "The framing takes a render and a spawn before the role's own, in a fixed order, which no caller would guess from a bare refusal."
 owner = "dWellOiledMachine"
 
 [[unit]]
