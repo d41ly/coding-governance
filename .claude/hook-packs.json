@@ -226,6 +226,25 @@
         "fragment": "tools/roles/spawn-guard.fragment.json"
       },
       {
+        "name": "breaker",
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Agent|Workflow",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/breaker-gate.js\"",
+        "owner": "runtime",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 5000,
+        "key": "runtime.refusal-repeats",
+        "refusal": [
+          {
+            "rule": "breaker-open",
+            "remedy": "return the typed refusal in the reason as the act's final answer, which the driver routes to its actor",
+            "actor": "driver",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/runtime/breaker-gate.fragment.json"
+      },
+      {
         "name": "gate-guard",
         "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/gate-guard.js\"",
@@ -392,8 +411,8 @@
         "budget-ms": 10000,
         "key": "none",
         "witness": {
-          "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
-          "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
+          "record": "the runtime journal's class=stall line keyed slug=, the stall recorder's line",
+          "reader": "<prefix>/unattended/unattended.sh, which reads the last stall of the run it drives through journal.py read"
         },
         "fragment": "tools/runtime/stall-recorder.fragment.json"
       }
