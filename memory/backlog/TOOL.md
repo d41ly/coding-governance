@@ -492,7 +492,6 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-71](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-9 | 2026-10-26 | ARM 2 OF THE ROLE MATRIX HAS NO SPEC IN ITS NAMED OWNER.… |
 | [TOOL-dBoundRoles-72](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-16 | 2026-10-26 | THE OWNER-QUESTION READER TAKES ATTENDANCE FROM ITS CALLER.… |
 | [TOOL-dBoundRoles-73](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-19 | 2026-10-26 | THE PER-ORDER RETURN SCHEMA IS HANDED IN A CIRCLE. TOOL-dBoundRoles-5… |
-| [TOOL-dBoundRoles-75](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dWellOiledMachine-49 | 2026-10-26 | THE BREAKER'S BUDGET DRAW HAS NO DRAWER. cl-dClosedLoop-0327 has an act… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
 | [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
@@ -507,6 +506,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-107](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stop-guard selftest red at 9dcc07a9 on the… |
 | [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
 | [TOOL-dBoundRoles-109](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-115](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | TOOL-dBoundRoles-75'S ACCEPT LINE NAMES THE WRONG DRAWER.… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
@@ -540,6 +540,7 @@ Cite ids, never line numbers.
 | [TOOL-dDeclaredLoop-118](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | AN ITEM ROW MAY NAME A PROGRAM OUTSIDE THE FIVE STEPS.… |
 | [TOOL-dDeclaredLoop-119](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | AN ITEM THAT WRITES NO RECORD KIND HAS NO RETURNS VALUE.… |
 | [TOOL-dDeclaredLoop-121](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE PLAIN ENGINE CALL STILL PRINTS A MAIL LINE. TOOL-dDeclaredLoop-7… |
+| [TOOL-dDeclaredLoop-123](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE LIFE PROGRAM HAS NO ITEM ROWS, SO ITS TWO STAND-INS CANNOT LEAVE.… |
 | [TOOL-dDerivedDocket-38](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | tools/run-gates/run-selftests.sh SELECTS SUITES ONLY BY A --kit <dir>… |
 | [TOOL-dDerivedDocket-39](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | govkit's requires_if SELECTS NO KIT AT APPLY. Its one reader is… |
 | [TOOL-dDerivedDocket-40](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-16 | NO LEASE-MATRIX ROW NAMES WHO REACHES IT, AND NOTHING COUNTS ROWS… |
@@ -608,7 +609,6 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-16](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE INSTRUCTION UNITS READER INHERITS GIT_DIR. run_git in… |
 | [TOOL-dGradedGrowth-18](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | ARM 36'S FACT COUNT REDS ON MAIN. The roles suite's check that the spec… |
 | [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
-| [TOOL-dGradedGrowth-20](../builds/dGradedGrowth/BACKLOG.md) | OPEN | HIGH | — | 2026-12-21 | loosening deviation: record… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |
@@ -622,7 +622,6 @@ Cite ids, never line numbers.
 | [TOOL-dGroundRules-109](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | A LIVE SPEC OF ANOTHER BUILD WRITES A FILE THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
-| [TOOL-dGroundRules-112](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-25 | THE PACKET JOIN'S carries.py --report SPAWNS ONE git show PER CHAIN… |
 | [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
 | [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
 | [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
@@ -814,7 +813,6 @@ Cite ids, never line numbers.
 | [TOOL-dTendedCadence-26](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-18 | 2026-11-01 | THE FIRST SIGNAL MOVE KEEPS ITS OWN COPY. TOOL-dTendedCadence-18… |
 | [TOOL-dTendedCadence-27](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | A CADENCE ARGV CANNOT TELL WHICH PERIOD IT RUNS. run_cadence_period… |
 | [TOOL-dTendedCadence-28](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-1 | 2026-11-01 | THE POSITION ENGINE IS KEYED BY BUILD ONLY. position.py answers a… |
-| [TOOL-dTendedCadence-29](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-2 | 2026-11-01 | A CADENCE ROW CANNOT TAKE ITS PERIOD FROM A KEY, AND NO PERIOD IS A… |
 | [TOOL-dTendedCadence-30](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-2 | 2026-11-01 | A HOST'S READINESS DOES NOT FOLLOW ITS HOOK. check_host_row refuses a… |
 | [TOOL-dTendedCadence-31](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | THE COMMIT-KEY CHECK TAKES NO REPO OR TIP. commit_keys.py --check reads… |
 | [TOOL-dTendedCadence-32](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | LOW | TOOL-dTendedCadence-16 | 2026-11-01 | A CADENCE ROW RUNS ONCE PER PERIOD ACROSS ALL NODES. The period lease… |
@@ -836,8 +834,6 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-35](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE SLICE CHANNEL HAS NO PRODUCER. TOOL-dTotalRecall-12 counts the work… |
 | [TOOL-dTotalRecall-101](../builds/dTotalRecall/BACKLOG.md) | OPEN | HIGH | — | 2026-10-26 | held red: suite policy fixtures red at 60d90cb7 on the daily held job,… |
 | [TOOL-dTotalRecall-104](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE MEMORY READ LIST IS RENDERED AS A SECOND BLOCK. TOOL-dTotalRecall-9… |
-| [TOOL-dTotalRecall-105](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE SHAPE-RUN KIND HAS NO ACT FORM. TOOL-dTotalRecall-11 admits only a… |
-| [TOOL-dTotalRecall-106](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE CAUSES CHECK READS NO BINDING. TOOL-dTotalRecall-19 S8's… |
 | [TOOL-dTotalRecall-107](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE ITEM BUDGET HAS NO PER-ROLE FORM. v2:1370 gives memory.item-budget… |
 | [TOOL-dTotalRecall-108](../builds/dTotalRecall/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE RECORD-KIND CHECK READS NO SERVES LINE OUTSIDE THE BUILD FOLDERS.… |
 | [TOOL-dTotalRecall-110](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-22 | THE RECORD KINDS WITH NO PURPOSE. TOOL-dTotalRecall-16's… |
@@ -874,12 +870,22 @@ Cite ids, never line numbers.
 | [TOOL-dUnstalledConvoy-37](../builds/dUnstalledConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-24 | core.hooksPath is repo-global and absolute, so in this multi-worktree… |
 | [TOOL-dUnstuckLanding-11](../builds/dUnstuckLanding/BACKLOG.md) | OPEN | HIGH | — | 2026-10-04 | carry the kit that ships asks 3 to 10 into inCMS and NicoCares through… |
 | [TOOL-dUnstuckLanding-26](../builds/dUnstuckLanding/BACKLOG.md) | OPEN | HIGH | — | 2026-10-04 | a gate for a merge whose resolution drops one side's hunks: for each… |
-| [TOOL-dWellOiledMachine-62](../builds/dWellOiledMachine/BACKLOG.md) | DEFERRED | MED | TOOL-dWellOiledMachine-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWellOiledMachine-128](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE PERIOD KEY HAS NO MONTH AND NO LANDING COUNT. derive_period knows… |
 | [TOOL-dWellOiledMachine-129](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | TWO STALL AND LOOP CLASSES HAVE NO WRITER. cl-dClosedLoop-0473 trends… |
 | [TOOL-dWellOiledMachine-130](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
 | [TOOL-dWellOiledMachine-131](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | THE ACT IS THE NINTH FIELD OF derive_message_id. The act joins… |
 | [TOOL-dWellOiledMachine-961](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
+| [TOOL-dWellOiledMachine-963](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | SIXTEEN HOOKS HAVE NO DERIVABLE PURPOSE. purposes.py review… |
+| [TOOL-dWellOiledMachine-983](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | TOOL-dWellOiledMachine-43'S FOUR PACKS ARE BUILT BUT NOT WIRED.… |
+| [TOOL-dWellOiledMachine-985](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | --quiesce ON A RUNNING RUN IS REFUSED BY ITS OWN HOLD.… |
+| [TOOL-dWellOiledMachine-986](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A WITHDRAWN BUILD'S DEPENDENTS NEVER RECEIVE ITS NOTICE.… |
+| [TOOL-dWellOiledMachine-987](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | NO MESSAGE COPIED AT CLOSE IS TITLED UNDISPOSED.… |
+| [TOOL-dWellOiledMachine-988](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A HELD UNIT'S LEASE IS NEVER RENEWED BY ITS PUSHES.… |
+| [TOOL-dWellOiledMachine-989](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A CLOSED SPEC NAMING THE FILE ITS UNIT DELETED REDS ONE SPEC-TOKEN JOIN… |
+| [TOOL-dWellOiledMachine-1014](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | THREE PUSHED COMMITS OF THIS RUN ARE REFUSED BY ROUTED-COMMITS AT THE… |
+| [TOOL-dWellOiledMachine-1017](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ARM 36 OF THE ROLES SUITE REDS ON MAIN. Run at 4ee3c0113 and on this… |
+| [TOOL-dWellOiledMachine-1018](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | FOUR MAIL CASES OF THE POSITION SUITE RED ON MAIN.… |
+| [TOOL-dWellOiledMachine-1020](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ONE RESUME TICK OUTLASTS ITS OWN CADENCE. resume-tick.sh --dry-run over… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |

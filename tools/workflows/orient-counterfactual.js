@@ -7,7 +7,7 @@
 // script that iterated the matrix would need a loop the fan-out hook cannot size.
 //
 // THE RUN COUNT IS A MARKED TWO-ELEMENT LITERAL iterated by the ONE loop shape the fan-out gate admits,
-// `for (const i of RUNS)` under `gov:sequential-agents(2)`, with `await agent(` directly inside.
+// `for (const i of RUNS)` under `gov:sequential-agents(2)`, with `await agent(...)` directly inside.
 // The marker is what makes the two kickoffs SEQUENTIAL rather than a fan: two kickoffs sharing the
 // repository's wall clock would each measure the other's disk and index traffic, and a matched pair
 // is matched only when the second starts after the first ends. The record proves that property
@@ -90,32 +90,102 @@ const RUN_SCHEMA = {
   },
 }
 
+// --- TOOL-dWellOiledMachine-973 — the text this script hands its kickoff agents, as `PROMPTS` -----------------
+// One `harness.orient-counterfactual.<name>` section of the playbook kit's harness-prompt template for the prompt
+// and per branch it chooses, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
+// rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6), by the
+// migration rule of TOOL-dWellOiledMachine-968. Edit a unit or a section, then re-render: never edit the region.
+// A value carried inside a line renders once more on its own line at its section's end (R3), so a recorded prompt
+// is compared only with one this script version rendered. The region's two definitions are the renderer's.
+/* gov:harness-prompts */
+const PROMPTS = {
+  "harness.orient-counterfactual.engine-none": {
+    "text": "\nLoad the engine by invoking the `session-kickoff` Skill. If you hold no Skill tool, you cannot run this arm: return refusedStep naming `Skill`.",
+    "slots": []
+  },
+  "harness.orient-counterfactual.engine-path": {
+    "text": "\nLoad the engine by invoking the `session-kickoff` Skill. If you hold no Skill tool, Read the engine's text WHOLE at {engine} instead and follow it.\n{engine}",
+    "slots": [
+      "engine"
+    ]
+  },
+  "harness.orient-counterfactual.kickoff": {
+    "text": "You are kickoff run {run} of 2 under one measured arm. Work ONLY in the repository at {repo}.\n\nFIRST, before anything else, run `date +%s%3N` in Bash and keep the integer: that is startMs. Your LAST action before returning is the same command: that is endMs. Both are epoch milliseconds.\n\nThen run the kickoff engine's Steps 0 through 4 for this task:\n  {task}\n{engine-line}\n{rest}\n{run}\n{repo}\n{task}",
+    "slots": [
+      "engine-line",
+      "rest",
+      "run",
+      "repo",
+      "task"
+    ]
+  },
+  "harness.orient-counterfactual.kickoff-probes": {
+    "text": "\nProbe set for this arm: the memory-recall probe is {recall}; the reuse probe, the house index house_index.py writes, is {reuse}.\n\nRules: never mint a session slug; write NO file and run NO command that mutates the tree; every question the engine would put to a user becomes a line under `open` in the card instead of an ask. Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n\nReturn JSON {ready, card, startMs, endMs, refusedStep, recallRan, reuseRan}: `ready` is the READY line the engine derives (empty if you never reached it); `card` is the orientation card body you would append — task, the rows you read, the records recall found, the gotcha classes, the open questions — as text; `refusedStep` is EMPTY when every step ran, else the step you could not execute and why (a tool you do not hold, a command that was refused); `recallRan` and `reuseRan` say whether each probe actually executed.\n{recall}\n{reuse}",
+    "slots": [
+      "recall",
+      "reuse"
+    ]
+  },
+  "harness.orient-counterfactual.recall-in": {
+    "text": "IN — run it where the engine asks",
+    "slots": []
+  },
+  "harness.orient-counterfactual.recall-out": {
+    "text": "OUT — skip it and say so in the card",
+    "slots": []
+  },
+  "harness.orient-counterfactual.reuse-in": {
+    "text": "IN — run it where the engine asks",
+    "slots": []
+  },
+  "harness.orient-counterfactual.reuse-out": {
+    "text": "OUT — skip it and say so in the card",
+    "slots": []
+  }
+}
+// >>> fillSlots
+function renderSlots(text, declared, slots) {
+  const miss = declared.find((n) => slots == null || slots[n] === undefined || slots[n] === null)
+  if (miss !== undefined) throw new Error(`slot ${miss} has no value`)
+  return text.replace(/\{\{[^{}]*\}\}|\{([a-z-]+)\}/g, (span, name) => (name && declared.includes(name) ? String(slots[name]) : span))
+}
+// <<< fillSlots
+function renderHarnessPrompt(key, slots) {
+  const m = PROMPTS[key]
+  if (!m) throw new Error(`harness prompt ${key}: no such key in PROMPTS`)
+  try {
+    return renderSlots(m.text, m.slots, slots)
+  } catch (e) {
+    throw new Error(`harness prompt ${key}: ${e.message}`)
+  }
+}
+/* /gov:harness-prompts */
+
 // The prompt for run `i`. Rendered once per spawn rather than hoisted, because the run index is
 // in the text: the second kickoff is told it is the second so it does not read the first's warm
 // index as its own doing, and the record's reader can tell the two apart by their READY lines.
+// It chooses sections and fills slots and holds no prompt prose (spec 968 R6): `kickoff` holds the
+// run, timing and task lines; the engine line, whose path branch holds a value, is one section per
+// branch holding the whole line (R9), its `engine-line` slot; and the probe-set, rules and return
+// lines follow it as `kickoff-probes`, the later `rest` slot (R3), each probe's IN or OUT clause an
+// in-line slot of that section (R2).
 function renderPrompt(i) {
-  return (
-    'You are kickoff run ' + (i + 1) + ' of 2 under one measured arm. Work ONLY in the repository at ' + repo + '.\n\n' +
-    'FIRST, before anything else, run `date +%s%3N` in Bash and keep the integer: that is startMs. ' +
-    'Your LAST action before returning is the same command: that is endMs. Both are epoch milliseconds.\n\n' +
-    'Then run the kickoff engine\'s Steps 0 through 4 for this task:\n  ' + task + '\n\n' +
-    'Load the engine by invoking the `session-kickoff` Skill.' +
-    (engine
-      ? ' If you hold no Skill tool, Read the engine\'s text WHOLE at ' + engine + ' instead and follow it.'
-      : ' If you hold no Skill tool, you cannot run this arm: return refusedStep naming `Skill`.') +
-    '\n\n' +
-    'Probe set for this arm: the memory-recall probe is ' + (arm.recall ? 'IN — run it where the engine asks' : 'OUT — skip it and say so in the card') +
-    '; the reuse probe, the house index house_index.py writes, is ' + (arm.reuse ? 'IN — run it where the engine asks' : 'OUT — skip it and say so in the card') + '.\n\n' +
-    'Rules: never mint a session slug; write NO file and run NO command that mutates the tree; every ' +
-    'question the engine would put to a user becomes a line under `open` in the card instead of an ask. ' +
-    'Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n\n' +
-    'Return JSON {ready, card, startMs, endMs, refusedStep, recallRan, reuseRan}: `ready` is the READY ' +
-    'line the engine derives (empty if you never reached it); `card` is the orientation card body you ' +
-    'would append — task, the rows you read, the records recall found, the gotcha classes, the open ' +
-    'questions — as text; `refusedStep` is EMPTY when every step ran, else the step you could not ' +
-    'execute and why (a tool you do not hold, a command that was refused); `recallRan` and `reuseRan` ' +
-    'say whether each probe actually executed.'
-  )
+  return renderHarnessPrompt('harness.orient-counterfactual.kickoff', {
+    run: i + 1,
+    repo: repo,
+    task: task,
+    'engine-line': engine
+      ? renderHarnessPrompt('harness.orient-counterfactual.engine-path', { engine: engine })
+      : renderHarnessPrompt('harness.orient-counterfactual.engine-none', {}),
+    rest: renderHarnessPrompt('harness.orient-counterfactual.kickoff-probes', {
+      recall: arm.recall
+        ? renderHarnessPrompt('harness.orient-counterfactual.recall-in', {})
+        : renderHarnessPrompt('harness.orient-counterfactual.recall-out', {}),
+      reuse: arm.reuse
+        ? renderHarnessPrompt('harness.orient-counterfactual.reuse-in', {})
+        : renderHarnessPrompt('harness.orient-counterfactual.reuse-out', {}),
+    }),
+  })
 }
 
 // The spawn options. `agentType` is present only for the two matrix types; the fallback run omits

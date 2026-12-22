@@ -1,0 +1,4 @@
+{"hook_event_name": "PreToolUse", "tool_name": "Workflow", "tool_use_id": "toolu_01G1Y7FwPz6h51pucTi8ub1y", "transcript_path": "stream.jsonl"}
+{"hook_event_name": "SubagentStart", "agent_id": "a69f1cea15edbee5d", "agent_type": "spike-role", "transcript_path": "stream.jsonl"}
+{"hook_event_name": "SubagentStop", "agent_id": "a69f1cea15edbee5d", "agent_type": "spike-role", "transcript_path": "stream.jsonl", "agent_transcript_path": "agent.jsonl"}
+{"hook_event_name": "spike.persisted", "agent_id": "a69f1cea15edbee5d", "return": {"answer": "spike"}}

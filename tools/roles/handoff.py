@@ -9,18 +9,26 @@
                              [--part full|task]
     python handoff.py facts --build <slug> [--unit <id>] --input <key>=<value>...
     python handoff.py harness-args <harness>
+    python handoff.py stage-rows <harness>
     python handoff.py stage-efforts <workflow> [--model <id>]
+    python handoff.py shape-digest <harness> <workflow> [--model <id>] [--json]
     python handoff.py role-efforts [--model <id>]
     python handoff.py check <file>
     python handoff.py roster
     python handoff.py agents (--handoff <path> | --run <run-id>) [--session <file>] [--write]
+    python handoff.py agents --run <run-id> [--session <file>] --json
+    python handoff.py run-state --session <file> [--from <byte>]
+    python handoff.py shape-line <head> --doc <path> [--field <name>=<value>]...
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py agent-return --agent <agent id> [--session <file>]
+    python handoff.py send --to build:<slug>|unit:<id> --build <slug> --for <role> --input question=<file>
+                           [--input goal|todo|route=<file>]...
+    python handoff.py send --unit <id>
 
-THE CATALOGUE `render`, `harness-args`, `stage-efforts`, `role-efforts` and `roster` read their roles and
+THE CATALOGUE `render`, `harness-args`, `stage-rows`, `stage-efforts`, `shape-digest`, `role-efforts` and `roster` read their roles and
 workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
 `[[workflow]]` rows at HEAD, through `roles_lib.build_roles` and `build_workflows`. `render` and
 `--for` refuse a repository row, which carries no body, and `roster` marks one as `(repository)`.
@@ -91,7 +99,8 @@ loop kit, its `loop_lib.py declaration --item <tag> --json --root <the repositor
 bound, the kit found by `resolve_kit_dir`, so the item is the repository's composed one (TOOL-dBoundRoles-91), and
 refuses with exit 1, writing nothing, an item no composed row declares, a composition that refuses, one whose actor
 names another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, and no loop kit. The task then closes, after the `reads` blocks, with
-five blocks, `roles_lib.WORK_ORDER_BLOCKS`: `### item`, the tag, its step and its outcome set; `### inputs`,
+seven blocks, `roles_lib.WORK_ORDER_BLOCKS` and `roles_lib.WORK_ORDER_LAUNCH_BLOCKS`, in the frame's order:
+`### item`, the tag, its step and its outcome set; `### inputs`,
 each of the item's inputs handed as content under its own `### <field tag>` heading, its fact line two below
 and its content fenced after it, an optional one the render cannot resolve named on the `Not supplied` line,
 and an input the role's `reads` blocks already handed left out and named, in the item's order, on the one
@@ -99,8 +108,11 @@ and an input the role's `reads` blocks already handed left out and named, in the
 prefixes `roles_lib.derive_allowance` gives the item's write class: none, the build's `spec/` or `reviews/`
 folder, the memory root, or for a `product` item each path `--allowance` grants, which must sit under a
 `ROUTED_PATHS` entry, a `product` item granted none refused, so pass the unit's `--dispatch --writes` set and
-never the whole of `ROUTED_PATHS`; `### return`, the item's resolved return; and `### witness`, its witness
-class and `by`. All five sit inside `## Task`, so `task-sha` covers them. `--allowance` without `--item`
+never the whole of `ROUTED_PATHS`; `### script` and `### allow`, the harness script the item's act calls and the
+shell commands it may run, one `- <entry>` line each, `none` where the item declares none, which show what the
+act's named call enforces and grant nothing (TOOL-dWellOiledMachine-1001); `### return`, the item's resolved
+return; and `### witness`, its witness class and `by`. All seven sit inside `## Task`, so `task-sha` covers
+them. `--allowance` without `--item`
 refuses. The hooks kit's spawn guard admits such a work order only in a session whose card routes its unit.
 A research return names the work order it answers on a `**Answers:** <path> task-sha=<12hex>` line,
 `roles_lib.derive_answers_value`'s value, which the catalogue checker's R16 grades.
@@ -126,7 +138,8 @@ refuse.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
-(`### allowance`), `population` (`### framing:population`), `upstream` (`### upstream:rows`), `contract`
+(`### allowance`, `### script`, `### allow`), `population` (`### framing:population`), `upstream`
+(`### upstream:rows`), `contract`
 (`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
@@ -138,12 +151,17 @@ the population.
 The marker carries two hashes, each the first 12 hex digits of the SHA-256 of one section's bytes
 with CRLF folded to LF: `## Role` up to the byte before the `## Task` line, and `## Task` to the end
 of the file. `check` re-derives both and compares the marker's `path` with the file's own, and for a
-marker whose `item=` is a tag refuses a task missing any of the five blocks, naming it; then every
+marker whose `item=` is a tag refuses a task missing any of the five blocks of `WORK_ORDER_BLOCKS`, naming it,
+and never one missing `### script` or `### allow`, which an older work order lacks; then every
 envelope opened must close, and the levels must never decrease down each part, `## Role` and `## Task`,
 each failure naming the envelope; it prints each part's levels in order, or `unranked` for a file holding
 no envelope, which passes (PLAY-dOrderedCharter-5 S4).
 `harness-args` prints, as one line of sorted JSON, the union of the stage maps, `key → role` of each
-`[[workflow.stages]]` row, of every workflow whose harness names that script. `stage-efforts`
+`[[workflow.stages]]` row, of every workflow whose harness names that script. `handoff.py stage-rows <harness>`
+prints, as one line of sorted JSON keyed by workflow name and never unioned, each such workflow's
+own `driver`, its `order` from the loop definition (`null` where it places none) and its `keys`, each stage
+key's `role`, `fan` and `cap` with its kind row's defaults applied, `null` where neither gives one; the two
+verbs share one harness selector, `derive_harness_workflows` (TOOL-dWellOiledMachine-975). `stage-efforts`
 prints, the same way, the reasoning effort resolved for every stage row of ONE workflow: a harness
 call passes it as its `efforts` argument (TOOL-aOrientedCast-10). The order is TOOL-dBoundRoles-21's
 with TOOL-dBoundRoles-22's step: the policy keys `roles.effort.<workflow>.<stage>`,
@@ -154,7 +172,14 @@ the level of every role whose `agent` is true, and a direct spawn passes its rol
 `--model <id>` the two verbs resolve the levels the policy's profiles give that model id; without
 the flag, or for an id no profile matches, they resolve the default tables, so `stage-efforts`
 with no flag prints what it printed before the flag existed, and each `role-efforts` value is that
-role's rendered `effort:` line (TOOL-aProfiledEffort-2). `roster` prints the charter's roles
+role's rendered `effort:` line (TOOL-aProfiledEffort-2). `shape-digest <harness> <workflow>` prints the
+workflow's resolved shape as 12 hex, `derive_section_sha` of the sorted compact JSON `{"efforts": E, "fan": F,
+"roles": R}`: `R` what `harness-args <harness>` prints, `E` what `stage-efforts <workflow>` prints, `--model`
+passed through, and `F` each stage key's `fan` from `derive_stage_rows`, the row's own else its kind row's,
+`null` where neither gives one; `--json` prints `{"shape": <hex>, "shape-parts": <that JSON>}` instead. An
+`experiment` entry's JSON adds `"experiment": {"cases", "fan", "reruns", "variants"}`, `cases` the blob id of
+its table's cases file at HEAD (TOOL-dWellOiledMachine-30 S1). It
+exits 1 where the workflow is no entry the harness serves (TOOL-dWellOiledMachine-19 S1). `roster` prints the charter's roles
 section, one line per role, ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>`
 is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`, else `Mandatory
 <value>`, `{{MEMORY_ROOT}}` is the conf's value, and the order is the workflow table's; a line past
@@ -184,6 +209,26 @@ pass is running. The session's parsed calls are kept in one record per session f
 `<git-common-dir>/handoff-calls/`, keyed by this file's sha256, the file's resolved path and the
 sha256 of the bytes it consumed, so a later call parses only the lines appended since; any other
 record is a miss and a read from byte 0, and deleting the folder clears it (TOOL-aTrimmedWait-7).
+`agents --run <run-id> --json` prints instead one line of sorted JSON per started agent, in journal
+order, `{"id", "label", "type", "effort", "tokens"}`: the journal's label and the transcript's fields as
+read, `tokens` the integer and never its rendered text, each `null` where its record holds none
+(TOOL-dWellOiledMachine-975). The text and JSON forms read one walk, `load_run_agents`. It reads no
+conf, charter or role index, writes nothing, and refuses `--handoff` and `--write`.
+`handoff.py shape-line <head> --doc <path> --field <name>=<value>...` prints one line of the micro-format fence of
+the doc at `--doc`, a relative path opened against the working directory: the shape whose head keyword is `<head>`,
+filled through `render_shape_line` from the `--field` values, each name spelled as between the angle brackets, the
+line's `- ` marker kept, written as UTF-8 bytes (TOOL-dWellOiledMachine-991). An optional `[ · …]` group,
+`SHAPE_GROUP_RE`, prints with its brackets cut when every field in it is given, and is cut whole when none is or it
+holds no field. It reads no repository, conf, charter or role index, and writes nothing.
+`handoff.py run-state --session <file>` prints one line of sorted JSON per `Workflow` call of the session,
+in call order, `{"id", "notified", "run", "status"}`: the call's tool-use id, its result's `runId` (`null`
+where it is no string), whether a `<task-notification>` names the id, and that notification's `<status>`,
+`null` where none arrived or it carries none; a notified run has ended. Its last line is `{"offset": <n>}`,
+the end of the last complete line within the file's size read at the start, so an unterminated line is
+read whole next time. `--from <byte>`, a line start (0, or a byte at most the size whose preceding byte is
+a line feed), prints only the calls whose call, result or notification sits in a complete line from it on,
+each with its whole-file values (TOOL-dWellOiledMachine-982). It reads the whole file through the same
+`handoff-calls` record as `agents`, and no conf, charter or role index.
 
 `check-return` is the direct route's return check (TOOL-dBoundRoles-5 S2, S3), run by the `SubagentStop`
 hook `return-check.sh` with the hook payload on stdin. It grades a direct spawn's return only, by a route
@@ -224,6 +269,21 @@ line where the return is JSON and nothing where it is lines, the object `roles_l
 the very text graded, so a caller reads the shape the check read; an object holding text UTF-8 cannot write, a
 lone surrogate, exits 2.
 
+`send` hands work to another session as one mailbox message of kind `intake` (TOOL-dWellOiledMachine-42 S3),
+where a retired role once wrote a prose prompt. Its body is one `for: <role>` line, the role the receiving driver
+frames the work order for, then each `--input` given, `question` required, then `goal`, `todo` and `route`, as a
+`<name>:` line and the text of the file it names. It posts through the unattended kit's `--mail post <--build's
+slug> --to <recipient> --kind intake --subject <the question's first line>`, the kit found by `resolve_kit_dir`
+and run under `MAIL_BOUND_S`, and prints `handoff — sent · intake · <message id> · <to>`, exit 0; any other
+outcome relays the writer's lines and exit, so a recipient it refuses prints its `mail — refused · recipient`
+line. `--to` takes `build:<slug>` or `unit:<id>` (§8 F4), the forms the receiving driver's boundary read
+surfaces; a `node:` or `project` recipient is refused here. The receiving driver renders the work order with
+`render --role gov-prompt-writer --for <the for: line's role> --input question=<the body>`, then the role with
+`--framed-by`. `send --unit <id>` is refused, exit 1, printing `handoff — refused · a unit is offered:
+unit_holder.py offer <slug> <id> --to <target>`: a unit's work moves by the runtime kit's offer, never as a
+message. It reads no conf, charter or role index; whether `--for` names a role of the receiving catalogue is
+the receiving render's refusal.
+
 `route-refusal` is the driver's door to the outcome table (TOOL-dBoundRoles-26 S3, S4). It reads the return in
 `--return`'s file, a relative path read from the repository root, as a refusal: its `outcome` the refusal arm's,
 `roles_lib.load_refusal_arm`'s `refused`, and its `rule`, `remedy` and `actor` passing
@@ -236,9 +296,15 @@ owner` with the owner-question reader's answer for the kind `refusal`, the owner
 `--budget-spent`, the build's rework budget spent as the loop kit's `budget.py` states it, an answer of
 `best-effort-recorded` is `choose-ending · endings park-item > park-build > stop-run`; `build:<slug>` is `route
 ask build:<slug>`. Every route but `retry` re-offers `never`, and each line closes with `build <slug>`, the
-answered marker's or `-`, and the rework draw. It performs no remedy and writes nothing. Exit 0 printing the
-line, 1 with one line per defect for a return that does not read or is no valid refusal, and 2 where the arm
-or a reader the route asks refuses, naming it.
+answered marker's or `-`, and the rework draw the caller is to make. It performs no remedy, and its one write is
+the draw of a return the refusal breaker ended (TOOL-dWellOiledMachine-1006): where the return's `breaker` reads
+`open`, it runs the loop kit's `budget.py draw --build <build> --cause re-dispatch --item <item>` once, the build
+and item the answered marker's, `run_breaker_draw`, and its line then closes `draw none · budget drawn`, or over a
+spent budget, the route resolved as under `--budget-spent`, `draw none · budget exhausted`. What `budget.py` prints
+goes to stderr. A second run over one such return draws a second time. Exit 0 printing the line, 1 with one line per
+defect for a return that does not read or is no valid refusal, and 2, naming it and printing no route, where the arm
+or a reader the route asks refuses, or a breaker's return answers no work order, its marker names no build or no
+item, no loop kit resolves, or the draw is refused or does not answer.
 
 Sources, by key family: `task:` the card's `## task` field, read by the kickoff checker's grammar
 (stated above its `check_card_task`, and ported here because that one is shell) under the labels
@@ -290,13 +356,20 @@ spawn guard re-cuts, and that a pointer line's card still holds the section when
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
 environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
-placeholder or two ledgers in one build, and 2 with no session file or role index as well.
+placeholder or two ledgers in one build, and 2 with no session file or role index as well; its `--json`
+form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `run-state`
+exits 1 on a `--from` that is no line start, naming it, and 2 with no session file or no `--session`. `stage-rows`
+exits 1 when no workflow's harness is the script, naming it, or when no loop kit places the workflows.
+`shape-line` exits 2, printing nothing on stdout, on a doc that does not read, a doc with no fence, an undefined
+head, a field the shape does not name, a group given in part and a field outside every group left out, each
+naming it; a `--field` with no `=`, an empty name or value, or a name given twice is a usage error, exit 2.
 
 WHAT THIS DOES NOT CHECK: whether a card or brief value says anything true, since a value present,
 single and not a placeholder is copied verbatim; whether a rendered role is current against the
 catalogue, since `check` hashes the file's own bytes and nothing more; and whether a secret sits in
 a card or a brief, which the charter's `[security]` rule guards and this script does not. For
-`agents`: the transcript format is no contract, so a renamed field reads as `unknown`; an `effort`
+`agents`: the transcript format is no contract, so a renamed field reads as `unknown`, and as `null`
+under `--json`; an `effort`
 or a `model` is what the transcript records, not proved to be what the API applied; an effort no
 transcript record carries prints `unknown`, never the agent type's `effort:` line, which is the
 default tables' level and not the level a profile dispatched (TOOL-aProfiledEffort-4); a file written
@@ -313,7 +386,15 @@ walk reads, and whether the session read is the one that spawned the prompt writ
 that the return's `task-sha` is the answered marker's, and that the agent which wrote the file was spawned
 from the work order it names, since the file carries no transcript. For `route-refusal`: that the actor a
 refusal names can truly perform its remedy, which its writer declares, that `--budget-spent` is true of the
-build, which the driver reads, and that the work order's upstream rows are current.
+build, which the driver reads, and that the work order's upstream rows are current. For `stage-rows`: that a
+row's `fan` or `cap` is a valid value, which the catalogue checker's R9 grades, and that the harness script
+exists, since `<harness>` is compared with the table's tokens and never joined to a path. For `run-state`:
+the transcript format is no contract, so a renamed `runId` reads `null` and a renamed notification tag reads
+as not notified; whether a notified run's work is sound, since only its `<status>` is read; and a line
+appended after the size was read can show in a printed value, so the next `--from` prints that call again.
+For `shape-line`: the shape's own grammar, which `check-microformats.sh` grades; a repeated tail ending in ` …`,
+whose every `<leg>` takes the one value given and whose `…` prints as written; and parity of `SHAPE_GROUP_RE` with
+the hooks kit's format guard, which both cut a group at its first `]` and nothing compares.
 """
 import argparse
 import datetime
@@ -324,6 +405,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 KIT_DIR = pathlib.Path(__file__).absolute().parent
 sys.path.insert(0, str(KIT_DIR))
@@ -369,6 +451,7 @@ FRAMED_BY_LEAD = "Framed by:"
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
 ROW_CONTRACT_HEAD = "### row contract"
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
+                     **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"),
                      "### framing:job": "role", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
                      ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
@@ -387,6 +470,16 @@ KICKOFF_HOME, KICKOFF_CHECKER = "session-kickoff", "manifest-check.sh"
 CHECKER_BOUND_S = 30
 #: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue.
 DECLARATION_BOUND_S = 60
+#: `send` (TOOL-dWellOiledMachine-42 S3): the unattended kit's mailbox writer it posts through, the kind it posts,
+#: the inputs a hand-off carries in this order, `question` required, the recipient forms it takes (§8 F4), and
+#: the bound on the post, whose fetch the writer bounds itself.
+MAIL_HOME, MAIL_SCRIPT, INTAKE_KIND = "unattended", "unattended.sh", "intake"
+SEND_INPUTS = ("question", "goal", "todo", "route")
+SEND_RECIPIENTS = ("build:", "unit:")
+MAIL_BOUND_S = 300
+#: How long `route-refusal`'s draw may take: on a build with a transition log it is a git commit, hooks and all.
+DRAW_BOUND_S = 300
+ROLE_SLOT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 SLUG_RE = lib.SLUG_RE
 UNIT_RE = lib.load_slug_pattern(lambda g: r"^[A-Z]+-((?:" + g.slug_class + r"))-[0-9]+$")
 READY_RE = re.compile(r"^(- )?READY — ")
@@ -425,6 +518,8 @@ PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 WORKFLOW_RUNS_DIR = "workflows"
 LABEL_UNIT_RE = lib.load_slug_pattern(lambda g: r"[A-Z]+-(?:" + g.slug_class + r")-[0-9]+")
 SHAPE_FIELD_RE = re.compile(r"<([^<>]+)>")
+# an optional `[ · …]` group, cut at its first `]` as the hooks kit's format guard's buildShapeRegex cuts it
+SHAPE_GROUP_RE = re.compile(r"\[ · [^\]]*\]")
 NOTIFICATION_RE = re.compile(r"<task-notification>(.*?)</task-notification>", re.S)
 #: The session file's lines worth parsing: every other line is skipped unparsed, by its bytes.
 SESSION_LINE_TOKENS = (b'"Agent"', b'"Workflow"', b"toolUseResult", b"task-notification")
@@ -902,19 +997,25 @@ def read_item_declaration(item, role, root):
 
 
 def render_work_order_blocks(item, declaration, prefixes, inputs, contract=()):
-    """The five blocks an item's work order closes its task with, `lib.WORK_ORDER_BLOCKS` in order
-    (TOOL-dBoundRoles-3 S2, §4 "The blocks"): the tag, its step and its outcome set; `inputs`, the rendered
+    """The seven blocks an item's work order closes its task with, `lib.WORK_ORDER_BLOCKS` in order, then
+    `lib.WORK_ORDER_LAUNCH_BLOCKS` (TOOL-dBoundRoles-3 S2, §4 "The blocks"): the tag, its step and its
+    outcome set; `inputs`, the rendered
     sub-blocks, or `none`; the allowance's `prefixes` as one `- <path>` line each, or `none`; the declaration's
-    `returns`, then each paragraph of `contract`, `render_return_contract`'s (TOOL-dBoundRoles-23 S3, S4); and
-    its witness's class and `by`. A field the declaration leaves empty reads `none`."""
+    `returns`, then each paragraph of `contract`, `render_return_contract`'s (TOOL-dBoundRoles-23 S3, S4);
+    its witness's class and `by`; and the declaration's `script`, then its `allow` as one `- <entry>` line each
+    (TOOL-dWellOiledMachine-1001). Each text opens with its own head, which a caller reads off it. A field the
+    declaration leaves empty reads `none`."""
     witness = declaration.get("witness") if isinstance(declaration.get("witness"), dict) else {}
     bodies = ("%s · %s · outcomes: %s" % (item, declaration.get("step") or "none",
                                           ", ".join(declaration.get("outcomes") or ()) or "none"),
               "\n\n".join(inputs) or "none",
               "\n".join("- " + p for p in prefixes) or "none",
               "\n\n".join([declaration.get("returns") or "none"] + list(contract)),
-              "%s · %s" % (witness.get("class") or "none", witness.get("by") or "none"))
-    return ["%s\n\n%s" % (head, body) for head, body in zip(lib.WORK_ORDER_BLOCKS, bodies)]
+              "%s · %s" % (witness.get("class") or "none", witness.get("by") or "none"),
+              declaration.get("script") or "none",
+              "\n".join("- " + rule for rule in declaration.get("allow") or ()) or "none")
+    return ["%s\n\n%s" % (head, body)
+            for head, body in zip(lib.WORK_ORDER_BLOCKS + lib.WORK_ORDER_LAUNCH_BLOCKS, bodies)]
 
 
 def render_return_contract(template, bound, upstream):
@@ -991,7 +1092,7 @@ def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, car
     work order cut for no item then closes with `### allowance`, `lib.derive_allowance`'s prefixes over the
     role's write class and the paths `--allowance` grants, one `- <path>` line each, `none` for a role writing
     nothing, and a `product` role granted no path one line saying so; and `### return`, the role's `return`
-    template verbatim (TOOL-dBoundRoles-2). An item's work order carries its own five blocks. RolesError
+    template verbatim (TOOL-dBoundRoles-2). An item's work order carries its own seven blocks. RolesError
     naming the slot for a role outside the catalogue or the prompt writer itself, and any refusal the
     destination's own render makes."""
     roles = load_composition(root)[0]
@@ -1195,7 +1296,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     the derived name's `.md`; `upstream` is the rows file `--upstream` names, the `upstream:rows` source;
     `item` the item tag the marker's `item=` carries, `-` when None (TOOL-dBoundRoles-17 S3), a tag
     outside `ITEM_VALUE_RE` refused before anything is read. With `item`, its declaration is read from the loop
-    kit and the task closes with `lib.WORK_ORDER_BLOCKS` (TOOL-dBoundRoles-3 S2), its allowance
+    kit and the task closes with `render_work_order_blocks`' texts (TOOL-dBoundRoles-3 S2), its allowance
     `lib.derive_allowance`'s over `allowance`, the paths `--allowance` grants. With `for_role`, `--for`'s
     destination (TOOL-dBoundRoles-4 S1), `input:work-order` is `render_for_work_order`'s, the item and the
     allowance are the destination's, and this marker carries `item=-`. With `framed_by`, `--framed-by`'s agent
@@ -1516,9 +1617,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         # TOOL-dBoundRoles-23 S3 S4: the return states each list field's bound, and restates the upstream rule
         # where the rows are handed
         contract = render_return_contract(template, bound, any(b[0] == "upstream" for b in blocks))
+        # each head read off its text's first line, so no second list of heads can drop a block (1001 S2)
         blocks += [(FRAME_BLOCK_SLOTS.get(head), text, offsets if head == "### inputs" else None)
-                   for head, text in zip(lib.WORK_ORDER_BLOCKS,
-                                         render_work_order_blocks(item, declaration, prefixes, subs, contract))]
+                   for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
+                   for head in [text.split("\n", 1)[0]]]
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
     # checked by the fence walk below as every authored block is; with a population, the row contract
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
@@ -1681,25 +1783,55 @@ def load_composition(root):
     return roles, workflows
 
 
-def print_harness_args(harness, root="."):
-    """Print the union of the stage maps, `derive_stage_map` of each entry's stage rows
-    (TOOL-dBoundRoles-22 S2), of every composed workflow whose harness path ends in the script `harness`
-    (its file name without extension) as one line of sorted JSON; RolesError when no workflow's harness
-    carries it or one stage key maps to two roles."""
-    union, hit = {}, False
-    for w in load_composition(root)[1]:
-        tokens = [t for t in str(w.get("harness", "")).split() if "/" in t]
-        if not any(t.rsplit("/", 1)[-1].rsplit(".", 1)[0] == harness for t in tokens):
-            continue
-        hit = True
+def derive_harness_workflows(workflows, harness):
+    """The composed workflow entries, in table order, whose `harness` value carries a `/`-bearing token
+    whose file name without extension is `harness` (TOOL-dWellOiledMachine-975 S1): the one harness
+    selector `harness-args` and `stage-rows` read. RolesError when none matches."""
+    hits = [w for w in workflows
+            if any(t.rsplit("/", 1)[-1].rsplit(".", 1)[0] == harness
+                   for t in str(w.get("harness", "")).split() if "/" in t)]
+    if not hits:
+        raise lib.RolesError("no workflow's harness is the script %s" % harness)
+    return hits
+
+
+def derive_harness_roles(workflows, harness):
+    """The union of the stage maps, `derive_stage_map` of each entry's stage rows (TOOL-dBoundRoles-22
+    S2), of every workflow `derive_harness_workflows` selects for the script `harness`; RolesError when
+    no workflow's harness carries it or one stage key maps to two roles."""
+    union = {}
+    for w in derive_harness_workflows(workflows, harness):
         for key, slot in lib.derive_stage_map(w).items():
             if union.get(key, slot) != slot:
                 raise lib.RolesError("stage key %s maps to both %s and %s across the workflows of %s"
                                      % (key, union[key], slot, harness))
             union[key] = slot
-    if not hit:
-        raise lib.RolesError("no workflow's harness is the script %s" % harness)
-    write_json_line(union)
+    return union
+
+
+def print_harness_args(harness, root="."):
+    """Print `derive_harness_roles` of the composed workflows as one line of sorted JSON."""
+    write_json_line(derive_harness_roles(load_composition(root)[1], harness))
+
+
+def print_stage_rows(harness, root="."):
+    """Print, as one line of sorted JSON keyed by workflow name, each composed workflow
+    `derive_harness_workflows` selects for the script `harness` (TOOL-dWellOiledMachine-975 S2): its own
+    `driver`, its `order` from the loop definition, None where it places none, and its `keys`, each stage
+    key's `role`, `fan` and `cap` from `derive_stage_rows` with the kind defaults applied, None where
+    neither the row nor its kind gives one. Not unioned: two workflows sharing a harness keep their own
+    keys. A row whose `key` or `role` is not a string is skipped and a repeated key keeps its first row,
+    as `derive_stage_map` does. RolesError on no match or no loop kit."""
+    workflows = derive_harness_workflows(load_composition(root)[1], harness)
+    order, kinds = lib.read_workflow_order(KIT_DIR), lib.load_workflow_kinds(KIT_DIR)
+    out = {}
+    for w in workflows:
+        keys = {}
+        for row in lib.derive_stage_rows(w, kinds):
+            if isinstance(row.get("key"), str) and isinstance(row.get("role"), str):
+                keys.setdefault(row["key"], {"role": row["role"], "fan": row.get("fan"), "cap": row.get("cap")})
+        out[w.get("name")] = {"driver": w.get("driver"), "order": order.get(w.get("name")), "keys": keys}
+    write_json_line(out)
 
 
 def print_stage_efforts(workflow, model, root):
@@ -1709,7 +1841,12 @@ def print_stage_efforts(workflow, model, root):
     one role at two levels, which a union cannot carry. `model` goes to the resolver unchanged
     (TOOL-aProfiledEffort-2), and `root`, the repository whose policy keys it reads first
     (TOOL-dBoundRoles-21 S7)."""
-    roles, workflows = load_composition(root)
+    write_json_line(resolve_workflow_efforts(*load_composition(root), workflow, model, root))
+
+
+def resolve_workflow_efforts(roles, workflows, workflow, model, root):
+    """`{stage key: level}` of the composed workflow named `workflow`, `stage-efforts`' map; RolesError on an
+    unknown name, a workflow with no stage rows, or a policy defect."""
     policy = lib.load_policy(KIT_DIR, roles, workflows)
     entry = next((w for w in workflows if w.get("name") == workflow), None)
     if entry is None:
@@ -1717,7 +1854,40 @@ def print_stage_efforts(workflow, model, root):
     if not lib.derive_stage_map(entry):
         raise lib.RolesError("the workflow %s has no stage rows, so no harness stage takes a level"
                              % workflow)
-    write_json_line(lib.resolve_stage_efforts(policy, entry, model, root))
+    return lib.resolve_stage_efforts(policy, entry, model, root)
+
+
+def derive_shape_digest(harness, workflow, root=".", model=None):
+    """`(shape, parts)` of `workflow` run by the script `harness` (TOOL-dWellOiledMachine-19 S1): `parts` is
+    `{"efforts": E, "fan": F, "roles": R}`, `R` `derive_harness_roles`, `E` `resolve_workflow_efforts`, `F`
+    each stage key's `fan` from `derive_stage_rows` with the kind defaults applied, the first row of a key
+    kept as `derive_stage_map` keeps it; `shape` is `derive_section_sha` of `parts` as sorted compact JSON.
+    An `experiment` entry's parts add `experiment` (TOOL-dWellOiledMachine-30 S1): `cases`, the blob id of its
+    `[workflow.experiment]` table's cases file at HEAD of `root`, and the table's `fan`, `reruns` and
+    `variants`, so the frozen corpus and the reruns are bound into the shape.
+    RolesError where `workflow` is no entry `harness` serves, an experiment's cases file is no file at HEAD,
+    or a verb it composes refuses."""
+    roles, workflows = load_composition(root)
+    entry = next((w for w in derive_harness_workflows(workflows, harness) if w.get("name") == workflow), None)
+    if entry is None:
+        raise lib.RolesError("the workflow %s is no entry the harness %s serves" % (workflow, harness))
+    fan = {}
+    for row in lib.derive_stage_rows(entry, lib.load_workflow_kinds(KIT_DIR)):
+        if isinstance(row.get("key"), str) and isinstance(row.get("role"), str):
+            fan.setdefault(row["key"], row.get("fan"))
+    parts = {"efforts": resolve_workflow_efforts(roles, workflows, workflow, model, root), "fan": fan,
+             "roles": derive_harness_roles(workflows, harness)}
+    if entry.get("kind") == "experiment":
+        table = entry.get("experiment") if isinstance(entry.get("experiment"), dict) else {}
+        p = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "-q", "HEAD:%s" % table.get("cases")],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=60,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        if p.returncode != 0 or not p.stdout.strip():
+            raise lib.RolesError("the experiment %s's cases %r is no file at HEAD" % (workflow, table.get("cases")))
+        parts["experiment"] = {"cases": p.stdout.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
+                               "variants": table.get("variants")}
+    return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
 
 
 def print_role_efforts(model, root):
@@ -1959,6 +2129,58 @@ def load_session_calls(path, cache_dir=None):
     return state["calls"], state["notified"], state["bad"]
 
 
+def resolve_session_cache(root):
+    """The session cache folder `load_session_calls` reads and writes, `<git common dir>/handoff-calls`, or
+    None where no common dir resolves, which reads as before, with no record (TOOL-aTrimmedWait-7)."""
+    try:
+        return common_git_dir(root) / SESSION_CACHE_DIR
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def print_run_state(root, session_arg, start):
+    """The `run-state` verb (TOOL-dWellOiledMachine-982 S2, S3): one line of sorted JSON per `Workflow` call
+    of the session, in call order, `{"id", "notified", "run", "status"}`, then `{"offset": <n>}`, the end
+    of the last complete line within the file's size read first. With `start` above 0, which must be a
+    line start at or below that size, only the calls whose call, result or notification sits in a complete
+    line from `start` on print, each with its whole-file values: the slice's `by_id` is seeded with an
+    empty shell per whole-file `Workflow` call, so a result past the cut joins a call before it. Returns 2,
+    printing why, where no session file is found; RolesError on a refused `start`."""
+    session, why = resolve_session_file(root, session_arg)
+    if session is None:
+        print("handoff: %s" % why, file=sys.stderr)
+        return 2
+    size, line_start = os.path.getsize(session), start == 0
+    if 0 < start <= size:
+        with open(session, "rb") as fh:
+            fh.seek(start - 1)
+            line_start = fh.read(1) == b"\n"
+    if not line_start:
+        raise lib.RolesError("--from %d is no line start of %s, whose size is %d" % (start, session.as_posix(), size))
+    calls, notified, _ = load_session_calls(session, resolve_session_cache(root))
+    calls = [c for c in calls if c["name"] == "Workflow"]
+    shells = {c["id"]: {"id": c["id"], "result": None} for c in calls}
+    part = {"calls": [], "by_id": dict(shells), "notified": {}, "bad": 0}
+    offset = 0
+    with open(session, "rb") as fh:
+        for raw in fh:
+            if not raw.endswith(b"\n") or offset + len(raw) > size:
+                break
+            if start and offset >= start:
+                parse_session_line(raw, part)
+            offset += len(raw)
+    touched = {c["id"] for c in part["calls"]} | set(part["notified"]) \
+        | {i for i, s in shells.items() if s["result"] is not None}
+    for c in calls:
+        if start and c["id"] not in touched:
+            continue
+        run = c["result"].get("runId") if isinstance(c["result"], dict) else None
+        write_json_line({"id": c["id"], "notified": c["id"] in notified,
+                         "run": run if isinstance(run, str) else None, "status": notified.get(c["id"])})
+    write_json_line({"offset": offset})
+    return 0
+
+
 def resolve_agent_transcript(session_dir, agent_id, run_id=None):
     """The path of one agent's transcript under a session's directory (TOOL-dBoundRoles-43 S56):
     `<session_dir>/subagents/agent-<agent_id>.jsonl` for a direct spawn, else under
@@ -2120,6 +2342,52 @@ def write_return_witness(line):
     print("check-return: %s" % line, file=sys.stderr)
 
 
+#: TOOL-dWellOiledMachine-21 S5: the table a kit's refusal texts render from, each read once per run, and the
+#: fill's one pattern: a declared `{name}`, every `{{...}}` span passed over whole.
+MESSAGES_TABLE = "messages.json"
+MESSAGE_TABLES = {}
+MESSAGE_FILL_RE = re.compile(r"\{\{[^{}]*\}\}|\{([a-z-]+)\}")
+
+
+def read_message_table(dir):
+    """The `messages` of `messages.json` in `dir`, read once per run; LookupError naming why it is unreadable."""
+    at = os.path.abspath(os.path.join(dir, MESSAGES_TABLE))
+    if at not in MESSAGE_TABLES:
+        try:
+            with open(at, encoding="utf-8") as fh:
+                data = json.load(fh)
+            ok = isinstance(data, dict) and data.get("schema") == 1 and isinstance(data.get("messages"), dict)
+            MESSAGE_TABLES[at] = data["messages"] if ok else "%s unreadable" % MESSAGES_TABLE
+        except FileNotFoundError:
+            MESSAGE_TABLES[at] = "no %s" % MESSAGES_TABLE
+        except (OSError, ValueError):
+            MESSAGE_TABLES[at] = "%s unreadable" % MESSAGES_TABLE
+    got = MESSAGE_TABLES[at]
+    if isinstance(got, str):
+        raise LookupError(got)
+    return got
+
+
+def render_refusal(key, slots, dir):
+    """The twin of the hooks kit's `render-message.js` renderRefusal, byte for byte: the message under `key`,
+    `hooks.<pack>.<rule>[.<site>]`, in `dir`'s table, its declared slots filled in one pass, then the line
+    `rule — <rule>`; a missing table, key or declared slot renders `BLOCKED by <pack>: message <key>
+    unavailable (<why>)` before that line (TOOL-dWellOiledMachine-21 S5)."""
+    parts = str(key).split(".")
+    pack, rule = (parts + ["", "", ""])[1:3]
+    try:
+        m = read_message_table(dir).get(key)
+        if not isinstance(m, dict) or not isinstance(m.get("text"), str) or not isinstance(m.get("slots"), list):
+            raise LookupError("%s holds no such key" % MESSAGES_TABLE)
+        miss = next((n for n in m["slots"] if slots is None or slots.get(n) is None), None)
+        if miss is not None:
+            raise LookupError("slot %s has no value" % miss)
+        text = MESSAGE_FILL_RE.sub(lambda x: str(slots[x[1]]) if x[1] and x[1] in m["slots"] else x[0], m["text"])
+    except LookupError as e:
+        text = "BLOCKED by %s: message %s unavailable (%s)" % (pack, key, e.args[0])
+    return "%s\nrule — %s\n" % (text, rule)
+
+
 def run_return_check(stdin_text):
     """`check-return` over one `SubagentStop` payload (TOOL-dBoundRoles-5 S2, S3), as the module doc
     states; the exit status, always 0. Every refusal to check is one `check-return:` line on stderr."""
@@ -2194,11 +2462,11 @@ def run_return_check(stdin_text):
     write_return_record(path, attempts, defects)
     template = roles[slot]["keys"].get("return", "")
     if block:
-        reason = ("The return check refused this reply: it does not match the `return` template of %s, `%s`. "
-                  "%d defect(s): %s. Return ONE corrected ```json block holding every required field of that "
-                  "template, each value of its type, a closed set's value as the template spells it, and no "
-                  "field it does not name. This is send-back %d of %d (%s)."
-                  % (slot, template, len(defects), "; ".join(defects), attempts, retries, RETRIES_KEY))
+        # TOOL-dWellOiledMachine-965 S3: the text is the roles kit's message table's, its trailing newline stripped so
+        # the reason ends with its rule line.
+        reason = render_refusal("hooks.return-check.return-shape", {
+            "role": slot, "template": template, "count": len(defects), "defects": "; ".join(defects),
+            "attempt": attempts, "retries": retries, "key": RETRIES_KEY}, KIT_DIR).rstrip("\n")
         sys.stdout.buffer.write((json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False)
                                  + "\n").encode("utf-8"))
     elif defects:
@@ -2248,13 +2516,47 @@ def check_return_file(root, slot, path):
     return defects, text
 
 
+def run_breaker_draw(root, marker):
+    """`drawn` or `exhausted`: one `re-dispatch` drawn on the build and item of the work order marker `marker`, for
+    an act the refusal breaker ended (TOOL-dWellOiledMachine-1006 S2), by the loop kit's `budget.py draw` run once
+    in `root` under `DRAW_BOUND_S`, its output relayed to stderr. RolesError where no loop kit resolves and where
+    the draw is refused, exits any other way or does not answer. Its output goes to a file and no pipe, since a
+    commit hook it started would hold a pipe open past the bound."""
+    build, item = marker.group("build"), marker.group("item")
+    try:
+        script = lib.resolve_kit_dir("loop", "budget.py", KIT_DIR) / "budget.py"
+    except LookupError as e:
+        raise lib.RolesError("the breaker's draw on %s has no loop kit to run it — %s" % (build, e))
+    with tempfile.TemporaryFile() as out:
+        try:
+            code = subprocess.run([sys.executable, str(script), "draw", "--build", build, "--cause", "re-dispatch",
+                                   "--item", item], cwd=str(root), stdin=subprocess.DEVNULL, stdout=out,
+                                  stderr=subprocess.STDOUT, timeout=DRAW_BOUND_S,
+                                  env=dict(os.environ, PYTHONIOENCODING="utf-8")).returncode
+        except subprocess.TimeoutExpired:
+            raise lib.RolesError("the breaker's draw on %s did not return within %d s and may have landed: read "
+                                 "`budget.py state --build %s` before running this again" % (build, DRAW_BOUND_S, build))
+        except OSError as e:
+            raise lib.RolesError("the breaker's draw on %s did not start: %s" % (build, e))
+        out.seek(0)
+        said = out.read().decode("utf-8", "replace").replace("\r\n", "\n").strip()
+    if code not in (0, 3):
+        raise lib.RolesError("the breaker's draw on %s exited %d: %s"
+                             % (build, code, said.split("\n")[-1] or "nothing printed"))
+    sys.stderr.buffer.write((said + "\n").encode("utf-8"))
+    return "exhausted" if code == 3 else "drawn"
+
+
 def print_refusal_route(root, path, budget_spent=False):
     """`route-refusal`'s exit status (TOOL-dBoundRoles-26 S4), as the module doc states: the refused return in
     the file `path`, read from `root` when relative, routed by `lib.resolve_refusal_route` and printed as one
     `refusal — <actor> · route <route> · re-offer <bounded|never>` line and its trailing fields; its role and
     build the marker's of the work order its `answers` names, `lib.read_answered_work_order`'s, else `-`. A
     return that does not read, is no refusal or fails `lib.check_refusal_arm` prints one line per defect and
-    exits 1; a refusal of the reader the route asks, the owner-question reader's, raises RolesError."""
+    exits 1; a refusal of the reader the route asks, the owner-question reader's, raises RolesError. A return
+    whose `breaker` reads `open` is drawn for, `run_breaker_draw`'s, after its route resolves, since a lap drawn
+    before a reader refused would be drawn again by the next run; RolesError where it answers no work order, or
+    one whose marker names no build or item (TOOL-dWellOiledMachine-1006 S2, S3)."""
     arm = lib.load_refusal_arm()
     p = pathlib.Path(path)
     p = p if p.is_absolute() else root / p
@@ -2264,7 +2566,7 @@ def print_refusal_route(root, path, budget_spent=False):
         print("return object — %s cannot be read as UTF-8: %s" % (p.as_posix(), getattr(e, "strerror", None) or e))
         return 1
     obj, why = lib.extract_return_object(text, [("outcome", (arm["outcome"],), False), ("answers", "text", True)]
-                                         + [(f, "text", False) for f in arm["fields"]])
+                                         + [(f, "text", False) for f in arm["fields"]] + arm["optional"])
     if obj is None or obj.get("outcome") != arm["outcome"]:
         print("outcome — %s" % (why if obj is None else "%s is not %s, so the return is no refusal to route"
                                 % (json.dumps(obj.get("outcome"), ensure_ascii=False)[:80], arm["outcome"])))
@@ -2273,9 +2575,21 @@ def print_refusal_route(root, path, budget_spent=False):
     if defects:
         sys.stdout.buffer.write(("\n".join(defects) + "\n").encode("utf-8"))
         return 1
-    marker = lib.read_answered_work_order(root, obj["answers"])[2] if obj.get("answers") is not None else None
-    route = lib.resolve_refusal_route(obj, marker.group("role") if marker else "-",
-                                      marker.group("build") if marker else "-", root, budget_spent)
+    rel, _text, marker, why = (None, None, None, "the return names no work order it answers") \
+        if obj.get("answers") is None else lib.read_answered_work_order(root, obj["answers"])
+    opened = obj.get("breaker") == "open"
+    if opened and not marker:
+        raise lib.RolesError("the breaker's draw has no build to land on: %s" % why)
+    if opened and "-" in (marker.group("build"), marker.group("item") or "-"):
+        raise lib.RolesError("the breaker's draw needs a build and an item, and the marker of %s names build=%s "
+                             "item=%s" % (rel, marker.group("build"), marker.group("item") or "-"))
+    who = (marker.group("role"), marker.group("build")) if marker else ("-", "-")
+    route = lib.resolve_refusal_route(obj, *who, root, budget_spent)
+    if opened:
+        answer = run_breaker_draw(root, marker)
+        if answer == "exhausted":
+            route = lib.resolve_refusal_route(obj, *who, root, True)
+        route["fields"][-1] = "draw none · budget %s" % answer   # the route's last field is its draw
     line = "refusal — %s · route %s · re-offer %s" % (route["actor"], route["route"], route["reoffer"])
     sys.stdout.buffer.write(("".join([line] + [" · " + f for f in route["fields"]]) + "\n").encode("utf-8"))
     return 0
@@ -2303,6 +2617,45 @@ def load_run_journal(path):
     return agents
 
 
+def load_agent_record(session_dir, agent_id, run_id=None):
+    """What `load_agent_transcript` reads of one agent's transcript under `session_dir`, found by
+    `resolve_agent_transcript` (TOOL-dBoundRoles-43 S56); every field None and `files` empty where the
+    id, or a given `run_id`, is off `PATH_ID_RE`'s shape (TOOL-dWellOiledMachine-975 S3)."""
+    p = resolve_agent_transcript(session_dir, agent_id, run_id)
+    return load_agent_transcript(p) if p is not None else dict(
+        dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
+
+
+def load_run_agents(session_dir, run_id):
+    """`[(journal entry, transcript record)]` of one harness run, in journal order
+    (TOOL-dWellOiledMachine-975 S3): `load_run_journal` of the `journal.jsonl` beside the run's
+    transcripts, each started agent's transcript read by `load_agent_record`; the one walk the text and
+    JSON forms of `agents --run` read. RolesError when the journal is absent."""
+    journal = resolve_agent_transcript(session_dir, "-", run_id).with_name("journal.jsonl")
+    if not journal.is_file():
+        raise lib.RolesError("run %s has no journal: %s is absent" % (run_id, journal.as_posix()))
+    return [(e, load_agent_record(session_dir, e["id"], run_id)) for e in load_run_journal(journal)]
+
+
+def print_agent_objects(root, session_arg, run_id):
+    """The `agents --run <run-id> --json` form (TOOL-dWellOiledMachine-975 S4): one line of sorted JSON
+    per agent `load_run_agents` returns, `{"id", "label", "type", "effort", "tokens"}`, the journal's
+    label and the transcript's fields as read and unrendered, each None where its record holds none.
+    It reads no charter, conf or role index. Returns 2, printing why, where no session file is found;
+    a run that started no agent prints nothing and one note. RolesError on an absent journal."""
+    session, why = resolve_session_file(root, session_arg)
+    if session is None:
+        print("handoff: %s" % why, file=sys.stderr)
+        return 2
+    started = load_run_agents(derive_session_dir(session), run_id)
+    for e, tr in started:
+        write_json_line({"id": e["id"], "label": e["label"], "type": tr["type"], "effort": tr["effort"],
+                         "tokens": tr["tokens"]})
+    if not started:
+        print("handoff: note — run %s has started no agent yet" % run_id, file=sys.stderr)
+    return 0
+
+
 def render_shape_line(definition, fields):
     """`- <definition>` with each `<name>` replaced by `fields[name]`, every ` · ` inside a value made
     `, ` and every line break a space, so no value can add a field; RolesError naming a placeholder
@@ -2315,6 +2668,40 @@ def render_shape_line(definition, fields):
                                  "not derive" % (head, m.group(1)))
         return " ".join(str(fields[m.group(1)]).splitlines()).replace(" · ", ", ")
     return "- " + SHAPE_FIELD_RE.sub(render_field, definition)
+
+
+def print_shape_line(head, doc, given):
+    """Print the `head` shape of `doc`'s micro-format fence filled from `given`, `{name: value}`, as UTF-8
+    bytes (TOOL-dWellOiledMachine-991 S1). An optional `[ · …]` group is kept, its brackets cut, when every
+    placeholder in it is given, and cut whole when none is or it holds none (§8 F1). RolesError, nothing
+    printed, on an unreadable doc, no fence, an undefined head, a given name the shape lacks, a group
+    given in part, or a placeholder outside every group left out."""
+    shapes = lib.extract_microformat_shapes(lib.load_text(doc))
+    if not shapes:
+        raise lib.RolesError("%s holds no micro-format fence defining a shape, so no line can be filled" % doc)
+    if head not in shapes:
+        raise lib.RolesError("%s's micro-format fence defines no `%s` shape; its heads are %s"
+                             % (doc, head, ", ".join(shapes)))
+    definition = shapes[head]
+    names = list(dict.fromkeys(SHAPE_FIELD_RE.findall(definition)))
+    unknown = [n for n in given if n not in names]
+    if unknown:
+        raise lib.RolesError("the `%s` shape of %s names no field %s; its fields are %s"
+                             % (head, doc, ", ".join(unknown), ", ".join(names)))
+
+    def render_group(m):
+        inside = list(dict.fromkeys(SHAPE_FIELD_RE.findall(m.group(0))))
+        absent = [n for n in inside if n not in given]
+        if absent and len(absent) < len(inside):
+            raise lib.RolesError("the `%s` shape's optional group `%s` takes its fields together, and --field "
+                                 "gives no %s" % (head, m.group(0), ", ".join(absent)))
+        return m.group(0)[1:-1] if inside and not absent else ""
+    filled = SHAPE_GROUP_RE.sub(render_group, definition)
+    required = SHAPE_FIELD_RE.findall(SHAPE_GROUP_RE.sub("", definition))
+    missing = list(dict.fromkeys(n for n in required if n not in given))
+    if missing:
+        raise lib.RolesError("the `%s` shape of %s needs --field for %s" % (head, doc, ", ".join(missing)))
+    sys.stdout.buffer.write((render_shape_line(filled, given) + "\n").encode("utf-8"))
 
 
 def render_outcome(failed, status, result, files):
@@ -2428,11 +2815,7 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
     except ValueError as e:
         raise lib.RolesError("%s is not JSON — %s; re-render it with render_agents.py --write" % (INDEX_REL, e))
     held = index.get("roles") if isinstance(index, dict) and isinstance(index.get("roles"), dict) else {}
-    try:  # TOOL-aTrimmedWait-7: no common dir reads as before, with no record
-        cache_dir = common_git_dir(root) / SESSION_CACHE_DIR
-    except (OSError, subprocess.CalledProcessError):
-        cache_dir = None
-    calls, notified, bad = load_session_calls(session, cache_dir)
+    calls, notified, bad = load_session_calls(session, resolve_session_cache(root))
     notes = ["%s: %d line(s) did not parse as JSON and were skipped" % (session.as_posix(), bad)] if bad else []
     sdir = derive_session_dir(session)
 
@@ -2440,11 +2823,6 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         p = pathlib.Path(os.path.normpath(root / value)) if isinstance(value, str) and value else None
         ok = p is not None and root in p.parents and (p.is_file() or not need_file)
         return p.relative_to(root).as_posix() if ok else None
-
-    def load_resolved(aid, run=None):  # TOOL-dBoundRoles-43 S56: the module's one resolver, then the one walk
-        p = resolve_agent_transcript(sdir, aid, run)
-        return load_agent_transcript(p) if p is not None else dict(
-            dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
 
     agents = []  # (agent id, transcript, role fallback, unit, prompt path, model fallback, returned, outcome)
     if handoff_arg is not None:
@@ -2463,17 +2841,14 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         build, run = marker.group("build"), "direct"
         for c in hits:
             aid = c["result"]["agentId"]
-            tr = load_resolved(aid)
+            tr = load_agent_record(sdir, aid)
             unit = marker.group("unit") if marker.group("unit") != "-" else tr["description"]
             returned = c["id"] in notified or c["result"].get("status") == "completed"
             agents.append((aid, tr, marker.group("role"), unit, (hpath.name, marker.group("path")),
                            c["result"].get("resolvedModel"), returned,
                            render_outcome(False, notified.get(c["id"]), None, tr["files"])))
     else:
-        journal = resolve_agent_transcript(sdir, "-", run_id).with_name("journal.jsonl")
-        if not journal.is_file():
-            raise lib.RolesError("run %s has no journal: %s is absent" % (run_id, journal.as_posix()))
-        started = load_run_journal(journal)
+        started = load_run_agents(sdir, run_id)
         wf = next((c for c in calls if c["name"] == "Workflow" and isinstance(c["result"], dict)
                    and c["result"].get("runId") == run_id), None)
         args = (wf or {}).get("input", {}).get("args")
@@ -2500,9 +2875,8 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         if not started:
             notes.append("run %s has started no agent yet" % run_id)
         run = run_id
-        for e in started:
-            tr = load_resolved(e["id"], run_id)
-            unit = extract_label_unit(e["label"]) or e["label"] or tr["description"]
+        for e, tr in started:
+            unit =extract_label_unit(e["label"]) or e["label"] or tr["description"]
             agents.append((e["id"], tr, None, unit, (prompt.rsplit("/", 1)[-1], prompt) if prompt else (None, None),
                            None, e["returned"], render_outcome(e["failed"], None, e["result"], tr["files"])))
     out, ledger = [], []
@@ -2540,6 +2914,58 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         print("handoff: note — %s" % line, file=sys.stderr)
 
 
+def render_intake_body(root, role, inputs):
+    """S3: the `intake` message's body, a `for: <role>` line, then each input of `SEND_INPUTS` given, in that
+    order, as a `<name>:` line and the text of the file it names, CRLF folded; a relative path is read from
+    the repository root. A file that does not read as UTF-8 raises RolesError naming the input."""
+    parts = ["for: %s\n" % role]
+    for name in SEND_INPUTS:
+        if name not in inputs:
+            continue
+        p = root / inputs[name]
+        try:
+            text = p.read_bytes().decode("utf-8").replace("\r\n", "\n").strip("\n")
+        except (OSError, UnicodeDecodeError) as e:
+            raise lib.RolesError("input:%s — %s cannot be read as UTF-8 text: %s" % (name, inputs[name], e))
+        parts.append("%s:\n%s\n" % (name, text))
+    return "\n".join(parts)
+
+
+def write_intake_message(root, slug, to, role, inputs):
+    """S3: one `intake` message to `to`, posted on this session's mail ref through the unattended kit's
+    `--mail post <slug>`, `slug` the sender's build and the question's first non-blank line the subject.
+    Prints `handoff — sent · intake · <message id> · <to>` and returns 0, or relays the writer's lines and
+    returns its exit, so its `mail — refused · recipient` line is what a recipient it refuses prints."""
+    body = render_intake_body(root, role, inputs)
+    question = body.split("\nquestion:\n", 1)[1]
+    subject = next((ln.strip() for ln in question.split("\n") if ln.strip()), "")[:120]
+    try:
+        sh = lib.resolve_kit_dir(MAIL_HOME, MAIL_SCRIPT, KIT_DIR) / MAIL_SCRIPT
+    except LookupError as e:
+        raise lib.RolesError("no unattended kit resolves beside this one, so no mailbox can be posted to: %s" % e)
+    bash = resolve_bash()
+    if not bash:
+        raise lib.RolesError("no bash resolves, so the unattended kit's mailbox writer cannot run")
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", suffix=".md", delete=False) as fh:
+        fh.write(body)
+    try:
+        p = subprocess.run([bash, str(sh), "--mail", "post", slug, "--to", to, "--kind", INTAKE_KIND,
+                            "--subject", subject, fh.name], cwd=str(root), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=MAIL_BOUND_S)
+    except subprocess.TimeoutExpired:
+        raise lib.RolesError("the mailbox writer did not return within %d s; nothing is known to be posted"
+                             % MAIL_BOUND_S)
+    finally:
+        os.unlink(fh.name)
+    posted = re.search(r"^mail — posted (\S+) · ", p.stdout, re.M)
+    if p.returncode == 0 and posted:
+        print("handoff — sent · %s · %s · %s" % (INTAKE_KIND, posted.group(1), to))
+        return 0
+    sys.stdout.write(p.stdout)
+    sys.stderr.write(p.stderr)
+    return p.returncode or 2
+
+
 def main(argv):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="handoff.py", description="Render, check and map role handoffs.")
@@ -2566,9 +2992,15 @@ def main(argv):
     fa.add_argument("--unit")
     fa.add_argument("--input", action="append", default=[])
     sub.add_parser("harness-args").add_argument("harness")
+    sub.add_parser("stage-rows").add_argument("harness")
     se = sub.add_parser("stage-efforts")
     se.add_argument("workflow")
     se.add_argument("--model")
+    sd = sub.add_parser("shape-digest")
+    sd.add_argument("harness")
+    sd.add_argument("workflow")
+    sd.add_argument("--model")
+    sd.add_argument("--json", action="store_true")
     sub.add_parser("role-efforts").add_argument("--model")
     sub.add_parser("check").add_argument("file")
     sub.add_parser("roster")
@@ -2578,7 +3010,13 @@ def main(argv):
     sel.add_argument("--run")
     ag.add_argument("--session")
     ag.add_argument("--write", action="store_true")
+    ag.add_argument("--json", action="store_true",
+                    help="with --run: one JSON object per started agent, its id, label, type, effort and tokens")
     sub.add_parser("check-return")
+    sl = sub.add_parser("shape-line")
+    sl.add_argument("head")
+    sl.add_argument("--doc", required=True)
+    sl.add_argument("--field", action="append", default=[], help="<name>=<value>, a name as between the angle brackets")
     cf = sub.add_parser("check-return-file")
     cf.add_argument("--role", required=True)
     cf.add_argument("--file", required=True)
@@ -2592,7 +3030,46 @@ def main(argv):
     ar = sub.add_parser("agent-return")
     ar.add_argument("--agent", required=True)
     ar.add_argument("--session")
+    rs = sub.add_parser("run-state")
+    rs.add_argument("--session", required=True)
+    rs.add_argument("--from", dest="start", type=int, default=0,
+                    help="a byte offset at a line start, as a previous call's offset line printed")
+    sn = sub.add_parser("send")
+    sn.add_argument("--to")
+    sn.add_argument("--build")
+    sn.add_argument("--for", dest="for_role")
+    sn.add_argument("--unit")
+    sn.add_argument("--input", action="append", default=[])
     a = ap.parse_args(argv)
+    if a.verb == "send":
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if a.verb == "send" and a.unit is not None:
+        # TOOL-dWellOiledMachine-42 S3: a unit's work is offered at placement, never sent as a message
+        m = UNIT_RE.match(a.unit)
+        print("handoff — refused · a unit is offered: unit_holder.py offer %s %s --to <target>"
+              % (a.build or (m.group(1) if m else "<slug>"), a.unit))
+        return 1
+    if a.verb == "send":
+        if not a.to or not a.build or not a.for_role:
+            ap.error("send takes --to build:<slug>|unit:<id>, --build <slug>, --for <role> and --input question=<file>")
+        if not SLUG_RE.match(a.build):
+            ap.error("--build '%s' is not a slug of letters" % a.build)
+        if not ROLE_SLOT_RE.match(a.for_role):
+            ap.error("--for '%s' is not a role slot" % a.for_role)
+        if ":" in a.to and not a.to.startswith(SEND_RECIPIENTS):
+            # §8 F4: the receiving driver's boundary read surfaces only its build's and its units' rows
+            print("handoff — refused · --to %s: a hand-off is addressed to build:<slug> or unit:<id>, whose "
+                  "driver's boundary read surfaces it" % a.to)
+            return 1
+        sent = {}
+        for item in a.input:
+            name, eq, value = item.partition("=")
+            if not eq or not value or name not in SEND_INPUTS or name in sent:
+                ap.error("--input %s: the name must be one of %s, given once as <name>=<file>"
+                         % (item[:80], ", ".join(SEND_INPUTS)))
+            sent[name] = value
+        if "question" not in sent:
+            ap.error("send takes --input question=<file>")
     if a.verb == "check-return":
         # TOOL-dBoundRoles-5 S5 - a broken return check never blocks a stop: every failure exits 0.
         try:
@@ -2601,11 +3078,30 @@ def main(argv):
             print("check-return: the check failed and the stop goes ahead: %s: %s" % (type(e).__name__, e),
                   file=sys.stderr)
             return 0
+    if a.verb == "shape-line":
+        # TOOL-dWellOiledMachine-991 S2: one fence shape filled, reading no repository, conf, charter or role index
+        given = {}
+        for item in a.field:
+            name, eq, value = item.partition("=")
+            if not eq or not name or not value or name in given:
+                ap.error("--field %s: a field is <name>=<value>, both non-empty, each name given once"
+                         % item[:80])
+            given[name] = value
+        try:
+            print_shape_line(a.head, a.doc, given)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 2
+        return 0
     if a.verb == "agents" and a.run is not None and not PATH_ID_RE.match(a.run):
         ap.error("--run '%s' is not a run id of letters, digits, '_' and '-'" % a.run)
+    if a.verb == "agents" and a.json and a.run is None:
+        ap.error("--json reads a harness run's agents: pass it with --run <run-id>, not --handoff")
+    if a.verb == "agents" and a.json and a.write:
+        ap.error("--json writes nothing: --write adds the text form's lines to the agent ledger, so drop one")
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
-    if a.verb in ("harness-args", "stage-efforts", "role-efforts"):
+    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "role-efforts"):
         try:
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
@@ -2614,6 +3110,16 @@ def main(argv):
             root = pathlib.Path(g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else os.getcwd())
             if a.verb == "harness-args":
                 print_harness_args(a.harness, root)
+                return 0
+            if a.verb == "stage-rows":
+                print_stage_rows(a.harness, root)
+                return 0
+            if a.verb == "shape-digest":
+                shape, parts = derive_shape_digest(a.harness, a.workflow, root, a.model)
+                if a.json:
+                    write_json_line({"shape": shape, "shape-parts": parts})
+                else:
+                    print(shape)
                 return 0
             if a.verb == "stage-efforts":
                 print_stage_efforts(a.workflow, a.model, root)
@@ -2651,6 +3157,12 @@ def main(argv):
         print("handoff: the working directory is in no git repository", file=sys.stderr)
         return 2
     root = pathlib.Path(g.stdout.strip())
+    if a.verb == "send":
+        try:
+            return write_intake_message(root, a.build, a.to, a.for_role, sent)
+        except lib.RolesError as e:
+            print("handoff — refused · %s" % e)
+            return 1
     if a.verb == "check":
         ok, lines = check_handoff(root, a.file)
         sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
@@ -2675,6 +3187,21 @@ def main(argv):
             print("handoff: %s" % e, file=sys.stderr)
             return 1
         return 0
+    if a.verb == "agents" and a.json:
+        # TOOL-dWellOiledMachine-975 S4: the run's agents as objects, read before the conf, the charter and the
+        # role index, none of which it needs
+        try:
+            return print_agent_objects(root, a.session, a.run)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 1
+    if a.verb == "run-state":
+        # TOOL-dWellOiledMachine-982 S4: a session's Workflow runs, reading no conf, charter or role index
+        try:
+            return print_run_state(root, a.session, a.start)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 1
     if a.verb == "owner-question":
         # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing its answer and
         # holding no rule of its own; a refusal, an unknown kind included, exits 2 naming it.

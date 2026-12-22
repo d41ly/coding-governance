@@ -1,0 +1,18 @@
+{
+  "name": "stop-guard",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
+  "event": "Stop",
+  "matcher": "*",
+  "marker": "stop-guard.js",
+  "hook_path": "{kit}/runtime/stop-guard.js",
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none",
+  "refusal": [
+    {"rule": "run-open", "remedy": "run the runtime kit's next.py and take the step its last next — line names, or --abort the run; never end the turn by asking", "actor": "self", "remedy-call": "none"},
+    {"rule": "landing-unstamped", "remedy": "run unattended.sh --landed to stamp the finished run", "actor": "self", "remedy-call": "none"}
+  ],
+  "witness": {"record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session", "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"}
+}

@@ -10,6 +10,9 @@ layer = "layer.flow"
 # the kickoff engine sits at machine-junction discovery's fixed path, which no install prefix moves.
 home_root_relative = true
 version_from = { file = "manifest-check.sh", pattern = "^KIT_MANIFEST_VERSION=" }
+# TOOL-dWellOiledMachine-73 S4: the runtime kit is an optional reach, resolved at run time, never required.
+# Where it resolves the session card is stored in its session binding; where it does not, the card is
+# written and read at its legacy home `<git-common-dir>/orientation/<sid>.md`, as before that store.
 requires = []
 # PLAY-dOrderedCharter-17: the suite's edge to the recall kit is a declared slot with its fallback; the
 # part is the repo path itself, this entry's home being spelled from the repo root.
@@ -37,7 +40,7 @@ role = "seed"
 to = "{manifest_path}"
 
 # The two SessionStart fragments for the card verb — the WRITER at `startup|clear`, the REPLAY at
-# `resume|compact` — ship BESIDE the engine, because their hook path is `{here}`-relative: a flat
+# `resume|compact|fork` — ship BESIDE the engine, because their hook path is `{here}`-relative: a flat
 # kit's engine lands at `{prefix}/manifest-check.sh` and `{kit}` (two directories up) would name
 # the prefix's parent there. `check-hook-destinations.sh` judges them at this adopter path.
 # TOOL-aReplayedCard-2.
@@ -70,6 +73,17 @@ up = ["python", "{gov}/govkit/steps/kickoff_facts_to_overlay.py", "up", "{target
 down = ["python", "{gov}/govkit/steps/kickoff_facts_to_overlay.py", "down", "{target}"]
 witness = ["python", "{gov}/govkit/steps/kickoff_facts_to_overlay.py", "witness", "{target}"]
 surfaces = []
+needs-target = false
+
+# TOOL-dWellOiledMachine-38 S5: the session card moved into the session binding; the retired home is read as an
+# upgrade step until this row's window closes, and the step writes nothing, since both homes are in the git dir.
+# Closing it keeps that file as the card's home where no runtime kit is installed (TOOL-dWellOiledMachine-73).
+[[upgrade]]
+id = "kickoff-manifest/card-into-binding"
+up = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "up", "{target}"]
+down = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "down", "{target}"]
+witness = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "witness", "{target}"]
+surfaces = ["file:<git-common-dir>/orientation/<sid>.md"]
 needs-target = false
 
 [[gate_leg]]

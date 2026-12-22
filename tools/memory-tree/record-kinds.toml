@@ -16,7 +16,9 @@
 # `edge_grammar.py --cardinality --registry` (TOOL-dTotalRecall-22); `root`, after `purpose` and before
 # `cardinality`, `true` on a kind whose record is a root of the orphan walk and needs no `Caused-by`, absent
 # read as `false`, a boolean or red, read by the record door's cause refusal (TOOL-dTotalRecall-19);
-# `unarmed`, after them on a typed
+# `root-until`, after `root` on a `root = true` row alone, a quoted ISO date from which a record of the kind
+# is no root but graded for its cause by `record_causes.py --check`, one dated before it staying a root
+# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a typed
 # kind's `fields` or `fence` row whose home holds no record yet, the reason its unarmed line gives, naming
 # the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
 # `cardinality` is; `sections`, after `purpose` on the spec row alone, each section's { tag, required,
@@ -26,7 +28,7 @@
 # folder only where the id carries that folder's slug or none, so memory-hygiene check 13 reads a
 # foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1). A
 # tracked-path home names its records' glob, never a directory. Every column but
-# `id-rule`, `root`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
+# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
 # joins through `python <prefix>/memory-tree/record_kinds.py new`, a `fence` row through its
 # `--form fence --validator <module>:<function>`, a `generated` row through its `--form generated` with no
 # field and no validator (TOOL-dTotalRecall-8), and `record_kinds.py --check` grades
@@ -79,7 +81,7 @@ id-rule = "<slug>"
 schema = { form = "header", source = "{prefix}/memory-tree/gen_build_index.py:FRONT_MATTER_KEYS", fields = [
   "slug", "opened", "ids", "parents", "depends-on", "patches", "amends", "supersedes", "implements",
   "may", "spec-audit", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
-  "roster", "streams"] }
+  "roster", "streams", "caused-by"] }
 writer = "gov_record.py new build-readme"
 readers = []
 readers-none = "an agent reads it as its root under builds.agent-root, through no work-order read key"
@@ -87,7 +89,8 @@ lifecycle = "current-state"
 check = "memory hygiene"
 purpose = { text = "the build README's declared front-matter schema, with unknown keys refused; writer item not named", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:467" }
 root = true
-cardinality = { supersedes = { per-source = "many", per-target = "1" } }
+root-until = "2026-12-28"
+cardinality = { supersedes = { per-source = "many", per-target = "1" }, caused-by = { per-source = "1", per-target = "many" } }
 
 [[record-kind]]
 name = "spec-audit"
@@ -533,6 +536,7 @@ lifecycle = "append-only"
 check = "build-index selftest"
 purpose = { text = "the claim ref on the remote and the ask-family counter ref (`gap-mem-13`); `entry.claim` writes the claim", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:468" }
 root = true
+root-until = "2026-12-28"
 
 [[record-kind]]
 name = "orientation-cards"
@@ -542,7 +546,7 @@ home = ["<git-common-dir>/orientation/*"]
 id-rule = ""
 schema = { form = "generated", fields = [] }
 writer = "manifest-check.sh --card"
-readers = ["card:route", "card:reuse", "task:in", "task:todo", "task:reuse"]
+readers = ["card:route", "card:reuse", "task:in", "task:reuse"]
 lifecycle = "out"
 check = "record-kinds"
 purpose = { pending = "TOOL-dTotalRecall-110" }
@@ -621,10 +625,10 @@ purpose = { pending = "TOOL-dTotalRecall-110" }
 name = "health-logs"
 tag = "record.health-logs"
 layer = "layer.runtime"
-home = ["<git-common-dir>/health.log", "<git-common-dir>/procmon-stamp"]
+home = ["<git-common-dir>/procmon-stamp", "<git-common-dir>/health.log"]
 id-rule = ""
 schema = { form = "rows", fields = [] }
-writer = "health-log.sh"
+writer = "procmon-hook.js"
 readers = []
 readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
 lifecycle = "out"
@@ -806,7 +810,7 @@ tag = "record.shape-run"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-build-*-shape-run-*.md"
 id-rule = "<date>-build-<unit id>-shape-run-<n>.md"
-schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.shape-run.required", fields = ["Kind", "Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker", "High", "Medium", "Low", "Agents", "Out-tokens", "Caused-by"] }
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.shape-run.required", fields = ["Kind", "Agents", "Out-tokens", "Caused-by"] }
 writer = "gov_record.py new shape-run"
 readers = []
 readers-none = "a shape-run record is read by shape_run.py's check and the Loop Review, never filled into a work order"
@@ -843,6 +847,20 @@ readers-none = "a cache or a mechanic is read by its own writer, never filled in
 lifecycle = "out"
 check = "record-kinds"
 purpose = { pending = "TOOL-dTotalRecall-110" }
+
+[[record-kind]]
+name = "intake"
+tag = "record.intake"
+layer = "layer.runtime"
+home = "<git-common-dir>/requests/*.intake"
+id-rule = "<content key>.intake under <git-common-dir>/requests/"
+schema = { form = "rows" }
+writer = "intake.py"
+readers = []
+readers-none = "read by intake.py show and log and by the placement readers' code, never through a role's work-order read key"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md:43" }
 
 [[record-kind]]
 name = "session-registry"
@@ -899,6 +917,90 @@ readers-none = "a grant is read by check_suite_grant in a slow suite's opt-in bl
 lifecycle = "out"
 check = "record-kinds"
 purpose = { text = "a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant", source = "help/slow-suites.md:34" }
+
+[[record-kind]]
+name = "act"
+tag = "record.act"
+layer = "layer.runtime"
+home = "memory/builds/*/build/*-act-*.md"
+id-rule = "<date>-build-<unit id>-act-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.act.required", fields = ["Act", "Item", "Work-order", "Harness", "Session", "Node", "Cause", "Epoch", "Transcript", "Tokens-in", "Tokens-out", "Wall"] }
+writer = "gov_record.py new act"
+readers = []
+readers-none = "read by the runtime kit's spend and trace and the run log's Acts table, never through a role's work-order read key"
+lifecycle = "frozen"
+check = "memory hygiene"
+purpose = { text = "one role act's identity, cost and duration, written once at its exit", source = "owner" }
+
+[[record-kind]]
+name = "workspace"
+tag = "record.workspace"
+layer = "layer.runtime"
+home = "<git-common-dir>/gov/workspaces/*/*.toml"
+id-rule = "<build>/<unit>.toml"
+schema = { form = "header", fields = ["build", "unit", "path", "branch", "lease", "allocated-utc"] }
+writer = "workspace.py"
+readers = []
+readers-none = "read by the runtime kit's sweep and allocator, never filled into a work order"
+lifecycle = "current-state"
+check = "runtime workspace fixtures"
+purpose = { text = "one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md:74" }
+
+[[record-kind]]
+name = "quiesce"
+tag = "record.quiesce"
+layer = "layer.runtime"
+home = "memory/builds/*/build/*-quiesce-*.md"
+id-rule = "<date>-build-<unit id>-quiesce-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.quiesce.required", fields = ["Build", "Request", "Unit-leases", "Ceiling-hours"] }
+writer = "gov_record.py new quiesce"
+readers = []
+readers-none = "read by the door's S4 rule, never handed to a work order"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md:110" }
+
+[[record-kind]]
+name = "return"
+tag = "record.return"
+layer = "layer.runtime"
+home = "<git-common-dir>/gov/returns/*"
+id-rule = "<key>/<site>.json"
+schema = { form = "header", source = "{prefix}/runtime/returns.py:RETURN_FIELDS", fields = ["key", "instance", "task-sha", "site", "act", "agent", "agent-type", "written-utc", "bytes", "outcome", "return", "why"] }
+writer = "returns.py"
+readers = []
+readers-none = "read by supervise.py's relaunch, never through a role's work-order read key"
+lifecycle = "current-state"
+check = "runtime selftest"
+purpose = { text = "one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md:36" }
+
+[[record-kind]]
+name = "lifecycle-request"
+tag = "record.lifecycle-request"
+layer = "layer.runtime"
+home = "refs/gov/life/*"
+id-rule = "refs/gov/life/<slug>"
+schema = { form = "header", fields = ["id", "verb", "build", "by", "session", "fleet-tag", "requested-utc"] }
+writer = "lifecycle.py"
+readers = []
+readers-none = "read by lifecycle.py's read_life_requests, its one reader, never filled into a work order"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one owner request to pause, resume, withdraw or supersede a build, on its life ref, applied by lifecycle.py", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md:52" }
+
+[[record-kind]]
+name = "attendance-override"
+tag = "record.attendance-override"
+layer = "layer.runtime"
+home = "refs/gov/attendance"
+id-rule = "refs/gov/attendance"
+schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc"] }
+writer = "lifecycle.py"
+readers = []
+readers-none = "read by lifecycle.py's resolve_attendance and the loop kit's read_breakpoints, never filled into a work order"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one attend or unattend of the owner: the attendance value in force for a session, a build or the repository", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md:123" }
 
 [[record-kind]]
 name = "gotcha"
