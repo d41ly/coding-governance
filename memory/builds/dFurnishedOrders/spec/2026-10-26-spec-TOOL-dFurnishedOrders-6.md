@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded
 
-**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0197@ced122c4 whole
 **Carries:** node:policy-key.roles.answered-calls
@@ -24,6 +24,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-759.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-759.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-760.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-760.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-761.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-761.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-768.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-768.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-red-fix-17.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-red-fix-17.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-red-fix-18.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-red-fix-18.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-6-widen-20.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-6-widen-20.md) | widen | — |
@@ -31,6 +32,8 @@
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-6-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-6-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
@@ -58,15 +61,20 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
 - **S2** — The work order, read by `readWorkOrderText(data)`: the first `user` record of the agent's
   transcript, located as TOOL-dBoundRoles-7 S4's `readWorkOrderAllowance` locates it, extracted at
   this, its second caller, into `tools/hooks/scratch-guard.js`'s exports so both read one locator.
-  Its marker (`tools/hooks/scratch-guard.js#extractHandoffMarker`, exported, with TOOL-dBoundRoles-17's
-  `item=`, returned as the string or null) gives the role and the item. No transcript, no first record or no marker: the call runs and
-  nothing is recorded. Observed by AC3.
+  Its markers are the list `tools/hooks/scratch-guard.js#extractHandoffMarker` returns, exported, each with
+  TOOL-dBoundRoles-17's `item=` as the string or null. The hook judges a call only where that list holds
+  exactly one marker, which gives the role and the item: which of two names them cannot be decided at the
+  call. No transcript, no first record, no marker or several: the call runs and nothing is recorded.
+  Observed by AC3.
 - **S3** — The three answered classes, per §4 "The classes": a read of a handed range at the same
   blob, decided by TOOL-dFurnishedOrders-14's `deriveCallRead`, `readHandedRanges` and the matcher
   `checkAnsweredRange`, the JavaScript copy of `check_answered_range` the hook calls; a whole method document whose slice is handed, read from
   TOOL-dFurnishedOrders-8's `### Method slices` block by `readHandedSlices(text)`; and a state or
   locate call whose handed `cmd:` value still holds, by `checkStateCall` over the `STATE_READERS`
-  table. Observed by AC1, AC6 and AC7.
+  table. The hook reads the slices and the values from the work order alone, and no work order rendered
+  today holds either, so both classes wait for a producer: TOOL-dFurnishedOrders-8 renders the slices into
+  the agent file, which on disk is no proof of the text a running agent was started with, and nothing cuts
+  a `cmd:` key over a git command. Observed by AC1, AC6 and AC7.
 - **S4** — The exemptions. A matched read of a range handed under `### input:<class>`, by a role whose
   `verifies` list (TOOL-dFurnishedOrders-5's field, J2, one of its `VERIFY_CLASSES` `subject`, `claim`
   and `verdict`, read from the role index where that unit's S4 writes it) names `<class>`, runs: a
@@ -83,7 +91,8 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
   silently. A spawn that fails or times out, a non-zero exit (the reader's refusal is exit 2), or a
   printed value outside the three is a hook failure (S7). Observed by AC1 and AC4.
 - **S6** — The record (J12): one JSON line per decision appended to
-  `<git common dir>/answered-calls/<session_id>.jsonl`, with `utc`, `agent_id`, `role`, `item`, `tool`,
+  `<git common dir>/gov/answered-calls/<session_id>.jsonl`, homed by the row `record.answered-calls` of
+  `tools/memory-tree/record-kinds.toml`, with `utc`, `agent_id`, `role`, `item`, `tool`,
   `verdict` (`refused`, `warned`, `recorded`, `hook-failed`) and `anchor`, the line capped at 1024
   bytes by cutting `anchor`. A `session_id` or `agent_id` outside `[A-Za-z0-9_-]{1,64}` writes no line;
   the decision still stands. The one reader is `read_answered_calls(root, session_id)` in
@@ -99,8 +108,11 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
   because a kit names no file of another. The threshold literal is `2.1.295`. Observed by AC5.
 - **S8** — The wiring: `tools/roles/answered-calls.fragment.json` (event `PreToolUse`, matcher
   `Read|Grep|Bash`, marker `answered-calls.js`), laid out as TOOL-dBoundRoles-25 S2's
-  `spawn-guard.fragment.json`; gov's `.claude/settings.json` merged once by the pass with
-  `settings-merge.py --fragment`; an install wired by govkit's `run_fragment_merges`
+  `spawn-guard.fragment.json`; gov's wiring merged once by the pass with `settings-merge.py --fragment`,
+  which renders every pack behind the runtime kit's dispatcher: `.claude/settings.json` holds the
+  dispatcher's `PreToolUse` entry and `.claude/hook-packs.json` the pack, with that matcher and the hook's
+  command. The dispatcher drops the stderr of a pack that exits 0, so S5's `warn` line reaches no reader of
+  the session and the `warned` record is what shows it; an install wired by govkit's `run_fragment_merges`
   (`tools/govkit/govkit.py`), which merges every landed `*.fragment.json`, as TOOL-dBoundRoles-5 §8 F6
   settled for `return-check.fragment.json`, `adopt-roles.sh` merging no fragment; and the roles arm of
   `tools/check-wiring.sh` gaining its own `check_fragments` call naming
@@ -111,7 +123,12 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
   declared once, by `python tools/run-gates/leg_factory.py new --exempt <why>`, as an `[[exempt_leg]]`
   row of `tools/govkit/registry.toml` holding every manifest key (TOOL-dWitnessedBar-11 S1, S3). Its
   `enforces` is `["principle.p29"]`: v2's P29 `[enforcement]` row names `cl-dClosedLoop-0197`, which
-  this unit carries (v2:1851), by step 1 of TOOL-dWitnessedBar-11 §4 "The enforces rule".
+  this unit carries (v2:1851), by step 1 of TOOL-dWitnessedBar-11 §4 "The enforces rule". Its `guard`
+  names the hook, its suite, `spawn-guard.js`, the message catalogue `tools/roles/messages.json`, the
+  hooks kit's `scratch-guard.js` and `render-message.js`, the policy kit and `tools/lib/`. It leaves out
+  `tools/roles/roles_lib.py`, whose `read_answered_calls` one arm calls, so a change to that file alone
+  does not run the leg: a guard on it would trip the guards join for live specs of other builds that touch
+  it and do not name this leg.
   `tools/gate-legs.json` is rendered by `leg_factory.py --write`, never edited, beside the other rows
   a new leg owes (`tools/govkit/subject-pins.tsv`,
   `tools/run-gates/selftest-budgets.txt`). Where `leg_factory.py` is not built at the pass, the pass
@@ -151,7 +168,7 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
 ```
 checkAnsweredCall(data, env)
   no agent_type, or no role of the index           -> run
-  text = readWorkOrderText(data); none or no marker -> run
+  text = readWorkOrderText(data); none, or not exactly one marker -> run
   answer = read class (S3a) or method class (S3b) or state class (S3c); none -> run
   read class matched under ### input:<name>, name in role.verifies -> run      (S4)
   value = spawn policy-mirror.js get roles.answered-calls; fails -> S7
@@ -175,10 +192,17 @@ says, so once the role's own commit or a parallel pass moves it, the call runs.
 
 ### The refusal
 
+The refusal is the message unit `unit.hooks.answered-calls.answered-call.refused` of
+`tools/roles/instructions.toml`, rendered into `tools/roles/messages.json` as every hook refusal is. The
+unit owns the sentence, which opens `BLOCKED by answered-calls:`; the call, the block and the key are
+lines below it, and the line naming the rule the fragment declares closes it:
+
 ```
-BLOCKED by answered-calls: this Read of tools/x.py lines 40-44 is answered in your work order under
-`### input:spec`, key blob:tools/x.py@9f0c1d2e3a4b:40-44. Use it as handed (P29). A read of lines
-the work order does not hold runs; roles.answered-calls decides this refusal.
+<the unit's text>
+Read of tools/x.py lines 40-44
+### input:spec
+blob:tools/x.py@9f0c1d2e3a4b:40-44
+rule — answered-call
 ```
 
 ### The record
@@ -204,7 +228,8 @@ as zero (`layer-roles.md:549-550`).
 Minted: `checkAnsweredCall`, `readWorkOrderText`, `readHandedSlices`, `checkStateCall`,
 `readSessionCli`, `writeAnsweredCall`, `STATE_READERS` (JavaScript); `read_answered_calls` (Python);
 the fragment `answered-calls.fragment.json`, the suite `answered-calls.test.sh`, the leg
-`answered-calls self-test` and its `[[exempt_leg]]` declaration, the record directory `answered-calls/` under the git common dir, and the
+`answered-calls self-test` and its `[[exempt_leg]]` declaration, the record directory `gov/answered-calls/` under the git common dir and its row
+`record.answered-calls`, the message unit `unit.hooks.answered-calls.answered-call.refused`, and the
 deny prefix `BLOCKED by answered-calls:`. Each function name was asked of
 `python tools/lexicon/lexicon.py --suggest <name> --as js.function` or `--as py.function` and
 answered OK.
@@ -230,13 +255,24 @@ Live at landing, `refuse` by default as F3-2 settled. An owner who wants to obse
 - `tools/roles/README.md`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
+- `tools/roles/instructions.toml` (the message unit)
+- `tools/roles/messages.json` (rendered)
+- `tools/playbook/templates/hook-message.template.md`
 - `tools/check-wiring.sh`
+- `tools/check-wiring.test.sh`
 - `.claude/settings.json`
+- `.claude/hook-packs.json` (the pack table, rendered by the merger)
+- `tools/memory-tree/record-kinds.toml` (the record-kind row)
+- `tools/memory-tree/HYGIENE.template.md` and `memory/HYGIENE.md` (its two rendered tables)
+- `tools/loop/loop.toml` (the hook's row)
+- `memory/map/features/roles.md` (the dossier's claims)
+- `memory/map/generated/` (the code map, rendered)
 - `tools/govkit/registry.toml` (the leg's declaration)
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
 - `tools/govkit/subject-pins.tsv`
 - `tools/run-gates/selftest-budgets.txt`
 - `help/roles.md`
+- `memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-6-1-acceptance-ledger.md` (new)
 
 ### Alternatives rejected
 
@@ -301,8 +337,9 @@ Live at landing, `refuse` by default as F3-2 settled. An owner who wants to obse
   `malformed` is 1; for the session id `../x` it raises naming the shape.
   Red when: the reader trusts a path built from an unchecked id.
 - **AC9** — When `python settings-merge.py --fragment answered-calls.fragment.json` runs in the fixture
-  and `bash check-wiring.sh --check` runs after it, the settings file holds a `PreToolUse` entry with
-  matcher `Read|Grep|Bash` naming `answered-calls.js`, and check-wiring prints no `UNWIRED` line for it.
+  and `bash check-wiring.sh --check` runs after it, the settings file holds the runtime
+  dispatcher's `PreToolUse` entry, `.claude/hook-packs.json` holds the pack with matcher `Read|Grep|Bash`
+  and a command naming `answered-calls.js`, and check-wiring prints no `UNWIRED` line for it.
   Red when: the hook ships unwired, so no call is ever judged.
 - **AC10** — When `grep -n 'roles.answered-calls' roles.md` runs in `help/`, it prints a line in the
   section "What the hooks refuse".
@@ -315,13 +352,13 @@ Live at landing, `refuse` by default as F3-2 settled. An owner who wants to obse
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `adopt instructions selftest`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `adopt instructions selftest` · `answered-calls self-test` · `kit/dogfood doc parity` · `recall floor`
 
-The leg `answered-calls self-test` is new in this unit and is not in the manifest at base, so it is
-named here in prose.
+The leg `answered-calls self-test` is new in this unit and is not in the manifest at base; the unit's
+own declaration put it there.
 
 New arm: tools/roles/answered-calls.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · the planted refusal, verifier read, partial read, the two policy values, the crash at both versions, the moved HEAD and the whole-document read, staged by letting `checkAnsweredCall` treat every role as a non-verifier and every read as covered · none
-New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lacking the answered-calls entry, staged by deleting the entry · none
+New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lacking the answered-calls entry, staged by deleting the entry, in the suite's roles fixture, which gains a copy of the merger ahead of the return-check rows, since the check reads a fragment only through it · none
 
 ## 8. Open questions
 
@@ -379,6 +416,7 @@ New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lac
   rows 26 and 27.
 - rev-4 · 2026-12-03 · §2 S2 S8, §4 Migration and Files touched, §7, §10 · S8 wires `answered-calls.fragment.json` through govkit's `run_fragment_merges`, gov's settings merged once by the pass, and adds its own `check_fragments` call to the roles arm, so `adopt-roles.sh` leaves Files touched; `extractHandoffMarker` is cited in `tools/hooks/scratch-guard.js` and the `readWriterBound` comparison goes with `tools/hooks/agent-cap.js`; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 15, 16.
 - rev-5 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
+- rev-6 · 2026-12-22 · §2 S2 S3 S6 S8 S9, §4 The decision, The refusal, Inventory and Files touched, §6 AC9, §7 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-753`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-754`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-755`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-756`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-757`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-758`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-760` and `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-761`; the leg line gains the three legs whose guard a Files touched path trips.
 
 ## 10. Reuse audit
 
