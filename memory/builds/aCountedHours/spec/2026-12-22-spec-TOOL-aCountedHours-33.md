@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
 
 <!-- gen:spec-records -->
 

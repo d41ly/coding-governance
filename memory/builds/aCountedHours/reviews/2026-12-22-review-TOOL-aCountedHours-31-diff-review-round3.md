@@ -209,7 +209,7 @@ No lens or batch died, and no verdict was demoted or discarded.
   - `$x = “it's”`, a newline, `echo "handoff frame"` is refused as left open. The base hook admits it.
   - `echo ‘a"b’; python tools/roles/handoff.py frame x; echo ‘c"d’` is admitted, as it was at base.
 - **Consequence:** very narrow. It needs curly quotes, an ASCII quote and the reserved words in one PowerShell command.
-- **Fix (the finder's was REJECTED; this is the skeptic's corrected fix):** list the typographic quotes in the header and in `tools/hooks/README.md`, among both the escapes and the false refusals. If the code is changed instead, fold U+2018 to U+201B and U+201C to U+201E for PowerShell in two places: the view `buildLexedView` returns, and the word reading of `scanCommandHeads` under `opts.words` (the token pattern and `readWordText`). Keep `iex “<call>”` refused, as a row of `SG26_FORMS`.
+- **Fix (the finder's was REJECTED; this is the skeptic's corrected fix):** list the typographic quotes in the header and in `tools/hooks/README.md`, among both the escapes and the false refusals. If the code is changed instead, fold U+2018 to U+201B and U+201C to U+201E (PINNED 2026-12-22) for PowerShell in two places: the view `buildLexedView` returns, and the word reading of `scanCommandHeads` under `opts.words` (the token pattern and `readWordText`). Keep `iex “<call>”` refused, as a row of `SG26_FORMS`.
 - **Why both places:** the skeptic folded the view alone in a scratch copy, and `iex “<call>”`, refused today, became admitted.
 - **Left-shift gate:** the `iex “<call>”` row in the `scratch-guard self-test` leg, whichever option is taken. It passes today and reds on the half fold.
 
