@@ -190,7 +190,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +3 for arm 60 (TOOL-dFurnishedOrders-1), which a tree with no codebase-map kit skips.
 # +4 for arm 61 (TOOL-dFurnishedOrders-3), which a tree with no run-log kit skips.
 # +9 for arm 62 (TOOL-dFurnishedOrders-19).
-FLOOR_ASSERTIONS=330
+# +4 for arm 63 (TOOL-dFurnishedOrders-24).
+FLOOR_ASSERTIONS=334
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4189,8 +4190,8 @@ fi
 # ----   verb        `return-schema --part rows` prints one JSON line of the two properties alone
 # ----   stray       a rows file with a line that is no row refuses by both doors, naming the line
 # ----   evaluator   `check_return_schema` refuses a schema holding `oneOf`, naming it
-# ---- The failing case, owed at the close and not observed by the pass that wrote this: `render_return_schema` with its
-# ---- `allOf` list left out, under which schema, answered and prose print 0. WHAT IT DOES NOT CHECK: that the agent runtime
+# ---- The failing case, owed at the close and not observed by the pass that wrote this: `render_return_schema` with
+# ---- the `allOf` list of `upstream` left out, under which schema, answered and prose print 0. WHAT IT DOES NOT CHECK: that the agent runtime
 # ---- enforces a stage schema, which its own refusal shows.
 build_fixture; _rc62=$?
 A62=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
@@ -4211,14 +4212,15 @@ def run(*argv):
 ids = ["item.a#s1", "item.b#s2"]
 text = "item.a#s1 · seam · keep the reader\nitem.b#s2 · criterion · one # sort\n"
 schema = lib.render_return_schema("gov-builder", ids, kit)
-up = schema["properties"].get("upstream", {})
+shared = schema["allOf"][0]
+up = shared["properties"].get("upstream", {})
 def scan_keys(part):
-    subs = [*part.get("properties", {}).values(), *part.get("allOf", []), *(part[k] for k in ("items", "contains") if k in part)]
+    subs = [*part.get("properties", {}).values(), *part.get("allOf", []), *part.get("anyOf", []), *(part[k] for k in ("items", "contains") if k in part)]
     return set(part).union(*map(scan_keys, subs))
 say("schema", up.get("maxItems") == 2 and up["items"]["properties"]["id"]["enum"] == ids
     and [c["contains"]["properties"]["id"]["const"] for c in up.get("allOf", [])] == ids
-    and {"upstream", "establishes"} <= set(schema["required"]) and scan_keys(schema) <= set(lib.SCHEMA_KEYWORDS)
-    and "upstream" not in lib.render_return_schema("gov-builder", [], kit)["properties"], schema)
+    and {"upstream", "establishes"} <= set(shared["required"]) and scan_keys(schema) <= set(lib.SCHEMA_KEYWORDS)
+    and "upstream" not in lib.render_return_schema("gov-builder", [], kit)["allOf"][0]["properties"], schema)
 rel = "order.md"
 def write_order(gate):
     (fx / rel).write_text("m\n\n## Task\n\n### upstream:rows\n\n%s\n\nedge: %s\n\n### return\n\nr\n"
@@ -4260,7 +4262,7 @@ found = re.findall(r"(?ms)^### return-schema\n.*?^```json\n(.*?)\n```$", task)
 say("order", rc == 0 and len(found) == 1 and json.loads(found[0]) == schema
     and 0 < task.find("\n### upstream:rows\n") < task.find("\n### return-schema\n"), (rc, found, err))
 rc, out, err = run("return-schema", "--role", "gov-builder", "--part", "rows", "--upstream", "rows.txt")
-say("verb", rc == 0 and out.count("\n") == 1 and json.loads(out) == {k: schema["properties"][k] for k in ("establishes", "upstream")},
+say("verb", rc == 0 and out.count("\n") == 1 and json.loads(out) == {k: shared["properties"][k] for k in ("establishes", "upstream")},
     (rc, out, err))
 got = [run(*render, "--upstream", "stray.txt"), run("return-schema", "--role", "gov-builder", "--upstream", "stray.txt")]
 say("stray", all(rc == 1 and not out and "no row" in err for rc, out, err in got), got)
@@ -4289,6 +4291,75 @@ check_arm "arm 62 S3 a rows file holding a line that is no row refuses by both d
 check_arm "arm 62 AC10 the evaluator refuses a keyword it does not know" \
    "$([[ $A62 == *'evaluator 1'* ]] && echo 1 || echo 0)"
 [ "$A62" = $'schema 1\nanswered 1\nprose 1\nrows 1\nsixth 1\norder 1\nverb 1\nstray 1\nevaluator 1' ] || printf '    %s\n' "${A62//$'\n'/$'\n'    }"
+
+# ---- arm 63 (TOOL-dFurnishedOrders-24 AC1 to AC4): one branch per outcome in the return schema, over arm 62's fixture,
+# ---- gov-builder the subject. The slice prints `<case> <0|1>`:
+# ----   branches    the first `anyOf` branch holds the template's outcomes as an `enum`, then one branch per arm in the
+# ----               factory's order holds its outcome as a `const` and requires its fields; the one `allOf` member
+# ----               requires `establishes`, with a row handed `upstream` too, and no branch requires either
+# ----   outcomes    a template, a refused and a probe return pass the one schema; a refusal with no `remedy`, a probe
+# ----               with an empty `question` and a template return with no `checks` each fail on that field alone, and
+# ----               the outcome `shrugged` is one failure naming it and every admitted outcome
+# ----   answered    `check_return` of a refusal under an order handing one row names the dropped row and nothing else,
+# ----               passes once the row is answered, and names the actor `nobody`, which the schema admits
+# ----   keywords    `anyOf` is evaluated, and `oneOf` raises naming it at the top and inside a branch
+# ---- The failing case, owed at the close and not observed in this suite by the pass that wrote it: `render_return_schema`
+# ---- putting the template's required fields in the shared member with no branches, under which branches and outcomes
+# ---- print 0. WHAT IT DOES NOT CHECK: that the agent runtime evaluates `anyOf`.
+A63=$("$PY" -B -c 'import json, pathlib, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+bare, handed = (lib.render_return_schema("gov-builder", rows, kit) for rows in ([], ["d#s1"]))
+own = dict((n, k) for n, k, _o in lib.parse_return_template(lib.load_roles(kit)["gov-builder"]["keys"]["return"]))["outcome"]
+arms = lib.derive_return_arms(lib.load_schema_document())
+branches = bare.get("anyOf", [])
+say("branches", [b["properties"]["outcome"] for b in branches] == [{"enum": list(own)}] + [{"const": o} for _a, o, _f in arms]
+    and [b["required"] for b in branches[1:]] == [["outcome"] + f for _a, _o, f in arms] and len(arms) > 1
+    and [[p["required"] for p in s["allOf"]] for s in (bare, handed)] == [[["establishes"]], [["establishes", "upstream"]]]
+    and not any({"establishes", "upstream"} & set(b["required"]) for b in branches), bare)
+def grade(**f):
+    ret = {**dict(establishes=[]), **f}
+    return lib.check_return_schema(bare, {k: v for k, v in ret.items() if v is not None})
+refusal = dict(outcome="refused", rule="r1", remedy="render it", actor="driver")
+probe = dict(outcome="probe", subject="s", question="q", kind="experiment")
+passed = [grade(outcome="returned", checks=[]), grade(**refusal), grade(**probe)]
+failed = [grade(**{**refusal, "remedy": None}), grade(**{**probe, "question": ""}), grade(outcome="returned")]
+odd = grade(outcome="shrugged")
+say("outcomes", passed == [[], [], []] and [len(g) for g in failed] == [1, 1, 1]
+    and all(f in g[0] for f, g in zip(("remedy", "question", "checks"), failed))
+    and len(odd) == 1 and all(o in odd[0] for o in ["shrugged", *own, *(o for _a, o, _f in arms)]), (passed, failed, odd))
+(fx / "one-row.md").write_text("m\n\n## Task\n\n### upstream:rows\n\n%s\n" % lib.render_handed_fence("d#s1 · seam · t\n"),
+                               encoding="utf-8", newline="\n")
+def answer(**f):
+    return lib.check_return("gov-builder", "```json\n%s\n```\n" % json.dumps({**refusal, "establishes": [], **f}), fx,
+                            ("one-row.md", "0" * 12))
+row = [dict(id="d#s1", answer="bypassed", reason="refused first")]
+got = [answer(), answer(upstream=row), answer(upstream=row, actor="nobody")]
+say("answered", got[:2] == [["upstream · dropped · d#s1"], []] and len(got[2]) == 1 and got[2][0].startswith("actor — ")
+    and grade(**{**refusal, "actor": "nobody"}) == [], got)
+got = [lib.check_return_schema({"anyOf": [{"type": "object"}]}, {})]
+for schema in ({"oneOf": []}, {"anyOf": [{"oneOf": []}]}):
+    try:
+        got.append(lib.check_return_schema(schema, {}))
+    except lib.RolesError as e:
+        got.append(str(e))
+say("keywords", got[0] == [] and all(isinstance(g, str) and "oneOf" in g for g in got[1:]), got)
+' "$FX" "$FX/$FXK" 2>&1); A63=${A63//$'\r'/}
+check_arm "arm 63 AC1 the return schema holds one branch per outcome and one shared member" \
+   "$([ "$_rc62" = 0 ] && [[ $A63 == *'branches 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 63 AC2 a valid return of each outcome passes, and a malformed one fails on its own field or outcome" \
+   "$([[ $A63 == *'outcomes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 63 AC3 a refusal answers the row it was handed, and the arm check alone grades its actor" \
+   "$([[ $A63 == *'answered 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 63 AC4 the evaluator reads anyOf and refuses oneOf at any depth" \
+   "$([[ $A63 == *'keywords 1'* ]] && echo 1 || echo 0)"
+[ "$A63" = $'branches 1\noutcomes 1\nanswered 1\nkeywords 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

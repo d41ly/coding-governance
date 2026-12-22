@@ -474,7 +474,7 @@ ESTABLISHES_WORDS = "a list of rows, each `<row id> · <kind> · <text>`, the ki
 #: Every JSON Schema keyword `render_return_schema` emits, which are all `check_return_schema` evaluates, and the
 #: types it knows. draft-07, the agent runtime's draft.
 SCHEMA_KEYWORDS = ("type", "enum", "const", "pattern", "minLength", "required", "properties", "additionalProperties",
-                   "items", "maxItems", "contains", "allOf")
+                   "items", "maxItems", "contains", "allOf", "anyOf")
 SCHEMA_TYPES = {"object": dict, "array": list, "string": str, "integer": int}
 #: The schema of each named return type.
 RETURN_TYPE_SCHEMAS = {"text": {"type": "string"}, "path": {"type": "string"},
@@ -2310,7 +2310,8 @@ def check_return(role, text, root=None, work_order=None):
     `check_return_arm`, the refusal's and its `optional` ones by `check_refusal_arm`, an empty field and a value
     outside its set, an `actor` off the five forms or a `kind` off `kinds`, each a line naming the field, and a
     field neither names is a defect as above (TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2). An arm's return
-    need carry no `establishes` and no `upstream`, and one it does carry is graded as above.
+    answers the rows it was handed as any other does (TOOL-dFurnishedOrders-24 S2); it need carry no `establishes`,
+    and one it does carry is graded as above.
 
     WHAT THIS DOES NOT CHECK: that an `answers` is present where the work order is given, the field's
     presence being TOOL-dBoundRoles-17's; what a `text` value says; nor which commit a `sha` names; nor a
@@ -2383,7 +2384,7 @@ def check_return(role, text, root=None, work_order=None):
                            % (name, len(value), bounds[name], RETURN_BOUND_LINE % (name, bounds[name])))
     if isinstance(obj.get(ESTABLISHES_FIELD), list):
         defects += check_establishes_rows(obj[ESTABLISHES_FIELD])
-    if rows and (UPSTREAM_FIELD in obj or not armed):
+    if rows:
         defects += check_upstream_answers(role, rows, obj.get(UPSTREAM_FIELD, []))
     return defects
 
@@ -2442,11 +2443,12 @@ def check_establishes_rows(rows):
 
 def check_upstream_answers(role, rows, answers):
     """The defect lines of a return's `upstream` value against the ids `rows` its work order handed
-    (TOOL-dFurnishedOrders-19 S5): `[]` where the `upstream` property of `render_return_schema`'s schema for them
-    admits it, else `upstream · <class> · <id>` per failure in the loop kit's five classes, `dropped` a handed id with
+    (TOOL-dFurnishedOrders-19 S5): `[]` where the `upstream` property of the shared member of
+    `render_return_schema`'s schema for them admits it, else `upstream · <class> · <id>` per failure in the loop kit's five classes, `dropped` a handed id with
     no answer, `doubled` one answered twice, `invented` an answered id that was not handed, `bad-answer` an answer off
     `UPSTREAM_ANSWERS` and `no-reason` an empty reason; and the evaluator's own lines where no class names one."""
-    failures = check_return_schema(render_return_schema(role, rows)["properties"][UPSTREAM_FIELD], answers)
+    shared = render_return_schema(role, rows)["allOf"][0]
+    failures = check_return_schema(shared["properties"][UPSTREAM_FIELD], answers)
     if not failures:
         return []
     given = {}
@@ -2464,29 +2466,41 @@ def check_upstream_answers(role, rows, answers):
 
 
 def render_return_schema(role, rows, kit_dir=None):
-    """The JSON Schema of one work order's return (TOOL-dFurnishedOrders-19 S4): an object requiring each field of the
-    role's `load_return_template` that is not optional, each typed by `RETURN_TYPE_SCHEMAS`, a closed set an `enum`
-    and `establishes` an array of `ROW_PATTERN` strings; and, with `rows`, the ids the order hands, an `upstream`
-    array answering each once: the ids are the one `enum`, the array is as long as they are at most, and it contains
-    each. `role` is a slot of the catalogue at `kit_dir`, this file's folder when None. It emits only
-    `SCHEMA_KEYWORDS`. An arm's return, `refused` or `probe`, does not fit it: the arm's own check reads that one."""
+    """The JSON Schema of one work order's return (TOOL-dFurnishedOrders-19 S4), `{"allOf": [<shared>], "anyOf":
+    [<template>, <arm>...]}`, one branch per outcome (TOOL-dFurnishedOrders-24 S1). The template's branch requires each
+    field of the role's own template that is not optional, each typed by `RETURN_TYPE_SCHEMAS`, a closed set an `enum`;
+    each arm of `load_return_arms` takes one, its `outcome` a `const` and each of its fields a non-empty string.
+
+    The shared member holds what every outcome carries, `load_return_fields`' fields, `establishes` an array of
+    `ROW_PATTERN` strings; and, with `rows`, the ids the order hands, an `upstream` array answering each once: the ids
+    are the one `enum`, the array is as long as they are at most, and it contains each. `role` is a slot of the
+    catalogue at `kit_dir`, this file's folder when None. It emits only `SCHEMA_KEYWORDS`.
+
+    WHAT IT DOES NOT STATE: an arm field's value set, an `actor` or a `kind`, which `check_return_arm` alone grades,
+    nor a field no branch names, which is `check_return`'s to refuse."""
     roles = load_roles(kit_dir or pathlib.Path(__file__).absolute().parent)
     if role not in roles:
         raise RolesError("no role '%s' in the catalogue; its slots are %s" % (role, ", ".join(roles)))
-    required, properties = [], {}
+    shared, own = ({"type": "object", "required": [], "properties": {}} for _ in range(2))
+    everywhere = [name for name, _kind, _optional in load_return_fields()]
     for name, kind, optional in load_return_template(roles[role]["keys"].get("return")):
-        properties[name] = {"enum": list(kind)} if isinstance(kind, tuple) else dict(RETURN_TYPE_SCHEMAS[kind])
-        required += [] if optional else [name]
-    properties[ESTABLISHES_FIELD]["items"] = {"type": "string", "pattern": ROW_PATTERN}
+        part = shared if name in everywhere else own
+        part["properties"][name] = {"enum": list(kind)} if isinstance(kind, tuple) else dict(RETURN_TYPE_SCHEMAS[kind])
+        part["required"] += [] if optional else [name]
+    shared["properties"][ESTABLISHES_FIELD]["items"] = {"type": "string", "pattern": ROW_PATTERN}
     if rows:
-        required.append(UPSTREAM_FIELD)
-        properties[UPSTREAM_FIELD] = {
+        shared["required"].append(UPSTREAM_FIELD)
+        shared["properties"][UPSTREAM_FIELD] = {
             "type": "array", "maxItems": len(rows),
             "items": {"type": "object", "required": ["id", "answer", "reason"], "additionalProperties": False,
                       "properties": {"id": {"enum": list(rows)}, "answer": {"enum": list(UPSTREAM_ANSWERS)},
                                      "reason": {"type": "string", "minLength": 1}}},
             "allOf": [{"contains": {"properties": {"id": {"const": r}}}} for r in rows]}
-    return {"type": "object", "required": required, "properties": properties}
+    arms = [{"type": "object", "required": ["outcome"] + table["fields"],
+             "properties": {"outcome": {"const": table["outcome"]},
+                            **{f: {"type": "string", "minLength": 1} for f in table["fields"]}}}
+            for table in load_return_arms().values()]
+    return {"allOf": [shared], "anyOf": [own] + arms}
 
 
 def check_return_schema(schema, obj):
@@ -2494,6 +2508,10 @@ def check_return_schema(schema, obj):
     where it holds (TOOL-dFurnishedOrders-19 S5). The keywords are `SCHEMA_KEYWORDS`, and `schema` holding any other,
     at any depth, or a `type` outside `SCHEMA_TYPES`, is a RolesError naming it, so a keyword the renderer gains is
     evaluated here or refused, never passed over. A keyword reads only a value of its own type, as the draft has it.
+
+    `anyOf` holds where one branch does. Where none does, the failures are those of the branch admitting the object's
+    own `outcome`, the one its author meant, or one line naming an outcome no branch admits and the admitted ones
+    (TOOL-dFurnishedOrders-24 S3).
     WHAT IT DOES NOT CHECK: `additionalProperties` as a schema, which is refused; only false forbids."""
     def scan_keywords(part):
         for key, value in part.items():
@@ -2503,7 +2521,7 @@ def check_return_schema(schema, obj):
                     or key == "additionalProperties" and not isinstance(value, bool):
                 raise RolesError("schema keyword %s reads %s, which this evaluator does not know"
                                  % (key, json.dumps(value)))
-        for sub in [*part.get("properties", {}).values(), *part.get("allOf", []),
+        for sub in [*part.get("properties", {}).values(), *part.get("allOf", []), *part.get("anyOf", []),
                     *(part[k] for k in ("items", "contains") if k in part)]:
             scan_keywords(sub)
 
@@ -2539,6 +2557,14 @@ def check_return_schema(schema, obj):
                 out.append("%s: contains — no entry matches %s" % (at, json.dumps(part["contains"], ensure_ascii=False)))
         for sub in part.get("allOf", []):
             out += scan_failures(sub, value, at)
+        if "anyOf" in part and all(scan_failures(sub, value, at) for sub in part["anyOf"]):
+            said = value.get("outcome") if isinstance(value, dict) else None
+            words = [sub.get("properties", {}).get("outcome", {}) for sub in part["anyOf"]]
+            words = [w["enum"] if "enum" in w else [w["const"]] if "const" in w else [] for w in words]
+            meant = next((sub for sub, own in zip(part["anyOf"], words) if said in own), None)
+            out += scan_failures(meant, value, at) if meant is not None else [
+                "%s: anyOf — no branch admits the outcome %s, only %s"
+                % (at, json.dumps(said, ensure_ascii=False)[:80], ", ".join(str(w) for own in words for w in own))]
         return out
 
     scan_keywords(schema)

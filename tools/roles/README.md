@@ -433,15 +433,21 @@ rendered for a unit carries it, over the classes the spec `--input spec=` hands 
 that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
 WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
-return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. It
-requires each field of the role's template that is not optional, `establishes` among them; where the order hands
-upstream rows it also requires `upstream`, `[{id, answer, reason}]`, in which each handed id is an allowed value, the
+return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
+outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the
+role's own template that is not optional, and each arm's, `refused` and `probe`, requires that arm's fields, on its own
+outcome only. The one `allOf` member is shared by every branch: it requires `establishes`, and where the order hands
+upstream rows also `upstream`, `[{id, answer, reason}]`, in which each handed id is an allowed value, the
 array is no longer than the rows and one `contains` per row says each is answered, so a row dropped, invented or
 answered twice fails it. It is written in the keywords of `roles_lib.SCHEMA_KEYWORDS`, which are all
-`check_return_schema` evaluates; any other is a RolesError, never passed over. `python handoff.py return-schema --role
+`check_return_schema` evaluates; any other is a RolesError, never passed over. A return no branch admits is
+reported by the failures of the branch its own `outcome` names, or by that outcome where no branch names it.
+`check_return` holds a refusal and a probe to the same rows. `python handoff.py return-schema --role
 <slot> [--upstream <rows file>] [--part rows]` prints the same schema as one JSON line, and with `--part rows` its
 `establishes` and `upstream` properties alone, which the unit harness takes as `returnRows` since a workflow script
-reads no file. WHAT THIS DOES NOT CHECK: that the rows file handed to the verb is the one the unit's work order hands.
+reads no file. WHAT THIS DOES NOT CHECK: that the rows file handed to the verb is the one the unit's work order hands,
+nor an arm field's value set, an `actor` or a `kind`, which `check_return` alone grades; nor does `check_return` refuse
+an arm's return for an absent `establishes`.
 THE BOUNDS: `roles_lib.FRAME_LIST_BOUND` is 12, pinned from the night pass two's "at most twelve
 seams". `### framing:population`'s entries are its lines opening with `- `; past the bound it renders its
 text up to the thirteenth entry and closes with `… and <n> more; the full list is <the prompt writer's

@@ -157,7 +157,8 @@ the population.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order closes its contract with `### return-schema`, the JSON
 Schema `roles_lib.render_return_schema` renders for the role's return over the ids of the rows this order hands,
 as one fenced `json` line inside the bytes the task-sha covers: `establishes`, the rows the return declares for the
-orders after it, and with rows handed `upstream`, each handed id an allowed value answered once. `return-schema`
+orders after it, and with rows handed `upstream`, each handed id an allowed value answered once, both shared by every
+outcome; then one branch per outcome, the template's and each arm's (TOOL-dFurnishedOrders-24). `return-schema`
 prints the same schema for a caller composing no order, as one JSON line, and with `--part rows` its `establishes`
 and `upstream` properties alone, the unit harness's `returnRows`; its `--upstream` is read as `render`'s is, and a
 line of either file that is no `<upstream item>#<row id> · <kind> · <text>` row refuses naming it, exit 1.
@@ -945,7 +946,8 @@ def print_return_schema(root, role, upstream, part):
     ids = read_handed_rows(root, upstream)[3] if upstream else []
     schema = lib.render_return_schema(role, ids, KIT_DIR)
     if part == "rows":
-        schema = {k: v for k, v in schema["properties"].items() if k in (lib.ESTABLISHES_FIELD, lib.UPSTREAM_FIELD)}
+        schema = {k: v for k, v in schema["allOf"][0]["properties"].items()
+                  if k in (lib.ESTABLISHES_FIELD, lib.UPSTREAM_FIELD)}
     write_json_line(schema)
 
 
