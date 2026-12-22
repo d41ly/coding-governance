@@ -20,6 +20,7 @@
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-32-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 |
 
 <!-- /gen:spec-records -->
