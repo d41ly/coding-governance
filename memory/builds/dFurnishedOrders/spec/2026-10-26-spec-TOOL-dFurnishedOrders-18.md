@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says
 
-**Status:** CLOSED · rev-7 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-8 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0209@97727c41 whole
 
@@ -22,12 +22,16 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-834.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-834.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-835.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-835.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-836.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-836.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-18-widen-34.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-18-widen-34.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-18-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-18-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-18-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-18-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-18-landed-arm.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-18-landed-arm.md) | research | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-18-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-18-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-18-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-18-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-18-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-18-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -71,30 +75,39 @@ The selector is armed and `load_sets.py` reads it; what is missing is the work o
   every part's. A unit another part also selected is in that list and has no such line, so it is not
   rendered here. The units render in an `### instructions` block, as `instructions.slices`
   says: under `handed` one `- <unit tag> · <text>` line per unit, under `pointer` one
-  `- <unit tag> · python tools/playbook/gov_tag.py show <unit tag>` line, never the unit's text. The key
-  is read through `tools/roles/roles_lib.py#read_slice_mode`, TOOL-dFurnishedOrders-8 S4's reader, which
-  calls `read_policy_setting("instructions.slices", root, with_default=True)` (TOOL-dBoundRoles-21 S1)
-  and holds the no-policy-kit fallback. The block renders through
+  `- <unit tag> · <command>` line, never the unit's text, the command the `show <unit tag>` one of
+  `render_tag_command(root, kit, verb, tag)`. That function, minted here in `handoff.py`, spells
+  `python <path> <verb> <tag>`, `<path>` being `gov_tag.py` in the kit directory `resolve_kit_dir` finds,
+  relative to `root` where it sits inside it, since an adopter may install the kits under another prefix.
+  The key is read through `tools/roles/roles_lib.py#read_slice_mode`, TOOL-dFurnishedOrders-8 S4's
+  reader, which calls `read_policy_setting("instructions.slices", root, with_default=True)`
+  (TOOL-dBoundRoles-21 S1) and holds the no-policy-kit fallback. The block renders through
   `render_slot("instructions", state, body)` (TOOL-dFurnishedOrders-4 S1), whose closed `ORDER_SLOTS`
   holds `instructions` already: `filled` when a unit is added, `searched-empty` when the
   feature part is armed and adds none, `not-installed: <why>` when it reports `unarmed`, the order
   carries no feature, no playbook kit resolves, or the call exits non-zero. Observed by AC2 and AC3.
-- **S3** — The order's features. `render_handoff` passes `features=()`, since nothing maps an order to
-  its feature tags at `e8a857f6c9`: `tools/roles/handoff.py` names no feature, and dLinkedLibrary's
-  landed house index, `tools/codebase-map/house_index.py`, describes a whole tree and takes no item. It
-  prints a `feature.<name>` tag only for a reuse entry, and this repository tracks no `*.reuse.toml`
+- **S3** — The order's features. `features` is a keyword of `render_handoff` defaulting to the empty
+  tuple, and `tools/roles/handoff.py#render_for_work_order` takes it with the same default and hands it to
+  the destination's own render, so a work order the prompt writer frames holds the features its order
+  carries. The `render` command passes none, since nothing maps an order to its feature tags at
+  `e8a857f6c9`: `tools/roles/handoff.py` names no feature, and dLinkedLibrary's landed
+  house index, `tools/codebase-map/house_index.py`, describes a whole tree and takes no item. It prints
+  a `feature.<name>` tag only for a reuse entry, and this repository tracks no `*.reuse.toml`
   file, so here it prints none. A later reader that maps an item's seed to its features fills the argument, and
   no flag lets a caller type features in its place. With none, S2 renders `not-installed: no feature
   tags for this order; no reader maps an order to its features yet`. Observed by AC3.
-- **S4** — The code notes from the bundle. `read_code_notes(root, features)` in `handoff.py` returns
-  the `(rows, rest)` pair `tools/roles/roles_lib.py#render_code_notes_slot` (TOOL-dFurnishedOrders-11 S2)
+- **S4** — The code notes from the bundle. `read_code_notes(root, features, delivery)` in `handoff.py`,
+  `delivery` defaulting to `work-order` and read as S5 says, returns the `(rows, rest)` pair
+  `tools/roles/roles_lib.py#render_code_notes_slot` (TOOL-dFurnishedOrders-11 S2)
   renders into `### code-notes` under its `CODE_NOTES_BYTES` cap, in place of the `(None, None)`
-  `render_handoff` passes it today. For each feature in order it runs
-  PLAY-dOrderedCharter-25 S1 and S3's `python tools/playbook/gov_tag.py bundle <tag> --inline --bytes
+  `render_handoff` passes it today. For each feature in order it runs,
+  on the `gov_tag.py` that `resolve_kit_dir` finds, PLAY-dOrderedCharter-25 S1 and S3's `bundle <tag> --inline --bytes
   2048`, each printed row one entry of `rows`: its `path:span` line with the `|` content lines under
-  it. The section and count lines are no entry. `rest` is one string, as that renderer takes it, naming
-  the query by tag, `python tools/playbook/gov_tag.py bundle <tag>` per feature, where the rows past the
-  cap are read
+  it. The line a bundle prints for a folded group, its directory, its row count and the
+  `--under` flag that opens it (`tools/playbook/tag_bundle.py#derive_folds`), is an entry as well, since
+  the bundle counts it among its printed rows. The section and count lines are no entry. `rest` is one
+  string, as that renderer takes it, naming the query by tag, S2's `render_tag_command` with `bundle <tag>`
+  per feature, where the rows past the cap are read
   (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md:217-218`). The cut to
   the cap is unit 11's `derive_slot_cut`, whole rows only; this unit cuts nothing a second time. No
   feature, no `gov_tag.py` resolved or a bundle refusal returns `rows` as None, which that renderer
@@ -105,9 +118,10 @@ The selector is armed and `load_sets.py` reads it; what is missing is the work o
   render's notes (TOOL-dFurnishedOrders-11 S7). It calls `read_policy_setting` with `with_default=True`
   (TOOL-dBoundRoles-21 S1), the catalogue-default form of TOOL-dBoundRoles-43 S21, so an unset key
   answers the default of its row in `tools/policy/catalogue.toml`, `work-order`. The literal
-  `work-order` stays only for a None, no policy kit found, with one note naming the key. Under
-  `work-order` the block holds S4's rows. Under `on-demand` `rows` is one query line per feature,
-  `python tools/playbook/gov_tag.py bundle <tag>`, so the block hands the query by tag and inlines
+  `work-order` stays only for a None, no policy kit found, with one note naming the key. The value
+  is `read_code_notes`'s third argument, so the rows and the queries are built in one place. Under
+  `work-order` the block holds S4's rows. Under `on-demand` `rows` is one query line per feature, the same
+  `bundle <tag>` command `rest` names, so the block hands the query by tag, runs no bundle and inlines
   nothing; with no feature `rows` is None there too. Under `off`
   `render_handoff` does not call `render_code_notes_slot` and the work order carries no
   `### code-notes` block. Observed by AC5.
@@ -145,19 +159,26 @@ The selector is armed and `load_sets.py` reads it; what is missing is the work o
 
 ```
 render_handoff --item <tag>
-  features = ()                                    S3: nothing fills this yet
+  features, a keyword, () by default               S3: nothing fills this yet
   render_order_instructions(root, role, item, features)
     no feature -> no call, not-installed
     load_sets.py derive --root <root> --reader role.<role> --item <item> --feature <t>...
       -> the lines "feature · <unit tag> · <text>" | "feature — unarmed — feature.*: <why>"
     -> ### instructions   slot instructions · filled | searched-empty | not-installed: <why>
   annotations.delivery
-    work-order -> read_code_notes(root, features) -> (rows, rest)
-                    gov_tag.py bundle <t> --inline --bytes 2048    per feature, in order
-    on-demand  -> rows = the queries, one "python tools/playbook/gov_tag.py bundle <t>" line per feature
     off        -> no block
+    else       -> read_code_notes(root, features, delivery) -> (rows, rest)
+      work-order -> gov_tag.py bundle <t> --inline --bytes 2048    per feature, in order
+      on-demand  -> rows = the queries, one render_tag_command(root, kit, "bundle", <t>) line per feature
     -> render_code_notes_slot(rows, rest)    unit 11: ### code-notes, cut by derive_slot_cut
+    -> work-order and filled: the body in one handed fence | else: the body as it is
 ```
+
+A bundle's rows are file content, and a backticked `blob:` or `record:` span in one of them would be
+graded as an anchor of the order and refuse the render. So `tools/roles/handoff.py#render_handoff` puts
+the body of a filled block, its cut line included, in one handed fence under `work-order`, where no line
+of it is graded, as the problems slot does. The query lines of `on-demand` are the order's own text and
+stay unfenced.
 
 ### The blocks
 
@@ -196,7 +217,7 @@ line. The cap is spelled once, as `CODE_NOTES_BYTES`; the literal `2048` on the 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `feature · <unit tag> · <text>` | report line of `derive_load_set`, printed by `load_sets.py derive` | none |
-| `render_order_instructions`, `read_code_notes` | functions in `handoff.py` | `py.function`, OK |
+| `render_order_instructions`, `render_tag_command`, `read_code_notes` | functions in `handoff.py` | `py.function`, OK |
 | `### instructions` | key of `FRAME_BLOCK_SLOTS` and member of `FRAME_ORDER`, a block head | none |
 
 ### Migration
@@ -263,9 +284,11 @@ arm with no change here when one does. The landed house index maps no order to a
   Red when: the block hands the unit whole under `pointer`, or ignores the key.
   fixture: TOOL-dFurnishedOrders-8's slice rendering, built before this unit's pass in build order.
 - **AC3** — When `python handoff.py render --role gov-builder --build tFix --unit TOOL-tFix-1 --item
-  item.build.unit-pass --stdout` runs in a scratch adopter, its `## Task` holds `### instructions` with
-  `slot instructions · not-installed: ` saying no reader maps an order to its features yet, and
-  `### code-notes` with `slot code-notes · not-installed: `.
+  item.build.unit-pass --allowance <routed path> --input spec=<fixture spec> --stdout` runs in a scratch
+  adopter, its `## Task` holds `### instructions` with `slot instructions · not-installed: ` saying
+  no reader maps an order to its features yet, and `### code-notes` with
+  `slot code-notes · not-installed: `. The item is of the product class and its
+  role reads the spec, so the render refuses without `--allowance` or `--input spec=`.
   Red when: either block is absent or reads `searched-empty`, so a role reads "nothing applies" where
   nobody handed the order a feature.
 - **AC4** — When `python -c` calls `handoff.read_code_notes` with two planted features whose
@@ -295,7 +318,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
 ## 8. Open questions
 
 - **F1 — Where does a work order's feature list come from before a reader hands one?** Options:
-  (a) nowhere: `render_handoff` passes none and both blocks read `not-installed`, a later reader
+  (a) nowhere: the `render` command passes none and both blocks read `not-installed`, a later reader
   filling the argument at its landing; (b) derived now from the tag index's `feature` rows whose
   sites meet the item's seed; (c) a `--feature` render flag. (b) builds the relation from a seed to its
   features, a mechanism the packet's Non-goals keep out; (c) has a caller type what the design
@@ -344,6 +367,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
 - rev-5 · 2026-12-04 · §2 S1, §3 Edges, §8 F2 · the `feature` row's `role = "selects"` is consumed from TOOL-dLinkedLibrary-20 S1 of the parent dLinkedLibrary, read by `tools/playbook/load_sets.py#check_selector_armed`, by a consumes-from external edge, the hands-off keeping only the order's feature tags, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation `2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612`, rows 11.
 - rev-6 · 2026-12-22 · §2 S3 S6, §3 Non-goals and Edges, §4 The flow, The blocks, Rollout and Alternatives rejected, §6 AC3, §8 F1 · corrected against the code at `e8a857f6c9`: the landed house index maps no order to a feature tag and nothing else does, so the stand-in line's reason is that no reader maps an order to its features yet; no fork's decision moved; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.
 - rev-7 · 2026-12-22 · §1, §2 S1 S2 S4 S5, §3 Non-goals and Edges, §4 The flow, The blocks, Inventory and Files touched, §5, §6 AC1 AC3, §7, §8 F2 F3, §10 · corrected against the code at `57accd137c`: the `feature` row selects, `derive_load_set` and `--feature` are landed and S1 adds only the feature part's own lines, S2 passes `role.<slot>` and reads those lines, `ORDER_SLOTS` holds `instructions`, `### instructions` closes a `boundaries` slot of four blocks and joins `FRAME_ORDER`, the slot and policy readers are cited by symbol, and the landed feature, role and `required-away` plants, red on the shipped registry's selecting rows, are repaired by one change to `build_plant_tree`; no fork's decision moved; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-18-landed-arm.
+- rev-8 · 2026-12-23 · §2 S2 S3 S4 S5, §4 The flow and Inventory, §6 AC3, §8 F1 option (a)'s wording, §10 · folds the deviation records of the built unit, read at `f64c917c92`: `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-831`, `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-832`, `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-833`, `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-834`, `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-835` and `2026-12-23-build-TOOL-dFurnishedOrders-18-deviation-836`; no fork's decision moved; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-18-fold.
 
 ## 10. Reuse audit
 
@@ -358,7 +382,7 @@ TOOL-dFurnishedOrders-4's `render_slot`, whose `ORDER_SLOTS` holds the point; `r
 sibling kit. `python tools/codebase-map/reuse_lookup.py "select instruction units for a work order by a
 feature tag and fill a notes slot from a bundle"` ranked only stem matches (`note`, `units`,
 `check_rule_tags`, `derive_int_slots`), none of them a selector or a notes reader; at `57accd137c`
-nothing in the roles kit asks for a feature's units or reads a bundle, so the two functions in
+nothing in the roles kit asks for a feature's units or reads a bundle, so the three functions in
 `handoff.py` are new around the parents' verbs. Scout B's row agrees with source: `annotations.delivery` exists only as its catalogue row
 in `tools/policy/catalogue.toml`. The recall probe returned the brief's and scout B's rows,
 PLAY-dOrderedCharter-25's H1 and v2:1760; none disagreed with source.

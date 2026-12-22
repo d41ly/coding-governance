@@ -3641,6 +3641,7 @@ tools/roles/handoff.py::print_roster.derive_rank	none	1	a052fc6b1c3de8f630a8aa83
 tools/roles/handoff.py::print_shape_line.render_group	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/roles/handoff.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::read_order_problems.render_absent	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
+tools/roles/handoff.py::render_order_instructions.render_absent	none	1	f64c917c92b6e85b0557e5239b0f430d7fb17d87	seeded
 tools/roles/handoff.py::render_shape_line.render_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
