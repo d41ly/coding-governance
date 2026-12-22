@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-13 — the orientation scout composing the card's project-map cell, placed and shape-checked at the append, not installed until the map renderer lands
 
-**Status:** CLOSED · rev-4 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0204@34f664ed whole
 
@@ -29,6 +29,8 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-13-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-13-1-spec-reviewer.md) | journal | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-13-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-13-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-4-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold-2.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold-2.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
@@ -68,7 +70,10 @@ TOOL-dTotalRecall-14's renderer lands.
   placed after the startup's `live —` cell by the card's one door, `write_session_card`, which
   re-renders the `tree —` cell there. A body with no cell, two cells or a head off the grammar exits 1
   naming the shape, and nothing is appended. A head written behind a `- ` list marker counts as a cell,
-  so it is refused as off the grammar here, and as an invented map under S3. Observed by AC3 and AC4.
+  so it is refused as off the grammar here, and as an invented map under S3. The door carries the stored
+  cell into any freshly rendered startup while the card's real READY line stands, resolving no kit file
+  again, so a replay that re-renders the startup lines keeps it. Observed by AC3 and AC4, the carry by
+  §7's arm alone.
 - **S5** — Under the card cap. The cell is placed before `write_session_card` measures the card
   against `CARD_CAP_BYTES`, so a cell that takes the card over its cap is refused by the cap the card
   already keeps. Observed by AC5.
@@ -147,8 +152,9 @@ if it does: one card holds one kickoff, as `add_card_body`'s READY rule already 
 
 ### Migration
 
-Additive. A card appended before this unit carries no `project-map —` cell and reads as today; the
-replay prints the stored card as it is.
+Additive. A card appended before this unit carries no `project-map —` cell and reads as today. A replay
+adds none: it prints the stored card as it is unless the view key moved or the card stores none, and then
+it re-renders the startup lines and finds no cell to carry. The next kickoff's append places one.
 
 ### Rollout
 
@@ -263,6 +269,9 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC4
   the symbols file), `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-671` (the orienter's budget),
   `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-672` (the two landed suite arms) and
   `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-673` (the checker cited by name, not by line).
+- rev-5 · 2026-12-22 · §2 S4, §4 Migration · folds `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-666`
+  (the door carries the stored cell into a freshly rendered startup); Migration no longer says every
+  replay prints the stored card as it is.
 
 ## 10. Reuse audit
 

@@ -98,7 +98,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-4 — the work order's optional slots in three states, and bug classes as a core field the spec names](spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md) | 4 | 2 | CLOSED | rev-4 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale](spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md) | 5 | 2 | CLOSED | rev-6 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-25 — the retired-argument upgrade steps scan an adopter's executable call sites only, never its records or its markdown, so `up` and `witness` pass on a tree whose history quotes the retired command](spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md) | 5 | 2 | CLOSED | rev-3 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-13 — the orientation scout composing the card's project-map cell, placed and shape-checked at the append, not installed until the map renderer lands](spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md) | 6 | 2 | CLOSED | rev-4 | 2026-12-22 |
+| [TOOL-dFurnishedOrders-13 — the orientation scout composing the card's project-map cell, placed and shape-checked at the append, not installed until the map renderer lands](spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md) | 6 | 2 | CLOSED | rev-5 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-35 — the call-site scan's kit files defined on every target kind: gov's own kit source, a receipt, or the directories a `kit.toml` homes, so gov's own update walk passes](spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-36 — the kits' own suites out of the call-site scan on every target: a `project-owned` file or a `*.test.sh` under a kit home spells the retired keys on purpose and is never an adopter's call site](spec/2026-10-26-spec-TOOL-dFurnishedOrders-36.md) | 6 | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-3 — a return's harness notices persisted with it, as runlog `notice` events and on the agent ledger's returned line, by `notices.record`](spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md) | 7 | 2 | DEFERRED | rev-4 | 2026-10-28 |
@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 293 bound to this build, across 4 record folder(s).
+Records: 295 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -247,7 +247,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 84 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 86 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 152 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md` and 7 more under build/ |
