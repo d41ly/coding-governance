@@ -21,6 +21,10 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 2. Cite nothing by line number that you did not just read. Units earlier in the build order have landed on this branch, and their commits are your ground: `git log --oneline 5a2644f0..HEAD`.
 3. Where the spec calls a parent's section that is absent at HEAD, that is a divergence, handed back as your task says.
 4. Re-render every generated file your change stales with its own `--write`, in the same commit.
+5. The run decided what these units' specs leave open; where your unit is named, build to the decision and record the deviation it makes:
+   - `TOOL-dFurnishedOrders-15`: `derive_return_arms` yields no triple for a `[return.<name>]` table that declares no `outcome`, and refuses nothing for it. Unit 31 makes such a table a field table.
+   - `TOOL-dFurnishedOrders-7`: the JSON line of `route-repair` carries `reoffer` beside S6's keys, which AC4 reads.
+   - `TOOL-dFurnishedOrders-9` AC3: arm 1 prints the ghost actor's `pending` line naming `gov-ghost`, as the landed `role-pending` fixture has it, and refuses nothing. `undeclared` lists the item and no role's row holds it.
 
 ### Acceptance
 

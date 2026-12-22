@@ -9,7 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: 5a2644f0e346660060483771500537e46ac944e2 · park · 0 touching
+refreshed-at: 2c86de819999ea8233cc37e6fd537768dd185885 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 5a2644f0e346660060483771500537e46ac944e2
 phase: RUNNING
@@ -66,3 +66,13 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T03:50:56Z draw · re-dispatch · TOOL-dFurnishedOrders-5 · 5/124 · 20261222T035056Z-6ca420
 
 2026-12-22T03:50:57Z dispatch · item 4d934dc5 TOOL-dFurnishedOrders-5 · reason tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/roles_lib.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/check-protocol-parity.test.sh tools/workflows/kit.toml tools/workflows/tier2-review.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T04:08:21Z decision · item TOOL-dFurnishedOrders-15: what does the arm factory do with a [return.<name>] table that declares no outcome? · reason unit 31 S2 owns the field table; until it lands a table with no outcome can be no arm · pick derive_return_arms yields no triple for it and refuses nothing; unit 31 makes it a field table
+
+2026-12-22T04:08:27Z decision · item TOOL-dFurnishedOrders-7: does route-repair's JSON line carry reoffer? · reason AC4 reads re-offer never and resolve_refusal_route already returns it; a key added breaks no reader · pick yes, S6's keys gain reoffer
+
+2026-12-22T04:08:33Z decision · item TOOL-dFurnishedOrders-9 AC3: does arm 1 refuse an actor role the catalogue does not hold? · reason check_item_declarations prints pending and exits 0 by its landed role-pending fixture; refusing is another unit's behaviour to change · pick AC3 observes the pending line naming gov-ghost, with undeclared listing the item and no role row holding it
+
+2026-12-22T04:09:36Z dispatch · item 1d49d1cb TOOL-dFurnishedOrders-15 · reason tools/roles/roles_lib.py tools/roles/role-schema.toml tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/agents/gov-tester.agent.md tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/loop/loop.toml help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-15.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T04:09:39Z brief · item TOOL-dFurnishedOrders-15 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
