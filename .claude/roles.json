@@ -139,7 +139,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "316bea9ccd55",
+      "role-sha": "8b6703056683",
       "shapes": [
         "single"
       ],
@@ -180,7 +180,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "c5d0caa79deb",
+      "role-sha": "eb66e2982112",
       "shapes": [
         "single"
       ],
