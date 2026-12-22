@@ -92,7 +92,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-23](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
 | [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
-| [TOOL-aCountedHours-31](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and… |
+| [TOOL-aCountedHours-31](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-31 | 2026-12-22 | THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and… |
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
