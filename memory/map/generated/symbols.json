@@ -19998,6 +19998,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "derive_pocket_segments",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "derive_pockets_block",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -28683,6 +28688,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "parse_record_kinds",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "parse_record_markdown",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -31651,6 +31661,11 @@
       "id": "read_bp_journal",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_branch_pockets",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "read_breakpoints",
@@ -64886,6 +64901,11 @@
       "id": "write_fixture_commit",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "write_fixture_commit",

@@ -1,11 +1,15 @@
 # TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-1-deviation-1.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-deviation-1.md) | deviation | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-1-deviation-2.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-deviation-2.md) | deviation | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-1-deviation-3.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-deviation-3.md) | deviation | — |
 | [2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md) | disposition | — |
 | [2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md) | research | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-1-prompt-writer.md) | log | — |

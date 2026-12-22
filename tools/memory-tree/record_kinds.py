@@ -87,8 +87,11 @@ tables, each unit's `order` read by the spec header verb's grammar, and its row'
 writer. A graded deviation's `Follow-through: gap <key>` must name a key some tracked gap register
 holds, and no register holding a key reds. The HYGIENE template's `gen:record-kinds` region must be
 byte for byte what `--write` writes. THE POCKET ARM, `check_pockets`, lists the top-level entries of
-the common git dir (the inline `common_git_dir` block), skips git's own (`GIT_OWN`), and reds each
-entry no row's `<git-common-dir>/` home glob matches on its first segment. THE HOMELESS ARM,
+the common git dir (the inline `common_git_dir` block), skips git's own (`GIT_OWN`), and matches each
+on its first segment against the working tree's `<git-common-dir>/` home globs. An entry none matches is
+another branch's where a local branch's committed registry declares a matching home that the registry at
+its merge-base with HEAD does not (`read_branch_pockets`, TOOL-dOwnedPocket-1, read only while some entry
+is unmatched, and failing closed), and red otherwise. THE HOMELESS ARM,
 `check_homeless_records`, reads every tracked file under the memory root outside `builds/`: each is homed
 by a row's tracked-path home glob, declared no record by a glob of the registry's top-level `not-records`
 list of `{ glob, why }` (`read_not_record_globs`), or red by path; it prints the population and each
@@ -117,8 +120,8 @@ carrying a text red; under `derive` `none-found`; under `refuse` no pending at a
 reads the default `review` with one line saying so; a refused read exits 2 naming the key. It prints one
 count line naming every row, each `fields` kind's graded and legacy counts and an untyped one's
 other-kind count, each `unarmed` kind with its reason, the
-purpose line, one `view` line per row, each pocket entry with the row it matched, and every red with
-its row.
+purpose line, one `view` line per row, each pocket entry with the row it matched or the branch and row
+that read it as theirs, and every red with its row.
 
 THE PURPOSE REVIEW, `--purpose-review`, tries each registry row with no `text` and each row of the
 chain registry with no `purpose` (`<memory root>/` plus the playbook kit's `tag_index.py`
@@ -157,7 +160,12 @@ plan's unit id names a spec, or agrees with the specs' `order` verbs. Whether a
 non-`fields` row's tracked home matches a file, or a `refs/gov/` home a ref. Whether a `layer` tag
 is a row of the playbook kit's layer register: its shape only. A `WRITE_FOLDERS` value that is no
 folder (the product class's conf key) covers no home. A pocket's contents, which it never reads.
-Whether a derived purpose describes its node: the citation makes it checkable, never checked. An ask
+The pocket arm reads only local branches' committed registries, so it does not see a row
+another branch has not committed, a detached HEAD's rows or a remote-tracking ref's: an entry
+another branch's code writes before that branch commits its row reds every branch until it does. It does
+not see which code writes an entry, so an entry this branch's code writes and another branch adds a
+row for reads as that branch's, and a local branch made only to add a row exempts the entry
+everywhere, printed under that branch's name. Whether a derived purpose describes its node: the citation makes it checkable, never checked. An ask
 closed only by a spec header's `closes`, read as open. The chain rows, which `--check` never grades.
 The alias census does not see a comparison through a variable holding the alias, a regex form other
 than a parenthesized alternation, an unquoted shell test, a build folder's shell or JavaScript script,
@@ -187,6 +195,7 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
 
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
 from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
+from tree_lib import read_blobs_at  # noqa: E402  the kit's one `<rev>:<path>` reader (TOOL-dOwnedPocket-1)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -377,8 +386,18 @@ def read_record_kinds(root, kit_rel: str | None = None) -> list[dict] | None:
     if not path.is_file():
         return None
     try:
-        data = tomllib.loads(path.read_bytes().decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+        text = path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise RecordKindsError(f"{REGISTRY} does not parse: {e}") from None
+    return parse_record_kinds(text)
+
+
+def parse_record_kinds(text: str) -> list[dict]:
+    """The registry's rows from its text, the working tree's or a branch's blob (TOOL-dOwnedPocket-1 S3).
+    RecordKindsError where it does not parse or `record-kind` is not an array of tables."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
         raise RecordKindsError(f"{REGISTRY} does not parse: {e}") from None
     rows = data.get("record-kind", [])
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
@@ -1219,31 +1238,95 @@ def check_writer_programs(rows: list[dict], root, tool_rel: str) -> list[str]:
     return reds
 
 
-def check_pockets(root, rows: list[dict]) -> tuple[list[str], list[str]]:
+def derive_pocket_segments(rows: list[dict]) -> list[tuple]:
+    """`(row name, first segment)` for every `<git-common-dir>/` home glob of `rows`, the segment an `fnmatch`
+    pattern over a common dir's top-level entry (TOOL-dOwnedPocket-1 S3)."""
+    return [(r.get("name"), g[len(COMMON_DIR_HOME):].split("/")[0]) for r in rows
+            for g in derive_home_globs(r.get("home")) if g.startswith(COMMON_DIR_HOME)]
+
+
+def read_branch_pockets(root, kit_rel: str, entries: list[str]) -> tuple[dict, list[str]]:
+    """TOOL-dOwnedPocket-1's rule D: `({entry: sorted '<branch> row <row>' pairs}, lines)` for the `entries` no
+    working-tree row matches. Every local branch's committed registry is read in one batch; a branch none of whose
+    segments matches an entry is dropped, and each other's ADDED segments are those its registry declares and the
+    registry at its merge-base with HEAD does not: every one where that registry is absent or the two share no
+    history (`git merge-base` exits 1), none where it does not parse or `git merge-base` exits otherwise. An entry
+    an added segment matches is that branch's. `lines` is `branches · <r> read · <k> merge-base(s)`, or
+    `branches unread: <why>` with no pair where git refuses the read: fail closed, so the arm reds as before."""
+    reg_rel = f"{kit_rel}/{REGISTRY}"
+    p = run_git(root, "for-each-ref", "--format=%(refname)", "refs/heads")
+    if p.returncode != 0:
+        return {}, [f"pocket · branches unread: git for-each-ref refused: {p.stderr.strip()}"]
+    refs = [ln for ln in p.stdout.splitlines() if ln.strip()]
+
+    def derive_blob_segments(blobs, rev):   # an absent registry declares nothing, one that does not parse None
+        try:
+            return derive_pocket_segments(parse_record_kinds(blobs[(rev, reg_rel)] or ""))
+        except RecordKindsError:
+            return None
+    try:
+        blobs = read_blobs_at(root, [(ref, reg_rel) for ref in refs])
+        declared = {ref: derive_blob_segments(blobs, ref) or [] for ref in refs}
+        bases, merge_bases = {}, 0
+        for ref in refs:   # one `git merge-base` per branch whose segments match an entry
+            if not any(fnmatch.fnmatchcase(e, seg) for _n, seg in declared[ref] for e in entries):
+                continue
+            mb = run_git(root, "merge-base", "HEAD", ref)
+            merge_bases += 1
+            if mb.returncode in (0, 1):   # 1: no shared history, so nothing is subtracted
+                bases[ref] = mb.stdout.strip() if mb.returncode == 0 else None
+        base_blobs = read_blobs_at(root, [(sha, reg_rel) for sha in bases.values() if sha])
+    except OSError as e:
+        return {}, [f"pocket · branches unread: {e}"]
+    pairs: dict = {}
+    for ref, sha in bases.items():
+        base = derive_blob_segments(base_blobs, sha) if sha else []
+        if base is None:   # a merge-base registry that does not parse adds nothing
+            continue
+        added = {seg for _n, seg in declared[ref]} - {seg for _n, seg in base}
+        for name, seg in declared[ref]:
+            for e in entries:
+                if seg in added and fnmatch.fnmatchcase(e, seg):
+                    pairs.setdefault(e, set()).add(f"{ref.removeprefix('refs/heads/')} row {name}")
+    return ({e: sorted(v) for e, v in pairs.items()},
+            [f"pocket · branches · {len(refs)} read · {merge_bases} merge-base(s)"])
+
+
+def check_pockets(root, rows: list[dict], kit_rel: str) -> tuple[list[str], list[str]]:
     """S6's pocket arm: `(lines, reds)` over the top-level entries of the common git dir, git's own
-    (`GIT_OWN`) skipped, each other entry matched against every row's `<git-common-dir>/` home glob on its
-    first segment; an entry no row matches is a red naming it and the remedy. It lists, never reads."""
+    (`GIT_OWN`) skipped, each other entry matched against every working-tree row's `<git-common-dir>/` home glob
+    on its first segment. An entry no such row matches is another branch's where a local branch's committed
+    registry at `kit_rel` adds a matching home since its merge-base with HEAD (`read_branch_pockets`, read only
+    when some entry is unmatched, TOOL-dOwnedPocket-1); any other is a red naming it and the remedy. It lists,
+    never reads."""
     try:
         common = common_git_dir(pathlib.Path(root))
         entries = sorted(p.name for p in common.iterdir())
     except (RecordKindsError, OSError) as e:
         return [], [f"pocket: {UNARMED} — the common git dir does not list: {e}"]
-    globs = [(r.get("name"), g[len(COMMON_DIR_HOME):].split("/")[0]) for r in rows
-             for g in derive_home_globs(r.get("home")) if g.startswith(COMMON_DIR_HOME)]
-    lines, reds, own = [], [], 0
+    segments = derive_pocket_segments(rows)
+    hits, own = {}, 0
     for entry in entries:
         if any(fnmatch.fnmatchcase(entry, pat) for pat in GIT_OWN):
             own += 1
             continue
-        hit = sorted({str(n) for n, seg in globs if fnmatch.fnmatchcase(entry, seg)})
+        hits[entry] = sorted({str(n) for n, seg in segments if fnmatch.fnmatchcase(entry, seg)})
+    unmatched = [e for e, hit in hits.items() if not hit]
+    foreign, branch_lines = read_branch_pockets(root, kit_rel, unmatched) if unmatched else ({}, [])
+    lines, reds = [], []
+    for entry, hit in hits.items():
         if hit:
             lines.append(f"pocket · {entry} · {', '.join(hit)}")
+        elif entry in foreign:
+            lines.append(f"pocket · {entry} · another branch's · {', '.join(foreign[entry])}")
         else:
             lines.append(f"pocket · {entry} · no row")
-            reds.append(f"pocket {entry}: no row's `{COMMON_DIR_HOME}` home matches this entry of {common.as_posix()}; "
-                        f"register its family as a witness row, or move it out of the common dir")
+            reds.append(f"pocket {entry}: no row's `{COMMON_DIR_HOME}` home matches this entry of {common.as_posix()}, "
+                        f"and no local branch adds one since its merge-base with HEAD; register its family as a "
+                        f"witness row, commit the row on the branch whose code writes it, or move it out of the common dir")
+    lines += branch_lines
     lines.append(f"pocket · {len(entries)} entries of {common.as_posix()} · {own} git's own · "
-                 f"{len(entries) - own - len(reds)} matched · {len(reds)} unmatched")
+                 f"{len(hits) - len(unmatched)} matched · {len(foreign)} another branch's · {len(reds)} unmatched")
     return lines, reds
 
 
@@ -1587,7 +1670,7 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
             first = have[i] if i < len(have) else "(the region ends)"
             reds.append(f"region gen:record-kinds: line {i + 1} of the region, {first!r}, is not what --write "
                         f"writes from the registry and a fresh read of the roles and items; run --write")
-    pocket_lines, pocket_reds = check_pockets(root, rows)
+    pocket_lines, pocket_reds = check_pockets(root, rows, kit_rel)
     reds += pocket_reds
     try:
         homeless_lines, homeless_reds = check_homeless_records(root, rows, kit_rel)
@@ -2184,7 +2267,12 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
-          "form-generated", "claims-unknown", "claims-on-spec", "writer-gone")
+          "form-generated", "claims-unknown", "claims-on-spec", "writer-gone", "pocket-foreign", "pocket-owned",
+          "pocket-lingering")
+#: TOOL-dOwnedPocket-1 S4: each pocket plant's entries of the fixture's common dir, the three branch plants'
+#: among them, each made after the plant's last commit
+FIXTURE_POCKETS = {"pocket-stray": ("stray",), "pocket-registered": ("stray",), "pocket-foreign": ("foreign",),
+                   "pocket-owned": ("foreign", "owned"), "pocket-lingering": ("gone",)}
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2255,6 +2343,21 @@ def write_kept_fixture(root, *rows) -> None:
     pathlib.Path(root, reg.home).parent.mkdir(parents=True, exist_ok=True)
     full = [row if len(row) > 3 else (*row, "-", "seeded") for row in rows]
     ll.write_rows(root, reg, {row[:4]: (1, (ll.NULL_SHA, row[4])) for row in full})
+
+
+def write_fixture_commit(tmp, message: str) -> None:
+    """Commit every change of the fixture at `tmp` on its checked-out branch: `git add -A`, then a commit under the
+    fixture's identity, no signing, its empty hooks dir and `--no-verify`; RecordKindsError naming the git verb
+    that refused. The green commit and every later fixture commit run it (TOOL-dOwnedPocket-1 S4)."""
+    hooks = pathlib.Path(tmp, ".nohooks")
+    hooks.mkdir(exist_ok=True)
+    for verb, args in (("add", ("add", "-A", "--", ".")),
+                       ("commit", ("-c", "user.name=record-kinds", "-c", "user.email=record-kinds@fixture.invalid", "-c",
+                                   "commit.gpgsign=false", "-c", f"core.hooksPath={hooks.as_posix()}", "commit", "-q",
+                                   "--no-verify", "-m", message))):
+        p = run_git(tmp, *args)
+        if p.returncode != 0:
+            raise RecordKindsError(f"the fixture's git {verb} refused: {p.stderr.strip()}")
 
 
 def build_fixture(tmp, plant: str | None = None):
@@ -2338,11 +2441,13 @@ def build_fixture(tmp, plant: str | None = None):
                          "home": "memory/builds/*/spec/*.md", "id-rule": "", "schema": {"form": "header", "fields": []},
                          "writer": "hand", "readers": [], "readers-none": "a fixture kind no role reads",
                          "lifecycle": "current-state", "check": "memory hygiene"})
-    if plant == "pocket-registered":   # the stray's family registered as a witness row
-        rows.append({"name": "stray", "tag": "record.stray", "layer": "layer.memory",
-                     "home": [f"{COMMON_DIR_HOME}stray/*"], "id-rule": "", "schema": {"form": "rows", "fields": []},
-                     "writer": "hand", "readers": [], "readers-none": "a cache no role reads", "lifecycle": "out",
-                     "check": SAY, "purpose": {"text": "the fixture's pocket", "source": "owner"}})
+    # a pocket's family as a witness row: `stray` registered here, `foreign` and `gone` committed below
+    pocket_rows = {n: {"name": n, "tag": f"record.{n}", "layer": "layer.memory", "home": [f"{COMMON_DIR_HOME}{n}/*"],
+                       "id-rule": "", "schema": {"form": "rows", "fields": []}, "writer": "hand", "readers": [],
+                       "readers-none": "a cache no role reads", "lifecycle": "out", "check": SAY,
+                       "purpose": {"text": "the fixture's pocket", "source": "owner"}} for n in ("stray", "foreign", "gone")}
+    if plant == "pocket-registered":
+        rows.append(pocket_rows["stray"])
     registry = (f'{NOT_RECORDS} = [{{ glob = "{FIXTURE_NOT_RECORDS}", why = "the fixture\'s project registry" }}]\n\n'
                 + "\n".join(render_row(r) for r in rows))
     if plant == "writer-missing":   # the deviation row, the last, loses its writer
@@ -2461,17 +2566,29 @@ def build_fixture(tmp, plant: str | None = None):
     if plant == "role-reads-moved":   # a role's reads move after its view was rendered
         write_fixture_file(derive_sibling_rel("roles", "agents/gov-builder.agent.md"),
                            "---\nname: gov-builder\nreads: input:spec, input:diff\nwrites: product\n---\n\nThe fixture role.\n")
-    hooks = tmp / ".nohooks"
-    hooks.mkdir(exist_ok=True)
-    for args in (("init", "-q", "-b", "main"), ("add", "-A", "--", "."),   # main: the policy reader's landed branch
-                 ("-c", "user.name=record-kinds", "-c", "user.email=record-kinds@fixture.invalid", "-c",
-                  "commit.gpgsign=false", "-c", f"core.hooksPath={hooks.as_posix()}", "commit", "-q", "--no-verify",
-                  "-m", f"record-kinds fixture: {plant or 'green'}")):
-        p = run_git(tmp, *args)
-        if p.returncode != 0:
-            raise RecordKindsError(f"the fixture's git {args[0]} refused: {p.stderr.strip()}")
-    if plant in ("pocket-stray", "pocket-registered"):   # a pocket in the common dir, the worktree's own here
-        common_git_dir(tmp).joinpath("stray").mkdir()
+    p = run_git(tmp, "init", "-q", "-b", "main")   # main: the policy reader's landed branch
+    if p.returncode != 0:
+        raise RecordKindsError(f"the fixture's git init refused: {p.stderr.strip()}")
+    write_fixture_commit(tmp, f"record-kinds fixture: {plant or 'green'}")
+    if plant in ("pocket-foreign", "pocket-owned", "pocket-lingering"):   # TOOL-dOwnedPocket-1 S4: a second branch, b
+        reg_rel, lingering = f"{kit_rel}/{REGISTRY}", plant == "pocket-lingering"
+        # each step: the branch to check out first (None stays), the file and text it writes, the commit's words;
+        # pocket-lingering's main adds `gone`, b forks there and commits one unrelated file, and main removes `gone`,
+        # its registry the green bytes again; the other two plants' b adds `foreign`
+        steps = ([(None, reg_rel, registry + "\n" + render_row(pocket_rows["gone"]), "main adds row gone"),
+                  (["-b", "b"], "unrelated.txt", "b's own file\n", "b commits one unrelated file"),
+                  (["main"], reg_rel, registry, "main removes row gone")] if lingering else
+                 [(["-b", "b"], reg_rel, registry + "\n" + render_row(pocket_rows["foreign"]), "b adds row foreign")])
+        for to, rel, text, what in steps + [(["main"], None, None, None)]:   # main checked out last
+            if to:
+                p = run_git(tmp, "-c", f"core.hooksPath={(tmp / '.nohooks').as_posix()}", "checkout", "-q", *to)
+                if p.returncode != 0:
+                    raise RecordKindsError(f"the fixture's git checkout refused: {p.stderr.strip()}")
+            if rel:
+                write_fixture_file(rel, text)
+                write_fixture_commit(tmp, f"record-kinds fixture: {plant} · {what}")
+    for entry in FIXTURE_POCKETS.get(plant, ()):   # a pocket in the common dir, the worktree's own here
+        common_git_dir(tmp).joinpath(entry).mkdir()
     if plant == "homeless-empty":   # S23: no tracked file under the memory root outside builds/, the files kept
         p = run_git(tmp, "rm", "-q", "-r", "--cached", "--", "memory/project")
         if p.returncode != 0:
@@ -2597,7 +2714,8 @@ def run_selftest() -> int:
             "field-missing": ("deviation-2.md", "**Caused-by:**"), "region-edited": ("region gen:record-kinds",),
             "gap-unresolved": ("gap-mem-99",), "lifecycle-missing": ("row deviation", "`lifecycle`"),
             "role-reads-moved": ("region gen:record-kinds",), "roles-unresolved": (UNARMED, "roles kit"),
-            "pocket-stray": ("pocket stray",), "alias-drift": ("SERVES_ALIASES",),
+            "pocket-stray": ("pocket stray",), "pocket-owned": ("pocket owned",), "pocket-lingering": ("pocket gone",),
+            "alias-drift": ("SERVES_ALIASES",),
             "purpose-missing": ("row deviation", "`purpose`"), "purpose-long": ("row deviation", "past PURPOSE_BYTES"),
             "pending-closed": ("row deviation", FIXTURE_CLOSED_ASK), "value-refuse": ("row log", "refuse"),
             "stream-unordered": (FIXTURE_PLAN, "stream tooling", f"unit TOOL-{FIXTURE_BUILD}-2", "no order"),
@@ -2652,6 +2770,7 @@ def run_selftest() -> int:
                                            for ln in ls) and not any(" view · " in ln and "item.build.prose" in ln
                                                                       for ln in ls),
              "pocket-registered": lambda ls: f"{SAY}: pocket · stray · stray" in ls,
+             "pocket-foreign": lambda ls: f"{SAY}: pocket · foreign · another branch's · b row foreign" in ls,
              "alias-compare-kept": lambda ls: any(ln.startswith(f"{SAY}: alias-compare · ") and ":2 · kept homonym: " in ln
                                                   for ln in ls),
              "marker-in-kept-script": lambda ls: any(" · red · marker in a build folder" in ln for ln in ls),
