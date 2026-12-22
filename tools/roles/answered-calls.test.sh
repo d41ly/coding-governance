@@ -196,11 +196,11 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 read_native_dir() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 pass=0; fail=0
 
-R="$TMP/r"; mkdir -p "$R/.claude" "$R/.governance" "$R/kits/roles" "$R/kits/hooks" "$TMP/s/subagents"
-cp "$HERE/answered-calls.js" "$HERE/spawn-guard.js" "$HERE/messages.json" "$R/kits/roles/"
+R="$TMP/r"; RK="$R/kits/roles"; PK="$R/kits/policy"; mkdir -p "$R/.claude" "$R/.governance" "$RK" "$R/kits/hooks" "$TMP/s/subagents"
+cp "$HERE/answered-calls.js" "$HERE/spawn-guard.js" "$HERE/messages.json" "$RK/"
 cp "$HOOKS_DIR/scratch-guard.js" "$HOOKS_DIR/render-message.js" "$HOOKS_DIR/messages.json" "$R/kits/hooks/"
-cp -R "$POLICY_DIR" "$R/kits/policy"
-HOOK="$R/kits/roles/answered-calls.js"
+cp -R "$POLICY_DIR" "$PK"
+HOOK="$RK/answered-calls.js"
 RW=$(read_native_dir "$R"); SW=$(read_native_dir "$TMP")
 LOG="$R/.git/gov/answered-calls/s1.jsonl"
 git -C "$R" init -q -b main
@@ -219,7 +219,7 @@ write_policy() {
   rm -f "$R/.governance/policy.toml"
   [ -z "${1:-}" ] || printf 'roles.answered-calls = "%s"\n' "$1" > "$R/.governance/policy.toml"
   write_commit "policy ${1:-default}"
-  (cd "$R" && "$PY" -B kits/policy/policy.py mirror --write) > /dev/null || { echo "answered-calls.test: the policy mirror was not written"; exit 2; }
+  (cd "$R" && "$PY" -B "$PK/policy.py" mirror --write) > /dev/null || { echo "answered-calls.test: the policy mirror was not written"; exit 2; }
   write_commit mirror
 }
 write_policy
