@@ -1,7 +1,7 @@
 ---
 slug: dHeldStamp
 opened: 2026-12-22
-ids: TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3
+ids: TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3 TOOL-dHeldStamp-4
 authorized-by: prompt
 ---
 
@@ -36,7 +36,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
-ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3
+ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3 TOOL-dHeldStamp-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -45,7 +45,7 @@ ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3
 | [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,10 +80,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md` |
 | red-fix | `2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md` |
 | disposition | `2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md` |
-| leg-tail | `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md`, `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-1.md` |
-| flake | `2026-12-22-build-TOOL-dHeldStamp-1-flake-1.md` |
+| leg-tail | `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-4.md`, `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-3.md` and 2 more under build/ |
+| flake | `2026-12-22-build-TOOL-dHeldStamp-1-flake-2.md`, `2026-12-22-build-TOOL-dHeldStamp-1-flake-1.md` |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dHeldStamp/card` |
 <!-- /gen:build-routes -->
