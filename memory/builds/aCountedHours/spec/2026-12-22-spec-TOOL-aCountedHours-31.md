@@ -198,9 +198,9 @@ After the unit's own first commit, the fixture commits a second one whose subjec
 which touches `src/moved.py`. Three expectations move:
 
 - The own list reads 2, newest first, and the drift list stays at 3.
-- With a bound of 1 the block has 13 lines. The own list's cut line opens `… and 1 more; git log --oneline ` and
+- With a bound of 1 the block has 13 lines (DERIVED). The own list's cut line opens `… and 1 more; git log --oneline ` and
   ends `, the others too`.
-- The spec with no unit id lists 5 commits as drift.
+- The spec with no unit id lists 5 commits (DERIVED) as drift.
 
 A trial of this fixture passed. It failed with the tail cut from `handoff.py`, and with the own list unbounded.
 
@@ -298,7 +298,7 @@ prompt files lie in a fixture repository under `%TEMP%`. "Both callers" are the 
   through the hook at `c1c1b06d` and the built one, each command admitted before and refused now is a real call
   or an open text. The unit's own probes aside, there is none.
   Red when: the pass misreads a daily quoting form.
-  cost: about 20 seconds.
+  cost: about 20 seconds (PINNED 2026-12-22).
   fixture: the transcripts under the user's Claude folder; a machine with none cannot observe this. The probe
   prints counts and the changed commands only, and no transcript text enters the tree.
 
