@@ -45,6 +45,7 @@ import argparse
 import ast
 import atexit
 import collections
+import concurrent.futures
 import contextlib
 import ctypes
 import json
@@ -1529,7 +1530,6 @@ def run_pool(jobs, cleanup, loud):
     top = tempfile.mkdtemp(prefix="leak.")
     build_template(top)
     setup, out, live, lock, stop = threading.Semaphore(SETUP_AT_ONCE), {}, [], threading.Lock(), threading.Event()
-    room = threading.Semaphore(LIVE_AT_ONCE)
 
     def print_locked(text):
         with lock:
@@ -1585,15 +1585,8 @@ def run_pool(jobs, cleanup, loud):
     wall = threading.Timer(RUN_WALL_S, set_stopped)
     wall.daemon = True
     wall.start()
-    def run_roomed(job):
-        with room:
-            run_one(job)
-
-    threads = [threading.Thread(target=run_roomed, args=(job,)) for job in jobs]
-    for one in threads:
-        one.start()
-    for one in threads:
-        one.join()
+    with concurrent.futures.ThreadPoolExecutor(LIVE_AT_ONCE) as pool:
+        list(pool.map(run_one, jobs))
     wall.cancel()
     return out
 
