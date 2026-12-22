@@ -14857,7 +14857,7 @@ write_repair_asks() { # slug · return file -> 0 each repair routed, and filed o
     echo "repaired: not routed — the roles kit refused the return $ret, and nothing is filed"; return 1
   fi
   [ -n "$out" ] || { echo "repaired: the return $ret declares no repair, so nothing is routed or filed"; return 0; }
-  today=$(date -u +%Y-%m-%d)
+  TZ=UTC printf -v today '%(%Y-%m-%d)T' -1
   while IFS=$'\t' read -r n actor route reoffer prod fam tail; do
     [ -n "$n" ] || continue
     tail=${tail%$'\r'}
@@ -14870,7 +14870,7 @@ write_repair_asks() { # slug · return file -> 0 each repair routed, and filed o
         echo "repaired: no ask rendered for repair $n — ${rows##*$'\n'}"; bad=1; continue
       fi
       echo "repaired: ASKS_CMD is blank, so the filing is DARK and writes nothing; it would have filed, in $M/builds/$prod/BACKLOG.md:"
-      printf '%s\n' "$rows" | tr -d '\r' | sed 's/^/    /'
+      while IFS= read -r a; do printf '    %s\n' "$a"; done <<<"${rows//$'\r'/}"
       continue
     fi
     if ! run_bounded $ASKS_CMD --build "$prod" --json || [ -z "$RB_STDOUT" ]; then
