@@ -242,3 +242,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T15:16:20Z draw · fix-pass · TOOL-dFurnishedOrders-6 · 37/124 · 20261222T151620Z-762ce6
 
 2026-12-22T15:16:20Z dispatch · item 855ebbb4 TOOL-dFurnishedOrders-6 · reason tools/run-gates/selftest-budgets.txt
+
+2026-12-22T15:35:52Z dispatch · item c72c7581 TOOL-dFurnishedOrders-22 · reason tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/roles_lib.py tools/roles/agents tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T15:35:54Z brief · item TOOL-dFurnishedOrders-22 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
