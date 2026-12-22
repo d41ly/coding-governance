@@ -35,6 +35,7 @@ probe, never to the tree.
   and `memory/gotchas/INDEX.md` printed the dossier's `gotcha-classes` line and the INDEX row, and
   `python tools/memory-tree/gotchas.py --check` printed no line naming the record and exited 0
   (PINNED 2026-12-22).
+- seen-red — `playbook render selftest` — red `99296d0a8a` — green `99296d0a8a` — `write_list`'s base carry read as `(1, (base[k][1][0], "seeded"))` in a clone of 99296d0a8a; `code_enrich.py --fixture --plant held` printed `arm FAIL  code-enrich held main's row` and exited 1, then all six arms ok and exit 0 once restored, a direct check standing for the suite the owner did not opt into
 
 Owed to the close: the arm `tools/playbook/code_enrich.py plant held` observed RED on its first staged break
 and GREEN restored, recorded as a seen-red line; `playbook render selftest` runs the plant only on the

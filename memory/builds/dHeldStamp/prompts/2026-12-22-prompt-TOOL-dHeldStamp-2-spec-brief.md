@@ -3,7 +3,7 @@
 **Serves:** research TOOL-dHeldStamp-2
 **Caused-by:** TOOL-dHeldStamp-1
 
-The unit's `order` verb is 2, after TOOL-dHeldStamp-1, which is CLOSED. The build's brief is `memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md`. The unit exists because the closing diff review's round 1, `memory/builds/dHeldStamp/reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md`, confirmed one MEDIUM and two LOWs, and BUILD-METHOD M8 batches a closing review's MEDIUMs and LOWs into one promoted unit. Tier-2: it changes a shipped kit's test and user-facing text.
+The unit's `order` verb is 2, after TOOL-dHeldStamp-1, which is CLOSED. The build's brief is `memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md`. The unit exists because the closing diff review's round 1, `memory/builds/dHeldStamp/reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md`, confirmed one MEDIUM and two LOWs, and `doc.build-method#m8-closing-the-build` batches a closing review's MEDIUMs and LOWs into one promoted unit. Tier-2: it changes a shipped kit's test and user-facing text.
 
 ## The brief
 

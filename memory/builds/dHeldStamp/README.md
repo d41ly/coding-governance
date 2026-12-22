@@ -42,10 +42,10 @@ ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
-| [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-22 |
+| [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 4 record folder(s).
+Records: 18 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -75,7 +75,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-1-spec-brief.md` and 5 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md`, `2026-12-22-prompt-TOOL-dHeldStamp-2-fold.md` and 9 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md` |
 | red-fix | `2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md` |

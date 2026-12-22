@@ -38,7 +38,7 @@ base: f38077162855559c9c2b9ce85cf9c12f4e6a5f20
 
 2026-12-21T23:19:56Z dispatch · item bcfa6acd TOOL-dHeldStamp-1 · reason memory/LIVE.md memory/builds/dHeldStamp/README.md
 
-2026-12-21T23:41:58Z rescope · item add TOOL-dHeldStamp-2 · reason the closing diff review's round 1 (memory/builds/dHeldStamp/reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md) confirmed one MEDIUM and two LOWs; BUILD-METHOD M8 batches them into one promoted unit
+2026-12-21T23:41:58Z rescope · item add TOOL-dHeldStamp-2 · reason the closing diff review's round 1 (memory/builds/dHeldStamp/reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md) confirmed one MEDIUM and two LOWs; `doc.build-method#m8-closing-the-build` batches them into one promoted unit
 
 2026-12-21T23:42:06Z review · item dHeldStamp · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 3 · to units · disposition promote
 

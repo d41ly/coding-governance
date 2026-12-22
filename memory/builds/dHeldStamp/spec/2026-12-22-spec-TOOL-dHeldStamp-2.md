@@ -1,6 +1,6 @@
 # TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base fb940935 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base fb940935 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,10 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md) | deviation | — |
+| [2026-12-22-prompt-TOOL-dHeldStamp-2-2-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-2-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dHeldStamp-2-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dHeldStamp-2-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-4-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dHeldStamp-2-fold.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-fold.md) | research | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -53,7 +57,8 @@ batch of the closing diff review's round 1 of TOOL-dHeldStamp-1: one MEDIUM and 
 - No new instance line in `memory/gotchas/a-merge-of-the-default-branch-read-as-additions.md` or
   `memory/gotchas/observed-by-claim-no-arm-discharges.md`. Both classes exist, and the review only
   offers the instance.
-- No new closing-review round. BUILD-METHOD M8 builds this promoted unit and goes to the close.
+- No new closing-review round. The closing step, `doc.build-method#m8-closing-the-build`, builds this
+  promoted unit and goes to the close.
 - No new gate leg and no edit to `tools/gate-legs.json`.
 
 ### Edges
@@ -125,9 +130,12 @@ puts no `update` beside a re-render claim in one sentence (red-fix 1 of this bui
 |---|---|
 | `main's row` | `base[k][:2]` in `write_list` read as `(1, (base[k][1][0], "seeded"))` |
 | `held row` | `held[k][:2]` in `write_list` read as `(1, (held[k][1][0], "seeded"))` |
-| `unparsable base` | `read_base_list` raising `ti.TagError(_why)` where `read_base_rows` answers None, so step 8 exits 2 |
+| `unparsable base` | `read_base_list` raising `ti.TagError(_why)` only where `read_base_rows` answers None with a `_why` that says `does not parse`, so step 8 exits 2 and the row reads FAIL naming the count `x` |
 
-The break the main loop observes at the close is the first.
+The break the main loop observes at the close is the first. The third break is keyed on the parse
+answer alone because `read_base_rows` answers None at three exits: no base, no home and a home that
+does not parse. The plant's first render has no remote, so a break keyed on None alone fires at step 1,
+and the plant stops on a missing list before step 8 prints the `unparsable base` line.
 
 ### What this does not check
 
@@ -222,8 +230,9 @@ scratch repository and prints one `arm` line per row. It runs in seconds and nee
   Red when: `write_list` writes a held row as `(1, (held[k][1][0], "seeded"))`.
 - **AC3** — When `P` runs, `arm ok    code-enrich held unparsable base` prints: with a base list whose
   `bare` row has the count `x`, `a.py::h` takes the count 1, C4 and `seeded`, and the render exits 0.
-  Red when: `read_base_list` raises `ti.TagError` where `read_base_rows` answers None, so the render
-  exits 2.
+  Red when: `read_base_list` raises `ti.TagError` only where `read_base_rows` answers None with a why
+  that says `does not parse`, so the render at step 8 exits 2 and the line reads FAIL naming the count
+  `x`.
 - **AC4** — When `P` runs on the shipped `write_list`, every `arm` line reads `ok` and `P` exits 0.
   Red when: the nested `write_rows` writes a tail into the wrong fields, so `no base`, `new key` or
   `no home` reads FAIL.
@@ -258,6 +267,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft from `2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief`, unit 2.
+- rev-2 · 2026-12-22 · folds `2026-12-22-build-TOOL-dHeldStamp-2-deviation-1`: §4's staged break for
+  `unparsable base` and AC3's red-when narrowed to a base home that does not parse; the closing step
+  cited as `doc.build-method#m8-closing-the-build`.
 
 ## 10. Reuse audit
 
