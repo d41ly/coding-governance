@@ -88,7 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-aCountedHours-33-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-31-brief.md` and 28 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-aCountedHours-33-fold.md`, `2026-12-22-prompt-TOOL-aCountedHours-33-brief.md` and 28 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-31-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md`, `2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md` and 18 more under build/ |
 | widen | `2026-12-22-build-TOOL-aCountedHours-33-widen-8.md`, `2026-12-22-build-TOOL-aCountedHours-31-widen-7.md` and 6 more under build/ |
