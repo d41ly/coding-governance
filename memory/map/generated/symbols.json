@@ -12543,6 +12543,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "check_retired_args_step",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_retired_blob",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -17056,6 +17061,11 @@
       "id": "derive_call_paths",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
+    },
+    {
+      "id": "derive_call_sites",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "derive_callees",
@@ -24931,6 +24941,11 @@
       "id": "load_module",
       "kind": "function",
       "file": "tools/govkit/steps/conf_pins_to_ledger.py"
+    },
+    {
+      "id": "load_module",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "load_namespaces",
@@ -36111,6 +36126,11 @@
       "id": "read_memory_root",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "read_memory_root",

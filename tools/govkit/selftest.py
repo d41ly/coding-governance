@@ -6040,6 +6040,67 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
           up.stdout + up.stderr + w1.stdout + w1.stderr)
 
 
+def check_retired_args_step(tmp: pathlib.Path,
+                            step_py: pathlib.Path = HERE / "steps" / "retired_dispatch_args.py") -> None:
+    """TOOL-dFurnishedOrders-25 AC1 AC2 AC3 AC4: the scan of the retired-argument steps reads an adopter's call
+    sites, never its records or its markdown. One target gains a file per case, each phase run under `-I` as the
+    runner runs it. The failing case: `derive_call_sites` with its memory-root and markdown subtractions dropped,
+    which reds the records and the moved-root cases.
+    WHAT IT DOES NOT CHECK: the kit-file subtraction, or a call the target does not track."""
+    command = "gotchas.py --for-diff HEAD~1..HEAD"
+    call = "// unattended-unit.js\nrun({ checklist: 'x' })\n"
+
+    def run_step(verb: str, key: str) -> subprocess.CompletedProcess:
+        """One phase of the step over the target for `key`."""
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), key], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def write_tracked(rel: str, body: str) -> None:
+        """Write one file of the target and stage it, so the scan lists it as tracked."""
+        (t / rel).parent.mkdir(parents=True, exist_ok=True)
+        (t / rel).write_text(body, encoding="utf-8", newline="\n")
+        run_gov_git(t, "add", "-A")
+
+    t = build_target(tmp, None, "ra-target", {
+        "memory/builds/xOne/prompts/p.md": f"run `{command}`\n", "memory/builds/xOne/build/probe.py": call,
+        "notes.md": f"we ran `{command}`\n"})
+    w = run_step("witness", "checklist")
+    check("[dFO-25 AC1] a record quoting the command, a probe under the memory root passing the key and a root "
+          "markdown are no call site: the witness exits 0 and its scan line counts each subtraction",
+          w.returncode == 0 and "excluded 2 under memory/ and 2 markdown" in w.stdout, w.stdout + w.stderr)
+
+    script = "scripts/run-unit.js"
+    write_tracked(script, call)
+    w, up, down = (run_step(v, "checklist") for v in ("witness", "up", "down"))
+    check("[dFO-25 AC2] a script passing the key is named by the witness and by the up, each exiting 1, the up "
+          "with its remedy, and the down exits 0",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and up.returncode == 1 and f"{script}:2 " in up.stdout
+          and "drop the key" in up.stdout and down.returncode == 0, w.stdout + up.stdout + down.stdout)
+    write_tracked(script, "// unattended-unit.js\n// checklist was retired\nrun({})\n")
+    w, up = run_step("witness", "checklist"), run_step("up", "checklist")
+    check("[dFO-25 AC2] with the key gone and a comment naming it left, the witness and the up exit 0",
+          w.returncode == 0 and up.returncode == 0, w.stdout + w.stderr + up.stdout + up.stderr)
+
+    write_tracked("scripts/ci.sh", f"python {command}\n")
+    w, other = run_step("witness", "checklist"), run_step("witness", "prebuild")
+    check("[dFO-25 AC3] a script spelling the per-pass command is named for `checklist` and is no hit for `prebuild`",
+          w.returncode == 1 and "scripts/ci.sh:1 " in w.stdout and other.returncode == 0,
+          w.stdout + w.stderr + other.stdout + other.stderr)
+
+    run_gov_git(t, "rm", "-qf", "scripts/ci.sh")
+    run_gov_git(t, "mv", "memory", "records")
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=records\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-25 AC4] the memory root is the target's own: records moved under MEMORY_ROOT=records stay excluded",
+          w.returncode == 0 and "excluded 2 under records/" in w.stdout, w.stdout + w.stderr)
+    for bad in ("../records", "/records", "C:/records"):
+        write_tracked(".memory-tree.conf", f"MEMORY_ROOT={bad}\n")
+        w = run_step("witness", "checklist")
+        check(f"[dFO-25 AC4] MEMORY_ROOT={bad} leaves the target: the witness exits 1 naming the key and scans nothing",
+              w.returncode == 1 and f"MEMORY_ROOT={bad}" in w.stderr and "scanned" not in w.stdout,
+              w.stdout + w.stderr)
+
+
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
 # The finding: a step whose up, down and witness no suite spawned was recorded `OWED: govkit selftest`.
 # The census reads the `[[upgrade]]` rows, the population the walker runs, and every step spawn this
@@ -8974,6 +9035,7 @@ def main() -> int:
         check_house_step(tmp / "dhs")
         check_spawn_guard_step(tmp / "dsg")
         check_retire_reuse_step(tmp / "drl")
+        check_retired_args_step(tmp / "dra")
         check_memory_tree_steps(tmp / "dmt")
         check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
