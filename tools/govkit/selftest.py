@@ -6178,7 +6178,7 @@ def check_retired_args_step(tmp: pathlib.Path,
     landed = [rows[0], {"path": "pyproject.toml", "role": "merged", "kit": "pytest-parallel-guardrails"},
               {"path": ".process-monitor.conf", "role": "seed", "kit": "process-monitor"}]
     flat = [{"path": "check-wiring.sh", "role": "engine", "kit": "check-wiring"}]
-    capped = {"path": f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", "role": "engine", "kit": "agent-cap"}
+    capped = {"path": f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", "role": "engine", "kit": "agent-cap"}
     outside = ".claude/workflows"
     moved = [{"path": f"{outside}/drift-audit-code.js", "role": "engine", "kit": "review-harness"}]
     for ac, prefix, held_rows, mine, suites, why in (
