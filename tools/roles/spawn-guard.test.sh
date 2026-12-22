@@ -651,7 +651,8 @@ for name, (r, prompt, wf) in calls.items():
       && git config user.name t && git add -A && git commit -qm framing --no-verify \
       && git update-ref refs/heads/pf-unset "$(git commit-tree "$(git mktree </dev/null)" -m 'no policy file')" )
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: a builder task with no framing:job under the default prompt-writer -> deny naming prompts.author" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" 'prompts.author is prompt-writer, so a gov-builder task carries the prompt writer'"'"'s framing'
-  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bxFix --unit T-1'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bxFix --unit T-1 --input question=<your details> ... --part pointer'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 CH30 AC6 spawn-unframed: ...and the --framed-by command as a session can run it" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--framed-by <the prompt writer'"'"'s agent id> --part pointer'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed: its Framed by: line names the prompt writer's work order and task-sha -> allow" 0 "$(cat "$TMP/spawn-framed.json")" "$PF_HOOK"
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed-by-researcher: its Framed by: line names a role=gov-researcher work order -> deny" 2 "$(cat "$TMP/spawn-framed-by-researcher.json")" "$PF_HOOK" 'marker names role=gov-researcher, not gov-prompt-writer'
   run_limit_call "rule6 BR4 AC3 spawn-unframed: under requesting-worker-rendered the unframed builder task -> allow" 0 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK"
@@ -784,6 +785,13 @@ ftask = task + "\n### input:spec\n\n<!-- gov:fact key=record:%s@%s class=claimed
 faced = pre + "2026-10-11-prompt-T-1-4-researcher.md"
 MF = render_marker(faced, ftask)
 write_prompt_file(faced, MF, ftask)
+# TOOL-aCountedHours-30 - that handoff with the list `--read` adds after its last fenced block: `rheaded` under the
+# `### reads` heading the renderer writes, `rbare` with no heading.
+rlist, reads = "\nreads:\n- record:fx#section.goal 12 B\n", {}
+for k, (name, sec) in enumerate({"rheaded": ftask + "\n### reads\n" + rlist, "rbare": ftask + rlist}.items()):
+    rel = pre + "2026-12-22-prompt-T-1-%d-researcher.md" % (70 + k)
+    reads[name] = render_marker(rel, sec) + "\n\n" + sec
+    write_prompt_file(rel, render_marker(rel, sec), sec)
 # TOOL-dBoundRoles-92 - a fact under each other source form: the card of the session ho-c4, cut over its bytes as
 # they stand, and one of a session with no card; a key escaping the checkout, spelled four ways; and a spec written
 # here for the arm to remove. Each handed block is a fenced line no check reads.
@@ -940,6 +948,7 @@ prompts.update({
 prompts.update({name: typed[name] + "\n\n" + sec for name, sec in tvars.items()})
 prompts.update({name: mark + "\n\n" + sec for name, (mark, sec) in (*flips.items(), *forms.items())})
 prompts.update(s13)
+prompts.update(reads)
 for k, v in prompts.items():
     with open(out + "." + k, "w", newline="") as f:
         f.write(v)
@@ -1150,6 +1159,11 @@ HOOK="$HOOKX" run_spawn "rule6 BR58 AC12: ...and admitted where a scratch copy's
 run_spawn "rule6 BR48 AC3: a section flipped around its handed block refused, naming the surfaced fact line" 2 gov-researcher fflip "reads a fact line no unfenced \`### \` heading stands two lines above, so it would stand as an executor fact. ¶ opening ¶ 26 ¶"
 run_spawn "rule6 BR48 AC3: the handoff wrapped in the task envelope, closed naming its own path, admitted" 0 gov-researcher fwrap ""
 run_spawn "rule6 BR48 AC3: ...and closed naming another path refused, naming that line" 2 gov-researcher fwrapx "sits between the handed block's fence and the next block, where only blank lines may. ¶ input:spec ¶ 28 ¶"
+# TOOL-aCountedHours-30 AC10 - the `--read` list after a handed block. Under its `### reads` heading it is a block of
+# its own and admitted; with no heading it is stray text after the spec's fence, refused naming that block and line.
+# With the two variants swapped, both rows red.
+run_spawn "rule6 CH30 AC10: a read list under its own reads heading after a fenced block is admitted" 0 gov-researcher rheaded ""
+run_spawn "rule6 CH30 AC10: ...and with no heading refused as stray text after the block's fence" 2 gov-researcher rbare "sits between the handed block's fence and the next block, where only blank lines may. ¶ input:spec ¶"
 # AC3 - the pack's TYPED_INPUTS equals handoff.py's INPUT_NAMES less its PATH_INPUTS, both read at run time from
 # the roles kit beside this one. Against a TYPED_INPUTS missing a name, or a typed input added to handoff.py
 # alone, the row reds; with no roles kit beside this one, it reds, as nothing could be compared.
@@ -1564,8 +1578,9 @@ n=$((pass+fail))
 # +3 for rule 9's three rows over the hooks kit's actions.free fixture (KICK-dKeptSession-8, KICK-dKeptSession-43),
 # carried from the retired hook's suite at dBoundRoles' merge of origin/main.
 # +10 for the pointer prompt's two admits and eight refusals (TOOL-aCountedHours-25).
+# +3 for the unframed refusal's second command and the read list with and without its heading (TOOL-aCountedHours-30).
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=235
+FLOOR_ASSERTIONS=238
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL $pass assertions passed against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

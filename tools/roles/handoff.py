@@ -153,11 +153,13 @@ THE ENTRY POINTS AND THE DRIFT BLOCK (TOOL-aCountedHours-27): the framing's `ope
 `- <path>` or `- <path>#<symbol>` a line. On both routes `check_entry_points` refuses, exit 1, a path git does not
 track, a symbol the file does not define, any other line, and none or more than `roles_lib.FRAME_LIST_BOUND` of them;
 `frame` refuses a framing with no `open` where the recorded arguments hold a `spec`, and `--framed-by` admits one.
-A `--for` render given `--input spec=` also fills `input:spec-drift`, which no `--input` supplies, with
-`render_spec_drift`'s text: the paths under the spec's `### Files touched` gone since the commit that minted its
-current revision, those absent then and now, and the commits since that touch one. Where that cannot be measured the
-text is one `unarmed — ` or `unmeasured — ` line and the render goes on. The renderer judges none of it: the prompt
-writer returns a stale spec as a refusal by `producer`.
+A `--for` render given `--input spec=` also fills `input:spec-drift`, which no `--input` supplies, where the role
+`--for` names writes `product` and for no other, so the spec writer sent to repair a stale spec is framed without it
+(TOOL-aCountedHours-30). Its text is `render_spec_drift`'s: the paths under the spec's `### Files touched` gone since
+the commit that minted its current revision, those absent then and now, and the commits since that touch one, then
+the spec's own unit's commits and the paths they deleted, set apart as no staleness. Where that cannot be measured
+the text is one `unarmed — ` or `unmeasured — ` line and the render goes on. The renderer judges none of it: the
+prompt writer returns a stale spec as a refusal by `producer`.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`, `### framing:open`), `boundaries`
@@ -482,6 +484,8 @@ SPEC_REV_RE = re.compile(r"^\*\*Status:\*\*.*?(· rev-[0-9]+ ·)", re.M)
 DECLARED_PATH_RE = re.compile(r"^(?=.*/.|.*\.[A-Za-z][A-Za-z0-9]*$)[A-Za-z0-9_.-][A-Za-z0-9_./-]*$")
 #: The block a `--for` render closes the prompt writer's task with and `frame` reads (TOOL-aCountedHours-26 S1).
 DESTINATION_HEAD = "### destination"
+#: Every key that block may record, in its order: `derive_destination_args` walks it and `frame` reads each back.
+DESTINATION_KEYS = ("role", "input", "item", "allowance", "card", "upstream", "read")
 #: The frame (TOOL-dBoundRoles-23 §4 "The slots"): each fixed block's slot, keyed by its heading; a `reads`
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
 ROW_CONTRACT_HEAD = "### row contract"
@@ -1130,15 +1134,15 @@ def derive_block_extents(section, lead, opening, blocks, fences):
 
 def derive_destination_args(dest, reads, card_arg, inputs, upstream, item, allowance, memory_reads):
     """The destination `dest`'s own render arguments, `reads` its `reads` value (TOOL-aCountedHours-26): `role`, then each
-    of `input`, `item`, `allowance`, `card`, `upstream` and `read` that render would take, left out where it was not
-    given, where `dest` does not read it, and an allowance with no item, which a render refuses. A path is kept as
-    given. `render_for_work_order` renders from this value and `### destination` records it, so what the prompt
+    other key of `DESTINATION_KEYS` that render would take, left out where it was not given, where `dest` does not
+    read it, and an allowance with no item, which a render refuses. A path is kept as given. `render_for_work_order` renders from this value and `### destination` records it, so what the prompt
     writer reads and what `frame` renders are one set of arguments."""
     read = {lib.parse_read_key(x)[0] for x in (reads or "").split(",") if x.strip()}
-    given = {"input": {n: v for n, v in inputs.items() if n in ("prompt", CODE_INPUT) or "input:" + n in read},
+    given = {"role": dest,
+             "input": {n: v for n, v in inputs.items() if n in ("prompt", CODE_INPUT) or "input:" + n in read},
              "item": item, "allowance": list(allowance) if item is not None else [], "card": card_arg,
              "upstream": upstream if UPSTREAM_KEY in read else None, "read": list(memory_reads)}
-    return {"role": dest, **{k: v for k, v in given.items() if v}}
+    return {k: given[k] for k in DESTINATION_KEYS if given.get(k)}
 
 
 def render_destination_block(root, args, rel):
@@ -1350,9 +1354,13 @@ def render_spec_drift(root, rel):
     `design_lib.read_spec_writes` finds under `### Files touched` that `DECLARED_PATH_RE` reads as a path. It lists
     each one gone since, each absent then and now, which the spec creates or misspells, and the commits since that
     touch one, newest first, at most `lib.FRAME_LIST_BOUND` of them under a whole count. A count of none prints as
-    0. Where nothing can be measured it is one line opening `unarmed — ` or `unmeasured — `, so no state refuses the
-    render. WHAT IT DOES NOT CHECK: a path the spec cites elsewhere, nor a clone cut short, whose first commit reads
-    as the one that minted every revision it holds."""
+    0. TOOL-aCountedHours-30 S2: the unit's own commits, whose subject names the one id the spec's first line names,
+    and each path whose newest deletion is one of them, stand under two headings of their own and in neither list
+    above; a first line naming no id prints one `not told apart` line there, and every commit is listed as drift.
+    Where nothing can be measured it is one line opening `unarmed — ` or `unmeasured — `, so no state refuses the
+    render. WHAT IT DOES NOT CHECK: a path the spec cites elsewhere, an own commit whose subject names no id or
+    several, which is listed as drift, nor a clone cut short, whose first commit reads as the one that minted every
+    revision it holds."""
     try:
         kit = str(lib.resolve_kit_dir("memory-tree", "design_lib.py", KIT_DIR))
         if kit not in sys.path:
@@ -1372,27 +1380,50 @@ def render_spec_drift(root, rel):
         since = read_spec_commit(root, rel, rev.group(1))
         if since is None:
             return "unmeasured — no commit in this clone minted %s of %s" % (name, rel)
-        moved = git(root, "--literal-pathspecs", "log", "--format=%h %s", since + "..HEAD", "--", *paths)
+        own_id = LABEL_UNIT_RE.search(text.split("\n", 1)[0])
+        own_id = own_id.group(0) if own_id else None
+
+        def check_own_subject(subject):
+            return own_id is not None and extract_label_unit(subject) == own_id
+
+        def read_drift_log(*args):
+            return git(root, "--literal-pathspecs", "log", *args[:-1], since + "..HEAD", "--", *args[-1])
+
+        commits, own = [], []
+        for line in filter(None, read_drift_log("--format=%h %s", paths).split("\n")):
+            (own if check_own_subject(line.partition(" ")[2]) else commits).append(line)
+        gone, own_gone, never = [], [], []
+        for path in paths:   # held at HEAD, else at the minting commit, else at neither
+            at = next((at for at in ("HEAD", since) if subprocess.run(
+                ["git", "-C", str(root), "cat-file", "-e", "%s:%s" % (at, path.rstrip("/"))],
+                capture_output=True, stdin=subprocess.DEVNULL).returncode == 0), None)
+            if at == since:
+                deleted = read_drift_log("-1", "--diff-filter=D", "--format=%s", [path])
+                (own_gone if check_own_subject(deleted) else gone).append(path)
+            elif at is None:
+                never.append(path)
     except subprocess.CalledProcessError as e:
         verb = next(a for a in e.cmd[3:] if not a.startswith("-"))   # past `git -C <root>`
         return "unmeasured — git %s: %s" % (verb, (e.stderr or "").strip().split("\n")[0] or "exit %d" % e.returncode)
-    commits = [line for line in moved.split("\n") if line]
-    gone, never = [], []
-    for path in paths:   # held at HEAD, else at the minting commit, else at neither
-        at = next((at for at in ("HEAD", since) if subprocess.run(
-            ["git", "-C", str(root), "cat-file", "-e", "%s:%s" % (at, path.rstrip("/"))],
-            capture_output=True, stdin=subprocess.DEVNULL).returncode == 0), None)
-        if at != "HEAD":
-            (gone if at else never).append(path)
-    shown = commits[:lib.FRAME_LIST_BOUND]
+
+    def render_commit_list(head, lines, tail=""):
+        rows = ["%s: %d%s" % (head, len(lines), ", newest first" if lines else "")]
+        rows += ["- " + c for c in lines[:lib.FRAME_LIST_BOUND]]
+        if len(lines) > lib.FRAME_LIST_BOUND:
+            rows.append("… and %d more; git log --oneline %s..HEAD -- <the declared paths> lists them%s"
+                        % (len(lines) - lib.FRAME_LIST_BOUND, since[:12], tail))
+        return rows
+
     out = ["spec %s · %s · minted at %s · %d declared path(s)" % (rel, name, since[:12], len(paths)),
            "gone since: %d" % len(gone), *("- " + p for p in gone),
            "absent then and now: %d" % len(never), *("- " + p for p in never),
-           "commits since on a declared path: %d%s" % (len(commits), ", newest first" if commits else ""),
-           *("- " + c for c in shown)]
-    if len(commits) > len(shown):
-        out.append("… and %d more; git log --oneline %s..HEAD -- <the declared paths> lists them"
-                   % (len(commits) - len(shown), since[:12]))
+           *render_commit_list("commits since on a declared path", commits,
+                               ", this unit's own commits too" if own_id else "")]
+    if own_id is None:
+        out.append("this unit's own commits: not told apart — %s names no unit id in its first line" % rel)
+    else:
+        out += [*render_commit_list("this unit's own commits, %s" % own_id, own, ", the others too"),
+                "gone by this unit's own commits: %d" % len(own_gone), *("- " + p for p in own_gone)]
     return "\n".join(out)
 
 
@@ -1579,16 +1610,19 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             root, memory_root, charter_path, for_role, slug, unit, card_arg, inputs, upstream, item, allowance,
             memory_reads)
         fact_keys[WORK_ORDER_KEY] = lib.derive_fact_key("cmd", ["--for", for_role], values[WORK_ORDER_KEY])
-        if inputs.get("spec"):   # TOOL-aCountedHours-27 S4: what moved under the spec, for the prompt writer to judge
-            spec_rel = pathlib.Path(os.path.normpath(root / inputs["spec"])).relative_to(root).as_posix()
-            values[SPEC_DRIFT_KEY] = render_spec_drift(root, spec_rel)
-            fact_keys[SPEC_DRIFT_KEY] = lib.derive_fact_key("cmd", ["--spec-drift", spec_rel], values[SPEC_DRIFT_KEY])
     # PLAY-dOrderedCharter-11 S4: the role's load set and its block's budget, before any card or brief is read;
     # a supplied code block is measured beside it, CR stripped (PLAY-dOrderedCharter-27 S4)
     # TOOL-dBoundRoles-2 S6: the role closes with its never list, its ceiling and its return, the ceiling's
     # gate legs the policy's merged grant (TOOL-dBoundRoles-21 S6), loaded as `print_role_efforts` loads
     # it, so both routes render one block
     roles, workflows = load_composition(root)
+    # TOOL-aCountedHours-27 S4: what moved under the spec, for the prompt writer to judge, and only where the
+    # destination writes `product` (TOOL-aCountedHours-30 S1): any other builds nothing from the spec, and the
+    # spec's own repairer would be refused for the drift it is sent to repair
+    if for_role is not None and inputs.get("spec") and roles[for_role]["keys"].get("writes") == "product":
+        spec_rel = pathlib.Path(os.path.normpath(root / inputs["spec"])).relative_to(root).as_posix()
+        values[SPEC_DRIFT_KEY] = render_spec_drift(root, spec_rel)
+        fact_keys[SPEC_DRIFT_KEY] = lib.derive_fact_key("cmd", ["--spec-drift", spec_rel], values[SPEC_DRIFT_KEY])
     doc = charter_path.relative_to(root).as_posix() if root in charter_path.parents else charter_path.as_posix()
     # TOOL-dBoundRoles-15 S6: the single carry, read once per render and checked before any file is written;
     # every route of today's one adapter is `static`, so no task carries the charter and `always` refuses

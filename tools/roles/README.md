@@ -339,10 +339,13 @@ any of the five blocks of `WORK_ORDER_BLOCKS`, naming it; one lacking `### scrip
 order rendered before them does, passes. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
 grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
 THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4, TOOL-aCountedHours-26): render the prompt writer with `--for`,
-spawn it, and spawn the destination with the two lines and the description it returns. A written `--for` render
-closes its `### reads` block with `### destination`: the destination's arguments as one JSON object (`role`,
-`input`, a map of every `--input` but the prompt writer's own `question`, `item`, `allowance`, `read`, `card`,
-`upstream`, each present only where given), and the `frame` call over the order's own path.
+spawn it, and spawn the destination with the two lines and the description it returns. A written `--for` render's
+last material block is `### destination`, a block of its own: the destination's arguments as one JSON object, and the
+`frame` call over the order's own path. `handoff.derive_destination_args` records them under the keys of
+`handoff.DESTINATION_KEYS`: `role`, then `input`, a map of `prompt`, `code` and every other `--input` the destination
+reads, so `question` is kept for a destination that reads `input:question` and dropped for any other; `item`;
+`allowance`, only beside an `item`; `card`; `upstream`, only where the destination reads `upstream:rows`; and `read`.
+Each is present only where given.
 `python handoff.py frame <own handoff>` reads the framing on standard input as one JSON object, grades the file by
 `check_handoff`, reads the arguments, grades the framing with `handoff.check_framing_return`, the one rule
 `--framed-by` applies too, renders the destination and prints its two pointer lines, the description on stderr
@@ -386,17 +389,22 @@ symbol the playbook kit's `positional.read_symbol_defs` does not find defined in
 no py, sh or js, any other line, and none or more than `roles_lib.FRAME_LIST_BOUND` entries; each refusal names the
 entry or the count. With no playbook kit the paths are graded and one note says the symbols were not. `frame` refuses
 a framing with no `open` where the recorded arguments hold a `spec`; `--framed-by` renders one without it.
-THE DRIFT BLOCK (TOOL-aCountedHours-27): a `--for` render given `--input spec=` fills the prompt writer's
-`input:spec-drift`, which `INPUT_NAMES` leaves out as it does `input:work-order`, keyed `cmd:` over the argv
+THE DRIFT BLOCK (TOOL-aCountedHours-27, TOOL-aCountedHours-30): a `--for` render given `--input spec=` fills, where
+the destination's `writes` is `product` and for no other, so that `gov-spec-writer` sent to repair a stale spec is not
+refused for its drift, the prompt writer's `input:spec-drift`, which `INPUT_NAMES` leaves out as it does `input:work-order`, keyed `cmd:` over the argv
 `--spec-drift`, NUL, the spec's path. `handoff.render_spec_drift` finds the commit that minted the spec's current
 `rev-<N>` (`handoff.read_spec_commit`: a status flip or a re-rendered records region is no new start), then lists the
 paths under `### Files touched` gone since, those absent then and now, and the commits since that touch one, newest
-first, at most twelve under a whole count. A state it cannot measure is one line, `unarmed — ` with no memory-tree kit,
+first, at most twelve under a whole count. A commit whose subject names one unit id, the first the spec's first line
+names, is the unit's own: it stands under `this unit's own commits`, and a path whose newest deletion it is under
+`gone by this unit's own commits`, neither of them staleness; where that line names no id, one `not told apart` line
+says so and every commit is listed as drift. A state it cannot measure is one line, `unarmed — ` with no memory-tree kit,
 else `unmeasured — ` and why, and never a refused render. The prompt writer judges the block: a spec that no longer
 matches the tree comes back as the refusal arm with `actor` `producer`, before any destination prompt exists, and
 `route-refusal` prints `route driver`, since no upstream row names an item: the driver spawns `gov-spec-writer` on the
 spec the `remedy` names. NOT CHECKED: that an entry point is useful or was opened, that the prompt writer judged the
-block well, a path the spec cites outside `### Files touched`, and in a shallow clone the true minting commit.
+block well, a path the spec cites outside `### Files touched`, an own commit whose subject names no id or several, which is listed
+as drift, and in a shallow clone the true minting commit.
 THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries

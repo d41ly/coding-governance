@@ -129,11 +129,14 @@ reference; this page is the short version.
    its item").
 
    Give the prompt writer what it needs to read: `--input spec=` and `--input prompt=` name the spec and the brief,
-   and your details name any previous return by its path. With a spec, its order also carries `input:spec-drift`: the
-   paths under the spec's `### Files touched` that are gone since the spec's revision was committed, and the commits
-   since that touched one. Only the render fills it, so `--input spec-drift=` is refused. Where the spec no longer
-   matches the tree, the prompt writer returns a refusal with `actor` `producer` and renders nothing. Its `remedy`
-   names the spec and what no longer holds: spawn `gov-spec-writer` on that spec, then start this step again.
+   and your details name any previous return by its path. With a spec, and only for a role that writes
+   product paths, as `gov-builder` does, its order also carries `input:spec-drift`: the paths under the spec's
+   `### Files touched` that are gone since the spec's revision was committed, and the commits since that touched one.
+   The commits of the spec's own unit, and the paths they deleted, stand apart in it under `this unit's own commits`,
+   and are never a reason to refuse. Only the render fills it, so `--input spec-drift=` is refused. Where the spec no
+   longer matches the tree, the prompt writer returns a refusal with `actor` `producer` and renders nothing. Its
+   `remedy` names the spec and what no longer holds: spawn `gov-spec-writer` on that spec, then start this step again.
+   The framing of `gov-spec-writer` carries no drift block, so that spawn is not refused for the same drift.
 
    Where the prompt writer cannot render, it returns the framing itself, `job` and `nostop` with no `spawn`. Then
    `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
@@ -553,7 +556,7 @@ No role writes a prose prompt for another session. Work leaves your session in o
 
 **The receiving session renders the work order.** When its driver reads an `intake` message at an item
 boundary, it frames the message through the prompt writer:
-`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
+`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer`,
 `<role>` being the one its `for:` line names. It spawns
 the prompt writer with that task, then spawns the role with the lines it returns, as step 5 of
 "How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that

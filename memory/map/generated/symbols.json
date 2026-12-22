@@ -12218,6 +12218,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "check_recorded_arguments",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_recorded_move",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
@@ -13341,6 +13346,11 @@
       "id": "check_spawn_ceiling",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "check_spawn_commands_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_spawn_guard",
@@ -52718,6 +52728,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_frame_routes",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "run_fresh_target",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -59051,6 +59066,11 @@
       "id": "scan_snapshot",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "scan_spawn_commands",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "scan_spawn_file",

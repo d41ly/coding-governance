@@ -597,8 +597,8 @@ function checkFraming(type, m, section, root) {
   if (author !== 'prompt-writer' || type === PROMPT_WRITER) return null
   const route = renderMessage('hooks.spawn-guard.role-handoff.framing-route', {
     type,
-    writer: `handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ...`,
-    task: `handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id>`,
+    writer: `handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ... --part pointer`,
+    task: `handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id> --part pointer`,
   }, __dirname)
   const lines = []
   for (const [n, raw] of loadScratchGuard().readUnfencedLines(section)) if (raw !== null) lines.push([n, raw.replace(/\r/g, '')])

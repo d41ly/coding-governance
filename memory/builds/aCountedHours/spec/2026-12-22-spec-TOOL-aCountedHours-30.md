@@ -1,11 +1,15 @@
 # TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-30-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-30-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-30-deviation-14.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-14.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-29-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-29-brief.md) | research | TOOL-aCountedHours-29 |
 
 <!-- /gen:spec-records -->

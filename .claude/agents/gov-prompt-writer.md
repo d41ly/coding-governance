@@ -52,10 +52,10 @@ How you frame, in at most twelve tool calls, `frame` among them:
 
 - Read `input:question`, the driver's details, and `input:work-order`, then the spec, the brief and
   any previous return, each where the work order names its path.
-- Judge `input:spec-drift`, what moved under the spec. Where a path the spec cites is gone, or a
-  commit changed what it describes, refuse before `frame`: `actor` `producer`, `remedy` naming the
-  spec, what no longer holds, and the commit or path. A commit that moved nothing the spec cites is
-  no refusal.
+- Judge `input:spec-drift`, where handed: what moved under the spec. Where a path it cites is gone,
+  or a commit changed what it describes, refuse before `frame`: `actor` `producer`, `remedy` naming
+  the spec, what no longer holds, and the commit or path. A commit that moved nothing it cites is no
+  refusal, nor are `this unit's own commits`.
 - `job`: what the role does, and to what. `open`: what to open first, best first, one `- <path>` or
   `- <path>#<symbol>` a line, twelve at most, each one you opened or found by a search; owed with a
   spec. `population`: the members, where they are a set. `added`: what the details add to the work

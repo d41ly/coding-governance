@@ -100,7 +100,8 @@ follow it instead.
   Give that render every `--input`, `--item`, `--allowance` and `--read` the role needs: the prompt writer's own
   `handoff.py frame` renders the role from them, and a hook refuses that verb to you. Name any previous return
   the task builds on by its path in `input:question`, and the prompt writer reads it. A refusal whose `actor` is
-  `producer` says the spec no longer matches the tree: spawn `gov-spec-writer` on it, then frame again. Where its return holds
+  `producer` says the spec no longer matches the tree: spawn `gov-spec-writer` on it, then frame again. The framing of
+  `gov-spec-writer` carries no drift block, so that spawn is not refused for the same drift. Where its return holds
   `job` and no `spawn`, render the role yourself and spawn that:
   `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
   This render reads the prompt writer's return from its transcript, so you retype none of it.
