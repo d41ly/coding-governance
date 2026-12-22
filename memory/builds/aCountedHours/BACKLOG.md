@@ -34,6 +34,8 @@
 - TOOL-aCountedHours-31 · filed 2026-12-22 · unit · THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and settles comments, escapes and quotes in one pass. Unit 29 walked every quoted word but those of a few readers, so it refuses ordinary searches, and an apostrophe in a comment still hides a call · accept each search, comparison and record command round 2 lists is admitted, each launch form stays refused, and an apostrophe before a call no longer hides it → tools/hooks/scratch-guard.js#scanHandoffCalls
 - TOOL-aCountedHours-32 · filed 2026-12-22 · THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role agent that saves the bar's output in a variable runs a bar the gate refuses it · accept $o = bash tools/run-gates/run-gates.sh is refused to a role agent in PowerShell as the bare command is → tools/hooks/scratch-guard.js#checkRoleGate
 - TOOL-aCountedHours-33 · filed 2026-12-22 · unit · THE FRAME GUARD REFUSES WHERE ANY READING OF AN UNCLEAR COMMAND HOLDS A CALL, and a runner's name counts only where a command can stand. Unit 31's one reading takes a hash inside a word for a comment and misses a parenthesised runner, so a call still passes · accept each form round 3 lists as hidden is refused, each it lists as refused in error is admitted, and the replay of recorded commands gains no refusal → tools/hooks/scratch-guard.js#buildLexedView
+- TOOL-aCountedHours-34 · filed 2026-12-22 · TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name takes the highest number in the folder plus one and the write that follows overwrites, so two frames in the same moment share a name and one prompt is lost · accept two renders started together leave two files, each holding its own task → tools/roles/handoff.py#derive_prompt_name
+- TOOL-aCountedHours-35 · filed 2026-12-22 · THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its row resolves to tools/run-gates/../gate-legs.json and normpath keeps the dots, so covers never matches the real path · accept a pass that stages tools/gate-legs.json undeclared is admitted as every other generated output is → tools/unattended/lib-unattended.sh#resolve_generated_indexes
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -105,3 +107,7 @@
 - KEEP · TOOL-aCountedHours-32 · found by a probe while unit 29 was specced; outside this build's fix
 - SEV · TOOL-aCountedHours-33 · HIGH · review round 3, H1 H2 M1 to M5 L1 to L3
 - KEEP · TOOL-aCountedHours-33 · its spec is being written; it closes the third review round
+- SEV · TOOL-aCountedHours-34 · MED · seen once on 2026-12-22, when two skeptics were framed together
+- KEEP · TOOL-aCountedHours-34 · found by the concept tests; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-35 · MED · found by the missing-files test and confirmed by its skeptic
+- KEEP · TOOL-aCountedHours-35 · found by the concept tests; the owner has opened no build for it

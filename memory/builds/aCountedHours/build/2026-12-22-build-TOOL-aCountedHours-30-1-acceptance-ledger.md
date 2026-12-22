@@ -18,10 +18,12 @@ Three deviations are recorded beside this file.
 - AC3 — `render_spec_drift` — the `not told apart` line, with all four commits and both deletions as drift.
 - AC4 — `render_static_block` — 6139 bytes for `gov-prompt-writer`, against its budget of 6144 (PINNED 2026-12-22).
   The three `grep -c` counts were 1, 1 and 1.
-- AC5 — `gov-prompt-writer` — seen red on 2026-12-22, and owed again after a repair. A session opened on the merged code
+- AC5 — `gov-prompt-writer` — seen red on 2026-12-22, then green after a repair. A session opened on the merged code
   spawned it for `gov-spec-writer` over a scratch spec whose declared path was deleted. The render named `input:spec-drift`
   as not supplied. The agent found the deletion with `git show` and returned `refused` with `actor` `producer`. The role
-  text held the condition in one sentence and the refusal in the next. Deviation 21 joins them.
+  text held the condition in one sentence and the refusal in the next. Deviation 21 joins them. A session opened on
+  the role text of `5f573b2eed` ran the same case 3 times and got `framed` each time, and the same spec framed for a builder was still
+  refused. Each framing named the deletion in `job`, where the role text asks for `added`; the spec writer had the fact either way.
 - AC6 — `check_spawn_commands_arm` — 3 assertions, none failed: 15 commands read (PINNED 2026-12-22), none without
   the flag, and at least one from each of the four carriers.
 - AC7 — `AGENTS.md` — `grep -c` printed 2 there, 2 for `help/reference/drive.md` and 1 for `help/charter.md`.

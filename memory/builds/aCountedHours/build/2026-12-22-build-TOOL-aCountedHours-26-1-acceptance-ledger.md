@@ -36,10 +36,11 @@ tools/roles/handoff.py` and `--read TOOL-aCountedHours-25`.
   the builder's task held the heading and the key.
 - AC9 — `help/roles.md` — the count was 3, 1 and 1 over the three pages. The Skill, re-rendered, tells the driver to spawn
   the role with the lines returned, and the guard's refusal of an unframed builder names that route before `--framed-by`.
-- AC10 — `gov-prompt-writer` — half observed by the main loop on 2026-12-22, the rest owed. It was spawned by its
+- AC10 — `gov-prompt-writer` — observed by the main loop on 2026-12-22, in two halves. It was spawned by its
   pointer, it ran `frame` itself, and a `gov-reuse-scout` was admitted with the lines it returned, on one `render` by the
   main session. Its return held those lines in prose and no `spawn`: asked, it quoted a role text with no such field, since
-  the session had loaded its roles before the merge. A session opened after the merge must show the field.
+  the session had loaded its roles before the merge. A session opened on the merged text then returned `spawn` and
+  `description` in 3 of 3 framings, and a `gov-spec-writer` spawned from one of them was admitted, on one `render` each.
 - seen-red — `roles render selftest` — red `1fd9b201bc` — green `1fd9b201bc` — `check_framing_return` with its template grade cut, then with its authored-line rule cut, each redding arm 24
 
 **The new arms, owed RED-first at the close.** What the pass observed in their place:
