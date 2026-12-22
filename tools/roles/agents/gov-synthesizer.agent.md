@@ -10,6 +10,7 @@ shapes: panel, twin
 reads: field.input.diff?, field.input.spec?
 writes: review
 verifies: none
+subject-reads: none
 rules: left-shift, risk, signal
 slices: doc.review-protocol#the-tier-2-pattern, doc.build-method#m6-passes-commits-parallelism
 mandatory: for every review's report

@@ -95,6 +95,13 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   what it is handed. It is required on every role and graded by R2, which refuses a class outside the set,
   `none` beside a class and a class named twice. A role file of your own that lacks it is an R2 defect on
   update; `core.py new role` writes `none`. The role index lists it, an empty list for `none`.
+- `subject-reads` names the slots a verifier re-checks: the `input:` slots its subject arrives in, comma-separated,
+  each one its `reads` lists, or `none` (TOOL-dFurnishedOrders-22). They are the only reads the answered-calls hook
+  never refuses it, so a slot holding its criterion stays off the list: the tester's `input:spec` is one. Write an
+  entry as `input:diff`, the spelling of a work order's heading, never `field.input.diff`. R3 refuses an entry that
+  is no such key, that `reads` lacks or that is named twice, `none` on a verifier, and a slot on a role that
+  verifies nothing. It is required on every role, so a role file of your own that lacks it is an R2 defect on
+  update; `core.py new role` writes `none`. The role index lists it under the same name, an empty list for `none`.
 - `effort` is the role's declared reasoning effort, one of the five levels under "The effort
   policy" at or above the floor `medium`, required on every agent role and graded by R2
   (TOOL-dBoundRoles-21, TOOL-dBoundRoles-23). It is the last step
@@ -865,7 +872,7 @@ the slice is its tag alone, `not installed:` and why. The first resolve in a fre
 which can take a minute.
 
 Beside the types sits `.claude/roles.json`, the generated index the hooks read: every role
-with its `workflow`, `writes`, `agent`, `layer`, `acts-as` and `verifies`, `agent: false` roles included,
+with its `workflow`, `writes`, `agent`, `layer`, `acts-as`, `verifies` and `subject-reads`, `agent: false` roles included,
 its `role-sha`, and `harnesses`, the
 repo-relative scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld
 one printed and left out (TOOL-dBoundRoles-20 S8); a repository role of the composition carries

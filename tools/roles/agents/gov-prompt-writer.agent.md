@@ -10,6 +10,7 @@ shapes: single
 reads: field.input.question, field.input.work-order
 writes: none
 verifies: none
+subject-reads: none
 rules: small, ids, tokens
 mandatory: no — before each direct spawn of another role under prompts.author prompt-writer
 output: a framing, to the driver

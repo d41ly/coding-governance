@@ -10,6 +10,7 @@ shapes: single
 reads: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
 writes: records
 verifies: none
+subject-reads: none
 rules: yagni, reuse, core, derive, verify, small, memory
 slices: doc.build-method#m2-the-spec-set-decompose-detect-classify-act
 mandatory: no — when a build's scope is inventoried or decomposed

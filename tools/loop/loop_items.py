@@ -203,7 +203,7 @@ ADDED_INPUT = "layer.flow:the fixture's added input"
 TRIAGER = {"tag": "role.%s.triager" % ADOPTER, "name": "triager", "description": "Triages a request.",
            "tools": ["Read"], "model": "inherit", "workflow": "triage", "layer": "layer.roles", "acts-as": "item",
            "shapes": ["single"], "reads": ["field.input.spec"], "writes": ["none"], "verifies": ["none"],
-           "rules": ["verify"], "mandatory": "no", "output": "a triage line in its return", "agent": "true", "effort": "medium",
+           "subject-reads": ["none"], "rules": ["verify"], "mandatory": "no", "output": "a triage line in its return", "agent": "true", "effort": "medium",
            "budget": "4000", "return": "outcome:done|returned, why:text?",
            "never": ["edits a file \u2014 unenforced \u2014 the role writes nothing"]}
 #: The join probe `declaration-join` runs in its scratch, argv[1] the scratch's loop kit: the tag of each composed

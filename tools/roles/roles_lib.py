@@ -729,7 +729,8 @@ def render_role_fields(keys, gates=()):
 
 def parse_role_verifies(value):
     """The input classes a role's raw `verifies` value names, comma-separated, in order; `[]` for `none`, an
-    empty value and None, so a role with classes is a verifier (TOOL-dFurnishedOrders-5 S1)."""
+    empty value and None, so a role with classes is a verifier (TOOL-dFurnishedOrders-5 S1). A `subject-reads`
+    value has the same grammar and is read here too, its entries `input:` slots (TOOL-dFurnishedOrders-22)."""
     entries = [e.strip() for e in (value or "").split(",") if e.strip()]
     return [] if entries == ["none"] else entries
 
@@ -742,6 +743,31 @@ def check_role_verifies(value):
                                   or not entries and value.strip() != "none"):
         return "verifies '%s' is not none, nor a list of distinct classes of %s" % (value, " ".join(VERIFY_CLASSES))
     return None
+
+
+def check_role_subject(keys):
+    """The defects of a role's `subject-reads` against its own `verifies` and `reads`, front matter `keys`
+    (TOOL-dFurnishedOrders-22 S2): a verifier declaring no slot, a slot on a role that verifies nothing, and an
+    entry that is no `input:` key, that `reads` does not list or that is named twice. `[]` where either field is
+    absent, which R2 names."""
+    if not keys.get("verifies") or not keys.get("subject-reads"):
+        return []
+    classes, entries = parse_role_verifies(keys["verifies"]), parse_role_verifies(keys["subject-reads"])
+    reads = {parse_read_key(e)[0] for e in keys.get("reads", "").split(",")}
+    out = []
+    if classes and not entries:
+        out.append("subject-reads '%s' is a verifier with no subject slot: verifies '%s' and no input it re-checks"
+                   % (keys["subject-reads"], keys["verifies"]))
+    if entries and not classes:
+        out.append("subject-reads '%s' is a subject slot on a role that verifies nothing" % keys["subject-reads"])
+    for i, entry in enumerate(entries):
+        if not entry.startswith("input:"):
+            out.append("subject-reads entry '%s' is no 'input:<slot>' key, the spelling of a work order's heading" % entry)
+        elif entry not in reads:
+            out.append("subject-reads entry '%s' is a slot the role's reads does not list" % entry)
+        if entry in entries[:i]:
+            out.append("subject-reads entry '%s' is named twice" % entry)
+    return out
 
 
 def read_role_posture(root):

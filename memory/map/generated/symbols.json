@@ -12748,6 +12748,11 @@
       "file": "tools/roles/adopt-roles.test.sh"
     },
     {
+      "id": "check_role_subject",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_role_verifies",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"

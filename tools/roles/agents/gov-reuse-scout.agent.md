@@ -10,6 +10,7 @@ shapes: single, experiment
 reads: field.input.question, field.task.in?, field.card.reuse?
 writes: none
 verifies: none
+subject-reads: none
 rules: reuse
 mandatory: no — when kickoff asks for one
 output: the seam, to its caller

@@ -74,6 +74,10 @@ name = "verifies"
 shape = "set"
 
 [[field]]
+name = "subject-reads"
+shape = "set"
+
+[[field]]
 name = "rules"
 shape = "set"
 

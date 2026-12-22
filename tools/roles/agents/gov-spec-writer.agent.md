@@ -10,6 +10,7 @@ shapes: per-unit
 reads: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route?
 writes: spec
 verifies: none
+subject-reads: none
 rules: yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security
 slices: doc.build-method#m2-the-spec-set-decompose-detect-classify-act, doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority, doc.build-method#m5-recall-and-reuse, doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves, doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives, doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each, doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone
 mandatory: for every spec written

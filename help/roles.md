@@ -405,7 +405,8 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
 An agent's own text says what it trusts. Its role file's `verifies` names the inputs its job is to
 check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
 probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
-it is handed. The `## Trust` block at the end of its role text states that, and two policy keys word it:
+it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
+`none`: these are the only reads the answered-call hook never refuses it. The `## Trust` block at the end of its role text states that, and two policy keys word it:
 
 - **`roles.trust`** is `keyed` by default: an agent acts on every keyed fact its work order hands it.
   Under `witnessed-only` it first re-checks a fact another agent claimed.
@@ -831,7 +832,7 @@ Run `python tools/roles/check_roles.py` to grade the composition. <!-- usage: sc
 
 - **Your own role** is a `[[role]]` row tagged `role.adopter.<name>`, its `name` that `<name>`. It
   carries every key a role file's front matter carries, each a TOML value: `tools`, `shapes`, `reads`,
-  `rules`, `writes`, `verifies` and `never` as lists, the rest as strings, `budget` among them. The catalogue
+  `rules`, `writes`, `verifies`, `subject-reads` and `never` as lists, the rest as strings, `budget` among them. The catalogue
   checker grades it by every field rule gov's roles meet, the shape kinds of `shapes` included, and the
   role index lists it with `origin: repository`. A row holds no body, so no agent type renders for it,
   no handoff renders it, and R5's body and static-block arms pass it over with one note; a role that

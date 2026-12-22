@@ -10,6 +10,7 @@ shapes: single
 reads: field.input.spec, field.input.diff?, field.input.question?
 writes: none
 verifies: verdict, claim
+subject-reads: input:diff, input:question
 rules: verify, spec, gate, class, risk
 slices: doc.build-method#m6-passes-commits-parallelism, doc.build-method#m12-research-test-choose-when-the-solution-is-not-given
 mandatory: no — when Test, a fix pass or a probe asks

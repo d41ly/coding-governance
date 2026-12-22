@@ -114,7 +114,7 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # whose subject is one plants this fixture-only role, `gov-fx-off`, for the one case that reads it and no other.
 OFF_ROLE="$TMP_ROOT/gov-fx-off.agent.md"
 printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent type renders.' 'workflow: handoff' \
-  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'verifies: none' 'rules: ids, memory' \
+  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'verifies: none' 'subject-reads: none' 'rules: ids, memory' \
   'mandatory: no — when a fixture plants it' 'output: nothing' \
   'never: acts on a task it was not handed — unenforced — a fixture role' 'return: outcome:sent' 'agent: false' \
   'budget: 5415' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
@@ -194,7 +194,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +7 for arm 64 (TOOL-dFurnishedOrders-7).
 # +9 for arm 65 (TOOL-dFurnishedOrders-14), which a tree with no hooks kit or no node skips.
 # +2 for arm 63's field-table cases (TOOL-dFurnishedOrders-31).
-FLOOR_ASSERTIONS=352
+# +5 for arm 57's subject-reads cases (TOOL-dFurnishedOrders-22).
+FLOOR_ASSERTIONS=357
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2947,7 +2948,7 @@ RET = "outcome:done|returned, why:text?"
 def role_row(name, ret=RET, shapes="single", workflow="triage"):
     return ('\n[[role]]\ntag = "role.adopter.%s"\nname = "%s"\ndescription = "Triages a request."\n'
             'tools = ["Read"]\nmodel = "inherit"\nworkflow = "%s"\nlayer = "layer.roles"\nacts-as = "item"\n'
-            'shapes = ["%s"]\nreads = ["field.input.spec"]\nwrites = ["none"]\nverifies = ["none"]\nrules = ["verify"]\n'
+            'shapes = ["%s"]\nreads = ["field.input.spec"]\nwrites = ["none"]\nverifies = ["none"]\nsubject-reads = ["none"]\nrules = ["verify"]\n'
             'mandatory = "no"\noutput = "a triage line in its return"\n'
             'never = ["edits a file \\u2014 unenforced \\u2014 the role writes nothing"]\nreturn = "%s"\n'
             'agent = "true"\neffort = "medium"\nbudget = "4000"\n' % (name, name, workflow, shapes, ret))
@@ -3823,9 +3824,17 @@ check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming 
 # ----   outside   ...and set to `lens`, the same
 # ----   twice     ...and set to `claim, claim`, the same
 # ----   missing   ...and its line removed: one R2 line naming the file and the key, exit 1
+# ----   subjects  (TOOL-dFurnishedOrders-22 AC1) the index's `subject-reads`: the three verifiers' slots, each an
+# ----             `input:` key its role's `reads` lists, and `[]` for every other role
+# ----   shipped   (TOOL-dFurnishedOrders-22 AC2) the role files as shipped: no R3 line
+# ----   unread    ...gov-skeptic's `subject-reads` set to `input:claim`: one R3 line naming both, exit 1
+# ----   bare      ...and set to `none`: one R3 line, a verifier with no subject slot, exit 1
+# ----   idle      ...and gov-builder's set to `input:spec`: one R3 line, a role that verifies nothing, exit 1
 # ---- The failing cases, owed at the close and not observed by the pass that wrote this: `render_trust_block` printing
 # ---- CONTEXT_LINES for a role with no class, under which default prints 0; and check_roles.py with its
-# ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0. WHAT IT DOES NOT CHECK: that a
+# ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0; render_agents.py writing `verifies`
+# ---- into `subject-reads`, under which subjects prints 0; and check_roles.py with its `check_role_subject` call removed,
+# ---- under which unread, bare and idle exit 0. WHAT IT DOES NOT CHECK: that a
 # ---- verifier's work order hands it the class its field names, or that its packet is as cold as its block says.
 build_fixture; _rc57=$?
 _t57=$FX; [[ $FXK == */* ]] && _t57=$FX/${FXK%/*}
@@ -3861,6 +3870,11 @@ say("default", rc == 0 and all(t.count("\n## Trust\n") == 1 and t.index("\n## Re
     and (index["gov-skeptic"]["verifies"], index["gov-builder"]["verifies"]) == (["claim"], []), (rc, out, skeptic, builder))
 sys.path.insert(0, str(kit))
 import roles_lib as lib
+reads = {slot: [lib.parse_read_key(e)[0] for e in r["keys"]["reads"].split(",")] for slot, r in lib.load_roles(kit).items()}
+subjects = {slot: r.get("subject-reads") for slot, r in index.items()}
+say("subjects", {s: v for s, v in subjects.items() if v != []} == {"gov-reviewer": ["input:spec", "input:diff"],
+    "gov-skeptic": ["input:diff", "input:spec"], "gov-tester": ["input:diff", "input:question"]}
+    and all(e.startswith("input:") and e in reads[s] for s, v in subjects.items() for e in v), subjects)
 got = [run(next(tools.glob("*/policy.py")), "get", key) for key in ("roles.trust", "roles.verifier-context")]
 say("fallback", got == [(0, value + "\n") for value in lib.ROLE_POSTURE], got)
 (fx / ".governance").mkdir(exist_ok=True)
@@ -3881,6 +3895,18 @@ for case, value in (("beside", b"none, subject"), ("outside", b"lens"), ("twice"
     said = "\x27verifies\x27 is missing" if value is None else "verifies \x27%s\x27 is not none" % value.decode()
     say(case, rc == 1 and len(red) == 1 and tester.name in red[0] and said in red[0], (rc, red or out))
 tester.write_bytes(clean)
+for case, slot, value, said in (("shipped", None, None, None), ("unread", "gov-skeptic", b"input:claim", "input:claim"),
+                                ("bare", "gov-skeptic", b"none", "a verifier with no subject slot"),
+                                ("idle", "gov-builder", b"input:spec", "a role that verifies nothing")):
+    path = slot and kit / "agents" / (slot + ".agent.md")
+    held = path and path.read_bytes()
+    if path:
+        path.write_bytes(re.sub(rb"(?m)^subject-reads: .*\n", b"subject-reads: %s\n" % value, held.replace(b"\r\n", b"\n")))
+    rc, out = run(kit / "check_roles.py", "--root", str(fx))
+    red = [ln for ln in out.split("\n") if ": R3 " in ln]
+    say(case, rc == 1 and len(red) == 1 and slot in red[0] and said in red[0] if path else "roles: graded 12 roles" in out and not red, (rc, red or out))
+    if path:
+        path.write_bytes(held)
 ' "$FX" "$FX/$FXK" "$_t57" "$HERE" 2>&1); A57=${A57//$'\r'/}
 check_arm "arm 57 AC3 AC5 with no policy file each agent type closes its role with ## Trust, keyed and a verifier's cold, and the index carries verifies" \
    "$([ "$_rc57" = 0 ] && [[ $A57 == *'default 1'* ]] && echo 1 || echo 0)"
@@ -3896,7 +3922,17 @@ check_arm "arm 57 ...and a class named twice" \
    "$([[ $A57 == *'twice 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 ...and a role file with no verifies line, naming the key" \
    "$([[ $A57 == *'missing 1'* ]] && echo 1 || echo 0)"
-[ "$A57" = $'default 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
+check_arm "arm 57 22 AC1 the index carries each verifier's subject slots, every one an input: key its role reads, and [] for the rest" \
+   "$([[ $A57 == *'subjects 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 22 AC2 the shipped role files draw no R3 line" \
+   "$([[ $A57 == *'shipped 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 22 AC2 a subject slot its role does not read is one R3 line naming the role and the slot, exit 1" \
+   "$([[ $A57 == *'unread 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 22 AC2 ...and so is a verifier with no subject slot" \
+   "$([[ $A57 == *'bare 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 22 AC2 ...and a subject slot on a role that verifies nothing" \
+   "$([[ $A57 == *'idle 1'* ]] && echo 1 || echo 0)"
+[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
 
 # ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
 # ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:

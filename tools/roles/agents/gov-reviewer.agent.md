@@ -10,6 +10,7 @@ shapes: panel, twin
 reads: field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?
 writes: none
 verifies: subject
+subject-reads: input:spec, input:diff
 rules: spec?, verify, gate, class, docs, left-shift, security, risk, portable
 slices: doc.review-protocol#the-tier-2-pattern, doc.build-method#m6-passes-commits-parallelism
 mandatory: for every spec audit owed and every closing review

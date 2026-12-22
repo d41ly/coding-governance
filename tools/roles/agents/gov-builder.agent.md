@@ -10,6 +10,7 @@ shapes: per-unit
 reads: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
 writes: product
 verifies: none
+subject-reads: none
 rules: yagni, reuse, core, derive, verify, gate, docs, security, portable, tools
 slices: doc.build-method#m6-passes-commits-parallelism
 mandatory: for every unit built

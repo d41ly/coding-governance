@@ -11,6 +11,7 @@ shapes: single
 reads: field.input.question, field.input.prompt?
 writes: none
 verifies: none
+subject-reads: none
 rules: small, ids, memory, tokens, tools
 slices: doc.build-method#m5-recall-and-reuse
 mandatory: at session start — unenforced — no gate sees a session that oriented inline

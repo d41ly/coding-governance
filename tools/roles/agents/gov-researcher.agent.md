@@ -10,6 +10,7 @@ shapes: single, twin
 reads: field.input.question, field.brief.goal?, field.brief.non-goals?
 writes: none
 verifies: none
+subject-reads: none
 rules: reuse, verify, class, memory
 slices: doc.build-method#m12-research-test-choose-when-the-solution-is-not-given, doc.build-method#m5-recall-and-reuse
 mandatory: no — when no seam decides a design

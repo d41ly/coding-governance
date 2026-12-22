@@ -62,6 +62,9 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       `name` is not its tag's name; and the role composition's refusals, `check_core_fields`' among them
   R3  a `reads` key outside the vocabulary, named twice, or `card:reuse` or `upstream:rows` without `?`,
       each entry read through `parse_read_key`, so `task:title` and its tag `field.task.title` are one key;
+      a `subject-reads` entry that is no `input:` key, that the role's `reads` does not list or that is named
+      twice, a verifier declaring none, and one on a role that verifies nothing (TOOL-dFurnishedOrders-22 S2),
+      whether a slot is the role's subject or only its criterion ungraded;
       and THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6): a `slices` entry that is no `doc.<name>#<seg>` tag,
       that the playbook kit's `gov_tag.py where` does not resolve to one `##` section, or that the role names
       twice, one line each naming the role file and the entry, as `roles_lib.check_slices` reads them. With no
@@ -678,6 +681,9 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                 add_defect(p, "R3", "upstream:rows must be optional, 'upstream:rows?': only an item naming "
                                     "upstream items is handed rows")
             seen.add(base)
+        # TOOL-dFurnishedOrders-22 S2: the slots a verifier's subject arrives in, against its own reads and verifies
+        for what in lib.check_role_subject(keys):
+            add_defect(p, "R3", what)
         # THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6), its slices kept for R5's measure of the static block
         entries = lib.parse_role_slices(keys.get("slices"))
         n_slices += len(entries)

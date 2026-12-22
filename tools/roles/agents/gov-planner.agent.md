@@ -10,6 +10,7 @@ shapes: single
 reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route?
 writes: records
 verifies: none
+subject-reads: none
 rules: yagni, reuse, derive, verify, memory
 slices: doc.build-method#m5-recall-and-reuse
 mandatory: no — when a build's plan is drafted or judged

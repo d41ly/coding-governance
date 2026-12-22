@@ -143,6 +143,7 @@
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "design",
       "writes": "records"
@@ -158,6 +159,7 @@
       "shapes": [
         "per-unit"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "build",
       "writes": "product"
@@ -171,6 +173,7 @@
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "orient",
       "writes": "none"
@@ -184,6 +187,7 @@
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "plan",
       "writes": "records"
@@ -197,6 +201,7 @@
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "handoff",
       "writes": "none"
@@ -211,6 +216,7 @@
         "single",
         "twin"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "research",
       "writes": "none"
@@ -225,6 +231,7 @@
         "single",
         "experiment"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "reuse",
       "writes": "none"
@@ -238,6 +245,10 @@
       "shapes": [
         "panel",
         "twin"
+      ],
+      "subject-reads": [
+        "input:spec",
+        "input:diff"
       ],
       "verifies": [
         "subject"
@@ -254,6 +265,10 @@
       "shapes": [
         "panel",
         "twin"
+      ],
+      "subject-reads": [
+        "input:diff",
+        "input:spec"
       ],
       "verifies": [
         "claim"
@@ -275,6 +290,7 @@
       "shapes": [
         "per-unit"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "spec-write",
       "writes": "spec"
@@ -289,6 +305,7 @@
         "panel",
         "twin"
       ],
+      "subject-reads": [],
       "verifies": [],
       "workflow": "closing-review",
       "writes": "review"
@@ -301,6 +318,10 @@
       "role-sha": "6541790f02e2",
       "shapes": [
         "single"
+      ],
+      "subject-reads": [
+        "input:diff",
+        "input:question"
       ],
       "verifies": [
         "verdict",
