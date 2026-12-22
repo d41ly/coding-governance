@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-37 — the second spec audit's 37 minors: readers that tell a missing input from an empty one, one bounded runner, the retired-key scan's shapes and conf, the card's map cell bounded and never re-derived, and criteria that read what they claim
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -489,7 +489,7 @@ unattended and workflows kits' versions and `KIT_MANIFEST_VERSION` move for the 
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `recall floor` · `recall floor arms` · `unattended kit gate` · `manifest-check self-test` · `kickoff-manifest ratchet` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `recall floor` · `recall floor arms` · `unattended kit gate` · `manifest-check self-test` · `kickoff-manifest ratchet` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `adopt instructions selftest`
 
 The leg `answered-calls self-test` is `TOOL-dFurnishedOrders-6`'s, not in the manifest at base, so it
 is named here in prose; S24 edits its declaration.
@@ -536,6 +536,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC18 · a cold render wi
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   rows 113 and 114.
 - rev-5 · 2026-12-03 · §2 S32, S33 · §4 Files touched · §6 AC7, AC17 · §7 · S33 re-grounded on the built `check_return` and `check_refusal_arm` with its absent-parent branch removed and AC7 probing those names, S32 and AC17 name the `FACT_RE` copy in `tools/roles/spawn-guard.js`, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, is replaced by `spawn-guard self-test` and `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` added, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 51, 52.
+- rev-6 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

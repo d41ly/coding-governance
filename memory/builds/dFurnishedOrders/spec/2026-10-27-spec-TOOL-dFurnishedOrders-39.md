@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-39 — the roles kit's one bounded runner writes its child's output to files, never a pipe, so a descendant holding stdout cannot outlive the bound, from one canonical block the run-gates kit already proves
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 08e30fef · streams tooling · order 24 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-12-22 · node d · Tier-2 · base 08e30fef · streams tooling · order 24 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -188,7 +188,7 @@ epoch leg.
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `roles catalogue` · `roles adopter self-test` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `run-gates run-log line` · `pre-push run-log line` · `measure-legs selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
+`python resolver (behaviour + inline parity + idiom ban)` · `roles catalogue` · `roles adopter self-test` · `run-gates canary` · `run-gates gov canary` · `run-gates turnstile` · `run-gates run-log line` · `pre-push run-log line` · `measure-legs selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `govkit selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 · a stub that leaves a sleeper holding stdout and exits, and one that sleeps past the bound beside it, staged by restoring `capture_output` in the block · none
 New arm: tools/lib/resolve-python.test.sh · covers AC3 · the `run_bounded_py` parity row over three copies, staged by editing one copy's decode line · none
@@ -215,6 +215,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC3 · the `run_bounded_py` 
   (HIGH, item H2, related to id 21 at MEDIUM).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-46, promoted from the spec audit of the round-3 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
+- rev-4 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `tools/run-gates/regen.py` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-48 — the fifth spec audit's 26 govkit, parity-arm, guard and ratchet minors: the ratchet's own predicate and a landing re-stamp, two tool-root answers, one environment strip, isolated DEAD PROBE clauses, a guard derived from the registry, homes from the receipt, and a deploy descriptor refused at its boundary
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base e8b9b07c · streams tooling · order 27 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-12-22 · node d · Tier-2 · base e8b9b07c · streams tooling · order 27 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -429,7 +429,7 @@ for the kit epoch leg where its shipped bytes move. This pass bundles its own re
 
 ## 7. Gates
 
-`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `python resolver (behaviour + inline parity + idiom ban)` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `python resolver (behaviour + inline parity + idiom ban)` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `adopt instructions selftest`
 
 New arm: tools/govkit/selftest.py · covers AC3 AC4 AC5 AC6 AC8 AC9 AC11 AC12 · none-and-two tracked registries, two leaked-variable fixtures, the three isolated DEAD PROBE cases, the guard-coverage arm over staged guard and registry copies, a `(govkit)` row, an older-layout receipt, both home guards and seven malformed deploy descriptors, each staged by restoring the replaced line after deleting `tools/govkit/__pycache__` and `tools/govkit/steps/__pycache__` and running Python with `-B` · none
 
@@ -474,6 +474,7 @@ The close also reads the `kickoff-manifest ratchet` leg on the prepared merge as
   on the `govkit selftest` `[[exempt_leg]]` row at `tools/govkit/registry.toml:439` and are rendered
   by `leg_factory.py --write`, a recorded hand edit standing in where it is not built, and Files
   touched gains the registry; S16's arm still reads the rendered manifest; nothing else moved.
+- rev-6 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

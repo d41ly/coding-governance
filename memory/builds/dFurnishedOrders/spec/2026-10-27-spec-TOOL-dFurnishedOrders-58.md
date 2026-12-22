@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: an interrupt probe whose every branch has a fixture and whose kill spares a reused pid, budget and roles readings that count only what ran, criteria that read the ledgers they claim, guard rows that land with their reach, every deploy table refused by shape, and one receipt needle
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5647189e · streams tooling · order 31 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 5647189e · streams tooling · order 31 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -400,7 +400,7 @@ the kit epoch leg where its shipped bytes move (S18).
 
 ## 7. Gates
 
-`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `roles adopter self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `every held leg is budgeted, every budget row resolves` · `leg ceilings clear their evidenced maximum` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `roles adopter self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `every held leg is budgeted, every budget row resolves` · `leg ceilings clear their evidenced maximum` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `adopt instructions selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 AC5 · the interrupt arm's own-pid and reaped-child stubs, a reused creation time, the POSIX error mapping and the dead-stub timing, staged one at a time by reading the state before `self.poll()`, killing whatever the creation time, mapping `PermissionError` to dead and removing the early exit, after deleting `tools/roles/__pycache__` and running Python with `-B` · none
 New arm: tools/govkit/selftest.py · covers AC14 AC15 AC16 · four wrong-typed deploy tables, the receipt line helper and a multi-line problem, staged by removing S18's shape check, restoring the needle at the old line filter and dropping S21's prefix check, after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
@@ -438,6 +438,7 @@ New arm: tools/govkit/selftest.py · covers AC14 AC15 AC16 · four wrong-typed d
   `leg_factory.py --write`, a recorded hand edit standing in where it is not built; S25 lands the
   declaration, the render and the waiver rows in one commit, so AC19's manifest read still holds;
   Files touched gains the registry; nothing else moved.
+- rev-5 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

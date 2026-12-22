@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0192@e52307f5 whole
 
@@ -45,6 +45,8 @@
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md) | research | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
@@ -302,7 +304,7 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit selftest`
 
 New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 · a scratch history whose cited source moves after the record, then a refresh, then a deletion · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 AC5 AC6 · a READY body citing a record whose source moved, appended with and without the map kit · none
@@ -343,6 +345,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC7 · a render of a scratch 
   row for cl-0192, P29 items 3 and 8, and the source at `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §2 S1 S6, §4 Rollout and Files touched, §7, §10 · the JavaScript `FACT_RE` copy, the Files touched entry and the version constant point at `tools/roles/spawn-guard.js` and `KIT_ROLES_VERSION`, since `tools/hooks/agent-cap.js` is gone; `render_handoff` and `measure_dossier_staleness` are cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 1, 2.
+- rev-4 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `AGENTS.md` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

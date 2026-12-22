@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0202@504bb58f whole
 **Carries:** node:policy-key.retrofit.slot-bytes
@@ -288,7 +288,7 @@ reads S9's verbs.
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map gate coverage` · `codebase-map kit selftest`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `govkit selftest` · `drift-audit selftest`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adopter rendering each slot over each planted source, and each `roles.orientation.house-index` value · none
 
@@ -358,6 +358,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
   in dWitnessedBar's `BACKLOG.md`; nothing else moved.
 - rev-5 · 2026-12-03 · §3 Edges, §7, §10 · `resolve_kit_dir` and `render_handoff` are cited by symbol; the `--item` flag is TOOL-dBoundRoles-17 S3's; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 28, 29.
 - rev-6 · 2026-12-04 · §2 S1 S9, §3 Non-goals and Edges, §4 The blocks, The legacy states, Inventory, Rollout and Files touched, §5 risks and testing, §6 AC3 AC8, §7, §8 F5, §10 · the memory slot re-cited to the landed `tools/memory-tree/record_find.py`, `gov_record.py budget` and `render_handoff`'s `reads:` list, its `not-installed` state kept for an install without the reader; the ask of dWitnessedBar for `registrations --json` withdrawn and built here as S9, which carries the canonical CLI into the memory-tree copy, with AC8 and the legs its two files trip, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 4, 5.
+- rev-7 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `tools/lib/legacy_ledger.py` trips and `drift-audit selftest`, whose guard the Files touched path `tools/memory-tree/legacy_ledger.py` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 

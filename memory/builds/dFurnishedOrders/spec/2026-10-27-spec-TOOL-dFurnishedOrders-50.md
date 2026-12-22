@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-50 — unit 48's `govkit selftest` home rows priced in the guards join: a home only where `apply` runs or renders from it, no guard pushed into the broad set, and every live spec the rows reach carrying the leg or a waived, asked row
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 28 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-12-22 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 28 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -260,7 +260,7 @@ close's bar reads this unit's rows.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `kickoff-manifest ratchet` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `adopt instructions selftest`
 
 New arm: tools/govkit/selftest.py · covers AC1 · the guard-coverage arm's home term over a descriptor copy that declares an adopter and over the three homes it drops, staged by restoring unit 48's unnarrowed home term after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
 
@@ -302,6 +302,7 @@ The close's `spec tokens` leg is the whole-tree reading of AC3.
   the manifest with `leg_factory.py --write`, a recorded hand edit standing in where it is not built,
   and Files touched gains the registry; the re-stamp still follows the rendered manifest; nothing
   else moved.
+- rev-4 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 
 ## 10. Reuse audit
 
