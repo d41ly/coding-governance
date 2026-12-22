@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-10 — role metrics per role and item, classed by runlog's extractor and kept in this build's metrics file
 
-**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0201@53144abb whole
 
@@ -41,14 +41,20 @@ runlog's extractor, which R3-F names as the classifier, has no such class.
   `ORIENTATION_CLASSES = ("state", "locate", "method", "content")` by §4 "The orientation class",
   decided in memory: nothing of the input survives but the class, the contract
   `derive_tool_class` states (`extract.py:535`). Observed by AC1 and AC2.
-- **S2** — The per-agent count: `load_agent_transcript` (`tools/roles/handoff.py:626`) gains the key
-  `calls`, a mapping from each of the four classes to its count over the agent's `tool_use` blocks,
-  classed by S1's function. A kit imports no sibling kit (TOOL-dGroundRules-1 §4,
-  PLAY-dOrderedCharter-7 §4), so the count is runlog's verb `python <runlog kit>/runlog.py orientation
-  --transcript <path> --json`, minted here, printing that mapping as one JSON object. `handoff.py` runs
-  it as a subprocess beside unit 3 S4's `notices` verb, found by the same `resolve_kit_dir("runlog",
-  "runlog.py", KIT_DIR)` and under the same bound. With no runlog kit resolved, or a verb exit other
-  than 0, `calls` is `None` and the agent's class rows are not written. Observed by AC3.
+- **S2** — The per-agent count: the key `calls`, a mapping from each of the four classes to its count
+  over the agent's `tool_use` blocks, classed by S1's function. It takes the shape unit 3 S4 gave
+  `notices`. `tools/roles/handoff.py#load_agent_transcript` answers the key `None`, as
+  `tools/roles/handoff.py#load_agent_record` does for an id with no path, so a stop hook's read, which
+  goes through the first, starts no second process. `print_agent_lines` fills it for each returned
+  agent through `load_orientation_calls(root, path, notes)`, minted here beside `load_notices`. A kit
+  imports no sibling kit (TOOL-dGroundRules-1 §4, PLAY-dOrderedCharter-7 §4), so the count is runlog's
+  verb `python <runlog kit>/runlog.py orientation --transcript <path> --json`, minted here, printing
+  that mapping as one JSON object. The two loaders share one subprocess run, `run_runlog_verb`, lifted
+  out of `load_notices`: the kit found by `resolve_kit_dir("runlog", "runlog.py", KIT_DIR)`, under unit
+  3 S4's bound. With no runlog kit resolved, or a verb exit other than 0, `calls` stays `None`, one
+  `calls unread: ` note says why, and no later transcript is classed, which is `load_notices`' own rule.
+  An agent with no transcript file keeps `None` too. An agent whose `calls` is `None` gets no class row.
+  Observed by AC3.
 - **S3** — Answered calls from the hook's records: unit 6's reader `read_answered_calls(root,
   session_id)` (`tools/roles/roles_lib.py`, J12), returning `(records, malformed)` or `None`, over the
   session the agents ran in, each record counted for its `agent_id` by its `verdict` into the classes
@@ -63,7 +69,14 @@ runlog's extractor, which R3-F names as the classifier, has no such class.
   `notice-security` and `notice-failure`. `load_agent_transcript` answers that key `None`;
   `tools/roles/handoff.py#print_agent_lines` fills it for each returned agent with the pairs its call
   came back with and those of its own transcript, together. So the count is taken after that fill, and
-  the call's pairs are never added to it again. Observed by AC5.
+  the call's pairs are never added to it again. As built, that fill leaves a list even where nothing
+  was read, so this unit makes it leave `None` in three cases: a `notices unread: ` note stands once
+  the agent's own transcript was asked for; the agent has no transcript file; or `notices.record` reads
+  `none`, under which the verb exits 0 before it opens the transcript (§8 F7). The key is read through
+  `tools/roles/roles_lib.py#read_policy_setting` with its default, and only where no such note stands.
+  `None` is a transcript not read and writes no notice row; a list, an empty one included, is one that
+  was read and writes both rows. The `returned` line's suffix is rendered from the pairs held, as
+  before. Observed by AC5.
 - **S5** — The metrics file: `write_role_metrics(root, memory_root, build, rows)` in
   `tools/roles/handoff.py`, beside `write_agent_ledger` (`handoff.py:755`) and on its rules: the one
   file under `<MEMORY_ROOT>/builds/<build>/build/` whose name ends `-role-metrics.tsv`, else one
@@ -145,19 +158,23 @@ gov-builder	-	-	af00aa11bb22cc33d	content	57
 ```
 
 Class values, a closed list in `handoff.py`: the four of S1, `answered-refused`, `answered-warned`,
-`answered-recorded`, `hook-failed`, `notice-security`, `notice-failure`. Every agent written gets its
-four orientation rows, zeros included, so a missing row means "not measured" and never "none".
+`answered-recorded`, `hook-failed`, `notice-security`, `notice-failure`. The rows of a source are
+written together, zeros included, and only where that source was read for the agent: the four
+orientation rows where `calls` is a mapping (S2), the four answered rows where the session has a record
+file (S3), the two notice rows where `notices` is a list (S4). So a missing row means "not measured"
+and never "none", and a 0 means the source was read and held none. An agent left without a row gains it
+at the next `--write` that reads the source, since S5 adds a row once per `agent · class`.
 
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `derive_orientation_class` | function, `extract.py` | `py.function`, OK |
-| `write_role_metrics` | function, `handoff.py` | `py.function`, OK |
+| `write_role_metrics`, `load_orientation_calls`, `run_runlog_verb` | functions, `handoff.py` | `py.function`, OK |
 | `orientation` | verb, `runlog.py` | no verb cell is declared |
 | `ORIENTATION_CLASSES`, `ORIENTATION_GIT_STATE`, `ORIENTATION_LOCATE_RE`, `ORIENTATION_METHOD_RE` | constants, `extract.py` | no constant cell is declared |
-| `METRICS_TAIL = "-role-metrics.tsv"`, `METRIC_CLASSES` | constants, `handoff.py` | no constant cell is declared |
-| the key `calls` of `load_agent_transcript`'s return | dict key | none |
+| `METRICS_TAIL = "-role-metrics.tsv"`, `METRIC_CLASSES`, `CALLS_UNREAD = "calls unread: "` | constants, `handoff.py` | no constant cell is declared |
+| the key `calls` of `load_agent_transcript`'s return, `None` until `print_agent_lines` fills it | dict key | none |
 
 ### Migration
 
@@ -192,10 +209,12 @@ Live at landing, on the bookkeeping step that already writes the ledger.
 
 - security — no new surface: the counts come from transcripts `agents` already reads, and S1 keeps no
   command text, so no secret in a call reaches the file.
-- perf / scale — one extra pass over each agent's `tool_use` blocks, which `load_agent_transcript`
-  already walks; the file grows by at most eleven rows per agent.
-- error / empty / loading states — no runlog kit: no class rows, a note; no answered-call record: no
-  answered rows, a note; no loop kit: `matrix unarmed`.
+- perf / scale — one run-log process per returned agent for S2's verb, beside unit 3 S4's, each under
+  that unit's bound and none started after a first unread one; no process where a stop hook reads. The
+  file grows by at most ten rows per agent.
+- error / empty / loading states — no runlog kit: no class rows and no notice rows, a note for each;
+  `notices.record` at `none`: no notice rows; no answered-call record: no answered rows, a note; no loop
+  kit: `matrix unarmed`.
 - observability — this unit is observability: per-agent rows a reader sums by role and item.
 - risks — the locate and method alternations name gov's own documents; an adopter's differently named
   method files count as `content`, as the instrument would have counted them.
@@ -220,11 +239,14 @@ Live at landing, on the bookkeeping step that already writes the ledger.
   Red when: a ported alternation drops a branch, so a call the baseline counted as orientation now
   counts as content.
   fixture: the instrument exists only inside the record; the pass extracts it, never edits it.
-- **AC3** — When `python -c` calls `handoff.load_agent_transcript` on a scratch transcript holding
-  two `Read` calls of method documents and one `Bash` `git log`, `calls` reads `method` 2 and `state`
-  1, and `python tools/runlog/runlog.py orientation --transcript <it> --json` prints the same counts;
-  with `resolve_kit_dir` pointed at a scratch tree holding no runlog kit, `calls` is `None`.
-  Red when: the count is taken from runlog's `cls`, so both reads count `read`.
+- **AC3** — When `python -c` calls `handoff.load_orientation_calls` on a scratch transcript holding
+  two `Read` calls of method documents and one `Bash` `git log`, it returns `method` 2 and `state` 1,
+  and `python tools/runlog/runlog.py orientation --transcript <it> --json` prints the same counts;
+  `handoff.load_agent_transcript` on the same file answers `calls` as `None`; and with
+  `resolve_kit_dir` pointed at a scratch tree holding no runlog kit, `load_orientation_calls` returns
+  `None` and leaves one `calls unread: ` note.
+  Red when: the count is taken from runlog's `cls`, so both reads count `read`, or
+  `load_agent_transcript` fills the key itself, so a stop hook's read starts a second process.
 - **AC4** — When `handoff.py agents --handoff <h> --session <s> --write` runs in a scratch adopter
   holding the roles kit, a build with one rendered handoff `<h>`, and a session transcript `<s>` whose
   one `Agent` call spawns `gov-builder` with that handoff's marker and returns, beside a planted
@@ -234,10 +256,15 @@ Live at landing, on the bookkeeping step that already writes the ledger.
   the missing record.
   Red when: a refused attempt is dropped, so `refuse` reads as zero answered calls.
   fixture: the scratch adopter, handoff, transcript and record are built by the pass under `%TEMP%`.
-- **AC5** — When the AC4 fixture's transcript carries one planted security notice for the agent,
-  its `notice-security` row reads 1 and `notice-failure` reads 0.
+- **AC5** — When the AC4 adopter also holds the policy and run-log kits and its committed policy sets
+  `notices.record = "security-and-failures"`, and the transcript carries one planted security notice
+  for the agent, its `notice-security` row reads 1 and `notice-failure` reads 0. With the metrics file
+  removed and the same run made once with the run-log kit gone and once with `notices.record` unset, so
+  at its default `none`, the agent has no `notice-` row either time.
   Red when: a notice persisted with the return is never counted, or is counted once from the key and
-  again from its call.
+  again from its call; or a transcript that was not read writes its notice rows at 0, as one that was
+  read and held none does.
+  fixture: the policy file is committed, since `policy.py get` reads the landed revision.
 - **AC6** — When `python -c` calls `handoff.write_role_metrics` twice with the same rows for a
   scratch build, the file's name ends `-role-metrics.tsv`, it holds the header and each row once, and
   the second call's note reads `0 row(s) added`; with a second `-role-metrics.tsv` planted, it raises
@@ -289,7 +316,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC7 · arm 9's sessio
   of a sibling kit, which PLAY-dOrderedCharter-7 §4 (`:202-205`, "A kit may not import a sibling kit")
   rules out; the rule is not only about copies. RESOLVED (agent, 2026-10-28, delegated): (b), S2's
   `runlog.py orientation`, rung 1, PLAY-dOrderedCharter-7 §4, beside unit 3 S4's `notices` verb and
-  in the shape TOOL-dFurnishedOrders-16 S2's `turns` gives the same kit. widens: none · relaxes: none
+  in the shape TOOL-dFurnishedOrders-16 S2's `turns` gives the same kit. The caller that runs the verb
+  is S2's `print_agent_lines`, never `load_agent_transcript`. widens: none · relaxes: none
 - **F4 — J14's row shape and the file's home.** Options: (a) J14's five columns, `role · item ·
   task-sha · class · count`, rows per role and item; (b) J14's columns plus `agent`, a row per agent
   and class, beside the agent ledger in `build/`, named on the ledger's rule. (a) cannot tell a second
@@ -310,6 +338,15 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC7 · arm 9's sessio
   build run re-grounds on `notice`, `read_answered_calls` and `derive_role_matrix` and stops this
   unit if any is still absent then; a marker without `item=` reads `-`, so S6 does not wait on
   TOOL-dBoundRoles-17. Rung 1, the build order the brief fixes. widens: none · relaxes: none
+- **F7 — How does the fill know a transcript went unread under `notices.record` at `none`?** There
+  `tools/runlog/runlog.py#cmd_notices` exits 0, prints nothing and says nothing, before it opens the
+  transcript, so its answer equals that of a transcript read and holding none. Options: (a)
+  `print_agent_lines` reads the key through `read_policy_setting`, as `handoff.py` reads its other
+  keys, and leaves `notices` `None` under `none`; (b) the verb says so on stderr, which puts one note on
+  every default run and has the roles kit match a sentence of another kit; (c) the rows are written at 0
+  and the docs say what a 0 means there, which breaks §4's rule that a missing row means "not measured".
+  Recommendation (a). RESOLVED (agent, 2026-12-22, delegated): (a). options: (a) > (b) · pick: (a) ·
+  admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -322,12 +359,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC7 · arm 9's sessio
   row 43; S4 follows unit 3's rev-3 S4.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` in Files touched trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.
 - rev-5 · 2026-12-22 · §2 S4, §3 Edges, §6 AC5 · S4 counts the key `notices` alone, after `print_agent_lines` fills it, since the filled value already holds the call's own pairs (`TOOL-dFurnishedOrders-3` S4 as built, read at `806c87f73c`); nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
+- rev-6 · 2026-12-22 · §2 S2, S4, §4 The rows, Inventory, §5, §6 AC3, AC5, §8 F3, F7 (new), §10 · held to `TOOL-dFurnishedOrders-3` S4 as built, read at `b6ef09dbfb`: `load_agent_transcript` answers `calls` as `None` and `print_agent_lines` fills it, so a stop hook's read starts no process; an unread transcript leaves `notices` `None` and writes no notice row, where the built fill leaves an empty list; AC5's fixture sets `notices.record`, whose default is `none`; and §5 counts ten rows per agent, the closed list's length; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.
 
 ## 10. Reuse audit
 
 The seams extended: `derive_tool_class` and its segment readers in `tools/runlog/extract.py`
-(`:372`, `:438`, `:479`, `:532`), whose in-memory contract S1 keeps; `load_agent_transcript`
-(`tools/roles/handoff.py:626`), which already walks every `tool_use` block of an agent's transcript;
+(`:372`, `:438`, `:479`, `:532`), whose in-memory contract S1 keeps; `load_notices`
+(`tools/roles/handoff.py#load_notices`), whose run of a run-log verb S2 lifts out for both loaders, and
+the key it fills, `None` in `load_agent_transcript`'s answer, whose shape `calls` takes;
 `write_agent_ledger` (`:755`), whose one-file-per-build rule and add-once keys S5 copies; and
 `print_agent_lines` (`:808`), whose `--write` step S6 joins; runlog's verb table
 (`tools/runlog/runlog.py:497-564`) for S2's verb; and unit 9 S4's `matrix --json` for S7. `python tools/codebase-map/reuse_lookup.py
