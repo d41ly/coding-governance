@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 300 bound to this build, across 4 record folder(s).
+Records: 306 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -250,11 +250,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 89 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
-| deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 152 more under build/ |
+| deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 157 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md` and 8 more under build/ |
 | widen | `2026-12-22-build-TOOL-dFurnishedOrders-8-widen-1.md`, `2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2.md` and 7 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dFurnishedOrders-5-1-acceptance-ledger.md` and 9 more under build/ |
+| logs | `2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dFurnishedOrders-5-1-acceptance-ledger.md` and 10 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->

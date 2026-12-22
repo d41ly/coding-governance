@@ -6051,6 +6051,8 @@ def check_retired_args_step(tmp: pathlib.Path,
     file hits.
     TOOL-dFurnishedOrders-36 AC1: nor a kit's own suites, on a third target whose receipt names none of them. The
     failing case: the suite subtraction dropped, so the suite hits.
+    TOOL-dFurnishedOrders-40 AC1 AC2 AC3: a kit home is the one gov declares, never where a receipt row landed.
+    The failing case: each row's directory taken as a home, the root included, which hides the adopter's suite.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6146,10 +6148,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     step_py = shipped
 
     kit, suite_call = f"{PFX}{KIT_NAMES['workflows']}", '// unattended-unit.js\n{"checklist": "CK", "prebuild": true}\n'
-    rows = [{"path": f"{kit}/unattended-unit.js", "role": "engine", "source": f"{kit}/unattended-unit.js"},
-            {"path": "seeded.conf", "role": "seed", "source": f"{kit}/seeded.conf"}]
+    rows = [{"path": f"{kit}/unattended-unit.js", "role": "engine", "kit": "review-harness"},
+            {"path": "seeded.conf", "role": "seed", "kit": "review-harness"}]
     t = build_target(tmp, None, "ra-suites", {
-        ".governance/install.json": json.dumps({"files": rows}), rows[0]["path"]: suite_call,
+        ".governance/install.json": json.dumps({"prefix": PFX or ".", "files": rows}), rows[0]["path"]: suite_call,
         f"{kit}/unattended-build.test.sh": suite_call})
     for key in ("checklist", "prebuild"):
         w = run_step("witness", key)
@@ -6170,6 +6172,34 @@ def check_retired_args_step(tmp: pathlib.Path,
           "every kit home stays, though a receipt row landed at the target's root",
           "2 kit suite(s)" in w.stdout and f"{own}:2 " in w.stdout
           and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+
+    landed = [rows[0], {"path": "pyproject.toml", "role": "merged", "kit": "pytest-parallel-guardrails"},
+              {"path": ".process-monitor.conf", "role": "seed", "kit": "process-monitor"}]
+    flat = [{"path": "check-wiring.sh", "role": "engine", "kit": "check-wiring"}]
+    outside = ".claude/workflows"
+    moved = [{"path": f"{outside}/drift-audit-code.js", "role": "engine", "kit": "review-harness"}]
+    for ac, prefix, held_rows, mine, suites, why in (
+            ("AC1", PFX or ".", landed, "scripts/run.test.sh", 1, "merged and seed rows landed at the root"),
+            ("AC2", ".", flat, "mine.test.sh", 0, "a flat entry is installed at the root"),
+            ("S3", "vendor", [{**flat[0], "path": "vendor/check-wiring.sh"}], "vendor/mine.test.sh", 0,
+             "a flat entry is installed at that prefix"),
+            ("S3-root", ".", flat, f"{PFX}mine.test.sh", 0, "a flat entry's home in gov is a directory of that name"),
+            ("AC3", PFX or ".", moved, f"{outside}/mine.test.sh", 0, "a kit's row landed beside it")):
+        files = {r["path"]: "" for r in held_rows}
+        if suites:
+            files[f"{kit}/unattended-build.test.sh"] = suite_call
+        t = build_target(tmp, None, f"ra-home-{ac.lower()}", {
+            **files, ".governance/install.json": json.dumps({"prefix": prefix, "files": held_rows}), mine: call})
+        w = run_step("witness", "checklist")
+        check(f"[dFO-40 {ac}] an adopter's suite is named, and it alone, though {why}",
+              w.returncode == 1 and f"{mine}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout
+              and f"{suites} kit suite(s)" in w.stdout, w.stdout + w.stderr)
+        if ac == "AC2":
+            write_tracked(".governance/deploy.toml", '[kit.check-wiring]\nprefix = "a b"\n')
+            w = run_step("witness", "checklist")
+            check("[dFO-40 AC2] a prefix the engine refuses refuses the step, naming its key, before any scan",
+                  w.returncode == 1 and "kit.check-wiring.prefix" in w.stderr and "scanned" not in w.stdout,
+                  w.stdout + w.stderr)
 
 
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
