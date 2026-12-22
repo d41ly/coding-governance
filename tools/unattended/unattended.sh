@@ -106,7 +106,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.155 # gov:kit unattended@1.155 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.156 # gov:kit unattended@1.156 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -11019,7 +11019,8 @@ verb_abort() { # slug · reason · code
     return 1
   fi
   # TOOL-dDerivedDocket-24 S7 - "the red is outside the mandate" is the same claim an override on
-  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED, on
+  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED or
+  # ENVIRONMENT, on
   # a bar that ran at HEAD over a clean tree that did not move.
   if [ "$code" = gate-red-out-of-scope ]; then
     check_inherited_override "$rel" "--abort --code gate-red-out-of-scope" || return 1
@@ -11182,7 +11183,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   fi
   # TOOL-dDeclaredLoop-17 S5 - THE RED ATTRIBUTION JOINED TO THE HOLD. `inherited-red` is a claim about
   # the bar, so the runner's attribution decides it and never the code the run types: the record the
-  # `gates-run` fact names must read every red leg INHERITED, under the `record-only` tie, because the
+  # `gates-run` fact names must read every red leg INHERITED or ENVIRONMENT, under the `record-only` tie, because the
   # hold line the close prints has the run commit its staged records before it holds.
   if [ "$code" = inherited-red ]; then
     check_inherited_override "$rel" "--hold --code inherited-red" record-only || return 1
@@ -14168,7 +14169,7 @@ run_verdict_route() { # run dir · slug
 #   the verdict reads tree_moved yes                  moved   UNMET, naming the move
 #   no usable record (see below)                      none    UNMET exactly as before this unit
 #   every row's `blocks` reads pass, at any age        land    MET, a gates-inherited fact
-#   every red INHERITED, one reading block             hold    UNMET, the hold line
+#   every red INHERITED or ENVIRONMENT, one blocking   hold    UNMET, the hold line
 #   anything else                                      other   UNMET, the attribution lines
 #
 # A USABLE RECORD is a RED verdict with no wall breach and `tree_moved no`, beside an attribution
@@ -14177,11 +14178,13 @@ run_verdict_route() { # run dir · slug
 # `verdict.blocks` value this driver handed it (TOOL-dWitnessedBar-3 S5); anything but `pass` blocks.
 # THE AGE DECIDES NO ROW (TOOL-dUnstuckLanding-16 S3): an aged leg, and one whose age is unproven,
 # land like any other. GR_AGED names the legs whose age reads `aged` — never an unproven one, since
-# nothing proves it aged — for the BLOCKER escalation and the MET line.
-GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
-read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comma-joined) and GR_WHY
+# nothing proves it aged — for the BLOCKER escalation and the MET line. GR_ENV names the ENVIRONMENT
+# legs, green at R and at their own commit in a clean checkout (TOOL-cFencedWalk-1), for the same line;
+# `write_inherited_asks` files none for them, because no commit at R owns one.
+GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
+read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS, GR_AGED and GR_ENV (comma-joined) and GR_WHY
   local d=$1 pol=$2 v tm fl wb n=0 inh=0 pass=0 leg ver age blk
-  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
+  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
   if [ -z "$d" ] || [ ! -f "$d/verdict" ]; then
     GR_WHY="the bar left no run record under the id this driver pinned"; return 0
   fi
@@ -14202,7 +14205,10 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
     n=$((n + 1)); GR_LEGS="$GR_LEGS${GR_LEGS:+,}$leg"
     [ "$blk" = pass ] && pass=$((pass + 1))
     [ "$age" = aged ] && GR_AGED="$GR_AGED${GR_AGED:+,}$leg"
-    [ "$ver" = INHERITED ] && inh=$((inh + 1))
+    case "$ver" in
+      INHERITED)   inh=$((inh + 1)) ;;
+      ENVIRONMENT) inh=$((inh + 1)); GR_ENV="$GR_ENV${GR_ENV:+,}$leg" ;;
+    esac
   done < "$d/attribution"
   if [ "$n" = 0 ] || [ "$n" != "${fl:-}" ]; then
     GR_WHY="the attribution names $n red leg(s) and the verdict counts ${fl:-none} failed"; return 0
@@ -14210,7 +14216,7 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
   if [ "$pass" = "$n" ]; then GR_STATE=land; return 0; fi
   if [ "$inh" = "$n" ]; then GR_STATE=hold; return 0; fi
   GR_STATE=other
-  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED, so this red is the run's to fix"
+  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED or ENVIRONMENT, so this red is the run's to fix"
   return 0
 }
 
@@ -14283,7 +14289,7 @@ print_gate_backstop() { # where the bound came from -> the line, from GB_SUM and
 }
 
 # ---- THE AUTO-FILE, DARK UNTIL `ASKS_CMD` IS DECLARED. S10.
-# Every INHERITED leg gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
+# Every leg that passes but an ENVIRONMENT one gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
 # and a KEEP row, in the grammar the memory-tree kit's parser reads. This driver is shell and has no
 # declared route to that kit's Python renderers, so it writes the rows in their grammar and has the
 # parser, reached through `ASKS_CMD` in call shape 1 with no `--at` (the rows are staged and exist at
@@ -14690,6 +14696,7 @@ write_inherited_asks() { # slug · R · run dir
   # has an owner on the record. Its text names the class, `inherited red` for an INHERITED one.
   while IFS=$'\t' read -r leg ver _ _ _ age own8 ownid blk _; do
     [ "$blk" = pass ] || continue
+    [ "$ver" != ENVIRONMENT ] || continue   # no commit at R owns it (TOOL-cFencedWalk-1)
     cls=${ver,,}
     # THE SEV OWED: BLOCKER for an aged leg, HIGH for every other one, an unproven age included.
     sev=HIGH; [ "$age" = aged ] && sev=BLOCKER
@@ -15055,7 +15062,7 @@ write_pin_ask() { # slug · R -> at most one line: the slot's state, or the ask 
 # ---- S7: THE TWO ESCAPE ROUTES, BACKED BY THE ATTRIBUTION OR REFUSED.
 # `--close --override gates-green` and `--abort --code gate-red-out-of-scope` are the two ways a run
 # can say "that red is not mine" without the bar agreeing. Both are refused unless the attribution
-# record the `gates-run` fact names reads EVERY red leg INHERITED, and it counts only when its header
+# record the `gates-run` fact names reads EVERY red leg INHERITED or ENVIRONMENT, and it counts only when its header
 # shows `head` equal to HEAD and `tree_clean yes` and its verdict shows `tree_moved no`. An override
 # runs no bar — the item is skipped — so the record is always an EARLIER one, and those three fields
 # are what tie it to the tree being closed: an all-INHERITED record from before the run committed its
@@ -15093,13 +15100,13 @@ check_inherited_override() { # run-state file · the verb as the refusal names i
       while IFS=$'\t' read -r leg ver _; do
         [ -n "$leg" ] || continue
         n=$((n + 1))
-        [ "$ver" = INHERITED ] || { why="its attribution reads $leg $ver"; break; }
+        case "$ver" in INHERITED|ENVIRONMENT) : ;; *) why="its attribution reads $leg $ver"; break ;; esac
       done < "$d/attribution"
       [ -n "$why" ] || [ "$n" -gt 0 ] || why="its attribution record names no red leg"
     fi
   fi
   [ -z "$why" ] && return 0
-  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
+  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
   return 1
 }
 
@@ -15236,7 +15243,7 @@ write_gates_staged() { # the bar's run record dir · paths staged beside the rec
 # TOOL-dUnstuckLanding-13 S3 - THE ATTRIBUTION GUARD ON `owner-landing`. "Only the landing remains"
 # is a claim about the bar, so it is backed by the bar's own record: a GREEN verdict tied to this
 # tree is admitted here, and anything else - a red, an untied or dirty bar, no bar at all - goes to
-# `check_inherited_override`, whose fail 83 admits only an all-INHERITED red. An OWN red is the
+# `check_inherited_override`, whose fail 83 admits only a red whose every leg is INHERITED or ENVIRONMENT. An OWN red is the
 # run's to fix, never a finished landing waiting for an owner. WHAT IT DOES NOT BUY is what that function's header states: the run
 # writes both records under its own uid.
 check_handoff_bar() { # run-state file -> 0 when owner-landing is admitted; 1 after fail 83
@@ -16632,7 +16639,7 @@ dod_met() { # slug · run-state file · item · checker
           # TOOL-dDerivedDocket-24 S6 - THE DECISION TABLE over this bar's own record;
           # `read_gates_record` states it, first matching row wins. Every red row reading `pass`, at
           # any age, is MET (TOOL-dWitnessedBar-3 S5, TOOL-dUnstuckLanding-16); every red INHERITED
-          # and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
+          # or ENVIRONMENT and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
           # UNMET with the attribution lines. The MET line names the aged legs, whose asks are BLOCKER.
           # TOOL-dWitnessedBar-3 S6 - every red bar read here is ROUTED first, its routing record
           # written beside the attribution, each route printed.
@@ -16669,9 +16676,10 @@ dod_met() { # slug · run-state file · item · checker
             land|hold|other)
               # S10 - an owner on the record for every red that passes, on every path whose record is usable.
               write_inherited_asks "$slug" "$_gr" "$_gdir"
+              _grenv=""; [ -z "$GR_ENV" ] || _grenv="ENVIRONMENT, green at its own commit in a clean checkout: $GR_ENV"
               if [ "$GR_STATE" = land ]; then
                 GG_RUN_FACT="$_gid ${_gh:0:8}"
-                GG_INH_FACT="${_gr:0:8} $GR_LEGS"
+                GG_INH_FACT="${_gr:0:8} $GR_LEGS${GR_ENV:+ · ENVIRONMENT $GR_ENV}"
                 write_gates_staged "$_gdir" "$WI_STAGED"
                 if [ -z "$GP_MAX_AGE" ]; then
                   _gesc="no age bound is declared, so no leg is aged and nothing is escalated"
@@ -16680,14 +16688,14 @@ dod_met() { # slug · run-state file · item · checker
                 else
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
-                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}${_grenv:+; $_grenv}; $_gesc"
                 check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi
               if [ "$GR_STATE" = hold ]; then
                 # TOOL-dDeclaredLoop-17 S6: the hold's join reads this set, as the hand-off's does.
                 write_gates_staged "$_gdir" "$WI_STAGED"
-                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED; verdict.blocks=$GP_POLICY"
+                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED${_grenv:+ or $_grenv}; verdict.blocks=$GP_POLICY"
                 DOD_OUT="hold · inherited-red · until probe gate · $_hold"
                 [ -z "$GR_WHY" ] || DOD_OUT="$DOD_OUT"$'\n'"  $GR_WHY"
                 DOD_OUT="$DOD_OUT"$'\n'"  commit the staged records, push the branch, reap the keepalive, then: bash $DRIVER_ARGV0 --hold $slug --code inherited-red --until \"probe gate\" --reason \"$_hold\" --reaped <the keepalive id you deleted>"

@@ -4098,6 +4098,11 @@
       "file": "tools/runtime/breaker.py"
     },
     {
+      "id": "build_env_fixture",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "build_ev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -17476,6 +17481,11 @@
       "id": "derive_context_window",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_control_verdict",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
     },
     {
       "id": "derive_converted_text",
@@ -32883,6 +32893,11 @@
       "file": "tools/run-gates/adopt-run-gates.sh"
     },
     {
+      "id": "read_declared_gate_cmd",
+      "kind": "function",
+      "file": "tools/run-gates/post-merge.sh"
+    },
+    {
       "id": "read_declared_keys",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -40651,6 +40666,11 @@
       "id": "read_tree_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_tree_files",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt-memory-tree.sh"
     },
     {
       "id": "read_tree_fingerprint",

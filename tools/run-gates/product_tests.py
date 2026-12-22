@@ -471,7 +471,6 @@ def write_fixture_repo(top, value, level, pytest_table):
     pathlib.Path(top, ".governance", "policy.toml").write_bytes(f'[tests]\nproduct = "{value}"\n'.encode("utf-8"))
     if pytest_table:
         pathlib.Path(top, "pyproject.toml").write_bytes(MARKERS.encode("utf-8"))
-    run_git(top, "init", "-q", "-b", "main")
     run_git(top, "add", "-A")
     run_git(top, "commit", "-q", "--no-verify", "-m", "fixture")
     rc, out = leg_factory.run_write(top)

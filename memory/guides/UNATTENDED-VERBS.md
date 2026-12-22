@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.155 -->
+<!-- gov:kit unattended@1.156 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -998,7 +998,7 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   because a job still firing into a held run re-dispatches its units at the next tick, and a
   process the slug's driver recorded still alive once its orphans are reaped. `--code inherited-red`
   is the red attribution's to decide, never the run's: it is refused, check 83, unless the attribution
-  record of the bar the `gates-run` fact names reads every red leg INHERITED on this tree, the
+  record of the bar the `gates-run` fact names reads every red leg INHERITED or ENVIRONMENT on this tree, the
   run-state file and the paths that close staged excepted, as `--handoff --code owner-landing` is. One
   exception to the published-tip clause: under `--code platform-unavailable`, and only when the
   remote does not ANSWER, it accepts the unpublished tip and records it as `hold-unpushed`. In the
@@ -1016,7 +1016,8 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `owner`, so every refusal a hold makes applies and no durable restart is owed, and it is the only
   producer of the two hand-off codes, which `--hold` refuses. It adds the landing recipe as a
   `handoff` row the owner is shown, and `units-at-landing` and `asks-at-landing` as `--close` writes
-  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED;
+  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED
+  or ENVIRONMENT;
   `owner-decision` is refused, check 91, over a record whose every decision row is picked or answered: it
   needs one still OPEN, withheld or legacy, or a pick the owner overruled. The contract is `UNATTENDED-STOPS.md` §2 and §4.
   The recipe's last command is `--settle`, through this kit's own repo-relative path. After its
@@ -1677,10 +1678,10 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
 7. **An INHERITED red is not yours to override.** Under `land`, the kit default, an inherited-only
-   red is met at any age, and a leg older than the age bound has its ask filed BLOCKER; under a
+   red is met at any age, an ENVIRONMENT leg counting as inherited and getting no ask, and a leg older than the age bound has its ask filed BLOCKER; under a
    declared `park` the item prints the inherited-red hold, and the Skill's hold routing applies.
    `--override gates-green` and `--abort --code gate-red-out-of-scope` are refused unless every red
-   leg reads INHERITED at HEAD. You may instead ABSORB the red on
+   leg reads INHERITED or ENVIRONMENT at HEAD. You may instead ABSORB the red on
    `UNATTENDED-STOPS.md` §13's four conditions, in a commit of its own.
 8. **An override names its item and a reason, one pair per unmet item**:
    `--close <slug> --override <item> --reason "<why>"`, repeated. A `--override` without its own
@@ -1772,7 +1773,7 @@ and the one step left is the owner's: the landing itself, from a node that may n
 order only the owner sets, or an act that list withholds and the landing needs. `ABORTED` means
 DISCARD, and a run whose work then lands anyway leaves a record that contradicts git for good.
 `owner-landing` means nothing to decide, and is refused unless the last bar the record names reads
-GREEN on this tree or every red leg reads INHERITED: an OWN red is yours to fix. `owner-decision`
+GREEN on this tree or every red leg reads INHERITED or ENVIRONMENT: an OWN red is yours to fix. `owner-decision`
 means an open decision stands first, the withheld act the landing needs or a `policy` row holding the
 whole build, and it is refused over a record holding none open; a unit an open row holds is deferred
 and the rest landed instead. A hand-off is a hold with the condition fixed at `owner`, so everything

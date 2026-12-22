@@ -31,6 +31,7 @@ TOOL-dWitnessedBar-30. `<run dir>` is one run record of the runner,
            CONTENDED           block   quiet-rerun    contended
            DEAD PROBE, -       block   probe-repair   dead-probe
            INHERITED           block   fix-unit       inherited
+           ENVIRONMENT         block   probe-repair   dead-probe
            any                 pass    ask            non-blocking
 
          The record writes the route word, never the outcome; nothing checks the join (§8 F9). Prints
@@ -221,7 +222,7 @@ SAY = "verdict-flow"
 BOUND = 120  # seconds, each subprocess
 ROUTES = ("flakes", "attribute", "quiet-rerun", "probe-repair", "fix-unit", "ask")
 NEXTS = ("fix-pass", "new-unit")
-CLASSES = ("OWN", "MIXED", "CONTENDED", "INHERITED", "DEAD PROBE")
+CLASSES = ("OWN", "MIXED", "CONTENDED", "INHERITED", "ENVIRONMENT", "DEAD PROBE")
 RED_ROUTE_KEY = "verdict.red-route"
 RED_ROUTE_DEFAULT = "fix-pass-or-design"
 RED_ROUTES = {"fix-pass-or-design": {"code-miss": "fix-pass", "spec-wrong": "new-unit"},
@@ -1313,17 +1314,23 @@ def run_fixture_route():
         # One row per class under own-only, the `blocks` word as the table writes it.
         att = [(leg, cls, "1", "0", r, "-", "-", "-", blocks, "planted")
                for leg, cls, blocks in (("o", "OWN", "block"), ("m", "MIXED", "pass"), ("c", "CONTENDED", "pass"),
-                                        ("i", "INHERITED", "pass"), ("d", "DEAD PROBE", "block"))]
-        run = write_run(root, att, ["o", "m", "c", "i", "d", "gone"], 6)
+                                        ("i", "INHERITED", "pass"), ("e", "ENVIRONMENT", "pass"),
+                                        ("d", "DEAD PROBE", "block"))]
+        run = write_run(root, att, ["o", "m", "c", "i", "e", "d", "gone"], 7)
         rc, lines = cmd_route(run)
         out += lines
-        want = {"o": "attribute", "m": "ask", "c": "ask", "i": "ask", "d": "probe-repair", "gone": "probe-repair"}
+        want = {"o": "attribute", "m": "ask", "c": "ask", "i": "ask", "e": "ask", "d": "probe-repair", "gone": "probe-repair"}
         got = {f[0]: f[3] for f in read_routing(run)}
         for leg, route in want.items():
             if got.get(leg) != route:
                 bad.append(f"leg {leg} routed {got.get(leg)}, planted to read {route}")
-        if len(got) != 6:
-            bad.append(f"the routing record holds {len(got)} rows and the verdict counts 6 failed")
+        # The class too: one dropped from CLASSES reads `-` and can keep its route (TOOL-cFencedWalk-10).
+        classes = {f[0]: f[1] for f in read_routing(run)}
+        for row in att:
+            if classes.get(row[0]) != row[1]:
+                bad.append(f"leg {row[0]} classed {classes.get(row[0])}, planted {row[1]}")
+        if len(got) != 7:
+            bad.append(f"the routing record holds {len(got)} rows and the verdict counts 7 failed")
         if rc != 0:
             bad.append(f"route exited {rc}")
     return out, bad

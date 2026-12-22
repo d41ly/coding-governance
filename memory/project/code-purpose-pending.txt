@@ -3411,6 +3411,7 @@ tools/process-monitor/leak_shapes.py::run_conf_unreadable	none	1	a052fc6b1c3de8f
 tools/process-monitor/leak_shapes.py::run_heartbeat_missing.run_hook	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/leak_shapes.py::run_pool.print_locked	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/leak_shapes.py::run_pool.run_one	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/process-monitor/leak_shapes.py::run_pool.run_roomed	none	1	6495fafed174398db802471fe4db9ed56eea0fb7	seeded
 tools/process-monitor/leak_shapes.py::run_pool.set_stopped	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/leak_shapes.py::run_row_end.check_exited	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/leak_shapes.py::run_truth	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

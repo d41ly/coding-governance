@@ -1291,6 +1291,39 @@ fi
 # every adopter's legs receive from a hook that ships verbatim, and `PATH` stays inherited either
 # way, so that class is open and is the owner's to decide.
 bar_class=""
+# >>> read_declared_gate_cmd -- canonical copy: .githooks/pre-push; the run-gates kit's post-merge.sh carries it byte-identical (gated)
+# read_declared_gate_cmd <conf text> — the GATE_CMD a `.unattended.conf` declares, PARSED and never
+# sourced (TOOL-cFencedWalk-7). Sets DG_CMD to the last `GATE_CMD=` value, empty when none is
+# declared, and returns 0; or sets DG_WHY naming the line and returns 1. The unattended driver SOURCES
+# this file, so a conf is admitted only where the two must agree (TOOL-cFencedWalk-10): every line that
+# is neither blank nor a comment is ONE column-0 assignment of a value sourcing reads literally, which is
+# a double-quoted string with no `$`, backtick, backslash or `"` inside, a single-quoted string, or one
+# unquoted word, then at most a comment. Whatever key a line sets, any other line refuses: an `if`, a
+# heredoc, a continuation or an `eval` can move GATE_CMD with no line this reader could tell it by.
+read_declared_gate_cmd() {
+  local line v re='^([A-Za-z_][A-Za-z0-9_]*)=("[^"$`\\]*"|'"'[^']*'"'|[A-Za-z0-9_./:,@%+=-]*)([[:space:]]+#.*|[[:space:]]*)$'
+  DG_CMD=""; DG_WHY=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
+    if ! [[ "$line" =~ $re ]]; then
+      DG_WHY="a line of .unattended.conf is in a shape this reader does not apply: $line"; return 1
+    fi
+    [ "${BASH_REMATCH[1]}" = GATE_CMD ] || continue
+    v=${BASH_REMATCH[2]}
+    case "$v" in \"*|\'*) v=${v:1:${#v}-2} ;; esac
+    DG_CMD=$v
+  done <<< "$1"
+  return 0
+}
+# <<< read_declared_gate_cmd
+# read_declared_bar <sha> — the parser above over `.unattended.conf` at <sha>: DG_CMD and rc 0, or
+# DG_WHY and rc 1. An absent file reads as no declaration. ONE reader, for the declared arm below and
+# for the default bar (TOOL-cFencedWalk-2). It used to EVAL the file, which ran a pushed commit's own
+# shell before the hook refused a push of a commit that is not checked out (TOOL-cFencedWalk-7).
+read_declared_bar() {
+  read_declared_gate_cmd "$(git show "$1:.unattended.conf" 2>/dev/null)"
+}
 check_bar_command() { # knob name · command · sha its scripts must be tracked at · [declared] -> rc 0 with bar_class, bar_path and bar_blob, or rc 1 printed with its headline in `why`
   local knob=$1 cmd=$2 at=$3 _n=0
   bar_path=""; bar_blob=""
@@ -1324,9 +1357,9 @@ check_bar_command() { # knob name · command · sha its scripts must be tracked 
   # AND THE VALUE, NOT ONLY ITS SCRIPT (closing review round 1 M1). Every check above passes any
   # tracked, clean script, and a library under the kit root that only defines a function is one: it
   # exits 0, so it is `true` with extra steps. With `declared`, the value has to be this kit's own runner or
-  # the `GATE_CMD` that `.unattended.conf` declares AT `$at`, read in a subshell the way the unattended
-  # driver sources that file, with an inherited `GATE_CMD` unset first so the environment cannot
-  # declare its own bar. A branch bar passes no `declared`: it can only add a refusal.
+  # the `GATE_CMD` that `.unattended.conf` declares AT `$at`, PARSED by `read_declared_bar` and never
+  # sourced, so neither the environment nor the file's own shell can declare a bar. A declaration in a
+  # shape the parser does not apply refuses. A branch bar passes no `declared`: it can only add a refusal.
   #
   # `.githooks/pre_push_bar_selftest.py` disables the program, option, working-copy and declared
   # arms in a copy of this file on every run and observes the evasions land. Its anchor is the
@@ -1337,7 +1370,13 @@ check_bar_command() { # knob name · command · sha its scripts must be tracked 
   # declared GATE_CMD when there is one, else the kit's own runner. The self-test pushes it back.
   _bar_ok="bash ${GATE_RUNNER:-<the kit runner, once the kit root resolves>}"
   if [ "${4-}" = declared ] && { [ -z "$GATE_RUNNER" ] || [ "$cmd" != "bash $GATE_RUNNER" ]; }; then
-    _bar_decl=$(unset GATE_CMD; eval "$(git show "$at:.unattended.conf" 2>/dev/null)" >/dev/null 2>&1 </dev/null; printf '%s' "${GATE_CMD-}")
+    if ! read_declared_bar "$at"; then
+      why="pre-push: REFUSING - $DG_WHY (at ${at:0:8})"
+      echo "$why" >&2
+      echo "  Write each line as one plain NAME=\"value\", single-quoted, or one bare word; or name this kit's runner as GOV_GATE_CMD in .githooks/gate-env.sh." >&2
+      return 1
+    fi
+    _bar_decl=$DG_CMD
     [ -n "$_bar_decl" ] && _bar_ok=$_bar_decl
   fi
   set -f                       # the value is a command line; glob-expanding it is never wanted
@@ -1463,6 +1502,26 @@ fi
 # The runner is vetted for the DEFAULT bar only: a declared bar is vetted by `check_bar_command`.
 [ -f "$top/.governance/install.json" ] \
   && check_reviewed_file .governance/install.json "$main_local" "names this hook's kit root and its default bar"
+# THE DECLARED BAR IS THE DEFAULT (TOOL-cFencedWalk-2, the owner's ruling). An unset GOV_GATE_CMD
+# used to mean the kit runner even where `.unattended.conf` declares the bar the repository grades
+# with, so an adopter whose declared bar carries argv the emitted rows withhold pushed on a red the
+# declared bar never shows. The default is a VALUE, assigned before anything reads the knob, so every
+# check below treats it as a set one and `check_bar_command`'s declared arm admits nothing new. A
+# declaration equal to this kit's runner, an empty one and an absent file leave the runner in place.
+# Only once the runner RESOLVED (TOOL-cFencedWalk-7): compared with an empty one, a declaration naming
+# the runner reads as another bar, and the "resolved nowhere" refusal below would never fire.
+if [ -z "${GOV_GATE_CMD:-}" ] && [ -n "$GATE_RUNNER" ]; then
+  if ! read_declared_bar "$main_local"; then
+    why="pre-push: REFUSING - $DG_WHY (at ${main_local:0:8})"
+    echo "$why" >&2
+    echo "  Write each line as one plain NAME=\"value\", single-quoted, or one bare word; or name this kit's runner as GOV_GATE_CMD in .githooks/gate-env.sh." >&2
+    write_refusal bar-refused "$why"; RUNLOG_CLEAN=1; exit 1
+  fi
+  if [ -n "$DG_CMD" ] && [ "$DG_CMD" != "bash $GATE_RUNNER" ]; then
+    GOV_GATE_CMD=$DG_CMD
+    echo "pre-push: bar — GOV_GATE_CMD is unset, so the bar is the GATE_CMD .unattended.conf declares at ${main_local:0:8}: '$GOV_GATE_CMD'"
+  fi
+fi
 [ -z "${GOV_GATE_CMD:-}" ] && [ -n "$GATE_RUNNER" ] \
   && check_reviewed_file "$GATE_RUNNER" "$main_local" "is the default bar this hook would run"
 
@@ -2842,11 +2901,11 @@ write_launcher_owner() { # kind, python, tether.py, [--detached] -> 0 always; PR
 # its wall unfired, and every failed leg's attribution row reads `pass` in its ninth field, the
 # runner's `blocks` under the value this hook handed it (TOOL-dWitnessedBar-3 S5), whatever its class
 # or its age column reads, attributed against the remote's own sha, one attribution row per failed
-# leg. Sets PP_LEGS, or PP_NOT naming the first condition that failed. It reads the record of the run
-# id pinned above and no other.
+# leg. Sets PP_LEGS and PP_ENV (the ENVIRONMENT legs among them, TOOL-cFencedWalk-1), or PP_NOT naming
+# the first condition that failed. It reads the record of the run id pinned above and no other.
 check_inherited_verdict() {
   local d=$1 v tm fl wb n=0 bad="" leg ver rsha blk
-  PP_LEGS=""; PP_NOT=""
+  PP_LEGS=""; PP_ENV=""; PP_NOT=""
   if [ ! -f "$d/verdict" ]; then
     PP_NOT="the bar left no verdict in its run record, so nothing says which legs failed"; return 1
   fi
@@ -2869,6 +2928,7 @@ check_inherited_verdict() {
     n=$((n + 1))
     PP_LEGS="$PP_LEGS${PP_LEGS:+, }$leg"
     if [ "$blk" != pass ]; then bad="$leg reads $ver and blocks"; break; fi
+    [ "$ver" != ENVIRONMENT ] || PP_ENV="$PP_ENV${PP_ENV:+, }$leg"
     if [ "$rsha" != "$main_remote" ]; then bad="$leg was attributed against ${rsha:0:8}, not the remote's ${main_remote:0:8}"; break; fi
   done < "$d/attribution"
   if [ -n "$bad" ]; then PP_NOT=$bad; return 1; fi
@@ -2966,6 +3026,7 @@ fi
 # exception, and the line says so.
 if [ "$rc" -ne 0 ] && [ -z "$SEL_NOT" ]; then
   if check_inherited_verdict "$gd/gate-run/$RUNLOG_GATE_RUN"; then
+    [ -z "$PP_ENV" ] || echo "pre-push: ENVIRONMENT legs are green at R and at the pushed commit in a clean checkout, so content the commit does not hold reds them: $PP_ENV"
     echo "pre-push: every red passes — landing under verdict.blocks $PP_POLICY: $PP_LEGS"
     rc=0
   else
