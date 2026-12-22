@@ -5741,7 +5741,7 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
 # an empty seed included, and `not-installed: <why>` where it was NOT read: RUN_CLAIMS not on, tested
 # before stdin is read, or the namespace read's own reason. An unread register is never `searched-empty`.
 # THE MEET: a subject `read_path_tokens` takes for a path meets a seed path when `overlaps` holds, the
-# containment of the write-set checks, so `tools/lib-extra/y` never meets `tools/lib`. Any other subject,
+# containment of the write-set checks, so `src/lib-extra/y` never meets `src/lib`. Any other subject,
 # a definition, a tag or a node fact, is counted `non-path` and handed nowhere until dTotalRecall's code
 # record gives it a path. A record with no `subject:` line, or whose ref ends in no 12 hex digits, the id
 # `derive_problem_id` writes and a return answers by, is counted `malformed`.

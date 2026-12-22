@@ -23703,7 +23703,7 @@ rm -rf "$LF"
 # ==================================================================================================
 # TOOL-dFurnishedOrders-20 — `--problems-for`, THE PROBLEMS WHOSE SUBJECT MEETS A SEED. Over the lease
 # fixture's origin and its clone c1 under RUN_CLAIMS on, with problems filed by the verb that files them:
-# a seed of `tools/lib` meets the subject inside it and neither the sibling `tools/lib-extra` nor `docs`
+# a seed of `app/src/lib` meets the subject inside it and neither the sibling `app/src/lib-extra` nor `docs`
 # (AC1); a tag subject is counted and not printed (AC2); an empty stdin over a register that was read is
 # `searched-empty`, and the switch off or an origin moved away `not-installed`, naming why (AC3). A record
 # with no subject and one whose ref ends in no 12 hex are counted malformed, and a row's text is the
@@ -23714,34 +23714,34 @@ rm -rf "$LF"
 # ==================================================================================================
 LF=$(mktemp -d); LF_GIT=$(command -v git); write_lease_fixture
 printf 'the resolver exits 9009\nmore\n' > "$LF/p1.txt"; printf 'the sibling\n' > "$LF/p2.txt"
-for pf_s in tools/lib/probe:p1 tools/lib-extra/probe:p2 docs/probe:p2; do
+for pf_s in app/src/lib/probe:p1 app/src/lib-extra/probe:p2 docs/probe:p2; do
   run_register_arm problem "${pf_s%:*}" none "$LF/${pf_s#*:}.txt" >/dev/null
 done
 run_problems_arm() { ( cd "$LF/c1" && GOV_RUNLOG=0 bash "${PF_SH:-$SCRIPT}" --problems-for "$@" 2>/dev/null; echo "rc $?" ); }
-pf_id=$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname)' 'refs/gov/problems/tools%2Flib%2Fprobe/'); pf_id=${pf_id##*/}
-pf_row="- problem#$pf_id · finding · tools/lib/probe — the resolver exits 9009"
+pf_id=$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname)' 'refs/gov/problems/app%2Fsrc%2Flib%2Fprobe/'); pf_id=${pf_id##*/}
+pf_row="- problem#$pf_id · finding · app/src/lib/probe — the resolver exits 9009"
 same "DFO20 AC1 a seed meets the subject inside it and no sibling that shares its prefix" \
-  "$(printf 'tools/lib\r\n' | run_problems_arm item.build.unit-pass)" \
+  "$(printf 'app/src/lib\r\n' | run_problems_arm item.build.unit-pass)" \
   "problems-for item.build.unit-pass · filled · 3 read · 1 met · 0 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
 pf_copy=$(mktemp -d); cp "$HERE/lib-unattended.sh" "$pf_copy/"
 sed 's/^      overlaps "\$sub" "\$s" || continue$/      [[ $sub == "$s"* ]] || continue/' "$SCRIPT" > "$pf_copy/prefix.sh"
-hit "$(printf 'tools/lib\n' | PF_SH="$pf_copy/prefix.sh" run_problems_arm item.build.unit-pass)" "· filled · 3 read · 2 met ·"
+hit "$(printf 'app/src/lib\n' | PF_SH="$pf_copy/prefix.sh" run_problems_arm item.build.unit-pass)" "· filled · 3 read · 2 met ·"
 rm -rf "$pf_copy"
 run_register_arm problem ns:tag none "$LF/p1.txt" >/dev/null
 same "DFO20 AC2 a subject that is no path is counted and prints no row" \
-  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
   "problems-for item.build.unit-pass · filled · 4 read · 1 met · 1 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
 same "DFO20 AC3 an empty seed over a register that was read is searched-empty" \
   "$(run_problems_arm item.build.unit-pass </dev/null)" \
   "problems-for item.build.unit-pass · searched-empty · 4 read · 0 met · 1 non-path · 0 malformed"$'\n'"rc 0"
 mv "$LF/origin.git" "$LF/away.git"
-pf_out=$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)
+pf_out=$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)
 mv "$LF/away.git" "$LF/origin.git"
 hit  "$pf_out" "problems-for item.build.unit-pass · not-installed: the remote did not answer, git fetch exited "
 same "DFO20 AC3 a remote that did not answer exits 0 and prints no other line" "$(grep -c . <<<"$pf_out") ${pf_out##*$'\n'}" "2 rc 0"
 sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$LF/c1/.unattended.conf"
 same "DFO20 AC3 with the switch off the register is not read, and says so" \
-  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
   "problems-for item.build.unit-pass · not-installed: RUN_CLAIMS is not on, so the problem register is not read"$'\n'"rc 0"
 sed -i 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/' "$LF/c1/.unattended.conf"
 pf_tree=$(git --git-dir="$LF/origin.git" mktree </dev/null); pf_199=$(printf 'x%.0s' $(seq 199))
@@ -23750,13 +23750,13 @@ add_problem_record() { # ref tail · message -> the record on the fixture's orig
   git --git-dir="$LF/origin.git" update-ref "refs/gov/problems/$1" "$(GIT_AUTHOR_NAME=g GIT_AUTHOR_EMAIL=g@g GIT_COMMITTER_NAME=g GIT_COMMITTER_EMAIL=g@g \
     git --git-dir="$LF/origin.git" commit-tree "$pf_tree" -F "$LF/m.txt")"
 }
-add_problem_record a/000000000001 $'gov-problem a/1\n\nitem: none\n\nsubject: tools/lib/z'
-add_problem_record b/short $'gov-problem b/short\n\nsubject: tools/lib/b\n\ntext'
-add_problem_record c/000000000003 $'gov-problem c/3\n\nsubject: tools\nitem: none\n\n\n\ta\ttab'
-add_problem_record d/000000000004 $'gov-problem d/4\n\nsubject: tools/lib/y\n\n'"$pf_199"$'\xc3\xa9 past the cut'
+add_problem_record a/000000000001 $'gov-problem a/1\n\nitem: none\n\nsubject: app/src/lib/z'
+add_problem_record b/short $'gov-problem b/short\n\nsubject: app/src/lib/b\n\ntext'
+add_problem_record c/000000000003 $'gov-problem c/3\n\nsubject: app/src\nitem: none\n\n\n\ta\ttab'
+add_problem_record d/000000000004 $'gov-problem d/4\n\nsubject: app/src/lib/y\n\n'"$pf_199"$'\xc3\xa9 past the cut'
 same "DFO20 S2 malformed records are counted, and a row's text is its first line, controls spaced, cut whole at 200 bytes" \
-  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
-  "problems-for item.build.unit-pass · filled · 8 read · 3 met · 1 non-path · 2 malformed"$'\n'"- problem#000000000003 · finding · tools — a tab"$'\n'"$pf_row"$'\n'"- problem#000000000004 · finding · tools/lib/y — $pf_199"$'\n'"rc 0"
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 8 read · 3 met · 1 non-path · 2 malformed"$'\n'"- problem#000000000003 · finding · app/src — a tab"$'\n'"$pf_row"$'\n'"- problem#000000000004 · finding · app/src/lib/y — $pf_199"$'\n'"rc 0"
 same "DFO20 S2 no item, and a second word, exit 2 naming the form" \
   "$(run_problems_arm </dev/null | tail -n 1) $(run_problems_arm item.a item.b </dev/null | tail -n 1)" "rc 2 rc 2"
 same "DFO20 AC7 the claims and the problems are read by one reader, and the claims fetch of its own is gone" \
