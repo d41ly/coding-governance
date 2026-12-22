@@ -3711,7 +3711,8 @@ same   "FO19 AC9 with returnRows the builder's schema requires both rows fields 
 has    "FO19 AC9 ...and both reach the return" "$(printf '%s\n' "$o" | grep '^RESULT')" '"establishes":["a · seam · t"],"upstream":[{"id":"x#1"'
 has    "FO19 AC9 ...and the log names the fields" "$o" 'log:unit A-tBFix-1: rows fields `establishes`, `upstream` required of the return'
 o=$(RUN_WF_SCHEMA=strict run_wf "$_wfu" '{"build":{"committed":true,"sha":"abcdef1","why":"","summary":"s"}}' "$C")
-same   "FO19 AC9 a return the schema refuses spawns one builder" "$(printf '%s\n' "$o" | grep -c '^agent:')" 1
+_fo19=$'\n'$o; _fo19n=${_fo19//$'\n'agent:/}
+same   "FO19 AC9 a return the schema refuses spawns one builder" "$(( (${#_fo19} - ${#_fo19n}) / 7 ))" 1
 has    "FO19 AC9 ...and reads committed false" "$(printf '%s\n' "$o" | grep '^RESULT')" '"committed":false'
 o=$(run_wf "${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","returnRows":{"x":1},'}" '{}' "$C")
 has    "FO19 AC9 a returnRows with no establishes array throws naming it" "$o" 'THROW unattended-unit: `returnRows` must be the object'
