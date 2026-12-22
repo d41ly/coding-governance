@@ -594,6 +594,7 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
 | [TOOL-dFurnishedOrders-64](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | THE BREAKER'S REFUSAL ANSWERS NO HANDED ROW.… |
 | [TOOL-dFurnishedOrders-65](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | a writer role handed a whole file as an excerpt cannot edit it:… |
+| [TOOL-dFurnishedOrders-66](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | tools/runtime/map_reads.py judges structural-roles by each role's… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |
