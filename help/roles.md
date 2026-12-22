@@ -578,6 +578,8 @@ keeps it and names it.
   `--framed-by` for a prompt writer that could not render.
 - A framing by anyone else: `handoff.py frame` from any caller but a `gov-prompt-writer` agent, your own session
   among them. The refusal shows the caller and the command. Render the prompt writer with `--for` and spawn it.
+  A prompt writer is held to its own work order: `frame` on any other file is refused, as is one on its own file
+  after you rendered that file again, and so is every `handoff.py render` it runs. That refusal adds the reason.
 - A changed pointer: an `Agent` call whose prompt holds no `## Task` section and is not exactly the two lines
   `handoff.py render --part pointer` prints. The refusal shows the line 2 it wanted. Resend those lines, or
   render again if the prompt file changed.

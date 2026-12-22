@@ -1,11 +1,14 @@
 # TOOL-aCountedHours-29 — the frame command belongs to one caller and one work order
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-29-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-29-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-29-deviation-12.md](../build/2026-12-22-build-TOOL-aCountedHours-29-deviation-12.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-29-deviation-13.md](../build/2026-12-22-build-TOOL-aCountedHours-29-deviation-13.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-29-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-29-brief.md) | research | TOOL-aCountedHours-30 |
 
 <!-- /gen:spec-records -->

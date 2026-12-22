@@ -863,14 +863,34 @@ neither `--pid` nor an enclosing `timeout`. Each always leaves a process behind 
 names the process-monitor kit's `wait.py` in its place. It fails open on a fault of its own. Its
 ceiling is the header of `leak-rows.js`; `help/process-cleanup.md` is the page for a person.
 
-**The frame caller binds every caller too** (`TOOL-aCountedHours-26`). After the role-gate arm and before the
-fifth check, `checkFrameCaller` refuses a command running the roles kit's `handoff.py frame` unless the payload's
-`agent_type` is `gov-prompt-writer`, the main loop refused with the rest: the script cannot see who runs it. The verb
-is a simple command whose script's basename is `handoff.py` and whose next word is `frame`, found by
-`scanCommandHeads`, so an unquoted `$( )`, a shell `-c` body and a PowerShell call are read, and `render`, `check` or a
-`grep` for the words are admitted. A throw refuses every caller, and only a command naming both words reaches the
-walk. It does not see the module imported by a script, a renamed copy, a name built at run time, or a call inside a
-quoted `$( )`; a machine without the hook has no such check.
+**The frame caller binds every caller too** (`TOOL-aCountedHours-26`, `TOOL-aCountedHours-29`). After the role-gate
+arm and before the fifth check, `checkFrameCaller` refuses a command running the roles kit's `handoff.py frame` unless
+the payload's `agent_type` is `gov-prompt-writer`, the main loop refused with the rest: the script cannot see who runs
+it. A prompt writer is held to its own work order. `checkFrameOrder` reads the marker its transcript opens with and
+refuses any other file, a file rendered again since the spawn, a command naming no file, and a transcript or file that
+cannot be read. `handoff.py render` is refused to a prompt writer alone, because `render --framed-by` would mint a work
+order its driver never recorded; `check` and `facts` stay admitted.
+
+`scanHandoffCalls` finds the calls. It reads the script behind a prefix word, a launcher held in a variable, `uv run`,
+`xargs`, `python -m handoff`, a PowerShell assignment, an unquoted `$( )`, a shell `-c` body at any depth and a quoted
+command such as `eval`'s. It reads none in the words of a search or a print (`HANDOFF_READERS`: `grep`, `rg`, `git`,
+`echo` and the rest), so a commit message holding the words passes, and none in the arguments of a launched script. An
+unquoted `handoff.py frame` among the words of any other command is refused; quoting it for a reader is the remedy. A
+throw refuses every caller, and only a command naming `handoff` and one of the two verbs reaches the walk.
+
+What escapes it:
+
+- the module imported by a script;
+- a renamed copy;
+- a verb or a script name assembled at run time or split by quotes;
+- a call inside a quoted `$( )` or backticks;
+- a quoted command given to a script as its argument, or built inside a `-c` or `-e` program;
+- a command piped to a shell, or handed to one as a heredoc;
+- a reader head that runs its argument, such as `git -c alias.x='!...'`;
+- `-mhandoff` with no space, and a PowerShell argument array joined by commas;
+- a `cd` into another checkout in the same command, since the work order is read under the payload's `cwd`.
+
+A machine without the hook has no such check.
 
 ## scratch-guard's fifth check: a role agent's shell write
 

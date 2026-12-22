@@ -188,12 +188,23 @@
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
  *
- * THE FRAME CALLER (TOOL-aCountedHours-26). Between the role-gate arm and the fifth check, on a Bash or
- * PowerShell payload of ANY caller, `checkFrameCaller` refuses a command that runs the roles kit's
+ * THE FRAME CALLER (TOOL-aCountedHours-26, TOOL-aCountedHours-29). Between the role-gate arm and the fifth check,
+ * on a Bash or PowerShell payload of ANY caller, `checkFrameCaller` refuses a command that runs the roles kit's
  * `handoff.py frame` unless its `agent_type` is `gov-prompt-writer`: the script cannot see who runs it, and a
- * framing is the prompt writer's own. The main session's payload carries no type, so it is refused too. A
- * throw refuses every caller. WHAT ESCAPES IT: the module imported by a script, a renamed copy, a verb or a
- * script name assembled at run time or split by quotes, and a call inside a quoted `$( )` or backticks.
+ * framing is the prompt writer's own. The main session's payload carries no type, so it is refused too. A prompt
+ * writer is admitted only on the work order its own transcript opens with, path and marker line both
+ * (`checkFrameOrder`), and is refused where that transcript or file cannot be read; `handoff.py render` is refused
+ * to it alone, since `render --framed-by` would mint a work order its driver never recorded. `scanHandoffCalls`
+ * finds each call behind a prefix, a launcher held in a variable, `uv run`, `xargs`, `python -m handoff`, a
+ * PowerShell assignment, a shell `-c` body at any depth and a quoted command such as `eval`'s, and reads no call in
+ * the words of a search or a print (`HANDOFF_READERS`) or in the arguments of a launched script. A throw refuses
+ * every caller. WHAT ESCAPES IT: the module imported by a script; a renamed copy; a verb or a script name assembled
+ * at run time or split by quotes; a call inside a quoted `$( )` or backticks; a quoted command given to a script as
+ * its argument, or built inside a `-c` or `-e` program; a command piped to a shell, or handed to one as a heredoc; a
+ * reader head that runs its argument, such as `git -c alias.x='!...'`; `-mhandoff` with no space, and a PowerShell
+ * argument array joined by commas; and a `cd` into another checkout in the same command, since the work order is
+ * read under the payload's `cwd`. An unquoted `handoff.py frame` among the words of a command that is no reader is
+ * refused; quoting it for a reader is the remedy.
  *
  * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
  * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
@@ -2465,28 +2476,19 @@ function readPointedTask(marker, starts) {
 }
 
 /**
- * S4: the allowance of the work order a role agent was spawned with, read from its transcript, where
- * spawn-guard.js's rule 6 verified the prompt against its prompt file byte for byte. The transcript is
+ * The prompt an agent was started with, read from its transcript, where spawn-guard.js's rule 6 verified it
+ * against its prompt file byte for byte (TOOL-aCountedHours-29, one reader for readWorkOrderAllowance and
+ * checkFrameOrder). The transcript is
  * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
  * agent-<agent_id>.jsonl` for the first run id in name order holding one, the session dir being
  * resolveSessionDir's; `agent_id` and each run id reach a path only in RUN_ID_RE's shape. Its first JSONL
  * line is read whole, up to TRANSCRIPT_READ_BOUND bytes, and must parse as a `user` record, whose content is
- * the prompt (TOOL-dBoundRoles-43 S39). The allowance is the one `### allowance` heading of the prompt's
- * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
- * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
- * a backtick pair around it stripped, and a body reading `none` the empty list.
- * A pointer prompt (TOOL-aCountedHours-25 S3), one with no `## Task` line whose first line, blank ends trimmed as the
- * spawn guard trims them, is its one marker, hands no section itself: readPointedTask reads the section of the
- * marker's file, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and the walk above runs over it.
- * `{ entries, from, marker }` when found, `from` the transcript, or a pointer prompt's prompt file, and `marker`
- * the prompt's first line where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
- * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
- * parse (S39), two or more `### allowance` headings outside every fence, naming the count (S35), and a pointer
- * prompt no file of whose path holds a section of the marker's `task-sha`, naming both;
- * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
- * other file and never throws on a missing one.
+ * the prompt (TOOL-dBoundRoles-43 S39). `{ prompt, first, from }`, `first` its first line by the expression of
+ * spawn-guard.js's checkHandoffSpawn, CRLF folded, the ends trimmed and the line's trailing whitespace dropped, and
+ * `from` the transcript; `{ deny }` for a first record past the bound or one that does not parse (S39); `{ why }` for
+ * no transcript or no user first record. Never throws on a missing file.
  */
-function readWorkOrderAllowance(data, env = process.env) {
+function readAgentPrompt(data) {
   const fs = require('fs')
   const path = require('path')
   const tp = typeof data.transcript_path === 'string' ? data.transcript_path : ''
@@ -2499,7 +2501,7 @@ function readWorkOrderAllowance(data, env = process.env) {
   try { runs = fs.readdirSync(path.join(sub, WORKFLOW_RUNS_DIR)).filter((r) => RUN_ID_RE.test(r)).sort() } catch { runs = [] }
   const file = [path.join(sub, name), ...runs.map((r) => path.join(sub, WORKFLOW_RUNS_DIR, r, name))].find((f) => fs.existsSync(f))
   if (!file) return { why: `no agent transcript ${name} under ${buildComparablePath(sub)}` }
-  let from = buildComparablePath(file)
+  const from = buildComparablePath(file)
   const parts = []
   let fd = null
   let read = 0
@@ -2528,10 +2530,34 @@ function readWorkOrderAllowance(data, env = process.env) {
   const c = d.message && d.message.content
   const prompt = typeof c === 'string' ? c
     : Array.isArray(c) ? c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : ''
-  const first = prompt.trim().split(/\r?\n/)[0]
+  return { prompt, first: prompt.replace(/\r\n/g, '\n').trim().split('\n')[0].trimEnd(), from }
+}
+
+/**
+ * S4: the allowance of the work order a role agent was spawned with, read from the prompt readAgentPrompt finds.
+ * The allowance is the one `### allowance` heading of the prompt's
+ * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
+ * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
+ * a backtick pair around it stripped, and a body reading `none` the empty list.
+ * A pointer prompt (TOOL-aCountedHours-25 S3), one marker outside every fence, wherever it stands, with no `## Task`
+ * line and no open fence (TOOL-aCountedHours-29 S5), hands no section itself: readPointedTask reads the section of the
+ * marker's file, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and the walk above runs over it.
+ * `{ entries, from, marker }` when found, `from` the transcript, or a pointer prompt's prompt file, and `marker`
+ * the prompt's first line where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
+ * narrow, rather than fall back to the class verdict: readAgentPrompt's own, two or more `### allowance` headings outside
+ * every fence, naming the count (S35), and a pointer
+ * prompt no file of whose path holds a section of the marker's `task-sha`, naming both;
+ * `{ why }` when readAgentPrompt finds no prompt, or no `## Task` section or no block is found. Reads no
+ * other file and never throws on a missing one.
+ */
+function readWorkOrderAllowance(data, env = process.env) {
+  const read = readAgentPrompt(data)
+  if (read.why || read.deny) return read
+  const { prompt, first } = read
+  let from = read.from
   let walked = [...readUnfencedLines(prompt)]
   const marks = extractHandoffMarker(prompt)
-  if (marks.length === 1 && marks[0].line === first && walked.every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')) {
+  if (marks.length === 1 && walked.every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')) {
     const pointed = readPointedTask(marks[0], [env.CLAUDE_PROJECT_DIR, data.cwd])
     if (!pointed) return { deny: `the prompt in ${from} points at ${marks[0].path}, and no file there holds a ## Task section hashing to ${marks[0].taskSha}, the marker's task-sha, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
     from = pointed.from
@@ -2694,10 +2720,12 @@ function buildGateWord(w, base, topC) {
  * where the `ends` option at index <j> ended it (TOOL-dBoundRoles-7 S1), else -1. A cluster takes one
  * word per `clusterTakes` letter it carries. A body option scans the word after those ONCE through
  * scanCommandHeads into <out>, with <opts> but their `tool`, a shell's body being shell text whatever
- * tool ran it, at depth 0 only, then ends it. A `--` is stepped past and ends the options.
+ * tool ran it, at depth 0 only, then ends it; deeper, `opts.words` pushes the launcher and its words as an
+ * entry (TOOL-aCountedHours-29), so its reader still meets the body. A `--` is stepped past and ends the options.
  */
 function scanLauncherOptions(a, k, rule, depth, out, opts) {
   const r = rule || {}
+  const at = k - 1
   for (; k < a.length; k++) {
     const w = a[k]
     if (w === '--') return k + 1
@@ -2707,6 +2735,7 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
     const j = r.clusterTakes && /^[-+][A-Za-z]+$/.test(w) ? (w.match(r.clusterTakes) || []).length : 0
     if (r.body && r.body.test(w)) {
       if (depth === 0 && a[k + 1 + j] !== undefined) out.push(...scanCommandHeads(a[k + 1 + j], depth + 1, { ...opts, tool: undefined }))
+      else if (opts.words) out.push({ text: a.slice(at).join(' '), head: a[at], argv: a.slice(at), launched: false, reserved: [] })
       return -1
     }
     k += j
@@ -2743,6 +2772,10 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
  * (TOOL-dBoundRoles-93), the inside of each block of scanScriptBlocks is scanned as a command of its own at
  * the same depth and the block is blanked out of the command that holds it, so a redirect word, an operand
  * and a head each stop at a block; a substitution inside one is read by the block's scan alone.
+ * With `opts.words` too (TOOL-aCountedHours-29, scanHandoffCalls alone) a PowerShell segment's leading assignment,
+ * `$name =` or `$name=` with any type cast before it, is stepped before its head; a Python launcher ended by
+ * an option other than a `-c` cluster yields an entry whose head is the launcher, `launched` true, its later words
+ * being the module's own; and so does, `launched` false, a body option below the first level, whose body no scan reads.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
@@ -2779,6 +2812,8 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     const here = opened ? cmd.slice(opened.from, Math.max(opened.from, opened.to)) : undefined
     // a quote left open takes the rest: `cp a "C:\x\"` from PowerShell, read as Bash, leaves one
     const tok = new RegExp(opts.inline ? `${VIEW_TOKEN}|["'][\\s\\S]*` : VIEW_TOKEN, 'g')
+    const lead = opts.words && ps ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/.exec(m[0]) : null
+    if (lead) tok.lastIndex = lead[0].length
     const raw = []
     let t
     while ((t = tok.exec(m[0])) !== null) raw.push(cmd.slice(m.index + t.index, m.index + t.index + t[0].length))
@@ -2819,6 +2854,7 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
         const inline = (family === 'python' ? /c$/.test(e) : /^(?:-e|--eval|-p|--print)$/.test(e)) ? a[-1 - k]
           : k >= a.length || (family === 'python' && a[k] === '-') ? here : undefined
         if (inline !== undefined) out.push({ text, head: a[at], argv: a.slice(at), launched: false, reserved, here, inline })
+        else if (opts.words && family === 'python' && k <= -2) out.push({ text, head: a[at], argv: a.slice(at), launched: true, reserved })
       }
       if (k < 0 || k >= a.length) continue
       launched = true
@@ -3028,18 +3064,90 @@ function renderFrameDeny(data, command) {
   return loadMessages().renderRefusal('hooks.scratch-guard.frame-caller', { caller: data.agent_type || 'the main session', command: `\`${command}\`` }, __dirname)
 }
 
+/** The heads whose words are text they search or print, so scanHandoffCalls reads none of them as a call. */
+const HANDOFF_READERS = ['grep', 'egrep', 'fgrep', 'rg', 'git', 'gh', 'echo', 'printf', 'sed', 'awk', 'jq', 'select-string', 'write-output', 'write-host']
+
 /**
- * `{ deny }` where <cmd> runs the roles kit's `handoff.py frame` and the payload's `agent_type` is not
- * FRAME_CALLER, the main session's absent one included, else null. A command whose text lacks either word is
- * never walked, so a fault in the walk cannot hold other work. The verb is a simple command whose head's
- * basename is `handoff.py` and whose next word is `frame`, read by scanCommandHeads with the reserved words
- * stepped and each unquoted substitution and shell `-c` body scanned.
+ * Every call of the roles kit's `handoff.py` in <cmd>, each `{ text, verb, file }` (TOOL-aCountedHours-29 S3), read
+ * from scanCommandHeads' entries under `opts.words`, so a prefix, a launcher held in a variable, `uv run`, `xargs`
+ * and a PowerShell assignment are each read:
+ *  1. an entry whose head is in HANDOFF_READERS is skipped whole
+ *  2. the script is any word whose basename is `handoff.py`, or the module `handoff`, dotted or not, after a
+ *     `-m` cluster; the first word after it opening with no `-` is `verb`, the next one `file`
+ *  3. each quoted word holding whitespace is walked as a command of its own (`eval "<command>"`), but for the
+ *     entry's first word, which a piped here-string is; a launched script's arguments; and the words of an
+ *     interpreter's `-c` or `-e` program. An unquoted substitution stands in one word and is not walked,
+ *     scanCommandHeads having scanned it.
+ * A word is walked only where it is shorter than <cmd>: a quote left open makes one as long, and the walk would
+ * not end. What it does not see is the list of escapes in this file's header.
  */
-function checkFrameCaller(cmd, data) {
-  if (!/handoff\.py/i.test(cmd) || !/\bframe\b/.test(cmd)) return null
-  const hit = scanCommandHeads(cmd, 0, { inline: true, reserved: true, tool: data.tool_name })
-    .find((c) => buildBaseName(c.head) === 'handoff.py' && c.argv[1] === 'frame')
-  return hit && data.agent_type !== FRAME_CALLER ? { deny: renderFrameDeny(data, hit.text) } : null
+function scanHandoffCalls(cmd, tool) {
+  const out = []
+  for (const c of scanCommandHeads(cmd, 0, { inline: true, reserved: true, words: true, tool })) {
+    if (!c.argv || HANDOFF_READERS.includes(buildBaseName(c.head))) continue
+    const a = c.argv
+    a.forEach((w, i) => {
+      if (buildBaseName(w) !== 'handoff.py' && !(i > 0 && /^-[A-Za-z]*m$/.test(a[i - 1]) && /(?:^|\.)handoff$/.test(w))) return
+      const [verb, file] = a.slice(i + 1).filter((v) => !v.startsWith('-'))
+      out.push({ text: c.text, verb, file })
+    })
+    if (c.launched || c.inline !== undefined) continue
+    a.forEach((w, i) => {
+      if (i === 0 || !/\s/.test(w) || w.length >= cmd.length) return
+      if (c.raw && /[$<>]\(/.test(c.raw[i].replace(/"(?:\\[\s\S]|[^"\\])*"|'[^']*'|"[^"]*"/g, ''))) return
+      out.push(...scanHandoffCalls(w, tool))
+    })
+  }
+  return out
+}
+
+/**
+ * Whether a prompt writer's `frame` call is on its own work order (TOOL-aCountedHours-29 S1): null to admit, else the
+ * reason to refuse. THE ONE EVALUATION ORDER:
+ *  1. readAgentPrompt finds no prompt, or none it can trust → its reason
+ *  2. the prompt holds other than one `gov:handoff` marker, that marker is not its first line, or its role is not
+ *     FRAME_CALLER → refused
+ *  3. the command names no file → refused
+ *  4. no checkout root by resolveRoleRoot, or the file, placed under that root as `handoff.py frame` places it, is
+ *     not the marker's `path` there → refused, naming the path
+ *  5. the file there does not read, or does not hold exactly one marker equal to the prompt's → refused: a file
+ *     rendered again after the spawn carries another task-sha
+ * It hashes nothing: `check_handoff` re-derives the file's two hashes inside `frame`.
+ */
+function checkFrameOrder(call, data, env) {
+  const path = require('path')
+  const read = readAgentPrompt(data)
+  if (read.why || read.deny) return `its own work order is not known: ${read.why || read.deny}`
+  const marks = extractHandoffMarker(read.prompt)
+  if (marks.length !== 1 || marks[0].line !== read.first || marks[0].role !== FRAME_CALLER) return `the prompt in ${read.from} does not open with the one marker of a ${FRAME_CALLER} work order`
+  const own = marks[0]
+  if (!call.file) return `the command names no work order, and its own is ${own.path}`
+  const root = resolveRoleRoot(data.cwd, env)
+  if (!root) return `no checkout root was found, so ${call.file} cannot be compared with its own work order ${own.path}`
+  const file = path.resolve(root, buildNativePath(own.path))
+  if (buildComparablePath(path.resolve(root, buildNativePath(call.file))) !== buildComparablePath(file)) return `its own work order is ${own.path}`
+  let text
+  try { text = require('fs').readFileSync(file, 'utf8') } catch (e) { return `${own.path} cannot be read under ${buildComparablePath(root)} (${(e && e.code) || e})` }
+  const held = extractHandoffMarker(text)
+  return held.length === 1 && held[0].line === own.line ? null : `${own.path} no longer holds the marker its prompt opens with, so it was rendered again after the spawn`
+}
+
+/**
+ * `{ deny }` where <cmd> runs `handoff.py frame` and the payload's `agent_type` is not FRAME_CALLER, the main
+ * session's absent one included; where a FRAME_CALLER runs `frame` on a file checkFrameOrder refuses, or runs
+ * `render`, whose `--framed-by` would mint a work order its driver never recorded; else null. Every call
+ * scanHandoffCalls finds is judged, and the first refused one is shown. A command whose text lacks the script's
+ * name or both verbs is never walked, so a fault in the walk cannot hold other work.
+ */
+function checkFrameCaller(cmd, data, env = process.env) {
+  if (!/\bhandoff\b/i.test(cmd) || !/\b(?:frame|render)\b/.test(cmd)) return null
+  const writer = data.agent_type === FRAME_CALLER
+  for (const c of scanHandoffCalls(cmd, data.tool_name)) {
+    if (c.verb !== 'frame' && !(writer && c.verb === 'render')) continue
+    const why = !writer ? '' : c.verb === 'render' ? `a ${FRAME_CALLER} never runs render` : checkFrameOrder(c, data, env)
+    if (why !== null) return { deny: renderFrameDeny(data, why ? `${c.text} (${why})` : c.text) }
+  }
+  return null
 }
 
 // ---- the subagent context (TOOL-aRoutedQuill-4) ------------------------------------------------

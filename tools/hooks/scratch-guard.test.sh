@@ -1697,17 +1697,50 @@ run_role_bash "BR93-AC8 PowerShell: the bar after a quoted path ending in a back
 run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell 'ls "C:\x\"; sleep 30'
 # ---- TOOL-aCountedHours-26 AC6: `handoff.py frame` is the prompt writer's alone, for every other caller, ---
 # ---- the main session among them, and in each form the scan reads. Against a checkFrameCaller returning --
-# ---- null each deny row exits 0; the last three rows are the near-misses. --------------------------------
-sg26_frame="python kit/$SG_K_ROLES/handoff.py frame mem/builds/xFix/prompts/p.md"
-for sg26_form in "Bash;$sg26_frame" "Bash;out=\$($sg26_frame)" "Bash;bash -c '$sg26_frame'" "PowerShell;$sg26_frame"; do
-  run_role_bash "CH26-AC6 gov-prompt-writer, $sg26_form -> allow, stderr EMPTY" 0 empty gov-prompt-writer "${sg26_form%%;*}" "${sg26_form#*;}"
+# ---- null each deny row exits 0. The prompt writer's own rows sit below, over a planted transcript. -------
+# ---- TOOL-aCountedHours-29 AC3 AC4: a new launch form is one more line of SG26_FORMS, and a new near-miss one -
+# ---- of SG26_NEAR. Against the predicate at base each form from the fifth on exits 0; against an empty -----
+# ---- HANDOFF_READERS the grep, rg and git rows exit 2, and against a walk of a launched script's arguments -
+# ---- the recall row does, and against a walk of a `-c` program the last row does. ---------------------------------------------------------------------------------
+sg26_handoff="kit/$SG_K_ROLES/handoff.py"
+sg26_frame="python $sg26_handoff frame mem/builds/xFix/prompts/p.md"
+SG26_FORMS=(
+  "Bash;$sg26_frame"
+  "Bash;out=\$($sg26_frame)"
+  "Bash;bash -c '$sg26_frame'"
+  "PowerShell;$sg26_frame"
+  "Bash;python $sg26_handoff -- frame x"
+  "PowerShell;\$o = $sg26_frame"
+  "PowerShell;[string]\$o = $sg26_frame"
+  "PowerShell;\$o=$sg26_frame"
+  "Bash;\"\$PY\" $sg26_handoff frame x"
+  "Bash;uv run $sg26_frame"
+  "Bash;echo x | xargs python $sg26_handoff frame"
+  "Bash;eval \"$sg26_frame\""
+  "Bash;cd kit/$SG_K_ROLES && python -m handoff frame x"
+  "PowerShell;\$o = bash -c '$sg26_frame'"
+  "Bash;bash -c \"bash -c '$sg26_frame'\""
+)
+for sg26_form in "${SG26_FORMS[@]}"; do
   for sg26_type in - gov-builder general-purpose; do
     run_role_bash "CH26-AC6 $sg26_type, $sg26_form -> deny naming frame-caller" 2 "any;;rule — frame-caller;;--for <role>" "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
   done
 done
-run_role_bash "CH26-AC6 the main loop runs handoff.py render -> allow, stderr EMPTY" 0 empty - Bash "python kit/$SG_K_ROLES/handoff.py render --role gov-prompt-writer --for gov-builder --build frame"
-run_role_bash "CH26-AC6 the main loop runs handoff.py check -> allow, stderr EMPTY" 0 empty - Bash "python kit/$SG_K_ROLES/handoff.py check mem/frame/p.md"
-run_role_bash "CH26-AC6 the main loop greps for the words -> allow, stderr EMPTY" 0 empty - Bash "grep -rn 'handoff.py frame' help"
+SG26_NEAR=(
+  "Bash;python $sg26_handoff render --role gov-prompt-writer --for gov-builder --build frame"
+  "Bash;python $sg26_handoff check mem/frame/p.md"
+  "Bash;grep -rn 'handoff.py frame' help"
+  "PowerShell;\$h = rg 'handoff.py frame' help"
+  "Bash;git commit -m \"the writer runs handoff.py frame itself\""
+  "Bash;python kit/memory-recall/query.py \"why does handoff.py frame refuse\""
+  "Bash;python -c \"print('handoff.py frame')\""
+  "Bash;python -c \"w = 'handoff.py frame x'\""
+)
+for sg26_form in "${SG26_NEAR[@]}"; do
+  for sg26_type in - gov-builder; do
+    run_role_bash "CH29-AC4 $sg26_type, $sg26_form -> allow, stderr EMPTY" 0 empty "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
+  done
+done
 # ---- AC3: the anchor — a cwd under no checkout falls back to CLAUDE_PROJECT_DIR; against a ---------
 # ---- checkRoleGate reading the payload cwd alone, the first row exits 0 and the third says nothing -
 run_role_bash "O-AC3 cwd under no checkout, CLAUDE_PROJECT_DIR the fixture -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO" "$SG_CWD_WT"
@@ -1880,7 +1913,7 @@ open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(j
 }
 # run_shell_write <name> <want_exit> <stderr-expect> <agent_type|-> <command> [<field>=<value> ...] —
 # a Bash payload from the linked worktree, fields joining its top level; graded as run_card grades.
-# SG7_PRELOAD, when set, is a script node preloads into the hook.
+# SG7_PRELOAD, when set, is a script node preloads into the hook, and SG7_PROJECT its CLAUDE_PROJECT_DIR.
 run_shell_write() {
   local name=$1 want=$2 expect=$3 type=$4 cmd=$5; shift 5
   local payload got
@@ -1888,7 +1921,7 @@ run_shell_write() {
 if sys.argv[1] != "-": d["agent_type"]=sys.argv[1]
 d.update(kv.split("=",1) for kv in sys.argv[4:]); print(json.dumps(d))' "$type" "$cmd" "$SG_CWD_WT" "$@")
   case "$payload" in *'"command"'*) ;; *) echo "FAIL $name (the payload builder produced nothing)"; fail=$((fail+1)); return;; esac
-  printf '%s' "$payload" | env -u CLAUDE_PROJECT_DIR HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR= \
+  printf '%s' "$payload" | env -u CLAUDE_PROJECT_DIR ${SG7_PROJECT:+CLAUDE_PROJECT_DIR="$SG7_PROJECT"} HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR= \
     node ${SG7_PRELOAD:+-r "$SG7_PRELOAD"} "$HOOK" >/dev/null 2>"$TMP/err"
   got=$?
   check_stderr "$name" "$want" "$got" "$expect"
@@ -1907,16 +1940,19 @@ run_shell_write "BR7-AC6 allowance-absent: no transcript_path -> allow, one witn
 # work order, and a transcript whose prompt is <lead>, the file's marker and the pointer line, so the allowance is the
 # file's. `edit` widens the block in the file after the spawn, `gone` removes the file. Against the reader at base each
 # deny row is admitted with the not-located witness; with the digest compare cut out the edited row is admitted.
+# Three more arguments, each optional (TOOL-aCountedHours-29): the marker's role, gov-spec-writer by default, the line
+# ending after the marker in the prompt, LF by default, and the prompt file, SG7_PF by default, its path from `mem/` on.
 SG7_PF="$SG_CWD_WT/mem/builds/bxFix/prompts/sw7-pointer.md"
 write_sw7_pointer() {
+  local eol=${4:-}; [ -n "$eol" ] || eol=$'\n'
   "$TESTPY" -c 'import hashlib,json,os,sys
 d=os.path.join(sys.argv[1],"subagents"); os.makedirs(d,exist_ok=True); os.makedirs(os.path.dirname(sys.argv[4]),exist_ok=True)
-rel="mem/builds/bxFix/prompts/sw7-pointer.md"
+rel="mem/"+sys.argv[4].rsplit("/mem/",1)[1]
 task="## Task\n\n### allowance\n\n"+sys.argv[2]+"\n\n### return\n\nnone\n"
-m="<!-- gov:handoff role=gov-spec-writer build=bxFix unit=TOOL-xFix-20 path=%s role-sha=0123456789ab task-sha=%s -->" % (rel,hashlib.sha256(task.encode()).hexdigest()[:12])
+m="<!-- gov:handoff role=%s build=bxFix unit=TOOL-xFix-20 path=%s role-sha=0123456789ab task-sha=%s -->" % (sys.argv[5],rel,hashlib.sha256(task.encode()).hexdigest()[:12])
 open(sys.argv[4],"w",encoding="utf-8",newline="\n").write("# a handoff\n\n"+m+"\n\n## Role\n\nYou write.\n\n"+task)
-p=sys.argv[3]+m+"\nYour task is in "+rel+", from line 9, its \"## Task\" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.\n"
-open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(json.dumps({"type":"user","message":{"role":"user","content":p}})+"\n")' "$SG_TMP_N/sw7sess" "$1" "$2" "$SG7_PF"
+p=sys.argv[3]+m+sys.argv[6]+"Your task is in "+rel+", from line 9, its \"## Task\" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.\n"
+open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(json.dumps({"type":"user","message":{"role":"user","content":p}})+"\n")' "$SG_TMP_N/sw7sess" "$1" "$2" "${5:-$SG7_PF}" "${3:-gov-spec-writer}" "$eol"
 }
 write_sw7_pointer '- mem/builds/bxFix/spec/' ''
 run_shell_write "CH25-AC7 a pointer prompt: a write under the allowance of its prompt file -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
@@ -1927,6 +1963,63 @@ sed 's|^- mem/builds/bxFix/spec/$|&\n- mem/|' "$SG7_PF" > "$TMP/sw7-pointer.edit
 run_shell_write "CH25-AC7 ...its file's allowance widened after the spawn -> deny naming the path and the digest it lacks" 2 "any;;prompts/sw7-pointer.md, and no file there holds a ## Task section hashing to" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 rm -f "$SG7_PF"
 run_shell_write "CH25-AC7 ...its file gone -> deny naming the path and the digest" 2 "any;;prompts/sw7-pointer.md, and no file there holds a ## Task section hashing to" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+# ---- TOOL-aCountedHours-29 AC5: the marker line ends as the spawn guard ends it, and one marker with no ----
+# ---- `## Task` line fails closed wherever it stands. Against the reader at base the CR CR LF row and the -----
+# ---- second-line row are each admitted with the not-located witness. -----------------------------------------
+sg29_n=0
+for sg29_eol in $'\r\n' $'\r\r\n'; do
+  sg29_n=$((sg29_n+1))
+  write_sw7_pointer '- mem/builds/bxFix/spec/' '' '' "$sg29_eol"
+  run_shell_write "CH29-AC5 the marker line ends in $sg29_n CR and an LF, a write outside the allowance -> deny naming it" 2 "any;;outside the allowance;;prompts/sw7-pointer.md" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+done
+write_sw7_pointer '- mem/builds/bxFix/spec/' $'a line first\n'
+rm -f "$SG7_PF"
+run_shell_write "CH29-AC5 the marker on line two, its file gone -> deny naming the path and the digest" 2 "any;;prompts/sw7-pointer.md, and no file there holds a ## Task section hashing to" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+# ---- TOOL-aCountedHours-29 AC6: the prompt file read through CLAUDE_PROJECT_DIR, the primary checkout, while the
+# ---- cwd is the linked one. With data.cwd alone read, the first row is refused; with a read that stops at the
+# ---- first file found, the second, whose project copy carries another allowance and so another task-sha, is. ---
+SG7_PROJECT="$SG_CWD_FIX"
+write_sw7_pointer '- mem/builds/bxFix/spec/' '' '' '' "$SG7_PROJECT/mem/builds/bxFix/prompts/sw7-pointer.md"
+run_shell_write "CH29-AC6 the prompt file under the project checkout alone -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_pointer '- mem/' '' '' '' "$SG7_PROJECT/mem/builds/bxFix/prompts/sw7-pointer.md"
+write_sw7_pointer '- mem/builds/bxFix/spec/' ''
+run_shell_write "CH29-AC6 the project's copy hashes to another task-sha, the cwd holds the marker's -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+unset SG7_PROJECT
+rm -rf "$SGFIX/mem"
+# ---- TOOL-aCountedHours-29 AC1 AC2: a prompt writer runs `frame` on the work order its own transcript opens with,
+# ---- and never `render`. The role-gate index stands here, since the class index names no gate manifest and the G1
+# ---- witness would fill stderr. Against a checkFrameOrder returning null the frame deny rows exit 0, against a
+# ---- check of the first call alone the two-call row does, and with the verb `render` dropped its row does. --------
+write_gate_manifest kit/gate-legs.json
+sg29_own=mem/builds/bxFix/prompts/sw7-pointer.md sg29_other=mem/builds/bxFix/prompts/sw7-other.md
+write_sw7_pointer '- mem/builds/other/spec/' '' gov-prompt-writer '' "$SG_CWD_WT/$sg29_other"
+write_sw7_pointer '- mem/builds/bxFix/spec/' '' gov-prompt-writer
+sg29_frame="python $sg26_handoff frame"
+# run_writer <name> <want_exit> <stderr-expect> <command> [<field>=<value> ...] — run_shell_write as the prompt writer a7
+run_writer() { run_shell_write "$1" "$2" "$3" gov-prompt-writer "$4" agent_id=a7 "transcript_path=$SG7_TP" "${@:5}"; }
+run_writer "CH29-AC1 its own work order -> allow, stderr EMPTY" 0 empty "$sg29_frame $sg29_own"
+run_writer "CH29-AC1 its own, spelled absolute -> allow, stderr EMPTY" 0 empty "$sg29_frame \"$SG_CWD_WT/$sg29_own\""
+run_writer "CH29-AC1 its own, in a substitution -> allow, stderr EMPTY" 0 empty "out=\$($sg29_frame $sg29_own)"
+run_writer "CH29-AC1 its own, in a bash -c body -> allow, stderr EMPTY" 0 empty "bash -c '$sg29_frame $sg29_own'"
+run_writer "CH29-AC1 its own, assigned in PowerShell -> allow, stderr EMPTY" 0 empty "\$o = $sg29_frame $sg29_own" tool_name=PowerShell
+run_writer "CH29-AC1 another prompt writer's valid work order -> deny naming its own" 2 "any;;its own work order is $sg29_own;;rule — frame-caller" "$sg29_frame $sg29_other"
+run_writer "CH29-AC1 its own, then another's -> deny naming its own" 2 "any;;its own work order is $sg29_own" "$sg29_frame $sg29_own && $sg29_frame $sg29_other"
+run_writer "CH29-AC1 no file word -> deny" 2 "any;;the command names no work order" "$sg29_frame"
+run_writer "CH29-AC1 no transcript -> deny" 2 "any;;its own work order is not known" "$sg29_frame $sg29_own" transcript_path=
+run_writer "CH29-AC2 handoff.py render --framed-by -> deny" 2 "any;;never runs render;;rule — frame-caller" "python $sg26_handoff render --role gov-builder --framed-by a7"
+run_writer "CH29-AC2 handoff.py check -> allow, stderr EMPTY" 0 empty "python $sg26_handoff check $sg29_own"
+run_writer "CH29-AC2 handoff.py facts -> allow, stderr EMPTY" 0 empty "python $sg26_handoff facts --build bxFix"
+sed 's/ task-sha=[0-9a-f]* / task-sha=ba9876543210 /' "$SG7_PF" > "$TMP/sw7-pointer.edit" && cp "$TMP/sw7-pointer.edit" "$SG7_PF"
+run_writer "CH29-AC1 its own file rendered again after the spawn -> deny" 2 "any;;rendered again after the spawn" "$sg29_frame $sg29_own"
+rm -f "$SG7_PF" "$SG_CWD_WT/$sg29_other"
+# ---- TOOL-aCountedHours-29 AC7: a throw in the frame check refuses every caller through main's catch. The stub makes
+# ---- Array.prototype.map, which the walk calls, throw only below checkFrameCaller, since the refusal's own
+# ---- rendering calls it too. With that catch setting null the row exits 0. -------------------------------------
+printf '%s\n' 'const real = Array.prototype.map; Array.prototype.map = function (...a) { if (new Error().stack.includes("checkFrameCaller")) throw new Error("stub: map throws"); return real.apply(this, a) }' > "$TMP/sg29throw.js"
+SG7_PRELOAD="$SG_TMP_N/sg29throw.js"
+run_shell_write "CH29-AC7 a throw in the frame check, the main loop -> deny naming the throw" 2 "any;;the check threw: stub: map throws;;rule — frame-caller" - "$sg26_frame"
+unset SG7_PRELOAD
+write_class_roles with
 # TOOL-dBoundRoles-43 AC35 AC39 — write_sw7_prompt <task body> [truncate] [pad bytes]: the same transcript, its
 # `## Task` body given whole, the prompt padded to the given byte count with a `### spec` block before it, and
 # the first record cut mid-JSON with `truncate`. `allowance-shadowed`: a handed block whose fence quotes a wider
@@ -3446,8 +3539,11 @@ n=$((pass+fail))
 # same rule.
 # 984 = 965 + 19: TOOL-aCountedHours-26's run_role_bash rows for its AC6 (4 forms by 4 callers, and 3 near-misses),
 # counted by hand under the same rule.
+# 1045 = 984 + 61: TOOL-aCountedHours-29's rows, the 15 launch forms by 3 callers and 8 near-misses by 2 (61, where
+# the 19 above stood), 13 of the prompt writer's own, 3 for AC5, 2 for AC6 and 1 for AC7, counted by hand under the
+# same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=984
+FLOOR_ASSERTIONS=1045
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

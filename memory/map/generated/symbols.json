@@ -6888,6 +6888,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkFrameOrder",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkFraming",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -30301,6 +30306,11 @@
       "id": "read",
       "kind": "function",
       "file": "tools/runtime/stop-guard.js"
+    },
+    {
+      "id": "readAgentPrompt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readBoundKey",
@@ -57460,6 +57470,11 @@
     {
       "id": "run_writer",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_writer",
+      "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
@@ -57686,6 +57701,11 @@
       "id": "scanFanout",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
+    },
+    {
+      "id": "scanHandoffCalls",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanInPlaceOperands",
