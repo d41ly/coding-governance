@@ -1754,6 +1754,13 @@ case "$_o" in
   *) bad "IR TOOL-dWitnessedBar-3 AC4 a MIXED leg must land under the own-only read at R, got: $_o" ;;
 esac
 
+# TOOL-cFencedWalk-1 AC4: an ENVIRONMENT row lands where an INHERITED one does, and says so first.
+_o=$(run_ir_push IR_VERDICT=ENVIRONMENT)
+case "$_o" in
+  *"pre-push: ENVIRONMENT legs are green at R and at the pushed commit"*": x"*"every red passes — landing under verdict.blocks "*": x"*"rc=0") ok "IR cFencedWalk-1 AC4 an ENVIRONMENT leg lands, named first" ;;
+  *) bad "IR cFencedWalk-1 AC4 an ENVIRONMENT leg must land, named, got: $_o" ;;
+esac
+
 # AC15: the same inherited-only record on a bar whose verdict reads tree_moved yes is blocked, naming it.
 FX_TEMPLATE=1 build_ir_fixture ac15 kit:own-mixed-contended 'INHERITED_RED_MAX_AGE=10\n' || bad "IR AC15 could not build its fixture"
 _o=$(run_ir_push IR_MOVED=yes)

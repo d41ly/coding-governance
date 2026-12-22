@@ -1831,13 +1831,15 @@ red leg in manifest order, then a summary:
 GATE attr  <leg>  INHERITED · offenders <n> · at <R8> · passes
 GATE attr  <leg>  MIXED · inherited <i> · own <o> · at <R8> · blocks
 GATE attr  <leg>  OWN · <reason> · blocks
+GATE attr  <leg>  ENVIRONMENT · <reason> · passes
 GATE attr  <leg>  CONTENDED · timed out after <n>s; not re-run at R · blocks
 GATE attr  <leg>  DEAD PROBE · <reason> · blocks
 attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking[ · <c> from the cache]
 ```
 
 An INHERITED or MIXED line whose verdict the attribution cache answered adds `· from R's cached run
-<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`.
+<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`
+and then what the control found.
 
 The same rows land in the run record as `attribution`, TAB-separated: leg, verdict, inherited, own,
 the full `R` sha, age, owner sha8, owner id, blocks, reason — the reason LAST, the three age columns
@@ -1850,7 +1852,13 @@ names — a run that edited its grader cannot vouch for any verdict. **CONTENDED
 ceiling fired (124 under a positive bound, or 137 under one whose seconds reached it); it is not
 re-run. **OWN** when `R` has no row for the leg, its argv differs from `R`'s, the diff touches its
 COMPARATOR — every tracked file under the directory of a tracked file in its argv or in `R`'s
-`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R`.
+`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R` and
+the CONTROL does not clear it. The control runs the leg once more at L's own commit, on L's
+own branch where it has one, in the `R` worktree moved there and cleaned: green there too is
+**ENVIRONMENT**, a red only content the commit does not hold causes (an adopter's nested worktrees, a
+generated file), and it lands wherever an INHERITED red lands. It runs only when the tracked tree equals `HEAD`; a dirty one, a control red
+or past its ceiling stays OWN and says which. A comparator hit reads OWN before any control runs,
+which is the safe direction and deliberate.
 **DEAD PROBE** when `R` cannot answer, including an `R` run the whole-run wall cuts, or when the
 leg's own output at L normalises to nothing. Otherwise **INHERITED** or **MIXED**, by the rule below.
 
@@ -1880,7 +1888,8 @@ id found at `<common dir>/gate-run/<run>` or a linked worktree's `<common dir>/w
 never a path the entry spells; that record's `header` names the sha, `tree_clean yes` and the entry's
 `root`; its leg row at `index` holds the entry's status and rc; and its output copy, and a failed
 entry's `<key>.out`, hash to the entry's `digest`. Anything else, a version-1 entry without the two
-fields included, is a miss. So a planted entry alone no longer answers. `ok` reads OWN, `fail` is rule 5,
+fields included, is a miss. So a planted entry alone no longer answers. `ok` goes to rule 3's
+control, OWN or ENVIRONMENT (TOOL-cFencedWalk-1), `fail` is rule 5,
 guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
 past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
 cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
@@ -1913,7 +1922,8 @@ durations and trailing whitespace, and nothing else: an unknown variation reads 
 WHAT IT DOES NOT CHECK: the comparator reads each grader's own directory and the root files its
 bytes name, so a module imported from ANOTHER directory, or a conf named only at run time, is outside
 it; an edit there that hides the run's own offender can read INHERITED. An untracked file is
-invisible to the diff. A repository at a very deep path on Windows may fail to make the worktree,
+invisible to the diff; the control shows the commit green without it and never names it. A leg that
+passes once in a clean checkout reads ENVIRONMENT and lands, flaky or not. A repository at a very deep path on Windows may fail to make the worktree,
 which reads every red DEAD PROBE rather than guessing.
 
 ### The age of an INHERITED red — `GATE_INHERITED_RED_MAX_AGE=<n>`
@@ -1944,6 +1954,7 @@ does `GATE_ATTRIBUTE`. Each attributed red's class is joined to `block` or `pass
 | MIXED | pass | block | block |
 | CONTENDED | pass | block | block |
 | INHERITED | pass | pass | block |
+| ENVIRONMENT | pass | pass | block |
 | DEAD PROBE | block | block | block |
 | no row, or an unknown class | block | block | block |
 
@@ -1955,8 +1966,8 @@ list, so a diff that edits the table reads every red OWN.
 `python verdict_flow.py route --run <run dir>` joins each red to one route by its class and writes the
 routing record `<run dir>/routing` (leg, class, blocks, route, judgment, next): a red whose same-tree
 re-run reads `ok` routes `flakes`, ahead of every other row; a passing red routes
-`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, or a
-red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
+`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, a
+blocking ENVIRONMENT, or a red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
 runs it on every red bar it reads. `verdict_flow.py judge --run <run dir> --leg <name> --judgment
 <word>` records the tester's `code-miss` or `spec-wrong` on an `attribute` row and fills `next` by
 `verdict.red-route`; it reads the judgments through the loop kit's `loop_lib.py items --tag`, the verb

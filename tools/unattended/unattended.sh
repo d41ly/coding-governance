@@ -14168,7 +14168,7 @@ run_verdict_route() { # run dir · slug
 #   the verdict reads tree_moved yes                  moved   UNMET, naming the move
 #   no usable record (see below)                      none    UNMET exactly as before this unit
 #   every row's `blocks` reads pass, at any age        land    MET, a gates-inherited fact
-#   every red INHERITED, one reading block             hold    UNMET, the hold line
+#   every red INHERITED or ENVIRONMENT, one blocking   hold    UNMET, the hold line
 #   anything else                                      other   UNMET, the attribution lines
 #
 # A USABLE RECORD is a RED verdict with no wall breach and `tree_moved no`, beside an attribution
@@ -14177,11 +14177,13 @@ run_verdict_route() { # run dir · slug
 # `verdict.blocks` value this driver handed it (TOOL-dWitnessedBar-3 S5); anything but `pass` blocks.
 # THE AGE DECIDES NO ROW (TOOL-dUnstuckLanding-16 S3): an aged leg, and one whose age is unproven,
 # land like any other. GR_AGED names the legs whose age reads `aged` — never an unproven one, since
-# nothing proves it aged — for the BLOCKER escalation and the MET line.
-GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
-read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comma-joined) and GR_WHY
+# nothing proves it aged — for the BLOCKER escalation and the MET line. GR_ENV names the ENVIRONMENT
+# legs, green at R and at their own commit in a clean checkout (TOOL-cFencedWalk-1), for the same line;
+# `write_inherited_asks` files none for them, because no commit at R owns one.
+GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
+read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS, GR_AGED and GR_ENV (comma-joined) and GR_WHY
   local d=$1 pol=$2 v tm fl wb n=0 inh=0 pass=0 leg ver age blk
-  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
+  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
   if [ -z "$d" ] || [ ! -f "$d/verdict" ]; then
     GR_WHY="the bar left no run record under the id this driver pinned"; return 0
   fi
@@ -14202,7 +14204,10 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
     n=$((n + 1)); GR_LEGS="$GR_LEGS${GR_LEGS:+,}$leg"
     [ "$blk" = pass ] && pass=$((pass + 1))
     [ "$age" = aged ] && GR_AGED="$GR_AGED${GR_AGED:+,}$leg"
-    [ "$ver" = INHERITED ] && inh=$((inh + 1))
+    case "$ver" in
+      INHERITED)   inh=$((inh + 1)) ;;
+      ENVIRONMENT) inh=$((inh + 1)); GR_ENV="$GR_ENV${GR_ENV:+,}$leg" ;;
+    esac
   done < "$d/attribution"
   if [ "$n" = 0 ] || [ "$n" != "${fl:-}" ]; then
     GR_WHY="the attribution names $n red leg(s) and the verdict counts ${fl:-none} failed"; return 0
@@ -14210,7 +14215,7 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
   if [ "$pass" = "$n" ]; then GR_STATE=land; return 0; fi
   if [ "$inh" = "$n" ]; then GR_STATE=hold; return 0; fi
   GR_STATE=other
-  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED, so this red is the run's to fix"
+  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED or ENVIRONMENT, so this red is the run's to fix"
   return 0
 }
 
@@ -14690,6 +14695,7 @@ write_inherited_asks() { # slug · R · run dir
   # has an owner on the record. Its text names the class, `inherited red` for an INHERITED one.
   while IFS=$'\t' read -r leg ver _ _ _ age own8 ownid blk _; do
     [ "$blk" = pass ] || continue
+    [ "$ver" != ENVIRONMENT ] || continue   # no commit at R owns it (TOOL-cFencedWalk-1)
     cls=${ver,,}
     # THE SEV OWED: BLOCKER for an aged leg, HIGH for every other one, an unproven age included.
     sev=HIGH; [ "$age" = aged ] && sev=BLOCKER
@@ -15093,13 +15099,13 @@ check_inherited_override() { # run-state file · the verb as the refusal names i
       while IFS=$'\t' read -r leg ver _; do
         [ -n "$leg" ] || continue
         n=$((n + 1))
-        [ "$ver" = INHERITED ] || { why="its attribution reads $leg $ver"; break; }
+        case "$ver" in INHERITED|ENVIRONMENT) : ;; *) why="its attribution reads $leg $ver"; break ;; esac
       done < "$d/attribution"
       [ -n "$why" ] || [ "$n" -gt 0 ] || why="its attribution record names no red leg"
     fi
   fi
   [ -z "$why" ] && return 0
-  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
+  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
   return 1
 }
 
@@ -16680,7 +16686,8 @@ dod_met() { # slug · run-state file · item · checker
                 else
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
-                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                _genv=""; [ -z "$GR_ENV" ] || _genv="; ENVIRONMENT, green at its own commit in a clean checkout: $GR_ENV"
+                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}$_genv; $_gesc"
                 check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi

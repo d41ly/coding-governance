@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands
 
-**Status:** INPROGRESS · rev-1 · 2026-10-13 · node c · Tier-2 · base 2b852f5f · streams tooling
+**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -156,6 +156,11 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-10-13 · initial draft.
+- rev-2 · 2026-12-22 · ported onto dcfa92709. What lands is now main's block table (`lib-verdict.sh`),
+  so ENVIRONMENT is a row of it, `pass` wherever INHERITED is, and the hook and the driver read the
+  row's `blocks` instead of a verdict list. A leg the attribution cache holds green at R takes the same
+  control. The control runs on L's own branch, not detached, and also when R is HEAD: a leg that
+  passes on any detached HEAD (the fixture of TOOL-dEarlyRed-9 AC7) would otherwise clear its own red.
 
 ## 10. Reuse audit
 

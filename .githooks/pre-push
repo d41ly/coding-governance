@@ -2842,11 +2842,11 @@ write_launcher_owner() { # kind, python, tether.py, [--detached] -> 0 always; PR
 # its wall unfired, and every failed leg's attribution row reads `pass` in its ninth field, the
 # runner's `blocks` under the value this hook handed it (TOOL-dWitnessedBar-3 S5), whatever its class
 # or its age column reads, attributed against the remote's own sha, one attribution row per failed
-# leg. Sets PP_LEGS, or PP_NOT naming the first condition that failed. It reads the record of the run
-# id pinned above and no other.
+# leg. Sets PP_LEGS and PP_ENV (the ENVIRONMENT legs among them, TOOL-cFencedWalk-1), or PP_NOT naming
+# the first condition that failed. It reads the record of the run id pinned above and no other.
 check_inherited_verdict() {
   local d=$1 v tm fl wb n=0 bad="" leg ver rsha blk
-  PP_LEGS=""; PP_NOT=""
+  PP_LEGS=""; PP_ENV=""; PP_NOT=""
   if [ ! -f "$d/verdict" ]; then
     PP_NOT="the bar left no verdict in its run record, so nothing says which legs failed"; return 1
   fi
@@ -2869,6 +2869,7 @@ check_inherited_verdict() {
     n=$((n + 1))
     PP_LEGS="$PP_LEGS${PP_LEGS:+, }$leg"
     if [ "$blk" != pass ]; then bad="$leg reads $ver and blocks"; break; fi
+    [ "$ver" != ENVIRONMENT ] || PP_ENV="$PP_ENV${PP_ENV:+, }$leg"
     if [ "$rsha" != "$main_remote" ]; then bad="$leg was attributed against ${rsha:0:8}, not the remote's ${main_remote:0:8}"; break; fi
   done < "$d/attribution"
   if [ -n "$bad" ]; then PP_NOT=$bad; return 1; fi
@@ -2966,6 +2967,7 @@ fi
 # exception, and the line says so.
 if [ "$rc" -ne 0 ] && [ -z "$SEL_NOT" ]; then
   if check_inherited_verdict "$gd/gate-run/$RUNLOG_GATE_RUN"; then
+    [ -z "$PP_ENV" ] || echo "pre-push: ENVIRONMENT legs are green at R and at the pushed commit in a clean checkout, so content the commit does not hold reds them: $PP_ENV"
     echo "pre-push: every red passes — landing under verdict.blocks $PP_POLICY: $PP_LEGS"
     rc=0
   else

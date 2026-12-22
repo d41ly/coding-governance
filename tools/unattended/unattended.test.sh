@@ -13462,7 +13462,7 @@ same "AC3 a refused code wrote nothing" "$(sum)" "$before"
 # ---- all-INHERITED red is admitted; a record naming no bar is refused through fail 83's own branch.
 build_hold_fixture; seed_handoff_bar RED OWN; before=$(sum)
 out=$(run --handoff tRun --code owner-landing --reason r --reaped k1)
-hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x OWN"
+hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x OWN"
 same "AC4 an OWN red wrote nothing" "$(sum)" "$before"
 build_hold_fixture; seed_handoff_bar RED INHERITED
 hit  "$(run --handoff tRun --code owner-landing --reason r --reaped k1)" "phase HELD · code owner-landing"
@@ -13481,9 +13481,9 @@ hit  "$out" "the condition that failed: the bar it names ran at"
 same "AC5 a HEAD that moved past the record wrote nothing" "$(sum)" "$before"
 build_hold_fixture; seed_handoff_bar RED INHERITED
 out=$(run --close tRun --override gates-green --reason r)
-hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 out=$(run --abort tRun --code gate-red-out-of-scope --reason r)
-hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 
 # ---- AC6 and AC8: owner-decision needs an OPEN decision and is NOT guarded, so it is admitted over
 # ---- an OWN red once one stands; under primary the recipe merges the run branch and names LANDER.
@@ -17103,6 +17103,12 @@ build_ih_policy "$IH_LAND"
 out=$(IH_AGE=aged run_ih --close tRun $IHOVR)
 hit  "$out" "gates-green MET over a red every row of which passes under verdict.blocks own-mixed-contended: x leg red at ${IH_R:0:8}; aged past the 10-landing age bound, so each ask is BLOCKER: x leg"
 miss "$out" "hold · "
+# TOOL-cFencedWalk-1 AC5: an ENVIRONMENT row, green at R and at its own commit in a clean checkout,
+# is MET under land like an INHERITED one, names itself, and gets no ask: no commit at R owns it.
+build_ih_policy "$IH_LAND"
+out=$(IH_VERDICT=ENVIRONMENT run_ih --close tRun $IHOVR)
+hit  "$out" "gates-green MET over a red every row of which passes under verdict.blocks own-mixed-contended: x leg red at ${IH_R:0:8}; ENVIRONMENT, green at its own commit in a clean checkout: x leg; none aged past the 10-landing age bound"
+miss "$out" "red: leg x leg red at"
 for _b in "" 0 ten; do
   build_ih_policy "own-mixed-contended|INHERITED_RED_MAX_AGE=$_b\n"
   out=$(run_ih --close tRun $IHOVR)
@@ -17230,7 +17236,7 @@ IH_STAGED="One leg red and it is not this build's: 'lexicon naming predicates' r
 build_ih_policy "$IH_PARK"
 IH_VERDICT=OWN run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
-hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg OWN"
+hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg OWN"
 miss "$(read_ih_facts)" "override · item gates-green"
 run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
@@ -17241,7 +17247,7 @@ hit  "$(read_ih_facts)" "override · item gates-green · reason One leg red and 
 build_ih_policy "$IH_PARK"
 IH_VERDICT=MIXED run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --abort tRun --reason "the red is not ours" --code gate-red-out-of-scope)
-hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg MIXED"
+hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg MIXED"
 run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --abort tRun --reason "the red is not ours" --code gate-red-out-of-scope)
 hit  "$out" "phase ABORTED"
@@ -25941,7 +25947,7 @@ printf '\nedited after the bar\n' >> "$ln_root/repo/memory/builds/tLn/spec/one.m
 run_ln_git add -A >/dev/null && run_ln_git commit -q -m "records(tLn): the bar's facts, and a spec edit" --no-verify
 ln_sf=$(resolve_ln_staged); cp "$ln_sf" "$ln_sf.honest"
 out=$(run_ln "$LN_NB" --handoff tLn --code owner-landing --reason "an owner lands it" --reaped k1)
-hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 miss "$out" "phase HELD"
 for ln_e in memory memory/builds/tLn; do
   { cat "$ln_sf.honest"; printf '%s@-\n' "$ln_e"; } > "$ln_sf"

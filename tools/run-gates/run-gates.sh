@@ -20,9 +20,9 @@
 #   GATE_PROFILES=<path> bash …                      # read a different table; an absent path falls
 #                                                    # back to the built-in formula (the rollback)
 #   GATE_ATTRIBUTE=<rev> bash …                      # re-run each RED leg at <rev> and say whose red
-#                                                    # it is: OWN, INHERITED, MIXED, CONTENDED or
-#                                                    # DEAD PROBE. No exit code moves: each row's
-#                                                    # `blocks`, by GATE_VERDICT_BLOCKS and
+#                                                    # it is: OWN, INHERITED, ENVIRONMENT, MIXED,
+#                                                    # CONTENDED or DEAD PROBE. No exit code moves: each
+#                                                    # row's `blocks`, by GATE_VERDICT_BLOCKS and
 #                                                    # lib-verdict.sh, is what a landing reads
 #   GATE_SELECTION=<path> bash …                     # hold each leg the selection record names by
 #                                                    # quarantine or level (verdict_flow.py select)
@@ -5102,7 +5102,10 @@ derive_foreign() {
 #      identically on the retry side). Never re-run at R. A bound-0 rc 137 is a failure and goes on.
 #   3  OWN         — no row at R · its argv differs from R's · the diff touches its COMPARATOR (every
 #      tracked file under the directory of a tracked file in its argv or in R's signature argv, plus
-#      each tracked root-level file those files' bytes name) · it is GREEN at R.
+#      each tracked root-level file those files' bytes name) · it is GREEN at R, unless the CONTROL
+#      clears it: the leg run again at L's own commit, in the R worktree moved there and cleaned. Green
+#      there too is ENVIRONMENT, landable where INHERITED is (TOOL-cFencedWalk-1); red there, past its
+#      ceiling, or a tracked tree that differs from HEAD stays OWN and says which.
 #   4  DEAD PROBE  — R cannot answer: no worktree, R's argv file absent, R's run past its ceiling, R's
 #      output empty after normalising while it exits non-zero, the wall cut the run — or L's own
 #      output normalises to nothing (KF14: an empty S(L) with a non-zero exit is evidence of nothing).
@@ -5115,7 +5118,10 @@ derive_foreign() {
 # files its bytes name: a module imported from ANOTHER directory, or a conf named only at run time, is
 # outside it, and an edit there that hides the run's own offender can read INHERITED. A grader
 # directly under a top-level directory is compared against that whole directory, which reads its reds
-# OWN on any edit there — the safe direction. And an untracked file is invisible to the diff.
+# OWN on any edit there — the safe direction. And an untracked file is invisible to the diff, which
+# is what the control is for: it cannot name the file, only show that the commit is green without it.
+# A comparator hit reads OWN BEFORE any control runs, so a red only untracked content causes, in a
+# leg whose directory the diff touches, still reads OWN. That is the safe direction, and it is kept.
 #
 # IT RUNS INSIDE THE WALL, before the watcher is removed, so one bound covers the bar and its
 # attribution and the declared-wall backstop stays one number. A run the wall cuts reads DEAD PROBE
@@ -5440,6 +5446,48 @@ read_offender_set() {
   fi
 }
 
+# derive_control_verdict <leg index> <why green at R> <ceiling> <argv…> — RULE 3'S CONTROL
+# (TOOL-cFencedWalk-1), for a leg green at R. R answers from a clean checkout and L from the real
+# working tree, so a red that only untracked content causes (an adopter's nested worktrees, a generated
+# file) read OWN, and pre-push refused a commit that is green in a clean checkout of itself. So the leg
+# runs once more, at L's own commit, in the R worktree moved there and cleaned the way the age probe
+# moves it: green there too is ENVIRONMENT, which passes wherever INHERITED does. Only from a tracked
+# tree equal to HEAD, or L ran bytes no commit holds. ON L'S OWN BRANCH, never detached, where it has
+# one: a leg that passes on any detached HEAD (TOOL-dEarlyRed-5 met one) would clear its own red. So
+# it runs even with R at HEAD, whose run was detached. Sets A_V and A_WHY; every doubt leaves OWN.
+derive_control_verdict() {
+  local i=$1 why=$2 bound=$3 lsha br rc t0 t1 secs
+  shift 3
+  A_V=OWN
+  lsha=$(git rev-parse -q --verify HEAD 2>/dev/null) || lsha=""
+  if [ -z "$lsha" ] || ! git diff --quiet HEAD -- 2>/dev/null; then
+    A_WHY="$why; the tracked tree differs from HEAD, so no clean commit holds what L ran"; return 0
+  fi
+  add_attr_worktree || { A_WHY="$why; no worktree could be made at $ATTR_WT_PATH, so no control ran"; return 0; }
+  ATTR_WT_MOVED=1
+  br=$(git symbolic-ref -q --short HEAD 2>/dev/null) || br=""
+  if ! { if [ -n "$br" ]; then git -C "$ATTR_WT" checkout -q -f --ignore-other-worktrees "$br" -- >/dev/null 2>&1
+         else git -C "$ATTR_WT" checkout -q -f --detach "$lsha" >/dev/null 2>&1; fi \
+         && [ "$(git -C "$ATTR_WT" rev-parse HEAD 2>/dev/null)" = "$lsha" ] \
+         && git -C "$ATTR_WT" clean -q -f -d -x >/dev/null 2>&1; }; then
+    A_WHY="$why; the R worktree could not be moved to its own commit ${lsha:0:8}, so no control ran"; return 0
+  fi
+  t0=${EPOCHREALTIME/[.,]/}000
+  run_leg_at "$ATTR_WT" "$bound" "$ATMP/$i.ctl.raw" "$i-ctl" both "$@"; rc=$?
+  t1=${EPOCHREALTIME/[.,]/}000; secs=$(( (t1 - t0) / 1000000000 ))
+  if [ -f "$WORK/wall.breach" ]; then ATTR_CUT=1; A_V="DEAD PROBE"; A_WHY="cut by the wall"; return 0; fi
+  [ "$CEILINGS_LIVE" = 1 ] || bound=0
+  if check_ceiling_fired "$rc" "$bound" "$secs"; then
+    A_WHY="$why; the control at its own commit ${lsha:0:8} hit its ${bound}s ceiling"; return 0
+  fi
+  if [ "$rc" = 0 ]; then
+    A_V=ENVIRONMENT
+    A_WHY="$why and at its own commit ${lsha:0:8} in a clean checkout, so content this commit does not hold makes it red"
+    return 0
+  fi
+  A_WHY="$why and red at its own commit ${lsha:0:8} in a clean checkout"
+}
+
 # derive_attribution <leg index> — sets A_V (verdict), A_WHY (reason) and A_I / A_O (the inherited and
 # own counts, or `-` where no comparison was made). Reads the globals `run_attribution` resolved.
 # An INHERITED verdict also leaves what the age probe re-uses (TOOL-dDerivedDocket-24): L's normalised
@@ -5482,8 +5530,9 @@ derive_attribution() {
   # script's blob, so a changed row or script misses. Read AFTER KF3 and the comparator rule, which a
   # cached R output cannot answer for: L's side is still captured by the grader this run edited. Only
   # for a row of R's with no signature, whose rule 5 compares outputs no bar at R ran. A hit replaces
-  # the R run alone, so the leg is never re-run in a detached worktree, where a leg that reads history
-  # can answer otherwise than the bar on R's branch did: `ok` is OWN, `fail` is rule 5, guards and byte
+  # the R run alone, so the leg is never re-run at R in a detached worktree, where a leg that reads
+  # history can answer otherwise than the bar on R's branch did: `ok` is rule 3's control (a run at L's
+  # own commit, where a red of any kind leaves OWN), `fail` is rule 5, guards and byte
   # comparison, over the two run-record bodies, each normalised over its own bar's root, and `timeout`,
   # a miss or a store that cannot answer runs at R as below.
   lout="$RUNDIR/$i.out"; [ -f "$RUNDIR/$i.retry.out" ] && lout="$RUNDIR/$i.retry.out"
@@ -5502,7 +5551,10 @@ derive_attribution() {
     done < "$ATMP/$i.c.entry"
     if [ "$cst" = ok ]; then
       ATTR_CACHED=$((ATTR_CACHED + 1)); A_CRUN=$crun
-      A_V=OWN; A_WHY="green at R, cached from run $crun"; return 0
+      rbound=${rce:-$PROF_TIMEOUT}
+      IFS="$ATTR_US" read -ra rav <<<"$rargv"
+      derive_control_verdict "$i" "green at R, cached from run $crun" "$rbound" "${rav[@]}"
+      return 0
     fi
     if [ "$cst" = fail ] && [ -f "$cout" ] && write_normaliser "$ATMP/$i.c.sed" "$croot"; then
       ATTR_CACHED=$((ATTR_CACHED + 1)); A_CRUN=$crun
@@ -5555,7 +5607,7 @@ derive_attribution() {
   if check_ceiling_fired "$rc_r" "$rbound" "$rsecs"; then
     A_WHY="R's run hit its ${rbound}s ceiling, so R gave no answer"; return 0
   fi
-  if [ "$rc_r" = 0 ]; then A_V=OWN; A_WHY="green at R"; return 0; fi
+  if [ "$rc_r" = 0 ]; then derive_control_verdict "$i" "green at R" "$rbound" "${rav[@]}"; return 0; fi
 
   # ---- THE TWO SETS.
   lset="$ATMP/$i.l.set"; rset="$ATMP/$i.r.set"
@@ -5861,16 +5913,15 @@ sys.stdout.buffer.write(("\n".join(out) + "\n").encode())
     m=$((m + 1))
     derive_attribution "$i"
     A_AGE=-; A_OWN8=-; A_OWNID=-; A_AGE_NOTE=""
-    if [ "$A_V" = INHERITED ]; then
-      derive_age "$i"
-      # BACK TO R before the next leg's R run, which reads this same worktree. A worktree that cannot
-      # be returned reads every later leg DEAD PROBE rather than grading it at the wrong commit.
-      if [ "$ATTR_WT_MOVED" = 1 ]; then
-        ATTR_WT_MOVED=0
-        git -C "$ATTR_WT" checkout -q -f --detach "$ATTR_RSHA" >/dev/null 2>&1 \
-          && git -C "$ATTR_WT" clean -q -f -d -x >/dev/null 2>&1 \
-          || ATTR_WHY_ALL="the R worktree could not be returned to R after an age probe"
-      fi
+    [ "$A_V" = INHERITED ] && derive_age "$i"
+    # BACK TO R before the next leg's R run, which reads this same worktree, after an age probe or a
+    # control moved it. A worktree that cannot be returned reads every later leg DEAD PROBE rather
+    # than grading it at the wrong commit.
+    if [ "$ATTR_WT_MOVED" = 1 ]; then
+      ATTR_WT_MOVED=0
+      git -C "$ATTR_WT" checkout -q -f --detach "$ATTR_RSHA" >/dev/null 2>&1 \
+        && git -C "$ATTR_WT" clean -q -f -d -x >/dev/null 2>&1 \
+        || ATTR_WHY_ALL="the R worktree could not be returned to R after an age probe or a control"
     fi
     case "$A_V" in
       INHERITED) tail="INHERITED · offenders $A_I · at $ATTR_R8"
