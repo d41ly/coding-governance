@@ -33,6 +33,7 @@
 - TOOL-aCountedHours-30 · filed 2026-12-22 · unit · A STALE SPEC IS REFUSED TO THE BUILDER ALONE, and the review's texts and tests that could not fail are repaired. The drift block reaches the role sent to repair the spec, and counts a unit's own commits · accept a framing for gov-spec-writer over a drifted spec carries no drift block, a unit's own commits are never listed as drift, and each new row is seen red on its staged break → tools/roles/handoff.py#render_spec_drift
 - TOOL-aCountedHours-31 · filed 2026-12-22 · unit · THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and settles comments, escapes and quotes in one pass. Unit 29 walked every quoted word but those of a few readers, so it refuses ordinary searches, and an apostrophe in a comment still hides a call · accept each search, comparison and record command round 2 lists is admitted, each launch form stays refused, and an apostrophe before a call no longer hides it → tools/hooks/scratch-guard.js#scanHandoffCalls
 - TOOL-aCountedHours-32 · filed 2026-12-22 · THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role agent that saves the bar's output in a variable runs a bar the gate refuses it · accept $o = bash tools/run-gates/run-gates.sh is refused to a role agent in PowerShell as the bare command is → tools/hooks/scratch-guard.js#checkRoleGate
+- TOOL-aCountedHours-33 · filed 2026-12-22 · unit · THE FRAME GUARD REFUSES WHERE ANY READING OF AN UNCLEAR COMMAND HOLDS A CALL, and a runner's name counts only where a command can stand. Unit 31's one reading takes a hash inside a word for a comment and misses a parenthesised runner, so a call still passes · accept each form round 3 lists as hidden is refused, each it lists as refused in error is admitted, and the replay of recorded commands gains no refusal → tools/hooks/scratch-guard.js#buildLexedView
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -102,3 +103,5 @@
 - SEV · TOOL-aCountedHours-32 · MED · seen by probe on 2026-12-22, in no review's scope
 - KEEP · TOOL-aCountedHours-31 · its spec is being written; it repairs the second review round
 - KEEP · TOOL-aCountedHours-32 · found by a probe while unit 29 was specced; outside this build's fix
+- SEV · TOOL-aCountedHours-33 · HIGH · review round 3, H1 H2 M1 to M5 L1 to L3
+- KEEP · TOOL-aCountedHours-33 · its spec is being written; it closes the third review round

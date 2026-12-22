@@ -30,7 +30,9 @@ Read a word holding whitespace as a command of its own only where the same comma
 argument, such as `eval`, `env` or `bash`. The first repair walked every quoted word but those of a few named readers,
 and it refused ordinary searches, comparisons and commit messages (round 2 of the same review, item M1): the readers
 are an open set, the programs that run a string are not. Settle comments, escapes and quotes in one pass, since an
-apostrophe in a comment hides what follows it (item H1). Name every form left out in the guard's own list of escapes.
+apostrophe in a comment hides what follows it (item H1). A program's name counts only where a command can stand, since
+`rg -t sh '...'` runs no shell (round 3, item M1). Where one reading cannot settle a sign, judge every reading and
+refuse where any holds the call: a second list of spellings missed a third (round 3, items H1 and M3). Name every form left out in the guard's own list of escapes.
 
 ## Gating
 
