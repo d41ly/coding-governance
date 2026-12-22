@@ -47,14 +47,14 @@ the owner moved the file by hand. The prompt and its evidence are recorded under
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's](spec/2026-12-22-spec-TOOL-dOwnedPocket-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
-| [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
 Records: 18 bound to this build, across 4 record folder(s).
