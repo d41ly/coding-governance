@@ -42,3 +42,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T02:07:47Z decision · item TOOL-dFurnishedOrders-9 F8: role index or role catalogue? · reason the source is at hand, and an adopter that has not rendered yet still gets a matrix · pick (a) derive_role_matrix(items, roles) takes the catalogue
 
 2026-12-22T02:07:52Z decision · item TOOL-dFurnishedOrders-12 F5: which reader hands an item's map and unfolds to the render? · reason one reader of one row, and no wait on another build · pick (a) widen derive_composed_declaration by the two fields
+
+2026-12-22T02:16:16Z dispatch · item 6b19b6dc TOOL-dFurnishedOrders-8 · reason tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/memory-tree/SPEC-TEMPLATE.template.md memory/TEMPLATE-SPEC.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T02:16:19Z brief · item TOOL-dFurnishedOrders-8 · reason 8d26086718d4 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md
