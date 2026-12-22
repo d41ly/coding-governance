@@ -6963,6 +6963,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHeadAt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkHeartbeat",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -57764,6 +57769,11 @@
     },
     {
       "id": "scanHandoffCalls",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanHandoffReading",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },

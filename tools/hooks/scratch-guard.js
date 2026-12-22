@@ -197,20 +197,32 @@
  * to it alone, since `render --framed-by` would mint a work order its driver never recorded. `scanHandoffCalls`
  * finds each call behind a prefix, a launcher held in a variable, `uv run`, `xargs`, `python -m handoff`, a
  * PowerShell assignment, a shell `-c` body at any depth, and in a quoted word only after a program that runs its
- * argument, a name of `COMMAND_RUNNERS` such as `eval`, `env` or `bash` (TOOL-aCountedHours-31). It reads no call in
+ * argument, a name of `COMMAND_RUNNERS` such as `eval`, `env` or `bash` (TOOL-aCountedHours-31). Such a name counts
+ * where it heads the command, or where a `COMMAND_OPTION`, `-c`, `-Command` or `/c`, follows it, and a PowerShell
+ * runner's argument in parentheses is read too (TOOL-aCountedHours-33). It reads no call in
  * any other quoted word, nor in the arguments of a launched script. `buildLexedView` settles comments, escapes,
- * here-strings, heredocs and quotes in one pass, for this check alone. A throw refuses every caller. WHAT ESCAPES
+ * here-strings, heredocs and quotes in one pass, for this check alone. Where a `#` may open a comment or be text the
+ * command is read both ways, and a call in either reading is refused. A throw refuses every caller. WHAT ESCAPES
  * IT: the module imported by a script; a renamed copy; a verb or a script name assembled at run time or split by
  * quotes; a call inside a quoted `$( )` or backticks; a quoted command given to a script as its argument, or built
  * inside a `-c` or `-e` program; a command piped to a shell, or handed to one as a heredoc, and a substitution
  * inside a heredoc's body; a program off `COMMAND_RUNNERS` that runs its argument, such as
- * `git -c alias.x='!...'` or `parallel`, and a shell held in a variable, `"$SH" -c "..."`; a runner's quoted text
- * holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it; `-mhandoff`
+ * `git -c alias.x='!...'` or `parallel`, and a shell held in a variable, `"$SH" -c "..."`; a runner behind another
+ * program with no command option after it, `sudo ssh host "..."` or `xargs env -S "..."`; a runner's quoted text
+ * holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it; a command
+ * holding two unclear `#`, one a comment and one text, where neither reading alone shows the call,
+ * `echo ${x}#y; <call>; $z = "a"#don't`; in PowerShell, a call between typographic quotes that each hold an ASCII
+ * quote, `echo ‘a"b’; <call>; echo ‘c"d’`; in PowerShell, a runner's second parenthesis, `iex ($a) ("...")`, and a
+ * script block inside its parenthesis; `-mhandoff`
  * with no space, and a PowerShell argument array joined by commas; and a `cd` into another checkout in the same
  * command, since the work order is read under the payload's `cwd`. WHAT IS REFUSED IN ERROR: an unquoted
  * `handoff.py frame` among the words of any command, `echo` and `grep` included, quoting it being the remedy; the
- * quoted words after a runner that only prints or searches them; and a command naming the script and either verb
- * that ends inside a quote or a heredoc.
+ * quoted words after a runner that only prints or searches them; the quoted words after a word that spells a runner
+ * and a command option, `rg -t sh -c "..."`; in PowerShell, the quoted words of another command in the parentheses
+ * after a runner, or in those of an `if` or an assignment whose first command is one, `iex ((gc x) + (rg "..."))`; a
+ * call named in a comment that opens straight after a parenthesis, `(# handoff.py frame x`, a space being the remedy;
+ * a command naming the script and either verb that ends inside a quote or a heredoc; and, in PowerShell, one naming
+ * both whose typographic quotes hold an odd ASCII quote, `“it's”`.
  *
  * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
  * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
@@ -489,12 +501,12 @@ function buildCommandView(cmd, tool) {
 
 /**
  * What buildLexedView reads by, one row for the shell and one for PowerShell: the escape sign, the characters after
- * which a `#` opens a comment, and the forms one of the two alone holds: `$'...'` and a heredoc opener with its tag;
- * a block comment and a here-string's opening line.
+ * which a `#` may open a comment or be text, and the forms one of the two alone holds: `$'...'`, a heredoc opener with
+ * its tag, and the two words that open and end a `case`; a block comment and a here-string's opening line.
  */
 const LEX_RULES = {
-  shell: { escape: '\\', opens: /[\s;|&()<>]/, ansi: true, heredoc: /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;|&()<>'"\\])+)/y },
-  PowerShell: { escape: '`', opens: /[\s;|&()<>{},]/, block: /<#[\s\S]*?#>/y, here: /@(['"])[ \t]*\r?\n/y },
+  shell: { escape: '\\', unclear: /[()]/, ansi: true, cases: /(?:case|esac)(?![^\s;|&()<>])/y, heredoc: /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;|&()<>'"\\])+)/y },
+  PowerShell: { escape: '`', unclear: /[^]/, block: /<#[\s\S]*?#>/y, here: /@(['"])[ \t]*\r?\n/y },
 }
 
 /**
@@ -504,10 +516,14 @@ const LEX_RULES = {
  * after it reads `_`. A `$(` in double quotes is command text again up to its own `)`, so a heredoc or a quote inside
  * it is paired there. `open` is true where the text ends inside a quote, inside such a `$(`, or before a heredoc's last
  * line. The frame caller alone reads it, through `opts.words`: every other arm keeps buildCommandView's answers.
- * What it does not see: a quote inside `${ }` in double quotes is paired as any other, and a heredoc whose tag is
- * followed by its `)` on the last line reads as open.
+ * A `#` outside quotes is a comment at the start or after whitespace, `;`, `|` or `&`. After a character of the row's
+ * `unclear`, or inside an unquoted `${ }`, the tool alone knows, so it is a comment without <hashText> and text with
+ * it, and the caller reads both (TOOL-aCountedHours-33 S1). After any other it is text. In the shell a `)` that ends a
+ * `case` pattern closes nothing (S2).
+ * What it does not see: a quote inside `${ }` in double quotes is paired as any other; a heredoc whose tag is
+ * followed by its `)` on the last line reads as open; and PowerShell's typographic quotes are plain characters.
  */
-function buildLexedView(cmd, tool) {
+function buildLexedView(cmd, tool, hashText) {
   const rule = LEX_RULES[tool === 'PowerShell' ? 'PowerShell' : 'shell']
   const out = cmd.split('')
   const end = cmd.length
@@ -546,11 +562,15 @@ function buildLexedView(cmd, tool) {
     open = true
     return end
   }
+  // whether a command may start at <i>: only reserved words stand since the last separator, of 200 characters read
+  const checkHeadAt = (i) => out.slice(Math.max(0, i - 200), i).join('').split(/[;|&()\n]/).pop().split(/\s+/).every((w) => !w || SHELL_RESERVED_WORDS.includes(w))
   // past the command text from <i>: to the end, or where <nested> to the `)` that closes it
   const scanCode = (i, nested) => {
     let prev = '\n'   // the last character that counts; a continuation and a comment do not
     let depth = 0
+    let params = 0   // the unquoted `${` still open
     let arith = null   // the depth of a `((`, inside which `<<` is a shift
+    const cases = []   // the depth each open `case` stands at
     let tags = []
     while (i < end) {
       const c = cmd[i]
@@ -563,7 +583,8 @@ function buildLexedView(cmd, tool) {
         continue
       }
       if ((m = readAt(rule.block, i))) { i = setBlank(i, i + m[0].length); continue }
-      if (c === '#' && rule.opens.test(prev)) { i = setBlank(i, scanSign('\n', i)); continue }
+      const clear = /[\s;|&]/.test(prev)
+      if (c === '#' && ((clear && !params) || (!hashText && (clear || rule.unclear.test(prev))))) { i = setBlank(i, scanSign('\n', i)); continue }
       if ((m = readAt(rule.here, i))) {
         const to = scanSign(`\n${m[1]}@`, i + m[0].length - 1)
         if (to === end) { open = true; return end }
@@ -577,23 +598,27 @@ function buildLexedView(cmd, tool) {
         i = scanBodies(tags, i + 1)
         tags = []
       } else if (rule.heredoc && arith === null && cmd.startsWith('<<', i)) {
-        m = cmd[i + 2] === '<' ? null : readAt(rule.heredoc, i)
+        m = readAt(rule.heredoc, i)
         if (m) tags.push({ tag: m[2].replace(/['"\\]/g, ''), tabs: m[1] })
-        i += m ? 2 + m[1].length : cmd[i + 2] === '<' ? 3 : 2
+        i += m ? 2 + m[1].length : 2
       } else {
         if (c === '(') {
           depth++
           if (cmd[i - 1] === '(' && arith === null) arith = depth
-        } else if (c === ')') {
+        } else if (c === ')' && cases[cases.length - 1] !== depth) {
           if (nested && depth === 0) return i + 1
           if (depth === arith) arith = null
           depth--
+        } else if (c === '{' && prev === '$') params++
+        else if (c === '}' && params) params--
+        else if ((m = readAt(rule.cases, i)) && checkHeadAt(i)) {
+          if (m[0] === 'case') cases.push(depth)
+          else cases.pop()
         }
         i++
       }
       prev = c
     }
-    if (nested) open = true
     return end
   }
   scanCode(0, false)
@@ -2896,12 +2921,14 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
  * an option other than a `-c` cluster yields an entry whose head is the launcher, `launched` true, its later words
  * being the module's own; and so does, `launched` false, a body option below the first level, whose body no scan reads.
  * There too the view is buildLexedView's (TOOL-aCountedHours-31), and a text it answers `open` for yields the one entry
- * `{ text, open: true }`, `text` being <cmd> whole.
+ * `{ text, open: true }`, `text` being <cmd> whole. `opts.hashText` is the reading buildLexedView takes, at every depth
+ * the same (TOOL-aCountedHours-33 S1). There too, in PowerShell, the words from a `(` that ends a segment to its
+ * matching `)`, or to the end, join the segment's own (S4), the inside still being scanned as commands of its own.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
   const buildBlank = (w) => ' '.repeat(w.length)
-  const lexed = opts.words ? buildLexedView(cmd, opts.tool) : null
+  const lexed = opts.words ? buildLexedView(cmd, opts.tool, opts.hashText) : null
   if (lexed && lexed.open) return [{ text: cmd, open: true }]
   let view = lexed ? lexed.view : buildCommandView(cmd, opts.tool)
   if (!ps && !lexed) {
@@ -2940,6 +2967,14 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     const raw = []
     let t
     while ((t = tok.exec(m[0])) !== null) raw.push(cmd.slice(m.index + t.index, m.index + t.index + t[0].length))
+    const paren = m.index + m[0].length
+    if (opts.words && ps && view[paren] === '(') {
+      let to = paren
+      for (let depth = 0; to < view.length; to++) if (view[to] === '(') depth++; else if (view[to] === ')' && --depth === 0) break
+      const inside = view.slice(paren, to).replace(/[()]/g, ' ')
+      tok.lastIndex = 0
+      while ((t = tok.exec(inside)) !== null) raw.push(cmd.slice(paren + t.index, paren + t.index + t[0].length))
+    }
     const a = raw.map(readWordText)
     let k = 0
     const reserved = []
@@ -3188,10 +3223,15 @@ function renderFrameDeny(data, command) {
 }
 
 /**
- * The programs that run a word of theirs as a command, by basename: scanHandoffCalls walks a quoted word only after
+ * The programs that run a word of theirs as a command, by basename: scanHandoffReading walks a quoted word only after
  * one. `xargs` stays off it, since `xargs grep '...'` only searches and `xargs bash -c '...'` holds `bash`.
  */
 const COMMAND_RUNNERS = ['eval', 'iex', 'invoke-expression', 'start-process', 'trap', 'env', 'watch', 'ssh', 'su', 'sg', 'bash', 'sh', 'dash', 'zsh', 'ksh', 'pwsh', 'powershell', 'cmd']
+/**
+ * The option by which a runner that does not head its command shows that it runs its argument (TOOL-aCountedHours-33
+ * S3): a `-c` cluster, `-Command`, or `cmd`'s `/c`, which Git Bash spells `//c`.
+ */
+const COMMAND_OPTION = /^(?:-[a-z]*c|-command|\/\/?c)$/i
 
 /** Whether <text> names the roles kit's `handoff` script and one of the two verbs the frame caller judges. */
 function checkHandoffText(text) {
@@ -3199,7 +3239,19 @@ function checkHandoffText(text) {
 }
 
 /**
- * Every call of the roles kit's `handoff.py` in <cmd>, each `{ text, verb, file }` (TOOL-aCountedHours-29 S3), read
+ * Every call of the roles kit's `handoff.py` in <cmd>, by scanHandoffReading. A command holding a `#` is read twice,
+ * every unclear one a comment and every unclear one text, so a call either reading finds is answered; one `open` entry
+ * follows them only where each reading holds one, since a reading that ends closed shows the text can be told
+ * (TOOL-aCountedHours-33 S1). What neither reading sees is the list of escapes in this file's header.
+ */
+function scanHandoffCalls(cmd, tool) {
+  const readings = (cmd.includes('#') ? [false, true] : [false]).map((hashText) => scanHandoffReading(cmd, tool, hashText))
+  const opens = readings.map((r) => r.find((c) => c.open))
+  return [...readings.flat().filter((c) => !c.open), ...(opens.every(Boolean) ? [opens[0]] : [])]
+}
+
+/**
+ * The calls of `handoff.py` in one reading of <cmd>, each `{ text, verb, file }` (TOOL-aCountedHours-29 S3), read
  * from scanCommandHeads' entries under `opts.words`, so a prefix, a launcher held in a variable, `uv run`, `xargs`
  * and a PowerShell assignment are each read:
  *  1. an `open` entry, a text ending inside a quote or a heredoc, is answered as it stands where checkHandoffText
@@ -3207,15 +3259,15 @@ function checkHandoffText(text) {
  *  2. the script is any word whose basename is `handoff.py`, or the module `handoff`, dotted or not, after a
  *     `-m` cluster; the first word after it opening with no `-` is `verb`, the next one `file`
  *  3. a launched script's arguments and the words of an interpreter's `-c` or `-e` program are walked no further
- *  4. each word holding whitespace after the first word of COMMAND_RUNNERS, compared by basename, is walked as a
- *     command of its own (`eval "<command>"`); with no such word none is (TOOL-aCountedHours-31 S1)
+ *  4. where a word of COMMAND_RUNNERS, compared by basename, heads the entry, each later word holding whitespace is
+ *     walked as a command of its own (`eval "<command>"`); where one stands later, those after the first
+ *     COMMAND_OPTION that follows it (`xargs bash -c "<command>"`); with neither none is (TOOL-aCountedHours-33 S3)
  * A walked word stands after another, so it is shorter than <cmd> and the walk ends. An unquoted substitution after a
  * runner is read once by scanCommandHeads and once here, so each level of `eval $(eval $(...))` doubles the walk.
- * What it does not see is the list of escapes in this file's header.
  */
-function scanHandoffCalls(cmd, tool) {
+function scanHandoffReading(cmd, tool, hashText) {
   const out = []
-  for (const c of scanCommandHeads(cmd, 0, { inline: true, reserved: true, words: true, tool })) {
+  for (const c of scanCommandHeads(cmd, 0, { inline: true, reserved: true, words: true, tool, hashText })) {
     if (c.open && checkHandoffText(c.text)) out.push(c)
     if (!c.argv) continue
     const a = c.argv
@@ -3226,8 +3278,9 @@ function scanHandoffCalls(cmd, tool) {
     })
     if (c.launched || c.inline !== undefined) continue
     const runner = a.findIndex((w) => COMMAND_RUNNERS.includes(buildBaseName(w)))
-    if (runner === -1) continue
-    for (const w of a.slice(runner + 1)) if (/\s/.test(w)) out.push(...scanHandoffCalls(w, tool))
+    const from = runner > 0 ? a.findIndex((w, i) => i > runner && COMMAND_OPTION.test(w)) : runner
+    if (from === -1) continue
+    for (const w of a.slice(from + 1)) if (/\s/.test(w)) out.push(...scanHandoffReading(w, tool, hashText))
   }
   return out
 }

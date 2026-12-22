@@ -1705,8 +1705,15 @@ run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming 
 # ---- forms and the `eval` one exit 0, and against the walk of every quoted word each near-miss from the ninth on,
 # ---- but the heredoc commit and the open quote, exits 2. Set-Content's operands each hold a variable, since ---
 # ---- a role agent's write to a path the arm can place prints the allowance witness. --------------------------
+# ---- TOOL-aCountedHours-33 AC1 AC2 AC6: the last thirteen forms are a parenthesised argument, a runner behind a
+# ---- command option, a split call and a typographic quote. The near-misses after the open quote are, in order, a
+# ---- word that only spells a runner, a quoted `case`, an unclear `#`, and one per rule of buildLexedView that a ----
+# ---- cut of it would read as open. Each reds with its own rule cut from the hook. The CR stands in a variable: --
+# ---- Git's bash drops a CR quoted as $'..' inside an array literal, and the row would then hold none. -----------
+sg31_nl=$'\n' sg33_cr=$'\r'
 sg26_handoff="kit/$SG_K_ROLES/handoff.py"
 sg26_frame="python $sg26_handoff frame mem/builds/xFix/prompts/p.md"
+sg33_check="python $sg26_handoff check mem/frame/p.md"
 SG26_FORMS=(
   "Bash;$sg26_frame"
   "Bash;out=\$($sg26_frame)"
@@ -1731,13 +1738,25 @@ SG26_FORMS=(
   "Bash;watch \"$sg26_frame\""
   "PowerShell;pwsh -Command \"$sg26_frame\""
   "PowerShell;cmd /c \"$sg26_frame\""
+  "PowerShell;iex (\"$sg26_frame\")"
+  "PowerShell;Invoke-Expression(\"$sg26_frame\")"
+  "PowerShell;iex (\$p + \"$sg26_frame\")"
+  "PowerShell;iex ((Get-X) + \"$sg26_frame\")"
+  "Bash;docker exec c sh -c \"$sg26_frame\""
+  "Bash;\"\$R\" bash -lc \"$sg26_frame\""
+  "Bash;git bisect run bash -c \"$sg26_frame\""
+  "Bash;sudo su bob -c \"$sg26_frame\""
+  "Bash;winpty cmd //c \"$sg26_frame\""
+  "PowerShell;gci | xargs pwsh -Command \"$sg26_frame\""
+  "Bash;python $sg26_handoff \\${sg31_nl}frame x"
+  "PowerShell;python $sg26_handoff \`${sg31_nl}frame x"
+  "PowerShell;iex “$sg26_frame”"
 )
 for sg26_form in "${SG26_FORMS[@]}"; do
   for sg26_type in - gov-builder general-purpose; do
     run_role_bash "CH26-AC6 $sg26_type, $sg26_form -> deny naming frame-caller" 2 "any;;rule — frame-caller;;--for <role>" "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
   done
 done
-sg31_nl=$'\n'
 SG26_NEAR=(
   "Bash;python $sg26_handoff render --role gov-prompt-writer --for gov-builder --build frame"
   "Bash;python $sg26_handoff check mem/frame/p.md"
@@ -1769,6 +1788,29 @@ SG26_NEAR=(
   "Bash;\"\$PY\" kit/query.py \"why does handoff.py frame refuse\""
   "Bash;git commit -m \"\$(cat <<'EOF'${sg31_nl}the writer's own handoff.py frame x${sg31_nl}EOF${sg31_nl})\""
   'Bash;echo "it'
+  "Bash;rg -c -t sh \"handoff.py frame\""
+  "Bash;grep -rn -e bash -e \"handoff.py frame\" tools"
+  "Bash;git log --grep env --grep \"handoff.py frame\""
+  "Bash;git commit -m \"fix tools/sh\" -m \"handoff.py frame is refused\""
+  "Bash;rg 'handoff.py frame x' -t bash -c"
+  "PowerShell;iex (gc x); git commit -m \"handoff.py frame x\""
+  "Bash;v=\"\$(case \$x in a) echo \"it's\";; esac)\"${sg31_nl}grep 'handoff.py frame' f"
+  "Bash;v=\"\$(case \$x in a) echo \"it's\";; esac)\"; echo \"handoff frame\""
+  "Bash;v=\"\$(echo in case; echo \"it's\")\"; echo \"handoff frame\""
+  "Bash;v=\"\$(for a in b; do case \$a in b) echo \"it's\";; esac; done)\"; echo \"handoff frame\""
+  "PowerShell;\$x = \"a\"#don't${sg31_nl}echo \"handoff frame\""
+  "Bash;x=\${a}; ls # $sg26_frame"
+  "Bash;echo \$((1<<n))$sg31_nl$sg33_check"
+  "Bash;cat <<-EOF$sg31_nl"$'\t'"it's$sg31_nl"$'\t'"EOF$sg31_nl$sg33_check"
+  "Bash;cat <<EOF$sg31_nl"$'\t'"EOF${sg31_nl}it's${sg31_nl}EOF$sg31_nl$sg33_check"
+  "Bash;cat <<EOF$sg33_cr${sg31_nl}it's$sg33_cr${sg31_nl}EOF$sg33_cr$sg31_nl$sg33_check"
+  "Bash;cat <<A <<B${sg31_nl}x${sg31_nl}A${sg31_nl}it's${sg31_nl}B$sg31_nl$sg33_check"
+  "Bash;echo \$((1+2)); cat <<E${sg31_nl}it's${sg31_nl}E$sg31_nl$sg33_check"
+  "Bash;echo \"a \\\" b\"$sg31_nl$sg33_check"
+  "Bash;echo \"\$( (echo a) ; echo \"it's\")\"$sg31_nl$sg33_check"
+  "PowerShell;if (\$a) {# don't$sg31_nl}$sg31_nl$sg33_check"
+  "PowerShell;foo a,# don't$sg31_nl$sg33_check"
+  "Bash;cat <<<x${sg31_nl}git log --grep 'handoff.py frame'"
 )
 for sg26_form in "${SG26_NEAR[@]}"; do
   for sg26_type in - gov-builder; do
@@ -1779,6 +1821,9 @@ done
 # ---- session and the builder and `render` for the prompt writer; a new quoting form is one more line. A form ----
 # ---- marked `open` ends inside a quote or a heredoc. Against buildCommandView in place of buildLexedView each ---
 # ---- form but the two whose heredoc ends exits 0; against a dropped open entry the open ones do. ---------------
+# ---- TOOL-aCountedHours-33 AC1 AC4 AC6: from `v=${line%% #*}` on, an unclear `#` that is text, one that is a -----
+# ---- comment, a quoted `case`, and one form per rule of buildLexedView whose cut hides the call. Against the hook -
+# ---- before it the hidden ones exit 0. ---------------------------------------------------------------------------
 SG31_QUOTES=(
   "Bash;# it's a frame${sg31_nl}%CALL%"
   "Bash;# don't retry${sg31_nl}%CALL%"
@@ -1799,6 +1844,24 @@ SG31_QUOTES=(
   "Bash open;echo 'it; %CALL%"
   "Bash open;echo \"it; %CALL%"
   "Bash open;cat <<EOF${sg31_nl}x${sg31_nl}%CALL%"
+  "Bash;v=\${line%% #*}; %CALL%"
+  "Bash;v=\${l/ #/}; %CALL%"
+  "Bash;while read l; do [[ \$l =~ ^(#|\$) ]] && continue; %CALL%; done < f"
+  "Bash;echo \$(date)#t; %CALL%"
+  "PowerShell;echo \${x}#y; %CALL%"
+  "PowerShell;echo \$(\$x)#don't${sg31_nl}%CALL%${sg31_nl}# don't"
+  "PowerShell;\$x = \"a\"#don't${sg31_nl}%CALL%${sg31_nl}#can't"
+  "PowerShell;\$x = \$a.b#don't${sg31_nl}%CALL%${sg31_nl}#can't"
+  "Bash;v=\"\$(case \$x in a) echo \"it's\";; esac)\"${sg31_nl}%CALL%${sg31_nl}# don't"
+  "Bash;v=\"\$(case \$x in a) echo \"it's\";; esac)\"; %CALL% # it's"
+  "Bash;v=\"\$( (case \$x in a) echo \"it's\";; esac); echo \"it's\")\"${sg31_nl}%CALL%${sg31_nl}# don't"
+  "Bash;(# don't${sg31_nl}%CALL%${sg31_nl}# can't${sg31_nl})"
+  "Bash;echo a;# don't${sg31_nl}%CALL%${sg31_nl}# can't"
+  "Bash;echo \"\`echo \"it's\"\`\"; %CALL%"
+  "Bash;echo 'a\\'; %CALL%"
+  "Bash;echo a#b; %CALL%"
+  "Bash;[ \$# -gt 0 ] && %CALL%"
+  "PowerShell open;@'${sg31_nl}x${sg31_nl}%CALL%"
 )
 for sg31_form in "${SG31_QUOTES[@]}"; do
   sg31_tool=${sg31_form%%;*} sg31_text=${sg31_form#*;}
@@ -2360,9 +2423,12 @@ SG31
 check_command_runners
 # ---- TOOL-aCountedHours-31 AC8: every arm of `main` documented as failing closed is made to throw. The arms are ---
 # ---- read from the hook: each `//` line holding FAILS CLOSED names the next `check...(` or `runFreeAction(` after --
-# ---- it. Each runs over four payloads under a preload whose payload throws when read while that arm is on the -----
-# ---- stack, and passes where one of them exits 2 in the stub's own words. With the role-gate catch set to null ----
-# ---- that arm's row reds. An arm whose comment loses the words drops its row, which FLOOR_ASSERTIONS catches. ------
+# ---- it. Each runs over four payloads, untyped and as gov-builder, under a preload whose payload throws when read --
+# ---- while that arm is on the stack. With the role-gate catch set to null that arm's row reds. An arm whose comment
+# ---- loses the words drops its row, which FLOOR_ASSERTIONS catches. TOOL-aCountedHours-33 AC8: `closes`, typed here,
+# ---- gives each arm its own text and the callers it closes for, and a row passes where, for each of those, one run --
+# ---- exits 2 with the stub's words and that text. A catch narrowed by `agent_type` reds its row, as does a message --
+# ---- key swapped with another arm's, and an arm the map lacks. ---------------------------------------------------
 check_closed_arms() {
   cat > "$TMP/sg31arms.js" <<'SG31'
 const fs = require('fs')
@@ -2391,15 +2457,28 @@ JSON.parse = function (...a) {
 const payloads = [
   { tool_name: 'Grep', tool_input: { pattern: 'x' } },
   { tool_name: 'Edit', tool_input: { file_path: cwd + '/a.py', old_string: 'a', new_string: 'b' } },
-  { tool_name: 'Bash', tool_input: { command: 'ls' }, agent_type: 'gov-builder' },
+  { tool_name: 'Bash', tool_input: { command: 'ls' } },
   { tool_name: 'Bash', tool_input: { command: call } },
 ]
+const [main, typed] = [{}, { agent_type: 'gov-builder' }]
+const closes = {
+  checkDriverRead: ['the main-loop read arm threw', main],
+  checkRouted: ['the write gate threw', main, typed],
+  checkFreeAction: ['the actions.free arm threw', main, typed],
+  checkRoleGate: ['the role-gate arm threw', typed],
+  checkFrameCaller: ['the check threw', main, typed],
+  checkShellWrites: ['the shell-write arm threw', typed],
+}
 const env = { ...process.env }
 delete env.CLAUDE_PROJECT_DIR
 for (const arm of arms) {
-  const runs = payloads.map((d) => spawnSync(process.execPath, ['-r', stub, hook], { input: JSON.stringify({ ...d, cwd }), env: { ...env, SG31_ARM: arm }, encoding: 'utf8' }))
-  const ok = runs.some((r) => r.status === 2 && r.stderr.includes(`stub: ${arm} throws`))
-  console.log(`${ok ? 'ok  ' : 'FAIL'} CH31-AC8 ${arm}, documented as failing closed, throws -> exit 2 naming the throw${ok ? '' : ` (exits ${runs.map((r) => r.status).join(' ')})`}`)
+  const [said, ...callers] = closes[arm] || []
+  const checkCloses = (caller) => payloads.some((d) => {
+    const r = spawnSync(process.execPath, ['-r', stub, hook], { input: JSON.stringify({ ...d, ...caller, cwd }), env: { ...env, SG31_ARM: arm }, encoding: 'utf8' })
+    return r.status === 2 && r.stderr.includes(`stub: ${arm} throws`) && r.stderr.includes(said)
+  })
+  const lost = said ? callers.filter((c) => !checkCloses(c)).map((c) => c.agent_type || 'untyped') : ['every caller, the map here lacking the arm']
+  console.log(`${lost.length ? 'FAIL' : 'ok  '} CH31-AC8 ${arm}, documented as failing closed, throws -> exit 2 naming the throw and the arm${lost.length ? ` (not for ${lost.join(', ')})` : ''}`)
 }
 console.log(`rows ${arms.size}`)
 SG31
@@ -3699,8 +3778,10 @@ n=$((pass+fail))
 # 1202 = 1045 + 157: TOOL-aCountedHours-31's rows, 8 launch forms by 3 callers, 22 near-misses by 2, 19 quoting forms
 # by 3, 8 of the prompt writer's own, 18 runners and the 6 arms documented as failing closed, counted by hand under
 # the same rule.
+# 1341 = 1202 + 139: TOOL-aCountedHours-33's rows, 13 launch forms by 3 callers, 23 near-misses by 2 and 18 quoting
+# forms by 3, counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1202
+FLOOR_ASSERTIONS=1341
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

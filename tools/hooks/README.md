@@ -875,22 +875,34 @@ order its driver never recorded; `check` and `facts` stay admitted.
 `xargs`, `python -m handoff`, a PowerShell assignment, an unquoted `$( )` and a shell `-c` body at any depth. It reads a
 quoted word as a command only where the word stands after a program that runs its argument (`TOOL-aCountedHours-31`), a
 name of `COMMAND_RUNNERS` compared without its path: `eval`, `iex`, `invoke-expression`, `start-process`, `trap`, `env`,
-`watch`, `ssh`, `su`, `sg`, `bash`, `sh`, `dash`, `zsh`, `ksh`, `pwsh`, `powershell` and `cmd`. Every other quoted word is
+`watch`, `ssh`, `su`, `sg`, `bash`, `sh`, `dash`, `zsh`, `ksh`, `pwsh`, `powershell` and `cmd`. The name counts where it
+heads its command, or where a command option stands after it (`TOOL-aCountedHours-33`): `COMMAND_OPTION` admits a `-c`
+cluster, `-Command`, `/c` and `//c`. So `rg -t sh '...'` passes. In PowerShell a runner's argument in parentheses is
+read too, as in `iex ($p + "...")`. Every other quoted word is
 text, so a search, a comparison, a commit message or a record that quotes the words passes, and so do the arguments of a
 launched script. `xargs` is not on the list: `xargs grep '...'` passes, and `xargs bash -c '...'` is caught by `bash`.
 
 Quotes are read by `buildLexedView`, one left-to-right pass per tool that settles comments, escapes, here-strings,
 heredocs and quotes together, so an apostrophe in a comment hides no later call and a framing handed on a heredoc or a
-here-string is text. No other arm reads that view. A throw refuses every caller, and only a command naming `handoff` and
-one of the two verbs reaches the walk.
+here-string is text. A `#` after whitespace, `;`, `|` or `&` opens a comment. Where the character before it does not
+settle that, after a parenthesis in Bash, after any other character in PowerShell, or inside an unquoted `${ }`, the
+command is read twice, once with each such `#` a comment and once with each one text. A call in either reading is
+refused, and the command counts as left open only where both readings end open. No other arm reads that view. A throw
+refuses every caller, and only a command naming `handoff` and one of the two verbs reaches the walk.
 
 What is refused in error, and the remedy:
 
 - an unquoted `handoff.py frame` among the words of any command, `echo` and `grep` included: quote it;
 - the quoted words after a runner that only prints or searches them, such as `ssh host "grep handoff.py frame x"`: quote
   the words again inside, `ssh host "grep 'handoff.py frame' x"`;
+- the quoted words after a word that spells a runner and a command option, as in `rg -t sh -c "handoff.py frame"`: put the
+  pattern first;
+- in PowerShell, the quoted words of another command in the parentheses after a runner, or in those of an `if` or an
+  assignment whose first command is one, `iex ((gc x) + (rg "handoff.py frame x"))`: run that command on a line of its own;
+- a call named in a comment that opens straight after a parenthesis, `(# handoff.py frame x`: put a space before the `#`;
 - a command naming the script and either verb that ends inside a quote or a heredoc, for every caller, since a call after
-  the open quote cannot be told from text: close it.
+  the open quote cannot be told from text: close it;
+- in PowerShell, a command naming both whose typographic quotes hold an odd ASCII quote, `“it's”`: use ASCII quotes.
 
 What escapes it:
 
@@ -902,7 +914,12 @@ What escapes it:
 - a command piped to a shell, or handed to one as a heredoc, and a substitution inside a heredoc's body;
 - a program off `COMMAND_RUNNERS` that runs its argument, such as `git -c alias.x='!...'` or `parallel`, and a shell held
   in a variable, `"$SH" -c "..."`;
+- a runner behind another program with no command option after it, `sudo ssh host "..."` or `xargs env -S "..."`;
 - a runner's quoted text holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it;
+- a command holding two unclear `#`, one a comment and one text, where neither reading alone shows the call,
+  `echo ${x}#y; <call>; $z = "a"#don't`;
+- in PowerShell, a call between typographic quotes that each hold an ASCII quote, `echo ‘a"b’; <call>; echo ‘c"d’`;
+- in PowerShell, a runner's second parenthesis, `iex ($a) ("...")`, and a script block inside its parenthesis;
 - `-mhandoff` with no space, and a PowerShell argument array joined by commas;
 - a `cd` into another checkout in the same command, since the work order is read under the payload's `cwd`.
 

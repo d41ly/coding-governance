@@ -1,11 +1,13 @@
 # TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md](../build/2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
