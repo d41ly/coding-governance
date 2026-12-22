@@ -193,7 +193,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 63 (TOOL-dFurnishedOrders-24).
 # +7 for arm 64 (TOOL-dFurnishedOrders-7).
 # +9 for arm 65 (TOOL-dFurnishedOrders-14), which a tree with no hooks kit or no node skips.
-FLOOR_ASSERTIONS=350
+# +2 for arm 63's field-table cases (TOOL-dFurnishedOrders-31).
+FLOOR_ASSERTIONS=352
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4307,10 +4308,17 @@ check_arm "arm 62 AC10 the evaluator refuses a keyword it does not know" \
 # ----   answered    `check_return` of a refusal under an order handing one row names the dropped row and nothing else,
 # ----               passes once the row is answered, and names the actor `nobody`, which the schema admits
 # ----   keywords    `anyOf` is evaluated, and `oneOf` raises naming it at the top and inside a branch
+# ----   fields      (TOOL-dFurnishedOrders-31 AC1) the shipped `[return.establishes]` declares no `outcome` and is no arm,
+# ----               every branch requires an `outcome` that is a `const` or an `enum` of non-empty strings, and a return
+# ----               holding `establishes` alone fails
+# ----   rendered    (TOOL-dFurnishedOrders-31 AC2) every scaffolded agent file names `establishes` once as a field, on the
+# ----               template line, and no arm line returns it as an outcome
 # ---- The failing case, owed at the close and not observed in this suite by the pass that wrote it: `render_return_schema`
 # ---- putting the template's required fields in the shared member with no branches, under which branches and outcomes
-# ---- print 0. WHAT IT DOES NOT CHECK: that the agent runtime evaluates `anyOf`.
-A63=$("$PY" -B -c 'import json, pathlib, sys
+# ---- print 0. The field-table cases have two more: `derive_return_arms` without its test for `outcome`, whose KeyError
+# ---- leaves every case of this arm unprinted; and `render_return_schema` adding the shared member to `anyOf` as one more
+# ---- branch, under which fields prints 0. WHAT IT DOES NOT CHECK: that the agent runtime evaluates `anyOf`.
+A63=$("$PY" -B -c 'import json, pathlib, re, sys
 fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 sys.path.insert(0, str(kit))
@@ -4323,7 +4331,7 @@ bare, handed = (lib.render_return_schema("gov-builder", rows, kit) for rows in (
 own = dict((n, k) for n, k, _o in lib.parse_return_template(lib.load_roles(kit)["gov-builder"]["keys"]["return"]))["outcome"]
 arms = lib.derive_return_arms(lib.load_schema_document())
 branches = bare.get("anyOf", [])
-say("branches", [b["properties"]["outcome"] for b in branches] == [{"enum": list(own)}] + [{"const": o} for _a, o, _f in arms]
+say("branches", [b["properties"].get("outcome") for b in branches] == [{"enum": list(own)}] + [{"const": o} for _a, o, _f in arms]
     and [b["required"] for b in branches[1:]] == [["outcome"] + f for _a, _o, f in arms] and len(arms) > 1
     and [[p["required"] for p in s["allOf"]] for s in (bare, handed)] == [[["establishes"]], [["establishes", "upstream"]]]
     and not any({"establishes", "upstream"} & set(b["required"]) for b in branches), bare)
@@ -4354,6 +4362,17 @@ for schema in ({"oneOf": []}, {"anyOf": [{"oneOf": []}]}):
     except lib.RolesError as e:
         got.append(str(e))
 say("keywords", got[0] == [] and all(isinstance(g, str) and "oneOf" in g for g in got[1:]), got)
+table = lib.load_schema_document()["return"].get("establishes", {})
+said = [b["properties"].get("outcome", {}) if "outcome" in b["required"] else {} for b in branches]
+said = [o.get("enum") or [o.get("const")] for o in said]
+alone = lib.check_return_schema(bare, {"establishes": []})
+say("fields", table.get("fields") == ["establishes:list"] and "outcome" not in table and "establishes" not in [a for a, _o, _f in arms]
+    and bool(said) and all(isinstance(v, str) and v for o in said for v in o) and bool(alone), (table, arms, said, alone))
+texts = [p.read_text(encoding="utf-8") for p in sorted((fx / ".claude/agents").glob("*.md"))]
+got = [([ln.split(" these fields")[0] for ln in t.split("\n") if "; establishes (a list" in ln],
+        re.findall(r"(?m)^Or [^,\n]+, returning outcome: ([^;\n]+);", t)) for t in texts]
+say("rendered", bool(got) and all(g == (["Return one object holding"], [o for _a, o, _f in arms]) for g in got)
+    and "establishes" not in got[0][1], got)
 ' "$FX" "$FX/$FXK" 2>&1); A63=${A63//$'\r'/}
 check_arm "arm 63 AC1 the return schema holds one branch per outcome and one shared member" \
    "$([ "$_rc62" = 0 ] && [[ $A63 == *'branches 1'* ]] && echo 1 || echo 0)"
@@ -4363,7 +4382,11 @@ check_arm "arm 63 AC3 a refusal answers the row it was handed, and the arm check
    "$([[ $A63 == *'answered 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 63 AC4 the evaluator reads anyOf and refuses oneOf at any depth" \
    "$([[ $A63 == *'keywords 1'* ]] && echo 1 || echo 0)"
-[ "$A63" = $'branches 1\noutcomes 1\nanswered 1\nkeywords 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
+check_arm "arm 63 a table with no outcome is no branch, every branch names an outcome, and a return holding its field alone fails" \
+   "$([[ $A63 == *'fields 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 63 every scaffolded agent file names establishes on the template line and as no outcome" \
+   "$([[ $A63 == *'rendered 1'* ]] && echo 1 || echo 0)"
+[ "$A63" = $'branches 1\noutcomes 1\nanswered 1\nkeywords 1\nfields 1\nrendered 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
 
 # ---- arm 64 (TOOL-dFurnishedOrders-7 AC1 AC2 AC4): the repair of a handed fact, over a scaffolded fixture holding the
 # ---- policy, loop and memory-tree kits and a producing build tProd. The slice prints `<case> <0|1>`:
