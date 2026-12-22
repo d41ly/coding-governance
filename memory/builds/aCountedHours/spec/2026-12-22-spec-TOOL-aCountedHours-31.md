@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-31 — the frame guard reads quotes as the shell does, and walks a quoted word only where something runs it
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
 
 <!-- gen:spec-records -->
 
