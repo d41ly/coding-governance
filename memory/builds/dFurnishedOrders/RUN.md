@@ -152,3 +152,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T09:42:33Z draw · re-dispatch · TOOL-dFurnishedOrders-3 · 19/124 · 20261222T094233Z-d477ce
 
 2026-12-22T09:42:34Z dispatch · item d9af17c6 TOOL-dFurnishedOrders-3 · reason tools/runlog/extract.py tools/runlog/runlog_lib.py tools/runlog/runlog.py tools/runlog/selftest.py tools/runlog/fixtures/transcripts.json tools/runlog/README.md tools/roles/handoff.py tools/roles/roles_lib.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-3-1-acceptance-ledger.md memory/map/generated/symbols.json
+
+2026-12-22T09:55:33Z dispatch · item 625766fa TOOL-dFurnishedOrders-19 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T09:55:35Z brief · item TOOL-dFurnishedOrders-19 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md

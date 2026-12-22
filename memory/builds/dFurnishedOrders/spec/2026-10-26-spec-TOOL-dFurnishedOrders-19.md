@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-19 — every role return declaring the rows it establishes, and each work order's return schema rendered from its own rows, so a dropped, invented or doubled row fails the return and is retried
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 8 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-3 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 8 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0210@c44de500 whole
 
