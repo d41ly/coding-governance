@@ -57,7 +57,7 @@ ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2 TOOL-dOwnedPocket-3
 | [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | leg-tail | `2026-12-22-build-TOOL-dOwnedPocket-1-leg-tail-1.md` |
 | flake | `2026-12-22-build-TOOL-dOwnedPocket-1-flake-2.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-flake-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |
-| logs | `2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md` |
+| logs | `2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-runlog-b96f47dc.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dOwnedPocket/card` |
 <!-- /gen:build-routes -->

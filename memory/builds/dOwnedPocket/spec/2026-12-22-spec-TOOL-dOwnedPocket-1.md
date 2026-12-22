@@ -15,6 +15,7 @@
 | [2026-12-22-build-TOOL-dOwnedPocket-1-flake-2.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-flake-2.md) | flake | — |
 | [2026-12-22-build-TOOL-dOwnedPocket-1-leg-tail-1.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md) | research | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-1-runlog-b96f47dc.md](../build/2026-12-22-build-TOOL-dOwnedPocket-1-runlog-b96f47dc.md) | log | TOOL-dOwnedPocket-2 |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-2-orienter.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-3-prompt-writer.md) | log | — |
