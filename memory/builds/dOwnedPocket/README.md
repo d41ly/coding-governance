@@ -57,7 +57,7 @@ ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 | [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 4 record folder(s).
+Records: 26 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | reviews | `2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md`, `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1.md` and 3 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
-| widen | `2026-12-22-build-TOOL-dOwnedPocket-2-widen-1.md` |
+| widen | `2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md`, `2026-12-22-build-TOOL-dOwnedPocket-2-widen-2.md` and 1 more under build/ |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dOwnedPocket/card` |
