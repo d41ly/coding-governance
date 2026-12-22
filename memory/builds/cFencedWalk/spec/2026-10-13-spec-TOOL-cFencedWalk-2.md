@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-2 — an unset GOV_GATE_CMD defaults to the GATE_CMD the pushed tip declares, at the hook and at the post-merge bar
 
-**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 

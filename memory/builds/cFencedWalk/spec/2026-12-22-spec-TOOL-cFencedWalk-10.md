@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-10 — the port's closing review: the conf reader admits plain assignments alone, three branches gain the arm they lacked, and two records say what was built
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node c · Tier-2 · base dcfa9270 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-22 · node c · Tier-2 · base dcfa9270 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -8,7 +8,9 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-cFencedWalk-10-override-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-override-2.md) | override | — |
 | [2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md) | widen | — |
+| [2026-12-23-build-TOOL-cFencedWalk-10-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md) | red-fix | — |
+| [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 

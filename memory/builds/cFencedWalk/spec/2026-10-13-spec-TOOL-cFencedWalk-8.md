@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-8 — the closing review's minors: every reader of the landable set names ENVIRONMENT, its two guards are tested, and the fixture and the cost line follow
 
-**Status:** INPROGRESS · rev-1 · 2026-10-13 · node c · Tier-2 · base 512c937f · streams tooling
+**Status:** CLOSED · rev-1 · 2026-10-13 · node c · Tier-2 · base 512c937f · streams tooling
 
 <!-- gen:spec-records -->
 

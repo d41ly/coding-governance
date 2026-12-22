@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-4 — the root-walk class record carries the full survey of gov's tools, each walk classed by the question it asks
 
-**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-1 · base 2b852f5f · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-22 · node c · Tier-1 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-7 — the declared GATE_CMD is parsed, never sourced, by one reader the hook and post-merge share, and only once the runner resolves
 
-**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-2 · base 512c937f · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-22 · node c · Tier-2 · base 512c937f · streams tooling
 
 <!-- gen:spec-records -->
 

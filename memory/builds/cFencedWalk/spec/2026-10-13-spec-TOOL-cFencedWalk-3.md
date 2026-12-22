@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-3 — the memory-tree scaffold seeds its registries from this tree's files, never from a nested checkout's
 
-**Status:** INPROGRESS · rev-2 · 2026-10-13 · node c · Tier-1 · base 2b852f5f · streams tooling
+**Status:** CLOSED · rev-2 · 2026-10-13 · node c · Tier-1 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 
