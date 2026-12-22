@@ -45,7 +45,7 @@ ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2 TOOL-dHeldStamp-3 TOOL-dHeldStamp-4
 | [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 25 bound to this build, across 4 record folder(s).
+Records: 26 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,7 +83,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-4.md`, `2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-3.md` and 2 more under build/ |
 | flake | `2026-12-22-build-TOOL-dHeldStamp-1-flake-3.md`, `2026-12-22-build-TOOL-dHeldStamp-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
-| logs | `2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md` |
+| logs | `2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dHeldStamp-1-runlog-b126ebce.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dHeldStamp/card` |
 <!-- /gen:build-routes -->

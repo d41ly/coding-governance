@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dHeldStamp-1-runlog-b126ebce.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-runlog-b126ebce.md) | log | TOOL-dHeldStamp-1 |
 | [2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-2-2-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-2-prompt-writer.md) | log | — |
