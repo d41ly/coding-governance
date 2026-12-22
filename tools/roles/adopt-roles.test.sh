@@ -4943,8 +4943,10 @@ STUB = """import json, sys
 held = json.load(open(__file__[:-16] + "ledger.json"))
 if sys.argv[1:] == ["registrations", "--json"]:
     print(json.dumps([dict(population=p, home=p + ".txt", fields=["path", "arm"], seeded=rows != "none") for p, rows in held.items()]))
-elif sys.argv[1] == "read" and held[sys.argv[2]] == "broken":
+elif held[sys.argv[2]] == "broken":
     sys.exit("the ledger does not read")
+elif held[sys.argv[2]] == "garbled":
+    print("src/b.py and no count")
 else:
     print("\\n".join("%s\\t%s\\t%d\\tabcdef12\\tseeded" % tuple(r) for r in held[sys.argv[2]]))
 """
@@ -4957,11 +4959,15 @@ def legacy(held=None):
 off = [["docs/a.md", "x", 1]]
 under = off + [["tools/roles/handoff.py", "x", 2], ["tools/roles/handoff.py", "y", 1], ["src/b.py", "x", 4], ["srcs/c.py", "x", 9]]
 got = [legacy()[0], legacy(dict(one=off, two="none"))[0], legacy(dict(one=off))[0], legacy(dict(one=under))[0],
-       legacy(dict(one=under, two="none", three=[["src/b.py", "x", 1]]))[0], legacy(dict(one=off, two="broken"))[0]]
+       legacy(dict(one=under, two="none", three=[["src/b.py", "x", 1]]))[0], legacy(dict(one=off, two="broken"))[0], legacy(dict(one=off, two="garbled"))[0], legacy(dict(one=under, two="garbled"))[0],
+       lib.render_legacy_slot(fx, []).split("\n\n", 1)[1]]
 say("legacy", got == ["slot legacy · not-installed: no legacy_ledger.py in the memory-tree kit", "slot legacy · not-seeded: two",
     "slot legacy · searched-empty", "slot legacy · filled\n\nsrc/b.py · one 4\ntools/roles/handoff.py · one 3",
     "slot legacy · filled\n\nsrc/b.py · one 4 · three 1\ntools/roles/handoff.py · one 3\nnot seeded: two",
-    "slot legacy · not-installed: two did not read: the ledger does not read"], got)
+    "slot legacy · not-installed: two did not read: the ledger does not read",
+    "slot legacy · not-installed: two did not read: it printed a line that is no row",
+    "slot legacy · filled\n\nsrc/b.py · one 4\ntools/roles/handoff.py · one 3\nnot read whole: two",
+    "slot legacy · not-installed: the write set names no path"], got)
 put(tools / "loop/seed.txt", "unarmed — write-set: the spec lists no path\n")
 got = legacy()[0]
 say("unarmed", got == "slot legacy · not-installed: unarmed — write-set: the spec lists no path", got)

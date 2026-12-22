@@ -2996,8 +2996,8 @@ def render_legacy_slot(root, seed, notes=None):
             / "legacy_ledger.py"
     except LookupError:
         return render_slot("legacy", "not-installed", "no legacy_ledger.py in the memory-tree kit")
-    if isinstance(seed, str):
-        return render_slot("legacy", "not-installed", seed)
+    if isinstance(seed, str) or not seed:   # no path is no write set, never a set that holds no row
+        return render_slot("legacy", "not-installed", seed or "the write set names no path")
     text, why = run_slot_reader([script, "registrations", "--json"], root, LEDGER_BOUND_S)
     try:
         regs = [] if why else [(r["population"], r["home"], list(r["fields"]), r["seeded"]) for r in json.loads(text)]
@@ -3014,9 +3014,12 @@ def render_legacy_slot(root, seed, notes=None):
         if why:   # a finding exits 1 with the rows that did parse, so they still count
             unread.append((population, why))
         at = fields.index("path") if "path" in fields else 0
-        for cells in (ln.split("\t") for ln in text.splitlines()):
+        for cells in (ln.split("\t") for ln in text.split("\n") if ln):
             if len(cells) < len(fields) + 3 or not cells[len(fields)].isdigit():
-                continue   # a finding's line, not a row: key fields, count, sha, disposition
+                # no row: key fields, count, sha, disposition. A finding's line exits 1; on exit 0 it is named here
+                if not unread or unread[-1][0] != population:
+                    unread.append((population, "it printed a line that is no row"))
+                continue
             if any(cells[at] == p or cells[at].startswith(p + "/") for p in under):
                 counts = held.setdefault(cells[at], {})
                 counts[population] = counts.get(population, 0) + int(cells[len(fields)])
