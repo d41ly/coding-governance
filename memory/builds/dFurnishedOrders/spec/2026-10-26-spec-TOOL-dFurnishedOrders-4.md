@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-4 — the work order's optional slots in three states, and bug classes as a core field the spec names
 
-**Status:** CLOSED · rev-3 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 4 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-4 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 4 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0195@d3ad9dda whole
 
@@ -29,6 +29,8 @@
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-4-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-4-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-4-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-4-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-4-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-4-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
@@ -76,20 +78,37 @@ their readers inventoried by value and an upgrade step for each.
   KIT_DIR)`, fills it. The states: `filled` with that stdout; `searched-empty` when the spec names no
   class or the order hands no spec; `not-installed: no memory-tree kit; read the spec's ### Bug
   classes` when the kit is absent. An exit 1 from the lookup refuses the render, naming the spec and
-  the lookup's line. Observed by AC3 and AC4.
+  the lookup's line, and a bullet under the sub-head that opens with no backticked name exits 1
+  quoting it, as an unknown class does. `FRAME_ORDER` in `tools/roles/render_agents.py`, the heading
+  order the render selftest compares a framed order with, lists the block after the launch blocks
+  `### script` and `### allow`. Observed by AC3 and AC4.
 - **S5** — The build-side selections retired, per §4 "### What retires and what stays". The unit
-  harness `tools/workflows/unattended-unit.js` loses its required `checklist` key and its post-commit
-  instruction (`:105`, `:322`), and its optional `prebuild` key, validation, paragraph and log
-  (`:43-49`, `:135-143`, `:273-281`, `:325`); its prompt tells the builder to act on its work order's
-  `### bug-classes` block, the spec's named classes, before it returns; and a caller passing either
-  retired key is refused before any spawn, naming the key and the upgrade step of S6. The build harness
+  harness `tools/workflows/unattended-unit.js` loses its required `checklist` key, and its optional
+  `prebuild` key with that key's validation and log. Its prompt text is rendered from instruction
+  units, so the paragraphs go at their source: `tools/workflows/instructions.toml` drops the units
+  `unit.harness.unattended-unit.prebuild-attended.p1` and
+  `unit.harness.unattended-unit.prebuild-declared.p1` and re-words
+  `unit.harness.unattended-unit.orders.p5`, the orders section's last unit, which held the
+  post-commit instruction; `tools/playbook/templates/harness-prompt.template.md` drops the two
+  paragraphs' sections and the orders section's `checklist` slot; and the script's `PROMPTS` region is
+  re-rendered, a hand edit of it being drift. The re-worded unit tells the builder to check its change,
+  before it returns, against each class in its work order's `### bug-classes` block or, where it was
+  handed no such block, against each class its spec names under `### Bug classes`, because this harness
+  hands the brief and the spec as facts and no rendered work order. A caller passing either
+  retired key is refused before any spawn, naming the key and the upgrade step of S6; `RETIRED_KEY`
+  joins the second key from its halves, so the refusal prints it whole and no line of the file spells
+  it. The build harness
   `tools/workflows/unattended-build.template.js` loses `CHECKLIST` (`:562-565`) and the hand-out's
   `checklist: CHECKLIST` (`:2485`). Observed by AC5 and AC6.
   **Readers:** by name: `tools/workflows/unattended-unit.js` (`:43-49`, `:105`, `:135-143`,
-  `:273-281`, `:322`, `:325`), `tools/workflows/unattended-build.template.js` and its render
+  `:273-281`, `:322`, `:325`), its prompt's two sources `tools/workflows/instructions.toml` and
+  `tools/playbook/templates/harness-prompt.template.md`, `tools/workflows/unit-harness-probe.js`, whose
+  base call drops the `checklist` argument, `tools/workflows/unattended-build.template.js` and its render
   `unattended-build.js` (`:562-565`, `:605-607`, `:1286`, `:1619`, `:2485`),
-  `tools/workflows/unattended-build.test.sh` (the `prebuild` arms at `:1115-1134` and the hand-out's
-  `checklist` arms), `tools/workflows/README.md` (`:40`), `tools/govkit/selftest.py:14562-14566`,
+  `tools/workflows/unattended-build.test.sh` (the `prebuild` arms at `:1115-1134`; the hand-out's
+  `checklist` arms; `check_layout`, whose fourth verdict reads the spec commit's checklist out of the
+  rendered script, its negative controls kept; and the arms comparing the harness's command with the
+  Skill's, removed with both carriers), `tools/workflows/README.md` (`:40`), `tools/govkit/selftest.py:14562-14566`,
   whose fixture harness spells its own `CHECKLIST` line and reads no real harness, kept ·
   by value: `SPEC_COMMIT_CHECKLIST` (`:605-607`), which falls back to `CHECKLIST`'s value and is
   re-pointed by §8 F1; the two compares at `:1286` and `:1619`, which test that fallback by equality
@@ -102,15 +121,24 @@ their readers inventoried by value and an upgrade step for each.
   own classes under `### Bug classes`; the unattended Skill's command line
   (`tools/unattended/SKILL.template.md:121`) and the verbs file's bullet
   (`tools/unattended/VERBS.template.md:764-769`) go; `tools/roles/agents/gov-builder.agent.md:42-43`
-  reads "every bug class the spec names was checked against your change". Each render follows its
-  source. Observed by AC7 and AC10.
+  reads "every bug class the spec names was checked against your change". A few clauses of the same
+  M5, M6 and M8 paragraphs are shortened, no rule changed, so AC7's size bound holds. The `build` row
+  of `tools/roles/workflows.toml` names `unit.checklist.named`, a new unit of
+  `tools/roles/instructions.toml` that orders the change checked against each class the work order's
+  `### bug-classes` block carries, in place of `unit.checklist.for-paths`; no criterion observes that
+  row. Each render follows its source. Observed by AC7 and AC10.
   **Readers:** by name: the renders `memory/guides/BUILD-METHOD.md`, `.claude/skills/unattended/SKILL.md`,
   `memory/guides/UNATTENDED-VERBS.md` and `.claude/agents/gov-builder.md`; the memory-tree kit's
   `[[contract]]` for `memory-tree/gotchas` (`tools/memory-tree/kit.toml:433-439`), whose `consumer`
   drops `unattended:SKILL.template.md`; `tools/unattended/README.md:51-56`,
   `tools/unattended/kit.toml:57-61` and `tools/unattended/adopt-unattended.sh:215-222` and `:575-579`,
   whose prose says the Skill names the checklist and is re-worded, `MEMORY_TREE_DIR` kept because
-  `SKILL.template.md:67` and the conf stamp (`adopt-unattended.sh:596-622`) still read it ·
+  `SKILL.template.md:67` and the conf stamp (`adopt-unattended.sh:596-622`) still read it;
+  `tools/unattended/adopt-unattended.test.sh`, whose arms witnessing that a flat, nested and overridden
+  memory-tree directory reaches the Skill read it through the `migrate_backlog.py` line, the Skill's
+  one remaining use of that placeholder; and the kickoff manifest `memory/guides/SESSION-KICKOFF.md`,
+  which watches the build method, so its `last-audit` is re-stamped in the pass commit, its lookup
+  commands over the entrypoints and over a diff read again and unchanged ·
   by value: the `build-method size` and `unattended skill size` legs, which measure the shrunk files;
   the `kit/dogfood doc parity` leg, which compares each render with its source.
 - **S7** — The upgrade steps (shared interface J21): two `[[upgrade]]` rows in TOOL-dSafePassage-1 S1's
@@ -180,6 +208,7 @@ today (§8 F2).
 | `prebuild` (`unattended-unit.js`, TOOL-aMendedFleet-74) | the unit's write set | retired (S5) |
 | M5's lookup over "a spec's Files touched" | the spec's write set | retired (S6) |
 | `gov-builder.agent.md:42-43` | the M6 checklist | re-worded (S6) |
+| the `build` row of `tools/roles/workflows.toml`, naming `unit.checklist.for-paths` | the paths the work names | re-pointed to `unit.checklist.named` (S6) |
 | `SPEC_COMMIT_CHECKLIST` | the spec commit's paths, read by the audit | kept, fallback re-pointed (§8 F1) |
 | `AUDIT_CHECKLIST` (`unattended-build.template.js:588`, `:1374-1460`) | Files touched, for the audit | kept, review (NT-25) |
 | `tier2-review`'s checklist (`tier2-review.template.js:519-597`, `:923`) | the pinned range | kept, review |
@@ -202,8 +231,11 @@ surfaces = ["workflow-arg:unattended-unit.js#checklist", "command:gotchas.py --f
 needs-target = false
 ```
 
-`review-harness/retire-prebuild` in `tools/workflows/kit.toml` is the same with `prebuild` and the
-surface `workflow-arg:unattended-unit.js#prebuild`. The kits' own rendered files move with `update`'s
+`review-harness/retire-prebuild` in `tools/workflows/kit.toml` is the same with `prebuild`, and its
+surfaces are `workflow-arg:unattended-unit.js#prebuild` and the two instruction units the paragraph
+rendered from, `unit:unit.harness.unattended-unit.prebuild-attended.p1` and
+`unit:unit.harness.unattended-unit.prebuild-declared.p1`, since `tools/govkit/step_gate.py` reds a unit
+that vanishes with no row naming it. The kits' own rendered files move with `update`'s
 render; what an update cannot move is the adopter's own code. So `witness` exits 0 when no tracked file
 of the target outside its installed kit files passes the retired key to `unattended-unit.js` or, for
 `checklist`, spells the per-pass command; `up` runs the same scan, writes nothing, and exits 1 listing
@@ -213,8 +245,8 @@ exits 0.
 ### Inventory
 
 Minted: `render_slot`, `ORDER_SLOTS`, `SLOT_STATES`, `read_bug_class_names`, `cmd_for_names`, the
-`--for-names` mode, the `### Bug classes` sub-head and `### bug-classes` block, the two step ids and
-`retired_dispatch_args.py`. `python tools/lexicon/lexicon.py --suggest <name> --as py.function`
+`--for-names` mode, the `### Bug classes` sub-head and `### bug-classes` block, the instruction unit
+`unit.checklist.named`, the constant `RETIRED_KEY`, the two step ids and `retired_dispatch_args.py`. `python tools/lexicon/lexicon.py --suggest <name> --as py.function`
 answered OK for `render_slot` and `read_bug_class_names`; the pass asks it of `cmd_for_names`.
 
 ### Migration
@@ -232,6 +264,9 @@ pass re-renders the agent files with `render_agents.py --write`.
 
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
+- `tools/roles/render_agents.py`
+- `tools/roles/instructions.toml`
+- `tools/roles/workflows.toml`
 - `tools/roles/README.md`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/agents/gov-builder.agent.md`
@@ -241,6 +276,9 @@ pass re-renders the agent files with `render_agents.py --write`.
 - `tools/memory-tree/kit.toml`
 - `tools/memory-tree/README.md`
 - `tools/workflows/unattended-unit.js`
+- `tools/workflows/unit-harness-probe.js`
+- `tools/workflows/instructions.toml`
+- `tools/playbook/templates/harness-prompt.template.md`
 - `tools/workflows/unattended-build.template.js`
 - `tools/workflows/unattended-build.js` (its render)
 - `tools/workflows/unattended-build.test.sh`
@@ -251,9 +289,11 @@ pass re-renders the agent files with `render_agents.py --write`.
 - `tools/unattended/kit.toml`
 - `tools/unattended/README.md`
 - `tools/unattended/adopt-unattended.sh`
+- `tools/unattended/adopt-unattended.test.sh`
 - `tools/govkit/steps/retired_dispatch_args.py`
 - `memory/TEMPLATE-SPEC.md`, `memory/guides/BUILD-METHOD.md`, `memory/guides/UNATTENDED-VERBS.md`,
   `.claude/skills/unattended/SKILL.md` (renders)
+- `memory/guides/SESSION-KICKOFF.md` (its `last-audit` stamp)
 - `.claude/agents/` (renders, by `render_agents.py --write`)
 - `help/roles.md`
 
@@ -272,8 +312,8 @@ pass re-renders the agent files with `render_agents.py --write`.
   nothing; the lookup runs a tracked script with argv.
 - perf / scale — one `--for-names` subprocess per order rendered for a unit, in place of a per-pass
   `--for-diff`.
-- error / empty / loading states — `searched-empty` and `not-installed` say why; an unknown class
-  refuses the render; a retired key refuses the dispatch.
+- error / empty / loading states — `searched-empty` and `not-installed` say why; an unknown class, or
+  a class bullet with no backticked name, refuses the render; a retired key refuses the dispatch.
 - observability — each state line names its slot; each refusal names the key, the class or the spec.
 - risks — a spec that names no class hands its builder none; that is the owner's NT-24 trade, and
   review keeps its range checklist.
@@ -339,7 +379,7 @@ pass re-renders the agent files with `render_agents.py --write`.
 
 New arm: tools/memory-tree/gotchas.py · covers AC2 · `--selftest` gains a named hit, a universal, an unnamed anchored miss and an unknown name, staged by selecting by anchor · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a fixture spec naming one class, none, and an unknown one, staged by rendering no block for a spec without the sub-head · none
-New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `prebuild` arms at `:1115-1134` replaced by a dispatch passing each retired key, staged by ignoring the key · none
+New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `prebuild` arms at `:1115-1134` replaced by a dispatch passing each retired key, staged by ignoring the key; `check_layout`'s fourth verdict reads the spec commit's checklist out of the rendered script, and the arms comparing the harness's command with the Skill's are removed · none
 
 ## 8. Open questions
 
@@ -399,6 +439,7 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 AC6 · the `preb
   scout B's row 4, and the source at `1a3ce03d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-25, TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §2 S4, §3 Edges, §7, §8 F3 F8 · `render_handoff` is cited by symbol; F3 states that `boundaries` holds `### allowance` alone, with no charter block, and that the block joins through `FRAME_BLOCK_SLOTS` and `derive_frame`; F8 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 8, 9, 10.
+- rev-4 · 2026-12-22 · §2 S4 S5 S6, §4 What retires and what stays, The upgrade steps, Inventory and Files touched, §5, §7 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-637` (the harness's prompt text is changed in its instruction units and template, and re-rendered), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-638` (`RETIRED_KEY` joins the second key from its halves), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-639` (the `build` workflow row names `unit.checklist.named`), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-640` (`FRAME_ORDER` lists the block), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-641` (the unattended adopter's arms read the `migrate_backlog.py` line), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-642` (the unit harness's probe drops the retired argument), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-643` (the layout check's fourth verdict and the removed command comparison), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-644` (the retire-prebuild step's surfaces name the retired units), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-645` (the harness's sentence falls back to the spec's named classes), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-646` (a bullet with no backticked name refuses the render), `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-647` (the method's trims) and `2026-12-22-build-TOOL-dFurnishedOrders-4-deviation-648` (the kickoff manifest's re-stamp).
 
 ## 10. Reuse audit
 
