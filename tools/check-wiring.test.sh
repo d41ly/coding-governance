@@ -2482,7 +2482,7 @@ if [ -n "$ROLES_DIR" ]; then
     "${KP}$RL/answered-calls.js" > .claude/settings.json
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
   ck "FO6 AC9 ...and ok naming the entry once the settings hold it" \
-     "$([ "$rc" = 0 ] && printf '%s' "$out" | grep -q '^ok       roles .*PreToolUse entry wired' && echo 1 || echo 0)"
+     "$(re=$'\n''ok       roles [^'$'\n'']*PreToolUse entry wired'; [ "$rc" = 0 ] && [[ $'\n'"$out" =~ $re ]] && echo 1 || echo 0)"
   rm -f .claude/settings.json "./${KP}$RL/answered-calls.fragment.json" "./${KP}$RL/answered-calls.js"
   printf '.claude/agents/*.md eol=lf\n.claude/roles.json eol=lf\n' > .gitattributes
   git add -A; git commit -q -m rendered
