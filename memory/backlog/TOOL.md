@@ -91,9 +91,9 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
 | [TOOL-aCountedHours-23](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
-| [TOOL-aCountedHours-25](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | START AN AGENT WITH ITS MARKER LINE AND ONE POINTER LINE. The spawn… |
-| [TOOL-aCountedHours-26](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own… |
-| [TOOL-aCountedHours-27](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and… |
+| [TOOL-aCountedHours-25](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aCountedHours-25 | 2026-12-22 | START AN AGENT WITH ITS MARKER LINE AND ONE POINTER LINE. The spawn… |
+| [TOOL-aCountedHours-26](../builds/aCountedHours/BACKLOG.md) | SPECCED | MED | TOOL-aCountedHours-26 | 2026-12-22 | THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own… |
+| [TOOL-aCountedHours-27](../builds/aCountedHours/BACKLOG.md) | SPECCED | MED | TOOL-aCountedHours-27 | 2026-12-22 | THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
 | [TOOL-aDeferredBar-5](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | HYGIENE CHECK 12'S ACCEPTANCE-WITNESS ARM ACCEPTS A *.test.sh-SHAPED… |

@@ -10,7 +10,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 
 | Build | Status | Node | Opened | Streams | Ids (n) | Last record | Activity | Landed-unclosed |
 |---|---|---|---|---|---|---|---|---|
-| [aCountedHours](builds/aCountedHours/README.md) | OPEN | a | 2026-12-22 | tooling | 27 | 2026-12-22 | active | 0 |
+| [aCountedHours](builds/aCountedHours/README.md) | INPROGRESS | a | 2026-12-22 | tooling | 27 | 2026-12-22 | active | 0 |
 | [aDietedBar](builds/aDietedBar/README.md) | OPEN | a | 2026-12-02 | tooling | 4 | 2026-12-20 | active | 0 |
 | [aHoistedArms](builds/aHoistedArms/README.md) | SPECCED | a | 2026-11-17 | tooling | 5 | 2026-12-02 | active | 0 |
 | [aScoutedSeam](builds/aScoutedSeam/README.md) | SPECCED | a | 2026-10-11 | deployer+kickoff+tooling | 6 | 2026-12-13 | active | 0 |

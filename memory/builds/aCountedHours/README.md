@@ -2,7 +2,6 @@
 slug: aCountedHours
 opened: 2026-12-22
 ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13 TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27
-status: OPEN
 ---
 
 # aCountedHours — where the hours of two builds went
@@ -38,27 +37,37 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
 ids TOOL-aCountedHours-27
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aCountedHours-25 — a direct spawn starts from its marker line and one pointer line](spec/2026-12-22-spec-TOOL-aCountedHours-25.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
+| [TOOL-aCountedHours-26 — the prompt writer renders the next role's prompt and returns the two lines that start it](spec/2026-12-22-spec-TOOL-aCountedHours-26.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts](spec/2026-12-22-spec-TOOL-aCountedHours-27.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 2 record folder(s).
+Records: 27 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aCountedHours-25` | no |
+| 2 | `TOOL-aCountedHours-26` | no |
+| 3 | `TOOL-aCountedHours-27` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -70,9 +79,10 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-aCountedHours-25-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-1-skeptic-start.md` and 23 more under prompts/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-1-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-1-findings.tsv` |
-| open asks | `BACKLOG.md`, 26 open |
+| open asks | `BACKLOG.md`, 23 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->
