@@ -5268,7 +5268,7 @@ commit()
 first = render(BUILDER, *PASS)
 say("fallback", first[0] == 0 and cut(first[1]) == "slot code · not-installed: no code_record.py answers (dTotalRecall%ss code record)" % chr(39)
     and "memory.code-roles unread: no policy kit; the slot takes every-role" in first[2], first)
-shutil.copytree(policy_src, kit.parent / "policy", dirs_exist_ok=True)
+shutil.copytree(policy_src, kit.parent / pathlib.Path(policy_src).name, dirs_exist_ok=True)
 got = {}
 for value in ("working-roles", "every-role", "structural-roles"):
     commit("memory.code-roles = \"%s\"" % value)
@@ -5295,15 +5295,15 @@ got.append(code())
 say("states", got == ["slot code · not-installed: no code_record.py answers (dTotalRecall%ss code record)" % chr(39), "slot code · searched-empty",
     "slot code · not-installed: code_record.py printed 2 line(s), none a row of its grammar", "slot code · searched-empty"], got)
 
-ROWS = ["a.py:1-9 · function f · def", "b.py:3-4 · function g · caller f", "a b.py:5-6 · class C.k · callee f",
-        "t/b.test.sh:1-1 · module b · test f", "c.py · sibling"]
+ROWS = [ln.replace("@", ":") for ln in ("a.py@1-9 · function f · def", "b.py@3-4 · function g · caller f",   # `@`: no citation
+        "a b.py@5-6 · class C.k · callee f", "t/b.test.sh@1-1 · module b · test f", "c.py · sibling")]
 seed(seeded, "src/new.py")
 answers("\n".join([ROWS[4], ROWS[2], "    return f(1)", ROWS[3], ROWS[0], ROWS[1]]) + "\n")
 got = code()
 say("rows", got == "slot code · filled\n\n" + "\n".join(ROWS) + "\n1 row(s) not handed: outside the row grammar, a range and a name", got)
 
 seed(seeded)
-row = "src/%03d.py:1-9 · function g · caller f"
+row = "src/%03d.py@1-9 · function g · caller f".replace("@", ":")
 answers("".join((row % n).replace(" g ", " g" + "x" * (80 - len((row % n).encode("utf-8"))) + " ") + "\n" for n in range(300)))
 got = []
 for k in (4, 8, 16):
