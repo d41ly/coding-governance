@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-20 — the problems whose subject meets an item's seed, read from the register when the order is cut and handed as rows
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 17 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 17 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0211@6b17e1fe whole
 

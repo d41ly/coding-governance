@@ -325,3 +325,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T20:49:15Z dispatch · item 719e2c90 TOOL-dFurnishedOrders-17 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md tools/roles/render_agents.py memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-22T20:49:17Z brief · item TOOL-dFurnishedOrders-17 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T21:24:27Z dispatch · item 0fc6340c TOOL-dFurnishedOrders-20 · reason tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/roles/handoff.py tools/roles/roles_lib.py tools/roles/README.md tools/roles/adopt-roles.test.sh help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md tools/roles/render_agents.py tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md tools/unattended/lib-unattended.sh memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T21:24:29Z brief · item TOOL-dFurnishedOrders-20 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
