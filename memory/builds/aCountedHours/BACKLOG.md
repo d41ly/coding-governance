@@ -29,6 +29,8 @@
 - TOOL-aCountedHours-26 · filed 2026-12-22 · unit · THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own work order, and returns the two lines that start that role · accept the main session makes one render and two short spawns per framed role, and a framing the renderer refuses is corrected by the prompt writer
 - TOOL-aCountedHours-27 · filed 2026-12-22 · unit · THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and the previous return it is handed by path, names what to open first, and sends a stale spec back before a builder starts · accept a framing names entry points the renderer has checked to exist, and a spec whose cited path is gone is refused before a builder is spawned
 - TOOL-aCountedHours-28 · filed 2026-12-22 · STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the whole node tick, which took 24 min over 23 worktrees against its own 10 min limit, and the tick starts a supervisor for every live lease of the node, another session's build among them · accept run.py on a node with a second live build starts only the named build's driver, and answers in under a minute → tools/runtime/run.py#run_tick
+- TOOL-aCountedHours-29 · filed 2026-12-22 · unit · THE FRAME COMMAND BELONGS TO ONE CALLER AND ONE WORK ORDER. The hook that reserves handoff.py frame grades who runs it, not which work order is named, and it reads one spelling of the command · accept a prompt writer is refused every work order but the one it was started with, and each launch form the review lists is refused to every other caller → tools/hooks/scratch-guard.js#checkFrameCaller
+- TOOL-aCountedHours-30 · filed 2026-12-22 · unit · A STALE SPEC IS REFUSED TO THE BUILDER ALONE, and the review's texts and tests that could not fail are repaired. The drift block reaches the role sent to repair the spec, and counts a unit's own commits · accept a framing for gov-spec-writer over a drifted spec carries no drift block, a unit's own commits are never listed as drift, and each new row is seen red on its staged break → tools/roles/handoff.py#render_spec_drift
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -90,3 +92,7 @@
 - KEEP · TOOL-aCountedHours-23 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-24 · units 25 to 27 build its prompt-writer half, and no unit answers its other half, the pins of frozen prompt logs
 - KEEP · TOOL-aCountedHours-28 · still open when the build's three units closed; no unit of it answers this ask
+- SEV · TOOL-aCountedHours-29 · HIGH · review round 1, H1 H2 M1 M5 L3
+- SEV · TOOL-aCountedHours-30 · HIGH · review round 1, H3 M2 M3 M4 M6 L1 L2
+- KEEP · TOOL-aCountedHours-29 · its spec is being written; it repairs the hook side of the closing review
+- KEEP · TOOL-aCountedHours-30 · its spec is being written; it repairs the renderer side of the closing review

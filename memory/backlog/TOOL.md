@@ -92,6 +92,8 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-23](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
 | [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
+| [TOOL-aCountedHours-29](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | THE FRAME COMMAND BELONGS TO ONE CALLER AND ONE WORK ORDER. The hook… |
+| [TOOL-aCountedHours-30](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | A STALE SPEC IS REFUSED TO THE BUILDER ALONE, and the review's texts… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
 | [TOOL-aDeferredBar-5](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | HYGIENE CHECK 12'S ACCEPTANCE-WITNESS ARM ACCEPTS A *.test.sh-SHAPED… |

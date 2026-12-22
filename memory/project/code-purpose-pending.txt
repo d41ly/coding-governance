@@ -3622,6 +3622,9 @@ tools/roles/handoff.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa8
 tools/roles/handoff.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::write_agent_ledger.derive_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_framing_arm.run_render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_orienting_arm.resolve_real_kit	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
+tools/roles/render_agents.py::check_orienting_arm.run_git	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
+tools/roles/render_agents.py::check_orienting_arm.write_commit	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
 tools/roles/render_agents.py::check_return_arm.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.write_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
