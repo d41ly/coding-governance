@@ -2462,7 +2462,7 @@ write_staged_driver "$R" 's/^    "append-only": "conflict",$/&\n    "widening": 
 check_says "a rule for no direction is named" "$R" 1 "rule for widening names no direction"
 # (h) ...a `merge=rows` ledger home whose header names a direction no rule covers, then one whose
 # `# ledger` header does not parse, which `merge` alone would quietly take onto the generic plane.
-# A committed `memory/project/zprobe.txt` holding the given first line and one ledger row.
+# A committed ledger home, zprobe.txt in the fixture repo's project folder, holding the given first line and one ledger row.
 write_ledger_home() {  # $1 = the repo · $2 = the home's first line
   ( cd "$1" || exit 2
     mkdir -p memory/project
