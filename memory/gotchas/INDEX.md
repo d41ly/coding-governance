@@ -85,6 +85,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [fixture-passes-by-finding-nothing](fixture-passes-by-finding-nothing.md) | class | 6 | yes | a test arm whose fixture never triggers the rule passes, and proves nothing |
 | [fixture-plants-a-state-no-writer-makes](fixture-plants-a-state-no-writer-makes.md) | class | 6 |  | a fixture writes by hand the ref, file or row its reader reads, in a place no production writer fills, so the arm is green over a state no real tree reaches and the reader selects nothing there |
 | [fixture-removes-the-path-under-test](fixture-removes-the-path-under-test.md) | class | 1 |  | a fixture stabilised by DELETING a dependency stops the branch under test from executing, so both A/B arms run the other code twice and agree |
+| [fixture-value-equals-the-fallback-it-must-tell-apart](fixture-value-equals-the-fallback-it-must-tell-apart.md) | class | 3 |  | an arm that must tell a carried value from a fallback stages a row equal to the fallback in some promised field, so a carry that loses that field passes |
 | [floor-left-below-the-arms-it-guards](floor-left-below-the-arms-it-guards.md) | class | 4 |  | a suite's assertion floor not raised when arms land leaves those arms stranded, so deleting them keeps the suite green |
 | [fold-text-is-unreviewed-surface](fold-text-is-unreviewed-surface.md) | class | 8 |  | a review round's fixes are folded into fresh prose nobody has reviewed, and that prose is where the next round's findings are |
 | [foreign-code-runs-on-the-ambient-credential](foreign-code-runs-on-the-ambient-credential.md) | class | 14 |  | an unattended item runs code another repository authored, on the node's whole environment and ambient credential, so that repository's committers gain the node's rights |
@@ -218,6 +219,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-202 record(s): 199 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+203 record(s): 200 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

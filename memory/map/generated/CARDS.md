@@ -206,9 +206,9 @@ The governance playbook — the shipped template + companions, and the gates ove
 - decisions 1: `TOOL-aSiftedPlaybook-1`
 - gate-legs 36: `template size gate selftest`, `playbook parity`, `playbook parity selftest`, `playbook render wiring`, `agent-instructions wiring`, `playbook render selftest`, `charter size`, `micro-format definitions`, `micro-format gate selftest`, `line length`, `line-length gate selftest`, `layer dependencies (the core never depends on an expansion)`, `instruction units (schema, one fact)`, `instruction render (one renderer of record)`, `help reference pages`, `instruction units selftest`, `instruction edits (manifest checks)`, `instruction edits selftest`, `tags (the resolver's checks)`, `positional (the citation check alone)`
 - kits 1: `playbook`
-- gotcha-classes 2
+- gotcha-classes 3
 - globs 8
-- cut 26 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 27 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## playbook-mode
 

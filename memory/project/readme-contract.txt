@@ -253,3 +253,4 @@ memory/builds/dLeanLanding/README.md	bound	1	c628af340e44f84a18b80628f8ebd7928d3
 memory/builds/dGradedGrowth/README.md	bound	1	af9ec99b4165adb15f567e8a5ca47de79630ed92	seeded
 memory/builds/dSettledFork/README.md	bound	1	b381b7bc843824bb423d0961a62014163709c9d0	seeded
 memory/builds/dLightToll/README.md	bound	1	5de5f342fef17ab851b9e309c4eb4b304af725ad	seeded
+memory/builds/dHeldStamp/README.md	bound	1	e1b1363c3fd852910f8268739c55d9301c556416	seeded
