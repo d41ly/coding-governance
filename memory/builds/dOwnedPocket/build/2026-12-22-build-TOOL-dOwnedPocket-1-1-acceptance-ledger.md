@@ -41,6 +41,7 @@ deviation 1, the one pass commit in place of the two-pass rollout; deviation 2, 
   loop records. Under deviation 1 no commit holds the plants beside BASE's `check_pockets`, so the red sha
   this criterion names does not exist. The new arm's RED-first observation, `record_kinds.py --selftest` with
   the branch read returning no pair, is the close's, run under the owner's `slow suites:` opt-in.
+- seen-red — `memory-hygiene self-test` — red `e2ef995bf9` — green `e2ef995bf9` — `read_branch_pockets` patched to return no pair, so the arm's `--plant pocket-foreign` exited 1 with `RED pocket foreign`, and exited 0 printing `foreign · another branch's · b row foreign` once restored
 - AC6 — `grep -n "another branch" tools/memory-tree/record_kinds.py tools/memory-tree/README.md` named
   `record_kinds.py:92`, the module docstring's pocket-arm sentence; `:164` to `:166`, its WHAT IT DOES NOT
   CHECK paragraph, naming a row another branch has not committed; and `:1298`, the `check_pockets` docstring.

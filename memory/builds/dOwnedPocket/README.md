@@ -55,7 +55,7 @@ ids TOOL-dOwnedPocket-1
 | [TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's](spec/2026-12-22-spec-TOOL-dOwnedPocket-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 3 record folder(s).
+Records: 15 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,7 +80,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md` and 5 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md` and 7 more under prompts/ |
 | deviation | `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-3.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-2.md` and 1 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |

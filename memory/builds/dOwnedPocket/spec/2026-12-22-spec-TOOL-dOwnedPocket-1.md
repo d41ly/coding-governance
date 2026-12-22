@@ -18,6 +18,8 @@
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-4-reuse-scout.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-4-reuse-scout.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

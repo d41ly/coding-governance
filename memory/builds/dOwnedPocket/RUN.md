@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: f2236caf4556826f7fb86fa936693bb5442ce288
 
 ## Parked
+
+2026-12-22T00:14:09Z dispatch · item 442d0d21 TOOL-dOwnedPocket-1 · reason tools/memory-tree/record_kinds.py tools/memory-tree/README.md memory/builds/dOwnedPocket/spec/2026-12-22-spec-TOOL-dOwnedPocket-1.md memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md
+
+2026-12-22T00:14:25Z brief · item TOOL-dOwnedPocket-1 · reason f9cd36703e09 memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md
