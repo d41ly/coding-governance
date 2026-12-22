@@ -19,7 +19,8 @@
 //
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
-// single screen. What it DOES carry is one top-level definition of its own, `check`, beside the six of the
+// single screen. What it DOES carry is two top-level definitions of its own, `check` and
+// `addUpstreamSchema` (TOOL-dFurnishedOrders-19 S8), beside the six of the
 // shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1) and the two of the rendered prompt region
 // (TOOL-dWellOiledMachine-972), whose loops and arrows are those blocks' and not this file's, and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
@@ -64,6 +65,13 @@
 //
 // `efforts` IS OPTIONAL (TOOL-aOrientedCast-10), with the same one key: `builder`, the reasoning
 // effort the builder spawns at, which the parent forwards in `dispatch.args` beside `roles`.
+//
+// `returnRows` IS OPTIONAL (TOOL-dFurnishedOrders-19 S8): the object `handoff.py return-schema --part rows` prints
+// for the builder's role and the rows file its unit was handed. Given, the builder's schema requires
+// `establishes`, the rows the unit declares for the work after it, and `upstream` where rows were handed, so
+// the runtime sends a return missing or doubling a handed row back to the same agent; both reach the
+// return. A value holding no `establishes` array is refused before the spawn, naming the key. Absent, the
+// schema and the return are unchanged, and a log line says no rows field was added.
 //
 // `passLegs` IS OPTIONAL (TOOL-aNimbleMend-7): a one-line command the parent hands out in
 // `dispatch.args`. Given, and the builder committed, the return carries a `nextAction` ordering the
@@ -113,7 +121,7 @@ if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
   throw new Error('unattended-unit: args must be an object carrying every key below. Refusing to default any of them.')
 }
 
-// THE ONE TOP-LEVEL DEFINITION. Eight near-identical refusals collapse into one predicate, and each
+// THE REFUSAL PREDICATE. Eight near-identical refusals collapse into one predicate, and each
 // caller supplies the REASON the key is not defaultable — a refusal that names only the missing key
 // tells the caller what to add and never why it was never optional.
 function check(key, why) {
@@ -572,9 +580,28 @@ if (effortKeys === 'builder' && (typeof efforts.builder !== 'string' || !/^[a-z]
 }
 const effort = effortKeys === 'builder' ? efforts.builder : ''
 
+// TOOL-dFurnishedOrders-19 S8 - THE ROWS FIELDS OF THE BUILDER'S SCHEMA. This file reads no other file, so the
+// rendered properties arrive in `args` and are added here: `schema` with each required beside its own. Absent
+// it is `schema` itself, so the print a kept return is matched by does not move.
+function addUpstreamSchema(schema, returnRows) {
+  if (returnRows === undefined) return schema
+  const rows = returnRows && typeof returnRows === 'object' ? returnRows.establishes : null
+  if (!rows || typeof rows !== 'object' || rows.type !== 'array') {
+    throw new Error(
+      'unattended-unit: `returnRows` must be the object `handoff.py return-schema --role <the builder role> --part rows` ' +
+        'prints, holding an `establishes` array schema (leave the key out to add no rows field). Got ' +
+        String(JSON.stringify(returnRows)).slice(0, 200) + '.',
+    )
+  }
+  return Object.assign({}, schema, {
+    required: [...schema.required, ...Object.keys(returnRows)],
+    properties: Object.assign({}, schema.properties, returnRows),
+  })
+}
+
 // `why` is REQUIRED and is never an absence: an empty result with no reason is indistinguishable
 // from a clean pass over nothing.
-const UNIT_SCHEMA = {
+const UNIT_SCHEMA = addUpstreamSchema({
   type: 'object',
   // TOOL-aTwinnedPass-1 - two literal lists and not a `concat`: this file carries no array method.
   // TOOL-dFreeFlow-2 S3 - four now, chosen by two nested ternaries: `deviations` is required exactly
@@ -595,7 +622,7 @@ const UNIT_SCHEMA = {
     summary: { type: 'string' },
   }, cfg.passBase === undefined ? {} : { branch: { type: 'string' }, worktree: { type: 'string' } },
   divergence === 'proceed-recorded' ? { deviations: { type: 'array', items: { type: 'string' } } } : {}),
-}
+}, cfg.returnRows)
 
 // TOOL-aOrientedCast-27 - the builder's label and the run's identity, one string: its first log line
 // and the first key of its return. Spelled here rather than through a helper, under the one-definition
@@ -699,6 +726,10 @@ log('unit ' + cfg.unitId + ': builder ' + (builder
   : 'is untyped: no roles.builder was passed, so it spawns untyped with its role prose inline'))
 log(effort ? 'effort builder: ' + effort + ' — efforts.builder'
   : 'effort builder: the agent type\'s own, else the session\'s — no efforts.builder')
+
+log('unit ' + cfg.unitId + ': ' + (cfg.returnRows === undefined
+  ? 'no rows field added: no returnRows was passed, so the return is held to no upstream row'
+  : 'rows fields `' + Object.keys(cfg.returnRows).join('`, `') + '` required of the return — returnRows'))
 
 // TOOL-dBoundRoles-90 - the builder is spawned ONCE. One that returned nothing may have committed
 // first, so a second spawn could repeat its pass; a null takes the deferral return below.
@@ -811,6 +842,10 @@ return {
   ...(cfg.passBase === undefined ? {} : { branch: ownBranch, worktree: ownTree }),
   // TOOL-dFreeFlow-2 S3 - only under `proceed-recorded`, and only the shaped list.
   ...(divergence === 'proceed-recorded' ? { deviations: deviations } : {}),
+  // TOOL-dFurnishedOrders-19 S8 - the rows the unit establishes and its answers to the rows it was handed, only where
+  // `returnRows` asked for them, as the runtime's schema admitted them.
+  ...(cfg.returnRows === undefined || !r ? {} : { establishes: r.establishes || [] }),
+  ...(cfg.returnRows === undefined || !r || !r.upstream ? {} : { upstream: r.upstream }),
   // TOOL-aNimbleMend-7 - THE RUN POINT. Present only when the caller handed `passLegs` AND a commit
   // exists to run it over; it orders the main loop, and says nothing about how a red is fixed.
   // TOOL-aNimbleMend-15 - the command's base is the commit the builder STARTED from, never a relative

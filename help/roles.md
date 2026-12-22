@@ -36,7 +36,7 @@ reference; this page is the short version.
    one JSON object, and refuses a file that is not that text byte for byte, or an agent that is not
    `gov-orienter`, so text you typed is never recorded as the scout's placement. Before it reads
    a line, `place` runs the roles kit's `handoff.py check-return-file --role gov-orienter --file <file>`:
-   a return missing a field its template requires, `outcome` among them, naming no work order, or
+   a return missing a field its template requires, `outcome` and `establishes` among them, naming no work order, or
    answering a work order whose marker names another role is refused, one
    `placement: refused — return — <defect>` line each, and nothing is recorded. The return is `key:
    value` lines or one JSON object, and a return the return check sent back is the JSON; `place` reads
@@ -50,7 +50,8 @@ reference; this page is the short version.
    practices it needs, under `rules`. It also says when the role is mandatory, under `mandatory`, and
    where its output goes, under `output`. Its limits are under `never`, each paired with the hook,
    gate leg or stated absence that enforces it, and what it hands back is the typed template under
-   `return`, which always holds a closed `outcome`. Its agent carries those rule lines, the
+   `return`, which always holds a closed `outcome`. Every role also returns `establishes`: the rows its work
+   settles for whatever follows, each `<row id> · <kind> · <text>`, or an empty list. Its agent carries those rule lines, the
    charter's Facts section whole and the protocol sections it names under `slices`, and its role text
    closes with `## Never`,
    `## Ceiling` (its tools, its write class and the gate legs it may run), `## Return` and
@@ -62,7 +63,11 @@ reference; this page is the short version.
    `--input`, the rows file `--upstream` names: the commitments its upstream items established, which
    the loop kit's `upstream.py rows` prints, then the line telling the agent to answer each row
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
-   not supplied; for a role not reading it, `--upstream` is refused. A required input that is missing
+   not supplied; for a role not reading it, `--upstream` is refused, and so is a file with a line that is no
+   such row. Every task also carries a `### return-schema` block, the JSON Schema of that one order's return: with
+   rows handed, a return that leaves a row out, answers one twice or answers a row nobody handed fails it and is
+   sent back naming the row. For the unit harness, `handoff.py return-schema --role gov-builder --part rows` prints
+   the part you pass as `returnRows`. A required input that is missing
    or still a placeholder refuses by name. Every prompt rendered for a unit carries a `### bug-classes` block: the bug
    classes the unit's spec lists under `### Bug classes`, each with its description and its record's path, after the
    universal ones. Its `slot bug-classes ·` line reads `filled`, `searched-empty` where the spec names none, or
@@ -156,7 +161,7 @@ reference; this page is the short version.
    block, then `### inputs`), the boundaries (`### allowance`), the population
    (`### framing:population`), the upstream rows (`### upstream:rows`), the row contract
    (`### row contract`, one row per member: id, evidence of search, a verdict from the role's
-   `outcome` set or `undecided`, and a reason), the added hunts (`### framing:added`), the no-stop
+   `outcome` set or `undecided`, and a reason) and the return's schema (`### return-schema`), the added hunts (`### framing:added`), the no-stop
    line (`### framing:no-stop`, which then defines "incomplete" against the population), and the
    return contract last (`### return`, `### witness`). A part with no block is left out. Every list
    is bounded: a population lists at most twelve entries, its lines opening with `- `, and closes with

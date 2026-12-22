@@ -908,6 +908,15 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   `<prefix>/roles/handoff.py stage-efforts <workflow> --model <id>`, keyed by WORKFLOW: the review
   harness serves spec review and closing review, which run one role at two levels. What `<id>` is,
   the roles README's "The effort policy" says.
+- **The unit harness's rows fields** (TOOL-dFurnishedOrders-19). `unattended-unit.js` takes `returnRows`, optional:
+  the object `<prefix>/roles/handoff.py return-schema --role <the builder role> --part rows [--upstream <rows file>]`
+  prints. `addUpstreamSchema` adds its properties to the builder's schema and requires each: `establishes`, the
+  rows the unit declares for the work after it, and, where rows were handed, `upstream`, which answers each once. The
+  runtime then sends back a return dropping, inventing or doubling a handed row, and both fields reach the
+  harness's return. A value holding no `establishes` array is refused before the spawn, naming the key; absent,
+  the schema is unchanged and one log line says no rows field was added. A null return is not re-run: the builder is
+  spawned once, and the harness returns `committed: false`. The build harness names the cut in `dispatch.cutRows`
+  wherever `roles.builder` travels.
 - **The harnesses' retries** (TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90). The build harness and
   the review harness take `retries` beside `efforts`: an integer from 0 to 4, how often a stage that only
   reads, whose `agent()` returns null or undefined, is spawned again, each re-run logged on one line naming

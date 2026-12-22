@@ -10,3 +10,4 @@
 - SEV · TOOL-dFurnishedOrders-21 · MED · the build's units stay unbuilt and its owned gaps open
 - SEV · TOOL-dFurnishedOrders-62 · MED · the `code` slot renders from a record that will not exist
 - DEFERRED · TOOL-dFurnishedOrders-21 · until TOOL-dFurnishedOrders-61 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dFurnishedOrders-61 at order 33 today, closes it (README rule 1)
+- KEEP · TOOL-dBoundRoles-73 · carried open past its build's close: its DEFERRED hold on TOOL-dFurnishedOrders-19 released when that unit closed. The unit builds the schema as `render_return_schema` and owns it, while the ask's accept amends TOOL-dBoundRoles-5, which is CLOSED and frozen, so the answer is the closing reader's

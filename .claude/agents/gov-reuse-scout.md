@@ -60,7 +60,7 @@ of it.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of seam, none-fits); matches (text); index (text); seam (a path, optional); evidence (text).
+Return one object holding these fields, in this order: outcome (one of seam, none-fits); matches (text); index (text); seam (a path, optional); evidence (text); establishes (a list of rows, each `<row id> · <kind> · <text>`, the kind one of seam, criterion, interface, fork, finding, repair).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 

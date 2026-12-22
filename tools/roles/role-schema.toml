@@ -172,6 +172,14 @@ owner = "gov"
 shape = "text"
 required = "optional"
 
+# THE FIELD EVERY RETURN CARRIES (TOOL-dFurnishedOrders-19 S1): a `[return.<name>]` table declaring no `outcome` is no
+# arm but a table of fields, each entry of its `fields` in the grammar of a role's own `return`, composed after every
+# role's own template by roles_lib.load_return_template, so a role naming one itself is refused by R2. `establishes` is
+# what the return establishes for the work orders after it, one `<row id> · <kind> · <text>` per member, its grammar
+# and its kinds roles_lib.ROW_PATTERN's.
+[return.establishes]
+fields = ["establishes:list"]
+
 # THE ARMS (TOOL-dFurnishedOrders-15 S1): each `[return.<arm>]` table declaring an `outcome` is one more shape every
 # role's `return` carries beside its own template, composed by roles_lib.derive_return_arms in file order, so a new
 # arm is one table here. `lead` opens its sentence under `## Return`, `Or <lead>, returning outcome: <outcome>`;

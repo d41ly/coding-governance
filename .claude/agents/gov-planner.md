@@ -109,7 +109,7 @@ anything outside the question you were handed, out of what you write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of select, defer, retire, refuse, drafted, research, owner-question, review, no-review, grouped); record (a path, optional); reason (text).
+Return one object holding these fields, in this order: outcome (one of select, defer, retire, refuse, drafted, research, owner-question, review, no-review, grouped); record (a path, optional); reason (text); establishes (a list of rows, each `<row id> · <kind> · <text>`, the kind one of seam, criterion, interface, fork, finding, repair).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 

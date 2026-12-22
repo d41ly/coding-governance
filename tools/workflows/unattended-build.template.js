@@ -3695,6 +3695,14 @@ const handOut = {
         '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
     } : {}),
+    // TOOL-dFurnishedOrders-19 S8 - THE ROWS FIELDS OF THE CHILD'S SCHEMA, cut by the kit that renders them: the
+    // child reads no file, and a call without `returnRows` holds the return to no upstream row.
+    ...(roles.builder ? {
+      cutRows: "Beside `cutFacts`, run `python {{TOOL_ROOT}}roles/handoff.py return-schema --role " + roles.builder +
+        ' --part rows` in the foreground, with `--upstream <rows file>` where the unit is handed upstream rows, and ' +
+        'pass the one JSON object it prints as that call\'s `returnRows`. A refusal is binding: make no Workflow ' +
+        'call for that unit, and act on what the refusal names.',
+    } : {}),
     // TOOL-dFreeFlow-2 S4 - THE KEY IS READ ONCE, BY THE MAIN LOOP: a workflow script reads no file, and the
     // child refuses a typed call without `divergence`, so the read travels as an instruction beside `cutFacts`.
     ...(roles.builder ? {

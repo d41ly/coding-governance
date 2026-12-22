@@ -409,6 +409,11 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // TOOL-aTwinnedPass-1 - the worktree isolation a spawn asked for, traced as `effort` is: ONLY
       // when its options carry the key, so every trace written before `passBase` stays what it was.
       if (opts && Object.prototype.hasOwnProperty.call(opts, "isolation")) trace.push("isolation:" + label + ":" + opts.isolation)
+      // TOOL-dFurnishedOrders-19 - what the schema of a spawn requires, and its row ids, traced as `effort` is: ONLY when
+      // the schema carries the rows field, so every trace written before `returnRows` stays what it was.
+      const rowsProps = opts && opts.schema && opts.schema.properties
+      if (rowsProps && rowsProps.establishes) trace.push("rows:" + label + ":" + opts.schema.required.join(",") + ":" +
+        (rowsProps.upstream ? rowsProps.upstream.items.properties.id.enum.join(",") : "-"))
       // TOOL-aStagedLane-2 - THE PROMPT IS TRACED, not just the label. The whole defect this unit
       // closes is what the agent is TOLD to run: the unattended BUILD prompt names three driver verbs
       // that refuse without a run-state file, and no gate downstream of here reads a prompt. A double
@@ -3460,6 +3465,9 @@ hasnt_ "BR13 AC5 no builder role: ...and dispatch names no facts cut" "$(printf 
 has    "FF2 AC6 typed: dispatch.readDivergence names the read" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" 'policy.py get build.divergence` in the foreground and pass the value it prints as every call'"'"'s `divergence`'
 has    "FF2 AC6 typed: ...under its own key" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"readDivergence":"Before the first unit'
 hasnt_ "FF2 AC6 no builder role: ...and dispatch carries no readDivergence" "$(printf '%s\n' "$o" | grep '^RESULT')" '"readDivergence"'
+# TOOL-dFurnishedOrders-19 S8 - and the rows fields' cut, `cutRows`, on the same condition.
+has    "FO19 AC9 typed: dispatch.cutRows names the rows fields' cut" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '/handoff.py return-schema --role gov-builder --part rows` in the foreground'
+hasnt_ "FO19 AC9 no builder role: ...and dispatch carries no cutRows" "$(printf '%s\n' "$o" | grep '^RESULT')" '"cutRows"'
 same   "FF2 AC6 the build skill names build.divergence" "$(grep -c 'build.divergence' "$ROOT/.claude/skills/build/SKILL.md" 2>/dev/null | awk '{ print ($1 >= 1) ? "y" : "n" }')" "y"
 o=$(run_wf "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"specWriter":"gov-spec-writer"},'}" "$(returns CONVERGED 0)")
 same   "OC4 AC2 no audit role: the audit forwards no roles" "$(printf '%s\n' "$o" | grep '^wfroles:')" "wfroles:-"
@@ -3688,6 +3696,29 @@ for v in '[]' '{"finder":"high"}' '{"builder":"High"}'; do
   has    "OC10 AC6 the unit harness REFUSES efforts $v" "$o" "THROW unattended-unit: \`efforts\`"
   hasnt_ "OC10 AC6 ...before any spawn for $v" "$o" "agent:"
 done
+
+# TOOL-dFurnishedOrders-19 AC9 - THE UNIT HARNESS UNDER `returnRows`, the object `handoff.py return-schema --part rows`
+# prints, typed here: the schema the builder is spawned under requires both rows fields and carries each handed id, and the
+# two reach the return; a value with no `establishes` array is refused before any spawn; absent, the schema carries neither
+# and the log says so; and a return the schema refuses, null under the strict double, spawns no second builder. RED with
+# `addUpstreamSchema` returning `schema` as it stands. WHAT IT DOES NOT CHECK: that the object typed here is the one the
+# roles kit prints, which its own suite's arm 62 holds, nor that the live runtime evaluates `contains`.
+FO19_ROWS='{"establishes":{"type":"array","items":{"type":"string"}},"upstream":{"type":"array","maxItems":2,"items":{"properties":{"id":{"enum":["x#1","x#2"]}}}}}'
+FO19_RET='{"build":{"committed":true,"sha":"abcdef1","why":"","summary":"s","establishes":["a · seam · t"],"upstream":[{"id":"x#1","answer":"used","reason":"r"},{"id":"x#2","answer":"used","reason":"r"}]}}'
+_wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","returnRows":'"$FO19_ROWS,"}
+o=$(RUN_WF_SCHEMA=strict run_wf "$_wfu" "$FO19_RET" "$C")
+same   "FO19 AC9 with returnRows the builder's schema requires both rows fields and carries each id" "$(printf '%s\n' "$o" | grep '^rows:')" "rows:build:committed,sha,why,summary,establishes,upstream:x#1,x#2"
+has    "FO19 AC9 ...and both reach the return" "$(printf '%s\n' "$o" | grep '^RESULT')" '"establishes":["a · seam · t"],"upstream":[{"id":"x#1"'
+has    "FO19 AC9 ...and the log names the fields" "$o" 'log:unit A-tBFix-1: rows fields `establishes`, `upstream` required of the return'
+o=$(RUN_WF_SCHEMA=strict run_wf "$_wfu" '{"build":{"committed":true,"sha":"abcdef1","why":"","summary":"s"}}' "$C")
+same   "FO19 AC9 a return the schema refuses spawns one builder" "$(printf '%s\n' "$o" | grep -c '^agent:')" 1
+has    "FO19 AC9 ...and reads committed false" "$(printf '%s\n' "$o" | grep '^RESULT')" '"committed":false'
+o=$(run_wf "${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","returnRows":{"x":1},'}" '{}' "$C")
+has    "FO19 AC9 a returnRows with no establishes array throws naming it" "$o" 'THROW unattended-unit: `returnRows` must be the object'
+hasnt_ "FO19 AC9 ...before any spawn" "$o" "agent:"
+o=$(RUN_WF_SCHEMA=strict run_wf "$OC_CHILD" "$FO19_RET" "$C")
+hasnt_ "FO19 AC9 absent: the schema and the return carry no rows field" "$(printf '%s\n' "$o" | grep -E '^(rows:|RESULT)')" 'establishes'
+has    "FO19 AC9 ...and the log says so" "$o" 'log:unit A-tBFix-1: no rows field added: no returnRows was passed'
 
 # ==== TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90 — ONLY A STAGE THAT READS IS RE-RUN ====
 # A stage whose effect may have landed before it returned nothing is spawned ONCE whatever `retries` says:
@@ -4544,7 +4575,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # AC2 rows. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # LOWERED 1144 -> 1135 by TOOL-dFurnishedOrders-4: the 16 `prebuild` rows and the two PV-AC12 rows go with what they
 # read, and its 9 `FO4` rows stand in. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1135
+# RAISED 1135 -> 1146 by TOOL-dFurnishedOrders-19: its 11 `FO19` rows, the child's nine and the hand-out's two. Counted by
+# reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1146
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

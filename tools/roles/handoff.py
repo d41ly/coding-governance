@@ -21,6 +21,7 @@
     python handoff.py shape-line <head> --doc <path> [--field <name>=<value>]...
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
+    python handoff.py return-schema --role <slot> [--upstream <rows file>] [--part rows]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py agent-return --agent <agent id> [--session <file>]
@@ -141,7 +142,7 @@ THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot 
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
 (`### allowance`, `### script`, `### allow`, `### bug-classes`), `population` (`### framing:population`), `upstream`
 (`### upstream:rows`), `contract`
-(`### row contract`, with a population), `added`, `no-stop`, then `return` (`### return`, `### witness`)
+(`### row contract`, with a population, then `### return-schema`), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
 `### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
@@ -153,6 +154,15 @@ count or the bound, which `roles_lib.check_return` reads back; with rows handed,
 `UPSTREAM_CONTRACT`. `--item` with `--framed-by` refuses a framing carrying no `population`, naming
 `framing:population`: no item hands a population lister, so the prompt writer's needs-then-sketch steps are
 the population.
+THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order closes its contract with `### return-schema`, the JSON
+Schema `roles_lib.render_return_schema` renders for the role's return over the ids of the rows this order hands,
+as one fenced `json` line inside the bytes the task-sha covers: `establishes`, the rows the return declares for the
+orders after it, and with rows handed `upstream`, each handed id an allowed value answered once. `return-schema`
+prints the same schema for a caller composing no order, as one JSON line, and with `--part rows` its `establishes`
+and `upstream` properties alone, the unit harness's `returnRows`; its `--upstream` is read as `render`'s is, and a
+line of either file that is no `<upstream item>#<row id> · <kind> · <text>` row refuses naming it, exit 1.
+`roles_lib.check_return` grades a direct return against the order's own block, so a handed row dropped, invented or
+doubled is a defect `check-return` sends back.
 The marker carries two hashes, each the first 12 hex digits of the SHA-256 of one section's bytes
 with CRLF folded to LF: `## Role` up to the byte before the `## Task` line, and `## Task` to the end
 of the file. `check` re-derives both and compares the marker's `path` with the file's own, and for a
@@ -408,7 +418,8 @@ as not notified; whether a notified run's work is sound, since only its `<status
 appended after the size was read can show in a printed value, so the next `--from` prints that call again.
 For `shape-line`: the shape's own grammar, which `check-microformats.sh` grades; a repeated tail ending in ` …`,
 whose every `<leg>` takes the one value given and whose `…` prints as written; and parity of `SHAPE_GROUP_RE` with
-the hooks kit's format guard, which both cut a group at its first `]` and nothing compares.
+the hooks kit's format guard, which both cut a group at its first `]` and nothing compares. For `return-schema`:
+that the rows file is the one the unit's work order hands, or that the role reads `upstream:rows`.
 """
 import argparse
 import datetime
@@ -464,11 +475,16 @@ FRAMED_BY_LEAD = "Framed by:"
 #: The frame (TOOL-dBoundRoles-23 §4 "The slots"): each fixed block's slot, keyed by its heading; a `reads`
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
 ROW_CONTRACT_HEAD = "### row contract"
+#: The block holding the order's own return schema (TOOL-dFurnishedOrders-19 S7), and its one line of text, naming
+#: where a return with no JSON answers what the schema requires.
+RETURN_SCHEMA_HEAD = "### return-schema"
+RETURN_SCHEMA_LEAD = ("The JSON of your return passes this schema, and a return with no JSON holds its rows as `- ` lines "
+                      "of a `## %s` section, empty where you establish none.")
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
                      **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"), "### bug-classes": "boundaries",
                      "### framing:job": "role", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
-                     ROW_CONTRACT_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
+                     ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
 #: A population entry is a line opening with this (main-loop decision 2026-11-23, item 1); past
 #: `lib.FRAME_LIST_BOUND` entries the block closes with the overflow line, naming where the full list is.
 POPULATION_ENTRY = "- "
@@ -900,6 +916,37 @@ def read_repo_file(root, name, value):
         return p.relative_to(root).as_posix(), raw, raw.decode("utf-8").replace("\r\n", "\n")
     except (OSError, UnicodeDecodeError) as e:
         raise lib.RolesError("%s — %s cannot be read as UTF-8: %s" % (name, value, e))
+
+
+def read_handed_rows(root, value):
+    """`(rel, bytes, rows, ids)` of the rows file `value` names, `read_repo_file`'s: `rows` its text less its edge line
+    breaks and `ids` the ids it hands, `lib.extract_row_ids`' (TOOL-dFurnishedOrders-19 S3). RolesError naming the first
+    line that is no row, since a row the return schema cannot name is one no return is held to."""
+    rel, raw, text = read_repo_file(root, UPSTREAM_KEY, value)
+    rows = text.strip("\n")
+    stray = next((ln for ln in rows.split("\n") if ln.strip() and not lib.extract_row_ids([ln])), None)
+    if stray is not None:
+        raise lib.RolesError("%s — the line %r of %s is no row `<upstream item>#<row id> · <kind> · <text>`"
+                             % (UPSTREAM_KEY, stray[:80], rel))
+    return rel, raw, rows, lib.extract_row_ids(rows.split("\n"))
+
+
+def render_return_schema_block(role, ids):
+    """The `### return-schema` block of an order cut for `role` handing the row ids `ids` (TOOL-dFurnishedOrders-19
+    S7): the lead line, then `lib.render_return_schema`'s schema as one fenced `json` line."""
+    return "%s\n\n%s\n\n```json\n%s\n```" % (RETURN_SCHEMA_HEAD, RETURN_SCHEMA_LEAD % lib.ESTABLISHES_HEAD, json.dumps(
+        lib.render_return_schema(role, ids, KIT_DIR), ensure_ascii=False))
+
+
+def print_return_schema(root, role, upstream, part):
+    """`return-schema`'s one line (TOOL-dFurnishedOrders-19 S7): the schema of the return of `role` for an order handing
+    the rows file `upstream`, None for none, as JSON; with `part` `rows` its `establishes` and `upstream` properties
+    alone, for a caller that reads no file. RolesError as the two readers raise."""
+    ids = read_handed_rows(root, upstream)[3] if upstream else []
+    schema = lib.render_return_schema(role, ids, KIT_DIR)
+    if part == "rows":
+        schema = {k: v for k, v in schema["properties"].items() if k in (lib.ESTABLISHES_FIELD, lib.UPSTREAM_FIELD)}
+    write_json_line(schema)
 
 
 def read_handoff_mode(root):
@@ -1424,9 +1471,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     if notes is not None:
         notes.extend(report)
     values, fact_keys = {}, {}
+    row_ids = []
     if upstream:
-        rel, raw, rows = read_repo_file(root, UPSTREAM_KEY, upstream)
-        rows = rows.strip("\n")
+        rel, raw, rows, row_ids = read_handed_rows(root, upstream)
         if rows.strip():   # an empty rows file hands nothing, so the key reads as not supplied
             values[UPSTREAM_KEY] = rows + "\n\n" + UPSTREAM_CONTRACT
             fact_keys[UPSTREAM_KEY] = lib.derive_fact_key("record", rel, raw)
@@ -1714,6 +1761,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
     if any(b[0] == "population" for b in blocks):
         blocks.append((FRAME_BLOCK_SLOTS[ROW_CONTRACT_HEAD], render_row_contract(template), None))
+    if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
+        handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
+        blocks.append((FRAME_BLOCK_SLOTS[RETURN_SCHEMA_HEAD], render_return_schema_block(role, handed), None))
     if read_lines:   # TOOL-dTotalRecall-9 S8: one key per line, its bytes and any mark; a frame block
         # of the material slot since TOOL-dBoundRoles-23 S1 sorts every block of the fill by its slot
         blocks.append(("material", "reads:\n" + "\n".join("- " + ln for ln in read_lines), None))
@@ -2581,7 +2631,10 @@ def run_return_check(stdin_text):
     block = bool(defects) and attempts < retries
     attempts += 1 if block else 0
     write_return_record(path, attempts, defects)
-    template = roles[slot]["keys"].get("return", "")
+    # the template as the check read it, the fields every role carries after its own (TOOL-dFurnishedOrders-19 S1)
+    template = ", ".join([roles[slot]["keys"].get("return", "")] + ["%s:%s%s" % (
+        name, kind if isinstance(kind, str) else "|".join(kind), "?" * optional)
+        for name, kind, optional in lib.load_return_fields()])
     if block:
         # TOOL-dWellOiledMachine-965 S3: the text is the roles kit's message table's, its trailing newline stripped so
         # the reason ends with its rule line.
@@ -3169,6 +3222,10 @@ def main(argv):
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
+    sc = sub.add_parser("return-schema")
+    sc.add_argument("--role", required=True)
+    sc.add_argument("--upstream")
+    sc.add_argument("--part", choices=("full", "rows"), default="full")
     ar = sub.add_parser("agent-return")
     ar.add_argument("--agent", required=True)
     ar.add_argument("--session")
@@ -3321,6 +3378,14 @@ def main(argv):
             return 2
         sys.stdout.buffer.write(shown)
         return 1 if lines else 0
+    if a.verb == "return-schema":
+        # TOOL-dFurnishedOrders-19 S7: one order's return schema, reading no conf, charter or role index
+        try:
+            print_return_schema(root, a.role, a.upstream, a.part)
+        except lib.RolesError as e:
+            print("handoff: return-schema: %s" % e, file=sys.stderr)
+            return 1
+        return 0
     if a.verb == "agent-return":
         # TOOL-dBoundRoles-43 S56: one agent's last text and type, for a caller binding a file to the agent
         try:

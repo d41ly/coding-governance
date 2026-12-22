@@ -189,7 +189,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 59 (TOOL-dFurnishedOrders-4).
 # +3 for arm 60 (TOOL-dFurnishedOrders-1), which a tree with no codebase-map kit skips.
 # +4 for arm 61 (TOOL-dFurnishedOrders-3), which a tree with no run-log kit skips.
-FLOOR_ASSERTIONS=321
+# +9 for arm 62 (TOOL-dFurnishedOrders-19).
+FLOOR_ASSERTIONS=330
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -1244,8 +1245,8 @@ check_arm "arm 22 an empty prompt refuses by name" \
 # ---- `--upstream` names as its `### upstream:rows` block, the row contract after the rows, and names
 # ---- the key on its `Not supplied` line without one; the catalogue checker's R3 refuses a bare
 # ---- `upstream:rows` as optional-only and an `upstream:` key outside the vocabulary. The fixture kit's
-# ---- gov-builder and gov-skeptic files gain the keys, so the shipped role files are what is edited,
-# ---- and the render's keys are gov-builder's reads filtered to the `upstream:` family, as arm 22
+# ---- gov-builder ships the key (TOOL-dFurnishedOrders-19) and its gov-skeptic gains the odd one, so the shipped role
+# ---- files are what is edited, and the render's keys are gov-builder's reads filtered to the `upstream:` family, as arm 22
 # ---- filters to `brief:`. The failing case, observed at the close and not by the pass that wrote
 # ---- this: `READ_KEYS` at its base, which holds no `upstream:` family, so the render has no source
 # ---- for the key and R3 reads the bare key as outside the vocabulary, never as optional-only.
@@ -1259,9 +1260,8 @@ def set_reads(role, old, new):
     text = path.read_text(encoding="utf-8")
     path.write_text(re.sub(r"(?m)^(reads:.*?)%s$" % re.escape(old), lambda m: m.group(1) + new, text, count=1),
                     encoding="utf-8", newline="")
-set_reads("gov-builder", "", ", upstream:rows?")
 reads = lib.load_roles(handoff.KIT_DIR)["gov-builder"]["keys"]["reads"].split(", ")
-keys = {"reads": ", ".join(k for k in reads if k.startswith("upstream:"))}
+keys = {"reads": ", ".join(k for k in reads if lib.parse_read_key(k)[0].startswith("upstream:"))}
 (fx / sys.argv[3] / "builds" / "bxFix").mkdir(parents=True, exist_ok=True)
 rows = ("item.design.seams#seam-1 · seam · the kit resolver finds a sibling kit\n"
         "item.design.seams#must-2 · criterion · no second copy of the ladder\n")
@@ -1276,7 +1276,7 @@ for up in ("rows.txt", None):
         print("rendered %d" % (block.startswith(rows) and all(w in block for w in ("## Upstream", "used", "bypassed", "not-applicable"))))
     else:
         print("absent %d" % (not block and re.search(r"Not supplied, optional: [^\n]*`upstream:rows`", task) is not None))
-set_reads("gov-builder", ", upstream:rows?", ", upstream:rows")
+set_reads("gov-builder", ", field.upstream.rows?", ", upstream:rows")
 set_reads("gov-skeptic", "", ", upstream:other?")
 out = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(fx),
                      capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.splitlines()
@@ -3928,7 +3928,7 @@ got = leads()
 say("shipped", bool(got) and all(g == two for g in got), got)
 schema = kit / "role-schema.toml"
 clean = schema.read_bytes()
-schema.write_bytes(clean + b"\n[return.extra]\nlead = \"stop\"\noutcome = \"extra\"\nfields = [\"what\"]\n\n[return.table]\nfields = [\"more\"]\n")
+schema.write_bytes(clean + b"\n[return.extra]\nlead = \"stop\"\noutcome = \"extra\"\nfields = [\"what\"]\n\n[return.table]\nfields = [\"more:text?\"]\n")
 arms = lib.derive_return_arms(lib.load_schema_document())
 rc, out = run("render_agents.py", "--write")
 got = leads()
@@ -4173,6 +4173,120 @@ check_arm "arm 61 AC6 with no run-log kit the line carries no suffix and one not
    "$([ "$_rc61" = 0 ] && [ "$rc" = 0 ] && [ "${out#*$'\n'}" = "$A9L2" ] \
       && [ "$(grep -c 'notices unread: ' "$TMP_ROOT/a61.err")" = 1 ] && echo 1 || echo 0)"
 fi
+
+# ---- arm 62 (TOOL-dFurnishedOrders-19 AC1 to AC6, AC8, AC10): what a return establishes and how it answers the rows it
+# ---- was handed, over a scaffolded fixture, its gov-builder the subject. The slice prints `<case> <0|1>`:
+# ----   schema      `render_return_schema` over two rows holds each id once in one enum, as many `contains` members, an
+# ----               array no longer than they are, both fields required and no keyword outside SCHEMA_KEYWORDS; over no
+# ----               rows it holds no `upstream`
+# ----   answered    `check_return` against a work order handing two rows: both answered pass; one missing, one invented and
+# ----               one doubled are each named by class and id, the same under a `record` and a `measured` edge
+# ----   prose       the same answers in a return of `key: value` lines and two sections read the same way
+# ----   rows        a kind outside the six, a repeated id and no `establishes` at all, each named
+# ----   sixth       `ESTABLISH_KINDS` is the tuple of the loop kit beside this one, which a fixture holds no copy of
+# ----   order       the rendered order holds one `### return-schema` block inside `## Task`, the library's schema for its rows
+# ----   verb        `return-schema --part rows` prints one JSON line of the two properties alone
+# ----   stray       a rows file with a line that is no row refuses by both doors, naming the line
+# ----   evaluator   `check_return_schema` refuses a schema holding `oneOf`, naming it
+# ---- The failing case, owed at the close and not observed by the pass that wrote this: `render_return_schema` with its
+# ---- `allOf` list left out, under which schema, answered and prose print 0. WHAT IT DOES NOT CHECK: that the agent runtime
+# ---- enforces a stage schema, which its own refusal shows.
+build_fixture; _rc62=$?
+A62=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+mr = sys.argv[3]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def run(*argv):
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), *argv], cwd=str(fx), env=env, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", ""), p.stderr.replace("\r", "")
+ids = ["item.a#s1", "item.b#s2"]
+text = "item.a#s1 · seam · keep the reader\nitem.b#s2 · criterion · one # sort\n"
+schema = lib.render_return_schema("gov-builder", ids, kit)
+up = schema["properties"].get("upstream", {})
+def scan_keys(part):
+    subs = [*part.get("properties", {}).values(), *part.get("allOf", []), *(part[k] for k in ("items", "contains") if k in part)]
+    return set(part).union(*map(scan_keys, subs))
+say("schema", up.get("maxItems") == 2 and up["items"]["properties"]["id"]["enum"] == ids
+    and [c["contains"]["properties"]["id"]["const"] for c in up.get("allOf", [])] == ids
+    and {"upstream", "establishes"} <= set(schema["required"]) and scan_keys(schema) <= set(lib.SCHEMA_KEYWORDS)
+    and "upstream" not in lib.render_return_schema("gov-builder", [], kit)["properties"], schema)
+rel = "order.md"
+def write_order(gate):
+    (fx / rel).write_text("m\n\n## Task\n\n### upstream:rows\n\n%s\n\nedge: %s\n\n### return\n\nr\n"
+                          % (lib.render_handed_fence(text), gate), encoding="utf-8", newline="\n")
+def grade(said, establishes=(), order=True, **more):
+    ret = dict(dict(outcome="returned", checks=[]), **more)
+    if establishes is not None:
+        ret["establishes"] = list(establishes)
+    if said is not None:
+        ret["upstream"] = [dict(id=i, answer="used", reason="r") for i in said]
+    return lib.check_return("gov-builder", "```json\n%s\n```\n" % json.dumps(ret), fx, (rel, "0" * 12) if order else None)
+got = []
+for gate in ("record", "measured"):
+    write_order(gate)
+    got.append([grade(ids), grade(ids[:1]), grade(ids + ["item.c#s9"]), grade([ids[0], ids[0]])])
+want = [[], ["upstream · dropped · item.b#s2"], ["upstream · invented · item.c#s9"],
+        ["upstream · doubled · item.a#s1", "upstream · dropped · item.b#s2"]]
+say("answered", [[sorted(g) for g in edge] for edge in got] == [want, want], got)
+prose = "outcome: oriented\ncard: c\n\n## Establishes\n\n- a · seam · t\n\n## Upstream\n\n- item.a#s1 · used · r\n"
+got = [lib.check_return("gov-orienter", prose + tail, fx, (rel, "0" * 12))
+       for tail in ("- item.b#s2 · bypassed · why · and more\n", "")]
+say("prose", got == [[], ["upstream · dropped · item.b#s2"]], got)
+got = [grade(None, rows, False) for rows in (["a · seam · t"], ["a · widget · t"], ["a · seam · t", "a · fork · u"], None)]
+say("rows", got[0] == [] and [len(g) for g in got[1:]] == [1, 1, 1] and "widget" in got[1][0]
+    and "the row id a is given twice" in got[2][0] and got[3][0].startswith("establishes — a required field"), got)
+sys.path.insert(0, sys.argv[4])
+import upstream
+say("sixth", tuple(upstream.ESTABLISH_KINDS) == lib.ESTABLISH_KINDS, (upstream.ESTABLISH_KINDS, lib.ESTABLISH_KINDS))
+(fx / "rows.txt").write_text(text, encoding="utf-8", newline="\n")
+(fx / "stray.txt").write_text(text + "no row\n", encoding="utf-8", newline="\n")
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+(fx / spec).parent.mkdir(parents=True, exist_ok=True)
+(fx / spec).write_text("# TOOL-tFix-1\n", encoding="utf-8", newline="\n")
+render = ("render", "--role", "gov-builder", "--build", "tFix", "--unit", "TOOL-tFix-1", "--input", "spec=" + spec, "--stdout")
+rc, out, err = run(*render, "--upstream", "rows.txt")
+task = out[out.find("\n## Task\n"):]
+found = re.findall(r"(?ms)^### return-schema\n.*?^```json\n(.*?)\n```$", task)
+say("order", rc == 0 and len(found) == 1 and json.loads(found[0]) == schema
+    and 0 < task.find("\n### upstream:rows\n") < task.find("\n### return-schema\n"), (rc, found, err))
+rc, out, err = run("return-schema", "--role", "gov-builder", "--part", "rows", "--upstream", "rows.txt")
+say("verb", rc == 0 and out.count("\n") == 1 and json.loads(out) == {k: schema["properties"][k] for k in ("establishes", "upstream")},
+    (rc, out, err))
+got = [run(*render, "--upstream", "stray.txt"), run("return-schema", "--role", "gov-builder", "--upstream", "stray.txt")]
+say("stray", all(rc == 1 and not out and "no row" in err for rc, out, err in got), got)
+try:
+    got = lib.check_return_schema({"oneOf": []}, {})
+except lib.RolesError as e:
+    got = str(e)
+say("evaluator", isinstance(got, str) and "oneOf" in got, got)
+' "$FX" "$FX/$FXK" "$MR" "$LOOP_SRC" 2>&1); A62=${A62//$'\r'/}
+check_arm "arm 62 AC1 the schema of an order handing rows holds each id, bounds the array and requires both row fields" \
+   "$([ "$_rc62" = 0 ] && [[ $A62 == *'schema 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 AC2 AC3 AC4 AC5 a handed row dropped, invented or doubled is named on every edge, and each answered once passes" \
+   "$([[ $A62 == *'answered 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 S5 a return with no JSON answers in its two sections" \
+   "$([[ $A62 == *'prose 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 AC6 a kind outside the six, a repeated row id and no establishes field are each named" \
+   "$([[ $A62 == *'rows 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 S2 the six kinds are the loop kit's" \
+   "$([[ $A62 == *'sixth 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 AC8 the rendered order holds the schema for its rows, inside its task" \
+   "$([[ $A62 == *'order 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 AC8 return-schema --part rows prints the two properties on one line" \
+   "$([[ $A62 == *'verb 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 S3 a rows file holding a line that is no row refuses by both doors, naming it" \
+   "$([[ $A62 == *'stray 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 62 AC10 the evaluator refuses a keyword it does not know" \
+   "$([[ $A62 == *'evaluator 1'* ]] && echo 1 || echo 0)"
+[ "$A62" = $'schema 1\nanswered 1\nprose 1\nrows 1\nsixth 1\norder 1\nverb 1\nstray 1\nevaluator 1' ] || printf '    %s\n' "${A62//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

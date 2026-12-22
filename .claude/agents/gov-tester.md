@@ -169,7 +169,7 @@ the owner's wider prose, and anything outside what you were handed, out of what 
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of code-miss, spec-wrong, answered, designed, judged); evidence (text); answer (text, optional); method (text, optional); losing (text, optional).
+Return one object holding these fields, in this order: outcome (one of code-miss, spec-wrong, answered, designed, judged); evidence (text); answer (text, optional); method (text, optional); losing (text, optional); establishes (a list of rows, each `<row id> · <kind> · <text>`, the kind one of seam, criterion, interface, fork, finding, repair).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 

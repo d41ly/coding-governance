@@ -607,7 +607,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                 add_defect(p, "R2", "front-matter key '%s' is missing" % k)
         if keys.get("return"):
             try:
-                template = lib.parse_return_template(keys["return"])
+                template = lib.load_return_template(keys["return"])   # a role naming a shared field is refused here
                 # TOOL-dBoundRoles-26 S1, TOOL-dFurnishedOrders-15 S1: an arm is declared once in role-schema.toml and
                 # rendered under every template, so a role's own `outcome` set holding its value is a second copy
                 outcomes = next(t for n, t, _o in template if n == "outcome")

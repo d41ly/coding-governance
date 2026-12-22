@@ -403,6 +403,36 @@ def load_return_arms():
         raise RolesError("%s: %s" % ((pathlib.Path(__file__).absolute().parent / ROLE_SCHEMA).as_posix(), e))
     return {arm: dict(schema["return"][arm], optional=refusal["optional"] if arm == "refusal" else [])
             for arm, _outcome, _fields in arms}
+
+
+def load_return_fields():
+    """The `(name, type, optional)` triples of the fields every role's `return` carries beside its own template
+    (TOOL-dFurnishedOrders-19 S1): each `[return.<name>]` table of the kit's schema declaring no `outcome`, which
+    `derive_return_arms` yields no arm for, its `fields` entries in the grammar of a role's own `return`. RolesError,
+    R2, naming the table whose `fields` is no such list."""
+    out = []
+    for name, table in (load_schema_document().get("return") or {}).items():
+        if isinstance(table, dict) and "outcome" not in table:
+            try:   # the template grammar wants an `outcome`, so one leads and is dropped
+                out += parse_return_template(", ".join(["outcome:none"] + list(table["fields"])))[1:]
+            except (RolesError, KeyError, TypeError) as e:
+                raise RolesError("R2 — [return.%s] declares no outcome, so it is a table of fields, and its `fields` "
+                                 "is no list of <name>:<type>[?] entries: %s" % (name, e))
+    return out
+
+
+def load_return_template(value):
+    """The template a return is read against: `parse_return_template`'s triples of a role's own `return` value, then
+    `load_return_fields`' (TOOL-dFurnishedOrders-19 S1). RolesError, R2, as those two raise, and where the role's own
+    template names one of the shared fields."""
+    own, shared = parse_return_template(value), load_return_fields()
+    for name, _kind, _optional in shared:
+        if name in [n for n, _k, _o in own]:
+            raise RolesError("R2 — return field '%s' is declared once for every role, in %s; drop it"
+                             % (name, ROLE_SCHEMA))
+    return own + shared
+
+
 #: Where each writer class's output lives, spelled as `output` must carry it (R14) and as a rendered
 #: role's ceiling names it. The product class has no single folder, so its spelling is the conf key
 #: that declares its paths.
@@ -429,6 +459,27 @@ RETURN_TYPE_WORDS = {"text": "text", "sha": "a sha", "path": "a path", "list": "
 RETURN_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 RETURN_JSON_FENCE_RE = re.compile(r"^ {0,3}(`{3,})json[ \t]*\n(.*?)^ {0,3}\1[ \t]*$", re.M | re.S)
 RETURN_LINE_RE = re.compile(r"^(%s):[ \t]*(.*?)[ \t]*$" % RETURN_NAME_RE.pattern[1:-1])
+#: What a return establishes (TOOL-dFurnishedOrders-19): the field `[return.establishes]` declares, the `## <heading>`
+#: section a return with no JSON holds instead, the kinds and the grammar of its row, `<row id> · <kind> · <text>`,
+#: the loop kit's `ESTABLISH_KINDS` and row less the `- ` marker; and the field answering each handed row, its
+#: section and its three answers. A rendered `## Return` names the first field's rows by `ESTABLISHES_WORDS`.
+ESTABLISHES_FIELD, ESTABLISHES_HEAD = "establishes", "Establishes"
+UPSTREAM_FIELD, UPSTREAM_HEAD = "upstream", "Upstream"
+ESTABLISH_KINDS = ("seam", "criterion", "interface", "fork", "finding", "repair")
+UPSTREAM_ANSWERS = ("used", "bypassed", "not-applicable")
+ROW_SEP = " · "
+ROW_ID_PATTERN = "^[a-z0-9][a-z0-9-]*$"
+ROW_PATTERN = r"%s · (%s) · \S.*$" % (ROW_ID_PATTERN[:-1], "|".join(ESTABLISH_KINDS))
+ESTABLISHES_WORDS = "a list of rows, each `<row id> · <kind> · <text>`, the kind one of %s" % ", ".join(ESTABLISH_KINDS)
+#: Every JSON Schema keyword `render_return_schema` emits, which are all `check_return_schema` evaluates, and the
+#: types it knows. draft-07, the agent runtime's draft.
+SCHEMA_KEYWORDS = ("type", "enum", "const", "pattern", "minLength", "required", "properties", "additionalProperties",
+                   "items", "maxItems", "contains", "allOf")
+SCHEMA_TYPES = {"object": dict, "array": list, "string": str, "integer": int}
+#: The schema of each named return type.
+RETURN_TYPE_SCHEMAS = {"text": {"type": "string"}, "path": {"type": "string"},
+                       "sha": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+                       "list": {"type": "array"}, "int": {"type": "integer"}}
 #: A body line carrying a limit, which belongs in `never` (R5's body arm).
 PROHIBITION_RE = re.compile(r"(?i)\b(never|do not|don't|must not)\b")
 
@@ -595,7 +646,8 @@ def derive_form_kind(value, forms):
 def render_role_fields(keys, gates=()):
     """The `## Never`, `## Ceiling` and `## Return` sections of a role's front matter `keys`
     (TOOL-dBoundRoles-2 S6), the gate legs `gates` granted it. `## Never` and `## Return` render only
-    where their key is non-empty; the ceiling always renders, an absent value as `none`. `## Return` closes
+    where their key is non-empty; the ceiling always renders, an absent value as `none`. `## Return` names the
+    fields of `load_return_template`, the shared ones after the role's own (TOOL-dFurnishedOrders-19 S1), and closes
     with `render_return_arm`'s line for each of `load_return_arms`', the arms every role carries
     (TOOL-dFurnishedOrders-15 S1)."""
     out = []
@@ -615,8 +667,9 @@ def render_role_fields(keys, gates=()):
         ", ".join(gates) if gates else "none"))
     if keys.get("return"):
         fields = []
-        for name, kind, optional in parse_return_template(keys["return"]):
-            what = "one of " + ", ".join(kind) if isinstance(kind, tuple) else RETURN_TYPE_WORDS[kind]
+        for name, kind, optional in load_return_template(keys["return"]):
+            what = ESTABLISHES_WORDS if name == ESTABLISHES_FIELD else \
+                "one of " + ", ".join(kind) if isinstance(kind, tuple) else RETURN_TYPE_WORDS[kind]
             fields.append("%s (%s%s)" % (name, what, ", optional" if optional else ""))
         out.append("\n\n".join(["## Return", "Return one object holding these fields, in this order: %s."
                                 % "; ".join(fields), *map(render_return_arm, load_return_arms().values())]))
@@ -2242,6 +2295,12 @@ def check_return(role, text, root=None, work_order=None):
     fields. `root` defaults to the toplevel of the working directory. RolesError on a slot the catalogue
     lacks, or a role file or template that does not parse.
 
+    THE ROWS (TOOL-dFurnishedOrders-19 S2, S5). The template is `load_return_template`'s, so every return declares
+    `establishes`, `read_establishes`' of the reply, each row graded by `check_establishes_rows`. Where the work
+    order hands rows, `read_upstream_rows`', the return answers them in `upstream`, `read_upstream_answers`' of the
+    reply, graded by `check_upstream_answers`, one defect naming the class and the row, on every edge alike. A
+    return with no JSON holds both as its `## Establishes` and `## Upstream` sections.
+
     With `work_order` given, a `list` field longer than the bound the work order's return contract states
     for it, `read_return_bounds`' read of that file under `root`, is a defect naming the field and the
     bound (TOOL-dBoundRoles-23 S3).
@@ -2250,7 +2309,8 @@ def check_return(role, text, root=None, work_order=None):
     rather than the role's template, the role's own `answers` field kept beside it: each arm field is graded by
     `check_return_arm`, the refusal's and its `optional` ones by `check_refusal_arm`, an empty field and a value
     outside its set, an `actor` off the five forms or a `kind` off `kinds`, each a line naming the field, and a
-    field neither names is a defect as above (TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2).
+    field neither names is a defect as above (TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2). An arm's return
+    need carry no `establishes` and no `upstream`, and one it does carry is graded as above.
 
     WHAT THIS DOES NOT CHECK: that an `answers` is present where the work order is given, the field's
     presence being TOOL-dBoundRoles-17's; what a `text` value says; nor which commit a `sha` names; nor a
@@ -2271,7 +2331,8 @@ def check_return(role, text, root=None, work_order=None):
     # TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2: a return whose `outcome` is an arm's is read against the
     # arm, not the role's template: its fields read again under the arm's names, the role's own `answers` kept
     # beside them, and each arm field graded by the arm's own check alone
-    defects, graded = [], []
+    defects, graded, armed = [], [], False
+    fields = load_return_fields()
     for arm, table in load_return_arms().items():
         if obj is not None and obj.get("outcome") != table["outcome"]:
             continue
@@ -2280,12 +2341,20 @@ def check_return(role, text, root=None, work_order=None):
         read, _why = extract_return_object(text, shape + ([] if any(t[0] == "answers" for t in shape)
                                                           else [("answers", "text", True)]))
         if isinstance(read, dict) and read.get("outcome") == table["outcome"]:
-            template, obj = shape, read
+            template, obj, armed = shape + [(n, k, True) for n, k, _o in fields], read, True
             defects = check_refusal_arm(obj, table) if arm == "refusal" else check_return_arm(obj, arm, table)
             graded = table["fields"] + [t[0] for t in table["optional"]]
             break
     if obj is None:
         return ["return object — %s" % why]
+    # TOOL-dFurnishedOrders-19 S2 S5: the rows the return establishes, and its answers to the rows it was handed, each
+    # its JSON field or its section, joined to the object read above, whose own template decides how a reply is read
+    template = template if armed else template + fields
+    rows = read_upstream_rows(work_order, root) if work_order is not None else []
+    said = {ESTABLISHES_FIELD: read_establishes(text)}
+    if rows:
+        said[UPSTREAM_FIELD] = read_upstream_answers(text)
+    obj = dict(obj, **{name: got for name, got in said.items() if got is not None})
     kinds = {name: kind for name, kind, _optional in template}
     for name, kind, optional in template:
         if name in graded:
@@ -2296,7 +2365,7 @@ def check_return(role, text, root=None, work_order=None):
             defects.append("%s — a required field is absent" % name)
     admitted = "answers" in kinds or work_order is not None
     for name in obj:
-        if name not in kinds and not (name == "answers" and admitted):
+        if name not in kinds and not (name == "answers" and admitted) and not (name == UPSTREAM_FIELD and rows):
             defects.append("%s — a field the template does not name; its fields are %s" % (name, ", ".join(kinds)))
     if "answers" in obj and admitted:
         said = obj["answers"]
@@ -2312,24 +2381,189 @@ def check_return(role, text, root=None, work_order=None):
         if kind == "list" and name in bounds and isinstance(value, list) and len(value) > bounds[name]:
             defects.append("%s — %d entries, past the bound of %d the work order's return contract states, `%s`"
                            % (name, len(value), bounds[name], RETURN_BOUND_LINE % (name, bounds[name])))
+    if isinstance(obj.get(ESTABLISHES_FIELD), list):
+        defects += check_establishes_rows(obj[ESTABLISHES_FIELD])
+    if rows and (UPSTREAM_FIELD in obj or not armed):
+        defects += check_upstream_answers(role, rows, obj.get(UPSTREAM_FIELD, []))
     return defects
+
+
+def read_return_section(text, heading):
+    """The bullets under the first `## <heading>` line of a return, in order, each less its `- ` marker and stripped,
+    up to the next `## ` line; None where the return holds no such heading. The loop kit's reader of the same two
+    sections reads them the same way, a line in a fence included, so one return has one reading."""
+    lines = [ln.rstrip() for ln in str(text or "").replace("\r\n", "\n").split("\n")]
+    if "## " + heading not in lines:
+        return None
+    body = lines[lines.index("## " + heading) + 1:]
+    end = next((n for n, ln in enumerate(body) if ln.startswith("## ")), len(body))
+    return [ln[2:].strip() for ln in body[:end] if ln.startswith("- ")]
+
+
+def read_establishes(text):
+    """The rows a return establishes (TOOL-dFurnishedOrders-19 S2): the `establishes` value of its JSON object, as it
+    stands, else the rows of its `## Establishes` section; None where it holds neither."""
+    obj, _why = extract_return_object(text, [])
+    if obj is not None and ESTABLISHES_FIELD in obj:
+        return obj[ESTABLISHES_FIELD]
+    return read_return_section(text, ESTABLISHES_HEAD)
+
+
+def read_upstream_answers(text):
+    """The answers a return gives the rows it was handed (TOOL-dFurnishedOrders-19 §4 "A markdown return"): the
+    `upstream` value of its JSON object, as it stands, else one `{id, answer, reason}` per `- <row id> · <answer> ·
+    <reason>` line of its `## Upstream` section, a part a line lacks empty; None where it holds neither."""
+    obj, _why = extract_return_object(text, [])
+    if obj is not None and UPSTREAM_FIELD in obj:
+        return obj[UPSTREAM_FIELD]
+    lines = read_return_section(text, UPSTREAM_HEAD)
+    return None if lines is None else [
+        dict(zip(("id", "answer", "reason"), [p.strip() for p in ln.split(ROW_SEP, 2)] + ["", ""])) for ln in lines]
+
+
+def check_establishes_rows(rows):
+    """The defect lines of a return's `establishes` rows (TOOL-dFurnishedOrders-19 S2): one per row off `ROW_PATTERN`,
+    naming the kind where the kind is none of `ESTABLISH_KINDS`, and one per row id an earlier row already took."""
+    defects, seen = [], set()
+    for row in rows:
+        shown = json.dumps(row, ensure_ascii=False)[:80]
+        parts = row.split(ROW_SEP, 2) if isinstance(row, str) else []
+        if len(parts) == 3 and parts[1] not in ESTABLISH_KINDS:
+            defects.append("%s — the kind %s of the row %s is none of %s"
+                           % (ESTABLISHES_FIELD, parts[1], shown, ", ".join(ESTABLISH_KINDS)))
+        elif not isinstance(row, str) or not re.fullmatch(ROW_PATTERN, row):
+            defects.append("%s — %s is no row `<row id> · <kind> · <text>`, the id matching %s"
+                           % (ESTABLISHES_FIELD, shown, ROW_ID_PATTERN))
+        if len(parts) == 3 and parts[0] in seen:
+            defects.append("%s — the row id %s is given twice" % (ESTABLISHES_FIELD, parts[0]))
+        seen.update(parts[:1])
+    return defects
+
+
+def check_upstream_answers(role, rows, answers):
+    """The defect lines of a return's `upstream` value against the ids `rows` its work order handed
+    (TOOL-dFurnishedOrders-19 S5): `[]` where the `upstream` property of `render_return_schema`'s schema for them
+    admits it, else `upstream · <class> · <id>` per failure in the loop kit's five classes, `dropped` a handed id with
+    no answer, `doubled` one answered twice, `invented` an answered id that was not handed, `bad-answer` an answer off
+    `UPSTREAM_ANSWERS` and `no-reason` an empty reason; and the evaluator's own lines where no class names one."""
+    failures = check_return_schema(render_return_schema(role, rows)["properties"][UPSTREAM_FIELD], answers)
+    if not failures:
+        return []
+    given = {}
+    for a in answers if isinstance(answers, list) else []:
+        if isinstance(a, dict) and isinstance(a.get("id"), str):
+            given.setdefault(a["id"], []).append(a)
+    named = [("dropped", r) for r in rows if r not in given] \
+        + [("doubled", r) for r in rows if len(given.get(r, ())) > 1] + [("invented", r) for r in given if r not in rows]
+    for r in rows:
+        if len(given.get(r, ())) == 1:
+            named += [("bad-answer", r)] if given[r][0].get("answer") not in UPSTREAM_ANSWERS else \
+                [("no-reason", r)] if not given[r][0].get("reason") else []
+    return [ROW_SEP.join((UPSTREAM_FIELD, cls, r)) for cls, r in named] \
+        or ["%s — %s" % (UPSTREAM_FIELD, line) for line in failures]
+
+
+def render_return_schema(role, rows, kit_dir=None):
+    """The JSON Schema of one work order's return (TOOL-dFurnishedOrders-19 S4): an object requiring each field of the
+    role's `load_return_template` that is not optional, each typed by `RETURN_TYPE_SCHEMAS`, a closed set an `enum`
+    and `establishes` an array of `ROW_PATTERN` strings; and, with `rows`, the ids the order hands, an `upstream`
+    array answering each once: the ids are the one `enum`, the array is as long as they are at most, and it contains
+    each. `role` is a slot of the catalogue at `kit_dir`, this file's folder when None. It emits only
+    `SCHEMA_KEYWORDS`. An arm's return, `refused` or `probe`, does not fit it: the arm's own check reads that one."""
+    roles = load_roles(kit_dir or pathlib.Path(__file__).absolute().parent)
+    if role not in roles:
+        raise RolesError("no role '%s' in the catalogue; its slots are %s" % (role, ", ".join(roles)))
+    required, properties = [], {}
+    for name, kind, optional in load_return_template(roles[role]["keys"].get("return")):
+        properties[name] = {"enum": list(kind)} if isinstance(kind, tuple) else dict(RETURN_TYPE_SCHEMAS[kind])
+        required += [] if optional else [name]
+    properties[ESTABLISHES_FIELD]["items"] = {"type": "string", "pattern": ROW_PATTERN}
+    if rows:
+        required.append(UPSTREAM_FIELD)
+        properties[UPSTREAM_FIELD] = {
+            "type": "array", "maxItems": len(rows),
+            "items": {"type": "object", "required": ["id", "answer", "reason"], "additionalProperties": False,
+                      "properties": {"id": {"enum": list(rows)}, "answer": {"enum": list(UPSTREAM_ANSWERS)},
+                                     "reason": {"type": "string", "minLength": 1}}},
+            "allOf": [{"contains": {"properties": {"id": {"const": r}}}} for r in rows]}
+    return {"type": "object", "required": required, "properties": properties}
+
+
+def check_return_schema(schema, obj):
+    """The failures of `obj` against the JSON Schema `schema`, one line each naming the place and the keyword; `[]`
+    where it holds (TOOL-dFurnishedOrders-19 S5). The keywords are `SCHEMA_KEYWORDS`, and `schema` holding any other,
+    at any depth, or a `type` outside `SCHEMA_TYPES`, is a RolesError naming it, so a keyword the renderer gains is
+    evaluated here or refused, never passed over. A keyword reads only a value of its own type, as the draft has it.
+    WHAT IT DOES NOT CHECK: `additionalProperties` as a schema, which is refused; only false forbids."""
+    def scan_keywords(part):
+        for key, value in part.items():
+            if key not in SCHEMA_KEYWORDS:
+                raise RolesError("schema keyword %s is none of %s" % (key, " ".join(SCHEMA_KEYWORDS)))
+            if key == "type" and (not isinstance(value, str) or value not in SCHEMA_TYPES) \
+                    or key == "additionalProperties" and not isinstance(value, bool):
+                raise RolesError("schema keyword %s reads %s, which this evaluator does not know"
+                                 % (key, json.dumps(value)))
+        for sub in [*part.get("properties", {}).values(), *part.get("allOf", []),
+                    *(part[k] for k in ("items", "contains") if k in part)]:
+            scan_keywords(sub)
+
+    def scan_failures(part, value, at):
+        shown = json.dumps(value, ensure_ascii=False)[:80]
+        kind = SCHEMA_TYPES.get(part.get("type"), object)
+        if not isinstance(value, kind) or kind is int and isinstance(value, bool):
+            return ["%s: type — %s is not %s" % (at, shown, part["type"])]
+        out = []
+        if "enum" in part and value not in part["enum"]:
+            out.append("%s: enum — %s is none of %s" % (at, shown, ", ".join(map(str, part["enum"]))))
+        if "const" in part and value != part["const"]:
+            out.append("%s: const — %s is not %s" % (at, shown, part["const"]))
+        if isinstance(value, str):
+            # python's `$` also matches before a final line break, where the draft's does not
+            if "pattern" in part and not re.search(re.sub(r"\$\Z", r"\\Z", part["pattern"]), value):
+                out.append("%s: pattern — %s does not match %s" % (at, shown, part["pattern"]))
+            if len(value) < part.get("minLength", 0):
+                out.append("%s: minLength — %s is shorter than %d" % (at, shown, part["minLength"]))
+        if isinstance(value, dict):
+            known = part.get("properties", {})
+            out += ["%s: required — %s is absent" % (at, k) for k in part.get("required", []) if k not in value]
+            out += ["%s: additionalProperties — %s is not named" % (at, k) for k in value
+                    if part.get("additionalProperties") is False and k not in known]
+            for k in known:
+                out += scan_failures(known[k], value[k], "%s.%s" % (at, k)) if k in value else []
+        if isinstance(value, list):
+            if len(value) > part.get("maxItems", len(value)):
+                out.append("%s: maxItems — %d entries, past %d" % (at, len(value), part["maxItems"]))
+            for n, item in enumerate(value if "items" in part else []):
+                out += scan_failures(part["items"], item, "%s[%d]" % (at, n))
+            if "contains" in part and all(scan_failures(part["contains"], item, at) for item in value):
+                out.append("%s: contains — no entry matches %s" % (at, json.dumps(part["contains"], ensure_ascii=False)))
+        for sub in part.get("allOf", []):
+            out += scan_failures(sub, value, at)
+        return out
+
+    scan_keywords(schema)
+    return scan_failures(schema, obj, "return")
+
+
+def read_work_order_text(root, work_order):
+    """The text of the work order `work_order`, a `(path, task_sha)` pair, read under `root`, CRLF folded; None where
+    the path is not repo-relative and free of `..` segments, or its file does not read as UTF-8. WHAT IT DOES NOT
+    CHECK: that the file's task-sha is the pair's."""
+    rel = str(work_order[0] or "").replace("\\", "/")
+    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel) or ".." in rel.split("/"):
+        return None
+    try:
+        return (pathlib.Path(root) / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError):
+        return None
 
 
 def read_return_bounds(root, work_order):
     """`{field: bound}` of the `RETURN_BOUND_RE` lines of the last `### return` block of the work order
-    `work_order`, a `(path, task_sha)` pair, its file read under `root` (TOOL-dBoundRoles-23 S3): the lines
-    `read_unfenced_lines` yields from that heading to the next heading, so a line inside handed content is
-    none. `{}` where the path is not repo-relative and free of `..` segments, or its file does not read as
-    UTF-8. WHAT IT DOES NOT CHECK: that the file's task-sha is the pair's."""
-    rel = str(work_order[0] or "").replace("\\", "/")
-    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel) or ".." in rel.split("/"):
-        return {}
-    try:
-        text = (pathlib.Path(root) / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")
-    except (OSError, UnicodeDecodeError):
-        return {}
+    `work_order`, `read_work_order_text`'s (TOOL-dBoundRoles-23 S3): the lines `read_unfenced_lines` yields from
+    that heading to the next heading, so a line inside handed content is none. `{}` where the file does not read."""
     bounds, inside = {}, False
-    for _n, line in read_unfenced_lines(text):
+    for _n, line in read_unfenced_lines(read_work_order_text(root, work_order) or ""):
         if line is None:
             continue
         if line.startswith("#"):
@@ -2369,24 +2603,41 @@ def read_answered_work_order(root, said):
     return rel, text, marker, ""
 
 
-#: A work order's upstream rows block, and one of its rows, `- <upstream item>#<row id> · <kind> · <text>`, the
-#: loop kit's `upstream.py rows` line (TOOL-dDeclaredLoop-29), its item read by `extract_upstream_item`.
+#: A work order's upstream rows block, and one of its rows, `<upstream item>#<row id> · <kind> · <text>`, the loop
+#: kit's `upstream.py rows` line (TOOL-dDeclaredLoop-29), which prints no `- ` marker; a row written with one reads the
+#: same. `extract_row_ids` reads the ids and `extract_upstream_item` the first row's item.
 UPSTREAM_ROWS_KEY = "upstream:rows"
-UPSTREAM_ROW_RE = re.compile(r"^- (?P<item>item(?:\.[a-z0-9][a-z0-9-]*){2,})#\S+ · ")
+UPSTREAM_ROW_RE = re.compile(r"^(?:- )?(?P<id>(?P<item>[^\s#]+)#[^\s#]+) · ")
 
 
-def extract_upstream_item(text):
-    """The upstream item of the first row of the work order `text`'s `### upstream:rows` block, in the rows' own
-    order (TOOL-dBoundRoles-26 §4, the producer route): the first `UPSTREAM_ROW_RE` line, handed content inside
-    the block's fence included, between that heading outside a fence and the next heading outside one; None
-    where the work order holds no such block or the block no row."""
+def extract_upstream_lines(text):
+    """The lines of the work order `text`'s `### upstream:rows` block, handed content inside the block's fence
+    included, between that heading outside a fence and the next heading outside one; `[]` with no such block."""
     lines = str(text or "").split("\n")
     heads = [n for n, line in read_unfenced_lines(text or "") if line is not None and line.startswith("#")]
     start = next((n for n in heads if lines[n - 1].rstrip() == "### " + UPSTREAM_ROWS_KEY), None)
     if start is None:
-        return None
-    end = next((n for n in heads if n > start), len(lines) + 1)
-    return next((m.group("item") for line in lines[start:end - 1] for m in [UPSTREAM_ROW_RE.match(line)] if m), None)
+        return []
+    return lines[start:next((n for n in heads if n > start), len(lines) + 1) - 1]
+
+
+def extract_row_ids(lines):
+    """The id, `<upstream item>#<row id>`, of each `UPSTREAM_ROW_RE` row among `lines`, in order, each once."""
+    return list(dict.fromkeys(m.group("id") for m in map(UPSTREAM_ROW_RE.match, lines) if m))
+
+
+def read_upstream_rows(work_order, root="."):
+    """The ids of the rows the work order `work_order`, a `(path, task_sha)` pair read under `root`, hands in its
+    `### upstream:rows` block, in order (TOOL-dFurnishedOrders-19 S3); `[]` where it hands none or does not read."""
+    return extract_row_ids(extract_upstream_lines(read_work_order_text(root, work_order)))
+
+
+def extract_upstream_item(text):
+    """The upstream item of the first row of the work order `text`'s `### upstream:rows` block, in the rows' own
+    order (TOOL-dBoundRoles-26 §4, the producer route); None where the work order holds no such block or the block
+    no row naming an item."""
+    items = (r.partition("#")[0] for r in extract_row_ids(extract_upstream_lines(text)))
+    return next((item for item in items if ITEM_VALUE_RE.match(item)), None)
 
 
 #: The policy key bounding how often an item goes back to the agent that returned it (TOOL-dBoundRoles-5 S3).

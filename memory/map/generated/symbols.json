@@ -1278,6 +1278,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "addUpstreamSchema",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "add_agent_slot",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -9058,6 +9063,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_establishes_rows",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_exception_fields",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -12608,6 +12618,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "check_return_schema",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_return_value",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -14611,6 +14626,11 @@
       "id": "check_upstream_answers",
       "kind": "function",
       "file": "tools/loop/upstream.py"
+    },
+    {
+      "id": "check_upstream_answers",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "check_upstream_rows",
@@ -23363,6 +23383,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "extract_row_ids",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "extract_run_facts",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -23509,6 +23534,11 @@
     },
     {
       "id": "extract_upstream_item",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "extract_upstream_lines",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -25109,6 +25139,16 @@
     },
     {
       "id": "load_return_arms",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "load_return_fields",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "load_return_template",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -29953,6 +29993,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_return_schema",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "print_role_efforts",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -33428,6 +33473,11 @@
       "file": "tools/gate-lint/eol_class.py"
     },
     {
+      "id": "read_establishes",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_events",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -33791,6 +33841,11 @@
       "id": "read_fixture_conf",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_fixture_fields",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
     },
     {
       "id": "read_fixture_keys",
@@ -34371,6 +34426,11 @@
       "id": "read_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "read_handed_rows",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_handoff_edges",
@@ -38608,6 +38668,11 @@
       "file": "tools/loop/upstream.py"
     },
     {
+      "id": "read_return_section",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_returns",
       "kind": "function",
       "file": "tools/runtime/returns.py"
@@ -41243,6 +41308,16 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "read_upstream_answers",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_upstream_rows",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_usage_classes",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
@@ -41514,6 +41589,11 @@
     },
     {
       "id": "read_work_order_legacy",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_work_order_text",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -45514,6 +45594,16 @@
     },
     {
       "id": "render_return_contract",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_return_schema",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "render_return_schema_block",
       "kind": "function",
       "file": "tools/roles/handoff.py"
     },

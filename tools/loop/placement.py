@@ -46,7 +46,9 @@ no return is ever read unchecked. A return is `key: value` lines or one JSON obj
 return check is the JSON (TOOL-dBoundRoles-89): where it is JSON the verb prints the object it graded, the one
 `place` reads, each value a string on one line, and where it is lines it prints nothing and `place` reads them.
 The return's `outcome`, which must read `placed`, and its `answers` are then admitted beside its block keys and
-written to no block.
+written to no block. So are the rows every role's return declares and answers (TOOL-dFurnishedOrders-19): the
+`establishes` and `upstream` lists of a JSON return, and the `## Establishes` and `## Upstream` sections of one written
+in lines, which the verb graded.
 
 THE AGENT BINDING (TOOL-dBoundRoles-43 S43). `--agent <agent id>` binds the `--return` file to the scout that
 wrote it: before the typed channel, `place` runs the roles kit's `handoff.py agent-return --agent <id>`, found
@@ -181,6 +183,9 @@ RETURN_KEYS = ("disposition", "build", "breakpoint", "playbook", "reason", "evid
 SCOUT_ROLE = "gov-orienter"
 TYPED_RETURN_KEYS = ("outcome", "answers")
 PLACED_OUTCOME = "placed"
+#: The two fields of rows a graded return carries that no block holds, each a list in JSON and a `## <heading>` section of
+#: `- ` lines beside `key: value` lines (TOOL-dFurnishedOrders-19).
+RETURN_ROW_FIELDS = {"establishes": "## Establishes", "upstream": "## Upstream"}
 OUTCOME_REFUSED = "the return's outcome is %s, not %s, so it carries no placement"
 #: The outcome of a typed refusal, and what `place` says of one (TOOL-dBoundRoles-92 S18): the roles kit's verb
 #: routes it to the actor it names, and no placement key of it is read.
@@ -284,6 +289,8 @@ FX_SESSION = "s-fx"
 #: admits, and a researcher's, whose return it refuses; and the task-sha their markers and the returns carry.
 FX_ORDER_ROLES = (SCOUT_ROLE, "gov-researcher")
 FX_TASK_SHA = "0f1e2d3c4b5a"
+#: The one row a fixture return establishes, in the row grammar the roles kit's return check holds.
+FX_ROW = "placed · finding · the scout placed the request"
 
 
 class PlacementRefused(ValueError):
@@ -543,7 +550,8 @@ def read_scout_return(path, graded=None):
     """`{key: value}` of the scout's return, its keys among `RETURN_KEYS`: the JSON object `graded`,
     `check_scout_return`'s answer (TOOL-dBoundRoles-89 S4), or, where it is None, the `key: value` lines of the
     file at `path`. The typed channel's two fields, `TYPED_RETURN_KEYS`, are admitted once each and left out of
-    the result, `outcome` only where it reads `placed` (TOOL-dBoundRoles-12 §8 F5). PlacementRefused by
+    the result, `outcome` only where it reads `placed` (TOOL-dBoundRoles-12 §8 F5), and the rows of
+    `RETURN_ROW_FIELDS`, in either shape, are passed over. PlacementRefused by
     `check_refused_return` for a refusal, in either shape, before any key is compared; for another
     `outcome` or a key outside them; for a JSON value that is no string on one line; and for an unreadable file,
     a line that is no `key: value` or a key given twice."""
@@ -552,6 +560,8 @@ def read_scout_return(path, graded=None):
         why = OUTCOME_REFUSED % (graded["outcome"], PLACED_OUTCOME) \
             if graded.get("outcome", PLACED_OUTCOME) != PLACED_OUTCOME else None
         for key, value in graded.items():
+            if key in RETURN_ROW_FIELDS:
+                continue
             if why is None and key not in RETURN_KEYS + TYPED_RETURN_KEYS:
                 why = "the return's key %s is none of %s" % (key, " ".join(RETURN_KEYS + TYPED_RETURN_KEYS))
             if why is None and (not isinstance(value, str) or "\n" in value or "\r" in value):
@@ -569,9 +579,12 @@ def read_scout_return(path, graded=None):
         if sep:
             said.setdefault(key.strip(), value.strip())
     check_refused_return(path, said)
-    fields, typed = {}, {}
+    fields, typed, rows = {}, {}, False
     for n, line in enumerate(text.split("\n"), 1):
         if not line.strip():
+            continue
+        rows = line.rstrip() in RETURN_ROW_FIELDS.values() or rows and line.startswith("- ")
+        if rows:   # a row section's heading, or a row under one
             continue
         key, sep, value = line.partition(":")
         key = key.strip()
@@ -1233,11 +1246,18 @@ def render_fixture_work_order(role):
 def render_fixture_return(fields, outcome=PLACED_OUTCOME, role=SCOUT_ROLE):
     """An orientation return's text (TOOL-dBoundRoles-12): `outcome: <outcome>` unless `outcome` is None, an
     `answers` line naming the fixture's work order of `role` unless `role` is None, then each of `fields` as a
-    `key: value` line, in its order."""
+    `key: value` line, in its order, and one row under `## Establishes` (TOOL-dFurnishedOrders-19)."""
     head = [("outcome", outcome)] if outcome is not None else []
     if role is not None:
         head.append(("answers", "%s task-sha=%s" % (render_fixture_work_order(role)[0], FX_TASK_SHA)))
-    return "".join("%s: %s\n" % kv for kv in head + list(fields.items()))
+    return "".join("%s: %s\n" % kv for kv in head + list(fields.items())) + "\n%s\n%s" % (
+        RETURN_ROW_FIELDS["establishes"], "- %s\n" % FX_ROW)
+
+
+def read_fixture_fields(text):
+    """The JSON object holding what `render_fixture_return`'s `text` says: its `key: value` lines, and its one row as
+    the `establishes` list."""
+    return dict([ln.split(": ", 1) for ln in text.split("\n\n")[0].splitlines()], establishes=[FX_ROW])
 
 
 def write_foreign_lease(root, build, fields=(), remote=FIXTURE_REMOTE):
@@ -1851,7 +1871,7 @@ def check_placement_plant(case, top, seen, bad):
         lines = render_fixture_return(refusal, REFUSED_OUTCOME)
         shapes = {"lines": lines, "malformed": render_fixture_return(dict(refusal, actor="nobody"), REFUSED_OUTCOME),
                   "json": "The refusal:\n\n```json\n%s\n```\n" % json.dumps(
-                      dict(ln.split(": ", 1) for ln in lines.splitlines()), indent=1)}
+                      read_fixture_fields(lines), indent=1)}
         for what, text in shapes.items():
             ret = rets / ("refused-%s.md" % what)
             ret.write_text(text, encoding="utf-8", newline="\n")
@@ -1866,7 +1886,7 @@ def check_placement_plant(case, top, seen, bad):
             bad.append("a refused return wrote a block")
     elif case in ("return-json", "return-sent-back"):   # TOOL-dBoundRoles-89 AC1, AC2, AC4, AC5
         fields = {"disposition": "new", "build": FX_NEW, "reason": "the scout read it as new"}
-        typed = dict(ln.split(": ", 1) for ln in render_fixture_return(fields).splitlines())
+        typed = read_fixture_fields(render_fixture_return(fields))
         fenced = "The placement:\n\n```json\n%s\n```\n"
         ret = rets / "sent.md"
 

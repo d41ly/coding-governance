@@ -156,3 +156,12 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T09:55:33Z dispatch · item 625766fa TOOL-dFurnishedOrders-19 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T09:55:35Z brief · item TOOL-dFurnishedOrders-19 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T10:08:56Z draw · re-dispatch · TOOL-dFurnishedOrders-19 · 20/124 · 20261222T100856Z-5d95a4
+
+2026-12-22T10:08:56Z dispatch · item e7450a3e TOOL-dFurnishedOrders-19 · reason tools/roles/render_agents.py tools/roles/check_roles.py tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-reuse-scout.agent.md tools/loop/placement.py help/loop.md
+2026-12-22T10:43:30Z draw · re-dispatch · TOOL-dFurnishedOrders-19 · 21/124 · 20261222T104330Z-4971ed
+
+2026-12-22T10:43:30Z dispatch · item e7450a3e TOOL-dFurnishedOrders-19 · reason memory/builds/dFurnishedOrders/BACKLOG.md
+2026-12-22T10:46:29Z draw · re-dispatch · TOOL-dFurnishedOrders-19 · 22/124 · 20261222T104629Z-623e0e
+
+2026-12-22T10:46:29Z dispatch · item e7450a3e TOOL-dFurnishedOrders-19 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md memory/builds/dFurnishedOrders/build

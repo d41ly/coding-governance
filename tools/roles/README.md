@@ -56,6 +56,12 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   `text`, `sha`, `path`, `list`, `int` or a closed set of values `a|b`, a bare word being a set of
   one; a `?` marks a field optional. Every template holds a required `outcome` whose type is a
   closed set. The body says what each field means.
+  Every role's template closes with the shared fields: each `[return.<name>]` table of `role-schema.toml`
+  declaring no `outcome` is a table of `fields`, composed after the role's own by
+  `roles_lib.load_return_template`, so a role naming one itself is an R2 defect (TOOL-dFurnishedOrders-19).
+  One ships, `establishes:list`: what the return establishes for the work after it, one
+  `<row id> · <kind> · <text>` per member, the id a tag segment unique in the return and the kind one of
+  `roles_lib.ESTABLISH_KINDS`. An empty list says it establishes nothing; an absent one is a defect.
   Beside its own template every role's return carries each ARM of `role-schema.toml`: one
   `[return.<arm>]` table declaring an `outcome`, composed by `roles_lib.derive_return_arms` in file
   order and rendered under `## Return` as `Or <lead>, returning outcome: <outcome>; <fields>.`
@@ -200,7 +206,9 @@ family's one key, `upstream:rows`, from the rows file `--upstream` names, the lo
 rows` output, followed by `UPSTREAM_CONTRACT`, the line each row id is answered by in the return's
 `## Upstream` section (TOOL-dDeclaredLoop-29). The catalogue checker's R3 admits that key only as
 `upstream:rows?`, since only an item naming upstream items is handed rows; `--upstream` for a role not
-reading it is refused, and an empty rows file supplies nothing. A required key
+reading it is refused, an empty rows file supplies nothing, and a line of it that is no
+`<upstream item>#<row id> · <kind> · <text>` row refuses naming it (TOOL-dFurnishedOrders-19). `gov-builder` reads
+the key; another role is handed rows once its `reads` names it. A required key
 that resolves to nothing, an empty value or a placeholder refuses by name and writes nothing; an
 optional one is named on the task block's `Not supplied` line. A key may be spelled as its tag,
 `field.task.title` for `task:title`, which `roles_lib.parse_read_key` folds to the native key before R3,
@@ -412,7 +420,7 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries` with `### bug-classes`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
@@ -424,6 +432,16 @@ rendered for a unit carries it, over the classes the spec `--input spec=` hands 
 (`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A class
 that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
 WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
+THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
+return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. It
+requires each field of the role's template that is not optional, `establishes` among them; where the order hands
+upstream rows it also requires `upstream`, `[{id, answer, reason}]`, in which each handed id is an allowed value, the
+array is no longer than the rows and one `contains` per row says each is answered, so a row dropped, invented or
+answered twice fails it. It is written in the keywords of `roles_lib.SCHEMA_KEYWORDS`, which are all
+`check_return_schema` evaluates; any other is a RolesError, never passed over. `python handoff.py return-schema --role
+<slot> [--upstream <rows file>] [--part rows]` prints the same schema as one JSON line, and with `--part rows` its
+`establishes` and `upstream` properties alone, which the unit harness takes as `returnRows` since a workflow script
+reads no file. WHAT THIS DOES NOT CHECK: that the rows file handed to the verb is the one the unit's work order hands.
 THE BOUNDS: `roles_lib.FRAME_LIST_BOUND` is 12, pinned from the night pass two's "at most twelve
 seams". `### framing:population`'s entries are its lines opening with `- `; past the bound it renders its
 text up to the thirteenth entry and closes with `… and <n> more; the full list is <the prompt writer's
@@ -557,7 +575,7 @@ no repository, `MEMORY_ROOT`, `CHARTER`, session file or `.claude/roles.json`.
 A direct spawn's return is checked against its role's typed `return` template at `SubagentStop`
 (TOOL-dBoundRoles-5), the channel a harness stage already has through its schema. `roles_lib.check_return(role,
 text, root=None, work_order=None)` is the one checker, shared interface I16: it reads the role's template
-through `load_roles` and `parse_return_template` and returns a list of defect lines, each naming a field,
+through `load_roles` and `load_return_template` and returns a list of defect lines, each naming a field,
 or `return object`, and the rule, an empty list being a valid return. The return object is the reply's last
 fenced `json` block, else the reply itself where it parses as one JSON object, else, for a template with no
 `list` field, the `key: value` lines naming the template's fields. A value passes by its type: `text` a
@@ -569,6 +587,15 @@ excepted where a work order is given; an `answers` value must read `<work order 
 `derive_answers_value` writes for it. A return whose `outcome` is an arm's, `refused` or `probe`, is read
 against that arm instead of the template: an empty field, or a value outside the field's set, is a defect
 naming the field.
+
+THE ROWS (TOOL-dFurnishedOrders-19). Each `establishes` row off its grammar, of a kind outside the six or repeating an
+earlier row's id is a defect. Where the work order hands rows, `read_upstream_rows` of its `### upstream:rows` block,
+the return's `upstream` is held to the `upstream` property of the order's schema, and each failure is one
+`upstream · <class> · <row id>` line in the loop kit's classes: `dropped`, `doubled`, `invented`, `bad-answer` and
+`no-reason`. It reads alike whether the item's edge is `record` or `measured`: the edge's gate decides what the loop
+kit's join does with a sent-back return's last answer, not whether the return is well formed. A return with no JSON
+holds both fields as its `## Establishes` and `## Upstream` sections of `- ` lines. A `refused` or `probe` return need
+carry neither. WHAT IT DOES NOT CHECK: that a row says anything true, or that the answer to one is honest.
 
 The hook is `return-check.sh`, wired by `return-check.fragment.json` (event `SubagentStop`, matcher
 `*`, interpreter `bash`). It resolves a python with the inline resolver and runs `handoff.py
@@ -1100,7 +1127,7 @@ key holds.
 | role | workflow | writes | reads | rules | agent | return |
 |---|---|---|---|---|---|---|
 | `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork, record:path?, reason:text |
-| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
+| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
 | `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |
