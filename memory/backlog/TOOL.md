@@ -69,7 +69,7 @@ Cite ids, never line numbers.
 | [TOOL-aCollapsedScan-11](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | a kit.toml gate-leg descriptor cannot express a guard on a SIBLING kit,… |
 | [TOOL-aCollapsedScan-12](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | tools/govkit/govkit.py's repo_root() walks its ancestors for… |
 | [TOOL-aCountedHours-1](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and… |
-| [TOOL-aCountedHours-2](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-36 | 2026-12-22 | TIME THE REPAIRED DISPATCH AND PASS LEGS ON A LARGE BUILD, and give the… |
+| [TOOL-aCountedHours-2](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aCountedHours-36 | 2026-12-22 | TIME THE REPAIRED DISPATCH AND PASS LEGS ON A LARGE BUILD, and give the… |
 | [TOOL-aCountedHours-3](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-37 | 2026-12-22 | OWNER DECISION. LET THE NEXT DISJOINT UNIT START WHILE THE PASS LEGS… |
 | [TOOL-aCountedHours-4](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-38 | 2026-12-22 | DERIVE THE COMPANION FILES INTO A WRITE SET AT DISPATCH, the stamp,… |
 | [TOOL-aCountedHours-5](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the… |
@@ -95,7 +95,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
 | [TOOL-aCountedHours-35](../builds/aCountedHours/BACKLOG.md) | SPECCED | MED | TOOL-aCountedHours-38 | 2026-12-22 | THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its… |
-| [TOOL-aCountedHours-36](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-36 | 2026-12-23 | READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the… |
+| [TOOL-aCountedHours-36](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aCountedHours-36 | 2026-12-23 | READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the… |
 | [TOOL-aCountedHours-37](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-37 | 2026-12-23 | CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at… |
 | [TOOL-aCountedHours-38](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-38 | 2026-12-23 | A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where… |
 | [TOOL-aCountedHours-39](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aCountedHours-39 | 2026-12-23 | START TWO UNITS AT ONCE where they share no declared file and neither… |

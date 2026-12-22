@@ -44,7 +44,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 11 unit(s) · node a · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 11 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
 ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32 TOOL-aCountedHours-33 TOOL-aCountedHours-34 TOOL-aCountedHours-35 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39
@@ -59,7 +59,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired](spec/2026-12-22-spec-TOOL-aCountedHours-30.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-31 — the frame guard reads quotes as the shell does, and walks a quoted word only where something runs it](spec/2026-12-22-spec-TOOL-aCountedHours-31.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-22 |
-| [TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history](spec/2026-12-23-spec-TOOL-aCountedHours-36.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history](spec/2026-12-23-spec-TOOL-aCountedHours-36.md) | 8 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them](spec/2026-12-23-spec-TOOL-aCountedHours-37.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |

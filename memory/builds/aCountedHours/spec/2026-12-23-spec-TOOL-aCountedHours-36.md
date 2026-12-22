@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
 
 <!-- gen:spec-records -->
 
