@@ -141,3 +141,11 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T08:52:05Z dispatch · item f5076363 TOOL-dFurnishedOrders-36 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-36.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T08:52:18Z brief · item TOOL-dFurnishedOrders-36 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T09:14:29Z dispatch · item 0f1524d7 TOOL-dFurnishedOrders-3 · reason tools/runlog/extract.py tools/runlog/runlog_lib.py tools/runlog/runlog.py tools/runlog/selftest.py tools/runlog/fixtures/transcripts.json tools/runlog/README.md tools/roles/handoff.py tools/roles/roles_lib.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-3-1-acceptance-ledger.md
+
+2026-12-22T09:14:32Z brief · item TOOL-dFurnishedOrders-3 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T09:15:27Z dispatch · item 0f1524d7 TOOL-dFurnishedOrders-40 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-40-1-acceptance-ledger.md
+
+2026-12-22T09:15:30Z brief · item TOOL-dFurnishedOrders-40 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
