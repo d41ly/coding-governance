@@ -5684,6 +5684,7 @@ tools/unattended/unattended.test.sh::write_switch_fixture	none	1	a052fc6b1c3de8f
 tools/unattended/unattended.test.sh::write_writer_binding	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/workflows/check-protocol-parity.test.sh::check_tracked	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-protocol-parity.test.sh::read_lf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/check-protocol-parity.test.sh::read_policy_token	none	1	435d79e24994ea28cfd48b342d6db627418961c0	seeded
 tools/workflows/check-protocol-parity.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.js::main.printRefusal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
