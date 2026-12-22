@@ -31,6 +31,8 @@
 - TOOL-aCountedHours-28 · filed 2026-12-22 · STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the whole node tick, which took 24 min over 23 worktrees against its own 10 min limit, and the tick starts a supervisor for every live lease of the node, another session's build among them · accept run.py on a node with a second live build starts only the named build's driver, and answers in under a minute → tools/runtime/run.py#run_tick
 - TOOL-aCountedHours-29 · filed 2026-12-22 · unit · THE FRAME COMMAND BELONGS TO ONE CALLER AND ONE WORK ORDER. The hook that reserves handoff.py frame grades who runs it, not which work order is named, and it reads one spelling of the command · accept a prompt writer is refused every work order but the one it was started with, and each launch form the review lists is refused to every other caller → tools/hooks/scratch-guard.js#checkFrameCaller
 - TOOL-aCountedHours-30 · filed 2026-12-22 · unit · A STALE SPEC IS REFUSED TO THE BUILDER ALONE, and the review's texts and tests that could not fail are repaired. The drift block reaches the role sent to repair the spec, and counts a unit's own commits · accept a framing for gov-spec-writer over a drifted spec carries no drift block, a unit's own commits are never listed as drift, and each new row is seen red on its staged break → tools/roles/handoff.py#render_spec_drift
+- TOOL-aCountedHours-31 · filed 2026-12-22 · unit · THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and settles comments, escapes and quotes in one pass. Unit 29 walked every quoted word but those of a few readers, so it refuses ordinary searches, and an apostrophe in a comment still hides a call · accept each search, comparison and record command round 2 lists is admitted, each launch form stays refused, and an apostrophe before a call no longer hides it → tools/hooks/scratch-guard.js#scanHandoffCalls
+- TOOL-aCountedHours-32 · filed 2026-12-22 · THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role agent that saves the bar's output in a variable runs a bar the gate refuses it · accept $o = bash tools/run-gates/run-gates.sh is refused to a role agent in PowerShell as the bare command is → tools/hooks/scratch-guard.js#checkRoleGate
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -96,3 +98,7 @@
 - SEV · TOOL-aCountedHours-30 · HIGH · review round 1, H3 M2 M3 M4 M6 L1 L2
 - KEEP · TOOL-aCountedHours-29 · its spec is being written; it repairs the hook side of the closing review
 - KEEP · TOOL-aCountedHours-30 · its spec is being written; it repairs the renderer side of the closing review
+- SEV · TOOL-aCountedHours-31 · HIGH · review round 2, H1 M1 M2 L1 L2
+- SEV · TOOL-aCountedHours-32 · MED · seen by probe on 2026-12-22, in no review's scope
+- KEEP · TOOL-aCountedHours-31 · its spec is being written; it repairs the second review round
+- KEEP · TOOL-aCountedHours-32 · found by a probe while unit 29 was specced; outside this build's fix

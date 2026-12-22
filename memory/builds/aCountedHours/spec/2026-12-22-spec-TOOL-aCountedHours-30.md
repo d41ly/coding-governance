@@ -13,6 +13,7 @@
 | [2026-12-22-build-TOOL-aCountedHours-30-widen-5.md](../build/2026-12-22-build-TOOL-aCountedHours-30-widen-5.md) | widen | — |
 | [2026-12-22-build-TOOL-aCountedHours-30-widen-6.md](../build/2026-12-22-build-TOOL-aCountedHours-30-widen-6.md) | widen | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-29-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-29-brief.md) | research | TOOL-aCountedHours-29 |
+| [2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md](../reviews/2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md) | diff-review | TOOL-aCountedHours-29 |
 
 <!-- /gen:spec-records -->
 

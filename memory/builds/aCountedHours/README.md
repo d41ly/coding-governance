@@ -1,7 +1,7 @@
 ---
 slug: aCountedHours
 opened: 2026-12-22
-ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13 TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30
+ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13 TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32
 ---
 
 # aCountedHours — where the hours of two builds went
@@ -11,7 +11,7 @@ ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCounte
 dWellOiledMachine and dLinkedLibrary took weeks to build and days to land. The owner asked for every
 cause, with its cost, its state on main and a proposed fix. This folder holds that research and one ask
 per open fix. It also builds the first fix the owner chose, the repair of the prompt writer, in three
-attended units and two that repair the review's findings. It authorizes no unattended run.
+attended units and three that repair the review's findings. It authorizes no unattended run.
 
 ## Expected improvements
 
@@ -24,7 +24,7 @@ attended units and two that repair the review's findings. It authorizes no unatt
 
 ## Build-level rules
 
-- Units 25, 26 and 27 change the roles and hooks kits, in that order. Units 29 and 30 then repair what the
+- Units 25, 26 and 27 change the roles and hooks kits, in that order. Units 29, 30 and 31 then repair what the
   closing review confirmed. No other unit changes them. They share files, so they build one after another. Every other fix waits for a build the owner opens.
 - The owner declined a spec audit on 2026-12-22. The closing diff review is owed.
 - An ask that opens with OWNER DECISION waits for the owner's ruling before anyone builds it.
@@ -40,7 +40,7 @@ none
 **Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
-ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30
+ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -52,7 +52,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired](spec/2026-12-22-spec-TOOL-aCountedHours-30.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 58 bound to this build, across 4 record folder(s).
+Records: 60 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,12 +84,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-aCountedHours-29-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-25-fold.md` and 26 more under prompts/ |
-| reviews | `2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-22-prompt-TOOL-aCountedHours-31-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-29-brief.md` and 27 more under prompts/ |
+| reviews | `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md`, `2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md` and 14 more under build/ |
 | widen | `2026-12-22-build-TOOL-aCountedHours-30-widen-6.md`, `2026-12-22-build-TOOL-aCountedHours-30-widen-5.md` and 4 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-30-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-29-1-acceptance-ledger.md` and 3 more under build/ |
-| open asks | `BACKLOG.md`, 24 open |
+| open asks | `BACKLOG.md`, 26 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->
