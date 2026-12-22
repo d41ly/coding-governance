@@ -18,6 +18,7 @@
 | [2026-12-22-build-TOOL-dSummedRow-1-leg-tail-4.md](../build/2026-12-22-build-TOOL-dSummedRow-1-leg-tail-4.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-leg-tail-5.md](../build/2026-12-22-build-TOOL-dSummedRow-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md) | research | TOOL-dSummedRow-2 |
+| [2026-12-22-build-TOOL-dSummedRow-1-runlog-a52346be.md](../build/2026-12-22-build-TOOL-dSummedRow-1-runlog-a52346be.md) | log | TOOL-dSummedRow-2 |
 | [2026-12-22-build-TOOL-dSummedRow-1-widen-1.md](../build/2026-12-22-build-TOOL-dSummedRow-1-widen-1.md) | widen | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md](../prompts/2026-12-22-prompt-TOOL-dSummedRow-1-2-orienter.md) | log | — |

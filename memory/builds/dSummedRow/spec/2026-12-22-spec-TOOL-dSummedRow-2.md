@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dSummedRow-1-reuse-scout.md) | research | TOOL-dSummedRow-1 |
+| [2026-12-22-build-TOOL-dSummedRow-1-runlog-a52346be.md](../build/2026-12-22-build-TOOL-dSummedRow-1-runlog-a52346be.md) | log | TOOL-dSummedRow-1 |
 | [2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-22-build-TOOL-dSummedRow-2-deviation-3.md](../build/2026-12-22-build-TOOL-dSummedRow-2-deviation-3.md) | deviation | — |
 | [2026-12-22-build-TOOL-dSummedRow-2-deviation-4.md](../build/2026-12-22-build-TOOL-dSummedRow-2-deviation-4.md) | deviation | — |
