@@ -80,7 +80,7 @@ ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 
 | [TOOL-cFencedWalk-8 — the closing review's minors: every reader of the landable set names ENVIRONMENT, its two guards are tested, and the fixture and the cost line follow](spec/2026-10-13-spec-TOOL-cFencedWalk-8.md) | — | 2 | CLOSED | rev-1 | 2026-10-13 |
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 4 record folder(s).
+Records: 14 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -107,7 +107,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | briefs | `2026-12-22-prompt-TOOL-cFencedWalk-1-port-brief.md`, `2026-10-13-prompt-TOOL-cFencedWalk-1-brief.md` |
 | reviews | `2026-12-22-review-TOOL-cFencedWalk-1-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-10-13-review-TOOL-cFencedWalk-1-2-3-4-diff-review-round1.md` (CLEAN WITH FIXES) |
 | override | `2026-12-22-build-TOOL-cFencedWalk-10-override-2.md`, `2026-12-22-build-TOOL-cFencedWalk-1-override-1.md` |
-| red-fix | `2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md`, `2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md` |
+| red-fix | `2026-12-23-build-TOOL-cFencedWalk-10-red-fix-3.md`, `2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md` and 1 more under build/ |
 | widen | `2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md`, `2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md` |
 | logs | `2026-12-23-build-TOOL-cFencedWalk-10-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-cFencedWalk-1-2-port-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 3 open |

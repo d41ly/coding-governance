@@ -11,6 +11,7 @@
 | [2026-12-23-build-TOOL-cFencedWalk-10-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md) | red-fix | — |
 | [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-2.md) | red-fix | — |
+| [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-3.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-3.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 
