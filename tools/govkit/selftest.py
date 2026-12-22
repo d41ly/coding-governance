@@ -6260,26 +6260,55 @@ def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, depl
     return problems, f"home parity: {len(seen)} kit(s), {compared} row(s) compared"
 
 
+def scan_apply_outcome(p: subprocess.CompletedProcess, held: pathlib.Path) -> tuple[str, str]:
+    """TOOL-dFurnishedOrders-47 S1 S2: `(failure, line)` for one `apply`, the failure empty where the receipt at
+    `held` is the one it finished: exit 0, or exit 1 with the final receipt step's line on stdout. The line counts the
+    problems an exit 1 printed and names the entries they quote. `Report.emit` prints notes under the problems' own
+    prefix, so the problems are the last `<n>` such lines before its total. WHAT IT DOES NOT CHECK: which problems."""
+    out = p.stdout.splitlines()
+    finished = any(ln.startswith("govkit apply — [") and "/RECEIPT]" in ln for ln in out)
+    if p.returncode not in (0, 1) or (p.returncode and not finished) or not held.is_file():
+        why = ("" if p.returncode not in (0, 1) else ", no final receipt line" if p.returncode and not finished
+               else f", no {held.name}")
+        return f"home parity: apply exit {p.returncode}{why}: " + " / ".join(p.stderr.splitlines()[-3:]), ""
+    if not p.returncode:
+        return "", ""
+    said = [ln for ln in out if ln.startswith("govkit: ")]
+    total = _re.fullmatch(r"govkit: (\d+) problem\(s\)", said[-1]) if said else None
+    n = int(total[1]) if total else 0
+    ids = sorted({eid for ln in said[-1 - n:-1] for eid in _re.findall(r"\b(?:kit|entry) '([^']+)'", ln)})
+    return "", f"home parity: apply exit 1, {n} problem(s) outside home parity: {', '.join(ids)}"
+
+
 def check_receipt_home_parity(tmp: pathlib.Path,
                               step_py: pathlib.Path = HERE / "steps" / "retired_dispatch_args.py") -> None:
     """TOOL-dFurnishedOrders-44 AC1 AC2: the homes the retired-argument steps derive are the directories a real
     `apply --all` recorded, for every shipped kit, at a prefix gov does not use and with one kit moved by its own
     `kit` key. The failing case: gov's home put under the target's prefix, which misses every kit's directory.
     WHAT IT DOES NOT CHECK: a directory only `project-owned` rows name, an entry `--all` leaves out, or `apply`'s own
-    problems. An exit 1 is an adopter or a render this bare target cannot satisfy, and the receipt is graded all
-    the same; a refusal, any other exit or an absent receipt fails."""
+    problems. An exit 1 is an adopter or a render this bare target cannot satisfy: `scan_apply_outcome` prints its
+    problems and the receipt is graded all the same, where `apply` finished writing it."""
     override = '\n[kit.memory-recall]\nkit = "scripts/recall"\n'
     t = build_target(tmp, _re.sub(r'(?m)^prefix = .*$', 'prefix = "scripts"', DEPLOY_REGISTRY_DEFAULT) + override,
                      "home-parity")
-    p, held = run("apply", "--target", str(t), "--all"), t / ".governance" / "install.json"
-    applied = p.returncode in (0, 1) and held.is_file()
-    check("[dFO-44 S1] `apply --all` into a scratch target is not refused and writes its receipt", applied,
-          f"exit {p.returncode}: {p.stderr[-600:]}")
-    if not applied:
+    held, began = t / ".governance" / "install.json", time.monotonic()
+    p = run("apply", "--target", str(t), "--all")
+    took = time.monotonic() - began
+    failure, outcome = scan_apply_outcome(p, held)
+    check("[dFO-47 AC1] `apply --all` into a scratch target finishes its receipt, whatever adopter or render problem "
+          "it exits 1 on", not failure, failure)
+    if outcome:
+        print(outcome)
+    cut = "\n".join(ln for ln in p.stdout.splitlines() if "/RECEIPT]" not in ln)
+    for why, code, stdout, want in (("refused", 2, p.stdout, "apply exit 2"),
+                                    ("stopped before its final receipt", 1, cut, "no final receipt line")):
+        got, _line = scan_apply_outcome(subprocess.CompletedProcess(p.args, code, stdout, p.stderr), held)
+        check(f"[dFO-47 AC2] an `apply` that {why} fails by name, though a receipt file is there", want in got, got)
+    if failure:
         return
     receipt, deploy = json.loads(held.read_text(encoding="utf-8")), govkit_module().load_deploy(t)
     problems, counts = scan_home_parity(step_py, t, receipt, deploy)
-    print("\n".join([*problems, counts]))
+    print("\n".join([*problems, f"{counts}, apply {took:.0f}s"]))
     check("[dFO-44 AC1] each shipped kit's derived homes are the directories `apply` recorded its engine files in, "
           "and no other", not problems, "; ".join(problems))
     descs = govkit_module().read_shipped_descriptors(GOV_ROOT)

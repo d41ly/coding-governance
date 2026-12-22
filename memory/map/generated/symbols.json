@@ -58018,6 +58018,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "scan_apply_outcome",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "scan_archive_citations",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
