@@ -239,3 +239,6 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T15:14:01Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 36/124 · 20261222T151401Z-6518e8
 
 2026-12-22T15:14:01Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason tools/roles/answered-calls.js tools/roles/answered-calls.fragment.json tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/check-wiring.sh .claude/settings.json tools/govkit/registry.toml tools/gate-legs.json tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt help/roles.md tools/check-wiring.test.sh memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md memory/builds/dFurnishedOrders/build memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/hook-packs.json
+2026-12-22T15:16:20Z draw · fix-pass · TOOL-dFurnishedOrders-6 · 37/124 · 20261222T151620Z-762ce6
+
+2026-12-22T15:16:20Z dispatch · item 855ebbb4 TOOL-dFurnishedOrders-6 · reason tools/run-gates/selftest-budgets.txt
