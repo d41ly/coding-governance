@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md) | log | — |
 | [2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md](../build/2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-33-widen-8.md](../build/2026-12-22-build-TOOL-aCountedHours-33-widen-8.md) | widen | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

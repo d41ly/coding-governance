@@ -54,7 +54,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 69 bound to this build, across 4 record folder(s).
+Records: 70 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,7 +91,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-22-prompt-TOOL-aCountedHours-33-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-31-brief.md` and 28 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-31-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md`, `2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md` and 18 more under build/ |
-| widen | `2026-12-22-build-TOOL-aCountedHours-31-widen-7.md`, `2026-12-22-build-TOOL-aCountedHours-30-widen-6.md` and 5 more under build/ |
+| widen | `2026-12-22-build-TOOL-aCountedHours-33-widen-8.md`, `2026-12-22-build-TOOL-aCountedHours-31-widen-7.md` and 6 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-31-1-acceptance-ledger.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 25 open |

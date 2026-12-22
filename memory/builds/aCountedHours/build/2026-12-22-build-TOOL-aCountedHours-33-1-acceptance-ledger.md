@@ -30,6 +30,7 @@ probe cannot differ. One deviation is recorded beside this file.
 - AC10 — `checkFrameCaller` — the whole hook over a fixture repository under `%TEMP%`, 325 payloads, one for each row and
   caller of the three tables. Each refused row exited 2 naming `rule — frame-caller`, and each near-miss exited 0 with an
   empty stderr.
+- seen-red — `scratch-guard self-test` — red `9b13d2af25` — green `9b13d2af25` — fifty-three cuts of the reader and five breaks of the closed-arms check, each redding its own rows, repeated by the main loop, the unbroken copy redding none; by a direct probe of the suite's rows, the suite itself not run
 
 **Found while cutting.** Two rows held nothing at first, and AC6 showed both. The `case` pattern asked for a space after
 the word, so `echo in case;` never reached the test of its position. Git's bash drops a CR quoted as `$'\r'` inside an
