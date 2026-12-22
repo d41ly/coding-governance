@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-2 — prompt-writer calls batched by `prompts.batch`: one call frames a step's tasks of one role, split per task at render
 
-**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 19 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 19 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0193@a564937b whole
 
@@ -20,12 +20,16 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-839.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-839.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-840.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-840.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-841.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-841.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-2-widen-35.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-2-widen-35.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-2-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-2-1-spec-writer.md) | journal | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-2-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-2-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-2-landed-cycle.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-2-landed-cycle.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-16 |
 
@@ -78,8 +82,9 @@ splits that return per task when each destination's work order is rendered.
   `{"unit", "job", "nostop"[, "population"][, "added"]}`, and leaves the top-level `job` and `nostop`
   out, since `tools/roles/roles_lib.py#check_return_value` refuses an empty `text`. A template with a
   `list` field is read from JSON alone (`tools/roles/roles_lib.py#extract_return_object`), so from this
-  unit every prompt writer's return is JSON, one unit's too. Its role body gains one sentence for each.
-  Observed by AC4.
+  unit every prompt writer's return is JSON, one unit's too. Its role body gains one sentence for the
+  batch's return and one for JSON, and its last paragraph, which lists the shapes a return takes, names
+  `framed` with `tasks` beside `framed` with `job` and `nostop`. Observed by AC4.
 - **S4** — The split. `handoff.py render --role <dest> --unit <id> --framed-by <agent-id>`
   (TOOL-dBoundRoles-4 S3) reads the prompt writer's work order through its transcript as that unit
   does; it is a batch where `read_batch_units(text)` finds `### input:work-order:<unit id>` heads outside
@@ -101,13 +106,15 @@ splits that return per task when each destination's work order is rendered.
   `population` an `--item` render requires is that entry's. The `Framed by:` line names the batch's
   prompt path and task-sha, the line TOOL-dBoundRoles-4 S4's rule-6 check reads. Observed by AC4 and
   AC5.
-- **S5** — The key read. `prompts.batch` is read once per render through
+- **S5** — The key read. `prompts.batch` is read once in a render naming several units and in no other:
+  for one unit the key decides nothing, its block being the same under either value and with no policy
+  kit, so that render reads no key and prints no note. The read goes through
   `read_policy_setting("prompts.batch", root, with_default=True)` (TOOL-dBoundRoles-21 S1), the form
   TOOL-dBoundRoles-43 S21 gives a read with a catalogue default, so the policy kit answers its catalogue
   row's `per-batch` (the `prompts.batch` row of `tools/policy/catalogue.toml`) where the key is
   unset, and the roles kit types no copy of it. A None answer then means only that no policy kit was found: the render reads
-  `per-task`, TOOL-dBoundRoles-4's cycle, and prints one note line naming the absent kit (§8 F3).
-  Observed by AC2.
+  `per-task`, TOOL-dBoundRoles-4's cycle, and refuses, the note naming the absent kit one line of that
+  refusal (§8 F3). Observed by AC2.
 - **S6** — The docs. The build Skill (`tools/roles/SKILL.template.md`) states the batch route in its
   three-call sequence, and `help/roles.md` "How a task reaches an agent" and `tools/roles/README.md`'s
   handoff section name `prompts.batch`, the batch work order and the split. Observed by AC6.
@@ -157,6 +164,8 @@ the role must act there by `derive_role_matrix`, the matrix TOOL-dFurnishedOrder
 item declarations; the count is bounded by the agent limit, the one every stage's `cap` sits under,
 because the batch's destinations are spawned together. A bound that cannot be read refuses the batch:
 an unread matrix or limit is never read as no bound, and one render per unit stays open.
+`check_batch_bound` holds the whole decision, made before any value is read: the key read of S5, the
+item, the `--input spec=` flag, the matrix and the limit of S1 and S2.
 
 ### The join
 
@@ -174,13 +183,15 @@ the unit, and the route: render the prompt writer again.
 |---|---|---|
 | `tasks` | return field of `gov-prompt-writer` | none |
 | `### input:work-order:<unit id>` | block head | none |
-| `read_batch_units`, `check_batch_tasks`, `resolve_unit_spec` | functions in `handoff.py` | `py.function`, OK each |
+| `read_batch_units`, `check_batch_tasks`, `resolve_unit_spec`, `check_batch_bound` | functions in `handoff.py` | `py.function`, OK each |
 
 ### Migration
 
 None stored. A single-unit render hands TOOL-dBoundRoles-4's `### input:work-order` block unchanged; the
 prompt writer's own role text and return schema gain `tasks`, so its role-sha moves and the role index is
-rendered again. A prompt file rendered before this unit is never a batch.
+rendered again. The role file declares a `budget` larger by the bytes its rendered agent file gained and
+by nothing else, since a role shipped over its budget is a defect in an install whose caps refuse and a
+warning on every run here. A prompt file rendered before this unit is never a batch.
 
 ### Rollout
 
@@ -227,11 +238,13 @@ Live at landing at the default `per-batch` where the policy kit is installed; an
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python handoff.py render --role gov-prompt-writer --build x --item item.build.unit-pass
-  --for gov-builder --unit X-1 --unit X-2 --input question=q --stdout` runs over a fixture build with
-  `prompts.batch` unset, it prints one work order whose task holds `### input:work-order:X-1` and
-  `### input:work-order:X-2`, the `### input:spec` of each naming that unit's own spec file, and a marker
-  carrying `unit=-`; with `--input spec=<path>` added it exits 1 naming that flag.
+- **AC1** — When `python handoff.py render --role gov-prompt-writer --build tFix --item item.build.unit-pass
+  --for gov-builder --unit TOOL-tFix-1 --unit TOOL-tFix-2 --allowance <path> --input question=q --stdout`
+  runs over a fixture build with `prompts.batch` unset, `<path>` one routed path of the fixture, since the
+  builder's item is of the product class and its render refuses a work order granted none, it prints one
+  work order whose task holds `### input:work-order:TOOL-tFix-1` and `### input:work-order:TOOL-tFix-2`,
+  the `### input:spec` of each naming that unit's own spec file, and a marker carrying `unit=-`; with
+  `--input spec=<path>` added it exits 1 naming that flag.
   Red when: the render writes one work order per unit, one block for both, or one unit's spec in both.
 - **AC2** — When AC1's render runs with `prompts.batch = "per-task"` in the fixture's policy file, it
   exits 1 naming `prompts.batch` and the one-render-per-unit route; with one `--unit` and that unit's
@@ -245,16 +258,18 @@ Live at landing at the default `per-batch` where the policy kit is installed; an
   `runtime.agents-in-flight`; with no `--item` it exits 1 naming `--item`.
   Red when: a batch of a role the step does not seat, larger than the limit, or under a bound that
   cannot be read, renders.
-- **AC4** — When `python handoff.py render --role gov-builder --build x --unit X-2 --input
-  spec=<X-2's spec> --framed-by <id>` reads a planted prompt-writer transcript whose work order is AC1's and whose return carries `tasks`
-  for `X-1` and `X-2`, the task's `### framing:job` holds `X-2`'s `job` byte for byte and not `X-1`'s;
-  a return whose `tasks` lacks `X-2` refuses naming `dropped` and `X-2`, one naming `X-9` refuses naming
-  `invented`, one naming `X-1` twice refuses naming `doubled`; and one whose `X-1` entry's `added` holds
-  the line `### framing:job` refuses naming `X-1`, `added` and the line, for `--unit X-2` as for `X-1`.
+- **AC4** — When `python handoff.py render --role gov-builder --build tFix --unit TOOL-tFix-2 --input
+  spec=<TOOL-tFix-2's spec> --framed-by <id>` reads a planted prompt-writer transcript whose work order is
+  AC1's and whose return carries `tasks` for `TOOL-tFix-1` and `TOOL-tFix-2`, the task's `### framing:job`
+  holds `TOOL-tFix-2`'s `job` byte for byte and not `TOOL-tFix-1`'s; a return whose `tasks` lacks
+  `TOOL-tFix-2` refuses naming `dropped` and `TOOL-tFix-2`, one naming `TOOL-tFix-9` refuses naming
+  `invented`, one naming `TOOL-tFix-1` twice refuses naming `doubled`; and one whose `TOOL-tFix-1` entry's
+  `added` holds the line `### framing:job` refuses naming `TOOL-tFix-1`, `added` and the line, for
+  `--unit TOOL-tFix-2` as for `TOOL-tFix-1`.
   Red when: the split takes a sibling's entry, frames a task from a return that drops another, or renders
   any destination from a return one of whose entries holds a forged line.
-- **AC5** — When AC4's render runs for `X-1` and for `X-2`, both tasks' `Framed by:` lines name the one
-  batch prompt path and the same task-sha.
+- **AC5** — When AC4's render runs for `TOOL-tFix-1` and for `TOOL-tFix-2`, both tasks' `Framed by:` lines
+  name the one batch prompt path and the same task-sha.
   Red when: a destination names a per-unit file that does not exist, so rule 6 refuses its spawn.
 - **AC6** — When `grep -n 'prompts.batch' help/roles.md` runs at the root and
   `grep -n 'per-batch' SKILL.template.md` in `tools/roles/`, each names the key and the batch route.
@@ -324,6 +339,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · a batch render
   `per-batch` goes, and a None means only the absent policy kit, F3's `per-task`; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1 S3, §3, §7, §8 F4, §10 · the checker is named `check_return`; S3's template drops `refused` and `why`, the batch's refusal going through the shared refusal arm; the `--unit`, `render_handoff` and transcript cites become symbols and `read_transcript` goes; `--item` is TOOL-dBoundRoles-17 S3's; F4 and the Edges line state the five parents as built; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 3, 4, 5, 6, 7.
 - rev-5 · 2026-12-23 · §2 S1 to S5, §3, §4 The bound, The join, Inventory, Migration and Files touched, §5, §6 AC1 to AC4, §7 the New arm line, §8 F5 to F7, §10 · corrected against the code at `c56889d64d`: the matrix is read through `read_item_matrix`, a batch whose matrix or agent limit cannot be read refuses, each unit's spec is derived from the build's spec folder, every entry of `tasks` meets the shape and line checks before any destination renders, a batch's return omits the top-level `job` and `nostop`, every prompt writer's return is read from JSON alone, and the catalogue row is cited by name; no earlier fork moved; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-2-landed-cycle.
+- rev-6 · 2026-12-23 · §2 S3 S5, §4 The bound, Inventory and Migration, §6 AC1, and AC4 and AC5 for the unit ids alone, §10 · folds the deviation records of the built unit, read at `69c2c024dd`: `2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-837`, `2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-838`, `2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-839`, `2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-840` and `2026-12-23-build-TOOL-dFurnishedOrders-2-deviation-841`; no fork's decision moved; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-2-fold.
 
 ## 10. Reuse audit
 
@@ -338,7 +354,7 @@ the step's role; `tools/roles/roles_lib.py#check_authored_lines` for the entries
 first-line id rule of `tools/roles/handoff.py#resolve_build_ledger` for a unit's spec. `python tools/codebase-map/reuse_lookup.py "frame several
 same-role tasks in one prompt writer call and split its return per task"` ranked stem matches
 (`write`, `write_record`, `extract_prompt_marker`, `render_role`); no batching exists at base, and
-nothing renders one work order for several units, so the three functions are new beside the parent's
+nothing renders one work order for several units, so the four functions are new beside the parent's
 cycle. Scout C's line cites for `--unit` and its check were read at base and are replaced by the
 symbols above. The recall probe returned the
 brief's and scout C's rows, FR-10 (flow-roles.md:274) and TOOL-dBoundRoles-4; none disagreed with source.
