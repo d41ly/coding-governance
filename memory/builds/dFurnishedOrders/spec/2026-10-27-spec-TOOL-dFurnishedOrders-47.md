@@ -18,6 +18,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-727.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-727.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-728.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-728.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-47-round5-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-47-round5-fix-brief.md) | research | TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-47-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-47-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-47-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-47-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 |
 
 <!-- /gen:spec-records -->
