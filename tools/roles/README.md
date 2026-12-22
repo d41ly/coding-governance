@@ -126,6 +126,15 @@ setting either key, commit it and run `render_agents.py --write`. A role's `budg
 defaults render it, and the `witnessed-only` line is longer, so under that value a role with little headroom
 can pass its `budget`: raise it with an `amends`.
 
+**The items a role acts in** (TOOL-dFurnishedOrders-9). After the role's own sections `render_static_block` puts an
+`## Items` block: one `- <item tag>` line per loop item the role acts in, with the item's inputs and its return
+beneath. The row is the role's own out of the loop kit's `loop_items.py matrix --json`, run once per process by
+`roles_lib.read_item_matrix`, and no other role's items reach the file. A role acting in no item renders no block. With
+no loop kit no file renders one, and stderr holds one `roles: note — items unresolved: no loop kit` line; a loop kit
+whose verb does not answer refuses the render, and is one R5 defect of the checker. An edit to an item's actor,
+inputs or return, or to a role's `reads` or `return`, stales the agent files, which `render_agents.py --check` names.
+The other direction, that every role acting as `item` acts somewhere, is R8's `check_role_acts`.
+
 A base block POINTS at the document that owns a rule — the spec format, the build method, the
 review protocol, all under `{{MEMORY_ROOT}}` — and never restates it. Stage protocol (return
 schemas, driver verbs, commit trailers, the severity rubric, the probe rules) stays in the harness

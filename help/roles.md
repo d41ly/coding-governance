@@ -441,6 +441,24 @@ The `gov-planner` role drafts and judges a build's plan, and the `gov-architect`
 build's scope and decomposes it into units. Both write records only, under the build's folder.
 <!-- usage: agent:gov-planner --> <!-- usage: agent:gov-architect -->
 
+## Which items a role acts in
+
+Run `python tools/loop/loop_items.py matrix` to see who acts where. <!-- usage: script:tools/loop/loop_items.py#matrix fa8887f6 -->
+It prints one row per role, then one per other kind of actor (`command`, `executor`, `hook`, `owner`), and one
+column per step, each cell naming the items. The table is worked out from the loop's items each time you run it,
+your overlay's items and roles included, and is stored nowhere.
+
+- **One role:** add `--role gov-builder` to print that role's items alone, each with its inputs and its return.
+- **For a script:** add `--json`.
+- **A role with an empty row** acts in no item. `gov-reviewer`, `gov-skeptic` and `gov-synthesizer` are spawned by
+  the review workflows instead, and `gov-prompt-writer` works around an item. A role that acts nowhere at all
+  fails `check_roles.py`.
+- **A line opening `loop: undeclared`** names an item whose role your install does not hold.
+
+Each agent file carries its own role's items under `## Items`, and no other role's. An edit to an item therefore
+makes the agent files out of date: run `python tools/roles/render_agents.py --write`, then start a new session.
+Without the loop kit the files carry no such block, and the render says `items unresolved: no loop kit`.
+
 ## When no role agent can be spawned
 
 Inline work is refused: the main session does not write a spec, review one, build a unit or run the

@@ -173,4 +173,19 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claim about code counts as verified when this item read that code, or was handed it with its key.
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: none.
+
+## Items
+
+- item.build.unit-pass
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
+- item.build.fix-pass
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
+- item.build.revert-pass
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
+- item.build.resolve
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 [/.claude/agents/gov-builder.md]

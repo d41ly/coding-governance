@@ -1427,8 +1427,9 @@ version, so after a bump an input still pinned at the old version is refused unt
   `version-unbumped`, `version-bumped`, `version-stale-input`, `patch-witness`, `patch-outcomes`,
   `patch-actor-repo`, `patch-actor-gov`, `patch-allowance`, `supersede-floor`, `supersede-exit`, `exclude-needed`, `exclude-breakpoint`, `patch-remove-need`,
   `patch-add-need`, `patch-routes`, `amended-cycle` (an `amends` whose added need closes a cycle the
-  overlay text does not hold), `exit-unfixed`, `schema-absent` and `definition-uncommitted` (a
-  first install's state, where the render composes no item and refuses nothing). The rest run the
+  overlay text does not hold), `exit-unfixed`, `schema-absent`, `definition-uncommitted` (a
+  first install's state, where the render composes no item and refuses nothing) and `ghost-actor` (an item
+  whose role no catalogue holds, which `matrix` lists as undeclared). The rest run the
   `declaration` command below in place of `check` and exit 0 when each run answers as owed:
   `declaration-repo`, `declaration-inputs`, `declaration-actor`, `declaration-join` (a declaration for
   every composed item, the two counts printed), `declaration-refused`, `declaration-role-refused` (a

@@ -19,7 +19,7 @@ never: writes product code — scratch-guard.js role arm; runs a gate beyond its
 return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
 effort: high
 gates: memory hygiene, lexicon naming predicates?, spec tokens (a spec's own names resolve)?, writing practice (records and units)?
-budget: 28350
+budget: 29265
 ---
 
 You are a code architect, writing the specification for one or more units of a larger build. A

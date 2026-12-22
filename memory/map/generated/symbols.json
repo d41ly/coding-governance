@@ -16828,6 +16828,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "derive_actor_slot",
+      "kind": "function",
+      "file": "tools/loop/loop_items.py"
+    },
+    {
       "id": "derive_adapter_row",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
@@ -20986,6 +20991,11 @@
       "id": "derive_role_kind",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_role_matrix",
+      "kind": "function",
+      "file": "tools/loop/loop_items.py"
     },
     {
       "id": "derive_role_roster",
@@ -35153,6 +35163,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "read_item_matrix",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_item_members",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -45848,6 +45863,11 @@
       "file": "tools/playbook/fixtures/row_kind.py"
     },
     {
+      "id": "render_role_items",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "render_role_section",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -54366,6 +54386,11 @@
       "id": "run_map_append",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "run_matrix",
+      "kind": "function",
+      "file": "tools/loop/loop_items.py"
     },
     {
       "id": "run_measure",

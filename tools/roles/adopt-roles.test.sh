@@ -195,7 +195,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +9 for arm 65 (TOOL-dFurnishedOrders-14), which a tree with no hooks kit or no node skips.
 # +2 for arm 63's field-table cases (TOOL-dFurnishedOrders-31).
 # +5 for arm 57's subject-reads cases (TOOL-dFurnishedOrders-22).
-FLOOR_ASSERTIONS=357
+# +3 for arm 66 (TOOL-dFurnishedOrders-9).
+FLOOR_ASSERTIONS=360
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4731,6 +4732,58 @@ check_arm "arm 65 S6 an ask verb that does not answer carries nothing and leaves
    "$([[ $A65 == *'unread 1'* ]] && echo 1 || echo 0)"
 [ "$A65" = $'excerpt 1\ncalls 1\nranges 1\ntable 1\ncarried 1\nstale 1\nclosed 1\nplaced 1\nunread 1' ] || printf '    %s\n' "${A65//$'\n'/$'\n'    }"
 fi
+
+# ---- arm 66 (TOOL-dFurnishedOrders-9 AC4 AC5): the `## Items` block of each agent type, over a fresh fixture whose
+# ---- loop kit stands beside the roles kit. The slice prints `<case> <0|1>`:
+# ----   row      each scaffolded agent file lists, once under one `## Items`, exactly the items whose actor in the
+# ----            fixture's own loop.toml is its role, gov-builder's holding item.build.unit-pass and none of
+# ----            gov-spec-writer's; a role no item names, gov-prompt-writer among them, holds no `## Items`
+# ----   silent   that fixture's `render_agents.py --check` exits 0 and says nothing of unresolved items
+# ----   absent   with the loop kit moved away, `render_agents.py --write` exits 0, no agent file holds `## Items`, and
+# ----            stderr holds one `items unresolved` note
+# ---- The failing case, owed at the close and not observed in this suite by the pass that wrote it:
+# ---- `roles_lib.render_role_items` reading every role's row in place of its slot's, under which row prints 0. WHAT IT
+# ---- DOES NOT CHECK: the inputs and return under each item, which the loop kit's `resolve_item_declaration` states.
+build_fixture; _rc66=$?
+A66=$("$PY" -B -c 'import os, pathlib, re, shutil, subprocess, sys, tomllib
+fx, kit, loop = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def run(mode):
+    p = subprocess.run([sys.executable, "-B", str(kit / "render_agents.py"), mode], cwd=str(fx), env=env, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+def read_items():
+    out = {}
+    for p in sorted((fx / ".claude/agents").glob("gov-*.md")):
+        text = p.read_text(encoding="utf-8")
+        out[p.stem] = text.count("\n## Items\n"), re.findall(r"(?m)^- (item\.\S+)$", text.partition("\n## Items\n")[2])
+    return out
+want = {}
+for row in tomllib.loads((loop / "loop.toml").read_text(encoding="utf-8"))["item"]:
+    if row["actor"].startswith("role:"):
+        want.setdefault(row["actor"][len("role:"):], []).append(row["tag"])
+got = read_items()
+say("row", len(got) > 1 and got == {s: (1, want[s]) if s in want else (0, []) for s in got} and set(want) <= set(got)
+    and "item.build.unit-pass" in got["gov-builder"][1] and not set(got["gov-builder"][1]) & set(want["gov-spec-writer"])
+    and got["gov-prompt-writer"] == (0, []), (got, want))
+rc, out, err = run("--check")
+say("silent", rc == 0 and "items unresolved" not in out + err, (rc, out, err))
+shutil.move(str(loop), str(fx / "loop.away"))
+rc, out, err = run("--write")
+say("absent", rc == 0 and all(g == (0, []) for g in read_items().values()) and err.count("items unresolved") == 1, (rc, out, err))
+' "$FX" "$FX/$FXK" "$FX/$FXL" 2>&1); A66=${A66//$'\r'/}
+check_arm "arm 66 AC4 each agent file lists its own role's items and no other's, and an idle role lists none" \
+   "$([ "$_rc66" = 0 ] && [[ $A66 == *'row 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 66 AC4 beside a loop kit the render is fresh and notes nothing unresolved" \
+   "$([[ $A66 == *'silent 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 66 AC5 with no loop kit the render writes no block and leaves one note" \
+   "$([[ $A66 == *'absent 1'* ]] && echo 1 || echo 0)"
+[ "$A66" = $'row 1\nsilent 1\nabsent 1' ] || printf '    %s\n' "${A66//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

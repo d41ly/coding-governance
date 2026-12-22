@@ -184,7 +184,7 @@ chunk = "selftests"
 [[generated]]
 path = ".claude/agents"
 generator = "render_agents.py"
-why = "one agent type per role whose agent key is true, re-rendered whenever a role file, an overlay, the conf or the governing doc moves"
+why = "one agent type per role whose agent key is true, re-rendered whenever a role file, an overlay, the conf, the governing doc or the loop kit's definition moves, since each file lists the items its role acts in"
 
 [[generated]]
 path = ".claude/roles.json"

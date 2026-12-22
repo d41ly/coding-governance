@@ -154,4 +154,19 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claim about code counts as verified when this item read that code, or was handed it with its key.
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: none.
+
+## Items
+
+- item.plan.research
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - return: outcome:picked|none, candidates:list, pick:text?, reason:text
+- item.design.research
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - return: outcome:picked|none, candidates:list, pick:text?, reason:text
+- item.probe.experiment
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - return: outcome:picked|none, candidates:list, pick:text?, reason:text
+- item.adopt.decisions
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - return: record-kind.research@1
 [/.claude/agents/gov-researcher.md]

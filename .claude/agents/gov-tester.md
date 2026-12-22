@@ -186,4 +186,19 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: verdict, claim — re-checks its subject, and only its subject.
 - Context: cold — its packet holds the artifact, the criterion and the claim, and the author's reasoning is withheld.
+
+## Items
+
+- item.test.attribute
+  - inputs: field.input.spec, field.input.diff?, field.input.question?
+  - return: outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
+- item.test.reason
+  - inputs: field.input.spec, field.input.diff?, field.input.question?
+  - return: outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
+- item.probe.design
+  - inputs: field.input.spec, field.input.diff?, field.input.question?
+  - return: outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
+- item.probe.judge-claimed
+  - inputs: field.input.spec, field.input.diff?, field.input.question?
+  - return: outcome:code-miss|spec-wrong|answered|designed|judged, evidence:text, answer:text?, method:text?, losing:text?
 [/.claude/agents/gov-tester.md]

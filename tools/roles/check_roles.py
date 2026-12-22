@@ -1121,6 +1121,12 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         with policy.run_without_git_env():
             return policy.resolve_compare_base(root)
 
+    # TOOL-dFurnishedOrders-9 S5: each block below holds the role's items, so a loop kit whose matrix does not answer
+    # is one defect here, and not a budget passed over in silence at every role
+    try:
+        lib.read_item_matrix(kit_dir)
+    except lib.RolesError as e:
+        defects.append("roles: R5 — %s" % e)
     for slot, r in roles.items() if rows is not False else ():
         p = r["path"]
         try:

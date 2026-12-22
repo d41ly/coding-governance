@@ -651,6 +651,13 @@ verb = "new"
 flags = ["--step=", "--actor=", "--witness-by=", "--owner=", "--input=", "--allowance=", "--returns="]
 
 [[usage]]
+id = "script:{prefix}/loop/loop_items.py#matrix"
+shape = "verb"
+entry = "{prefix}/loop/loop_items.py"
+verb = "matrix"
+flags = ["--role=", "--json"]
+
+[[usage]]
 id = "script:{prefix}/loop/splice.py"
 shape = "verb"
 entry = "{prefix}/loop/splice.py"

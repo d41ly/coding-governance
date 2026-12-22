@@ -76,4 +76,13 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claim about code counts as verified when this item read that code, or was handed it with its key.
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: none.
+
+## Items
+
+- item.design.seams
+  - inputs: field.input.question, field.task.in?, field.card.reuse?
+  - return: outcome:seam|none-fits, matches:text, index:text, seam:path?, evidence:text
+- item.build.reuse-check
+  - inputs: field.input.question, field.task.in?, field.card.reuse?
+  - return: outcome:seam|none-fits, matches:text, index:text, seam:path?, evidence:text
 [/.claude/agents/gov-reuse-scout.md]

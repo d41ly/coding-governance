@@ -390,4 +390,16 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claim about code counts as verified when this item read that code, or was handed it with its key.
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: none.
+
+## Items
+
+- item.design.unit-spec
+  - inputs: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route?
+  - return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
+- item.design.reason
+  - inputs: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route?
+  - return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
+- item.review.fold
+  - inputs: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route?
+  - return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
 [/.claude/agents/gov-spec-writer.md]

@@ -35,6 +35,7 @@ this file, read by `load_role_schema` at import (TOOL-dBoundRoles-2): `never` is
 and the two policy keys `read_role_posture` reads (TOOL-dFurnishedOrders-5).
 """
 import datetime
+import functools
 import hashlib
 import json
 import pathlib
@@ -3288,11 +3289,60 @@ def read_role_units(root, kit_dir, slot=None):
         raise RolesError("%s: the overlay's role units are refused: %s" % (OVERLAY_FILE, exc)) from None
 
 
+#: The one line a render prints where no loop kit resolves, so no role's items do (TOOL-dFurnishedOrders-9 S5).
+NO_ITEMS_NOTE = "roles: note — items unresolved: no loop kit"
+ITEM_MATRIX_BOUND_S = 120
+
+
+@functools.cache
+def read_item_matrix(kit_dir):
+    """The object the loop kit's `loop_items.py matrix --json` prints (TOOL-dFurnishedOrders-9 S5), read once per
+    process and kit: `roles`, each slot's `{step: [item tags]}`, and `items`, each such item's `inputs` and
+    `returns`. The kit is found from `kit_dir` by `resolve_kit_dir` and its verb run as a subprocess, which composes
+    the items of the repository that kit sits in. None, with NO_ITEMS_NOTE on stderr, where no loop kit resolves;
+    a RolesError carrying the verb's first line where it does not answer, since a render that dropped the
+    block there would read as a role that acts in no item."""
+    import os
+    import subprocess
+    import sys
+    try:
+        script = resolve_kit_dir("loop", "loop_items.py", kit_dir) / "loop_items.py"
+    except LookupError:
+        print(NO_ITEMS_NOTE, file=sys.stderr)
+        return None
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        p = subprocess.run([sys.executable, "-B", str(script), "matrix", "--json"], cwd=str(script.parent), env=env,
+                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=ITEM_MATRIX_BOUND_S)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RolesError("items unresolved: %s matrix did not answer: %s" % (script.as_posix(), exc)) from None
+    try:
+        matrix = json.loads(p.stdout) if p.returncode == 0 else None
+    except ValueError:
+        matrix = None
+    if not isinstance(matrix, dict):
+        said = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()] or ["nothing printed"]
+        raise RolesError("items unresolved: %s matrix exited %d: %s" % (script.as_posix(), p.returncode, said[0]))
+    return matrix
+
+
+def render_role_items(kit_dir, slot):
+    """The `## Items` block of the role `slot` (TOOL-dFurnishedOrders-9 S5), its own row of `read_item_matrix`: one
+    `- <item tag>` line per item it acts in, in step order, with the item's inputs and its return beneath; "" where
+    it acts in none or no loop kit resolves."""
+    matrix = read_item_matrix(kit_dir) or {"roles": {}}
+    tags = [t for cell in matrix["roles"].get(slot, {}).values() for t in cell]
+    return "\n## Items\n\n" + "".join("- %s\n  - inputs: %s\n  - return: %s\n" % (
+        t, ", ".join(matrix["items"][t]["inputs"] or ()), matrix["items"][t]["returns"]) for t in tags) if tags else ""
+
+
 def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=(), missing=(), rows=None,
                         charter_doc="", slices=(), mode=SLICE_MODES[0], posture=ROLE_POSTURE):
     """The role's static block, the one composition of the bytes an agent file carries after its front
     matter (TOOL-dBoundRoles-15 S1): `render_role`'s output with `gates`, the legs its `## Ceiling`
-    names, and `posture`, `read_role_posture`'s pair its `## Trust` block states, then each of `missing`, the `Missing required unit:` lines the load-set check printed for it;
+    names, and `posture`, `read_role_posture`'s pair its `## Trust` block states, then `render_role_items`' `## Items`,
+    the items the role acts in (TOOL-dFurnishedOrders-9), then each of `missing`, the `Missing required unit:` lines the load-set check printed for it;
     and `## Charter` with `render_charter_blocks`' blocks for `role`'s `rules` and its resolved `slices`,
     `resolve_slices`' for its front matter, under `mode`, `read_slice_mode`'s. With `rows`, the document
     registry, the charter comes first, in the envelope of the charter's row at `charter_doc`, then the
@@ -3300,7 +3350,7 @@ def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=
     comes first and the charter after it, unenveloped. A charter that yields no block renders no
     `## Charter`. R5 measures these bytes against the role's `budget`, so the charter is inside its
     ceiling."""
-    body = render_role(kit_dir, slot, memory_root, gates, posture)
+    body = render_role(kit_dir, slot, memory_root, gates, posture) + render_role_items(kit_dir, slot)
     if missing:
         body += "\n" + "\n".join(missing) + "\n"
     blocks = render_charter_blocks(charter, role["path"].as_posix(), role["keys"].get("rules", ""), notes,

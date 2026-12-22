@@ -139,4 +139,13 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claim about code counts as verified when this item read that code, or was handed it with its key.
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: none.
+
+## Items
+
+- item.design.inventory
+  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
+  - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
+- item.design.decompose
+  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
+  - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
 [/.claude/agents/gov-architect.md]

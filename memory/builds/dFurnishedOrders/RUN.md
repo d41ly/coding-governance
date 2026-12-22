@@ -269,3 +269,15 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T16:43:50Z dispatch · item f611b895 TOOL-dFurnishedOrders-9 · reason tools/loop/loop_items.py tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/roles.json
 
 2026-12-22T16:43:53Z brief · item TOOL-dFurnishedOrders-9 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T16:54:19Z draw · re-dispatch · TOOL-dFurnishedOrders-9 · 43/124 · 20261222T165419Z-07f0d4
+
+2026-12-22T16:54:19Z dispatch · item b54f057f TOOL-dFurnishedOrders-9 · reason tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-orienter.agent.md tools/roles/agents/gov-planner.agent.md tools/roles/agents/gov-researcher.agent.md tools/roles/agents/gov-reuse-scout.agent.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/agents/gov-tester.agent.md tools/roles/check_roles.py tools/govkit/usage.toml help/loop.md
+2026-12-22T17:03:10Z draw · re-dispatch · TOOL-dFurnishedOrders-9 · 44/124 · 20261222T170310Z-b6780d
+
+2026-12-22T17:03:10Z dispatch · item b54f057f TOOL-dFurnishedOrders-9 · reason tools/run-gates/selftest-budgets.txt
+2026-12-22T17:11:20Z draw · re-dispatch · TOOL-dFurnishedOrders-9 · 45/124 · 20261222T171120Z-373491
+
+2026-12-22T17:11:20Z dispatch · item b54f057f TOOL-dFurnishedOrders-9 · reason memory/builds/dFurnishedOrders/BACKLOG.md
+2026-12-22T17:14:34Z draw · re-dispatch · TOOL-dFurnishedOrders-9 · 46/124 · 20261222T171434Z-fa79b0
+
+2026-12-22T17:14:34Z dispatch · item b54f057f TOOL-dFurnishedOrders-9 · reason tools/loop/loop_items.py tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
