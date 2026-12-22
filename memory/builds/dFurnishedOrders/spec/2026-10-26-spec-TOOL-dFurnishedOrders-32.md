@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-32 — a reviewer's subject read from the roster present at the pass: the merged reviewer's subject is the first slot of a `subject-reads` group its work order hands, so its criterion stays non-exempt
 
-**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,8 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-32-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-32-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-4-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-32-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-32-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 |
@@ -50,11 +52,12 @@ which shares unit 22's order.
 ## 2. Scope (IN)
 
 - **S1** — The group entry. A `subject-reads` entry may be a group, two or more `input:` slot keys
-  joined by `|`. R3 in `tools/roles/check_roles.py` (`TOOL-dFurnishedOrders-22` S2) checks each
-  member as it checks a plain entry, and a group of one member, or a member named twice in one role's
+  joined by `|`. The check is `tools/roles/roles_lib.py#check_role_subject`, which
+  `TOOL-dFurnishedOrders-22` S2 built and R3 in `tools/roles/check_roles.py` calls: it holds each member
+  to a plain entry's rules, and a group of fewer than two members, or a member named twice in one role's
   value, is an `R3` defect naming the role and the entry. Observed by AC2.
-- **S2** — The index keeps the group. `render_roles_index` (`tools/roles/render_agents.py:207-216`,
-  `TOOL-dFurnishedOrders-22` S3) writes a group as one string, `input:diff|input:spec`, so the hook
+- **S2** — The index keeps the group. `tools/roles/render_agents.py#render_roles_index`
+  (`TOOL-dFurnishedOrders-22` S3) writes a group as one string, `input:diff|input:spec`, so the hook
   reads the group as the role file spells it. Observed by AC1.
 - **S3** — The hook resolves a group. In `tools/roles/answered-calls.js#deriveAnswer`, which
   `checkAnsweredCall` calls and where `TOOL-dFurnishedOrders-23` S1 was built, a group's subject is the
@@ -66,13 +69,15 @@ which shares unit 22's order.
   diff review, handed both slots, has its diff as subject and its spec as criterion; a spec review,
   handed the spec alone, has its spec as subject. Observed by AC1.
 - **S5** — The arms read the group. The arm `TOOL-dFurnishedOrders-23` S3 draws from
-  `.claude/roles.json` plants, for each group entry, a work order handing every member and one handing
-  each later member alone, so the group's cases are drawn from the index as the plain ones are. Its
-  present loop calls a slot a subject only where it equals an entry, and each of its orders hands one
-  slot, so there a group's member is counted a subject too. The arm of `TOOL-dFurnishedOrders-22` in
-  `tools/roles/adopt-roles.test.sh` that asserts the reviewer's two plain entries asserts the group. The
-  ledgers of units 22 and 23 already answer their reviewer rows in the AMENDED form, by the merge, and
-  are not edited. Observed by AC1 and AC3.
+  `.claude/roles.json` draws the group's cases from the index as it draws the plain ones. Its row per
+  slot hands that slot alone, so it is the order handing a later member alone: the row's kind is read
+  from the members of every entry, and there each member of a group is a subject. For each group entry
+  it adds two orders. One hands every member, the first one last, so the entry's order and not the
+  order's decides: the first member's read runs and each later member's is refused. The other hands the
+  first member as text and the last member its range, whose read is refused. The arm of
+  `TOOL-dFurnishedOrders-22` in `tools/roles/adopt-roles.test.sh` that asserts the reviewer's two plain
+  entries asserts the group. The ledgers of units 22 and 23 already answer their reviewer rows in the
+  AMENDED form, by the merge, and are not edited. Observed by AC1 and AC3.
 - **S6** — The docs. `tools/roles/README.md`'s field row and `help/roles.md`'s "What each agent line
   tells you" say a group names one subject, the first slot the work order hands. Observed by AC4.
 
@@ -134,7 +139,9 @@ Additive: a plain entry reads as before, and an index without groups is unchange
 
 ### Rollout
 
-Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
+Live at landing. The pass leaves `KIT_ROLES_VERSION` in `tools/roles/roles_lib.py` as it is, as the run
+gives every version line to the lander, so the kit epoch leg's finding on the roles kit is the lander's
+to clear.
 
 ### Files touched (estimate)
 
@@ -144,10 +151,18 @@ Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
 - `tools/roles/answered-calls.test.sh`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/roles_lib.py`
+- `tools/roles/role-schema.toml` (the comment of `subject-reads`, which said an entry is one slot, states
+  the group)
 - `tools/roles/agents/`
 - `tools/roles/README.md`
 - `help/roles.md`
-- `.claude/agents/` and `.claude/roles.json` (renders, by `render_agents.py --write`)
+- `.claude/roles.json` (the role index, by `render_agents.py --write`; no agent file prints the field, so
+  none under `.claude/agents/` changes)
+- `tools/run-gates/selftest-budgets.txt` (the rows of `roles adopter self-test` and `answered-calls
+  self-test` price the added cases)
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dFurnishedOrders/README.md` (the memory
+  tree's generated lists), with the acceptance ledger and the deviation records under
+  `memory/builds/dFurnishedOrders/build/`
 
 ### Alternatives rejected
 
@@ -194,7 +209,7 @@ Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `answered-calls self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `answered-calls self-test` · `recall floor` · `recall floor arms`
 
 The leg `answered-calls self-test` is `TOOL-dFurnishedOrders-6`'s; this unit's hook arm runs under it.
 
@@ -228,11 +243,12 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the reviewer's gro
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/answered-calls.js` trips; the paragraph below it drops its claim that the leg is not in the manifest; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
 - rev-5 · 2026-12-22 · §1, §2 S3 to S5, §3, §4 The values, The decision after this unit and Alternatives rejected, §5 perf, §6 AC1 to AC3, §7 the second New arm line, §8 F3, §10 · held to units 22 and 23 as built, read at `b6ef09dbfb`: the subject comparison is `deriveAnswer`'s, which `checkAnsweredCall` calls, and the handed slots are read from the order's headings, since `readHandedRanges` names only blocks handing a range; `gov-reviewer` is the one reviewer, so the unmerged case and the criteria over the two old names leave, and what stays is its two plain entries becoming the group; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-32-built-hook.
+- rev-6 · 2026-12-22 · §2 S1 S2 S5, §4 Rollout and Files touched, §7 the leg line, which gains the two legs the added generated lists trip, §10 · folds the deviation records of the built unit, read at `dc1ccad746`: `2026-12-22-build-TOOL-dFurnishedOrders-32-deviation-790`, `2026-12-22-build-TOOL-dFurnishedOrders-32-deviation-791`, `2026-12-22-build-TOOL-dFurnishedOrders-32-deviation-792` and `2026-12-22-build-TOOL-dFurnishedOrders-32-deviation-793`; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-32-fold.
 
 ## 10. Reuse audit
 
-The seams extended: R3's entry check and `render_roles_index` (`tools/roles/check_roles.py:200-210`,
-`tools/roles/render_agents.py:207-216`) as `TOOL-dFurnishedOrders-22` extends them, and
+The seams extended: R3's entry check, `tools/roles/roles_lib.py#check_role_subject`, and
+`tools/roles/render_agents.py#render_roles_index`, as `TOOL-dFurnishedOrders-22` built them, and
 `deriveAnswer`'s subject comparison as `TOOL-dFurnishedOrders-23` built it. `python
 tools/codebase-map/reuse_lookup.py "a role field declaring which input slots a verifier re-checks,
 written into the role index"` ranked name stems (`check`, `field`, `build_index`), none a subject

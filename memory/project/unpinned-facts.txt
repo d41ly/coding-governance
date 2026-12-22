@@ -10596,6 +10596,12 @@ memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-2
 memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-46-1-spec-writer.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-1-prompt-writer.md	30 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-1-prompt-writer.md	34624 bytes	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-1-prompt-writer.md	60 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	30 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	34624 bytes	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	60 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	127 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	144 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	4 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
