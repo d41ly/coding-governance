@@ -25,7 +25,7 @@ built, and you find the seams it should extend instead of new code beside them.
 
 Before any search, read the house index whole: the libraries, canonical copies, symbols and callers,
 gate legs, bug classes, dossier seams and reuse entries this house already has. Where your task hands
-it, in its `### house-index` block or as a file it names, read that copy and do not run the program.
+it, in its `### house-index` block or as a file it names, read that copy instead.
 Otherwise run the codebase-map kit's `house_index.py` once from the repository root, with a timeout of
 at least three minutes; where none is installed, say so in `evidence` and search without it. Then
 follow the index's `## Steps` in order: sketch, census, and search every sketched piece.
