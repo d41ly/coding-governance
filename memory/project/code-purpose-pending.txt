@@ -702,6 +702,7 @@ skills/session-kickoff/manifest-check.sh::add_feed_event	none	1	a052fc6b1c3de8f6
 skills/session-kickoff/manifest-check.sh::add_feed_sightings	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::add_record_events	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+skills/session-kickoff/manifest-check.sh::check_card_recall	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
 skills/session-kickoff/manifest-check.sh::check_card_route	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::check_dir_lock_stale	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::check_feed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -766,6 +767,7 @@ skills/session-kickoff/manifest-check.test.sh::write_card_store	none	1	2a8455a8a
 skills/session-kickoff/manifest-check.test.sh::write_load_cap	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 skills/session-kickoff/manifest-check.test.sh::write_load_policy	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 skills/session-kickoff/manifest-check.test.sh::write_manifest	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+skills/session-kickoff/manifest-check.test.sh::write_recall_card	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
 tools/branch-reconcile/adopt-branch-reconcile.sh::check_old_render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/adopt-branch-reconcile.sh::check_render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/adopt-branch-reconcile.sh::render_skill	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1000,6 +1002,7 @@ tools/codebase-map/house_index.py::run_fixture.add_result	none	1	bbd21cf67e732ec
 tools/codebase-map/house_index.py::write_files	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/house_index.py::write_fixture_commit	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/map_diff.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/codebase-map/map_diff.py::measure_stale_records.read_rows	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
 tools/codebase-map/map_diff.py::read_anchor_hashes.read_hashes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/map_extractors.py::all_inventories	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/map_extractors.py::inventory_ids	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1048,6 +1051,9 @@ tools/codebase-map/selftest.py::test_glob_brackets_fail_loud_and_escape_works	no
 tools/codebase-map/selftest.py::test_house_index_fixtures.run_plant	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/selftest.py::test_install_prefix_resolution.tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_parse_contract	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/codebase-map/selftest.py::test_record_staleness.read_lines	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
+tools/codebase-map/selftest.py::test_record_staleness.run_git	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
+tools/codebase-map/selftest.py::test_record_staleness.write_commit	none	1	bff333d4c6059da693c09367b3f6f95c2f2e53e7	seeded
 tools/codebase-map/selftest.py::test_remedy_paths_are_real.run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_renders_round_trip_and_determinism	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_reuse_shared_primitives	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
