@@ -297,7 +297,7 @@ The seams extended are runlog's transcript scanner, `_scan_user` and `_scan_reco
 (`tools/runlog/extract.py:678`, `:718`), with its closed `KINDS` list (`:46-47`) and its
 `_read_result_text` lead (`:619`), its label function `_derive_label` and its sibling-verb runner
 `run_kit_verb`; and the agent ledger's reader and writer, `load_agent_transcript` and
-`print_agent_lines` (`tools/roles/handoff.py:626`, `:808`), beside `load_session_calls` (`:576`),
+`print_agent_lines` (`tools/roles/handoff.py@87614dda:626`, `:808`), beside `load_session_calls` (`:576`),
 unchanged, whose `NOTIFICATION_RE` (`:125`) already finds the notification block the notice rides in; and
 runlog's verb table (`tools/runlog/runlog.py:497-564`), which takes S4's `notices` as it takes
 `turns`. `python
