@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands
 
-**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
+**Status:** INPROGRESS · rev-3 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -33,9 +33,10 @@ ruling at kickoff).
   as the control, at `HEAD` in the R worktree after a forced checkout and `git clean -fdx`, under R's
   ceiling for its row. The control runs only when the tracked tree equals `HEAD`
   (`git diff --quiet HEAD`); otherwise the leg reads OWN, `green at R; the tracked tree differs from
-  HEAD, so no clean commit holds what L ran`. When `HEAD` is R the R run is the control, nothing runs
-  twice, and the reason reads `green at R, which is its own commit, in a clean checkout, …`. Green: ENVIRONMENT, `green at R and at its own commit <sha8> in a clean checkout, so
-  content this commit does not hold makes it red`. Red: OWN, `green at R and red at its own commit
+  HEAD, so no clean commit holds what L ran`. It runs on L's own branch when L has one, with `HEAD`
+  at R as well, because a leg can be green on any detached `HEAD` and red on its branch. Green:
+  ENVIRONMENT, `green at R and at its own commit <sha8> in a clean checkout, so content this commit
+  does not hold makes it red`. Red: OWN, `green at R and red at its own commit
   <sha8> in a clean checkout`. A control past its ceiling reads OWN saying so. A wall cut reads DEAD
   PROBE `cut by the wall`, as every R run does. Observed by AC1 and AC2.
   **Readers:**
@@ -123,11 +124,12 @@ same trust a green bar gives a flaky leg, and the line names it every time.
 
 - **AC1** — When a one-leg fixture whose leg reds while an untracked `junk/x` exists is committed
   clean and its bar runs with R at `HEAD~1`, the leg reads `ENVIRONMENT · green at R and at its own
-  commit`. With R at `HEAD` it reads `ENVIRONMENT · green at R, which is its own commit`. With
+  commit`. With R at `HEAD` it reads the same. With
   `junk/x` committed it reads `OWN · green at R and red at its own commit`. The existing `greenr`
   leg, whose tracked tree is dirty, reads `OWN · green at R; the tracked tree differs from HEAD`.
   Red when: the control is removed, so the untracked leg reads `OWN · green at R` (observed against
-  BASE first); the clean-tree check is dropped (the dirty leg reads ENVIRONMENT).
+  BASE first); the clean-tree check is dropped (the dirty leg reads ENVIRONMENT); the control runs on a
+  detached `HEAD`, so a leg green on any detached `HEAD` reads ENVIRONMENT and not OWN.
 - **AC2** — When the same fixture carries a second red leg that reads INHERITED, sorted after the
   ENVIRONMENT leg, that leg still reads INHERITED, and one worktree is registered after the run.
   Red when: the return to R still runs after INHERITED only, so the second leg runs at `HEAD`.
@@ -164,6 +166,8 @@ none
   row's `blocks` instead of a verdict list. A leg the attribution cache holds green at R takes the same
   control. The control runs on L's own branch, not detached, and also when R is HEAD: a leg that
   passes on any detached HEAD (the fixture of TOOL-dEarlyRed-9 AC7) would otherwise clear its own red.
+- rev-3 · 2026-12-22 · S1, AC1: the control runs with R at `HEAD` too, on L's branch, as built. Both had
+  described a shortcut, reading `green at R, which is its own commit`, that no code holds (closing review id 8).
 
 ## 10. Reuse audit
 

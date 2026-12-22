@@ -183,37 +183,25 @@ git merge-base --is-ancestor "$SHA" "$PM_LANDED" 2>/dev/null \
 # >>> read_declared_gate_cmd -- canonical copy: .githooks/pre-push; the run-gates kit's post-merge.sh carries it byte-identical (gated)
 # read_declared_gate_cmd <conf text> — the GATE_CMD a `.unattended.conf` declares, PARSED and never
 # sourced (TOOL-cFencedWalk-7). Sets DG_CMD to the last `GATE_CMD=` value, empty when none is
-# declared, and returns 0; or sets DG_WHY naming the line and returns 1. A value is admitted in three
-# shapes only, each one sourcing reads identically: a double-quoted string with no `$`, backtick,
-# backslash or `"` inside, a single-quoted string, or one unquoted word of `[A-Za-z0-9_./:-]`. A
-# trailing ` # comment` is dropped first. Any other `GATE_CMD=` value, a line naming GATE_CMD in any
-# other shape, and a line sourcing another file refuse: the unattended driver SOURCES this file, so a
-# shape this parser does not apply is one where the two could read different bars.
+# declared, and returns 0; or sets DG_WHY naming the line and returns 1. The unattended driver SOURCES
+# this file, so a conf is admitted only where the two must agree (TOOL-cFencedWalk-10): every line that
+# is neither blank nor a comment is ONE column-0 assignment of a value sourcing reads literally, which is
+# a double-quoted string with no `$`, backtick, backslash or `"` inside, a single-quoted string, or one
+# unquoted word, then at most a comment. Whatever key a line sets, any other line refuses: an `if`, a
+# heredoc, a continuation or an `eval` can move GATE_CMD with no line this reader could tell it by.
 read_declared_gate_cmd() {
-  local line v
+  local line v re='^([A-Za-z_][A-Za-z0-9_]*)=("[^"$`\\]*"|'"'[^']*'"'|[A-Za-z0-9_./:,@%+=-]*)([[:space:]]+#.*|[[:space:]]*)$'
   DG_CMD=""; DG_WHY=""
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
-    if [[ "$line" =~ ^[[:space:]]*(\.|source)([[:space:]]|$) ]]; then
-      DG_WHY="a line of .unattended.conf sources another file, which this reader never reads: $line"; return 1
+    if ! [[ "$line" =~ $re ]]; then
+      DG_WHY="a line of .unattended.conf is in a shape this reader does not apply: $line"; return 1
     fi
-    case "$line" in
-      GATE_CMD=*)
-        v=${line#GATE_CMD=}
-        v=${v%%[[:space:]]#*}
-        while [ "${v% }" != "$v" ] || [ "${v%$'\t'}" != "$v" ]; do v=${v%?}; done
-        if [[ "$v" =~ ^\"[^\"\$\`\\]*\"$ ]] || [[ "$v" =~ ^\'[^\']*\'$ ]]; then
-          v=${v:1:${#v}-2}
-        elif ! [[ "$v" =~ ^[A-Za-z0-9_./:-]*$ ]]; then
-          DG_WHY="a line of .unattended.conf names GATE_CMD in a shape this reader does not apply: $line"; return 1
-        fi
-        DG_CMD=$v ;;
-      *)
-        if [[ "$line" =~ (^|[^A-Za-z0-9_])GATE_CMD([^A-Za-z0-9_]|$) ]]; then
-          DG_WHY="a line of .unattended.conf names GATE_CMD in a shape this reader does not apply: $line"; return 1
-        fi ;;
-    esac
+    [ "${BASH_REMATCH[1]}" = GATE_CMD ] || continue
+    v=${BASH_REMATCH[2]}
+    case "$v" in \"*|\'*) v=${v:1:${#v}-2} ;; esac
+    DG_CMD=$v
   done <<< "$1"
   return 0
 }

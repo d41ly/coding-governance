@@ -3115,6 +3115,15 @@ n=$((n+1))
 aehout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD)
 check_attr_line "$aehout" "env leg" "ENVIRONMENT · green at R and at its own commit" \
   "TOOL-cFencedWalk-1 AC1 with R at HEAD the control still runs, on the branch"
+# TOOL-cFencedWalk-10 AC5 — THE OUTRUN WARNING COUNTS THE CONTROL. One red leg of a 1000 s ceiling under
+# a 1600 s wall: once it fits with 600 s to spare, twice it does not, so only the doubled sum warns.
+AO="$AT/ao"; build_env_fixture "$AO"
+printf '[\n  {"name": "env leg", "argv": ["bash", "fe/u.sh"], "ceiling": 1000}\n]\n' > "$AO/$ATL"
+( cd "$AO" && git add -A && git commit -qm "a ceiling" ) >/dev/null 2>&1
+aoout=$(run_attr_bar "$AO" GATE_ATTRIBUTE=HEAD GATE_WALL=1600)
+n=$((n+1))
+[[ $aoout == *'bound 1000s, the sum of their R ceilings — it can outrun the '* ]] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-10 AC5 a wall between one and two times the bound printed no outrun warning"; grep -F 'attributing red legs' <<<"$aoout" | sed 's/^/    /'; fail=1; }
 # AC3 — only the ENVIRONMENT leg red, on a tree whose porcelain is empty (junk/ is ignored): under
 # own-only the inherited-green stamp is written and names it.
 ( cd "$AE" && git rm -q own/z && git commit -qm "L drops own/z" ) >/dev/null 2>&1

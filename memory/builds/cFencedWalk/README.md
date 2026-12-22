@@ -71,7 +71,7 @@ ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands](spec/2026-10-13-spec-TOOL-cFencedWalk-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
+| [TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands](spec/2026-10-13-spec-TOOL-cFencedWalk-1.md) | — | 2 | INPROGRESS | rev-3 | 2026-12-22 |
 | [TOOL-cFencedWalk-10 — the port's closing review: the conf reader admits plain assignments alone, three branches gain the arm they lacked, and two records say what was built](spec/2026-12-22-spec-TOOL-cFencedWalk-10.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 | [TOOL-cFencedWalk-2 — an unset GOV_GATE_CMD defaults to the GATE_CMD the pushed tip declares, at the hook and at the post-merge bar](spec/2026-10-13-spec-TOOL-cFencedWalk-2.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-3 — the memory-tree scaffold seeds its registries from this tree's files, never from a nested checkout's](spec/2026-10-13-spec-TOOL-cFencedWalk-3.md) | — | 1 | INPROGRESS | rev-2 | 2026-10-13 |
@@ -80,7 +80,7 @@ ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 
 | [TOOL-cFencedWalk-8 — the closing review's minors: every reader of the landable set names ENVIRONMENT, its two guards are tested, and the fixture and the cost line follow](spec/2026-10-13-spec-TOOL-cFencedWalk-8.md) | — | 2 | INPROGRESS | rev-1 | 2026-10-13 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 4 record folder(s).
+Records: 10 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -107,7 +107,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | briefs | `2026-12-22-prompt-TOOL-cFencedWalk-1-port-brief.md`, `2026-10-13-prompt-TOOL-cFencedWalk-1-brief.md` |
 | reviews | `2026-12-22-review-TOOL-cFencedWalk-1-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-10-13-review-TOOL-cFencedWalk-1-2-3-4-diff-review-round1.md` (CLEAN WITH FIXES) |
 | override | `2026-12-22-build-TOOL-cFencedWalk-10-override-2.md`, `2026-12-22-build-TOOL-cFencedWalk-1-override-1.md` |
-| widen | `2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md` |
+| widen | `2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md`, `2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md` |
 | logs | `2026-12-22-build-TOOL-cFencedWalk-1-2-port-ledger.md`, `2026-10-14-build-TOOL-cFencedWalk-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/cFencedWalk/card` |

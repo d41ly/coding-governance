@@ -1324,6 +1324,11 @@ def run_fixture_route():
         for leg, route in want.items():
             if got.get(leg) != route:
                 bad.append(f"leg {leg} routed {got.get(leg)}, planted to read {route}")
+        # The class too: one dropped from CLASSES reads `-` and can keep its route (TOOL-cFencedWalk-10).
+        classes = {f[0]: f[1] for f in read_routing(run)}
+        for row in att:
+            if classes.get(row[0]) != row[1]:
+                bad.append(f"leg {row[0]} classed {classes.get(row[0])}, planted {row[1]}")
         if len(got) != 7:
             bad.append(f"the routing record holds {len(got)} rows and the verdict counts 7 failed")
         if rc != 0:

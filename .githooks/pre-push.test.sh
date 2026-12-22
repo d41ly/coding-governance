@@ -2829,7 +2829,7 @@ BG_OUT=$(env -u GOV_GATE_CMD_TEST -u GOV_GATE_CMD -u GATE_RUN_ID GATE_SELFTESTS=
 case "$BG_RC|$([ -e "$_fw7_s" ] && echo touched)|$BG_OUT" in
   0\|*) bad "cFencedWalk-7 AC1 a push of a commit that is not checked out landed: $BG_OUT" ;;
   *"|touched|"*) bad "cFencedWalk-7 AC1 the hook RAN the pushed commit's .unattended.conf: the sentinel exists" ;;
-  *"names GATE_CMD in a shape this reader does not apply"*) ok "cFencedWalk-7 AC1 a sourcing-only conf line is refused by shape and never run" ;;
+  *"is in a shape this reader does not apply"*) ok "cFencedWalk-7 AC1 a sourcing-only conf line is refused by shape and never run" ;;
   *) bad "cFencedWalk-7 AC1 expected a shape refusal and no sentinel, got rc $BG_RC: $BG_OUT" ;;
 esac
 printf 'GATE_CMD=bash red-bar.sh\n' > .unattended.conf
@@ -2837,7 +2837,7 @@ git add -A >/dev/null 2>&1; git commit -qm "an unquoted declaration" >/dev/null 
 run_bg_push
 case "$BG_RC|$BG_OUT" in
   0\|*) bad "cFencedWalk-7 AC1 an unquoted declaration landed: $BG_OUT" ;;
-  *"names GATE_CMD in a shape this reader does not apply: GATE_CMD=bash red-bar.sh"*) ok "cFencedWalk-7 AC1 an unquoted GATE_CMD is refused by shape" ;;
+  *"is in a shape this reader does not apply: GATE_CMD=bash red-bar.sh"*) ok "cFencedWalk-7 AC1 an unquoted GATE_CMD is refused by shape" ;;
   *) bad "cFencedWalk-7 AC1 an unquoted GATE_CMD must be refused naming its line, got rc $BG_RC: $BG_OUT" ;;
 esac
 # TOOL-cFencedWalk-7 AC2 — ONE PARSER, AND IT READS WHAT SOURCING READS. The marked regions of the hook
@@ -2873,10 +2873,43 @@ refuse|  GATE_CMD="bash x.sh"
 refuse|. ./gate.conf
 refuse|source gate.conf
 refuse|GATE_CMD="bash x.sh"; echo x
-refuse|GATE_CMD="bash x.sh #not a comment"
+refuse|printf -v GATE_CMD %s x.sh
+refuse|_k=GATE_ eval "${_k}CMD=x.sh"
+refuse|builtin source gate.conf
+refuse|OTHER=a GATE_CMD=x.sh
+admit|OTHER='a b' # GATE_CMD=x.sh
+admit|GATE_CMD="bash x.sh #not a comment"
 FW7CORPUS
 [ -z "$_fw7_bad" ] && ok "cFencedWalk-7 AC2 over the corpus the parser admits only what sourcing reads identically" \
   || bad "cFencedWalk-7 AC2 the parser and sourcing disagree:$_fw7_bad"
+# TOOL-cFencedWalk-10 AC1 — WHOLE CONFS, since a line-by-line corpus cannot see a split that spans lines.
+# In each the parser of a4fa0146 read one bar and sourcing another. AC2 — and the two
+# real confs, this repository's and the shipped example, are admitted with their declaration.
+_fw10_bad=""; _fw10_n=0
+for _l in $'if false; then\nGATE_CMD="bash a.sh"\nfi' $': <<\'X\'\nGATE_CMD=a.sh\nX' $'echo \\\nGATE_CMD=a.sh' \
+          $'GATE_CMD="bash a.sh"\nif [ -n "${FW10_CI:-}" ]; then\nGATE_CMD="bash b.sh"\nfi' \
+          $'GATE_CMD="bash a.sh"\neval "GATE""_CMD=b.sh"' $'X="\nGATE_CMD=a.sh\n"'; do
+  _fw10_n=$((_fw10_n + 1))
+  ( eval "$_fw7_h"; read_declared_gate_cmd "$_l" ) >/dev/null 2>&1 && _fw10_bad="$_fw10_bad [conf $_fw10_n admitted]"
+done
+for _l in .unattended.conf "$(git -C "$SRC" ls-files '*.unattended.conf.example' | head -1)"; do
+  [ -f "$SRC/$_l" ] || continue
+  _pv=$( eval "$_fw7_h"; read_declared_gate_cmd "$(<"$SRC/$_l")" || printf 'refused: %s' "$DG_WHY"; printf '%s' "$DG_CMD" )
+  _sv=$(sed -n 's/^GATE_CMD="\(.*\)"$/\1/p' "$SRC/$_l")
+  [ -n "$_sv" ] && [ "$_pv" = "$_sv" ] || _fw10_bad="$_fw10_bad [$_l parser '$_pv' declared '$_sv']"
+done
+[ -z "$_fw10_bad" ] && ok "cFencedWalk-10 AC1/AC2 $_fw10_n confs whose lines move GATE_CMD out of sight refuse, and the real ones are read" \
+  || bad "cFencedWalk-10 AC1/AC2 whole confs:$_fw10_bad"
+# TOOL-cFencedWalk-10 AC3 — A CONF THAT DECLARES THE KIT'S OWN RUNNER, this repository's shape and the
+# shipped example's, leaves the runner the DEFAULT bar: it runs, and the hook names no declared bar.
+printf 'GATE_CMD="%s"\n' "$BG_RUNNER" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "declare the runner itself" >/dev/null 2>&1
+: > "$BG_MARK"; run_bg_push
+case "$BG_RC|$(read_bg_marks)|$BG_OUT" in
+  *"so the bar is the GATE_CMD"*) bad "cFencedWalk-10 AC3 a conf naming the runner was read as another bar: $BG_OUT" ;;
+  "0|1|"*) ok "cFencedWalk-10 AC3 a conf naming the runner leaves it the default bar" ;;
+  *) bad "cFencedWalk-10 AC3 expected the runner to run once and land, got rc $BG_RC, $(read_bg_marks) run(s): $BG_OUT" ;;
+esac
 cd "$pfx_home" || exit 2
 
 # AC1 (TOOL-dWitnessedBar-4 AC6) — a green push leaves no record of the hook's own: the runner writes

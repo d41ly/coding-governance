@@ -738,9 +738,11 @@ hook's default since `TOOL-cFencedWalk-2`, else `bash <kit>/run-gates.sh`) and r
 file apply: `GOV_GATE_CMD`, `GATE_SELFTESTS` and `GOV_PYTHON`, and a line naming `GOV_GATE_CMD` in
 any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. The `.unattended.conf` declaration
 is read by the hook's own parser, `read_declared_gate_cmd`, carried here byte-identical and never
-sourcing the file (`TOOL-cFencedWalk-7`): a `GATE_CMD=` value is admitted double-quoted with no `$`,
-backtick or backslash inside, single-quoted, or as one bare word, and any other line naming
-`GATE_CMD`, or one sourcing another file, refuses on both sides. Every knob `PM_SCRUB` in
+sourcing the file (`TOOL-cFencedWalk-7`). Every line there that is neither blank nor a comment must be
+one plain `NAME=value` at column 0, the value double-quoted with no `$`, backtick or backslash inside,
+single-quoted, or one bare word. Any other line, whatever key it sets, refuses on both sides
+(`TOOL-cFencedWalk-10`). A conf that must compute a value names this kit's runner as `GOV_GATE_CMD` in
+`gate-env.sh`, the one bar that needs no declaration. Every knob `PM_SCRUB` in
 `post-merge.sh` lists is dropped and named on one `post-merge: not honoured from the environment:`
 line: the caller's `GIT_DIR` family, interpreter knobs, arm seams, the reuse modes, `GATE_RUN_ID`,
 `GATE_TURNSTILE_HOLDER`, and every knob the pre-push hook scrubs or clears for a bar, which the gov

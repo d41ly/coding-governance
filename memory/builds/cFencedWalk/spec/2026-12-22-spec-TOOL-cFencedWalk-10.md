@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-22-build-TOOL-cFencedWalk-10-override-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-override-2.md) | override | — |
+| [2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md) | widen | — |
 
 <!-- /gen:spec-records -->
 
@@ -57,7 +58,8 @@ keeps it as text, and the expression reads it the same way, so that corpus row b
 
 The cost is that a conf holding any other shape refuses every default-branch push that has no
 `GOV_GATE_CMD`, whatever key the line sets. The refusal names the line and the two ways out: write it as
-a plain assignment, or set `GOV_GATE_CMD` in `.githooks/gate-env.sh`. This repository's conf and the
+a plain assignment, or name the kit's runner as `GOV_GATE_CMD` in `.githooks/gate-env.sh`. Any other
+`GOV_GATE_CMD` is compared with the declaration, so it meets the same refusal. This repository's conf and the
 shipped example hold no such line.
 
 ### Files touched (estimate)
@@ -105,7 +107,7 @@ shipped example hold no such line.
 
 ## 7. Gates
 
-`pre-push self-test` · `run-gates canary` · `run-gates evidence` · `memory hygiene`
+`pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `pre-push run-log line` · `run-gates canary` · `run-gates evidence` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene`
 
 New arm: .githooks/pre-push.test.sh · covers AC1 AC3 · the reader of a4fa0146, and a comparison with the runner dropped · none
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC3 · the same comparison dropped from post-merge · its assertion floor

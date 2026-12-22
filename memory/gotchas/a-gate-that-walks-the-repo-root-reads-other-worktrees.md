@@ -79,7 +79,7 @@ The survey at `e5a3c791` (`TOOL-cFencedWalk-4`), 66 hits:
 | `tools/codebase-map/map_lib.py@7a00bd27:682` | the root, on the fallback when `git ls-files` fails | yes, outside `.claude/`, which it prunes | commit: `TOOL-cFencedWalk-5` |
 | `tools/codebase-map/map_lib.py@7a00bd27:769` | each top-level directory the symbol list names | only if one is `.claude/` | commit, for a ranking |
 | `tools/playbook/check_layers.py@ba8f4093:189` | the root, only where it holds no `.git` | no linked worktree: an export has none | the disk, there being no commit |
-| `tools/memory-tree/adopt-memory-tree.sh@8e76db98:846`, `:848` | the root, at scaffold time | no: nested checkouts are cut since `TOOL-cFencedWalk-3` | the tree before its first commit |
+| `tools/memory-tree/adopt-memory-tree.sh@8e76db98:846`, `:849` | the root, at scaffold time | no: nested checkouts are cut since `TOOL-cFencedWalk-3` | the tree before its first commit |
 | `tools/check-spec-tokens.py@1b87dc32:2512` | one build's `spec/` | no | disk: uncommitted siblings |
 | `tools/drift-audit/drift_report.py@929b016e:1034`, `:1479` | `<memory root>/builds/*/spec/` | no | commit |
 | `tools/govkit/docs_leg.py@fe1c6faf:486`, `:575`, `:987` | `help/` | no | commit |
