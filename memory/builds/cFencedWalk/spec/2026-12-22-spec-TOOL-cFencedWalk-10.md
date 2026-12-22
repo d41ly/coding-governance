@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-cFencedWalk-10-override-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-override-2.md) | override | — |
 | [2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md](../build/2026-12-22-build-TOOL-cFencedWalk-10-widen-2.md) | widen | — |
+| [2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md](../build/2026-12-23-build-TOOL-cFencedWalk-10-red-fix-1.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 
