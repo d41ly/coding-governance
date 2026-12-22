@@ -37,7 +37,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
 ids TOOL-aCountedHours-27 TOOL-aCountedHours-28
@@ -47,10 +47,10 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28
 |---|---|---|---|---|---|
 | [TOOL-aCountedHours-25 — a direct spawn starts from its marker line and one pointer line](spec/2026-12-22-spec-TOOL-aCountedHours-25.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
 | [TOOL-aCountedHours-26 — the prompt writer renders the next role's prompt and returns the two lines that start it](spec/2026-12-22-spec-TOOL-aCountedHours-26.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-22 |
-| [TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts](spec/2026-12-22-spec-TOOL-aCountedHours-27.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts](spec/2026-12-22-spec-TOOL-aCountedHours-27.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 40 bound to this build, across 3 record folder(s).
+Records: 41 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-aCountedHours-25-fold.md`, `2026-12-22-prompt-TOOL-aCountedHours-25-brief.md` and 25 more under prompts/ |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-26-deviation-7.md`, `2026-12-22-build-TOOL-aCountedHours-26-deviation-6.md` and 5 more under build/ |
-| widen | `2026-12-22-build-TOOL-aCountedHours-25-widen-2.md`, `2026-12-22-build-TOOL-aCountedHours-25-widen-1.md` |
+| widen | `2026-12-22-build-TOOL-aCountedHours-26-widen-3.md`, `2026-12-22-build-TOOL-aCountedHours-25-widen-2.md` and 1 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-26-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-25-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 24 open |

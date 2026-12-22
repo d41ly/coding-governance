@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
 
 <!-- gen:spec-records -->
 

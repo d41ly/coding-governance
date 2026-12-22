@@ -30,7 +30,7 @@ tools/roles/handoff.py` and `--read TOOL-aCountedHours-25`.
   `gov-prompt-writer`, and 2 with the last line `rule — frame-caller` for no type, `gov-builder` and
   `general-purpose`. `render`, `check`, two `grep` calls and a `git commit` message holding the words exited 0. The
   base hook met none of the 27 refusals.
-- AC7 — `roles_lib.check_return` — no defect on the spawn-only return. The `load-set` note read 6137 bytes of 6144
+- AC7 — `roles_lib.check_return` — no defect on the spawn-only return. The `load-set` note read 6137 bytes (PINNED 2026-12-22) of 6144
   (PINNED at the pass), and the `grep` over the agent file printed 3.
 - AC8 — `### reads` — the guard exited 0 on the writer's prompt and on the builder's, both rendered with `--read`, and
   the builder's task held the heading and the key.
