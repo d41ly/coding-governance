@@ -20403,6 +20403,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_receipt_homes",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
+    },
+    {
       "id": "derive_receipt_miss",
       "kind": "function",
       "file": "tools/check-wiring.sh"

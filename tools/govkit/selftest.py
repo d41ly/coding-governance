@@ -6051,8 +6051,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     file hits.
     TOOL-dFurnishedOrders-36 AC1: nor a kit's own suites, on a third target whose receipt names none of them. The
     failing case: the suite subtraction dropped, so the suite hits.
-    TOOL-dFurnishedOrders-40 AC1 AC2 AC3: a kit home is the one gov declares, never where a receipt row landed.
-    The failing case: each row's directory taken as a home, the root included, which hides the adopter's suite.
+    TOOL-dFurnishedOrders-40 AC1 AC2 AC3: a kit home is never where a receipt row landed. The failing case: each
+    row's directory taken as a home, the root included, which hides the adopter's suite.
+    TOOL-dFurnishedOrders-43 AC1 AC2: a kit home is where `apply` lands gov's home of that kit. The failing case:
+    gov's home put under the target's prefix, which hides an adopter's suite at gov's own layout path.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6147,7 +6149,7 @@ def check_retired_args_step(tmp: pathlib.Path,
           w.returncode == 1 and broken.as_posix() in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
     step_py = shipped
 
-    kit, suite_call = f"{PFX}{KIT_NAMES['workflows']}", '// unattended-unit.js\n{"checklist": "CK", "prebuild": true}\n'
+    kit, suite_call = f"{PFX}review-harness", '// unattended-unit.js\n{"checklist": "CK", "prebuild": true}\n'
     rows = [{"path": f"{kit}/unattended-unit.js", "role": "engine", "kit": "review-harness"},
             {"path": "seeded.conf", "role": "seed", "kit": "review-harness"}]
     t = build_target(tmp, None, "ra-suites", {
@@ -6176,30 +6178,48 @@ def check_retired_args_step(tmp: pathlib.Path,
     landed = [rows[0], {"path": "pyproject.toml", "role": "merged", "kit": "pytest-parallel-guardrails"},
               {"path": ".process-monitor.conf", "role": "seed", "kit": "process-monitor"}]
     flat = [{"path": "check-wiring.sh", "role": "engine", "kit": "check-wiring"}]
+    capped = {"path": f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", "role": "engine", "kit": "agent-cap"}
     outside = ".claude/workflows"
     moved = [{"path": f"{outside}/drift-audit-code.js", "role": "engine", "kit": "review-harness"}]
     for ac, prefix, held_rows, mine, suites, why in (
-            ("AC1", PFX or ".", landed, "scripts/run.test.sh", 1, "merged and seed rows landed at the root"),
-            ("AC2", ".", flat, "mine.test.sh", 0, "a flat entry is installed at the root"),
-            ("S3", "vendor", [{**flat[0], "path": "vendor/check-wiring.sh"}], "vendor/mine.test.sh", 0,
+            ("40 AC1", PFX or ".", landed, "scripts/run.test.sh", 1, "merged and seed rows landed at the root"),
+            ("43 AC1", PFX or ".", [*landed, capped], f"{PFX}{KIT_NAMES['workflows']}/run.test.sh", 1,
+             "it sits where gov homes a kit `apply` lands elsewhere"),
+            ("40 AC2", ".", flat, "mine.test.sh", 0, "a flat entry is installed at the root"),
+            ("40 S3", "vendor", [{**flat[0], "path": "vendor/check-wiring.sh"}], "vendor/mine.test.sh", 0,
              "a flat entry is installed at that prefix"),
-            ("S3-root", ".", flat, f"{PFX}mine.test.sh", 0, "a flat entry's home in gov is a directory of that name"),
-            ("AC3", PFX or ".", moved, f"{outside}/mine.test.sh", 0, "a kit's row landed beside it")):
+            ("40 S3-root", ".", flat, f"{PFX}mine.test.sh", 0, "a flat entry's home in gov is a directory of that name"),
+            ("40 AC3", PFX or ".", moved, f"{outside}/mine.test.sh", 0, "a kit's row landed beside it")):
         files = {r["path"]: "" for r in held_rows}
         if suites:
             files[f"{kit}/unattended-build.test.sh"] = suite_call
-        t = build_target(tmp, None, f"ra-home-{ac.lower()}", {
+        t = build_target(tmp, None, f"ra-home-{ac.lower().replace(' ', '-')}", {
             **files, ".governance/install.json": json.dumps({"prefix": prefix, "files": held_rows}), mine: call})
         w = run_step("witness", "checklist")
-        check(f"[dFO-40 {ac}] an adopter's suite is named, and it alone, though {why}",
+        check(f"[dFO-{ac}] an adopter's suite is named, and it alone, though {why}",
               w.returncode == 1 and f"{mine}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout
               and f"{suites} kit suite(s)" in w.stdout, w.stdout + w.stderr)
-        if ac == "AC2":
+        if ac == "40 AC2":
             write_tracked(".governance/deploy.toml", '[kit.check-wiring]\nprefix = "a b"\n')
             w = run_step("witness", "checklist")
             check("[dFO-40 AC2] a prefix the engine refuses refuses the step, naming its key, before any scan",
                   w.returncode == 1 and "kit.check-wiring.prefix" in w.stderr and "scanned" not in w.stdout,
                   w.stdout + w.stderr)
+
+    want = {"memory-recall": ["scripts/recall"], "agent-cap": [f"{PFX}{KIT_NAMES['hooks']}"],
+            "playbook-render": [f"{PFX}{KIT_NAMES['playbook']}"], "review-harness": [f"{PFX}review-harness"],
+            "check-wiring": [], "no-such-kit": []}
+    t = build_target(tmp, None, "ra-homes", {f"{home}/held": "" for found in want.values() for home in found})
+    probe = ("import json, pathlib, runpy, sys\nstep, gov, t, rows, deploy = sys.argv[1:]\n"
+             "print(json.dumps(runpy.run_path(step)['derive_receipt_homes'](\n"
+             "    pathlib.Path(gov), pathlib.Path(t), json.loads(rows), json.loads(deploy))))\n")
+    p = subprocess.run([sys.executable, "-I", "-c", probe, str(step_py), str(GOV_ROOT), str(t),
+                        json.dumps({"files": [{"kit": eid} for eid in want]}),
+                        json.dumps({"prefix": PFX or ".", "kit": {"memory-recall": {"kit": "scripts/recall"}}})],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("[dFO-43 AC2] each receipt kit's homes are the directories `apply` lands it at, a per-kit `kit` and a rule's "
+          "own `to` followed, and a flat entry and a kit gov does not know answer none",
+          p.returncode == 0 and json.loads(p.stdout) == want, p.stdout + p.stderr)
 
 
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============

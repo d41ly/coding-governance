@@ -24,10 +24,10 @@ gov's own kit source, everything under the tool root govkit's `derive_tool_root`
 THE KIT SUITES (TOOL-dFurnishedOrders-36) spell the retired keys on purpose, and `apply` withholds them, so
 no receipt row names one. Under a kit home, every `*.test.sh` and every name gov's descriptor of that kit
 lists as `project-owned` leaves the scan. A kit home is a directory holding a tracked `kit.toml` or, on a
-target read by its receipt, the `home` gov's descriptor of each row's kit declares, under the prefix
-govkit's `target_context` answers for that kit (TOOL-dFurnishedOrders-40). Where a row landed is no home: a
-merged block or a seed lands at the root. Nor is the target's own root or a flat entry's prefix, since
-either would hide every suite the adopter wrote there.
+target read by its receipt, each directory `apply` lands that kit's gov home at, read through the kit's own
+destination rules (`derive_receipt_homes`, TOOL-dFurnishedOrders-43). Where a row landed is no home: a
+merged block or a seed lands at the root. Nor is the target's own root or a kit's prefix, since either would
+hide every suite the adopter wrote there.
 
 A FILE HITS when it names `unattended-unit.js` and spells the key as an object key, quoted or not, or,
 for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`.
@@ -40,6 +40,7 @@ which on a target read by its receipt is only one in a `*.test.sh` or under a wi
 of a receipt kit gov has no descriptor for, which are scanned.
 """
 
+import functools
 import importlib.util
 import json
 import os
@@ -62,8 +63,10 @@ REMEDIES = {
 VERBS = ("up", "down", "witness")
 
 
+@functools.lru_cache(maxsize=None)
 def load_module(name, path):
-    """A module imported by its path under `name`: the runner's `-I` drops this file's directory from `sys.path`."""
+    """A module imported by its path under `name`: the runner's `-I` drops this file's directory from `sys.path`.
+    Loaded once, so every caller catches the one `Refusal` class govkit raises."""
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
@@ -86,12 +89,33 @@ def read_memory_root(target):
 
 
 def read_kit_files(receipt):
-    """An adopter's installed kit files, the `files` rows of its receipt, each path to its kit's id; then the
-    receipt's own `prefix`, None where it holds none."""
+    """An adopter's installed kit files, the paths its receipt's `files` rows name; then the receipt itself."""
     doc = json.loads(receipt.read_text(encoding="utf-8"))
-    rows = doc.get("files") or []
-    return ({str(r["path"]): str(r.get("kit") or "") for r in rows if isinstance(r, dict) and r.get("path")},
-            doc.get("prefix"))
+    return {str(r["path"]) for r in doc.get("files") or [] if isinstance(r, dict) and r.get("path")}, doc
+
+
+def derive_receipt_homes(gov_root, target, receipt, deploy):
+    """`{kit id: [home, ...]}` for each kit the receipt's rows name: the directories of the target `apply` lands
+    that kit's gov home at, by the destination rules `apply` itself evaluates (TOOL-dFurnishedOrders-43). A flat
+    entry and a kit gov has no descriptor for answer none; the target's root, the kit's own prefix and a
+    directory the target does not hold are never homes. A prefix or `kit` the engine refuses raises its Refusal."""
+    govkit = load_module("gov_govkit", GOV / "govkit.py")
+    descs = govkit.read_shipped_descriptors(gov_root)
+    homes = {str(r["kit"]): [] for r in receipt.get("files") or [] if isinstance(r, dict) and r.get("kit")}
+    for eid in sorted(set(homes) & set(descs)):
+        desc, _src = descs[eid]
+        ctx = govkit.target_context(target, deploy, eid, desc)  # before the flat test, so a flat entry's is graded too
+        if desc.get("kind") == "flat":
+            continue
+        under, found = desc["home"] + "/", set()
+        for row in govkit.resolve_entry(gov_root, desc, ctx)["survivors"]:
+            src, dest = row["src"] or "", row["dest"]
+            tail = "/" + src[len(under):]
+            if src.startswith(under) and not row["miss"] and dest.endswith(tail):
+                found.add(posixpath.normpath(dest[:-len(tail)]))  # a root install spells a leading `./`
+        found -= {".", posixpath.normpath(ctx["prefix"])}
+        homes[eid] = sorted(h for h in found if (target / h).is_dir())
+    return homes
 
 
 def derive_call_sites(target, memory_root):
@@ -105,35 +129,27 @@ def derive_call_sites(target, memory_root):
     tracked = sorted(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p)
     # gov's own module, never the target's; one that does not load raises, so no scan runs on a guess
     govkit = load_module("gov_govkit", GOV / "govkit.py")
-    receipt, kit_files, prefix = target / ".governance" / "install.json", {}, None
-    # each kit home with that kit's directory under gov's tool root; a root `kit.toml` homes nothing
-    kit_homes = {(p[:-len("kit.toml")], p.split("/")[-2]) for p in tracked if p.endswith("/kit.toml")}
+    receipt, kit_files, doc = target / ".governance" / "install.json", set(), {}
+    # each kit home with that kit's directory in gov; a root `kit.toml` homes nothing
+    kit_homes = {(p[:-len("kit.toml")], GOV.parent / p.split("/")[-2]) for p in tracked if p.endswith("/kit.toml")}
     try:
         tool_root = govkit.derive_tool_root(target)
         homes, rule = (tool_root + "/" if tool_root else "",), "kit source %s/" % (tool_root or ".")
     except govkit.Refusal:
         if receipt.is_file():
-            homes, (kit_files, prefix), rule = (), read_kit_files(receipt), "receipt"
+            homes, (kit_files, doc), rule = (), read_kit_files(receipt), "receipt"
         else:
             homes, rule = tuple(home for home, _ in kit_homes), "kit.toml homes"
-    gov_kits = GOV.parent
     try:
         if kit_files:
             gov_root = govkit.repo_root()
-            gov_tools, descs = govkit.derive_tool_root(gov_root), govkit.read_shipped_descriptors(gov_root)
             answers = (target / ".governance" / "deploy.toml").is_file()
-            deploy = govkit.load_deploy(target) if answers else {"prefix": prefix}
-            for eid in sorted(set(kit_files.values()) & set(descs)):
-                desc, _ = descs[eid]
-                pfx = govkit.target_context(target, deploy, eid, desc)["prefix"]
-                if desc.get("kind") == "flat":
-                    continue  # its home is the prefix itself, the target's root on a root install: never a home
-                name = desc["home"].removeprefix(gov_tools + "/")  # as the descriptor spells it
-                home = posixpath.normpath(govkit.resolve_prefix_token("{prefix}/" + name, pfx))
-                if (target / home).is_dir():
-                    kit_homes.add((home + "/", name))
-        withheld = {home + n for home, name in kit_homes if (gov_kits / name / "kit.toml").is_file()
-                    for n in govkit.derive_withheld_names(gov_kits / name) if n}
+            deploy = govkit.load_deploy(target) if answers else {"prefix": doc.get("prefix")}
+            descs = govkit.read_shipped_descriptors(gov_root)
+            kit_homes |= {(home + "/", gov_root / descs[eid][0]["home"])
+                          for eid, found in derive_receipt_homes(gov_root, target, doc, deploy).items() for home in found}
+        withheld = {home + n for home, gov_kit in kit_homes if (gov_kit / "kit.toml").is_file()
+                    for n in govkit.derive_withheld_names(gov_kit) if n}
     except govkit.Refusal as e:
         raise ValueError(e) from e
     suite_homes = tuple(home for home, _ in kit_homes)
