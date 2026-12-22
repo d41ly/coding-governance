@@ -376,9 +376,9 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   for a session file that was edited, is never used.
 
 An agent's own text says what it trusts. Its role file's `verifies` names the inputs its job is to
-check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges; `verdict`, a
-red a tester judges; or `none`, for a role that acts on what it is handed. The `## Trust` block at the
-end of its role text states that, and two policy keys word it:
+check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
+probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
+it is handed. The `## Trust` block at the end of its role text states that, and two policy keys word it:
 
 - **`roles.trust`** is `keyed` by default: an agent acts on every keyed fact its work order hands it.
   Under `witnessed-only` it first re-checks a fact another agent claimed.
@@ -388,9 +388,17 @@ end of its role text states that, and two policy keys word it:
 Commit the key, then run `render_agents.py --write` for the agent files and
 `check-protocol-parity.test.sh --render` for the review harness, and start a new session.
 
-The `gov-tester` role judges a red the bar attributed to this build: the Test step hands it an OWN or
-blocking MIXED red, and it answers whether the code missed or the spec was wrong, with an outcome of
-`code-miss` or `spec-wrong`. It writes nothing. <!-- usage: agent:gov-tester -->
+The `gov-tester` role plays four acts, and its task names which: <!-- usage: agent:gov-tester -->
+
+- **Attribute a red.** The Test step hands it an OWN or blocking MIXED red, and it answers whether the code
+  missed or the spec was wrong: `code-miss` or `spec-wrong`.
+- **Answer the Test step's question.** It returns `answered`, with the answer and its evidence.
+- **Design a probe.** For a pinned probe it writes the method and the outcome that would make the probe
+  lose, before anything runs, and returns `designed`.
+- **Judge a claimed probe verdict.** It reads the recorded outputs and returns `judged`.
+
+It writes an experiment's files under the scratch path its task names, and nothing in the repository. A visual
+check needs a browser tool, which no harness grants it yet, so it designs one as unrunnable and says so.
 
 The `gov-reviewer` role reviews a spec set or a diff through one lens, read-only; it replaced the
 separate spec and diff reviewer roles, and both review stages spawn it. It writes nothing.
@@ -489,14 +497,26 @@ revision, reds the routed-commits leg at the close. The join does not see:
 - a build opened before the cutoff, which reads as it did, and whether a README's `opened:` date is
   true.
 
+## When a role asks for a probe
+
+Any role can ask for a test it was not handed. It returns `outcome: probe` with three fields: `subject`, what
+the probe is about; `question`, what it should settle; and `kind`, one of `verification`, `reproduction` or
+`experiment`. Every agent file shows this shape at the end of `## Return`, after the refusal. The return check
+refuses one with an empty field or another kind, naming the field, and the catalogue checker refuses a role
+file whose own `outcome` set holds `probe`.
+
+The driver then opens the probe with `probe.py trigger --cause raised --asker <the item> --subject <subject>`
+and pins it with the return's question and kind. The policy key `probe.raise` says whether a role may ask:
+where it refuses, no probe opens and the item goes on without one.
+
 ## When a role refuses its item
 
-Every role's return carries one more shape beside its own: the refusal. An agent that cannot do its
+Every role's return also carries the refusal. An agent that cannot do its
 item returns `outcome: refused` with three fields: `rule`, the name of the rule that refused; `remedy`,
 one line saying what would let the item go on; and `actor`, who can perform that remedy: `self`, the
 agent itself; `producer`, the item whose output it was handed; `driver`; `owner`; or `build:<slug>`,
 another build. The shape is declared once, in the roles kit's `role-schema.toml`, and every agent file
-shows it at the end of `## Return`. A role file whose own `outcome` set holds `refused` is refused by
+shows it under `## Return`, after the role's own fields. A role file whose own `outcome` set holds `refused` is refused by
 the catalogue checker. The return check refuses a refusal whose actor is none of the five, whose
 `build:` slug is not letters alone, or whose rule or remedy is empty, naming the field. Two more fields,
 `breaker` and `count`, are optional: the refusal breaker writes them and no role does.

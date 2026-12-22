@@ -139,7 +139,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "b6d92ea487ee",
+      "role-sha": "316bea9ccd55",
       "shapes": [
         "single"
       ],
@@ -154,7 +154,7 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "c00f45dbc5c5",
+      "role-sha": "0c736165db64",
       "shapes": [
         "per-unit"
       ],
@@ -167,7 +167,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "67b12b757494",
+      "role-sha": "3e58a07f1b6b",
       "shapes": [
         "single"
       ],
@@ -180,7 +180,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "da0922f71e82",
+      "role-sha": "c5d0caa79deb",
       "shapes": [
         "single"
       ],
@@ -193,7 +193,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "3f1de14986a9",
+      "role-sha": "88fdd32acdd4",
       "shapes": [
         "single"
       ],
@@ -206,7 +206,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "8882ffe05d21",
+      "role-sha": "1d375d123f06",
       "shapes": [
         "single",
         "twin"
@@ -220,7 +220,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "51e91c110f31",
+      "role-sha": "ff80affc1c8c",
       "shapes": [
         "single",
         "experiment"
@@ -234,7 +234,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "edb7a46b4322",
+      "role-sha": "c0df7a47d667",
       "shapes": [
         "panel",
         "twin"
@@ -250,7 +250,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "666464967333",
+      "role-sha": "1411ba72c17e",
       "shapes": [
         "panel",
         "twin"
@@ -271,7 +271,7 @@
         "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "61ef90f45cee",
+      "role-sha": "e88543986b45",
       "shapes": [
         "per-unit"
       ],
@@ -284,7 +284,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "035165d983e3",
+      "role-sha": "841b3a0495a8",
       "shapes": [
         "panel",
         "twin"
@@ -298,12 +298,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "f6bd72281c55",
+      "role-sha": "1a4ea392a94d",
       "shapes": [
         "single"
       ],
       "verifies": [
-        "verdict"
+        "verdict",
+        "claim"
       ],
       "workflow": "gate-bar",
       "writes": "none"

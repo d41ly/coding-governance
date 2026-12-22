@@ -117,7 +117,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
   'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'verifies: none' 'rules: ids, memory' \
   'mandatory: no — when a fixture plants it' 'output: nothing' \
   'never: acts on a task it was not handed — unenforced — a fixture role' 'return: outcome:sent' 'agent: false' \
-  'budget: 5283' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
+  'budget: 5415' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
 # 10, then +3 for arm 7 (TOOL-aOrientedCast-15). The floor is the EXECUTED count, read from source
 # (TOOL-dBoundRoles-64): a call site counts once per execution, so one in a loop over a literal list counts
 # once per item, and a loop over a computed list counts the fewest items its own arm admits: arm 42's typed
@@ -185,7 +185,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
 # +5 for arm 56 (TOOL-dFurnishedOrders-8).
 # +7 for arm 57 (TOOL-dFurnishedOrders-5).
-FLOOR_ASSERTIONS=304
+# +5 for arm 58 (TOOL-dFurnishedOrders-15).
+FLOOR_ASSERTIONS=309
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3743,7 +3744,7 @@ _v=0; [[ $A55C == *$'\nno-remote 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 
 build_fixture; _rc56=$?
 write_fixture_policy '# arm 56' || _rc56=2
 _t56=$FX; [[ $FXK == */* ]] && _t56=$FX/${FXK%/*}
-A56=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+A56=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
 fx, kit, tools, source, repo = (pathlib.Path(p).resolve() for p in sys.argv[1:6])
 guide, guide_name = pathlib.PurePosixPath(sys.argv[6]) / "guides", "BUILD-METHOD.md"
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -3769,7 +3770,7 @@ rc, got, notes, out = grade("R3")
 say("clean", rc == 0 and not got and sum("TEMPLATE-SPEC.md is not installed here" in n for n in notes) == 1, out)
 tester, bad = kit / "agents" / "gov-tester.agent.md", "doc.build-method#m99-no-such-section"
 clean = tester.read_bytes()
-declared = clean.replace(b"\nrules: ", b"\nslices: " + bad.encode() + b"\nrules: ", 1)
+declared = re.sub(rb"(?m)^slices: .*$", b"slices: " + bad.encode(), clean, count=1)   # the role declares its own slices
 tester.write_bytes(declared)
 rc, got, notes, out = grade("R3")
 say("unresolved", declared != clean and rc == 1 and len(got) == 1 and tester.name in got[0] and bad in got[0], out)
@@ -3889,6 +3890,80 @@ check_arm "arm 57 ...and a class named twice" \
 check_arm "arm 57 ...and a role file with no verifies line, naming the key" \
    "$([[ $A57 == *'missing 1'* ]] && echo 1 || echo 0)"
 [ "$A57" = $'default 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
+
+# ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
+# ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:
+# ----   shipped     every scaffolded agent file holds one `Or refuse` line and then one `Or raise a probe` line
+# ----   composed    a third arm table and a table with no `outcome` appended: the factory yields three arms in file
+# ----               order and none for the second table, and every re-rendered file holds the third line last
+# ----   graded      `check_return` over a role with a `list` field, JSON and nothing else: a valid probe passes, and a
+# ----               `kind` outside the set, an empty `subject`, a missing `question` and a stray field each name their field
+# ----   leadless    [return.probe] without its `lead`: a RolesError naming the table
+# ----   redeclared  gov-builder with `probe` in its outcome set: one R2 line naming the file and the probe arm, exit 1
+# ---- The failing case, owed at the close and not observed by the pass that wrote this: `load_return_arms` answering the
+# ---- refusal arm alone, under which shipped, composed, graded and redeclared each print 0. WHAT IT DOES NOT CHECK: that
+# ---- a driver opens the probe a valid return asks for, or that `kinds` is the probe program's own list.
+build_fixture; _rc58=$?
+A58=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def run(name, *args):
+    p = subprocess.run([sys.executable, "-B", str(kit / name), *args], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def leads():
+    texts = [p.read_text(encoding="utf-8") for p in sorted((fx / ".claude/agents").glob("*.md"))]
+    return [re.findall(r"(?m)^Or ([a-z ]+), returning outcome: ([a-z]+);", t) for t in texts]
+two = [("refuse", "refused"), ("raise a probe", "probe")]
+got = leads()
+say("shipped", bool(got) and all(g == two for g in got), got)
+schema = kit / "role-schema.toml"
+clean = schema.read_bytes()
+schema.write_bytes(clean + b"\n[return.extra]\nlead = \"stop\"\noutcome = \"extra\"\nfields = [\"what\"]\n\n[return.table]\nfields = [\"more\"]\n")
+arms = lib.derive_return_arms(lib.load_schema_document())
+rc, out = run("render_agents.py", "--write")
+got = leads()
+say("composed", rc == 0 and [(a, o) for a, o, _f in arms] == [("refusal", "refused"), ("probe", "probe"), ("extra", "extra")]
+    and bool(got) and all(g == two + [("stop", "extra")] for g in got), (rc, arms, got, out))
+schema.write_bytes(clean)
+def grade(**f):
+    ret = {**dict(outcome="probe", subject="s", question="q", kind="experiment"), **f}
+    return [d.split(" — ")[0] for d in lib.check_return(
+        "gov-builder", "```json\n%s\n```\n" % json.dumps({k: v for k, v in ret.items() if v is not None}), fx)]
+got = [grade(), grade(kind="guess"), grade(subject=""), grade(question=None), grade(other="x")]
+say("graded", got == [[], ["kind"], ["subject"], ["question"], ["other"]], got)
+schema.write_bytes(clean.replace(b"lead = \"raise a probe\"", b""))
+try:
+    got = lib.load_return_arms()
+except lib.RolesError as e:
+    got = str(e)
+schema.write_bytes(clean)
+say("leadless", isinstance(got, str) and "[return.probe] lead" in got, got)
+role = kit / "agents" / "gov-builder.agent.md"
+before = role.read_bytes()
+role.write_bytes(re.sub(rb"(?m)^(return: outcome:[^,\r\n]*)", rb"\1|probe", before, count=1))
+rc, out = run("check_roles.py", "--root", str(fx))
+role.write_bytes(before)
+red = [ln for ln in out.split("\n") if "gov-builder.agent.md: R2 — " in ln and "outcome set holds" in ln]
+say("redeclared", rc == 1 and len(red) == 1 and "outcome set holds probe, which the probe arm [return.probe]" in red[0], (rc, red or out))
+' "$FX" "$FX/$FXK" 2>&1); A58=${A58//$'\r'/}
+check_arm "arm 58 AC1 every scaffolded agent file holds the refusal line and then the probe line" \
+   "$([ "$_rc58" = 0 ] && [[ $A58 == *'shipped 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 58 AC1 a third arm table is composed after them in every agent file, and a table with no outcome is no arm" \
+   "$([[ $A58 == *'composed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 58 AC2 the return check passes a valid probe and names each field of a malformed one" \
+   "$([[ $A58 == *'graded 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 58 an arm table with no lead is refused naming the table" \
+   "$([[ $A58 == *'leadless 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 58 AC2 a role redeclaring probe is one R2 line naming the role and the probe arm, exit 1" \
+   "$([[ $A58 == *'redeclared 1'* ]] && echo 1 || echo 0)"
+[ "$A58" = $'shipped 1\ncomposed 1\ngraded 1\nleadless 1\nredeclared 1' ] || printf '    %s\n' "${A58//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

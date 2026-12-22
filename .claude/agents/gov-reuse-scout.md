@@ -64,6 +64,8 @@ Return one object holding these fields, in this order: outcome (one of seam, non
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 
+Or raise a probe, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
+
 ## Trust
 
 - Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).

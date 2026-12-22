@@ -56,6 +56,16 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   `text`, `sha`, `path`, `list`, `int` or a closed set of values `a|b`, a bare word being a set of
   one; a `?` marks a field optional. Every template holds a required `outcome` whose type is a
   closed set. The body says what each field means.
+  Beside its own template every role's return carries each ARM of `role-schema.toml`: one
+  `[return.<arm>]` table declaring an `outcome`, composed by `roles_lib.derive_return_arms` in file
+  order and rendered under `## Return` as `Or <lead>, returning outcome: <outcome>; <fields>.`
+  (TOOL-dFurnishedOrders-15). A table holds `lead`, `outcome` and `fields`, and a closed set for a
+  field under `<field>s`; a new arm is one table and no code. Two ship: `refused`, the refusal, and
+  `probe`, by which any role asks for a test, naming its `subject`, its `question` and its `kind`,
+  `verification`, `reproduction` or `experiment`. The driver opens a `probe` return with the loop kit's
+  `probe.py trigger --cause raised`, which the policy key `probe.raise` may refuse, and pins it with its
+  question and kind. R2 refuses a role whose own `outcome` set holds an arm's outcome, so a role file of
+  your own that spells `probe` there drops it on update.
 - `layer` is the `layer.<seg>` tag of the playbook kit's `layers.toml` row the role belongs to, and
   `acts-as` is `item`, a role that acts in a loop item, or `cycle`, one that serves the cycle and acts
   in none (TOOL-dBoundRoles-1). R2 joins `layer` to a row of that register where it resolves, and
@@ -72,7 +82,8 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   the kind of its `--workflow` entry, and refuses, writing nothing, where that entry carries none.
   The role index, `.claude/roles.json`, lists each role's `shapes`.
 - `verifies` is the input classes the role re-checks, comma-separated, each one of `subject` (the pinned
-  artifact a reviewer reads), `claim` (a finding a skeptic judges) and `verdict` (a red a tester judges),
+  artifact a reviewer reads), `claim` (a finding a skeptic judges, or a claimed probe verdict a tester
+  judges) and `verdict` (a red a tester judges),
   or `none` alone (TOOL-dFurnishedOrders-5). A role with a class is a verifier; every other role acts on
   what it is handed. It is required on every role and graded by R2, which refuses a class outside the set,
   `none` beside a class and a class named twice. A role file of your own that lacks it is an R2 defect on
@@ -105,6 +116,15 @@ A base block POINTS at the document that owns a rule — the spec format, the bu
 review protocol, all under `{{MEMORY_ROOT}}` — and never restates it. Stage protocol (return
 schemas, driver verbs, commit trailers, the severity rubric, the probe rules) stays in the harness
 that parses the return, because the harness owns its return contract.
+
+`gov-tester` plays four acts, one per loop item (TOOL-dFurnishedOrders-15): it attributes a red,
+`test.attribute`, returning `code-miss` or `spec-wrong`; answers the Test step's question, `test.reason`,
+returning `answered`; designs a pinned probe, `probe.design`, returning `designed` with its method and the
+outcome that would make it lose, written before anything runs; and judges a probe verdict held as claimed,
+`probe.judge-claimed`, returning `judged`. It holds `Write` and `Edit` for an experiment's files under the
+scratch path its task names, and its `writes` is `none`, so the hooks kit's role arm refuses it every path in the
+repository. A visual check runs only where the harness grants a browser tool; no harness declares one yet, so the
+tester designs such a check as unrunnable.
 
 ## Where the enforcement points live
 
@@ -524,7 +544,9 @@ a repo-relative string with no `..` segment naming a file under `root`; `list` a
 integer; a closed set one of its values. A field the template does not name is a defect, `answers`
 excepted where a work order is given; an `answers` value must read `<work order path> task-sha=<12 hex>`,
 `ANSWERS_RE`'s body without its bold key, and with a work order it must be the value
-`derive_answers_value` writes for it.
+`derive_answers_value` writes for it. A return whose `outcome` is an arm's, `refused` or `probe`, is read
+against that arm instead of the template: an empty field, or a value outside the field's set, is a defect
+naming the field.
 
 The hook is `return-check.sh`, wired by `return-check.fragment.json` (event `SubagentStop`, matcher
 `*`, interpreter `bash`). It resolves a python with the inline resolver and runs `handoff.py
@@ -1066,6 +1088,6 @@ key holds.
 | `gov-skeptic` | closing-review | none | field.input.diff?, field.input.spec? | verify, class, risk | true | outcome:judged, verdicts:list |
 | `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
 | `gov-synthesizer` | closing-review | review | field.input.diff?, field.input.spec? | left-shift, risk, signal | true | outcome:reported, report:path, items:list |
-| `gov-tester` | gate-bar | none | field.input.spec, field.input.diff?, field.input.question? | verify, spec, gate, class, risk | true | outcome:code-miss\|spec-wrong\|answered, evidence:text, answer:text? |
+| `gov-tester` | gate-bar | none | field.input.spec, field.input.diff?, field.input.question? | verify, spec, gate, class, risk | true | outcome:code-miss\|spec-wrong\|answered\|designed\|judged, evidence:text, answer:text?, method:text?, losing:text? |
 
 <!-- /gen:roles-catalogue -->

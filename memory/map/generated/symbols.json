@@ -12573,6 +12573,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_return_arm",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_return_file",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -18198,6 +18203,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_form_kind",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "derive_fragment",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -20508,11 +20518,6 @@
       "file": "tools/runtime/breaker.py"
     },
     {
-      "id": "derive_refusal_kind",
-      "kind": "function",
-      "file": "tools/roles/roles_lib.py"
-    },
-    {
       "id": "derive_refusal_limit",
       "kind": "function",
       "file": "tools/runtime/breaker.py"
@@ -20746,6 +20751,11 @@
       "id": "derive_retrofit_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_return_arms",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "derive_return_key",
@@ -25033,6 +25043,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "load_return_arms",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "load_review_bounds",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -25091,6 +25106,11 @@
       "id": "load_scanner",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "load_schema_document",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "load_served",
@@ -45298,11 +45318,6 @@
       "file": "tools/roles/handoff.py"
     },
     {
-      "id": "render_refusal_arm",
-      "kind": "function",
-      "file": "tools/roles/roles_lib.py"
-    },
-    {
       "id": "render_refusal_recipe",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -45366,6 +45381,11 @@
       "id": "render_retired_edited_line",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "render_return_arm",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_return_contract",
