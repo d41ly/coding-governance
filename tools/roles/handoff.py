@@ -1982,6 +1982,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     refusals += tag_refusals
     if refusals:
         raise lib.RolesError("\n".join(refusals))
+    # TOOL-dFurnishedOrders-12 S2: the project map for the roles `memory.project-map` names, last of the material and
+    # after the refusals above, so a render that refuses anyway starts no renderer
+    project_map = lib.render_map_slot(root, role, declaration, notes)
+    blocks += [("material", *project_map)] if project_map else []
     # TOOL-dBoundRoles-23 S1: the frame, one stable sort by slot, and each handed block's fences at its new index
     frame = lib.derive_frame(blocks)
     blocks, fences = [b[1] for b in frame], {i: b[2] for i, b in enumerate(frame) if b[2] is not None}

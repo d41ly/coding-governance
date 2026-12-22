@@ -19558,6 +19558,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "derive_map_unfolds",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "derive_map_verdict",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -21066,6 +21071,11 @@
       "id": "derive_role_roster",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_role_set",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "derive_roles_expected",
@@ -45371,6 +45381,11 @@
       "id": "render_map_reads",
       "kind": "function",
       "file": "tools/runtime/map_reads.py"
+    },
+    {
+      "id": "render_map_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_mark",

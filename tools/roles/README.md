@@ -504,6 +504,16 @@ carries its output in a handed fence, so its headings are content; `pointer` wri
 Give a caller of the scout's render a timeout above that bound. Both keys are read by `roles_lib.read_slot_setting`, which
 falls back with a note only where no policy kit answers. WHAT THIS DOES NOT CHECK: that a role reads what it is
 handed, or a ledger row naming its path in a key field that is neither `path` nor the first.
+THE PROJECT MAP (TOOL-dFurnishedOrders-12): `### map` closes the material of a role `roles_lib.derive_role_set(value, roles)`
+puts in the set `memory.project-map` names: a `ROLE_SETS` row, `structural-roles` or `working-roles`, each slot of it
+re-checked against the role files so a renamed one refuses; `every-role`, each role whose `acts-as` is `item`; or
+`owner-only`, none. Under `structural-roles` an order for an item carries it only where the item's row reads
+`map = "base"`, which the loop kit's `declaration` verb prints. `roles_lib.render_map_slot` hands the memory-tree kit's
+`gov_map.py`, level 0 and then one level 1 per unfold, inside one handed fence; `roles_lib.derive_map_unfolds` answers
+`memory.map-unfold`: the item's `unfolds`, none, or every `ns` of the playbook kit's `namespaces.toml`, `unarmed` where
+none resolves. The renderer alone applies `memory.map-budget`: its exit 1 refuses the render naming that key. No renderer,
+any other failure or an empty output reads `not-installed` with the unfolds the role would get. WHAT THIS DOES NOT CHECK:
+a map read outside the order, which the runtime kit's `map_reads.py` counts by each role's `writes`, not by this set.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
 outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the

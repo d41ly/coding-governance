@@ -199,7 +199,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 67 (TOOL-dFurnishedOrders-10).
 # +3 for arm 57's group cases (TOOL-dFurnishedOrders-32).
 # +7 for arm 68 (TOOL-dFurnishedOrders-11).
-FLOOR_ASSERTIONS=374
+# +7 for arm 69 (TOOL-dFurnishedOrders-12).
+FLOOR_ASSERTIONS=381
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5048,6 +5049,148 @@ check_arm "arm 68 AC5 the scout is handed the index first, its command, or nothi
 check_arm "arm 68 AC5 an absent, refusing, silent or hung index program is not-installed with its reason" \
    "$([[ $A68 == *'failed 1'* ]] && echo 1 || echo 0)"
 [ "$A68" = $'memory 1\nlegacy 1\nunarmed 1\nfallback 1\nbudget 1\nindex 1\nfailed 1' ] || printf '    %s\n' "${A68//$'\n'/$'\n'    }"
+
+# ---- arm 69 (TOOL-dFurnishedOrders-12 AC1 to AC5): the `### map` slot of a work order, over a scaffolded fixture whose
+# ---- loop definition, namespace registry, policy and map renderer are planted as each case needs them, the item's row read
+# ---- through the loop kit's `declaration` verb. The slice prints `<case> <0|1>`:
+# ----   sets      each role-set value's slots over the kit's role files; an unknown value and a missing slot refuse by name
+# ----   fallback  with no policy kit the spec writer gets the slot and the builder none, and a note names each key read
+# ----   roles     `structural-roles`, `every-role` and `owner-only` give the slot to the roles each names
+# ----   item      under `structural-roles` an item reading `map = "none"`, or no `map`, gets no slot and `base` one, the verb
+# ----             printing the field; under `every-role` the item is not asked
+# ----   unfolds   `item-declared`, `none` and `all` name the item's list, none, and the registry's words, `unarmed` without one
+# ----   filled    level 0 and then each unfold in order, in one fence no heading or anchor of the map escapes
+# ----   refused   a renderer exiting 1 refuses the render naming `memory.map-budget`; exiting 2, or printing nothing, it
+# ----             leaves the slot not-installed with that reason
+# ---- The failing case, owed at the close over the suite: `map` and `unfolds` dropped from the loop kit's
+# ---- `derive_composed_declaration`, under which item, unfolds, filled and refused print 0. WHAT IT DOES NOT CHECK: a real renderer,
+# ---- which no kit ships yet.
+build_fixture; _rc69=$?
+A69=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+fx, kit, loop, playbook = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
+mr, policy_src = sys.argv[5:7]
+tree_home, policy_home = (kit.parent / home for home in ("memory-tree", "policy"))
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+WRITER, BUILDER, ITEM = "gov-spec-writer", "gov-builder", "item.design.unit-spec"
+for slot in (WRITER, BUILDER):
+    role = kit / "agents" / (slot + ".agent.md")
+    put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1))
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
+def render(slot, item=None):   # -> exit status, the `### map` block or None, stderr, the task part
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", slot, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", "--input", "spec=" + spec, *(["--item", item] if item else [])],
+                       cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    task = p.stdout.partition("\nThis handoff is for")[2]
+    lines, at = task.split("\n"), [(n, ln) for n, ln in lib.read_unfenced_lines(task) if ln and ln.startswith("#")]
+    got = ["\n".join(lines[n + 1:at[i + 1][0] - 1 if i + 1 < len(at) else None]).strip()
+           for i, (n, ln) in enumerate(at) if ln == "### map"]
+    return p.returncode, got[0] if len(got) == 1 else got or None, p.stderr, task
+def commit(text):   # the landed revision the policy and the composed items are read at
+    put(fx / ".governance/policy.toml", text)
+    for args in (["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "--allow-empty", "-m", "plant"]):
+        subprocess.run(["git", *args], cwd=str(fx), env=env, capture_output=True)
+def policy(roles, unfold="item-declared"):
+    commit("memory.project-map = \"%s\"\nmemory.map-unfold = \"%s\"\n" % (roles, unfold))
+def plant_row(*fields):   # the `map` and `unfolds` lines of the row ITEM in the fixture loop definition
+    path = loop / "loop.toml"
+    head, row = path.read_text(encoding="utf-8").split("tag = \"%s\"\n" % ITEM)
+    row, sep, rest = row.partition("\n[[")
+    row = re.sub(r"(?m)^(map|unfolds) = .*\n", "", row)
+    put(path, head + "tag = \"%s\"\n" % ITEM + "".join(f + "\n" for f in fields) + row + sep + rest)
+def declared():
+    p = subprocess.run([sys.executable, "-B", str(loop / "loop_lib.py"), "declaration", "--item", ITEM, "--json"], cwd=str(fx),
+                       env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return {k: json.loads(p.stdout).get(k, "absent") for k in ("map", "unfolds")} if p.returncode == 0 else p.stderr
+def refuse(*args):
+    try:
+        return "answered %s" % sorted(lib.derive_role_set(*args))
+    except lib.RolesError as e:
+        return str(e)
+
+roles = lib.load_roles(kit)
+less = {s: r for s, r in roles.items() if s != "gov-planner"}
+got = {v: set(lib.derive_role_set(v, roles)) for v in ("structural-roles", "working-roles", "every-role", "owner-only")}
+said = [refuse("some-roles", roles), refuse("structural-roles", less)]
+say("sets", got["structural-roles"] == {"gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer"}
+    and got["working-roles"] == {"gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"}
+    and got["every-role"] == {s for s, r in roles.items() if "\nacts-as: item\n" in r["path"].read_text(encoding="utf-8")}
+    and "gov-prompt-writer" not in got["every-role"] and not got["owner-only"] and got["every-role"] > got["working-roles"]
+    and not any(s.startswith("answered") for s in said) and "some-roles" in said[0] and "gov-planner" in said[1], (got, said))
+
+NONE = "slot map · not-installed: %s renderer has not landed (unfolds: %%s)" % ("dTotalRecall" + chr(39) + "s")
+writer, builder = render(WRITER), render(BUILDER)
+say("fallback", (writer[0], writer[1], builder[0], builder[1]) == (0, NONE % "none", 0, None)
+    and all(key + " unread: no policy kit; the slot takes " in writer[2] for key in ("memory.project-map", "memory.map-unfold")),
+    (writer, builder))
+shutil.copytree(policy_src, policy_home, dirs_exist_ok=True)
+got = {}
+for value in ("structural-roles", "every-role", "owner-only"):
+    policy(value)
+    got[value] = [render(slot)[:2] for slot in (WRITER, BUILDER)]
+say("roles", got == {"structural-roles": [(0, NONE % "none"), (0, None)], "every-role": [(0, NONE % "none")] * 2,
+                     "owner-only": [(0, None)] * 2}, got)
+
+got = []
+for value, fields in (("structural-roles", ["map = \"none\""]), ("structural-roles", []), ("structural-roles", ["map = \"base\""]),
+                      ("every-role", ["map = \"none\""])):
+    plant_row(*fields)
+    policy(value)
+    got.append((declared(), *render(WRITER, ITEM)[:2]))
+say("item", got == [({"map": "none", "unfolds": None}, 0, None), ({"map": None, "unfolds": None}, 0, None),
+                    ({"map": "base", "unfolds": None}, 0, NONE % "none"), ({"map": "none", "unfolds": None}, 0, NONE % "none")], got)
+
+plant_row("map = \"base\"", "unfolds = [\"kit\", \"policy\"]")
+got = []
+for value in ("item-declared", "none", "all"):
+    policy("structural-roles", value)
+    got.append(render(WRITER, ITEM)[1])
+put(playbook / "namespaces.toml", "".join("[[namespace]]\nns = \"%s\"\n" % ns for ns in ("doc", "kit", "leg")))
+got.append(render(WRITER, ITEM)[1])
+say("unfolds", got == [NONE % w for w in ("kit, policy", "none", "unarmed", "doc, kit, leg")], got)
+
+stub = tree_home / "gov_map.py"
+put(stub, "import sys\nprint(\"#### %s\\n- %s.a — `record:x`\" % ((sys.argv[1],) * 2) if sys.argv[1:] else \"map 3f2a0000 · nodes 2\\n### x\")\n")
+policy("structural-roles")
+got = render(WRITER, ITEM)
+want = "slot map · filled\n\n```\nmap 3f2a0000 · nodes 2\n### x\n\n#### kit\n- kit.a — `record:x`\n\n#### policy\n- policy.a — `record:x`\n```"
+say("filled", got[:2] == (0, want), got)
+said = []
+for body in ("print(\"map 40000 B over 32768 B\")\nsys.exit(1)\n", "sys.exit(\"no playbook kit\") if sys.argv[1:] else print(\"map\")\n",
+             "sys.stderr.write(\"no playbook kit\\n\")\nsys.exit(2)\n", ""):
+    put(stub, "import sys\n" + body)
+    said.append(render(WRITER, ITEM))
+say("refused", [s[0] for s in said] == [1, 1, 0, 0] and all("memory.map-budget" in s[2] and not s[3] for s in said[:2])
+    and "map 40000 B over 32768 B" in said[0][2] and "gov_map.py kit refused" in said[1][2]
+    and [s[1] for s in said[2:]] == ["slot map · not-installed: gov_map.py: %s (unfolds: kit, policy)" % why
+                                     for why in ("no playbook kit", "it printed nothing")], said)
+' "$FX" "$FX/$FXK" "$FX/$FXL" "$FX/$FXP" "$MR" "$HERE/../policy" 2>&1); A69=${A69//$'\r'/}
+check_arm "arm 69 AC1 each role-set value names its slots, and an unknown value or a missing slot refuses by name" \
+   "$([ "$_rc69" = 0 ] && [[ $A69 == *'sets 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC2 with no policy kit the default roles get the map slot and a note names each key" \
+   "$([[ $A69 == *'fallback 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC2 each value of memory.project-map gives the slot to the roles it names" \
+   "$([[ $A69 == *'roles 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC3 under structural-roles the item's own map decides, as the declaration verb prints it" \
+   "$([[ $A69 == *'item 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC4 each value of memory.map-unfold names its own unfolds" \
+   "$([[ $A69 == *'unfolds 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC5 the map is handed level 0 first and each unfold after it, in one fence" \
+   "$([[ $A69 == *'filled 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 69 AC5 a refused map refuses the render, and a renderer that fails is not-installed with its reason" \
+   "$([[ $A69 == *'refused 1'* ]] && echo 1 || echo 0)"
+[ "$A69" = $'sets 1\nfallback 1\nroles 1\nitem 1\nunfolds 1\nfilled 1\nrefused 1' ] || printf '    %s\n' "${A69//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

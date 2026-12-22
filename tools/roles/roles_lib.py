@@ -235,6 +235,14 @@ CODE_NOTES_BYTES = 2048
 #: The bound on one read of the legacy slot, and how many of its `read` calls run at once (S3).
 LEDGER_BOUND_S = 30
 LEDGER_READERS = 8
+#: The two typed role sets of `derive_role_set` (TOOL-dFurnishedOrders-12 S1), each slot re-checked against the role
+#: files at every call; the first is the default of `memory.project-map`.
+ROLE_SETS = {
+    "structural-roles": ("gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer"),
+    "working-roles": ("gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"),
+}
+#: The bound on one run of the project map's renderer, whose first run may build the tag index it reads.
+MAP_BOUND_S = 180
 #: A spec's sub-head naming its bug classes, and one bullet of it (TOOL-dFurnishedOrders-4 S2, J5).
 BUG_CLASS_HEAD = "### Bug classes"
 BUG_CLASS_RE = re.compile(r"^- `([^`\s]+)`")
@@ -2911,11 +2919,12 @@ def derive_slot_cut(rows, cap, rest, tail=()):
     return "\n".join(lines)
 
 
-def run_slot_reader(argv, root, bound):
+def run_slot_reader(argv, root, bound, refusal=None):
     """`(text, why)` of one slot's reader, `argv` a python script and its arguments, run at `root` with every `GIT_`
     variable left out, stdin closed and UTF-8 forced on its output: `text` its stdout, `why` None on exit 0, else its
     last stderr line, else `exit <n>`; `<script> passed its <bound> s bound` for a run cut off, and the error of one
-    that did not start. It never raises for the reader, so a slot always renders a state."""
+    that did not start. It never raises for the reader, so a slot always renders a state, but where `refusal` is given:
+    an exit 1 then raises RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty."""
     import os
     import subprocess
     import sys
@@ -2930,6 +2939,9 @@ def run_slot_reader(argv, root, bound):
         return "", str(exc).split("\n")[0]
     if r.returncode == 0:
         return r.stdout, None
+    if refusal is not None and r.returncode == 1:
+        said = [ln for ln in (r.stderr if r.stderr.strip() else r.stdout).splitlines() if ln.strip()] or ["exit 1"]
+        raise RolesError("%s: %s" % (refusal, said[-1].strip()))
     return r.stdout, ([ln for ln in r.stderr.splitlines() if ln.strip()] or ["exit %d" % r.returncode])[-1].strip()
 
 
@@ -3036,6 +3048,84 @@ def render_legacy_slot(root, seed, notes=None):
     tail = [render_slot_names(lead, names, cap // 4) for lead, names in
             (("not seeded", unseeded), ("not read whole", [u[0] for u in unread])) if names]
     return render_slot("legacy", "filled", derive_slot_cut(rows, cap, rest, tail))
+
+
+def derive_role_set(value, roles):
+    """The slots a role-set policy value names, a frozenset (TOOL-dFurnishedOrders-12 S1): a ROLE_SETS row for
+    `structural-roles` and `working-roles`, each role whose `acts-as` is `item` for `every-role`, none for `owner-only`.
+    `roles` is the catalogue in the shape `load_roles` returns. RolesError naming any other value, or each slot of the
+    row `roles` does not hold, so a renamed role never drops out of its set without a word."""
+    if value == "owner-only":
+        return frozenset()
+    if value == "every-role":
+        return frozenset(slot for slot, r in roles.items() if r["keys"].get("acts-as") == "item")
+    if value not in ROLE_SETS:
+        raise RolesError("the role set %r is none of %s, every-role, owner-only" % (value, ", ".join(ROLE_SETS)))
+    absent = [slot for slot in ROLE_SETS[value] if slot not in roles]
+    if absent:
+        raise RolesError("the role set %s names %s, which no role file holds" % (value, ", ".join(absent)))
+    return frozenset(ROLE_SETS[value])
+
+
+def derive_map_unfolds(value, declared):
+    """The namespaces the map slot spells out node by node (TOOL-dFurnishedOrders-12 S3), as `memory.map-unfold`'s
+    `value` says: `declared`, the item's own list, for `item-declared`; none for `none`; for `all` each `ns` of the
+    playbook kit's namespace registry in file order, or None, unarmed, where no registry resolves. RolesError for a
+    registry that is there and does not read, or for any other value."""
+    if value == "item-declared":
+        return list(declared or ())
+    if value == "none":
+        return []
+    if value != "all":
+        raise RolesError("memory.map-unfold reads %r, none of item-declared, none, all" % (value,))
+    try:
+        reg = resolve_kit_dir("playbook", "namespaces.toml", pathlib.Path(__file__).absolute().parent) / "namespaces.toml"
+    except LookupError:
+        return None
+    try:
+        return [row["ns"] for row in tomllib.loads(reg.read_text(encoding="utf-8"))["namespace"]]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RolesError("memory.map-unfold = all: the namespace registry %s does not read: %r" % (reg.as_posix(), exc))
+
+
+def render_map_slot(root, role, declaration, notes=None):
+    """`(block, fences)` of the `### map` slot of `role`'s work order (TOOL-dFurnishedOrders-12 S2 S4 S5), or None where
+    it carries none: a role outside `derive_role_set` of `memory.project-map`, and under `structural-roles` an item
+    whose `declaration` reads any `map` but `base`. `declaration` is None for a work order that names no item.
+
+    The memory-tree kit's `gov_map.py` prints the body: level 0, then level 1 of each unfold in order, in one handed
+    fence, so no line of the map is read as a heading or an anchor of the order. `fences` is what the render's extents
+    read, None with no handed content. An exit of 1 is that renderer's refusal and raises RolesError naming
+    `memory.map-budget`, which only it applies. No renderer, any other failure or an empty output reads
+    `not-installed`, naming the unfolds the role would get."""
+    asked = read_slot_setting("memory.project-map", root, "structural-roles", notes)
+    here = pathlib.Path(__file__).absolute().parent
+    if role not in derive_role_set(asked, load_roles(here)):
+        return None
+    if asked == "structural-roles" and declaration is not None and declaration.get("map") != "base":
+        return None
+    unfolds = derive_map_unfolds(read_slot_setting("memory.map-unfold", root, "item-declared", notes),
+                                 (declaration or {}).get("unfolds"))
+    listed = "unarmed" if unfolds is None else ", ".join(unfolds) or "none"
+    try:
+        script = resolve_kit_dir("memory-tree", "gov_map.py", here) / "gov_map.py"
+    except LookupError:
+        return render_slot("map", "not-installed",
+                           "dTotalRecall's renderer has not landed (unfolds: %s)" % listed), None
+    if unfolds is None and notes is not None:
+        notes.append("memory.map-unfold = all is unarmed: no namespace registry resolves, so the map unfolds nothing")
+    parts = []
+    # ponytail: one run per namespace, in turn; run them side by side if `all` over a grown registry is slow
+    for more in [[]] + [[ns] for ns in unfolds or ()]:
+        said = " ".join(["gov_map.py"] + more)
+        text, why = run_slot_reader([script, *more], root, MAP_BOUND_S,
+                                    "memory.map-budget — %s refused, so no work order is cut without its map" % said)
+        if why or not text.strip():
+            return render_slot("map", "not-installed", "%s: %s (unfolds: %s)" % (
+                said, why or "it printed nothing", listed)), None
+        parts.append(text.strip("\n"))
+    fence = render_handed_fence("\n\n".join(parts))
+    return render_slot("map", "filled", fence), [(0, fence)]
 
 
 def read_bug_class_names(spec_text):

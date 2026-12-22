@@ -1481,7 +1481,7 @@ and `seed-scope` show a refusal and each source.
 
 **Read one item's declaration:** `python tools/loop/loop_lib.py declaration --item item.build.unit-pass --json` <!-- usage: script:tools/loop/loop_lib.py#declaration f5755a0f -->
 prints that item as one line of JSON: its `tag`, `actor`, `step`, `outcomes` (the disposition set
-where the row names it), `witness`, its `script` and `allow`, null where the row has none, and its
+where the row names it), `witness`, its `script`, `allow`, `map` and `unfolds`, null where the row has none, and its
 `inputs`, `allowance` and `returns`, a role item's
 absent ones taken from its role, with `source` saying where each came from. The row and the role are
 the composed ones of your repository at its last commit: an item your overlay adds, a patch it makes to

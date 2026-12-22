@@ -126,7 +126,8 @@ row. `derive_composed_declaration` passes both to the roles kit, whose work orde
 `### allow`; `position.py`'s `derive_frontier` puts each on the item's entry where the row declares it, `next`
 included, which the runtime kit hands the act's named call, the one place they are enforced. No gov row carries
 either, so every act's shell list is empty. `check_item_declarations` grades their shape alone: that a script
-exists is the named call's, and how far a rule reaches is nobody's.
+exists is the named call's, and how far a rule reaches is nobody's. The same object carries the row's `map` and
+`unfolds`, null where it has none, which the roles kit reads for the order's `### map` slot (TOOL-dFurnishedOrders-12).
 
 **The actor and the role defaults** (TOOL-dDeclaredLoop-9). `check_item_declarations(items, roles,
 why)` grades each row's actor: one string fullmatching `ACTOR_FORM`, `<kind>:<name>`, its kind in

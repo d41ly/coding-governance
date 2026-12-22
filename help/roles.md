@@ -74,7 +74,7 @@ reference; this page is the short version.
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
-   Four more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
+   Five more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
    - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
      `memory.item-budget`. It reads `searched-empty` where you name none.
    - `### code-notes`, in every prompt: notes on the code, at most 2 KB. It reads `not-installed` until a source fills it.
@@ -84,6 +84,17 @@ reference; this page is the short version.
    - `### house-index`, for the reuse scout alone, ahead of its other material. The policy key
      `roles.orientation.house-index` chooses `handed` (the default), the whole index, which can take a minute or more to
      generate, so give that render a timeout above three minutes; `pointer`, the command that prints it; or `off`, no block.
+   - `### map`, the project map: one line per part of the project, for the roles one policy key names:
+     `memory.project-map`: `structural-roles` (the default), `every-role` or `owner-only`.
+     The structural roles are the orientation scout, the planner, the architect, the spec writer and the reviewer, and for
+     an item of the loop they get it only where its row says `map = "base"`. `every-role` is every role that acts as an
+     item, so all but the prompt writer, and `owner-only` is no role. A second key says which namespaces are unfolded after
+     the map, written out part by part:
+     `memory.map-unfold`: `item-declared` (the default), `none` or `all`.
+     `item-declared` takes the ones the item's `unfolds` lists, and `all` every registered one. Until the tree holds a map
+     renderer, `gov_map.py`, the block reads `not-installed` and names the unfolds that role would get.
+     `memory.map-budget` and `memory.map-overflow` are the renderer's own limit, and a map it refuses refuses the render,
+     naming `memory.map-budget`.
 
    A state is `filled`; `searched-empty`, looked and found nothing; `not-installed`, with the reason nothing could be
    looked up; or, for `### legacy`, `not-seeded`, naming each ledger that was never filled, so an empty answer from it
