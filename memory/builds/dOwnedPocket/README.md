@@ -1,7 +1,7 @@
 ---
 slug: dOwnedPocket
 opened: 2026-12-22
-ids: TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
+ids: TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2 TOOL-dOwnedPocket-3
 authorized-by: prompt
 ---
 
@@ -48,7 +48,7 @@ the owner moved the file by hand. The prompt and its evidence are recorded under
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
-ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
+ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2 TOOL-dOwnedPocket-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -57,7 +57,7 @@ ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 | [TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term](spec/2026-12-22-spec-TOOL-dOwnedPocket-2.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 28 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,10 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | deviation | `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md`, `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1.md` and 3 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
 | widen | `2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md`, `2026-12-22-build-TOOL-dOwnedPocket-2-widen-2.md` and 1 more under build/ |
+| leg-tail | `2026-12-22-build-TOOL-dOwnedPocket-1-leg-tail-1.md` |
+| flake | `2026-12-22-build-TOOL-dOwnedPocket-1-flake-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-1-acceptance-ledger.md` |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dOwnedPocket/card` |
 <!-- /gen:build-routes -->

@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+gates-run: unattended-179791726353633613249-2211 e6dec2e3
 parked-surfaced: yes — the Parked region is empty; no fork was parked, and the owed flagged self-test bar is named in the final report
 keepalive-reaped: yes — cron 236a66b8 deleted by CronDelete before the close
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
