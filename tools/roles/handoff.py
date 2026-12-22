@@ -1812,7 +1812,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             for repair in beside:
                 part, fence = render_repair_part(root, "repair:" + repair["id"], repair)
                 blocks.append((slot, part, [(0, fence)]))
-            handed_keys.update(r["read"] for r in [own, *beside] if r)
+            handed_keys |= {r["read"] for r in [own, *beside] if r}
             handed_reads.add(key)
             continue
         src, path = sources[key.split(":")[0]]
@@ -1858,7 +1858,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                 parts += [render_repair_part(root, "repair:" + r["id"], r) for r in beside]
                 subs += [p[0] for p in parts]
                 fences += [p[1] for p in parts]
-                handed_keys.update(r["read"] for r in [own, *beside] if r)
+                handed_keys |= {r["read"] for r in [own, *beside] if r}
             elif not k.endswith("?"):
                 if not any(r.startswith(key + " — ") for r in refusals):
                     refusals.append("%s — the item %s's input carries no value this render resolves" % (head, item))
