@@ -368,7 +368,9 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=405
+FLOOR_ASSERTIONS=409
+# RAISED 405 -> 409 by TOOL-cFencedWalk-7 on 2026-12-22: three refused GATE_CMD shapes and one commented
+# declaration. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 403 -> 405 by TOOL-cFencedWalk-2 on 2026-12-22: the declared GATE_CMD as post-merge's
 # default, and its shape refusal. Counted one per executed
 # `ok … || nope` pair; this pass runs no suite.
@@ -3701,6 +3703,22 @@ pm_rc=$(run_pm "$pm_c4c")
 [ "$pm_rc" = 2 ] && grep -qF "names GATE_CMD in a shape this reader does not apply" "$PM_OUT" \
   && ok "cFencedWalk-2 AC3 a .unattended.conf line naming GATE_CMD in another shape is a refusal" \
   || { nope "cFencedWalk-2 AC3 an exported GATE_CMD was not refused (rc=$pm_rc)"; print_pm_out; }
+# TOOL-cFencedWalk-7 AC3 — the hook's own parser reads the declaration here, so the shapes sourcing
+# would read differently are refused, by the same message, and a commented declaration still runs.
+for _fw7 in 'GATE_CMD=bash bar.sh' 'GATE_CMD= "bash bar.sh"' '. ./gate.conf'; do
+  printf '%s\n' "$_fw7" > "$PM_C/.unattended.conf"
+  pm_c4d=$(build_pm_commit green)
+  pm_rc=$(run_pm "$pm_c4d")
+  [ "$pm_rc" = 2 ] && grep -qF -- "$_fw7" "$PM_OUT" && grep -qE "does not apply|never reads" "$PM_OUT" \
+    && ok "cFencedWalk-7 AC3 post-merge refuses the conf line '$_fw7' and names it" \
+    || { nope "cFencedWalk-7 AC3 post-merge did not refuse '$_fw7' (rc=$pm_rc)"; print_pm_out; }
+done
+printf 'GATE_CMD="bash bar.sh" # the bar\n' > "$PM_C/.unattended.conf"
+pm_c4e=$(build_pm_commit green); rm -f "$PM_PROBE"
+pm_rc=$(run_pm "$pm_c4e")
+[ "$pm_rc" = 0 ] && grep -qx "$pm_c4e" "$PM_PROBE" 2>/dev/null \
+  && ok "cFencedWalk-7 AC3 a declaration with a trailing comment is read, and that bar runs" \
+  || { nope "cFencedWalk-7 AC3 a commented declaration did not run its bar (rc=$pm_rc)"; print_pm_out; }
 rm -f "$PM_C/.unattended.conf"
 
 # AC6 — a remote that rejects the ref fails the publication, loudly, and the record still lands.

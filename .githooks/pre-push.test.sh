@@ -916,6 +916,16 @@ case "$msg" in
   *) bad "27 'true' was accepted as the merge bar, got: ${msg:-<push SUCCEEDED with no bar at all>}" ;;
 esac
 
+# TOOL-cFencedWalk-7 AC4 — THE DEFAULT WAITS FOR THE RUNNER. This fixture resolves no kit runner, so with GOV_GATE_CMD unset the push must still be refused as "resolved
+#      nowhere", even though `.unattended.conf` declares a tracked bar. Compared with an empty runner,
+#      any declaration reads as "another bar", which is how the default used to skip that refusal.
+git commit -q --allow-empty -m c-unresolved >/dev/null 2>&1
+msg=$( ( unset GOV_GATE_CMD_TEST GOV_GATE_CMD; git push -q origin main 2>&1 1>/dev/null ) )
+case "$msg" in
+  *"the default bar is this tree's kit runner, and"*"resolved nowhere"*) ok "cFencedWalk-7 AC4 with the runner unresolved the declared default is not taken, and the push is refused" ;;
+  *) bad "cFencedWalk-7 AC4 an unresolved runner must still refuse with GOV_GATE_CMD unset, got: ${msg:-<push SUCCEEDED>}" ;;
+esac
+
 # 28 — the escape DECLARES ITSELF. Under GOV_GATE_CMD_TEST the untracked stub is let through, and
 #      the decision line says so. A silent waiver would be the defect wearing a test's name.
 line=$(decide)
@@ -2804,6 +2814,69 @@ case "$BG_RC|$BG_OUT" in
   *"does not track"*) ok "cFencedWalk-2 AC2 a declared untracked bar is refused as a default too" ;;
   *) bad "cFencedWalk-2 AC2 a declared untracked bar must be refused naming it, got: $BG_OUT" ;;
 esac
+# TOOL-cFencedWalk-7 AC1 — THE DECLARATION IS PARSED, NEVER SOURCED. A commit that is NOT checked out
+# declares its bar on a line that would touch a sentinel if evaluated; pushed with GOV_GATE_CMD unset,
+# it is refused and the sentinel never appears. The hook at 512c937f evals that line first and only
+# then refuses the push. An unquoted declaration is refused as a shape the parser does not apply.
+_fw7_s="$BG_D/fw7-sentinel"; rm -f "$_fw7_s"
+git checkout -q -b fw7-side
+printf 'GATE_CMD="bash red-bar.sh"; touch "%s"\n' "$_fw7_s" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "a conf that runs shell when sourced" >/dev/null 2>&1
+_fw7_c=$(git rev-parse HEAD); git checkout -q main
+_fw7_r=$(git ls-remote origin refs/heads/main | cut -f1); touch "$bg_gd/push-main-active"
+BG_OUT=$(env -u GOV_GATE_CMD_TEST -u GOV_GATE_CMD -u GATE_RUN_ID GATE_SELFTESTS= BG_MARK="$BG_MARK" \
+  bash "$BG_D/hooks/pre-push" origin "$BG_D/remote.git" <<<"refs/heads/fw7-side $_fw7_c refs/heads/main $_fw7_r" 2>&1); BG_RC=$?
+case "$BG_RC|$([ -e "$_fw7_s" ] && echo touched)|$BG_OUT" in
+  0\|*) bad "cFencedWalk-7 AC1 a push of a commit that is not checked out landed: $BG_OUT" ;;
+  *"|touched|"*) bad "cFencedWalk-7 AC1 the hook RAN the pushed commit's .unattended.conf: the sentinel exists" ;;
+  *"names GATE_CMD in a shape this reader does not apply"*) ok "cFencedWalk-7 AC1 a sourcing-only conf line is refused by shape and never run" ;;
+  *) bad "cFencedWalk-7 AC1 expected a shape refusal and no sentinel, got rc $BG_RC: $BG_OUT" ;;
+esac
+printf 'GATE_CMD=bash red-bar.sh\n' > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "an unquoted declaration" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-7 AC1 an unquoted declaration landed: $BG_OUT" ;;
+  *"names GATE_CMD in a shape this reader does not apply: GATE_CMD=bash red-bar.sh"*) ok "cFencedWalk-7 AC1 an unquoted GATE_CMD is refused by shape" ;;
+  *) bad "cFencedWalk-7 AC1 an unquoted GATE_CMD must be refused naming its line, got rc $BG_RC: $BG_OUT" ;;
+esac
+# TOOL-cFencedWalk-7 AC2 — ONE PARSER, AND IT READS WHAT SOURCING READS. The marked regions of the hook
+# and post-merge.sh are byte-identical, and over a corpus every admitted line gives the value a sourcing
+# subshell gives; only admitted lines are sourced, so no refused payload runs here.
+_fw7_h=$(sed -n '/^# >>> read_declared_gate_cmd/,/^# <<< read_declared_gate_cmd/p' "$SRC/.githooks/pre-push")
+_fw7_p=$(sed -n '/^# >>> read_declared_gate_cmd/,/^# <<< read_declared_gate_cmd/p' "$SRC/$RUN_GATES_DIR/post-merge.sh")
+if [ -n "$_fw7_h" ] && [ "$_fw7_h" = "$_fw7_p" ]; then ok "cFencedWalk-7 AC2 the hook and post-merge carry one parser, byte-identical"
+else bad "cFencedWalk-7 AC2 the parser regions of the hook and post-merge.sh differ, or one is missing"; fi
+_fw7_bad=""
+while IFS='|' read -r _w _l; do
+  [ -n "$_w" ] || continue
+  if ( eval "$_fw7_h"; read_declared_gate_cmd "$_l" ) >/dev/null 2>&1; then _g=admit; else _g=refuse; fi
+  [ "$_g" = "$_w" ] || { _fw7_bad="$_fw7_bad [$_l wanted $_w]"; continue; }
+  [ "$_g" = admit ] || continue
+  _pv=$( eval "$_fw7_h"; read_declared_gate_cmd "$_l"; printf '%s' "$DG_CMD" )
+  _sv=$( unset GATE_CMD; eval "$_l" >/dev/null 2>&1 </dev/null; printf '%s' "${GATE_CMD-}" )
+  [ "$_pv" = "$_sv" ] || _fw7_bad="$_fw7_bad [$_l parser '$_pv' source '$_sv']"
+done <<'FW7CORPUS'
+admit|GATE_CMD="bash tools/run-gates/run-gates.sh"
+admit|GATE_CMD="bash scripts/unattended-bar.sh"   # the bar
+admit|GATE_CMD='bash x.sh'
+admit|GATE_CMD=
+admit|GATE_CMD=scripts/gate.sh
+admit|# GATE_CMD=bash evil.sh
+admit|LANDER="bash tools/push-main.sh"
+refuse|GATE_CMD=bash scripts/bar.sh
+refuse|GATE_CMD= "bash bar.sh"
+refuse|GATE_CMD="bash $(echo x) x.sh"
+refuse|GATE_CMD="bash ${X:-x.sh}"
+refuse|export GATE_CMD="bash x.sh"
+refuse|  GATE_CMD="bash x.sh"
+refuse|. ./gate.conf
+refuse|source gate.conf
+refuse|GATE_CMD="bash x.sh"; echo x
+refuse|GATE_CMD="bash x.sh #not a comment"
+FW7CORPUS
+[ -z "$_fw7_bad" ] && ok "cFencedWalk-7 AC2 over the corpus the parser admits only what sourcing reads identically" \
+  || bad "cFencedWalk-7 AC2 the parser and sourcing disagree:$_fw7_bad"
 cd "$pfx_home" || exit 2
 
 # AC1 (TOOL-dWitnessedBar-4 AC6) — a green push leaves no record of the hook's own: the runner writes
