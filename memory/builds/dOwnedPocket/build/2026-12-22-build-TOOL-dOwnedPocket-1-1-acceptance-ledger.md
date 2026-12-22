@@ -52,7 +52,7 @@ deviation 1, the one pass commit in place of the two-pass rollout; deviation 2, 
   by a `python -c` probe over this repository's live common dir. It returned no red and the count line
   `pocket · 76 entries of C:/projects/coding-governance/.git · 15 git's own · 61 matched · 0 another branch's ·
   0 unmatched` in 0.02 s, with no branch read. The `--check` leg's own run is the close's. The parse split
-  kept every row: `read_record_kinds` returned the 74 rows a direct `tomllib` read of the registry returns.
+  kept every row: `read_record_kinds` returned the 74 rows a direct `tomllib` read of the registry returns, DERIVED by that read at the pass.
   It kept the three refusal texts too: `does not parse` for bad TOML and for bytes that are not UTF-8, and
   `` `record-kind` is not an array `` for a scalar. An absent registry read `None`.
 - S2 — fail closed, NOT OBSERVED by any fixture. A monkeypatched `run_git` refused `for-each-ref`, and
