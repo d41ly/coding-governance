@@ -6713,6 +6713,11 @@
       "file": "tools/runtime/dispatch.js"
     },
     {
+      "id": "checkAnsweredCall",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "checkAnsweredRange",
       "kind": "function",
       "file": "tools/roles/answered-calls.js"
@@ -6836,6 +6841,11 @@
       "id": "checkFactKeys",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "checkFailClosedCli",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
     },
     {
       "id": "checkFetchDue",
@@ -7161,6 +7171,11 @@
       "id": "checkSpoke",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
+    },
+    {
+      "id": "checkStateCall",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
     },
     {
       "id": "checkStatusOnlyEdit",
@@ -8031,6 +8046,11 @@
       "id": "check_calibration",
       "kind": "function",
       "file": "tools/gate-lint/fork-count.sh"
+    },
+    {
+      "id": "check_call",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "check_callers",
@@ -16363,6 +16383,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive12",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "deriveActClass",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -16386,6 +16411,11 @@
       "id": "deriveAddressOrder",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveAnswer",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
     },
     {
       "id": "deriveArgsSha",
@@ -26455,6 +26485,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/roles/check_roles.py"
     },
     {
@@ -30498,6 +30533,11 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "readAnsweredPolicy",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "readBoundKey",
       "kind": "function",
       "file": "tools/runtime/run-lease.js"
@@ -30629,6 +30669,11 @@
     },
     {
       "id": "readHandedRanges",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
+      "id": "readHandedSlices",
       "kind": "function",
       "file": "tools/roles/answered-calls.js"
     },
@@ -30888,6 +30933,11 @@
       "file": "tools/runtime/gate-guard.js"
     },
     {
+      "id": "readSessionCli",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "readSessionModel",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -31039,6 +31089,11 @@
     },
     {
       "id": "readWorkOrderAllowance",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readWorkOrderText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -31326,6 +31381,11 @@
       "id": "read_annotation_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_answered_calls",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "read_answered_work_order",
@@ -35378,6 +35438,11 @@
       "file": "tools/hooks/annotations-read.test.sh"
     },
     {
+      "id": "read_kit_dir",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
+    },
+    {
       "id": "read_kit_dirs",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
@@ -36601,6 +36666,11 @@
       "id": "read_native_dir",
       "kind": "function",
       "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "read_native_dir",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "read_native_members",
@@ -43738,6 +43808,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "renderLine",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "renderLiteral",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -44221,6 +44296,11 @@
       "id": "render_binding",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "render_block",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "render_boundary_lines",
@@ -49035,6 +49115,11 @@
     {
       "id": "resolve_python",
       "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
       "file": "tools/roles/return-check.sh"
     },
     {
@@ -50961,6 +51046,11 @@
       "id": "run_cadence_tick",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "run_call",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "run_callers_probe",
@@ -64073,6 +64163,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "writeAnsweredCall",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "writeHookFailure",
       "kind": "function",
       "file": "tools/runtime/dispatch.js"
@@ -64136,6 +64231,11 @@
       "id": "writeTouchedSuiteGrants",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "writeVerdict",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
     },
     {
       "id": "write_acceptance",
@@ -64736,6 +64836,11 @@
       "id": "write_commit",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "write_commit",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "write_committed_unit",
@@ -66553,6 +66658,11 @@
       "file": "tools/run-gates/lib-attribute.sh"
     },
     {
+      "id": "write_order",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
+    },
+    {
       "id": "write_outcomes",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
@@ -66806,6 +66916,11 @@
       "id": "write_policy",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "write_policy",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.test.sh"
     },
     {
       "id": "write_policy_change",

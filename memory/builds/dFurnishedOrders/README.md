@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** OPEN · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -111,7 +111,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-7 — a false handed fact repaired in the return and filed as an ask against its producer's record, routed by `roles.on-contradiction` through the refusal outcome table](spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md) | 9 | 2 | CLOSED | rev-8 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-14 — the answered-call hook's range matching, the excerpt keys it matches and a repair's carry, designed as RC-7 asks](spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md) | 10 | 2 | CLOSED | rev-7 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-31 — a field table is no outcome arm: `derive_return_arms` yields only tables carrying `outcome`, so every branch of the per-order schema names an outcome from the step unit 24 builds at](spec/2026-10-26-spec-TOOL-dFurnishedOrders-31.md) | 10 | 2 | CLOSED | rev-3 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded](spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md) | 11 | 2 | INPROGRESS | rev-5 | 2026-12-22 |
+| [TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded](spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md) | 11 | 2 | CLOSED | rev-5 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-22 — a verifier's subject declared as the input slots it reads, `subject-reads`, checked against `reads` and `verifies` and written into the role index](spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md) | 12 | 2 | DEFERRED | rev-3 | 2026-10-26 |
 | [TOOL-dFurnishedOrders-23 — the answered-call hook's verifier exemption keyed on `subject-reads`, and certified on every verifier the shipped role index holds, never on a planted block name](spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md) | 12 | 2 | DEFERRED | rev-2 | 2026-10-26 |
 | [TOOL-dFurnishedOrders-9 — the role-by-step matrix derived from the item declarations, joined both ways, and rendered to each role as its own row](spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md) | 12 | 2 | DEFERRED | rev-5 | 2026-12-22 |
@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 423 bound to this build, across 4 record folder(s).
+Records: 433 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -250,11 +250,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 119 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
-| deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 219 more under build/ |
+| deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 228 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md` and 14 more under build/ |
 | widen | `2026-12-22-build-TOOL-dFurnishedOrders-8-widen-1.md`, `2026-12-22-build-TOOL-dFurnishedOrders-7-widen-16.md` and 17 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dFurnishedOrders-7-1-acceptance-ledger.md` and 19 more under build/ |
+| logs | `2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dFurnishedOrders-7-1-acceptance-ledger.md` and 20 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->

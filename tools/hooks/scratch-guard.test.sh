@@ -2547,6 +2547,14 @@ fs.writeFileSync(path.join(dir, "sess", "subagents", "agent-br50.jsonl"), JSON.s
 try { got = sg.readWorkOrderAllowance({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "br50" }) } catch (e) { got = { threw: String(e) } }
 say("BR50-AC17 readWorkOrderAllowance: a prompt ending inside a fence denies the write, naming the line it opened at, and throws nothing",
     typeof got.deny === "string" && got.deny.includes("a fence opened at line 10") && !got.entries, got)
+// TOOL-dFurnishedOrders-6 S2: the locator the allowance reader shares with the answered-call hook.
+got = sg.readWorkOrderText({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "br50" })
+say("FO6-S2 readWorkOrderText: the first user record, whole, with the transcript it came from",
+    got.text === prompt && String(got.from).endsWith("agent-br50.jsonl"), got)
+fs.writeFileSync(path.join(dir, "sess", "subagents", "agent-fo6.jsonl"), "{\n")
+got = sg.readWorkOrderText({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "fo6" })
+say("FO6-S2 readWorkOrderText: a first record that does not parse is broken, and yields no text",
+    typeof got.broken === "string" && got.broken.includes("does not parse") && got.text === undefined, got)
 ' "$HOOK" "$SGBR50" > "$TMP/br50.out" 2>&1
 while IFS= read -r sgbr50_l; do
   case $sgbr50_l in
@@ -3431,8 +3439,9 @@ n=$((pass+fail))
 # MERGED 902 / 947 -> 960 at dWellOiledMachine's reconcile with origin/main 7ed4584d: dSettledFork's 947 and this
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
 # 976 = 960 + the 16 scan_reads rows TOOL-dFurnishedOrders-14 added for its AC2, counted by hand under the same rule.
+# 978 = 976 + the 2 readWorkOrderText rows TOOL-dFurnishedOrders-6 added for its S2, counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=976
+FLOOR_ASSERTIONS=978
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

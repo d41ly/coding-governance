@@ -3325,3 +3325,26 @@ ceiling = 300
 subject = "kit"
 enforces = ["practice.gate"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "answered-calls self-test"
+tag = "leg.gov.answered-calls-self-test"
+why = "it runs answered-calls.test.sh, which <prefix>/roles/kit.toml withholds with role = project-owned: the suite's subject is the hook beside it, so it has a job only where that source changes, as spawn-guard self-test's row says. NOT a [[gate_leg]] in the descriptor: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dFurnishedOrders-6."
+tests = ["feature.roles"]
+purpose = "tests the hook judging a role's call its work order answers"
+argv = ["bash", "{prefix}/roles/answered-calls.test.sh"]
+guard = [
+  "{prefix}/roles/answered-calls.js",
+  "{prefix}/roles/answered-calls.test.sh",
+  "{prefix}/roles/spawn-guard.js",
+  "{prefix}/roles/messages.json",
+  "{prefix}/hooks/scratch-guard.js",
+  "{prefix}/hooks/render-message.js",
+  "{prefix}/policy/",
+  "{prefix}/lib/",
+]
+chunk = "selftests"
+ceiling = 300
+subject = "kit"
+enforces = ["principle.p29"]
+stage = ["step.test"]

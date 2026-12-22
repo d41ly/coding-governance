@@ -66,6 +66,13 @@ role = "project-owned"
 include = ["spawn-guard.test.sh"]
 role = "project-owned"
 
+# THE ANSWERED-CALL HOOK'S SUITE IS WITHHELD the same way (TOOL-dFurnishedOrders-6 S9): it runs copies of
+# `answered-calls.js` in fixture repositories, and its leg `answered-calls self-test` is an [[exempt_leg]] row in the
+# deployer's registry.
+[[files]]
+include = ["answered-calls.test.sh"]
+role = "project-owned"
+
 # The fragment `settings-merge.py` wires by default, read with sed by check-wiring.sh as the hooks kit's are.
 [[lf_pin]]
 pattern = "spawn-guard.fragment.json"

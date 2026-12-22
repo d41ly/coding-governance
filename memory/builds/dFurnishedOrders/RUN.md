@@ -224,3 +224,18 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T14:34:55Z dispatch · item 685fd576 TOOL-dFurnishedOrders-6 · reason tools/roles/answered-calls.js tools/roles/answered-calls.fragment.json tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/check-wiring.sh .claude/settings.json tools/govkit/registry.toml tools/gate-legs.json tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt help/roles.md tools/check-wiring.test.sh memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/hook-packs.json
 
 2026-12-22T14:34:59Z brief · item TOOL-dFurnishedOrders-6 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T14:46:17Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 32/124 · 20261222T144617Z-3a9836
+
+2026-12-22T14:46:17Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason tools/roles/instructions.toml tools/roles/messages.json tools/playbook/templates/hook-message.template.md
+2026-12-22T14:50:19Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 33/124 · 20261222T145019Z-bfb916
+
+2026-12-22T14:50:19Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/loop/loop.toml memory/map/features/roles.md memory/map/generated memory/guides/SESSION-KICKOFF.md tools/hooks/README.md
+2026-12-22T15:06:58Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 34/124 · 20261222T150658Z-c8bb51
+
+2026-12-22T15:06:58Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason memory/builds/dBoundRoles/README.md
+2026-12-22T15:10:53Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 35/124 · 20261222T151053Z-03a216
+
+2026-12-22T15:10:53Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason memory/builds/dFurnishedOrders/BACKLOG.md
+2026-12-22T15:14:01Z draw · re-dispatch · TOOL-dFurnishedOrders-6 · 36/124 · 20261222T151401Z-6518e8
+
+2026-12-22T15:14:01Z dispatch · item 0c2ae80e TOOL-dFurnishedOrders-6 · reason tools/roles/answered-calls.js tools/roles/answered-calls.fragment.json tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/check-wiring.sh .claude/settings.json tools/govkit/registry.toml tools/gate-legs.json tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt help/roles.md tools/check-wiring.test.sh memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md memory/builds/dFurnishedOrders/build memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/hook-packs.json

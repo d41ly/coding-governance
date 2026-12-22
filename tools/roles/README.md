@@ -165,6 +165,31 @@ resolve it refuses every call, as it does where the policy kit cannot name the l
 wiring moves from the retired hook to the pack through the hooks kit's upgrade step
 `agent-cap/spawn-guard-to-roles-pack-2`, which wires the pack before it unwires the old command.
 
+### The answered-call hook
+
+`answered-calls.js` is this kit's `PreToolUse` hook on `Read|Grep|Bash`, wired from `answered-calls.fragment.json`
+beside it by `settings-merge.py --fragment` (TOOL-dFurnishedOrders-6). It judges a role agent's call against the work
+order its transcript opens with, and only one carrying a single `gov:handoff` marker; the main loop, an agent type the
+role index does not name and an agent a harness prompted without a rendered work order are never judged. Three calls are
+answered: a read whose every line sits inside a handed `blob:` range at the blob the file holds now; a `Read` of a whole
+method document while the task's `### Method slices` block holds one of its slices in full; and one of four read-only git
+commands, `rev-parse`, `branch --show-current`, `merge-base` and `ls-files`, whose handed `cmd:` value still holds when
+the hook runs it again. A read of a range handed under an `### input:<class>` block the role's `verifies` names is a
+verifier's own subject and runs.
+
+The policy key `roles.answered-calls` decides an answered call, as the landed revision sets it: `refuse`, the default,
+refuses it naming the block and the key; `warn` runs it with one stderr line, which the runtime kit's dispatcher does not
+show; `record` runs it and says nothing. Each decision is one JSON line in
+`<git common dir>/gov/answered-calls/<session_id>.jsonl`, and `roles_lib.read_answered_calls(root, session_id)` reads
+them back as records and a count of malformed lines, or None where the session has no file. A failure of the hook itself
+is a `hook-failed` line there, a policy read past its 5 seconds on a busy machine included: the call runs below
+Claude Code 2.1.295 and where the version is not readable, and from that version the hook exits 1, so
+`runtime.hook-failure` decides.
+
+A method slice reaches the hook only through the work order: one rendered into an agent file is not read, since the file
+on disk does not prove what the running agent was started with. The file's header lists the reads it does not see. Its
+suite, `answered-calls.test.sh`, is withheld from adopters and runs as the leg `answered-calls self-test`.
+
 ## The handoff renderer
 
 `python handoff.py render --role <name> --build <slug> [--unit <id>] [--card <path>]
@@ -256,8 +281,8 @@ range outside the file refuses. `roles_lib.read_handed_ranges` reads those keys 
 `roles_lib.check_answered_range` says whether a read is answered by one: the same path, the same blob and the
 whole read inside its lines, so a partial overlap and a moved file are not. `answered-calls.js` holds the
 JavaScript copies of both, and `deriveCallRead`, the range a `Read`, a `Grep` in content mode over one file or a
-one-command `Bash` reader makes, the last from the hooks kit's `SHELL_READERS`. It wires no hook and refuses
-nothing.
+one-command `Bash` reader makes, the last from the hooks kit's `SHELL_READERS`. The same file is the hook that
+judges a call by them, described under "The answered-call hook".
 
 **The handoff by reference** (TOOL-dFreeFlow-4). The policy key `roles.handoff-inputs` chooses what the
 two verbs hand for a path input and the card, read once per `render` and once per `facts` by

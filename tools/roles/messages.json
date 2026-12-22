@@ -1,6 +1,14 @@
 {
   "schema": 1,
   "messages": {
+    "hooks.answered-calls.answered-call": {
+      "text": "BLOCKED by answered-calls: this call is answered in your work order (P29). Use the text or value handed there. A read of lines the work order does not hold runs, and `roles.answered-calls` decides this refusal. Below, in order: the call, the work order's block that answers it, and the fact key or slice tag it is handed under.\n{call}\n{block}\n{key}",
+      "slots": [
+        "call",
+        "block",
+        "key"
+      ]
+    },
     "hooks.return-check.return-shape": {
       "text": "The return check refused this reply: it does not match the `return` template of its role. Return ONE corrected ```json block holding every required field of that template, each value of its type, a closed set's value as the template spells it, and no field it does not name. Below, in order: the role, its template, the number of defects, the defects, this send-back's number, the send-backs allowed, and the policy key that sets them.\n{role}\n{template}\n{count}\n{defects}\n{attempt}\n{retries}\n{key}",
       "slots": [

@@ -3385,6 +3385,45 @@ def check_answered_range(handed, path, blob12, lo, hi):
                  and h["lo"] <= lo and hi <= h["hi"]), None)
 
 
+#: The fields of one answered-call decision, and the shape a session id holds to reach its record file's path, both
+#: `answered-calls.js`'s (TOOL-dFurnishedOrders-6 S6).
+ANSWERED_CALL_FIELDS = ("utc", "agent_id", "role", "item", "tool", "verdict", "anchor")
+ANSWERED_CALL_SESSION_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def read_answered_calls(root, session_id):
+    """The decisions the hook `answered-calls.js` recorded for `session_id` in the repository at `root`, the one reader
+    of `<git common dir>/gov/answered-calls/<session_id>.jsonl` (TOOL-dFurnishedOrders-6 S6): `(records, malformed)`,
+    `records` a dict of ANSWERED_CALL_FIELDS per line in order and `malformed` the count of non-blank lines that are no
+    such object; or None where the session has no file. RolesError naming the shape for an id that could leave the
+    folder, before any path is built, and for a `root` in no git repository."""
+    import os
+    import subprocess
+    if not ANSWERED_CALL_SESSION_RE.fullmatch(str(session_id)):
+        raise RolesError("the session id %r is not in the shape %s" % (session_id, ANSWERED_CALL_SESSION_RE.pattern))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    p = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env=env)
+    if p.returncode != 0:
+        raise RolesError("%s is in no git repository, so no answered-call record is read" % root)
+    file = pathlib.Path(p.stdout.strip()) / "gov" / "answered-calls" / ("%s.jsonl" % session_id)
+    if not file.is_file():
+        return None
+    records, malformed = [], 0
+    for line in file.read_text(encoding="utf-8", errors="replace").split("\n"):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = None
+        if isinstance(row, dict) and set(row) == set(ANSWERED_CALL_FIELDS):
+            records.append(row)
+        else:
+            malformed += 1
+    return records, malformed
+
+
 def derive_fact_class(key, root):
     """A fact key's class by §4 "The classes" of TOOL-dBoundRoles-13, read off the key and its source's own
     bytes under `root`, never an agent's word: `decided` for `.governance/policy.toml`, the memory root's

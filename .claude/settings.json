@@ -8,7 +8,7 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreToolUse",
             "onFailure": "block",
-            "timeout": 135
+            "timeout": 150
           }
         ]
       }

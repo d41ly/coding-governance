@@ -699,6 +699,16 @@ keeps it and names it.
   harness takes; a larger value is an invalid policy file); after that the stop goes ahead and the
   record under `.git/return-check/` says the return stayed invalid. A failed check never blocks a stop.
   <!-- usage: hook:return-check 2329c48d -->
+- A role agent's `Read`, `Grep` or one-command shell read whose answer its work order already holds: lines
+  inside a file range handed there, while the file is unchanged; a whole method document whose slice is
+  handed; or a `git rev-parse`, `git branch --show-current`, `git merge-base` or `git ls-files` whose handed
+  value still holds. The refusal names the call, the block and the key it is handed under: use the text
+  there. The policy key `roles.answered-calls` decides it: `refuse`, the default; `warn`, which runs the call;
+  or `record`, which runs it and says nothing. Under each, one line goes to the session's file under
+  `.git/gov/answered-calls/`. Never counted: a read of any line the work order does not hold, a file that changed, a
+  verifier's read of what it verifies, an agent holding no rendered work order, and the main session. If the
+  hook itself fails it records that, and the call runs on Claude Code below 2.1.295.
+  <!-- usage: hook:answered-calls 6869b5bd -->
 - A spec write from anything but the spec writer, and a product write from anything but the builder
   on a specced unit. The main loop may still flip a spec's `**Status:**` line.
 - Any file write from a role declaring `writes = none`: such a role writes nothing in the repository.

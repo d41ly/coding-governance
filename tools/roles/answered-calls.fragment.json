@@ -1,0 +1,17 @@
+{
+  "name": "answered-calls",
+  "purpose": "refuses, warns on or records a role agent's call whose answer its work order already holds",
+  "event": "PreToolUse",
+  "matcher": "Read|Grep|Bash",
+  "marker": "answered-calls.js",
+  "hook_path": "{here}/answered-calls.js",
+  "interpreter": "node",
+  "owner": "roles",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 15000,
+  "key": "roles.answered-calls",
+  "refusal": [
+    {"rule": "answered-call", "remedy": "use the handed text or value the refusal names, or read lines the work order does not hold", "actor": "self", "remedy-call": "none"}
+  ]
+}

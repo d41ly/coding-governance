@@ -2420,24 +2420,17 @@ const DEVICE_NAME = /^(?:[Nn][Uu][Ll]|[Cc][Oo][Nn]|\/dev\/(?:null|stdout|stderr|
 const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
 
 /**
- * S4: the allowance of the work order a role agent was spawned with, read from its transcript, where
- * spawn-guard.js's rule 6 verified the prompt against its prompt file byte for byte. The transcript is
+ * The text of the work order a role agent was spawned with, read from its transcript: the one locator of
+ * readWorkOrderAllowance and the roles kit's answered-call hook (TOOL-dFurnishedOrders-6 S2). The transcript is
  * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
  * agent-<agent_id>.jsonl` for the first run id in name order holding one, the session dir being
  * resolveSessionDir's; `agent_id` and each run id reach a path only in RUN_ID_RE's shape. Its first JSONL
  * line is read whole, up to TRANSCRIPT_READ_BOUND bytes, and must parse as a `user` record, whose content is
- * the prompt (TOOL-dBoundRoles-43 S39). The allowance is the one `### allowance` heading of the prompt's
- * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
- * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
- * a backtick pair around it stripped, and a body reading `none` the empty list.
- * `{ entries, from, marker }` when found, `from` the transcript and `marker` the prompt's first line
- * where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
- * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
- * parse (S39), and two or more `### allowance` headings outside every fence, naming the count (S35);
- * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
- * other file and never throws on a missing one.
+ * the prompt (TOOL-dBoundRoles-43 S39). `{ text, from }` when found, `from` the transcript; `{ why }` when there
+ * is no transcript or no user first record; `{ broken }` for a first record past the bound or one that does not
+ * parse. Each reason is one line, and no missing file throws.
  */
-function readWorkOrderAllowance(data) {
+function readWorkOrderText(data) {
   const fs = require('fs')
   const path = require('path')
   const tp = typeof data.transcript_path === 'string' ? data.transcript_path : ''
@@ -2471,14 +2464,35 @@ function readWorkOrderAllowance(data) {
   } finally {
     if (fd !== null) fs.closeSync(fd)
   }
-  if (!whole || read > TRANSCRIPT_READ_BOUND) return { deny: `the first record of the agent transcript ${from} runs past ${TRANSCRIPT_READ_BOUND} bytes, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  if (!whole || read > TRANSCRIPT_READ_BOUND) return { broken: `the first record of the agent transcript ${from} runs past ${TRANSCRIPT_READ_BOUND} bytes` }
   let d
   try { d = JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { d = undefined }
-  if (d === undefined) return { deny: `the first record of the agent transcript ${from} does not parse, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  if (d === undefined) return { broken: `the first record of the agent transcript ${from} does not parse` }
   if (!d || d.type !== 'user') return { why: `the first record of the agent transcript ${from} is no user record` }
   const c = d.message && d.message.content
-  const prompt = typeof c === 'string' ? c
+  const text = typeof c === 'string' ? c
     : Array.isArray(c) ? c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : ''
+  return { text, from }
+}
+
+/**
+ * S4: the allowance of the work order a role agent was spawned with, readWorkOrderText's prompt, which
+ * spawn-guard.js's rule 6 verified against its prompt file byte for byte. The allowance is the one
+ * `### allowance` heading of the prompt's `## Task` section, both read outside every fence by readUnfencedLines, so
+ * a heading quoted in a handed block's fence is content (S35): its block runs up to the next heading, each
+ * `- <prefix>` bullet one entry, a backtick pair around it stripped, and a body reading `none` the empty list.
+ * `{ entries, from, marker }` when found, `from` the transcript and `marker` the prompt's first line
+ * where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
+ * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
+ * parse (S39), and two or more `### allowance` headings outside every fence, naming the count (S35);
+ * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
+ * other file and never throws on a missing one.
+ */
+function readWorkOrderAllowance(data) {
+  const order = readWorkOrderText(data)
+  if (order.broken) return { deny: `${order.broken}, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  if (order.why) return { why: order.why }
+  const { text: prompt, from } = order
   const walked = [...readUnfencedLines(prompt)]
   // TOOL-dBoundRoles-50 S17: a prompt the walk ends inside a fence holds no allowance anyone can read
   const open = walked.find(([, l]) => l === null)
@@ -4030,4 +4044,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, readWorkOrderText, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

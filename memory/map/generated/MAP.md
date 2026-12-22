@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 202 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 202 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -18,6 +18,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `annotations` | annotation-style |
 | `annotations selftest` | annotation-style |
 | `annotations-read self-test` | annotation-style |
+| `answered-calls self-test` | roles |
 | `backlog migration selftest` | memory-tree-hygiene |
 | `branch-guard self-test` | baseline |
 | `branch-reconcile selftest` | branch-reconcile |
@@ -317,6 +318,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `PostToolUse tools/runtime/map-reads.js` | runtime |
 | `PreCompact tools/runtime/session-binding.sh` | runtime |
 | `PreToolUse tools/hooks/scratch-guard.js` | agent-cap |
+| `PreToolUse tools/roles/answered-calls.js` | roles |
 | `PreToolUse tools/roles/spawn-guard.js` | roles |
 | `PreToolUse tools/runtime/breaker-gate.js` | runtime |
 | `PreToolUse tools/runtime/gate-guard.js` | runtime |

@@ -6630,5 +6630,36 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "answered-calls self-test",
+    "tag": "leg.gov.answered-calls-self-test",
+    "tests": [
+      "feature.roles"
+    ],
+    "purpose": "tests the hook judging a role's call its work order answers",
+    "argv": [
+      "bash",
+      "{prefix}/roles/answered-calls.test.sh"
+    ],
+    "guard": [
+      "{prefix}/roles/answered-calls.js",
+      "{prefix}/roles/answered-calls.test.sh",
+      "{prefix}/roles/spawn-guard.js",
+      "{prefix}/roles/messages.json",
+      "{prefix}/hooks/scratch-guard.js",
+      "{prefix}/hooks/render-message.js",
+      "{prefix}/policy/",
+      "{prefix}/lib/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "principle.p29"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]
