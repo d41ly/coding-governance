@@ -5,7 +5,7 @@
 - **Departs from:** `TOOL-dFurnishedOrders-1@rev-4` [S4]
 - **Hand-off:** spec-to-code
 - **Before:** The appended line gains a count of stale records
-- **After:** It prints a question mark for the count where the verb did not answer, and one unchecked line names the records it could not measure
+- **After:** It prints a question mark for the count where the verb did not answer, and one unchecked line names the first record it could not measure and counts the rest
 - **Cause:** builder discovery
 - **Reason:** A zero there would read as verified, which the criterion for a missing kit forbids
 - **Evidence:** `skills/session-kickoff/manifest-check.sh#check_card_recall`
