@@ -9738,6 +9738,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "check_held",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "check_held_out_frozen",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -31331,6 +31336,11 @@
       "id": "read_bare_const",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "read_base_list",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_base_paths",
