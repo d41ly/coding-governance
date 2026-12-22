@@ -21,7 +21,10 @@ reference; this page is the short version.
    re-checked once, as the card is appended: a record older than a source it cites gets a
    `RECALL — stale <record> stale=<source>@<blob>` line beneath its row, so re-read that source before you
    act on the record. A `RECALL — unchecked: <why>` line means the check could not answer, not that the
-   records are fresh.
+   records are fresh. Above those sections the card holds a `project-map —` cell, the project map's header
+   and the build's neighbourhood in it: its layer, its chain build's line, its features, its gap areas and
+   the live builds its write set overlaps. The scout composes it and the append checks the header's shape,
+   never the rows. It reads `project-map — not installed: …` where the tree holds no map renderer.
 2. **The orientation scout places a request; you record its placement and check it.** Handed a request
    to place, the orientation scout, `gov-orienter`, returns `outcome: placed`, the `disposition`,
    `reason`, `evidence` and `observations` lines of its placement, and an `answers` line naming the

@@ -125,3 +125,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T07:37:02Z dispatch · item c1c85011 TOOL-dFurnishedOrders-13 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/SKILL.md tools/template-size-limits.txt tools/roles/agents/gov-orienter.agent.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T07:37:05Z brief · item TOOL-dFurnishedOrders-13 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T07:42:56Z draw · re-dispatch · TOOL-dFurnishedOrders-13 · 17/124 · 20261222T074256Z-7b74b5
+
+2026-12-22T07:42:56Z dispatch · item 8919d475 TOOL-dFurnishedOrders-13 · reason .claude/agents/gov-orienter.md .claude/roles.json memory/map/generated/symbols.json memory/guides/SESSION-KICKOFF.md help/orientation-card.md
+2026-12-22T07:56:07Z draw · re-dispatch · TOOL-dFurnishedOrders-13 · 18/124 · 20261222T075607Z-71896e
+
+2026-12-22T07:56:07Z dispatch · item 8919d475 TOOL-dFurnishedOrders-13 · reason .claude/agents/gov-orienter.md .claude/roles.json memory/map/generated/symbols.json memory/guides/SESSION-KICKOFF.md help/orientation-card.md help/roles.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-13-1-acceptance-ledger.md skills/session-kickoff/SKILL.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/roles/agents/gov-orienter.agent.md

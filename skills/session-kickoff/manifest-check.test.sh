@@ -1896,8 +1896,9 @@ chmod +x "$SHIM/git" "$SHIM/python"
   && { echo "ok   K2 AC1 a clean body is appended with no UNVERIFIED line"; pass=$((pass+1)); } \
   || { echo "FAIL K2 AC1 a clean body is appended with no UNVERIFIED line (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 # The card store's one lookup of its writer, `ls-files -- session_binding.py …`, is the runtime kit's, and the
-# recall check's of its verb, `ls-files -- map_diff.py …`, the codebase-map kit's: neither is the reader's.
-check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py\|map_diff\.py')"
+# recall check's of its verb, `ls-files -- map_diff.py …`, the codebase-map kit's, and the map cell's of the
+# renderer, `ls-files -- gov_map.py …`, the memory-tree kit's: none is the citation check's.
+check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py\|map_diff\.py\|gov_map\.py')"
 check_eq "K2 AC1 the checker spawned the id reader exactly once" "1" "$(grep -c 'corpus_ids.py --print-defined-ids$' "$SPAWN_LOG")"
 check_eq "K2 AC1 the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2A")")"
 # AC6, clean half — before the misses arrive.
@@ -2092,8 +2093,9 @@ check_eq "K2 AC10 the append from worktree B exits 0" "0" "$got"
 check_eq "K2 AC10 the tree cell names B's toplevel, kind, branch, BASE and dirty count" \
   "tree — $(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT2" rev-parse --show-toplevel) · worktree · branch card-wt2 · BASE $b_head · $(n=$(git -C "$CWT2" status --porcelain | wc -l | tr -d '[:space:]'); [ "$n" = 0 ] && echo clean || echo "dirty $n")" \
   "$(grep -m1 '^tree — ' "$(read_card_copy "$CCLONE" "$K2C")")"
+# The append adds one startup line, its `project-map —` cell (TOOL-dFurnishedOrders-13), so one more line is read.
 check_eq "K2 AC10 the other startup lines are byte-identical" \
-  "$(head -n "$k2c_startup" "$TMP/k2c.before" | grep -v '^tree — ')" "$(head -n "$k2c_startup" "$(read_card_copy "$CCLONE" "$K2C")" | grep -v '^tree — ')"
+  "$(head -n "$k2c_startup" "$TMP/k2c.before" | grep -v '^tree — ')" "$(head -n "$((k2c_startup + 1))" "$(read_card_copy "$CCLONE" "$K2C")" | grep -v -e '^tree — ' -e '^project-map — ')"
 render_big_body two | (cd "$CWT2" && CARD_CAP_BYTES=$k2c_cap bash "$CHECK" --card --append --session "$K2C" > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 0 ] && { echo "ok   K2 AC10 a second full body from B lands under a cap two bodies would breach"; pass=$((pass+1)); } \
   || { echo "FAIL K2 AC10 a second full body from B lands under a cap two bodies would breach (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
@@ -2571,6 +2573,63 @@ else
   check_eq "recall AC5 the appended line counts no record as fresh or stale" "1" "$(grep -c '^appended — .* · ? stale · ' "$CARD_OUT")"
 fi
 
+# ---- TOOL-dFurnishedOrders-13 AC1 to AC5: the `project-map —` cell, placed and shape-checked at the append ----
+# READY bodies with and without a cell, appended before and after a stub `gov_map.py` is tracked under the flat
+# memory-tree home, and one under a lowered cap. The id reader is a stub whose grammar matches the id the
+# not-installed cell names and defines none, as in an adopter's tree. Staged red by dropping the
+# `check_card_map` call, which lands a card with no cell and refuses nothing; the cap row by placing the cell after
+# the cap is measured; the check row by dropping `check_card`'s MAP_ABSENT rule; the rewrite row by dropping `keep`
+# from the door's carry. No break was run by the pass that wrote this, which probed the same behaviours over its
+# own fixture. WHAT IT DOES NOT CHECK: the renderer, or that the head is the header it prints now.
+MAP_HEAD='project-map — map t1 · nodes 3 · lines 3'
+MAP_CELL="$MAP_HEAD
+  layer — a row long enough to weigh more than the card's one pockets line does on its own
+  overlaps — zKit (gone/none.sh), a second row as long, so the cap below has no slack to hide in
+"
+MAP_NONE='project-map — not installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+mkrepo mapcell; mkdir -p "$R/$MT_NAME"
+printf 'print("# id-ere: TOOL-[A-Za-z]+-[0-9]+")\nprint("TOOL-zMapArm-1")\n' > "$R/$MT_NAME/corpus_ids.py"
+commit_all "$R" "no map renderer"
+run_map_append() { # <sid> <cell text, or empty> -> the append's exit, its output in $CARD_OUT; the cell sits above a row citing a missing path
+  { render_task_section; printf '%s## read\n- `docs/GOV.md:1`\n## records\n- `nope/missing.md:1` — a row\n' "$2"; render_ready_line "$(head_sha "$R")"; echo; } \
+    | (cd "$R" && bash "$CHECK" --card --append --session "$1" > "$CARD_OUT" 2>&1)
+}
+check_map_refusal() { # <name> <sid> <cell text> <want text> — exit 1 naming the text, the card byte-identical
+  local got; cp "$(read_card_copy "$R" "$2")" "$TMP/map.before"
+  run_map_append "$2" "$3"; got=$?
+  check_eq "$1" "1 1 0" "$got $(grep -cF -- "$4" "$CARD_OUT") $(cmp -s "$TMP/map.before" "$(read_card_copy "$R" "$2")"; echo $?)"
+}
+run_card "map cell: a card with no renderer" "$R" 0 - --card --write --session "$NONCE-mc1"
+run_map_append "$NONCE-mc1" ""; got=$?
+check_eq "map cell AC1 with no renderer the not-installed cell sits after live —, exit 0" "0 $MAP_NONE" \
+  "$got $(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc1")" | tail -1)"
+(cd "$R" && bash "$CHECK" --card --check --session "$NONCE-mc1" </dev/null > "$CARD_OUT" 2>&1)
+check_eq "map cell: --card --check judges no token of the not-installed cell, and still the row's" "0 1" \
+  "$(grep -c 'TOOL-dTotalRecall-14' "$CARD_OUT") $(grep -c '^UNVERIFIED — nope/missing.md:1 ' "$CARD_OUT")"
+check_map_refusal "map cell AC2 a cell composed from no map is refused, the card untouched" "$NONCE-mc1" "$MAP_CELL" "the map is not installed"
+printf 'print("map t1")\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a stub renderer"
+run_card "map cell: a card with the stub renderer" "$R" 0 - --card --write --session "$NONCE-mc2"
+check_map_refusal "map cell AC4 a body with no cell is refused where the map is installed" "$NONCE-mc2" "" "'project-map — map <tree> · nodes <n> · lines <n>'"
+check_map_refusal "map cell AC4 a head off the grammar is refused" "$NONCE-mc2" "project-map — level 0
+" "'project-map — map <tree> · nodes <n> · lines <n>'"
+check_map_refusal "map cell S4 two cells are refused" "$NONCE-mc2" "$MAP_CELL$MAP_CELL" "carries 2 'project-map —' cells"
+run_map_append "$NONCE-mc2" "$MAP_CELL"; got=$?
+map_card=$(read_card_copy "$R" "$NONCE-mc2")
+check_eq "map cell AC3 the head and both rows sit after live —, exit 0" "0 live|$MAP_HEAD|  layer|  overlaps|" \
+  "$got $(grep -A3 '^live — ' "$map_card" | sed -e 's/^live — .*/live/' -e 's/^\(  [a-z]*\) — .*/\1/' | tr '\n' '|')"
+check_eq "map cell AC3 the tail below recent — holds no cell" "0" "$(sed '1,/^recent —/d' "$map_card" | grep -c '^project-map — ')"
+check_eq "map cell: each miss sits beneath its own row, one lifted with the cell and one in the tail" \
+  "UNVERIFIED — gone/none.sh|UNVERIFIED — nope/missing.md:1" \
+  "$(grep -A1 '^  overlaps — ' "$map_card" | tail -1)|$(grep -A1 '^- `nope/missing.md:1`' "$map_card" | tail -1)"
+map_cap=$(( $(grep -v '^pockets — ' "$map_card" | wc -c) - $(awk '/^project-map — /{f=1} f && !/^(project-map — |  |UNVERIFIED — )/{f=0} f' "$map_card" | wc -c) + 10 ))
+cp "$map_card" "$TMP/map.before"
+CARD_CAP_BYTES=$map_cap run_map_append "$NONCE-mc2" "$MAP_CELL"; got=$?
+check_eq "map cell AC5 a cell that takes the card over its cap is refused by the cap, the card untouched" "2 1 0" \
+  "$got $(grep -c " over the $map_cap-byte cap" "$CARD_OUT") $(cmp -s "$TMP/map.before" "$(read_card_copy "$R" "$NONCE-mc2")"; echo $?)"
+run_card "map cell: the card written again over its kickoff" "$R" 0 - --card --write --session "$NONCE-mc2"
+check_eq "map cell: a fresh startup over a kept kickoff carries its cell" "$MAP_HEAD" \
+  "$(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc2")" | tail -1)"
+
 # ---- TOOL-aGraftedHelix-2: the `claims —` cell, each arm observed RED on a staged break first ----
 # Every arm writes in worktree A of the card clone, whose one remote is re-pointed at a bare
 # repository of seeded claims and restored after the block. A claim is a real `gov-claim` commit over
@@ -3043,7 +3102,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # counted off the block; no suite ran in the pass, each stub state was probed alone over a scratch fixture.
 # +5: RAISED by TOOL-dFurnishedOrders-1 — the recall block's five check_eq calls, counted off the block, which
 # a tree with no codebase-map kit skips; no suite ran in the pass.
-FLOOR_ASSERTIONS=513
+# +15: RAISED by TOOL-dFurnishedOrders-13 — the map-cell block's four run_card calls, seven check_eq calls and
+# four check_map_refusal calls, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=528
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

@@ -1305,6 +1305,7 @@ derive_drift_line() {
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
 # `render_health_cell`. The `retrofit —` cell, between `health —` and `recent —`, is
 # `derive_retrofit_line`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
+# The `project-map —` cell, directly after `live —`, is not rendered here: a kickoff's append places it.
 # A named tree is read with GIT_DIR and GIT_WORK_TREE unset, as it was located, since an exported GIT_DIR
 # overrides -C's discovery; with no argument the caller's environment is kept (KICK-dReboundCard-5 S2).
 derive_head_state() {   # [tree] → HEAD_BRANCH HEAD_SHA HEAD_DIRTY read in that tree, else the current directory
@@ -2179,11 +2180,13 @@ write_card_file() {
 #   item-at <sha8>       the stored tail with its `item —` line's ` · at` moved, a section holding
 #                        `item — none` written where the tail has none
 #   body <annotated>     `--card --append`'s merge: a real-READY body replaces the whole tail and
-#                        re-renders the `tree —` cell; any other goes in before the READY line, its route
-#                        taking the stored one's place
+#                        re-renders the `tree —` cell, `$CARD_TMP/map` becoming the `project-map —` cell after
+#                        `live —`; any other goes in before the READY line, its route taking the stored one's place
 #   rebind <tree line>   the file's `tree —` line in the startup's place, and the stored tail with its one
 #                        real READY line's pair set by CARD_REBIND_AWK (KICK-dReboundCard-2 S3)
 #   render               no stored write: the lock, then the card file alone
+# A freshly rendered startup carries no `project-map —` cell, so `keep` and `adopt` carry the stored card's into it
+# wherever its real READY line stands: the cell belongs to that kickoff, and a replay's re-key must not drop it.
 # The breach lines sit outside the cap check and the pockets room in every mode, and end the card.
 # `pointers`, `item-at`, `body` and `rebind` need a stored card. Returns 1 with nothing written and CARD_DOOR_WHY
 # one of `lock <dir> <seconds>`, `cap <bytes>`, `write <path>`, `absent`, `shape <n>` and `shape ready`. Never exits; it
@@ -2218,7 +2221,7 @@ CARD_REBIND_AWK='BEGIN { nt = split(tl, t, / · /); br = t[3]; sub(/^branch /, "
     { print }
     END { exit bad }'
 write_session_card() { # startup file, or - for the stored card's · mode · [arg] -> 0 written; 1 not, CARD_DOOR_WHY naming why
-  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l home_why="runtime kit not installed"
+  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree map l home_why="runtime kit not installed"
   CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0
   mkdir -p "$CARD_DIR" 2>/dev/null || { CARD_DOOR_WHY="write $CARD_DIR"; return 1; }
   CARD_LOCK_DIR="$CARD_DIR/$CARD_SID.lock"; CARD_LOCK_TOKEN="$CARD_SID.$$.$RANDOM"
@@ -2282,6 +2285,22 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     if [ -n "$tree" ]; then
       while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$t/startup" > "$t/door.start"
       start="$t/door.start"
+    fi
+    map=""
+    case "$mode" in
+      body) [ "$CARD_APPEND_READY" != 1 ] || map="$t/map" ;;
+      keep|adopt)
+        if [ "$start" != "$t/startup" ] && [ "$n:$real" = 1:1 ]; then
+          LC_ALL=C awk -v want=cell "$CARD_MAP_AWK" "$t/startup" > "$t/door.map"; map="$t/door.map"
+        fi ;;
+    esac
+    if [ -n "$map" ]; then
+      LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$start" | MAP_CELL="$map" LC_ALL=C awk '
+        BEGIN { while ((getline l < ENVIRON["MAP_CELL"]) > 0) c = c l "\n" }
+        !done && /^recent —/ { printf "%s", c; done = 1 }
+        { print }
+        !done && /^live — / { printf "%s", c; done = 1 }' > "$t/door.mapped"
+      start="$t/door.mapped"
     fi
     grep '^injected — breach' "$t/door.tail" > "$t/door.breach"
     { cat "$start"; grep -v '^injected — breach' "$t/door.tail"; } | derive_pockets_block > "$t/door.new"
@@ -2981,11 +3000,39 @@ check_card_task() {
   [ -z "$verdict" ] || { echo "MANIFEST task REFUSED — the '## task' section $verdict; every field --task-skeleton prints is filled before a kickoff lands, and nothing was appended"; exit 1; }
 }
 
+# The `project-map —` cell (TOOL-dFurnishedOrders-13): the project map's header and the build's neighbourhood as
+# rows indented two spaces, composed by the orientation scout into a READY body and placed by the door after
+# `live —`. With no `gov_map.py` resolved, a body carrying a cell is refused, a map composed from nothing, and
+# `$CARD_TMP/map` takes CARD_MAP_ABSENT; with one, the body carries exactly one cell whose head is the renderer's
+# header line, and `$CARD_TMP/map` stays empty for `add_card_body` to lift the cell into. A body with no real READY
+# line, the route-only append, carries none. A `- ` before the head counts as a cell, so it is refused, never kept
+# as prose. WHAT THIS DOES NOT CHECK: that the head is the header the renderer prints now, or that the rows name
+# the right layer, features and gaps, which are the scout's judgment.
+CARD_MAP_ABSENT='project-map — not installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+# A cell is its head, the indented rows directly beneath it, and any annotation line keyed to one of those lines.
+CARD_MAP_AWK='{ sub(/\r$/, "") }
+  /^project-map — / { inmap = 1 }
+  inmap && !/^(project-map — |  |UNVERIFIED — |RECALL — )/ { inmap = 0 }
+  (want == "cell") == (inmap == 1) { print }'
+check_card_map() { # body file · its READY-line count -> 0 with $CARD_TMP/map written; exit 1 on a refusal
+  local n
+  : > "$CARD_TMP/map"
+  n=$(grep -cE '^(- )?project-map — ' "$1"); n=${n:-0}
+  if [ "$2" = 0 ]; then
+    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell and no READY line; the cell lands with the kickoff's READY body, and nothing was appended"; exit 1; }
+  elif [ -z "$(resolve_kit_file memory-tree gov_map.py)" ]; then
+    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the map is not installed: no gov_map.py in this tree, so the append writes that state itself; drop the cell, and nothing was appended"; exit 1; }
+    printf '%s\n' "$CARD_MAP_ABSENT" > "$CARD_TMP/map"
+  elif [ "$n" != 1 ] || ! LC_ALL=C grep -qE '^project-map — map [^[:space:]]+ · nodes [0-9]+ · lines [0-9]+( · |$)' "$1"; then
+    echo "MANIFEST map REFUSED — the body carries $n 'project-map —' cells, and takes exactly one whose head is 'project-map — map <tree> · nodes <n> · lines <n>', the header line gov_map.py prints, copied verbatim; nothing was appended"; exit 1
+  fi
+}
+
 # `--card --append`: the body on stdin, checked, annotated, and stored — or refused with the file
 # byte-identical. Order: the body's READY-line count, the citation check (its refusals come from a
 # reader that could not answer), the recall check, which refuses nothing, DEAD PROBE on zero tokens, the `## task` refusal, the task fields,
-# the stale-BASE refusal, the card's own shape, the route rules, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —` cell; a body
-# without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
+# the stale-BASE refusal, the card's own shape, the route rules, the map cell, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —`
+# and `project-map —` cells; a body without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
 add_card_body() {
   local body="$CARD_TMP/body" nready ready sha bytes
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID before appending to it"; exit 2; }
@@ -3014,9 +3061,15 @@ add_card_body() {
   [ "$(grep -c "$CARD_READY_RE" "$CARD_TMP/tail")" = 1 ] \
     || { echo "MANIFEST env ERROR — $CARD_BINDING holds $(grep -c "$CARD_READY_RE" "$CARD_TMP/tail") READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID, and nothing was appended"; exit 2; }
   check_card_route "$body" "$nready"
+  check_card_map "$body" "$nready"
   cat "$CARD_TMP/misses" "$CARD_TMP/recall" > "$CARD_TMP/notes"
   awk -F '\t' -v m="$CARD_TMP/notes" 'BEGIN { while ((getline l < m) > 0) { split(l, p, "\t"); a[p[1]] = a[p[1]] p[2] "\n" } }
     { print; if (FNR in a) printf "%s", a[FNR] }' "$body" > "$CARD_TMP/annotated"
+  # The composed cell is lifted after the annotation, never before: the notes are keyed by the body's line numbers.
+  if [ "$nready" = 1 ] && [ ! -s "$CARD_TMP/map" ]; then
+    LC_ALL=C awk -v want=cell "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/map"
+    LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/annotated.x" && mv "$CARD_TMP/annotated.x" "$CARD_TMP/annotated"
+  fi
   # The merge runs in the door, over the tail it reads under the card's lock, so a writer that landed
   # since the read above is kept (KICK-aKeptRoute-1 S3); the door refits the `## pockets` section too.
   if ! write_session_card - body "$CARD_TMP/annotated"; then
@@ -3081,7 +3134,8 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
 # The `recent —` run — git's own `<sha> <subject>` lines, which the session never wrote and cannot
 # fix — is BLANKED before the check, the way annotation lines are (blanked, not deleted, so line
 # numbers still address the rows they belong to): a commit subject naming a since-removed path is
-# not a citation (the aReplayedCard closing review, F9).
+# not a citation (the aReplayedCard closing review, F9). The not-installed `project-map —` cell is blanked
+# too: this script wrote it, and the id it names is defined in no adopter's tree.
 check_card() {
   local real lacks
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID"; exit 2; }
@@ -3089,7 +3143,8 @@ check_card() {
   if [ "$real" -gt 0 ] && ! grep -q '^## task' "$CARD_FILE"; then
     echo "MANIFEST env ERROR — $CARD_BINDING carries a real READY line and no '## task' section: a kickoff ran and left no scope on disk"; exit 1
   fi
-  awk '{ ln=$0; sub(/\r$/, "", ln) }
+  MAP_ABSENT="$CARD_MAP_ABSENT" awk '{ ln=$0; sub(/\r$/, "", ln) }
+       ln == ENVIRON["MAP_ABSENT"] { print ""; next }
        ln ~ /^recent —/ { inlog=1; print ""; next }
        inlog && ln ~ /^[0-9a-f]{7,40} / { print ""; next }
        { inlog=0; print ln }' "$CARD_FILE" > "$CARD_TMP/checked"

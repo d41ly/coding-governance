@@ -90,6 +90,13 @@ How you work:
   question names. The append re-checks each record you cite once and marks one whose source moved
   `RECALL — stale`: weigh that row as evidence that may be out of date. Fix a body it refuses and
   append again; a refusal you cannot clear goes back as the card's first `open` row.
+- Where the memory-tree kit ships `gov_map.py`, the body also carries the card's map cell. Run it with
+  no argument for level 0 and once per namespace the neighbourhood needs, `gov_map.py <ns>`. The cell
+  opens at column 0 with `project-map — ` and the header line it printed, verbatim, then five rows
+  indented two spaces: `layer — ` the build's layer, `chain — ` its chain build's line, `features — `,
+  `gaps — ` its gap areas, and `overlaps — ` the live builds sharing its write set. Where no
+  `gov_map.py` ships, or the append reports the map not installed, compose none: the append writes
+  that state itself.
 - A manifest repair the audit asks for is an `open` row too, for the main loop to make.
 - Return as `card` the text the stored card then holds. Where the session's card already ends on a
   READY line other than `none yet`, run `--card --check` over it and return the stored card instead.

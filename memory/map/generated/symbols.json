@@ -8088,6 +8088,11 @@
       "file": "skills/session-kickoff/card-store.fixture.sh"
     },
     {
+      "id": "check_card_map",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "check_card_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -10616,6 +10621,11 @@
       "id": "check_map_in_slice",
       "kind": "function",
       "file": "tools/runtime/map_reads.py"
+    },
+    {
+      "id": "check_map_refusal",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "check_marker_columns",
@@ -53991,6 +54001,11 @@
       "id": "run_map",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "run_map_append",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "run_measure",
