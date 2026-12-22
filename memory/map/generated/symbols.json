@@ -3498,6 +3498,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "buildLexedView",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "buildNativePath",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -6938,6 +6943,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHandoffText",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkHarnessCall",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -8393,6 +8403,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "check_closed_arms",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "check_closing_writer",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8431,6 +8446,11 @@
       "id": "check_command_adapter_row",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_command_runners",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "check_commands",
@@ -30319,6 +30339,11 @@
     },
     {
       "id": "readAgentPrompt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readAt",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -57683,9 +57708,24 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "scanBodies",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanClose",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "scanCode",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanCode",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanCommandHeads",
@@ -57701,6 +57741,11 @@
       "id": "scanDenyHits",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "scanDouble",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanEndlessLoop",
@@ -57806,6 +57851,11 @@
       "id": "scanSegments",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "scanSign",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanSimple",
@@ -59826,6 +59876,11 @@
       "id": "selfcheck",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "setBlank",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "set_ad_field",

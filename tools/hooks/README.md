@@ -872,11 +872,25 @@ cannot be read. `handoff.py render` is refused to a prompt writer alone, because
 order its driver never recorded; `check` and `facts` stay admitted.
 
 `scanHandoffCalls` finds the calls. It reads the script behind a prefix word, a launcher held in a variable, `uv run`,
-`xargs`, `python -m handoff`, a PowerShell assignment, an unquoted `$( )`, a shell `-c` body at any depth and a quoted
-command such as `eval`'s. It reads none in the words of a search or a print (`HANDOFF_READERS`: `grep`, `rg`, `git`,
-`echo` and the rest), so a commit message holding the words passes, and none in the arguments of a launched script. An
-unquoted `handoff.py frame` among the words of any other command is refused; quoting it for a reader is the remedy. A
-throw refuses every caller, and only a command naming `handoff` and one of the two verbs reaches the walk.
+`xargs`, `python -m handoff`, a PowerShell assignment, an unquoted `$( )` and a shell `-c` body at any depth. It reads a
+quoted word as a command only where the word stands after a program that runs its argument (`TOOL-aCountedHours-31`), a
+name of `COMMAND_RUNNERS` compared without its path: `eval`, `iex`, `invoke-expression`, `start-process`, `trap`, `env`,
+`watch`, `ssh`, `su`, `sg`, `bash`, `sh`, `dash`, `zsh`, `ksh`, `pwsh`, `powershell` and `cmd`. Every other quoted word is
+text, so a search, a comparison, a commit message or a record that quotes the words passes, and so do the arguments of a
+launched script. `xargs` is not on the list: `xargs grep '...'` passes, and `xargs bash -c '...'` is caught by `bash`.
+
+Quotes are read by `buildLexedView`, one left-to-right pass per tool that settles comments, escapes, here-strings,
+heredocs and quotes together, so an apostrophe in a comment hides no later call and a framing handed on a heredoc or a
+here-string is text. No other arm reads that view. A throw refuses every caller, and only a command naming `handoff` and
+one of the two verbs reaches the walk.
+
+What is refused in error, and the remedy:
+
+- an unquoted `handoff.py frame` among the words of any command, `echo` and `grep` included: quote it;
+- the quoted words after a runner that only prints or searches them, such as `ssh host "grep handoff.py frame x"`: quote
+  the words again inside, `ssh host "grep 'handoff.py frame' x"`;
+- a command naming the script and either verb that ends inside a quote or a heredoc, for every caller, since a call after
+  the open quote cannot be told from text: close it.
 
 What escapes it:
 
@@ -885,8 +899,10 @@ What escapes it:
 - a verb or a script name assembled at run time or split by quotes;
 - a call inside a quoted `$( )` or backticks;
 - a quoted command given to a script as its argument, or built inside a `-c` or `-e` program;
-- a command piped to a shell, or handed to one as a heredoc;
-- a reader head that runs its argument, such as `git -c alias.x='!...'`;
+- a command piped to a shell, or handed to one as a heredoc, and a substitution inside a heredoc's body;
+- a program off `COMMAND_RUNNERS` that runs its argument, such as `git -c alias.x='!...'` or `parallel`, and a shell held
+  in a variable, `"$SH" -c "..."`;
+- a runner's quoted text holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it;
 - `-mhandoff` with no space, and a PowerShell argument array joined by commas;
 - a `cd` into another checkout in the same command, since the work order is read under the payload's `cwd`.
 

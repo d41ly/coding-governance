@@ -1,11 +1,15 @@
 # TOOL-aCountedHours-31 — the frame guard reads quotes as the shell does, and walks a quoted word only where something runs it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-31-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-31-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-31-deviation-17.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-17.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-31-deviation-18.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-18.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-31-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-31-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

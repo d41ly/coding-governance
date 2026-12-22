@@ -1368,9 +1368,10 @@ def check_orienting_arm(state):
     untracked path too, and renders a return with no `open` and no block. `open-unarmed`: with no playbook kit a symbol
     goes ungraded under one note, and an untracked path is still refused. `drift`: the block names the deletion as
     gone, the last path as absent then and now and the three commits newest first, one naming two units and one a unit
-    whose id opens with this one's among them, then the unit's own commit and the path it deleted under their own
-    headings, the same before and after the records commit, and cuts its list at the bound under a whole count.
-    `drift-no-unit`: a first line naming no id lists all four commits as drift and says the own ones are not told
+    whose id opens with this one's among them, then the unit's two own commits, the second one touching `src/moved.py`
+    (TOOL-aCountedHours-31 S6), and the path the first deleted under their own headings, the same before and after the
+    records commit, and cuts each of the two lists at the bound under a whole count, each with its own tail.
+    `drift-no-unit`: a first line naming no id lists all five commits as drift and says the own ones are not told
     apart. `drift-destination` (TOOL-aCountedHours-30 S1): a render for each role of the real catalogue that reads
     `input:spec` carries the block where that role's `writes` is `product` and nowhere else, with a role on each side.
     `drift-unmeasured`: a spec with no rev token, an uncommitted rev or no declared path, a refused git read and no
@@ -1424,13 +1425,15 @@ def check_orienting_arm(state):
         write_commit("spec at rev-1", spec=spec.replace("rev-2", "rev-1"), moved="A = 1\n", old="B = 1\n", own="C = 1\n",
                      lost="D = 1\n", doc="note\n")
         write_commit("spec at rev-2", spec=spec)
-        two, own, later = ("PLAY-aFixture-1 PLAY-aFixture-3 — the reader moved", "build(aFixture): PLAY-aFixture-1 — its "
-                           "own pass", "build(aFixture): PLAY-aFixture-12 — a later unit's pass")
+        two, own, again, later = ("PLAY-aFixture-1 PLAY-aFixture-3 — the reader moved", "build(aFixture): PLAY-aFixture-1 "
+                                  "— its own pass", "build(aFixture): PLAY-aFixture-1 — its own pass, mended",
+                                  "build(aFixture): PLAY-aFixture-12 — a later unit's pass")
         moved = write_commit(two, moved="def read_it():\n    return 1\n")
         (root / "src" / "old.py").unlink()
         gone = write_commit("the old file goes")
         (root / "src" / "own.py").unlink()
         passed = write_commit(own)
+        mended = write_commit(again, moved="def read_it():\n    return 3\n")
         after = write_commit(later, moved="def read_it():\n    return 2\n")
         writer = ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input", "question=q", "--input", "spec=spec.md")
         builder = ("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by")
@@ -1447,8 +1450,8 @@ def check_orienting_arm(state):
             marker = lib.extract_unfenced_marker(order)
             want = ("gone since: 1\n- src/old.py\nabsent then and now: 1\n- src/new.py\ncommits since on a declared path: "
                     "3, newest first\n- %s %s\n- %s the old file goes\n- %s %s\nthis unit's own commits, "
-                    "PLAY-aFixture-1: 1, newest first\n- %s %s\ngone by this unit's own commits: 1\n- src/own.py"
-                    % (after, later, gone, moved, two, passed, own))
+                    "PLAY-aFixture-1: 2, newest first\n- %s %s\n- %s %s\ngone by this unit's own commits: 1\n- src/own.py"
+                    % (after, later, gone, moved, two, mended, again, passed, own))
             drift = handoff.render_spec_drift(root, "spec.md")
             check_arm(state, 28, marker is not None and drift.split("\n", 1)[1:] == [want] and first == drift
                       and "4 declared path(s)" in drift and "\n%s\n" % drift in order
@@ -1459,15 +1462,17 @@ def check_orienting_arm(state):
                 return
             with mock.patch.object(lib, "FRAME_LIST_BOUND", 1):
                 cut = handoff.render_spec_drift(root, "spec.md").split("\n")
-            check_arm(state, 28, cut[5].endswith(": 3, newest first") and len(cut) == 12 and cut[7].startswith(
-                "… and 2 more; git log --oneline ") and cut[7].endswith(", this unit's own commits too"),
-                "drift: past a bound of 1 the list read %r" % cut[5:])
+            check_arm(state, 28, cut[5].endswith(": 3, newest first") and len(cut) == 13 and cut[7].startswith(
+                "… and 2 more; git log --oneline ") and cut[7].endswith(", this unit's own commits too")
+                and cut[8].endswith(": 2, newest first") and cut[10].startswith("… and 1 more; git log --oneline ")
+                and cut[10].endswith(", the others too"),
+                "drift: past a bound of 1 the two lists read %r" % cut[5:])
             (root / "spec.md").write_text(spec.replace("PLAY-aFixture-1", "A title"), encoding="utf-8", newline="\n")
             got = handoff.render_spec_drift(root, "spec.md").split("\n", 1)[1]
             want = ("gone since: 2\n- src/old.py\n- src/own.py\nabsent then and now: 1\n- src/new.py\ncommits since on a "
-                    "declared path: 4, newest first\n- %s %s\n- %s %s\n- %s the old file goes\n- %s %s\nthis unit's own "
+                    "declared path: 5, newest first\n- %s %s\n- %s %s\n- %s %s\n- %s the old file goes\n- %s %s\nthis unit's own "
                     "commits: not told apart — spec.md names no unit id in its first line"
-                    % (after, later, passed, own, gone, moved, two))
+                    % (after, later, mended, again, passed, own, gone, moved, two))
             check_arm(state, 28, got == want, "drift-no-unit read %r, not %r" % (got, want))
             (root / "spec.md").write_text(spec, encoding="utf-8", newline="\n")
             handed = {}

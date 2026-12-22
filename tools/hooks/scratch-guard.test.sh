@@ -1699,9 +1699,12 @@ run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming 
 # ---- the main session among them, and in each form the scan reads. Against a checkFrameCaller returning --
 # ---- null each deny row exits 0. The prompt writer's own rows sit below, over a planted transcript. -------
 # ---- TOOL-aCountedHours-29 AC3 AC4: a new launch form is one more line of SG26_FORMS, and a new near-miss one -
-# ---- of SG26_NEAR. Against the predicate at base each form from the fifth on exits 0; against an empty -----
-# ---- HANDOFF_READERS the grep, rg and git rows exit 2, and against a walk of a launched script's arguments -
-# ---- the recall row does, and against a walk of a `-c` program the last row does. ---------------------------------------------------------------------------------
+# ---- of SG26_NEAR. Against the predicate at base each form from the fifth on exits 0; against a walk of a ----
+# ---- launched script's arguments the recall row exits 2, and against a walk of a `-c` program the two -------
+# ---- `python -c` rows do. TOOL-aCountedHours-31 AC1 AC2: against an empty COMMAND_RUNNERS the last eight ----
+# ---- forms and the `eval` one exit 0, and against the walk of every quoted word each near-miss from the ninth on,
+# ---- but the heredoc commit and the open quote, exits 2. Set-Content's operands each hold a variable, since ---
+# ---- a role agent's write to a path the arm can place prints the allowance witness. --------------------------
 sg26_handoff="kit/$SG_K_ROLES/handoff.py"
 sg26_frame="python $sg26_handoff frame mem/builds/xFix/prompts/p.md"
 SG26_FORMS=(
@@ -1720,12 +1723,21 @@ SG26_FORMS=(
   "Bash;cd kit/$SG_K_ROLES && python -m handoff frame x"
   "PowerShell;\$o = bash -c '$sg26_frame'"
   "Bash;bash -c \"bash -c '$sg26_frame'\""
+  "Bash;xargs bash -c '$sg26_frame'"
+  "Bash;find . -name x -exec sh -c '$sg26_frame' \\;"
+  "Bash;zsh -c \"$sg26_frame\""
+  "Bash;/bin/zsh -c \"$sg26_frame\""
+  "Bash;/usr/bin/env -S \"$sg26_frame\""
+  "Bash;watch \"$sg26_frame\""
+  "PowerShell;pwsh -Command \"$sg26_frame\""
+  "PowerShell;cmd /c \"$sg26_frame\""
 )
 for sg26_form in "${SG26_FORMS[@]}"; do
   for sg26_type in - gov-builder general-purpose; do
     run_role_bash "CH26-AC6 $sg26_type, $sg26_form -> deny naming frame-caller" 2 "any;;rule — frame-caller;;--for <role>" "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
   done
 done
+sg31_nl=$'\n'
 SG26_NEAR=(
   "Bash;python $sg26_handoff render --role gov-prompt-writer --for gov-builder --build frame"
   "Bash;python $sg26_handoff check mem/frame/p.md"
@@ -1735,10 +1747,67 @@ SG26_NEAR=(
   "Bash;python kit/ask.py \"why does handoff.py frame refuse\""
   "Bash;python -c \"print('handoff.py frame')\""
   "Bash;python -c \"w = 'handoff.py frame x'\""
+  "Bash;git ls-files | xargs grep -n 'handoff.py frame'"
+  "Bash;find . -name '*.md' -exec grep -l 'handoff.py frame' {} +"
+  "Bash;zgrep 'handoff.py frame' x"
+  "Bash;ack 'handoff.py frame' x"
+  "PowerShell;gci | sls 'handoff.py frame'"
+  "PowerShell;gc x | findstr \"handoff.py frame\""
+  "PowerShell;gc x | Where-Object { \$_ -match 'handoff.py frame' }"
+  "PowerShell;if (\$s -cmatch 'handoff.py frame') { 1 }"
+  "PowerShell;if (\$s -eq 'handoff.py frame') { 1 }"
+  "PowerShell;\$s -replace 'handoff.py frame x','y'"
+  "Bash;[ \"\$x\" = \"handoff.py frame x\" ]"
+  "Bash;[[ \$x == 'handoff.py frame' ]]"
+  "Bash;case \$x in 'handoff.py frame x') echo y;; esac"
+  "Bash;for p in 'handoff.py frame' b; do grep \$p x; done"
+  "PowerShell;Set-Content \$p -Value \"\$n handoff.py frame x\""
+  "PowerShell;Write-Error \"handoff.py frame x\""
+  "Bash;\"\$GIT\" commit -m \"handoff.py frame x\""
+  "Bash;\$N --text \"handoff.py frame x\""
+  "Bash;./tools/ask.sh \"why does handoff.py frame refuse\""
+  "Bash;\"\$PY\" tools/memory-recall/query.py \"why does handoff.py frame refuse\""
+  "Bash;git commit -m \"\$(cat <<'EOF'${sg31_nl}the writer's own handoff.py frame x${sg31_nl}EOF${sg31_nl})\""
+  'Bash;echo "it'
 )
 for sg26_form in "${SG26_NEAR[@]}"; do
   for sg26_type in - gov-builder; do
     run_role_bash "CH29-AC4 $sg26_type, $sg26_form -> allow, stderr EMPTY" 0 empty "$sg26_type" "${sg26_form%%;*}" "${sg26_form#*;}"
+  done
+done
+# ---- TOOL-aCountedHours-31 AC3 AC4: each quoting form once, %CALL% where the call stands, `frame` for the main --
+# ---- session and the builder and `render` for the prompt writer; a new quoting form is one more line. A form ----
+# ---- marked `open` ends inside a quote or a heredoc. Against buildCommandView in place of buildLexedView each ---
+# ---- form but the two whose heredoc ends exits 0; against a dropped open entry the open ones do. ---------------
+SG31_QUOTES=(
+  "Bash;# it's a frame${sg31_nl}%CALL%"
+  "Bash;# don't retry${sg31_nl}%CALL%"
+  "Bash;# don't${sg31_nl}%CALL%${sg31_nl}# can't"
+  "Bash;printf %s don\\'t | %CALL%"
+  "Bash;echo \$'don\\'t'; %CALL%"
+  "Bash;echo \"\$(echo \"it's\")\"; %CALL%"
+  "Bash;cat <<'EOF'${sg31_nl}it's${sg31_nl}EOF${sg31_nl}%CALL%"
+  "Bash;echo \"\$(cat <<'EOF'${sg31_nl}it's${sg31_nl}EOF${sg31_nl})\"; %CALL%"
+  "PowerShell;# don't retry${sg31_nl}%CALL%"
+  "PowerShell;# don't${sg31_nl}%CALL%${sg31_nl}# can't"
+  "PowerShell;<# don't #> %CALL%"
+  "PowerShell;Write-Output don\`'t; %CALL%"
+  "PowerShell;Write-Output \"a \`\" b\"; %CALL%"
+  "PowerShell;@'${sg31_nl}it's${sg31_nl}'@ | %CALL%"
+  "PowerShell;\$f = @'${sg31_nl}it's${sg31_nl}'@${sg31_nl}\$f | %CALL%"
+  "PowerShell;@\"${sg31_nl}a \" b${sg31_nl}\"@ | %CALL%"
+  "Bash open;echo 'it; %CALL%"
+  "Bash open;echo \"it; %CALL%"
+  "Bash open;cat <<EOF${sg31_nl}x${sg31_nl}%CALL%"
+)
+for sg31_form in "${SG31_QUOTES[@]}"; do
+  sg31_tool=${sg31_form%%;*} sg31_text=${sg31_form#*;}
+  for sg31_type in - gov-builder gov-prompt-writer; do
+    sg31_call="python $sg26_handoff frame x" sg31_want='rule — frame-caller'
+    [ "$sg31_type" != gov-prompt-writer ] || { sg31_call="python $sg26_handoff render --role gov-builder --framed-by a1"; sg31_want='never runs render'; }
+    [ "$sg31_tool" = "${sg31_tool% open}" ] || sg31_want='is left open'
+    printf -v sg31_name %q "$sg31_text"
+    run_role_bash "CH31-AC3 $sg31_type, $sg31_tool, $sg31_name -> deny naming frame-caller" 2 "any;;$sg31_want" "$sg31_type" "${sg31_tool% open}" "${sg31_text/\%CALL\%/$sg31_call}"
   done
 done
 # ---- AC3: the anchor — a cwd under no checkout falls back to CLAUDE_PROJECT_DIR; against a ---------
@@ -2012,6 +2081,25 @@ run_writer "CH29-AC2 handoff.py facts -> allow, stderr EMPTY" 0 empty "python $s
 sed 's/ task-sha=[0-9a-f]* / task-sha=ba9876543210 /' "$SG7_PF" > "$TMP/sw7-pointer.edit" && cp "$TMP/sw7-pointer.edit" "$SG7_PF"
 run_writer "CH29-AC1 its own file rendered again after the spawn -> deny" 2 "any;;rendered again after the spawn" "$sg29_frame $sg29_own"
 rm -f "$SG7_PF" "$SG_CWD_WT/$sg29_other"
+# ---- TOOL-aCountedHours-31 AC5: a framing whose text holds an apostrophe, a double quote, a `#` and a render call,
+# ---- on a heredoc and on a here-string. With either rule cut from buildLexedView its rows exit 2. ----------------
+write_sw7_pointer '- mem/builds/bxFix/spec/' '' gov-prompt-writer
+sg31_text="the builder's 1\" job # then${sg31_nl}python $sg26_handoff render --role gov-builder"
+run_writer "CH31-AC5 its own, the framing on a heredoc -> allow, stderr EMPTY" 0 empty "$sg29_frame $sg29_own <<'EOF'$sg31_nl$sg31_text${sg31_nl}EOF"
+run_writer "CH31-AC5 its own, the framing piped from a here-string -> allow, stderr EMPTY" 0 empty "@'$sg31_nl$sg31_text$sg31_nl'@ | $sg29_frame $sg29_own" tool_name=PowerShell
+run_writer "CH31-AC5 its own, the framing in a variable -> allow, stderr EMPTY" 0 empty "\$f = @'$sg31_nl$sg31_text$sg31_nl'@$sg31_nl\$f | $sg29_frame $sg29_own" tool_name=PowerShell
+# ---- TOOL-aCountedHours-31 AC7: the refusals of checkFrameOrder no row reached. Each row reds with its own -------
+# ---- condition cut: no root, the read's catch, the role, the first line, and `marks.length`, in that order. ------
+run_writer "CH31-AC7 a cwd in no checkout -> deny" 2 "any;;no checkout root was found" "$sg29_frame $sg29_own" "cwd=$SG_NOREPO"
+rm -f "$SG7_PF"
+run_writer "CH31-AC7 its own work order removed -> deny" 2 "any;;cannot be read under" "$sg29_frame $sg29_own"
+write_sw7_pointer '- mem/builds/bxFix/spec/' ''
+run_writer "CH31-AC7 a marker of another role -> deny" 2 "any;;does not open with the one marker" "$sg29_frame $sg29_own"
+write_sw7_pointer '- mem/builds/bxFix/spec/' $'a line first\n' gov-prompt-writer
+run_writer "CH31-AC7 a line before the marker -> deny" 2 "any;;does not open with the one marker" "$sg29_frame $sg29_own"
+write_sw7_pointer '- mem/builds/bxFix/spec/' '' gov-prompt-writer $'\n<!-- gov:handoff role=gov-builder build=bxFix unit=TOOL-xFix-20 path=mem/x.md role-sha=0123456789ab task-sha=0123456789ab -->\n'
+run_writer "CH31-AC7 a second marker on a later line -> deny" 2 "any;;does not open with the one marker" "$sg29_frame $sg29_own"
+rm -f "$SG7_PF"
 # ---- TOOL-aCountedHours-29 AC7: a throw in the frame check refuses every caller through main's catch. The stub makes
 # ---- Array.prototype.map, which the walk calls, throw only below checkFrameCaller, since the refusal's own
 # ---- rendering calls it too. With that catch setting null the row exits 0. -------------------------------------
@@ -2254,6 +2342,72 @@ SW87
   check_program_rows "BR87 the reserved words" "$TMP/sw87.out"
 }
 check_reserved_words
+# ---- TOOL-aCountedHours-31 AC2: the runners. The list is typed here, so a name cut from COMMAND_RUNNERS reds -----
+# ---- its own row. -------------------------------------------------------------------------------------------------
+check_command_runners() {
+  cat > "$TMP/sg31run.js" <<'SG31'
+const g = require(process.argv[2])
+const runners = ['eval', 'iex', 'invoke-expression', 'start-process', 'trap', 'env', 'watch', 'ssh', 'su', 'sg', 'bash', 'sh', 'dash', 'zsh', 'ksh', 'pwsh', 'powershell', 'cmd']
+for (const r of runners) {
+  const got = g.checkFrameCaller(`xargs ${r} -c "${process.argv[3]}"`, { tool_name: 'Bash' }, {})
+  console.log(`${got && got.deny ? 'ok  ' : 'FAIL'} CH31-AC2 xargs ${r} -c "<call>" -> deny${got ? '' : ' (read null)'}`)
+}
+console.log(`rows ${runners.length}`)
+SG31
+  node "$TMP/sg31run.js" "$HOOK" "$sg26_frame" > "$TMP/sg31run.out" 2>&1
+  check_program_rows "CH31 the runners" "$TMP/sg31run.out"
+}
+check_command_runners
+# ---- TOOL-aCountedHours-31 AC8: every arm of `main` documented as failing closed is made to throw. The arms are ---
+# ---- read from the hook: each `//` line holding FAILS CLOSED names the next `check...(` or `runFreeAction(` after --
+# ---- it. Each runs over four payloads under a preload whose payload throws when read while that arm is on the -----
+# ---- stack, and passes where one of them exits 2 in the stub's own words. With the role-gate catch set to null ----
+# ---- that arm's row reds. An arm whose comment loses the words drops its row, which FLOOR_ASSERTIONS catches. ------
+check_closed_arms() {
+  cat > "$TMP/sg31arms.js" <<'SG31'
+const fs = require('fs')
+const { spawnSync } = require('child_process')
+const [hook, cwd, stub, call] = process.argv.slice(2)
+const text = fs.readFileSync(hook, 'utf8')
+const from = text.indexOf('\nfunction main() {')
+const body = text.slice(from, text.indexOf('\n}\n', from))
+const arms = new Set()
+for (const m of body.matchAll(/^ *\/\/.*\bFAILS CLOSED\b/gm)) {
+  const next = /\b(check\w+|runFreeAction)\(/.exec(body.slice(m.index + m[0].length))
+  arms.add(!next ? 'no arm after: ' + m[0].trim() : next[1] === 'runFreeAction' ? 'checkFreeAction' : next[1])
+}
+fs.writeFileSync(stub, `Error.stackTraceLimit = 100
+const real = JSON.parse
+const arm = process.env.SG31_ARM
+JSON.parse = function (...a) {
+  const d = real.apply(this, a)
+  if (!d || typeof d.tool_name !== 'string') return d
+  return new Proxy(d, { get (t, k) {
+    if (new Error().stack.includes('at ' + arm + ' (')) throw new Error('stub: ' + arm + ' throws')
+    return t[k]
+  } })
+}
+`)
+const payloads = [
+  { tool_name: 'Grep', tool_input: { pattern: 'x' } },
+  { tool_name: 'Edit', tool_input: { file_path: cwd + '/a.py', old_string: 'a', new_string: 'b' } },
+  { tool_name: 'Bash', tool_input: { command: 'ls' }, agent_type: 'gov-builder' },
+  { tool_name: 'Bash', tool_input: { command: call } },
+]
+const env = { ...process.env }
+delete env.CLAUDE_PROJECT_DIR
+for (const arm of arms) {
+  const runs = payloads.map((d) => spawnSync(process.execPath, ['-r', stub, hook], { input: JSON.stringify({ ...d, cwd }), env: { ...env, SG31_ARM: arm }, encoding: 'utf8' }))
+  const ok = runs.some((r) => r.status === 2 && r.stderr.includes(`stub: ${arm} throws`))
+  console.log(`${ok ? 'ok  ' : 'FAIL'} CH31-AC8 ${arm}, documented as failing closed, throws -> exit 2 naming the throw${ok ? '' : ` (exits ${runs.map((r) => r.status).join(' ')})`}`)
+}
+console.log(`rows ${arms.size}`)
+SG31
+  HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR='' \
+    node "$SG_TMP_N/sg31arms.js" "$HOOK" "$SG_CWD_WT" "$SG_TMP_N/sg31stub.js" "$sg26_frame" > "$TMP/sg31arms.out" 2>&1
+  check_program_rows "CH31 the arms that fail closed" "$TMP/sg31arms.out"
+}
+check_closed_arms
 write_roles absent
 
 # ==================================================================================================
@@ -3542,8 +3696,11 @@ n=$((pass+fail))
 # 1045 = 984 + 61: TOOL-aCountedHours-29's rows, the 15 launch forms by 3 callers and 8 near-misses by 2 (61, where
 # the 19 above stood), 13 of the prompt writer's own, 3 for AC5, 2 for AC6 and 1 for AC7, counted by hand under the
 # same rule.
+# 1202 = 1045 + 157: TOOL-aCountedHours-31's rows, 8 launch forms by 3 callers, 22 near-misses by 2, 19 quoting forms
+# by 3, 8 of the prompt writer's own, 18 runners and the 6 arms documented as failing closed, counted by hand under
+# the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1045
+FLOOR_ASSERTIONS=1202
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
