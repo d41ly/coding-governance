@@ -844,6 +844,7 @@ _seed_sha=$(git rev-parse --verify --quiet HEAD 2>/dev/null) || _seed_sha=000000
 # another checkout's files (TOOL-cFencedWalk-3). The roots reach awk through the environment, never
 # `-v`, which would process the backslash escapes a path may carry.
 _nested=$(find . -mindepth 2 -name .git -prune 2>/dev/null | sed 's|^\./||; s|\.git$||' || true)
+# Print each tracked or on-disk path, sorted, none of them inside a nested checkout.
 read_tree_files() {
   { git ls-files 2>/dev/null || true; find . -type f -not -path './.git/*' 2>/dev/null | sed 's|^\./||' || true; } \
     | sort -u | NESTED="$_nested" awk 'BEGIN { c = split(ENVIRON["NESTED"], p, "\n") }
