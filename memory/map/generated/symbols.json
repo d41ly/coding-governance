@@ -40653,6 +40653,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "read_tree_files",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt-memory-tree.sh"
+    },
+    {
       "id": "read_tree_fingerprint",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
