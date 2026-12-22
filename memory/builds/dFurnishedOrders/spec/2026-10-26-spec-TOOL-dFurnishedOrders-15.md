@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-15 — the tester re-founded with its allowance, and the `probe` outcome on every role's return template
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 3 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0206@e18404dd whole
 
@@ -43,9 +43,14 @@ every-role arm.
   close of `tools/roles/roles_lib.py#render_role_fields`, whose `## Return` ends with
   `render_refusal_arm(load_refusal_arm())` (TOOL-dBoundRoles-26 S1, TOOL-dBoundRoles-43 S13) and which
   `render_role` reaches only through that call. `render_role_fields` now renders every arm the factory
-  returns, in that order, after the role's own field sentence, each in the form `render_refusal_arm`
-  gives the refusal arm (§8 F5 holds each arm's lead words). `load_refusal_arm`'s other reader,
-  `check_return`, takes its arm from the factory too (S2). The
+  returns, in that order, after the role's own field sentence, each through `render_return_arm(table)`,
+  which replaces `render_refusal_arm` and writes `Or <lead>, returning outcome: <outcome>; <fields>.`
+  from the arm's own table. `lead` is a key every arm's table carries (§8 F5), and `[return.refusal]`
+  gains `lead = "refuse"`, so the refusal sentence keeps its bytes, its `optional` fields still unnamed.
+  A table declaring `outcome` and no non-empty one-line `lead` is a `RolesError` naming the table. Of
+  `load_refusal_arm`'s readers, `check_return` takes its arm from the factory too (S2);
+  `check_refusal_arm`, `resolve_refusal_route` and `tools/roles/handoff.py`'s two readers read the
+  refusal alone and keep it. The
   catalogue checker's refusal of a role whose `return` redeclares the refusal arm's outcome
   (TOOL-dBoundRoles-26 §4 "The arm") reads the factory, so redeclaring any arm's outcome is refused.
   The brief names this function `compose_return_arms`; the lexicon refuses its verb (§8 F1). Observed
@@ -54,6 +59,7 @@ every-role arm.
 
   ```toml
   [return.probe]
+  lead = "raise a probe"
   outcome = "probe"
   fields = ["subject", "question", "kind"]
   kinds = ["verification", "reproduction", "experiment"]
@@ -119,14 +125,23 @@ every-role arm.
 
 ```
 derive_return_arms(schema) -> [(arm, outcome, fields), ...]   # every [return.<arm>] table, in file order
-render_role_fields(...)  ## Return: the role's field sentence, then one sentence per arm, render_refusal_arm's form
+render_role_fields(...)  ## Return: the role's field sentence, then render_return_arm(table) per arm
+render_return_arm(table) -> "Or <lead>, returning outcome: <outcome>; <field> (<type>); ..."
 check_roles R2    a role whose return names any arm's outcome is refused, naming the arm
 check_return      a return whose outcome is an arm's is read against that arm's table, as check_refusal_arm reads refusal
 ```
 
-Each arm keeps its own value sets beside `outcome` and `fields` (`actors` for refusal, `kinds` for
-probe), and `check_return` reads the set named for its field. Units 7 and 19 add their arms as
-tables; no caller changes.
+Each arm keeps its `lead` and its own value sets beside `outcome` and `fields` (`actors` for refusal,
+`kinds` for probe). `check_return` reads the set named for its field, and `render_return_arm` renders
+that field as `one of` the set and every other as `text`. The factory's triple stays `(arm, outcome,
+fields)`: the renderer reads `lead` from the table the triple names, so no reader of the triples moves.
+Units 7 and 19 add their arms as tables; no caller changes.
+
+```toml
+# tools/roles/role-schema.toml, the one key the landed refusal table gains
+[return.refusal]
+lead = "refuse"
+```
 
 ### The role
 
@@ -171,17 +186,20 @@ Return one object holding these fields, in this order: outcome (one of code-miss
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 
-Or <lead words>, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
+Or raise a probe, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
 ```
 
-The field sentence is `render_role_fields`' and the refusal sentence `render_refusal_arm`'s, both as
-built at `7c685cecc`; this unit adds the third sentence to every role, its lead words §8 F5's.
+The field sentence is `render_role_fields`' and the refusal sentence is byte for byte the one
+`render_refusal_arm` writes at `7c685cecc`; this unit adds the third sentence to every role, its lead
+words the `lead` of `[return.probe]`.
 
 ### Inventory
 
-Minted: `derive_return_arms`; the `[return.probe]` table and its `kinds`; the outcomes `designed` and
+Minted: `derive_return_arms`; `render_return_arm`, in place of `render_refusal_arm`; the `lead` key of
+an arm's table; the `[return.probe]` table and its `kinds`; the outcomes `designed` and
 `judged` on the tester's template, beside TOOL-dBoundRoles-2 §8 F4's `answered` and `answer`, kept.
-`python tools/lexicon/lexicon.py --suggest derive_return_arms --as py.function` answered OK;
+`python tools/lexicon/lexicon.py --suggest derive_return_arms --as py.function` answered OK, as it did
+for `render_return_arm`;
 `compose_return_arms` was refused (§8 F1).
 
 ### Migration
@@ -237,8 +255,11 @@ TOOL-dBoundRoles-15 §4 "Pricing" (TOOL-dFurnishedOrders-5 §8 F3's precedent).
 
 - **AC1** — When `python -c` calls `roles_lib.derive_return_arms` over the kit's schema after the
   pass, it returns two arms in order, `refused` then `probe`, and every rendered agent file under
-  `.claude/agents/` holds one `outcome: probe` line after its `outcome: refused` line.
-  Red when: the factory hard-codes the refusal arm, so a second table is not composed.
+  `.claude/agents/` holds one line opening `Or raise a probe, returning outcome: probe;` after its line
+  opening `Or refuse, returning outcome: refused;`, the refusal line byte-identical to the one the same
+  file holds at the pass's base commit.
+  Red when: the factory hard-codes the refusal arm, so a second table is not composed, or the refusal
+  sentence moves.
 - **AC2** — When a scratch role's `return` adds `outcome:probe`, `python check_roles.py` exits 1
   naming the role and the `probe` arm; and when `python -c` calls `check_return` on a return
   `{"outcome": "probe", "subject": "x", "question": "q", "kind": "guess"}`, it refuses naming `kind`.
@@ -310,7 +331,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema w
   so the refusal sentence keeps its bytes; (b) one uniform sentence for every arm, `Or return outcome:
   <outcome>; ...`, with no new key, which moves the refusal sentence's bytes in every agent file and in
   each test that greps them. Recommendation: (a), since the refusal line every landed role and test
-  reads stays byte-identical and units 7 and 19 add an arm by one table. OPEN, the owner's.
+  reads stays byte-identical and units 7 and 19 add an arm by one table. RESOLVED (agent, 2026-12-22,
+  delegated): (a), rung 3, the fewest follow-ups: (b) moves the refusal line every landed role and test
+  reads, and (a) keeps its bytes. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -323,11 +346,12 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a scratch schema w
   template keeps TOOL-dBoundRoles-2 §8 F4's `answered` and `answer:text?` beside `designed` and
   `judged`, and the body returns `answered` for `test.reason`; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1, S2 · §3 Edges · §4 "The factory", "Rendered return" · §6 AC2 · §7 · §8 F4, F5 · §10 · the return checker respelled `check_return` with `check_refusal_arm` its precedent, S1 re-seated on the `render_refusal_arm` close of `render_role_fields`, the rendered return restated in the as-built sentence form, F4 restated against the built parents, the open fork F5 written for each arm's lead words, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 33, 34, 35, 36.
+- rev-5 · 2026-12-22 · §2 S1 S2 · §4 "The factory", "Rendered return", Inventory · §6 AC1 · §8 F5 · §10 · F5 resolved to (a): every arm's table carries `lead`, `render_return_arm` replaces `render_refusal_arm` and writes it, `[return.refusal]` gains `lead = "refuse"` and its sentence keeps its bytes, the factory's triple unchanged; S1 names the readers of `load_refusal_arm` that stay on it, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, item 2.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dBoundRoles-26's `[return.refusal]` table and TOOL-dBoundRoles-43 S13's
-composition, `tools/roles/roles_lib.py#render_refusal_arm` over
+composition, `tools/roles/roles_lib.py#render_refusal_arm`, which `render_return_arm` generalises, over
 `tools/roles/roles_lib.py#load_refusal_arm`, called from
 `tools/roles/roles_lib.py#render_role_fields` and read a second time by
 `tools/roles/roles_lib.py#check_return`, the first instance of an every-role

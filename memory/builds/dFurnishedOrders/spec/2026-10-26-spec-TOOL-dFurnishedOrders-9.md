@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-9 — the role-by-step matrix derived from the item declarations, joined both ways, and rendered to each role as its own row
 
-**Status:** DEFERRED · rev-4 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0200@89a5045e whole
 
@@ -28,38 +28,36 @@ every core role acts (`gap-roles-15`, gap register line 167). The roles layer's 
 (`layer-roles.md:391-459`) says the relation "is derived from the item declarations, never typed",
 checked both ways, and that "each role's static block renders only its own row". Once dDeclaredLoop
 declares the items as data, the matrix is derived from that definition (`:458-459`). This unit builds
-that derivation, the one arm no parent carries (every core item role acts in at least one core item),
-and the per-role row.
+that derivation and the per-role row, and joins them to the arm TOOL-dBoundRoles-20 landed, that every
+core item role acts in at least one core item.
 
 ## 2. Scope (IN)
 
-- **S1** — The derivation (shared interface J13), `derive_role_matrix(items, index)` in
+- **S1** — The derivation (shared interface J13), `derive_role_matrix(items, roles)` in
   `tools/loop/loop_items.py`, beside TOOL-dBoundRoles-1 S7's `check_item_roles`: `items` the composed
   `[[item]]` rows (TOOL-dDeclaredLoop-24 S3), each actor read in TOOL-dDeclaredLoop-9 S1's
-  `<kind>:<name>` form through that unit's `resolve_item_declaration`; `index` the role index
-  `.claude/roles.json` with TOOL-dBoundRoles-1 S6's `layer` and `acts-as`. As built no file under `tools/loop/` reads that
-  index: `tools/loop/loop_items.py#check_item_roles` takes `(items, roles, layers)`, `roles` the role
-  catalogue `tools/loop/loop_lib.py#read_role_defaults` loads, which carries both keys, so which of
-  the two this function takes is §8 F8. It returns
-  `{steps, roles, kinds, undeclared}`: `roles` maps every slot of the index to `{step: [item tags]}`,
+  `<kind>:<name>` form through that unit's `resolve_item_declaration`; `roles` the role catalogue
+  `tools/loop/loop_lib.py#read_role_defaults` loads, which
+  `tools/loop/loop_items.py#check_item_composition` already hands `check_item_roles` (§8 F8). S4's verb
+  hands the catalogue composed at its root, `read_role_defaults`' `root` argument, so a repository's own
+  role has its row, an actor `role:adopter.<name>` read at the slot `<name>` as
+  `tools/loop/loop_lib.py#derive_composed_declaration` reads it. No render is read:
+  `.claude/roles.json` is no input. It returns
+  `{steps, roles, kinds, undeclared}`: `roles` maps every slot of the catalogue to `{step: [item tags]}`,
   a role acting in no item holding an empty map; `kinds` maps `command`, `executor`, `hook` and `owner`
-  the same way; `undeclared` lists each `{item, actor}` whose `role:` actor names no slot of the index.
+  the same way; `undeclared` lists each `{item, actor}` whose `role:` actor names no slot of the catalogue.
   Every item lands in exactly one place. Observed by AC1 and AC3.
-- **S2** — The reverse join, arm 2 of `[matrix]`, `check_role_coverage(matrix, index, layers)`: every
-  slot whose `layer` names a `kind = "core"` row of `tools/playbook/layers.toml`
-  (PLAY-dOrderedCharter-16 S1) and whose `acts-as` is `item` acts in at least one item of the
-  composition; each other is one refusal, `role.<slot>: a core item role that acts in no core item`.
-  `check_item_composition` (TOOL-dDeclaredLoop-24 S4) calls it beside `check_item_roles`, so the
-  `loop item kind` leg grades it. As built TOOL-dBoundRoles-20 carries this arm itself:
-  `tools/roles/roles_lib.py#check_role_acts(roles, items, workflows)`, run by `check_roles.py` as R8
-  over the composed roles, where a role acts when a composed item names it as actor or a composed
-  workflow entry lists it in `roles`. Over gov's tree an items-only arm refuses `gov-reviewer`,
-  `gov-skeptic` and `gov-synthesizer`, each `acts-as: item` and named by no `[[item]]` of
-  `tools/loop/loop.toml`. Whether this unit still builds the arm is §8 F7. Observed by AC2.
+- **S2** — The reverse join, arm 2 of `[matrix]`, defers to TOOL-dBoundRoles-20 S7, which landed it, and
+  this unit builds no second copy (§8 F7):
+  `tools/roles/roles_lib.py#check_role_acts(roles, items, workflows)`, run by `check_roles.py` as R8 over the composed roles, refuses each role whose `acts-as`
+  is `item` that no composed item names as its actor and no composed workflow entry lists in its
+  `roles`. An entry counts as acting, so `gov-reviewer`, `gov-skeptic` and `gov-synthesizer`, which no
+  `[[item]]` of `tools/loop/loop.toml` names, pass; the matrix gives each an empty map and refuses
+  nothing. Observed by AC2.
 - **S3** — The forward join stays where its parents put it: arm 1 (every actor a kind or a declared
   role) is TOOL-dDeclaredLoop-9 S1 and S3's, and arm 3 (no expansion or cycle role in a core item) is
-  TOOL-dBoundRoles-1 S7's. `derive_role_matrix`'s `undeclared` list is the population arm 1 reads, so
-  the two directions share one derivation. Observed by AC3.
+  TOOL-dBoundRoles-1 S7's; §4's table names arm 2's owner, TOOL-dBoundRoles-20, beside them.
+  `derive_role_matrix`'s `undeclared` list is the population arm 1 reads. Observed by AC3.
 - **S4** — The verb `python tools/loop/loop_items.py matrix [--role <slot>] [--json]`: the whole matrix
   as a table, rows the actors and columns the steps, or as the JSON S1 returns; with `--role`, that
   role's row alone, each item with its `inputs` and `returns` as `resolve_item_declaration` resolves
@@ -78,22 +76,22 @@ and the per-role row.
 
 ## 3. Non-goals (OUT)
 
-- Arms 1 and 3: TOOL-dDeclaredLoop-9's and TOOL-dBoundRoles-1's, read here through the shared
-  derivation and never re-specced.
+- Arms 1, 2 and 3: TOOL-dDeclaredLoop-9's, TOOL-dBoundRoles-20's and TOOL-dBoundRoles-1's, named here
+  and never re-specced.
 - Arm 0 of the round's instrument (every table row under a step heading): it parsed markdown Actor
   cells, and items declared as data carry their `step` as a fixed field (TOOL-dDeclaredLoop-24 S2).
 - The half of FA-4's join that a repository role acts in some item, and the exclusion refusals over
-  the composition: TOOL-dBoundRoles-20 S7's, which reads S2's arm.
+  the composition: TOOL-dBoundRoles-20 S7's.
 - Which role acts in an item whose Actor cell names "the role that owns" its input (`mailbox.answer`):
   chosen per instance by dKeptSession, outside any static row.
 - The cycle roles' place in every item's cycle: TOOL-dBoundRoles-4's cycle, not a matrix cell.
 
 ### Edges
 
-- **consumes-from** `TOOL-dFurnishedOrders-15` — `gov-tester`, the tester re-founded as a core item role, whose items (`test.attribute`, `test.reason`, `probe.design`, `probe.judge-claimed`) arm 2 requires it to act in
+- **consumes-from** `TOOL-dFurnishedOrders-15` — `gov-tester`, the tester re-founded as a core item role, whose items (`test.attribute`, `test.reason`, `probe.design`, `probe.judge-claimed`) its row lists
 - **hands-off** `TOOL-dFurnishedOrders-10` — `derive_role_matrix`, the cells each role metrics row's `role · item` pair is joined against
 - **hands-off** `TOOL-dFurnishedOrders-2` — `derive_role_matrix`, the role each step's items name, from which a batch of one stage's fan of one role is found
-- **consumes-from** external — TOOL-dDeclaredLoop-9 S1 to S3, -12 S1, -24 S3, S4 and S8, TOOL-dBoundRoles-1 S6 and S7, TOOL-dBoundRoles-15 S1 and PLAY-dOrderedCharter-16 S1, each specced and unbuilt at base `2193e25d`
+- **consumes-from** external — TOOL-dDeclaredLoop-9 S1 to S3, -12 S1, -24 S3, S4 and S8, TOOL-dBoundRoles-1 S7 and TOOL-dBoundRoles-15 S1, each specced and unbuilt at base `2193e25d`; and TOOL-dBoundRoles-20 S7's `check_role_acts`, CLOSED
 - **hands-off** `TOOL-dFurnishedOrders-29` — the matrix verb's subprocess, which unit 29 S24 bounds (id 57)
 
 ## 4. Design
@@ -101,20 +99,20 @@ and the per-role row.
 ### The derivation
 
 ```
-derive_role_matrix(items, index) -> {steps, roles, kinds, undeclared}
+derive_role_matrix(items, roles) -> {steps, roles, kinds, undeclared}
   steps      = the step segment of every item tag, in loop order
-  roles      = {slot: {} for slot in index.roles}
+  held       = {slot: {} for slot in roles}      (returned as `roles`; `roles` is the catalogue)
   for item in items:
       kind, name = item.actor            (TOOL-dDeclaredLoop-9's form; bare executor/owner have no name)
       if kind == "role":
-          if name in roles: roles[name].setdefault(step, []).append(item.tag)
-          else:             undeclared.append({item: item.tag, actor: item.actor})
+          if name in held: held[name].setdefault(step, []).append(item.tag)
+          else:            undeclared.append({item: item.tag, actor: item.actor})
       else:
           kinds[kind].setdefault(step, []).append(item.tag)
 ```
 
 The matrix is a value computed at each call, never written to a file: the loop definition and the
-role index are its only inputs, so nothing typed can drift beside it.
+role catalogue are its only inputs, so nothing typed can drift beside it.
 
 ### The arms, both ways
 
@@ -122,11 +120,12 @@ role index are its only inputs, so nothing typed can drift beside it.
 |---|---|---|---|
 | item to role | 1: every actor a kind or a declared role | TOOL-dDeclaredLoop-9 | the item and its actor, read from `undeclared` |
 | item to role | 3: no expansion or cycle role in a core item | TOOL-dBoundRoles-1 | the item, the role and its layer |
-| role to item | 2: every core item role acts in a core item | this unit | `role.<slot>: a core item role that acts in no core item` |
+| role to item | 2: every core item role acts in a core item | TOOL-dBoundRoles-20 | R8: `role <slot> acts as item and acts in no composed item or workflow entry` |
 
 A core item is an item of the composed loop definition: gov's rows and the repository's overlay rows,
 the loop being a core kit's, while an expansion's items arrive from its own kit (TOOL-dBoundRoles-1
-§4 "The item arm"). Arm 2 reads the composition, never gov's rows alone (`layer-roles.md:451-452`).
+§4 "The item arm"). Arm 2 reads the composition, never gov's rows alone (`layer-roles.md:451-452`),
+and counts a composed workflow entry's `roles` as acting.
 
 ### The row
 
@@ -144,10 +143,9 @@ Only the role's own items render: a builder never loads the loop (`layer-roles.m
 
 ### Inventory
 
-Minted: `derive_role_matrix`, `check_role_coverage`, the `matrix` verb of `loop_items.py` with its
-`--role` and `--json` options, the plants `core-role-idle` and `ghost-actor` of its `--fixture` mode,
-the `## Items` block and its note line. Each function name was asked of
-`python tools/lexicon/lexicon.py --suggest <name> --as py.function` and answered OK.
+Minted: `derive_role_matrix`, the `matrix` verb of `loop_items.py` with its `--role` and `--json`
+options, the plant `ghost-actor` of its `--fixture` mode, the `## Items` block and its note line.
+`python tools/lexicon/lexicon.py --suggest derive_role_matrix --as py.function` answered OK.
 
 ### Migration
 
@@ -156,7 +154,7 @@ the round's typed table stays in its frozen record.
 
 ### Rollout
 
-Live at landing on the loop kit's leg and the roles render. An adopter without the loop kit renders
+Live at landing on the loop kit's verb and the roles render. An adopter without the loop kit renders
 no block and sees the note.
 
 ### Files touched (estimate)
@@ -183,9 +181,10 @@ no block and sees the note.
 
 - security — no write path beyond the agent renders; the verb reads two tracked files.
 - perf / scale — about a hundred items and fifteen roles, one pass; one subprocess per role at render.
-- error / empty / loading states — no loop kit: the note and no block; an index without `layer`
-  makes arm 2 a note naming TOOL-dBoundRoles-1, never a pass; a role with no item renders no block.
-- observability — each arm 2 refusal names the role; the verb prints the whole relation on demand.
+- error / empty / loading states — no loop kit: the note and no block; no roles kit: the verb prints one
+  `unarmed` line with `read_role_defaults`' reason, never an empty matrix; a role with no item renders no
+  block.
+- observability — R8 names each idle role; the verb prints the whole relation on demand.
 - risks — an edit of the loop definition now stales every agent file until the next render, which
   the `roles render wiring` leg reports; the `[[generated]]` row names the cause.
 - testing — AC1 to AC6 by probes and fixtures a pass runs; the arms of §7 at the close.
@@ -195,16 +194,20 @@ no block and sees the note.
 ## 6. Acceptance criteria
 
 - **AC1** — When `python loop_items.py matrix --json` runs in the loop kit's directory over the
-  composed definition, its `roles` map holds every slot of the index, `gov-builder` under step `build`
+  composed definition, its `roles` map holds every slot of the role catalogue, `gov-builder` under step `build`
   lists `item.build.unit-pass`, `gov-prompt-writer` holds an empty map, and every item tag of the
   definition appears exactly once across `roles`, `kinds` and `undeclared`.
   Red when: an item is counted twice or dropped, so the matrix stops being the definition's.
   figure: the item count is DERIVED from the definition at observation time.
-- **AC2** — When `python loop_items.py --fixture --plant core-role-idle` runs, whose fixture reassigns
-  every item of `gov-reuse-scout` to `gov-builder`, it exits 1 with one line naming
-  `role.gov-reuse-scout`; when `python loop_items.py check` runs over the real composition, it prints
-  no arm 2 line.
-  Red when: arm 2 is absent, so a core role left with no item passes.
+- **AC2** — When `python check_roles.py` runs in a scratch adopter whose overlay adds the role
+  `role.adopter.triager`, `acts-as` `item`, named by no item and listed by no composed workflow entry, it
+  exits 1 with a line holding
+  `R8 — role triager acts as item and acts in no composed item or workflow entry`; over gov's tree it
+  prints no such line, though `python loop_items.py matrix --role gov-reviewer` lists no item.
+  Red when: arm 2 is absent, so an idle core role passes, or it reads items alone and refuses a role a
+  workflow entry lists.
+  fixture: the overlay row and the `instructions.exclude` of the one entry listing the role, as the
+  `ac7-idle` plant TOOL-dBoundRoles-20 landed writes them.
 - **AC3** — When `python loop_items.py --fixture --plant ghost-actor` runs, whose fixture names
   `role:gov-ghost` as one item's actor, `derive_role_matrix` lists that item in `undeclared`, arm 1
   refuses it naming `gov-ghost`, and the item appears in no role's row.
@@ -225,9 +228,10 @@ no block and sees the note.
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `loop item kind`
 
 The loop kit's leg `loop item kind` (TOOL-dDeclaredLoop-24 S8, CLOSED) is in `tools/gate-legs.json`,
-running `tools/loop/loop_items.py check --selftest`, and runs S2's arm; the leg line names it.
+running `tools/loop/loop_items.py check --selftest`, and runs AC3's plant; the leg line names it. AC2's
+arm is landed, TOOL-dBoundRoles-20's `ac7-idle` in `tools/roles/adopt-roles.test.sh`, so none is added.
 
-New arm: tools/loop/loop_items.py · covers AC2 AC3 · the `core-role-idle` and `ghost-actor` plants of its `--fixture` mode, run by the `loop item kind` leg's `check --selftest`, staged by removing `check_role_coverage` from `check_item_composition` · none
+New arm: tools/loop/loop_items.py · covers AC3 · the `ghost-actor` plant of its `--fixture` mode, run by the `loop item kind` leg's `check --selftest`, staged by dropping an unheld actor from `undeclared` in `derive_role_matrix` · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rendered beside a fixture loop kit and without one, staged by rendering every role's row into every block · none
 
 ## 8. Open questions
@@ -238,7 +242,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rend
   it. Clause `cl-dClosedLoop-0200` carries the matrix "joined both ways" here, and the brief's J13 says
   no parent carries arm 2. RESOLVED (agent, 2026-10-26, delegated): this unit builds arm 2, rung 1,
   the carried clause; TOOL-dBoundRoles-20 S7 reads it as built here. The disagreement is named in this
-  writer's return for an ask in dBoundRoles' `BACKLOG.md`. widens: none · relaxes: none
+  writer's return for an ask in dBoundRoles' `BACKLOG.md`. widens: none · relaxes: none. Overtaken by F7:
+  TOOL-dBoundRoles-20 built the arm.
 - **F2 — Where does the matrix live?** Options: (a) the loop kit's `loop_items.py`, beside
   `check_item_roles`; (b) the roles kit, reading the loop definition. (b) makes the roles kit a reader
   of items, which TOOL-dBoundRoles-1 §4 rejected for its own arm. RESOLVED (agent, 2026-10-26,
@@ -274,16 +279,19 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rend
   kit read `workflows.toml`; (c) S2 as written, items only, which refuses three of gov's own roles.
   Recommended: (a), one arm in one place; the unit keeps the derivation, the verb and the per-role
   row. Ask TOOL-dBoundRoles-71, DEFERRED until this unit, expects `check_role_coverage` here and is
-  restated under (a). OPEN (2026-12-03, the owner's): S2, AC2 and §4 "The arms, both ways" keep their
-  text until it is answered.
+  restated under (a). RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, tie-broken by reuse: one arm
+  in one place, where (b) is a second copy of R8 that could answer differently and (c) refuses three of
+  gov's own roles. S2, S3, AC2 and §4 "The arms, both ways" are written to it. widens: none · relaxes:
+  none
 - **F8 — Does `derive_role_matrix` take the role index or the role catalogue?** S1 was written on
   TOOL-dBoundRoles-1's Alternatives line, which that unit's §8 F7 overtook: the loop kit reads no
   `.claude/roles.json`. Options: (a) `derive_role_matrix(items, roles)`, `roles` the catalogue
   `check_item_composition` already holds and hands `check_item_roles`; (b) S1 as written, the loop
   kit's first read of the rendered index, with a fixture step that renders one. (b) reads a render
   where its source is at hand, and an adopter that has not rendered yet has no matrix. Recommended:
-  (a), the sibling arm's argument. OPEN (2026-12-03, the owner's): S1's signature and §4 "The
-  derivation" keep `index` until it is answered.
+  (a), the sibling arm's argument. RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, tie-broken by
+  reuse of `check_item_roles`' argument: the source is at hand, and an adopter that has not rendered yet
+  still gets a matrix. S1 and §4 "The derivation" are written to it. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -292,6 +300,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · a scratch kit rend
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-29, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §2 S1 S2, §4 Alternatives rejected, §7, §8 F7 F8, §10 · S2 states that TOOL-dBoundRoles-20 built arm 2 as `check_role_acts`, with a workflow entry counting as acting, and the open fork F7, naming F1 and F2, asks whether this unit still builds it; S1 and the Alternatives line state that the loop kit reads the role catalogue and no index, and the open fork F8 asks which `derive_role_matrix` takes; `render_roles_index` is cited by symbol; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 25, 26, 27.
 - rev-4 · 2026-12-04 · §7 · the `loop item kind` leg, landed by TOOL-dDeclaredLoop-24 in `tools/gate-legs.json`, joins the leg line, and the prose that named it as waiting on that build's landing states it as landed, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 3.
+- rev-5 · 2026-12-22 · §1, §2 S1 S2 S3, §3, §4, §5, §6 AC1 AC2, §7, §8 F1 F7 F8, §10 · F7 resolved to (a): S2 defers to TOOL-dBoundRoles-20's `check_role_acts`, no `check_role_coverage` and no `core-role-idle` plant is built, §4's table names that unit as arm 2's owner, and AC2 observes R8 over a planted idle role; F8 resolved to (a): `derive_role_matrix(items, roles)` takes the role catalogue, and no rendered index is read, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, items 4 and 5.
 
 ## 10. Reuse audit
 
@@ -302,10 +311,11 @@ core role acts"` ranked name stems (`check`, `derive_scope`, `check_writes_inter
 roles to items. The seams extended are parents' and specced: TOOL-dBoundRoles-1 S7's
 `check_item_roles` in the same module, TOOL-dDeclaredLoop-9's `resolve_item_declaration` and its actor
 form, TOOL-dDeclaredLoop-24's composition and `check_item_composition`, and TOOL-dBoundRoles-15's
-`render_static_block`; `tools/roles/render_agents.py#render_roles_index` writes the
-index S1 names (§8 F8). Scout C's row agreed with source on each. The recall probe returned the
-brief's row, scout C's row, the instrument's arm 2 finding text (`layer-roles.md:1145`), whose wording
-the refusal follows, and the roles round's review asking for the arms as separate predicates over a
-declared actor field (`2026-10-15-review-PLAY-dClosedLoop-1-roles-a.md:47`), which S1 to S3 do.
+`render_static_block`; and, landed, `tools/loop/loop_lib.py#read_role_defaults`, the catalogue S1 takes
+(§8 F8), and `tools/roles/roles_lib.py#check_role_acts`, the arm S2 defers to (§8 F7). Scout
+C's row agreed with source on each. The recall probe returned the brief's row, scout C's row, the
+instrument's arm 2 finding text (`layer-roles.md:1145`), and the roles round's review asking for the
+arms as separate predicates over a
+declared actor field (`2026-10-15-review-PLAY-dClosedLoop-1-roles-a.md:47`), which the three arms do.
 
 Recall terms used: `python tools/memory-recall/query.py "how is the role-by-step matrix derived from item declarations and checked both ways" --terms "role matrix item declarations actor core role acts expansion cycle role arm derived never typed"`

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-7 — a false handed fact repaired in the return and filed as an ask against its producer's record, routed by `roles.on-contradiction` through the refusal outcome table
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0198@9197dfef whole
 **Carries:** node:policy-key.roles.on-contradiction
@@ -50,9 +50,9 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
   field. Observed by AC1.
 - **S2** — The arm `[return.repair]`, one table in `tools/roles/role-schema.toml` composed into every
   role's `return` template by TOOL-dFurnishedOrders-15's `derive_return_arms` (J3): the outcome
-  `contradicted` with the fields `handed`, `found` and `read`, and the row kind `repair` whose text is
-  S1's grammar. A return's repairs are `repair` rows of its `## Establishes` block in
-  TOOL-dFurnishedOrders-19's grammar (J18), so the schema `render_return_schema` renders admits them.
+  `contradicted` with the fields `handed`, `found` and `read`, the `lead` words unit 15 §8 F5 gives every
+  arm, and the row kind `repair` whose text is S1's grammar. A return's repairs are `repair` rows of
+  its `## Establishes` block in TOOL-dFurnishedOrders-19's grammar (J18), so the schema `render_return_schema` renders admits them.
   `tools/roles/roles_lib.py#check_return` (TOOL-dBoundRoles-5 S1) refuses a `contradicted` return missing a field and a
   `repair` row whose text S1 refuses, naming the field or the row id. Observed by AC2 and AC3.
 - **S3** — The bounds rendered with the arm: one line under the composed template stating that a
@@ -62,8 +62,10 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 - **S4** — The route, `derive_repair_route(repair, value, producer, repo)` in `roles_lib.py`: it maps the
   policy value to an actor of TOOL-dBoundRoles-26 S3's `REFUSAL_ROUTES`, a table keyed by actor kind,
   `build` for a `build:<slug>` actor, and answers through that table's one reader,
-  `tools/roles/roles_lib.py#resolve_refusal_route`, handing it `repo` and reading the route from the
-  dict it returns (`actor`, `route`, `reoffer`, `draw`, `fields`), per §4 "The route". `roles.on-contradiction` is read through
+  `tools/roles/roles_lib.py#resolve_refusal_route`, handing it `repo` and a refusal of that actor and the
+  return's `answers`, which `repair` carries beside S1's fields where the return holds one, since the
+  `producer` route is found through it (§8 F10), and reading the route from the dict it returns
+  (`actor`, `route`, `reoffer`, `draw`, `fields`), per §4 "The route". `roles.on-contradiction` is read through
   `read_policy_setting("roles.on-contradiction", root, with_default=True)` (TOOL-dBoundRoles-21 S1),
   the roles kit's one runner of `policy.py get` (TOOL-dBoundRoles-43 S21), never with `tomllib` (J1),
   so the catalogue answers its default; a None then means only that no policy kit was found, and
@@ -140,6 +142,7 @@ route rides TOOL-dBoundRoles-26's refusal outcome table, never a second one.
 ```toml
 # tools/roles/role-schema.toml, beside TOOL-dBoundRoles-26's [return.refusal]
 [return.repair]
+lead = "stop on a false handed fact"
 outcome = "contradicted"
 fields = ["handed", "found", "read"]
 row-kind = "repair"
@@ -279,9 +282,14 @@ every auto-filer of `write_ask_rows` is.
 - **AC4** — When `python handoff.py route-repair --return <plant> --build tFix` runs in a scratch
   adopter with `roles.on-contradiction` set in turn to each of its values: `repair-and-record` prints
   `actor build:tProd` and `route ask` for a `handed` key under the fixture producer's build folder and
-  `actor build:tFix` for a `blob:` key of a product file; `return`, over a `contradicted` plant,
-  prints `route route-back` and `re-offer never`; `ask` prints `route owner`.
-  Red when: the policy value is ignored, so `return` still files an ask and finishes the item.
+  `actor build:tFix` for a `blob:` key of a product file; `return`, over a `contradicted` plant whose
+  `answers` line names a fixture work order with one `### upstream:rows` row, prints
+  `route route-back` and `re-offer never`, and over a second plant, the same return with no `answers`
+  line, prints `route driver`; `ask` prints `route owner`.
+  Red when: the policy value is ignored, so `return` still files an ask and finishes the item, or the
+  return's `answers` never reaches the route, so a named producer reads as `driver`.
+  fixture: the work order carries its `gov:handoff` marker line, and `answers` reads
+  `<work order path> task-sha=<12 hex>`, the form `roles_lib.read_answered_work_order` reads.
 - **AC5** — When `bash unattended.sh --repaired tFix --return <plant>` runs in a fixture repository
   declaring `ASKS_CMD`, the fixture producer's `BACKLOG.md` gains one ask whose id is
   `TOOL-tProd-<n>`, `<n>` one past the highest the trees hold, whose `data` clause carries the
@@ -311,9 +319,9 @@ every auto-filer of `write_ask_rows` is.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `backlog migration selftest` · `build-index selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `backlog migration selftest` · `build-index selftest` · `govkit selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · the three malformed repair lines, the evidence-less `contradicted` return and the three policy values over one plant, staged by making `derive_repair_route` answer `ask` for every value · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC4 · the three malformed repair lines, the evidence-less `contradicted` return and the three policy values over one plant, `return` also over a plant with no `answers`, staged by making `derive_repair_route` answer `ask` for every value · none
 New arm: tools/memory-tree/gen_build_index.py · covers AC9 · the selftest's pinned-field arm of `--asks --json` names `data`, staged by dropping `data` from `build_ask_row` · none
 
 AC5 and AC6 are observed by the pass's own fixture run of the verb. No arm is added to the unattended
@@ -401,8 +409,9 @@ kit's suites: they are waived for this build's landing (the README's build-level
   (b) S4 requires a `contradicted` return to carry `answers`, and `check_return` refuses one without
   it, so the route is always `route-back` or a refusal. (b) refuses a role whose work order had no
   upstream row, a first item's, for telling the truth. Recommended: (a), the parent's route unchanged.
-  OPEN (2026-12-03, the owner's): §4 "The route" is written to (a); AC4 keeps its text until the
-  answer.
+  RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, tie-broken by reuse of the parent's route
+  unchanged; (b) refuses a first item's role for telling the truth. S4, §4 "The route" and AC4 are
+  written to it. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -420,6 +429,7 @@ kit's suites: they are waived for this build's landing (the README's build-level
   fork holds the ask the build run files in the owning build's `BACKLOG.md`.
 - rev-5 · 2026-12-03 · §2 S2 S4, §3, §4 The route, §6 AC2, §7, §8 F1 F10, §10 · the checker is named `check_return` and the route reader `resolve_refusal_route`, which `derive_repair_route` hands `repo` and whose returned dict it reads; the `return` row states the driver fallback as built, and whether a `contradicted` return must carry `answers` is the open fork F10; the leg line gains the five legs whose guards `tools/unattended/unattended.sh` and `tools/roles/roles_lib.py` trip, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 17, 18, 19.
 - rev-6 · 2026-12-04 · §2 S6 S10 S11, §3 Edges, §4 Two repairs of one fact, Inventory and Files touched, §5 testing, §6 AC8 AC9, §7, §8 F2 F8 F9, §10 · the mint re-cited to the landed counter `tools/memory-tree/gov-claim.sh#run_ask_mint`; the asks for `backlog.py render --json` and for the `data` field of the `--asks` rows withdrawn and both built here as S10 and S11, with AC8, AC9, their arm, the five legs whose guards the two memory-tree files trip, and a hands-off of `data` to TOOL-dFurnishedOrders-14, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 1, 2, 9.
+- rev-7 · 2026-12-22 · §2 S2 S4, §4 The arm, §6 AC4, §7, §8 F10 · F10 resolved to (a), the parent's route unchanged: S4 hands the route the return's `answers`, AC4's `return` plant names a fixture work order with one upstream row, and a second plant lacking `answers` prints `route driver`; `[return.repair]` carries the `lead` key TOOL-dFurnishedOrders-15 §8 F5 gives every arm; the leg line gains `govkit selftest`, whose guard `tools/memory-tree/gen_build_index.py` trips, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, items 2 and 3.
 
 ## 10. Reuse audit
 

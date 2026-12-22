@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-5 — each role's trust profile and context temperature declared and rendered
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 2 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 2 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0196@f158a89c whole
 **Carries:** node:policy-key.roles.trust
@@ -291,7 +291,7 @@ the pass, by TOOL-dBoundRoles-15 §4 "Pricing"'s rule, so the authored body gain
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `unattended-build self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `unattended-build self-test` · `review-protocol parity (kit vs dogfood)` · `govkit selftest` · `workflow script syntax` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC3 AC4 · a scratch role with `verifies: none, subject` and a policy file setting both keys, staged by rendering a producer with a context line · none
 New arm: tools/workflows/tier2-review.test.sh · covers AC6 AC7 · the stub-agent run under `cold` and `warm`, staged by leaving the commit-message line in the cold brief · none
@@ -335,8 +335,9 @@ New arm: tools/workflows/check-protocol-parity.test.sh · covers AC7 · the rend
   states its `verifies` and no row patches a gov role's; (b) `widens = "add"`: a repository may add a
   class to a gov role, turning a producer into a verifier. (b) lets an overlay change which reads
   TOOL-dFurnishedOrders-6's hook leaves unanswered, which no clause asks. Recommended: (a), the
-  grammar's default and the narrowest grant. OPEN (2026-12-03, the owner's): S1 and §4 "Data model"
-  are written to (a) until it is answered.
+  grammar's default and the narrowest grant. RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, the
+  survivor once veto 3 ranks (b) last: the row grammar's default and the narrowest grant, and no clause
+  asks for the wider one. S1 and §4 "Data model" are written to it. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -348,6 +349,7 @@ New arm: tools/workflows/check-protocol-parity.test.sh · covers AC7 · the rend
   with `with_default=True` (TOOL-dBoundRoles-21 S1, TOOL-dBoundRoles-43 S21), and the typed `keyed` and
   `cold` stay only as the no-policy-kit fallback, with its note; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1 S2 S3 S4, §3 Edges, §4 Data model, Migration and Files touched, §7, §8 F5 F6, §10 · S1 adds the matching `verifies` row to `tools/roles/role-row-schema.toml`, which Files touched gains, and its fixed-or-widening class is the open fork F6; the Migration sentence names the overlay `[[role]]` row; `render_role`, `render_role_fields`, `render_agent_file`, `render_handoff` and `render_roles_index` are cited by symbol and `## Trust` sits after `render_role_fields`' output; F5 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 11, 12, 13, 14.
+- rev-5 · 2026-12-22 · §7, §8 F6 · F6 resolved to (a), `verifies` fixed with no `widens`, as S1 and §4 "Data model" already say; the leg line gains `govkit selftest`, whose guard `tools/workflows/check-protocol-parity.test.sh` trips, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, item 1.
 
 ## 10. Reuse audit
 

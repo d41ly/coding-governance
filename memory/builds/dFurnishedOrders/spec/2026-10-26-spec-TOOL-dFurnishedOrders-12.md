@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-12 — the work order's `map` slot for the roles `memory.project-map` names, with each item's unfolds
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 15 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 15 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0203@325cbb22 whole
 **Carries:** node:policy-key.memory.project-map
@@ -44,14 +44,15 @@ kit's dossier map, not the project map (scout B, row 12). The delivery the owner
   `structural-roles`, the work order's item declares `map = "base"` (TOOL-dPlacedRequest-6 S1) or
   the work order names no item. Under `every-role` the item's `map` is not read; under `owner-only`
   no work order carries the slot. A role outside the set gets no block, as the delivery table's unit
-  workers "get no map". As built the declaration the render reads carries neither `map` nor
-  `unfolds`: `tools/roles/handoff.py#read_item_declaration` runs the loop kit's `declaration` verb,
-  and `tools/loop/loop_lib.py#derive_composed_declaration` returns `inputs`, `allowance`, `returns`,
-  `source`, `tag`, `actor`, `step`, `outcomes` and `witness` only, though the loop kit holds both row
-  fields (`tools/loop/loop_lib.py#check_item_maps`). Which reader hands them to the render is §8 F5.
-  Observed by AC2 and AC3.
+  workers "get no map". The render reads both row fields off the item's declaration, which
+  `tools/roles/handoff.py#read_item_declaration` takes from the loop kit's `declaration` verb. As built
+  that JSON carries neither, so this unit widens `tools/loop/loop_lib.py#derive_composed_declaration`
+  by `map` and `unfolds`, each as the composed row writes it and None where the row has none, the form
+  its `script` and `allow` take (§8 F5). A None `map` reads `none` and a None `unfolds` reads empty, the
+  defaults `tools/loop/loop_lib.py#check_item_maps` reads. Observed by AC2 and AC3.
 - **S3** — The unfolds, PM-6, as `memory.map-unfold` says: `item-declared`, the item's `unfolds`
-  list (TOOL-dPlacedRequest-6 S2), empty with no item; `none`, no unfold; `all`, every `ns` of the
+  list (TOOL-dPlacedRequest-6 S2) as S2's declaration carries it, empty with no item; `none`, no
+  unfold; `all`, every `ns` of the
   namespace registry `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-19 S2), read through
   `resolve_kit_dir("playbook", "namespaces.toml", KIT_DIR)`, and the unfold list `unarmed` with no
   registry resolved. Observed by AC4.
@@ -91,7 +92,7 @@ kit's dossier map, not the project map (scout B, row 12). The delivery the owner
 
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the head and state line `### map` renders through
 - **hands-off** `TOOL-dFurnishedOrders-17` — `derive_role_set`, which unit 17 reads for `memory.code-roles` and whose `structural-roles` row it extends with the researcher
-- **consumes-from** external — TOOL-dBoundRoles-1 (the roster's slots and `acts-as`), TOOL-dBoundRoles-3 S1 (the item's declaration at render, which as built carries no `map` and no `unfolds`, §8 F5), TOOL-dPlacedRequest-6 S1 and S2 (`map`, `unfolds`), TOOL-dTotalRecall-14 S2 and S6 (`gov_map.py` and its budget), PLAY-dOrderedCharter-19 S2 (`namespaces.toml`); DEFERRED at base
+- **consumes-from** external — TOOL-dBoundRoles-1 (the roster's slots and `acts-as`), TOOL-dBoundRoles-3 S1 (the item's declaration at render, which this unit widens by `map` and `unfolds`, §8 F5), TOOL-dPlacedRequest-6 S1 and S2 (`map`, `unfolds`), TOOL-dTotalRecall-14 S2 and S6 (`gov_map.py` and its budget), PLAY-dOrderedCharter-19 S2 (`namespaces.toml`); DEFERRED at base
 - **hands-off** external — TOOL-dTotalRecall-14's renderer fills the slot this unit declares; its §3 line 96 and PLAY-dOrderedCharter-17:72 give the delivery to dBoundRoles, which the clause gives here
 - **hands-off** `TOOL-dFurnishedOrders-29` — `derive_role_set`, the map slot's key reads, its unfolds and its renderer, which unit 29 S25, S9, S11, S8 and S24 settle (ids 59, 29, 31, 26, 57)
 
@@ -156,6 +157,7 @@ Live at landing; the slot renders `not-installed` until TOOL-dTotalRecall-14 lan
 
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
+- `tools/loop/loop_lib.py`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
 - `help/roles.md`
@@ -200,11 +202,15 @@ Live at landing; the slot renders `not-installed` until TOOL-dTotalRecall-14 lan
   fixture: the policy file is committed, since `get` reads the landed revision (TOOL-dBoundRoles-21
   S1).
 - **AC3** — When the AC2 render for `gov-spec-writer` under `structural-roles` names an item whose
-  planted declaration carries `map = "none"`, no `### map` block renders; with `map = "base"`, it
-  renders.
-  Red when: the item's declaration is ignored, so the reviewer gets the map under every lens.
-- **AC4** — When the AC2 render for `gov-spec-writer` names an item declaring `unfolds = ["kit",
-  "policy"]` and no `gov_map.py` resolves, with `memory.map-unfold` set to `item-declared`, `none`
+  `[[item]]` row carries `map = "none"`, or no `map`, no `### map` block renders; with `map = "base"`,
+  it renders, and `python loop_lib.py declaration --item <that item> --json` prints `"map": "base"`.
+  Red when: the item's declaration is ignored, or the verb drops the field, so the reviewer gets the map
+  under every lens or no role gets it.
+  fixture: the row is planted in the scratch loop kit's `loop.toml` and read through the `declaration`
+  verb, never through a stub declaration.
+- **AC4** — When the AC2 render for `gov-spec-writer` names an item whose row, planted as AC3's is,
+  declares `map = "base"` and `unfolds = ["kit", "policy"]`, and no `gov_map.py` resolves,
+  with `memory.map-unfold` set to `item-declared`, `none`
   and `all` in turn, the state line reads `not-installed` and names `(unfolds: kit, policy)`, then
   `(unfolds: none)`, then every `ns` of a planted `namespaces.toml`; with no registry planted, `all`
   names `unarmed`.
@@ -221,9 +227,9 @@ Live at landing; the slot renders `not-installed` until TOOL-dTotalRecall-14 lan
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `loop definition fixtures` · `loop item kind`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.project-map` and `memory.map-unfold` value rendered over a planted index, item and registry · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC3 AC4 · each `memory.project-map` and `memory.map-unfold` value rendered over a planted index, registry and `[[item]]` row read through the `declaration` verb, staged by dropping `map` and `unfolds` from `derive_composed_declaration` · none
 
 ## 8. Open questions
 
@@ -269,8 +275,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.proje
   a second subprocess per render. (c) is a second reader of one row. Under each, AC3's fixture plants
   the item row in a fixture loop definition and reads it through that reader, never through a stub
   declaration, which is the only thing that makes a planted `map` appear today. Recommended: (a), one
-  reader and no wait. OPEN (2026-12-03, the owner's): S2, S3 and AC3 keep their text until it is
-  answered.
+  reader and no wait. RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, the fewest follow-ups: one
+  reader of one row, and no wait on another build. S2, S3, AC3 and AC4 are written to it. widens: none ·
+  relaxes: none
 
 ## 9. Revision log
 
@@ -284,13 +291,16 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC4 · each `memory.proje
   `read_policy_setting(..., with_default=True)`, the typed defaults kept only for no policy kit, and
   AC2's fixture names `get`.
 - rev-4 · 2026-12-03 · §1, §2 S2, §3 Edges, §7, §8 F5, §10 · S2 and the Edges line state that the `declaration` verb's JSON carries no `map` and no `unfolds`, and the open fork F5 asks which reader hands them to the render and re-plants AC3's fixture through it; `render_handoff`, `load_roles`, `render_roles_index` and `resolve_kit_dir` are cited by symbol; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 30, 31.
+- rev-5 · 2026-12-22 · §2 S2 S3, §3 Edges, §4 Files touched, §6 AC3 AC4, §7, §8 F5, §10 · F5 resolved to (a): this unit widens `tools/loop/loop_lib.py#derive_composed_declaration` by `map` and `unfolds`, which Files touched gains; AC3 and AC4 plant the item row in the fixture loop definition and read it through the `declaration` verb, and the roles arm covers AC3; the leg line gains the two loop legs that load the widened function, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, item 6.
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition;
 unit 4's `render_slot`; `tools/roles/roles_lib.py#load_roles` and the role index
 `tools/roles/render_agents.py#render_roles_index` writes, which `every-role` reads; and
-`tools/roles/roles_lib.py#resolve_kit_dir` for the renderer and the registry; TOOL-dBoundRoles-21 S1's
+`tools/roles/roles_lib.py#resolve_kit_dir` for the renderer and the registry;
+`tools/loop/loop_lib.py#derive_composed_declaration`, the one function from an item row to the
+declaration the render already reads; TOOL-dBoundRoles-21 S1's
 `read_policy_setting` for both keys. `python
 tools/codebase-map/reuse_lookup.py "hand a role the project map for the roles a policy key names"`
 ranked name-stem noise (`key`, `map_root`, `render_map_md`, `load_policy`); `render_map_md` renders
