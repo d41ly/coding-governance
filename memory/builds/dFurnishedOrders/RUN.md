@@ -259,3 +259,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T16:17:18Z dispatch · item 1823136d TOOL-dFurnishedOrders-23 · reason tools/roles/answered-calls.js tools/roles/answered-calls.test.sh memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-22T16:17:22Z brief · item TOOL-dFurnishedOrders-23 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T16:24:46Z draw · re-dispatch · TOOL-dFurnishedOrders-23 · 41/124 · 20261222T162446Z-fb1939
+
+2026-12-22T16:24:46Z dispatch · item 806c87f7 TOOL-dFurnishedOrders-23 · reason tools/roles/README.md tools/run-gates/selftest-budgets.txt
+2026-12-22T16:31:24Z draw · re-dispatch · TOOL-dFurnishedOrders-23 · 42/124 · 20261222T163124Z-4b6b66
+
+2026-12-22T16:31:24Z dispatch · item 806c87f7 TOOL-dFurnishedOrders-23 · reason tools/roles/README.md tools/run-gates/selftest-budgets.txt memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-23-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-6-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md tools/roles/answered-calls.js tools/roles/answered-calls.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for answered-calls.js, the roles kit's PreToolUse hook on Read, Grep and Bash that refuses, warns on
 # or records a role agent's call its work order already answers (TOOL-dFurnishedOrders-6). Labels name that unit's
-# criteria. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
+# criteria, and an `FO23` label those of TOOL-dFurnishedOrders-23. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
 #
 # Every arm pipes one payload to a COPY of the hook in a fixture repository holding copies of the hooks and policy kits
 # it reads, since the policy value is the landed revision's of the repository the call is made in. The work order is an
@@ -9,10 +9,12 @@
 #
 # WHAT THIS FILE DOES NOT CHECK: that the hook is WIRED (check-wiring.sh's roles arm owns that), that the harness hands
 # the hook the payload shape built here, that a rendered work order carries a `### Method slices` block or a git `cmd:`
-# fact, and the range matcher's own case table, which is the adopter suite's arm 65.
+# fact, that the repository's `.claude/roles.json` is a fresh render, and the range matcher's own case table, which is
+# the adopter suite's arm 65.
 #
-# The staged break the close observes RED: `deriveAnswer` exempting no role and `checkAnsweredRange` answering every read
-# of a handed path, under which the AC2 claim row and the AC3 partial row red.
+# The staged breaks the close observes RED: `deriveAnswer` keying its exemption on `verifies` again, each class under an
+# `input:` prefix, under which every FO23 subject row and the FO23 floor row red; and `checkAnsweredRange` answering
+# every read of a handed path, under which the AC3 partial row reds.
 set -u
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}
 HERE="$(cd "$HERE" && pwd)"
@@ -206,7 +208,7 @@ LOG="$R/.git/gov/answered-calls/s1.jsonl"
 git -C "$R" init -q -b main
 printf 'l%s\n' 1 2 3 4 5 6 7 8 9 > "$R/a.txt"; cp "$R/a.txt" "$R/b.txt"
 seq 1 30 > "$R/GUIDE.md"
-INDEX='{"harnesses": [], "roles": {"gov-builder": {"writes": "product", "agent": true, "verifies": []}, "gov-skeptic": {"writes": "none", "agent": true, "verifies": ["claim"]}}}'
+INDEX='{"harnesses": [], "roles": {"gov-builder": {"writes": "product", "agent": true, "verifies": []}}}'
 printf '%s\n' "$INDEX" > "$R/.claude/roles.json"
 # Commits everything in the fixture under the message $1.
 write_commit() {
@@ -295,13 +297,57 @@ write_order gov-builder "$(render_block spec "$KEY")" bare
 run_call gov-builder Read "$READ23"
 check_call "AC3: an order with no marker runs" 0 - -
 
-# ---- AC2: a verifier's read of its subject runs, and its read of any other block is refused.
-write_order gov-skeptic "$(render_block claim "$KEY")"
-run_call gov-skeptic Read "$READ23"
-check_call "AC2: a skeptic's read of its claim runs" 0 - -
-write_order gov-skeptic "$(render_block spec "$KEY")"
-run_call gov-skeptic Read "$READ23"
-check_call "AC2: ...and its read of the handed spec is refused" 2 refused '### input:spec'
+# ---- FO23 AC1, AC2, AC4: every `input:` slot each shipped role reads, under the repository's own rendered index: a slot
+# its `subject-reads` lists runs unrecorded, any other is refused. The pairs come from the index and the role files, so
+# no heading is typed here. Each row of $TMP/pairs is <role> <verifier|subject|handed> <slot, or - on a verifier row>.
+SHIPPED="$(git -C "$HERE" rev-parse --show-toplevel)/.claude/roles.json"
+cp "$SHIPPED" "$R/.claude/roles.json"
+"$PY" -B -c '
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import roles_lib as lib
+sys.stdout.reconfigure(newline="\n")
+roles = lib.load_roles(sys.argv[1])
+with open(sys.argv[2], encoding="utf-8") as fh:
+    index = json.load(fh)["roles"]
+for name, entry in index.items():
+    if entry["verifies"]:
+        print(name, "verifier -")
+    for slot in (lib.parse_read_key(e)[0] for e in roles[name]["keys"]["reads"].split(",")):
+        if slot.startswith("input:"):
+            print(name, "subject" if slot in entry["subject-reads"] else "handed", slot)' \
+  "$(read_native_dir "$HERE")" "$RW/.claude/roles.json" > "$TMP/pairs" || : > "$TMP/pairs"
+ORDER=$(render_block @SLOT@ "$KEY")
+verifiers=0; handed=0; unmet=" "; S_ROLE=""; S_SLOT=""
+while read -r -u 3 role kind slot; do
+  if [ "$kind" = verifier ]; then verifiers=$((verifiers+1)); unmet+="$role "; continue; fi
+  write_order "$role" "${ORDER/@SLOT@/${slot#input:}}"
+  run_call "$role" Read "$READ23"
+  if [ "$kind" = subject ]; then
+    check_call "FO23: $role runs its read of its subject under $slot" 0 - -
+    [ "$RC" != 0 ] || unmet=${unmet/ $role / }
+    S_ROLE=$role; S_SLOT=$slot
+  else
+    handed=$((handed+1))
+    check_call "FO23: $role is refused the range handed under $slot" 2 refused "### $slot"$'\n'
+  fi
+done 3< "$TMP/pairs"
+# The arm's own floor, derived from the index: a verifier, a subject read that ran for each one, and a refused slot.
+if [ "$verifiers" -gt 0 ] && [ "$unmet" = " " ] && [ "$handed" -gt 0 ]; then pass=$((pass+1)); else
+  fail=$((fail+1)); echo "FAIL FO23: $verifiers verifiers planted, no subject read ran for '$unmet', $handed other slots planted"; fi
+# ---- FO23 AC3: an entry whose `subject-reads` is absent or no list of strings exempts nothing, and is no hook failure.
+write_order "$S_ROLE" "${ORDER/@SLOT@/${S_SLOT#input:}}"
+for shape in absent string mixed; do
+  node -e '
+const [from, to, role, slot, shape] = process.argv.slice(1)
+const fs = require("fs")
+const d = JSON.parse(fs.readFileSync(from, "utf8"))
+d.roles[role]["subject-reads"] = { absent: undefined, string: slot, mixed: [slot, 1] }[shape]
+fs.writeFileSync(to, JSON.stringify(d) + "\n")' "$SHIPPED" "$RW/.claude/roles.json" "$S_ROLE" "$S_SLOT" "$shape"
+  run_call "$S_ROLE" Read "$READ23"
+  check_call "FO23 AC3: $S_ROLE with its subject-reads $shape is refused its subject" 2 refused "### $S_SLOT"$'\n'
+done
+printf '%s\n' "$INDEX" > "$R/.claude/roles.json"
 
 # ---- AC4: the two other values of the key.
 write_order gov-builder "$(render_block spec "$KEY")"
@@ -352,9 +398,10 @@ run_call gov-builder Read "$GUIDE"
 check_call "AC7: ...and the pointer form answers nothing" 0 - -
 
 n=$((pass+fail))
-# FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per check_call and one for AC8, as this suite landed.
+# FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per typed check_call, the three FO23 AC3 shapes, AC8's
+# and the FO23 floor's. The FO23 pairs are not in it: the index sets their count, and that floor row holds them.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=23
+FLOOR_ASSERTIONS=25
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -181,8 +181,9 @@ role index does not name and an agent a harness prompted without a rendered work
 answered: a read whose every line sits inside a handed `blob:` range at the blob the file holds now; a `Read` of a whole
 method document while the task's `### Method slices` block holds one of its slices in full; and one of four read-only git
 commands, `rev-parse`, `branch --show-current`, `merge-base` and `ls-files`, whose handed `cmd:` value still holds when
-the hook runs it again. A read of a range handed under an `### input:<class>` block the role's `verifies` names is a
-verifier's own subject and runs.
+the hook runs it again. A read of a range handed under a `### <slot>` heading the role's `subject-reads` lists is a
+verifier's own subject and runs, unrecorded; a role index entry with no such list exempts nothing
+(TOOL-dFurnishedOrders-23).
 
 The policy key `roles.answered-calls` decides an answered call, as the landed revision sets it: `refuse`, the default,
 refuses it naming the block and the key; `warn` runs it with one stderr line, which the runtime kit's dispatcher does not
