@@ -6163,11 +6163,12 @@ def check_retired_args_step(tmp: pathlib.Path,
           w.stdout + w.stderr)
     held = next(n for n in govkit_module().derive_withheld_names(KIT_DIRS["workflows"]) if not n.endswith(".test.sh"))
     write_tracked(f"{kit}/{held}", suite_call)
-    write_tracked("scripts/own.test.sh", suite_call)
+    own = "scripts/own.test.sh"
+    write_tracked(own, suite_call)
     w = run_step("witness", "checklist")
     check("[dFO-36 S1] a name the kit's descriptor withholds leaves the scan too, and an adopter's suite outside "
           "every kit home stays, though a receipt row landed at the target's root",
-          "2 kit suite(s)" in w.stdout and "scripts/own.test.sh:2 " in w.stdout
+          "2 kit suite(s)" in w.stdout and f"{own}:2 " in w.stdout
           and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
 
 
