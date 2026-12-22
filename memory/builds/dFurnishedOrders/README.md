@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 60 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 60 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -95,7 +95,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-8 — the role files' protocol pointers and re-verification orders replaced by rendered slices](spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-5 — each role's trust profile and context temperature declared and rendered](spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-15 — the tester re-founded with its allowance, and the `probe` outcome on every role's return template](spec/2026-10-26-spec-TOOL-dFurnishedOrders-15.md) | 3 | 2 | CLOSED | rev-5 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-4 — the work order's optional slots in three states, and bug classes as a core field the spec names](spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md) | 4 | 2 | DEFERRED | rev-3 | 2026-10-26 |
+| [TOOL-dFurnishedOrders-4 — the work order's optional slots in three states, and bug classes as a core field the spec names](spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md) | 4 | 2 | INPROGRESS | rev-3 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale](spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md) | 5 | 2 | DEFERRED | rev-3 | 2026-10-26 |
 | [TOOL-dFurnishedOrders-25 — the retired-argument upgrade steps scan an adopter's executable call sites only, never its records or its markdown, so `up` and `witness` pass on a tree whose history quotes the retired command](spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md) | 5 | 2 | DEFERRED | rev-2 | 2026-10-26 |
 | [TOOL-dFurnishedOrders-13 — the orientation scout composing the card's project-map cell, placed and shape-checked at the append, not installed until the map renderer lands](spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md) | 6 | 2 | DEFERRED | rev-3 | 2026-10-26 |
