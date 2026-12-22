@@ -2564,6 +2564,7 @@ settle | : | --settle tRun
 park | : | --park tRun --item i --reason r --withheld safety
 propose | : | --propose tRun --item i --step s --reason r
 refused | : | --refused tRun --item i --key k --reason r
+repaired | : | --repaired tRun --return x.md
 rescope | : | --rescope tRun --act retire --item ARCH-tRun-1 --reason r
 dispatch | : | --dispatch tRun --pass ARCH-tRun-1 --writes a.sh
 brief | : | --brief tRun --unit ARCH-tRun-1 --path x.md

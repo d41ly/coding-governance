@@ -18,6 +18,7 @@
 #   unattended.sh --park <slug> --item <text> --reason <text> [--pick <resolution> | --withheld <class>]   # record a decision MID-RUN: what the run picked, or why it may not
 #   unattended.sh --propose <slug> --item <text> --step <s> --reason <text>  # amend a playbook LATER
 #   unattended.sh --refused <slug> --item <tag> --key <key> --reason <text> [--rule <r> --remedy <m> --actor <a>]  # record a refused item; --plan prints the frontier
+#   unattended.sh --repaired <slug> --return <return file>  # route each repair of a handed fact a return declares, and file its ask in the producing build's BACKLOG.md
 #   unattended.sh --rescope <slug> --act <retire|supersede|add|defer> --item <id> [--successor <id>] --reason <text>
 #   unattended.sh --rescope <slug> --flow <tag> --act <add|amend|exclude|supersede> --item <id> [--row <path>] --reason <text>
 #   unattended.sh --dispatch <slug> --pass <id> --writes <path> [<path> ...] [--writes <path> ...] [--fix-of <red>]
@@ -151,7 +152,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
+VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
 VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
@@ -908,7 +909,7 @@ read_bound_key RESUME_STALE_BOUND "$RESUME_STALE_BOUND_DEFAULT" seconds "a run r
 # ARGV STATE, not a conf default. Initialised AFTER the conf is sourced: in the default block above,
 # a tracked `.unattended.conf` could pre-set it and defeat the "--park requires --item" refusal by
 # supplying the item nobody typed.
-PK_ITEM=""; PK_STEP=""; RF_KEY=""; RF_RULE=""; RF_REMEDY=""; RF_ACTOR=""
+PK_ITEM=""; PK_STEP=""; RT_FILE=""; RF_KEY=""; RF_RULE=""; RF_REMEDY=""; RF_ACTOR=""
 # `--park`'s two tails (TOOL-dSettledFork-1). PK_TAILS names each flag given, so one given empty is refused
 # for its value and never read as one not given.
 PK_PICK=""; PK_WITHHELD=""; PK_TAILS=""
@@ -1007,6 +1008,7 @@ VERB_REQUIRES="--abort --reason --code
 --park --item --reason
 --propose --item --step --reason
 --refused --item --key --reason
+--repaired --return
 --rescope --reason
 --brief --unit --path
 --record-set --leg --verdict
@@ -14471,7 +14473,7 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
     fi
   fi
   if [ -n "$why" ]; then
-    echo "gates-green: the $n filed ask(s) are staged, but the generated views were not re-rendered: $why; until they are, a records commit meets a stale index — repair: $fix$(derive_index_repair)"
+    echo "${ASK_SAY:-gates-green}: the $n filed ask(s) are staged, but the generated views were not re-rendered: $why; until they are, a records commit meets a stale index — repair: $fix$(derive_index_repair)"
     return 1
   fi
   # `-B`, because the render is a Python process and its imports would otherwise leave bytecode
@@ -14494,20 +14496,20 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
   # unrecorded, so the bar tie did not exclude them and the hand-off fail 105 prescribes failed 83.
   [ "$staged" = 0 ] || [ "${#stage[@]}" = 0 ] || AV_STAGED=$paths
   if [ "$rc" != 0 ]; then
-    echo "gates-green: the $n filed ask(s) are staged, but the generated views were not re-rendered: the generator exited $rc after ${RB_TOOK}s; until they are, a records commit meets a stale index — repair: $(derive_index_repair)"
+    echo "${ASK_SAY:-gates-green}: the $n filed ask(s) are staged, but the generated views were not re-rendered: the generator exited $rc after ${RB_TOOK}s; until they are, a records commit meets a stale index — repair: $(derive_index_repair)"
     [ -z "${RB_OUT:-}" ] || printf '%s\n' "$RB_OUT" | sed 's/^/    /'
   fi
   if [ "$staged" = 0 ]; then
-    echo "gates-green: the generated views for $n filed ask(s) were re-rendered, but git could not stage the ${#stage[@]} path(s) the render moved: $paths; until it does, a records commit meets a stale index — stage them by hand"
+    echo "${ASK_SAY:-gates-green}: the generated views for $n filed ask(s) were re-rendered, but git could not stage the ${#stage[@]} path(s) the render moved: $paths; until it does, a records commit meets a stale index — stage them by hand"
     return 1
   fi
   [ "$rc" = 0 ] || return 1
   if [ "${#stage[@]}" -gt 0 ]; then
-    line="gates-green: re-rendered the generated views for $n filed ask(s) and staged ${#stage[@]} path(s): $paths"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s) and staged ${#stage[@]} path(s): $paths"
   elif [ -n "$left" ]; then
-    line="gates-green: re-rendered the generated views for $n filed ask(s) and staged 0 path(s): none"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s) and staged 0 path(s): none"
   else
-    line="gates-green: re-rendered the generated views for $n filed ask(s); the render changed no path"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s); the render changed no path"
   fi
   echo "$line${left:+; left unstaged, dirty before the render: $left}"
   return 0
@@ -14641,8 +14643,8 @@ read_roster_family() { # slug -> the first family of the build's DERIVED roster;
 # deletion into the close's records commit. A `cp` that failed or stopped short left a backup the
 # restore then copied over the file. `cmp` is the proof: a backup that is not byte for byte the
 # file is not a backup.
-# TOOL-dFreeFlow-3 S3 - THE LINE PREFIX IS `ASK_SAY`'s, here and in `write_leg_ask`, `gates-green` when
-# unset: bash scope is dynamic, so a caller's `local ASK_SAY=...` reaches both and no other caller.
+# TOOL-dFreeFlow-3 S3 - THE LINE PREFIX IS `ASK_SAY`'s, in `write_leg_ask` and in `write_ask_views`, `gates-green`
+# when unset: bash scope is dynamic, so a caller's `local ASK_SAY=...` reaches all three and no other caller.
 write_ask_rows() { # BACKLOG.md path · slug · ask id · subject · sha8 or empty · ask row · SEV row · KEEP row · [SEV, HIGH] -> 0 filed
   local bl=$1 slug=$2 id=$3 what=$4 at8=$5 sev=${9:-HIGH} prior="" had=0 restored rc=0
   if [ -f "$bl" ]; then
@@ -14824,6 +14826,108 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
   write_ask_views 1 || :
   [ -z "$AV_STAGED" ] || WI_STAGED="$WI_STAGED $AV_STAGED"
   return 0
+}
+
+# TOOL-dFurnishedOrders-7 S7 - A REPAIRED FACT, filed against the build whose record holds it: the one sanctioned
+# write into another build's BACKLOG.md. The roles kit's `handoff.py route-repair` reads the return, refuses a value
+# that would split a row, names each repair's route and renders its rows; this verb prints the routes and files the
+# `ask` ones. REUSED BEFORE IT IS FILED: an OPEN ask of the producer's carrying the same `handed=` key and found line
+# is named and nothing is written, and one carrying another found line makes the new ask a contradiction, printed as
+# a route-back naming the producer. The id is `gov-claim.sh ask`'s, its claimant the repair's own content, so a
+# replay re-uses it, and `derive_ask_seq`'s where the clone has no remote or no memory-tree kit resolves; an id the
+# tree already names, a replay of a repair whose ask has since closed, is minted again under a further claimant. An
+# offline or refused mint files nothing, by name. With ASKS_CMD blank it is DARK, mints nothing and prints the rows.
+# Its refusals are its own lines and exit 1, one repair refused never stopping the next.
+# WHAT IT DOES NOT CHECK: that the repair is true, or an id the producer's run minted on an unpushed branch
+# (PLAY-dClosedLoop-32's residual, which the backlog fold's V9 surfaces).
+write_repair_asks() { # slug · return file -> 0 each repair routed, and filed or reused where its route asks; 1 one refused
+  local slug=$1 ret=$2 ASK_SAY=repaired py="" d="" r=$KIT_DIR tool mint="" off today out n actor route reoffer prod fam tail
+  local word held key id="" seen said rows a s k list bad=0 filed=0 try
+  check_slug "$slug" || return 1
+  check_verb_flag --repaired --return "$ret" || return 1
+  load_slug_class || return 1
+  while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
+    echo "repaired: not read — no python, or no roles kit's handoff.py, resolves beside this kit, so nothing is routed"; return 1
+  fi
+  tool="${r:-.}/$d/handoff.py"
+  if ! out=$("$py" -B "$tool" route-repair --build="$slug" --return="$ret"); then
+    [ -z "$out" ] || printf '%s\n' "$out"
+    echo "repaired: not routed — the roles kit refused the return $ret, and nothing is filed"; return 1
+  fi
+  [ -n "$out" ] || { echo "repaired: the return $ret declares no repair, so nothing is routed or filed"; return 0; }
+  today=$(date -u +%Y-%m-%d)
+  while IFS=$'\t' read -r n actor route reoffer prod fam tail; do
+    [ -n "$n" ] || continue
+    tail=${tail%$'\r'}
+    echo "repaired: repair $n · $actor · route $route · re-offer $reoffer · $tail"
+    [ "$route" = ask ] || continue
+    set -- route-repair --build="$slug" --return="$ret" --row="$n"
+    if [ -z "${ASKS_CMD:-}" ]; then
+      id="$fam-$prod-$(derive_ask_seq "$fam" "$prod")"
+      if ! rows=$("$py" -B "$tool" "$@" --id "$id" --filed "$today" </dev/null 2>&1); then
+        echo "repaired: no ask rendered for repair $n — ${rows##*$'\n'}"; bad=1; continue
+      fi
+      echo "repaired: ASKS_CMD is blank, so the filing is DARK and writes nothing; it would have filed, in $M/builds/$prod/BACKLOG.md:"
+      printf '%s\n' "$rows" | tr -d '\r' | sed 's/^/    /'
+      continue
+    fi
+    if ! run_bounded $ASKS_CMD --build "$prod" --json || [ -z "$RB_STDOUT" ]; then
+      echo "repaired: no ask filed for repair $n — the declared ask generator did not list the asks of $prod: ${RB_OUT%%$'\n'*}"; bad=1; continue
+    fi
+    if ! list=$(mktemp) || ! printf '%s\n' "$RB_STDOUT" >"$list"; then
+      echo "repaired: no ask filed for repair $n — the producer's open asks could not be held in a temp file"; bad=1; continue
+    fi
+    if ! said=$("$py" -B "$tool" "$@" --asks "$list" </dev/null 2>&1); then
+      echo "repaired: no ask filed for repair $n — ${said##*$'\n'}"; bad=1; rm -f -- "$list"; continue
+    fi
+    said=${said%$'\r'}
+    read -r word held key <<<"$said"
+    if [ "$word" = reused ]; then
+      echo "repaired: reused $held · the producer's open ask already carries repair $n"; rm -f -- "$list"; continue
+    fi
+    mint=$(resolve_kit_dir "$py" memory-tree gov-claim.sh "$KIT_DIR" 2>/dev/null) || mint=""
+    id=""
+    for try in 1 2 3; do
+      said="local"
+      if [ -n "$mint" ]; then
+        off=$(read_lease_policy leases.offline) || off=refuse
+        said=$("${BASH:-bash}" "${r:-.}/$mint/gov-claim.sh" ask "$fam" "$prod" --claimant "$key" --offline "$off" </dev/null 2>/dev/null) || :
+      fi
+      case "$said" in
+        "minted $fam-$prod-"*) id=${said#minted } ;;
+        local*) id="$fam-$prod-$(derive_ask_seq "$fam" "$prod")"; break ;;
+        *) id=""; break ;;
+      esac
+      GIT grep -q -w -F --untracked -e "$id" 2>/dev/null || break
+      key=$(printf '%s %s' "$key" "$id" | GIT hash-object --stdin); key=${key:0:12}; id=""
+    done
+    if [ -z "$id" ]; then
+      echo "repaired: no ask filed for repair $n — no id was minted in $fam-$prod: ${said:-gov-claim.sh printed nothing}"; bad=1; rm -f -- "$list"; continue
+    fi
+    if ! rows=$("$py" -B "$tool" "$@" --asks "$list" --id "$id" --filed "$today" </dev/null 2>&1); then
+      echo "repaired: no ask filed for repair $n — ${rows##*$'\n'}"; bad=1; rm -f -- "$list"; continue
+    fi
+    rm -f -- "$list"
+    { IFS= read -r a; IFS= read -r s; IFS= read -r k; } <<<"${rows//$'\r'/}"
+    if write_ask_rows "$M/builds/$prod/BACKLOG.md" "$prod" "$id" "repair $n of $ret" "" "$a" "$s" "$k" LOW; then
+      filed=$((filed + 1))
+      [ "$word" != against ] || echo "repaired: repair $n contradicts $held, an earlier repair of the same fact · producer $prod · route route-back · re-offer never"
+    else
+      bad=1
+    fi
+  done < <(printf '%s\n' "$out" | "$py" -c '
+import json, sys
+for line in sys.stdin.buffer.read().decode("utf-8").splitlines():
+    r = json.loads(line)
+    row = [r["n"], r["actor"], r["route"], r["reoffer"], r["producer"], r["family"] or "-", " · ".join(r["fields"])]
+    sys.stdout.buffer.write(("\t".join(" ".join(str(v).split()) or "-" for v in row) + "\n").encode("utf-8"))')
+  if [ "$filed" -gt 0 ]; then
+    write_ask_views "$filed" || :
+    [ -z "$AV_STAGED" ] || WI_STAGED="$WI_STAGED $AV_STAGED"
+  fi
+  return "$bad"
 }
 
 # TOOL-dFreeFlow-3 S1 - THE OWNER'S DEVIATIONS, filed at the close. One HIGH ask per loosening or
@@ -21539,6 +21643,7 @@ while [ $# -gt 0 ]; do
     --rule)         RF_RULE="${2:-}"; shift 2 || shift ;;
     --remedy)       RF_REMEDY="${2:-}"; shift 2 || shift ;;
     --actor)        RF_ACTOR="${2:-}"; shift 2 || shift ;;
+    --return)       RT_FILE="${2:-}"; shift 2 || shift ;;
     --unit)         BR_UNIT="${2:-}"; shift 2 || shift ;;
     --path)         RP_PATH="${2:-}"; shift 2 || shift ;;
     --leg)          RP_LEG="${2:-}"; shift 2 || shift ;;
@@ -21931,6 +22036,7 @@ case "$VERB" in
   --park)    verb_park "$SLUG" "$PK_ITEM" "$REASON" "$PK_TAILS" "$PK_PICK" "$PK_WITHHELD" ;;
   --propose)   verb_propose "$SLUG" "$PK_ITEM" "$PK_STEP" "$REASON" ;;
   --refused)   write_refusal "$SLUG" "$PK_ITEM" "$RF_KEY" "$REASON" "$RF_RULE" "$RF_REMEDY" "$RF_ACTOR" ;;
+  --repaired)  write_repair_asks "$SLUG" "$RT_FILE"; _pl_rc=$?; [ "$status" != 0 ] || status=$_pl_rc ;;
   --brief)     verb_brief "$SLUG" "$BR_UNIT" "$RP_PATH" ;;
   --review)    verb_review "$SLUG" "$RV_SUBJECT" "$VERDICT" "$RV_BLOCKERS" "$RV_DISPOSITION" "$RV_HIGHS" "$RV_MINORS" "$RV_FOLDED" "$RV_PROMOTED" "$RV_RHIGHS" "$RV_RMINORS" ;;
   --trigger)   run_trigger "$SLUG" "$RV_SUBJECT" "$TR_CAUSE" ${TR_PINS[@]+"${TR_PINS[@]}"} ;;

@@ -191,7 +191,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 61 (TOOL-dFurnishedOrders-3), which a tree with no run-log kit skips.
 # +9 for arm 62 (TOOL-dFurnishedOrders-19).
 # +4 for arm 63 (TOOL-dFurnishedOrders-24).
-FLOOR_ASSERTIONS=334
+# +7 for arm 64 (TOOL-dFurnishedOrders-7).
+FLOOR_ASSERTIONS=341
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3897,9 +3898,10 @@ check_arm "arm 57 ...and a role file with no verifies line, naming the key" \
 
 # ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
 # ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:
-# ----   shipped     every scaffolded agent file holds one `Or refuse` line and then one `Or raise a probe` line
-# ----   composed    a third arm table and a table with no `outcome` appended: the factory yields three arms in file
-# ----               order and none for the second table, and every re-rendered file holds the third line last
+# ----   shipped     every scaffolded agent file holds the shipped arms' lines, the refusal's, the probe's and the repair's, in
+# ----               file order
+# ----   composed    one more arm table and a table with no `outcome` appended: the factory yields the arms in file
+# ----               order and none for the second table, and every re-rendered file holds the new line last
 # ----   graded      `check_return` over a role with a `list` field, JSON and nothing else: a valid probe passes, and a
 # ----               `kind` outside the set, an empty `subject`, a missing `question` and a stray field each name their field
 # ----   leadless    [return.probe] without its `lead`: a RolesError naming the table
@@ -3924,17 +3926,18 @@ def say(case, ok, got):
 def leads():
     texts = [p.read_text(encoding="utf-8") for p in sorted((fx / ".claude/agents").glob("*.md"))]
     return [re.findall(r"(?m)^Or ([a-z ]+), returning outcome: ([a-z]+);", t) for t in texts]
-two = [("refuse", "refused"), ("raise a probe", "probe")]
+held = [("refuse", "refused"), ("raise a probe", "probe"), ("stop on a false handed fact", "contradicted")]
 got = leads()
-say("shipped", bool(got) and all(g == two for g in got), got)
+say("shipped", bool(got) and all(g == held for g in got), got)
 schema = kit / "role-schema.toml"
 clean = schema.read_bytes()
 schema.write_bytes(clean + b"\n[return.extra]\nlead = \"stop\"\noutcome = \"extra\"\nfields = [\"what\"]\n\n[return.table]\nfields = [\"more:text?\"]\n")
 arms = lib.derive_return_arms(lib.load_schema_document())
 rc, out = run("render_agents.py", "--write")
 got = leads()
-say("composed", rc == 0 and [(a, o) for a, o, _f in arms] == [("refusal", "refused"), ("probe", "probe"), ("extra", "extra")]
-    and bool(got) and all(g == two + [("stop", "extra")] for g in got), (rc, arms, got, out))
+say("composed", rc == 0 and [(a, o) for a, o, _f in arms] == [("refusal", "refused"), ("probe", "probe"), ("repair", "contradicted"),
+                                                                ("extra", "extra")]
+    and bool(got) and all(g == held + [("stop", "extra")] for g in got), (rc, arms, got, out))
 schema.write_bytes(clean)
 def grade(**f):
     ret = {**dict(outcome="probe", subject="s", question="q", kind="experiment"), **f}
@@ -3957,9 +3960,9 @@ role.write_bytes(before)
 red = [ln for ln in out.split("\n") if "gov-builder.agent.md: R2 — " in ln and "outcome set holds" in ln]
 say("redeclared", rc == 1 and len(red) == 1 and "outcome set holds probe, which the probe arm [return.probe]" in red[0], (rc, red or out))
 ' "$FX" "$FX/$FXK" 2>&1); A58=${A58//$'\r'/}
-check_arm "arm 58 AC1 every scaffolded agent file holds the refusal line and then the probe line" \
+check_arm "arm 58 AC1 every scaffolded agent file holds the shipped arms in file order" \
    "$([ "$_rc58" = 0 ] && [[ $A58 == *'shipped 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 58 AC1 a third arm table is composed after them in every agent file, and a table with no outcome is no arm" \
+check_arm "arm 58 AC1 one more arm table is composed after them in every agent file, and a table with no outcome is no arm" \
    "$([[ $A58 == *'composed 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 58 AC2 the return check passes a valid probe and names each field of a malformed one" \
    "$([[ $A58 == *'graded 1'* ]] && echo 1 || echo 0)"
@@ -4360,6 +4363,144 @@ check_arm "arm 63 AC3 a refusal answers the row it was handed, and the arm check
 check_arm "arm 63 AC4 the evaluator reads anyOf and refuses oneOf at any depth" \
    "$([[ $A63 == *'keywords 1'* ]] && echo 1 || echo 0)"
 [ "$A63" = $'branches 1\noutcomes 1\nanswered 1\nkeywords 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
+
+# ---- arm 64 (TOOL-dFurnishedOrders-7 AC1 AC2 AC4): the repair of a handed fact, over a scaffolded fixture holding the
+# ---- policy, loop and memory-tree kits and a producing build tProd. The slice prints `<case> <0|1>`:
+# ----   parsed      `parse_repair_line` reads the three fields, and each malformed line raises naming its field: an
+# ----               empty `found`, one holding a separator, a pointer arrow or a line break, a `handed` that is no
+# ----               fact key, a range running backwards and an absent `read`
+# ----   returned    `check_return` names `read` for a `contradicted` return lacking it, the row id for a repair row
+# ----               lacking `found=`, and nothing for a well-formed one of each
+# ----   default, asked, returns, driver, owner    `handoff.py route-repair` under each `roles.on-contradiction` value:
+# ----               the producing build for a record under its folder and the work order's own for a product blob;
+# ----               `route-back` for a return answering an order with an upstream row, `driver` for one answering none
+# ----   refused     a return whose repair is malformed exits 1 naming the row, and one with no repair prints nothing
+# ----   rows        `--row --id --filed` prints the ask, its SEV and its KEEP, the ask carrying both keys and the stale
+# ----               mark; against a listed open ask of the same key it reads `reused` for the same found line and
+# ----               `against` for another, whose ask then carries both found lines and both `read=` keys
+# ---- The failing case, owed at the close and not observed by the pass that wrote this: `derive_repair_route` answering
+# ---- `ask` for every value, under which returns, driver and owner each print 0. WHAT IT DOES NOT CHECK: the driver's
+# ---- `--repaired`, which mints and files, or that a repair is true.
+build_fixture; _rc64=$?
+_pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
+mkdir -p "$FX/$_pk" && cp -R "$HERE/../policy"/. "$FX/$_pk"/ || _rc64=2
+A64=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+mr = sys.argv[5]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "GOV_DEFAULT_BRANCH"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def parse(text):
+    try:
+        return lib.parse_repair_line(text)
+    except lib.RolesError as e:
+        return str(e).split(" — ")[0]
+K = "blob:a.py@0123456789ab:3-9"
+line = lambda h=K, f="the limit is 8", r=K: "handed=%s · found=%s · read=%s" % (h, f, r)
+got = [parse(line()), *(parse(line(f=f)) for f in ("", " ", "a · b", "a → b", "a\nb")), parse(line(h="path:a.py")),
+       parse(line(h="blob:a.py@0123456789ab:9-3")), parse(line().rsplit(" · ", 1)[0])]
+say("parsed", got == [dict(handed=K, found="the limit is 8", read=K)] + ["found"] * 5 + ["handed"] * 2 + ["read"], got)
+def said(**f):
+    return lib.check_return("gov-builder", "```json\n%s\n```\n" % json.dumps(f), fx)
+stop = dict(outcome="contradicted", handed=K, found="x", read=K)
+done = lambda text: said(outcome="returned", checks=[], establishes=["r3 · repair · " + text])
+got = [said(**{k: v for k, v in stop.items() if k != "read"}), said(**stop), done("handed=%s · read=%s" % (K, K)), done(line())]
+say("returned", len(got[0]) == 1 and got[0][0].startswith("read — ") and got[1] == [] and len(got[2]) == 1
+    and "repair row r3: found" in got[2][0] and got[3] == [], got)
+
+for home, src in zip(("loop", "memory-tree"), sys.argv[3:5]):
+    shutil.copytree(src, kit.parent / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+def write(rel, text):
+    (fx / rel).parent.mkdir(parents=True, exist_ok=True)
+    (fx / rel).write_text(text, encoding="utf-8", newline="\n")
+conf = fx / ".memory-tree.conf"
+conf.write_text(conf.read_text(encoding="utf-8") + "FAMILIES=\"tooling:TOOL\"\nDISCIPLINES=\"tooling\"\nBACKLOG_MODE=\"builds\"\n",
+                encoding="utf-8", newline="\n")
+write(mr + "/project/stale-header-waiver.txt", "# none\n")
+for b in ("tFix", "tProd"):
+    write("%s/builds/%s/README.md" % (mr, b), "---\nslug: %s\nopened: 2026-12-01\nids: TOOL-%s-1\n---\n\n# %s\n" % (b, b, b))
+    write("%s/builds/%s/spec/2026-12-01-spec-TOOL-%s-1.md" % (mr, b, b), "# TOOL-%s-1 — a unit\n\n**Status:** OPEN · rev-1 · "
+          "2026-12-01 · node t · Tier-1 · base 0123abcd · streams tooling · order 1\n" % b)
+H = "record:%s/builds/tProd/spec/2026-12-01-spec-TOOL-tProd-1.md@3b18e512cc0f" % mr
+order, moved = mr + "/builds/tFix/prompts/2026-12-02-prompt-TOOL-tFix-1-1-builder.md", "a.py@aaaaaaaaaaaa"
+write(order, "<!-- gov:handoff role=gov-builder build=tFix unit=TOOL-tFix-1 item=item.build.unit-pass path=%s role-sha=%s "
+      "task-sha=%s -->\n\n## Role\n\nr\n\n## Task\n\n<!-- gov:fact key=%s class=witnessed stale=%s -->\n\n### upstream:rows\n\n%s\n\n"
+      "### return\n\nr\n" % (order, "0" * 12, "1" * 12, H, moved, lib.render_handed_fence("item.design.unit-spec#r1 · fact · t\n")))
+ans = "answers: %s task-sha=%s\n" % (order, "1" * 12)
+plants = dict(
+    rows="outcome: returned\n%s\n## Establishes\n\n- r1 · repair · %s\n- r2 · repair · %s\n" % (ans, line(h=H), line()),
+    stop="outcome: contradicted\n%shanded: %s\nfound: x\nread: %s\n" % (ans, H, K),
+    bare="outcome: contradicted\nhanded: %s\nfound: x\nread: %s\n" % (H, K),
+    other="outcome: returned\n%s\n## Establishes\n\n- r1 · repair · %s\n" % (ans, line(h=H, f="the limit is 9", r="cmd:" + "a" * 12 + ":" + "b" * 12)),
+    bad="outcome: returned\n\n## Establishes\n\n- r9 · repair · %s\n" % line(f="a → b"), none="outcome: returned\n")
+for name, text in plants.items():
+    write("%s/builds/tFix/prompts/%s.md" % (mr, name), text)
+def git(*a):
+    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace").returncode
+def set_value(value):
+    write(".governance/policy.toml", "[roles]\non-contradiction = \"%s\"\n" % value if value else "# no key\n")
+    return git("add", "-A") == 0 and git("commit", "-q", "--allow-empty", "-m", "plant") == 0
+def route(name, *args):
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "route-repair", "--build", "tFix", "--return",
+                        "%s/builds/tFix/prompts/%s.md" % (mr, name), *args], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if p.returncode or args or not p.stdout.strip():
+        return p.returncode, (p.stdout + p.stderr).replace("\r", "").strip()
+    return [tuple(json.loads(ln)[k] for k in ("actor", "route", "reoffer", "producer", "family")) for ln in p.stdout.splitlines()]
+git("symbolic-ref", "HEAD", "refs/heads/main")
+asks = [("build:tProd", "ask", "never", "tProd", "TOOL"), ("build:tFix", "ask", "never", "tFix", "TOOL")]
+ok = set_value(None)
+got = route("rows")
+say("default", ok and got == asks, got)
+got = [route("bad"), route("none")]
+say("refused", got[0][0] == 1 and "repair row r9: found" in got[0][1] and got[1] == (0, ""), got)
+filed = ("--id", "TOOL-tProd-7", "--filed", "2026-12-22")
+rc, out = route("rows", "--row", "1", *filed)
+rows = out.split("\n")
+got = [rc, out]
+listed = "%s/builds/tProd/BACKLOG.md" % mr
+write(listed, "# tProd\n\n## Asks\n" + rows[0] + "\n")
+listing = fx / "asks.json"
+listing.write_text(json.dumps({"asks": [dict(id="TOOL-tProd-7", status="OPEN", file=listed, line=4, data=["handed=%s read=%s stale=%s" % (H, K, moved)])]}),
+                   encoding="utf-8")
+got += [route("rows", "--row", "1", "--asks", listing.name), route("other", "--row", "1", "--asks", listing.name),
+        route("rows", "--row", "2", "--asks", listing.name), route("other", "--row", "1", "--asks", listing.name, *filed)]
+say("rows", rc == 0 and [r.split(" · ")[0] for r in rows] == ["- TOOL-tProd-7", "- SEV", "- KEEP"]
+    and " · data handed=%s read=%s stale=%s · accept " % (H, K, moved) in rows[0] and got[2][1].startswith("reused TOOL-tProd-7 ")
+    and got[3][1].startswith("against TOOL-tProd-7 ") and got[4][1].startswith("new - ")
+    and "the limit is 8; ANOTHER ROLE FOUND: the limit is 9 · " in got[5][1]
+    and "read=%s read=cmd:" % K in got[5][1], got)
+ok = set_value("repair-and-record")
+got = route("rows")
+say("asked", ok and got == asks, got)
+ok = set_value("return")
+got = [route("stop"), route("bare")]
+say("returns", ok and got[0] == [("producer", "route-back", "never", "tProd", None)], got)
+say("driver", ok and got[1] == [("producer", "driver", "never", "tProd", None)], got)
+ok = set_value("ask")
+got = route("stop")
+say("owner", ok and got == [("owner", "owner", "never", "tProd", None)], got)
+' "$FX" "$FX/$FXK" "$LOOP_SRC" "$MT_SRC" "$MR" 2>&1); A64=${A64//$'\r'/}
+check_arm "arm 64 AC1 a repair line parses to its three fields, and each malformed one raises naming its field" \
+   "$([ "$_rc64" = 0 ] && [[ $A64 == *'parsed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 AC2 the return check names the field a contradicted return lacks and the row id of a malformed repair" \
+   "$([[ $A64 == *'returned 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 AC4 repair-and-record, the default and the declared value, asks the build whose record holds the fact" \
+   "$([[ $A64 == *'default 1'* && $A64 == *'asked 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 AC4 a malformed repair exits 1 naming its row, and a return with none prints nothing" \
+   "$([[ $A64 == *'refused 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 S6 the rows of a repair carry its keys and stale mark, and an open ask of the same fact is reused or contradicted" \
+   "$([[ $A64 == *'rows 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 AC4 return goes back to the producing item, and to the driver where the return answers no work order" \
+   "$([[ $A64 == *'returns 1'* && $A64 == *'driver 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 64 AC4 ask goes to the owner" "$([[ $A64 == *'owner 1'* ]] && echo 1 || echo 0)"
+[ "$A64" = $'parsed 1\nreturned 1\ndefault 1\nrefused 1\nrows 1\nasked 1\nreturns 1\ndriver 1\nowner 1' ] || printf '    %s\n' "${A64//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -203,3 +203,12 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T12:43:07Z dispatch · item aadb83a5 TOOL-dFurnishedOrders-7 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/roles.md tools/memory-tree/backlog.py tools/memory-tree/gen_build_index.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json .claude/roles.json
 
 2026-12-22T12:43:10Z brief · item TOOL-dFurnishedOrders-7 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T12:52:12Z draw · re-dispatch · TOOL-dFurnishedOrders-7 · 29/124 · 20261222T125212Z-a04797
+
+2026-12-22T12:52:12Z dispatch · item 3134953b TOOL-dFurnishedOrders-7 · reason tools/roles/agents tools/loop/factories.py tools/unattended/unattended.test.sh tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md tools/memory-tree/README.md
+2026-12-22T13:08:45Z draw · re-dispatch · TOOL-dFurnishedOrders-7 · 30/124 · 20261222T130845Z-d7dcdc
+
+2026-12-22T13:08:46Z dispatch · item 3134953b TOOL-dFurnishedOrders-7 · reason tools/unattended/README.md
+2026-12-22T13:17:10Z draw · re-dispatch · TOOL-dFurnishedOrders-7 · 31/124 · 20261222T131710Z-522c08
+
+2026-12-22T13:17:10Z dispatch · item 3134953b TOOL-dFurnishedOrders-7 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/roles.md tools/memory-tree/backlog.py tools/memory-tree/gen_build_index.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json .claude/roles.json

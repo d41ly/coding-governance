@@ -158,8 +158,9 @@ FACT_RE = re.compile(r"^<!-- gov:fact key=(?P<key>\S+) class=(?P<class>witnessed
 #: writes, `blob:`, `record:` or `cmd:`, its text the group `span`. The group `key` is set only where the span is a
 #: whole key of its form, `blob:<path>@<12 hex>:<lo>-<hi>`, `record:<id>@<12 hex>` or `cmd:<12 hex>:<12 hex>`; a
 #: span the prefix opens with any other shape is a malformed anchor. A blob's `lo <= hi` is `check_anchors`'.
-ANCHOR_RE = re.compile(r"`(?P<span>(?P<key>blob:[^`\s]+@[0-9a-f]{12}:[1-9][0-9]*-[1-9][0-9]*"
-                       r"|record:[^`\s]+@[0-9a-f]{12}|cmd:[0-9a-f]{12}:[0-9a-f]{12})|(?:blob|record|cmd):[^`]*)`")
+FACT_KEY_PATTERN = (r"blob:[^`\s]+@[0-9a-f]{12}:[1-9][0-9]*-[1-9][0-9]*"
+                    r"|record:[^`\s]+@[0-9a-f]{12}|cmd:[0-9a-f]{12}:[0-9a-f]{12}")
+ANCHOR_RE = re.compile(r"`(?P<span>(?P<key>" + FACT_KEY_PATTERN + r")|(?:blob|record|cmd):[^`]*)`")
 #: The `--input` names whose value is typed on the command line rather than read from a file: each is keyed
 #: `cmd:` over the fixed argv `--input`, NUL, `<name>`, which is how `derive_fact_class` tells it `claimed`.
 ARGUMENT_INPUTS = ("diff", "question")
@@ -594,10 +595,16 @@ def parse_return_template(value):
 def render_return_arm(table):
     """The one line naming the arm of `table`, a `[return.<arm>]` table, under a role's `## Return`
     (TOOL-dFurnishedOrders-15 S1): its `lead`, its `outcome: <value>`, then each field, `one of` its set where the
-    table holds one under `<field>s`, else `text`. `optional` fields are not named: a hook writes them, no role does."""
+    table holds one under `<field>s`, else `text`. `optional` fields are not named: a hook writes them, no role does.
+    A table with a `row-kind` takes one more line, the row a role that finishes declares and the arm's `note`
+    (TOOL-dFurnishedOrders-7 S2, S3)."""
     fields = ["%s (%s)" % (f, "one of " + ", ".join(table[f + "s"]) if f + "s" in table else "text")
               for f in table["fields"]]
-    return "Or %s, returning outcome: %s; %s." % (table["lead"], table["outcome"], "; ".join(fields))
+    line = "Or %s, returning outcome: %s; %s." % (table["lead"], table["outcome"], "; ".join(fields))
+    if "row-kind" not in table:
+        return line
+    return "%s\n\nWhere you finish instead, declare it in `%s` as a `%s` row, its text `%s`. %s" % (
+        line, ESTABLISHES_FIELD, table["row-kind"], table["row-text"], table["note"])
 
 
 def check_return_arm(obj, arm, table):
@@ -617,6 +624,50 @@ def check_return_arm(obj, arm, table):
             defects.append("%s — %s spells the record's separator ' · ' or a line break; it is one line"
                            % (name, shown))
     return defects
+
+
+#: A repair's text (TOOL-dFurnishedOrders-7 S1): the fact as handed, the fact as found and the key of what was read,
+#: `check_repair_fields` grading each value.
+REPAIR_RE = re.compile(r"handed=(?P<handed>.*?) · found=(?P<found>.*) · read=(?P<read>.*)", re.S)
+REPAIR_FIELDS = ("handed", "found", "read")
+
+
+def check_repair_fields(fields):
+    """The defect lines of a repair's three values, each opening with its field's name: a `handed` or `read` that is no
+    whole `FACT_KEY_PATTERN` key, a `blob:` range running backwards included, and a `found` that is empty or not one line, or
+    spells the ` · ` separator or the ` → ` pointer arrow, either of which would split the ask row it is filed in."""
+    defects = []
+    for name in ("handed", "read"):
+        value = fields.get(name)
+        whole = isinstance(value, str) and re.fullmatch(FACT_KEY_PATTERN, value)
+        if whole and value.startswith("blob:"):
+            lo, hi = value.rsplit(":", 1)[1].split("-")
+            whole = int(lo) <= int(hi)
+        if not whole:
+            defects.append("%s — %s is no fact key: blob:<path>@<12 hex>:<lo>-<hi>, record:<id>@<12 hex> or "
+                           "cmd:<12 hex>:<12 hex>" % (name, json.dumps(value, ensure_ascii=False)[:80]))
+    found = fields.get("found")
+    if not isinstance(found, str) or not found.strip() or len(found.splitlines()) != 1 or ROW_SEP in found or " → " in found:
+        defects.append("found — %s is not one non-empty line free of ' · ' and ' → '"
+                       % json.dumps(found, ensure_ascii=False)[:80])
+    return defects
+
+
+def parse_repair_line(text):
+    """`{"handed", "found", "read"}` of a repair's text, `handed=<key> · found=<one line> · read=<key>`
+    (TOOL-dFurnishedOrders-7 S1), the one reader of that grammar. RolesError naming the field that is absent or that
+    `check_repair_fields` refuses."""
+    text = str(text)
+    m = REPAIR_RE.fullmatch(text)
+    if not m:
+        gone = next((f for f in REPAIR_FIELDS if not re.search(r"(?:^| · )%s=" % f, text)), REPAIR_FIELDS[0])
+        raise RolesError("%s — the repair %s is not `handed=<key> · found=<one line> · read=<key>`"
+                         % (gone, json.dumps(text, ensure_ascii=False)[:80]))
+    fields = dict(m.groupdict(), found=m.group("found").strip())
+    defects = check_repair_fields(fields)
+    if defects:
+        raise RolesError("; ".join(defects))
+    return fields
 
 
 def check_refusal_arm(obj, arm=None):
@@ -2305,9 +2356,10 @@ def check_return(role, text, root=None, work_order=None):
     for it, `read_return_bounds`' read of that file under `root`, is a defect naming the field and the
     bound (TOOL-dBoundRoles-23 S3).
 
-    A return whose `outcome` is an arm's of `load_return_arms`, `refused` or `probe`, is read against that arm
+    A return whose `outcome` is an arm's of `load_return_arms`, `refused`, `probe` or `contradicted`, is read against that arm
     rather than the role's template, the role's own `answers` field kept beside it: each arm field is graded by
-    `check_return_arm`, the refusal's and its `optional` ones by `check_refusal_arm`, an empty field and a value
+    `check_return_arm`, the refusal's and its `optional` ones by `check_refusal_arm`, the repair's keys and found line
+    by `check_repair_fields`, an empty field and a value
     outside its set, an `actor` off the five forms or a `kind` off `kinds`, each a line naming the field, and a
     field neither names is a defect as above (TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2). An arm's return
     answers the rows it was handed as any other does (TOOL-dFurnishedOrders-24 S2); it need carry no `establishes`,
@@ -2344,6 +2396,8 @@ def check_return(role, text, root=None, work_order=None):
         if isinstance(read, dict) and read.get("outcome") == table["outcome"]:
             template, obj, armed = shape + [(n, k, True) for n, k, _o in fields], read, True
             defects = check_refusal_arm(obj, table) if arm == "refusal" else check_return_arm(obj, arm, table)
+            if arm == "repair" and not defects:   # TOOL-dFurnishedOrders-7 S2: its fields are a repair row's
+                defects = check_repair_fields(obj)
             graded = table["fields"] + [t[0] for t in table["optional"]]
             break
     if obj is None:
@@ -2424,7 +2478,8 @@ def read_upstream_answers(text):
 
 def check_establishes_rows(rows):
     """The defect lines of a return's `establishes` rows (TOOL-dFurnishedOrders-19 S2): one per row off `ROW_PATTERN`,
-    naming the kind where the kind is none of `ESTABLISH_KINDS`, and one per row id an earlier row already took."""
+    naming the kind where the kind is none of `ESTABLISH_KINDS`, one per `repair` row whose text `parse_repair_line`
+    refuses, naming the row id and the field (TOOL-dFurnishedOrders-7 S2), and one per row id an earlier row took."""
     defects, seen = [], set()
     for row in rows:
         shown = json.dumps(row, ensure_ascii=False)[:80]
@@ -2435,6 +2490,11 @@ def check_establishes_rows(rows):
         elif not isinstance(row, str) or not re.fullmatch(ROW_PATTERN, row):
             defects.append("%s — %s is no row `<row id> · <kind> · <text>`, the id matching %s"
                            % (ESTABLISHES_FIELD, shown, ROW_ID_PATTERN))
+        elif parts[1] == "repair":
+            try:
+                parse_repair_line(parts[2])
+            except RolesError as e:
+                defects.append("%s — the repair row %s: %s" % (ESTABLISHES_FIELD, parts[0], e))
         if len(parts) == 3 and parts[0] in seen:
             defects.append("%s — the row id %s is given twice" % (ESTABLISHES_FIELD, parts[0]))
         seen.update(parts[:1])
@@ -2724,6 +2784,42 @@ def resolve_refusal_route(refusal, role, build, repo, budget_spent=False):
         route = "%s %s" % (route, actor)
     fields += ["build %s" % build, "draw %s" % draw]
     return {"actor": actor, "route": route, "reoffer": reoffer, "draw": draw, "fields": fields}
+
+
+#: The policy key routing a handed fact a role found false, and each value's actor (TOOL-dFurnishedOrders-7 S4), a
+#: kind of `REFUSAL_ROUTES`; `build` is the producer's own. The one route table stays that one.
+CONTRADICTION_KEY = "roles.on-contradiction"
+CONTRADICTION_ACTORS = {"repair-and-record": "build", "return": "producer", "ask": "owner"}
+
+
+def derive_repair_producer(key, memory_root, build):
+    """The build whose record holds the fact of `key` (TOOL-dFurnishedOrders-7 S5): the `<slug>` of a `blob:` or
+    `record:` key whose path lies under `<memory_root>/builds/<slug>/`, else `build`, the work order's own, whose
+    executor cut and handed it. RolesError naming the segment where it is no slug, since an agent wrote the key and
+    the slug becomes a path."""
+    form, _, rest = key.partition(":")
+    under = memory_root.strip("/") + "/builds/"
+    path = rest.rsplit("@", 1)[0]
+    if form not in ("blob", "record") or not path.startswith(under) or "/" not in path[len(under):]:
+        return build
+    slug = path[len(under):].split("/", 1)[0]
+    if not SLUG_RE.match(slug):
+        raise RolesError("handed — %s names the build %s, which is no slug" % (key, json.dumps(slug)))
+    return slug
+
+
+def derive_repair_route(repair, value, producer, repo):
+    """`resolve_refusal_route`'s dict for a repair under the `roles.on-contradiction` value `value`
+    (TOOL-dFurnishedOrders-7 S4): the value names an actor, and the outcome table answers. `repair` carries the
+    return's `answers` where it holds one, through which the `producer` route finds its item, and `producer` is
+    `derive_repair_producer`'s build. RolesError naming a value outside the three."""
+    kind = CONTRADICTION_ACTORS.get(value)
+    if kind is None:
+        raise RolesError("%s — reads %r, none of %s" % (CONTRADICTION_KEY, value, ", ".join(CONTRADICTION_ACTORS)))
+    said = {"actor": "build:" + producer if kind == "build" else kind}
+    if repair.get("answers") is not None:
+        said["answers"] = repair["answers"]
+    return resolve_refusal_route(said, "-", producer, repo)
 
 
 def render_slot(point, state, body=""):

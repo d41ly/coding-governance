@@ -208,3 +208,15 @@ lead = "raise a probe"
 outcome = "probe"
 fields = ["subject", "question", "kind"]
 kinds = ["verification", "reproduction", "experiment"]
+
+# THE REPAIR ARM (TOOL-dFurnishedOrders-7 S2): what a role does with a handed fact it finds false. It either stops with
+# `contradicted`, or finishes and declares the repair as an `establishes` row of the kind `row-kind`, its text
+# `row-text`, whose one reader is roles_lib.parse_repair_line; the policy key `roles.on-contradiction` routes both,
+# by roles_lib.derive_repair_route. `note` is the arm's bounds. Both render on the one line under the arm's own.
+[return.repair]
+lead = "stop on a false handed fact"
+outcome = "contradicted"
+fields = ["handed", "found", "read"]
+row-kind = "repair"
+row-text = "handed=<key> · found=<one line> · read=<key>"
+note = "A repair whose correction would change what you were asked to produce is a divergence: return diverged. A repair changes no record but your own return."

@@ -12468,6 +12468,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_repair_fields",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_repeats_name",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -15631,6 +15636,11 @@
       "id": "cmd_remove_tree",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
+    },
+    {
+      "id": "cmd_render",
+      "kind": "function",
+      "file": "tools/memory-tree/backlog.py"
     },
     {
       "id": "cmd_report",
@@ -20718,6 +20728,16 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_repair_producer",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_repair_route",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "derive_replay_evidence",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -20846,6 +20866,11 @@
       "id": "derive_return_key",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "derive_return_locator",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "derive_rev_prefix",
@@ -28863,6 +28888,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "parse_repair_line",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "parse_request",
       "kind": "function",
       "file": "tools/policy/budgets.py"
@@ -29971,6 +30001,11 @@
       "id": "print_rekeyed_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "print_repair_routes",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "print_replay",
@@ -36743,6 +36778,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_open_repair",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_open_wait",
       "kind": "function",
       "file": "tools/runtime/progress.py"
@@ -38669,6 +38709,11 @@
     },
     {
       "id": "read_return_record",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_return_repairs",
       "kind": "function",
       "file": "tools/roles/handoff.py"
     },
@@ -45551,6 +45596,11 @@
       "id": "render_relocation_recipe",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_repair_rows",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_replace",
@@ -54176,6 +54226,11 @@
       "id": "run_memory_plant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_memory_tool",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "run_merge",
@@ -67056,6 +67111,11 @@
       "id": "write_rendered",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "write_repair_asks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_replace",

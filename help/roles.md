@@ -528,13 +528,42 @@ revision, reds the routed-commits leg at the close. The join does not see:
 
 Any role can ask for a test it was not handed. It returns `outcome: probe` with three fields: `subject`, what
 the probe is about; `question`, what it should settle; and `kind`, one of `verification`, `reproduction` or
-`experiment`. Every agent file shows this shape at the end of `## Return`, after the refusal. The return check
+`experiment`. Every agent file shows this shape under `## Return`, after the refusal. The return check
 refuses one with an empty field or another kind, naming the field, and the catalogue checker refuses a role
 file whose own `outcome` set holds `probe`.
 
 The driver then opens the probe with `probe.py trigger --cause raised --asker <the item> --subject <subject>`
 and pins it with the return's question and kind. The policy key `probe.raise` says whether a role may ask:
 where it refuses, no probe opens and the item goes on without one.
+
+## When a handed fact is wrong
+
+A work order hands a role facts with a key each, and a fact can be wrong: the record it came from was mistaken, or
+its source moved. The role then works from what it read, never from the false fact, and declares the repair in its
+return. Where it finishes its item, the repair is one `establishes` row of the kind `repair`, holding the key of the
+fact it was handed, what it found and the key of what it read. Where it cannot finish, it returns
+`outcome: contradicted` with the same three fields, `handed`, `found` and `read`. A repair changes no record but
+the role's own return, and one that would change what the role was asked to produce is a divergence instead. The
+return check refuses a repair whose key is no fact key or whose `found` is empty, naming the field.
+
+The policy key `roles.on-contradiction` decides where a repair goes.
+
+- `repair-and-record`, the default: the build whose record holds the fact is asked to fix it, with one low ask in
+  that build's backlog.
+- `return`: the item goes back to the one that produced the fact, and is not offered again. Where the work order
+  names no such item, the driver takes it.
+- `ask`: the owner is asked.
+
+The key is applied when the return is routed. Nothing hands its value to the role, so a role may finish with a
+`repair` row under any of the three.
+
+File and route the repairs of one return with the unattended driver's `--repaired <slug> --return <file>`, the slug the
+build whose role returned it. <!-- usage: verb:unattended.sh:--repaired 9507c7ae --> It prints one route line per
+repair. An ask is filed in the producing build's backlog only where `ASKS_CMD` is declared in `.unattended.conf`;
+otherwise the verb prints the rows and writes nothing. A second repair of the same fact with the same finding
+prints `reused` and the ask's id. One with a different finding files one ask holding both, and prints
+`route route-back` naming the producing build, since two roles disagree about its record. To see the routes and file
+nothing, run `handoff.py route-repair --return <file> --build <slug>`.
 
 ## When a role refuses its item
 

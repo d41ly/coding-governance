@@ -82,6 +82,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   root from <conf>` line names the path looked for and the conf its root came from, `.unattended.conf`,
   `.memory-tree.conf` or `default` (`TOOL-dDeclaredLoop-64`, `TOOL-dDeclaredLoop-75`); no hold reads it. Fire a review line through `--trigger` with its
   cause. None print under `--paths` or `--framed`, nor where the loop kit does not resolve.
+- `--repaired` — routes each repair of a handed fact a role's return declares, and files the ones the policy
+  key `roles.on-contradiction` sends to the producing build (`TOOL-dFurnishedOrders-7`): `--repaired <slug>
+  --return <file>`, the slug the build whose role returned it. The roles kit's `handoff.py route-repair` reads
+  and refuses the return, and one route line prints per repair. For an `ask` route the verb files one LOW ask in the
+  producing build's `BACKLOG.md`, with its SEV and KEEP rows, through the auto-filers' one backup, write,
+  read-back and rollback, then re-renders the views and stages both. Its id is minted in the producer's own family. A second repair of
+  the same fact with the same finding prints `reused <id>` and files nothing; one with another finding files one
+  ask carrying both and prints `route route-back · re-offer never`, naming the producer. With `ASKS_CMD` blank it
+  prints the rows and writes nothing. A `route-back`, `driver` or `owner` route files nothing: record it with
+  `--refused`. It exits 1 where a repair was refused, naming why.
 - `--attest` — **the two agent-attested items have a VERB, and it is the only way to write one.**
   `--attest <slug> --item <item> [--value <text>]` derives the record key so no operator spells
   one, and REFUSES a machine-checked item by reading its declared CHECKER — so a project

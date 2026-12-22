@@ -299,7 +299,7 @@ NEW_ARGV = {
     "hook-new": ["hook", "fixture-hook", "--kit", "agent-cap", "--event", "Stop"],
     "role-new": ["role", "gov-fixture", "--workflow", "build", "--writes", "none", "--description",
                  "A fixture role.", "--reads", "input:question", "--never", FIXTURE_ROLE_NEVER, "--return",
-                 FIXTURE_ROLE_RETURN, "--output", "the answer, to its caller", "--ceiling", "4119", "--layer",
+                 FIXTURE_ROLE_RETURN, "--output", "the answer, to its caller", "--ceiling", "4512", "--layer",
                  "layer.roles", "--acts-as", "item"],
     "workflow-new": ["workflow", "fixture", "--driver", "program", "--harness", "none", "--roles", "",
                      "--enforced-by", "none — a fixture", "--trigger", "never, a fixture", "--order", "0",

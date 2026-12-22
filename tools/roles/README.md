@@ -66,8 +66,9 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   `[return.<arm>]` table declaring an `outcome`, composed by `roles_lib.derive_return_arms` in file
   order and rendered under `## Return` as `Or <lead>, returning outcome: <outcome>; <fields>.`
   (TOOL-dFurnishedOrders-15). A table holds `lead`, `outcome` and `fields`, and a closed set for a
-  field under `<field>s`; a new arm is one table and no code. Two ship: `refused`, the refusal, and
-  `probe`, by which any role asks for a test, naming its `subject`, its `question` and its `kind`,
+  field under `<field>s`; a new arm is one table and no code. Three ship: `refused`, the refusal;
+  `contradicted`, a handed fact found false, under "The repaired fact"; and `probe`, by which any role
+  asks for a test, naming its `subject`, its `question` and its `kind`,
   `verification`, `reproduction` or `experiment`. The driver opens a `probe` return with the loop kit's
   `probe.py trigger --cause raised`, which the policy key `probe.raise` may refuse, and pins it with its
   question and kind. R2 refuses a role whose own `outcome` set holds an arm's outcome, so a role file of
@@ -928,6 +929,25 @@ check's `SubagentStop` fragment through the per-fragment grader the scratch arm 
 `.claude/settings.json` dispatches `return-check.sh`, else `UNWIRED  roles` naming the
 `settings-merge.py --fragment` remedy. govkit's apply and update merge the landed fragment, as they
 merge every kit's; this adopter merges none.
+
+## The repaired fact
+
+A role that reads a fact its work order handed it and finds it false uses the fact it read and says so in its
+return (TOOL-dFurnishedOrders-7). It stops with the arm `[return.repair]`, `outcome: contradicted` with `handed`,
+`found` and `read`; or it finishes and adds one `establishes` row of the kind `repair` per fact, its text
+`handed=<key> · found=<one line> · read=<key>`. `handed` and `read` are fact keys of the three forms
+`roles_lib.derive_fact_key` writes, and `found` is one line free of ` · ` and ` → `. `roles_lib.parse_repair_line`
+is the one reader of that text, and the return check refuses a malformed one, naming the row and the field. Such a
+table's `row-kind`, `row-text` and `note` render as one more line under its arm.
+
+`handoff.py route-repair --return <file> --build <slug>` prints one JSON line per repair: its `actor`, `route`,
+`reoffer`, `producer`, `family`, `handed` and `read` keys. The policy key `roles.on-contradiction` names the actor,
+`roles_lib.derive_repair_route`, and the refusal's own table answers its route: `repair-and-record` asks the producing
+build, `return` goes back to the producing item, or to the driver where the work order names none, and `ask` goes to
+the owner. The producing build is the one whose folder the `handed` key's path lies under, else the work order's
+own. With `--row <n> --id <ask id> --filed <date>` it prints instead the three backlog rows the unattended driver's
+`--repaired` files for that repair, rendered by the memory-tree kit's `backlog.py render --json`. The verb writes
+nothing.
 
 ## The `/build` Skill
 

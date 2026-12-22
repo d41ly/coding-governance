@@ -24,6 +24,7 @@
     python handoff.py return-schema --role <slot> [--upstream <rows file>] [--part rows]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
     python handoff.py route-refusal --return <return file> [--budget-spent]
+    python handoff.py route-repair --return <return file> --build <slug> [--row <n> [--asks <file>] [--id <ask id> --filed <date>]]
     python handoff.py agent-return --agent <agent id> [--session <file>]
     python handoff.py send --to build:<slug>|unit:<id> --build <slug> --for <role> --input question=<file>
                            [--input goal|todo|route=<file>]...
@@ -327,6 +328,23 @@ defect for a return that does not read or is no valid refusal, and 2, naming it 
 or a reader the route asks refuses, or a breaker's return answers no work order, its marker names no build or no
 item, no loop kit resolves, or the draw is refused or does not answer.
 
+`route-repair` routes each repair of a handed fact a return declares (TOOL-dFurnishedOrders-7), the driver's
+`--repaired` its caller. A repair is a `contradicted` return's three fields or a `repair` row of its `establishes`,
+each read by `roles_lib.parse_repair_line`; two saying the same are one. It prints one JSON line per repair, `{n, actor, route,
+reoffer, fields, producer, family, handed, read}`: the route `roles_lib.derive_repair_route` gives the value of
+`roles.on-contradiction`, `repair-and-record` where no policy kit answers, `fields` the outcome table's own; `producer`
+the build `roles_lib.derive_repair_producer` names, the answered work order's build, else `--build`, for a key under no
+build folder; and `family` the first of the roster the memory-tree kit's `gen_build_index.py --print-front-matter`
+derives for it, `null` on a route that files nothing. With `--row <n>` it prints for repair `n` one line instead, `new - <claimant key>`,
+`reused <ask id> <claimant key>` where an open ask of `--asks`, the producer's `--asks --json` listing, repairs the same `handed`
+key with the same found line, or `against <ask id> <claimant key>` where one repairs it with another; the claimant
+key is twelve hex digits of the repair's three fields. With `--id` and `--filed` too it prints the ask's three
+rows, the ask, its SEV and its KEEP, rendered by the memory-tree kit's `backlog.py render --json`: the ask's `seen` is
+the return, so a return outside the repository is refused; its `data` holds the two keys, and the ` stale=` mark
+the answered work order hands the fact with; and against an open ask it carries both found lines and both `read=`
+keys. It writes nothing. A return with no repair prints nothing, exit 0; one that does not read, a malformed repair,
+an unknown policy value or a producer with no roster family is one line naming it, exit 1.
+
 Sources, by key family: `task:` the card's `## task` field, read by the kickoff checker's grammar
 (stated above its `check_card_task`, and ported here because that one is shell) under the labels
 that checker's `--task-skeleton` prints, so a skeleton that does not yield eight refuses; `card:` the lines
@@ -379,7 +397,7 @@ reference line names, that the file is unchanged between the spawn and that read
 spawn guard re-cuts, and that a pointer line's card still holds the section when the role reads it.
 
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
-environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
+environment: no repository, no MEMORY_ROOT, no CHARTER (`roster`, `facts` and `route-repair` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
 placeholder or two ledgers in one build, and 2 with no session file or role index as well; its `--json`
 form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `run-state`
@@ -420,7 +438,8 @@ appended after the size was read can show in a printed value, so the next `--fro
 For `shape-line`: the shape's own grammar, which `check-microformats.sh` grades; a repeated tail ending in ` …`,
 whose every `<leg>` takes the one value given and whose `…` prints as written; and parity of `SHAPE_GROUP_RE` with
 the hooks kit's format guard, which both cut a group at its first `]` and nothing compares. For `return-schema`:
-that the rows file is the one the unit's work order hands, or that the role reads `upstream:rows`.
+that the rows file is the one the unit's work order hands, or that the role reads `upstream:rows`. For
+`route-repair`: that a repair is true, that its `read` key resolves, or that the `--asks` listing is the producer's.
 """
 import argparse
 import datetime
@@ -512,6 +531,13 @@ MAIL_BOUND_S = 300
 #: and what the one note opens with where the notices are not read.
 NOTICES_HOME, NOTICES_SCRIPT, NOTICES_BOUND_S = "runlog", "runlog.py", 30
 NOTICES_UNREAD = "notices unread: "
+#: A repair ask's texts (TOOL-dFurnishedOrders-7 §4 "The ask"): the lead of its text, what joins two found lines that
+#: disagree, its `accept` clause, and the reasons of its SEV and KEEP rows, the last over the filing build.
+REPAIR_LEAD = "A HANDED FACT WAS FOUND FALSE. "
+REPAIR_JOIN = "; ANOTHER ROLE FOUND: "
+REPAIR_ACCEPT = "the record behind the handed key states what was found, or a unit supersedes it"
+REPAIR_SEV = ("LOW", "a handed fact in this build's record is repaired in work orders until the record is fixed")
+REPAIR_KEEP = "filed by a repairing return of %s; outside that build's goal"
 #: How long `route-refusal`'s draw may take: on a build with a transition log it is a git commit, hooks and all.
 DRAW_BOUND_S = 300
 ROLE_SLOT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -2771,6 +2797,176 @@ def print_refusal_route(root, path, budget_spent=False):
     return 0
 
 
+def run_memory_tool(root, script, *args, sent=None):
+    """The stdout of the memory-tree kit's `script` run in `root` over `args`, `sent` its stdin, the kit found by
+    `resolve_kit_dir`, since a kit imports no sibling kit. RolesError naming the script where no such kit resolves,
+    it does not answer in DECLARATION_BOUND_S, or it exits other than 0, with its first line."""
+    try:
+        kit = lib.resolve_kit_dir("memory-tree", script, KIT_DIR)
+    except LookupError as e:
+        raise lib.RolesError("no memory-tree kit resolves to run %s: %s" % (script, e))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        p = subprocess.run([sys.executable, str(kit / script), *args], cwd=str(root), input=(sent or "").encode("utf-8"),
+                           capture_output=True, env=dict(env, PYTHONIOENCODING="utf-8"), timeout=DECLARATION_BOUND_S)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise lib.RolesError("%s %s did not run: %s" % (script, " ".join(args), e))
+    if p.returncode != 0:
+        said = [ln for ln in p.stderr.decode("utf-8", "replace").splitlines() if ln.strip()]
+        raise lib.RolesError("%s %s exited %d: %s" % (script, " ".join(args), p.returncode, said[0] if said else "no line"))
+    return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+
+
+def read_return_repairs(root, path):
+    """The repairs the return in the file `path` declares (TOOL-dFurnishedOrders-7 S6), each `{"handed", "found",
+    "read"}` with the return's `answers`, and the `stale` mark the answered work order hands the fact with, where it
+    holds one; and that work order's build, None with none: `(repairs, build)`. A `contradicted` return's own fields
+    come first, then its `repair` rows, each distinct repair once. RolesError naming a return that does not read,
+    holds no return at all, or declares a malformed repair."""
+    try:
+        text = path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as e:
+        raise lib.RolesError("return object — %s cannot be read as UTF-8: %s"
+                             % (path.as_posix(), getattr(e, "strerror", None) or e))
+    arm = lib.load_return_arms()["repair"]
+    obj, why = lib.extract_return_object(text, [(f, "text", True) for f in ["outcome", "answers"] + arm["fields"]])
+    rows = lib.read_establishes(text)
+    if obj is None and rows is None:
+        raise lib.RolesError("return object — %s" % why)
+    if rows is not None and not isinstance(rows, list):
+        raise lib.RolesError("establishes — %s is not a list of rows" % json.dumps(rows, ensure_ascii=False)[:80])
+    obj, found = obj or {}, []
+    if obj.get("outcome") == arm["outcome"]:
+        defects = lib.check_return_arm(obj, "repair", arm) or lib.check_repair_fields(obj)
+        if defects:
+            raise lib.RolesError("; ".join(defects))
+        found.append({f: obj[f].strip() for f in arm["fields"]})
+    for row in rows or []:
+        parts = row.split(lib.ROW_SEP, 2) if isinstance(row, str) else []
+        if len(parts) > 1 and parts[1] == arm["row-kind"]:
+            try:
+                found.append(lib.parse_repair_line(parts[2] if len(parts) == 3 else ""))
+            except lib.RolesError as e:
+                raise lib.RolesError("the repair row %s: %s" % (parts[0], e))
+    order, marker, stale = None, None, {}
+    if obj.get("answers") is not None:
+        _rel, order, marker, _why = lib.read_answered_work_order(root, obj["answers"])
+    for _n, line in lib.read_unfenced_lines(order or ""):
+        m = lib.FACT_RE.fullmatch(line or "")
+        if m and m.group("stale"):
+            stale[m.group("key")] = m.group("stale")
+    repairs = []
+    for repair in found:
+        if obj.get("answers") is not None:
+            repair["answers"] = obj["answers"]
+        if repair["handed"] in stale:
+            repair["stale"] = stale[repair["handed"]]
+        if repair not in repairs:
+            repairs.append(repair)
+    build = marker.group("build") if marker else None
+    return repairs, build if build and SLUG_RE.match(build) else None
+
+
+def read_open_repair(root, repair, asks_path):
+    """`(word, id, prior)` of a repair against the open asks of the file `asks_path`, a `--asks --json` listing of the
+    producer's (TOOL-dFurnishedOrders-7 §4 "Two repairs of one fact"): `reused` and the first ask repairing the same
+    `handed` key with the same found line; `against` and the first repairing it with another, `prior` its `(found
+    line, read keys)`; `new` with neither, or no listing. A found line is read off the ask's row at the `file` and
+    `line` the listing gives. RolesError where the listing does not read as rows carrying `data`."""
+    if asks_path is None:
+        return "new", None, None
+    held = []
+    try:
+        for row in json.loads(pathlib.Path(asks_path).read_bytes().decode("utf-8"))["asks"]:
+            for data in row["data"] if row["status"] == "OPEN" else []:
+                keys = data.split(" stale=", 1)[0].split()
+                if keys[:1] == ["handed=" + repair["handed"]]:
+                    line = (root / row["file"]).read_bytes().decode("utf-8").split("\n")[row["line"] - 1].rstrip("\r")
+                    text = line.split(lib.ROW_SEP)[2].removeprefix(REPAIR_LEAD)
+                    held.append((row["id"], text, [k[len("read="):] for k in keys if k.startswith("read=")]))
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
+        raise lib.RolesError("the producer's open asks do not read as a --asks --json listing carrying data: %s: %s"
+                             % (type(e).__name__, e))
+    for ask_id, text, _reads in held:
+        if REPAIR_JOIN + repair["found"] + REPAIR_JOIN in REPAIR_JOIN + text + REPAIR_JOIN:
+            return "reused", ask_id, None
+    return ("against", held[0][0], held[0][1:]) if held else ("new", None, None)
+
+
+def derive_return_locator(root, path):
+    """The `seen` locator of the return in the file `path`, `` `<repo-relative path>`@<sha> ``: the last commit that
+    touched it, else HEAD where none has yet, whose child the return's own commit is. RolesError for a return outside
+    the repository, or one whose path a locator cannot spell, since the ask would point at nothing."""
+    try:
+        rel = pathlib.Path(os.path.realpath(path)).relative_to(os.path.realpath(root)).as_posix()
+    except ValueError:
+        raise lib.RolesError("the return %s is outside this repository, so an ask could not point at it: put it under "
+                             "the build's prompts folder" % path.as_posix())
+    if re.search(r"[`\r\n]| · | → ", rel):
+        raise lib.RolesError("the return's path %s holds a backtick, a separator or a line break" % json.dumps(rel))
+    try:
+        sha = read_git_stdout(root, "log", "-1", "--format=%H", "--", rel).strip() \
+            or read_git_stdout(root, "rev-parse", "HEAD").strip()
+    except subprocess.CalledProcessError:
+        raise lib.RolesError("the return %s has no commit to pin: git names none in %s" % (rel, root.as_posix()))
+    return "`%s`@%s" % (rel, sha[:8])
+
+
+def render_repair_rows(root, repair, build, seen, ask_id, filed, prior):
+    """The three rows of a repair's ask, the ask, its SEV and its KEEP, as the memory-tree kit's `backlog.py render`
+    prints them (TOOL-dFurnishedOrders-7 S6). `prior` is `read_open_repair`'s of an ask it contradicts: both found
+    lines and both `read=` keys are then carried, the first filed first."""
+    found, reads = prior or (None, [])
+    text = REPAIR_LEAD + (found + REPAIR_JOIN if prior else "") + repair["found"]
+    data = " ".join(["handed=" + repair["handed"]] + ["read=" + r for r in dict.fromkeys(reads + [repair["read"]])]
+                    + (["stale=" + repair["stale"]] if "stale" in repair else []))
+    if lib.ROW_SEP in data or " → " in data:
+        raise lib.RolesError("the repair's keys hold a separator, which would split the ask's row: %s" % data[:80])
+    return run_memory_tool(root, "backlog.py", "render", "--json", sent=json.dumps([
+        {"shape": "ask", "args": {"ask_id": ask_id, "filed": filed, "text": text,
+                                  "clauses": [["seen", seen], ["data", data], ["accept", REPAIR_ACCEPT]]}},
+        {"shape": "sev", "args": {"target": ask_id, "level": REPAIR_SEV[0], "why": REPAIR_SEV[1]}},
+        {"shape": "status", "args": {"verb": "KEEP", "target": ask_id, "why": REPAIR_KEEP % build}}]))
+
+
+def print_repair_routes(root, memory_root, path, build, row=None, asks=None, ask_id=None, filed=None):
+    """`route-repair`'s output (TOOL-dFurnishedOrders-7 S6), as the module doc states: one JSON line per repair of the
+    return in the file `path`, read from `root` when relative; with `row`, that repair's standing against the listing
+    `asks`; with `ask_id` and `filed` too, its three rows. RolesError as its readers raise, and for a `row` out of
+    range."""
+    path = path if path.is_absolute() else root / path
+    repairs, own = read_return_repairs(root, path)
+    if row is not None:
+        if not 1 <= row <= len(repairs):
+            raise lib.RolesError("--row %d — the return declares %d repair(s)" % (row, len(repairs)))
+        repair, seen = repairs[row - 1], derive_return_locator(root, path)
+        word, held, prior = read_open_repair(root, repair, asks)
+        if ask_id is None:
+            claim = hashlib.sha256("\0".join(repair[f] for f in lib.REPAIR_FIELDS).encode("utf-8")).hexdigest()[:12]
+            out = "%s %s %s\n" % (word, held or "-", claim)
+        else:
+            out = render_repair_rows(root, repair, build, seen, ask_id, filed, prior)
+        sys.stdout.buffer.write(out.encode("utf-8"))
+        return
+    value = lib.read_policy_setting(lib.CONTRADICTION_KEY, root, with_default=True) if repairs else None
+    out = []
+    for n, repair in enumerate(repairs, 1):
+        producer = lib.derive_repair_producer(repair["handed"], memory_root, own or build)
+        # S4: a None means no policy kit answered, which the reader has already noted
+        route = lib.derive_repair_route(repair, value or "repair-and-record", producer, root)
+        word, family = route["route"].split(" ")[0], None
+        if word == "ask":
+            head = run_memory_tool(root, "gen_build_index.py", "--print-front-matter", producer)
+            m = re.search(r"(?m)^roster:[ \t]*([A-Z]+)", head)
+            if not m:
+                raise lib.RolesError("the build %s has no roster family, so no ask can be filed in it" % producer)
+            family = m.group(1)
+        out.append(json.dumps({"n": n, "actor": route["actor"], "route": word, "reoffer": route["reoffer"],
+                               "fields": route["fields"], "producer": producer, "family": family,
+                               "handed": repair["handed"], "read": repair["read"]}, ensure_ascii=False) + "\n")
+    sys.stdout.buffer.write("".join(out).encode("utf-8"))
+
+
 def load_run_journal(path):
     """One harness run's agents from its `journal.jsonl`, one per `started` entry in journal order, as
     `{"id", "label", "returned", "failed", "result"}`: `returned` once a `result` or `failed` entry
@@ -3224,6 +3420,13 @@ def main(argv):
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
+    rp = sub.add_parser("route-repair")
+    rp.add_argument("--return", dest="return_file", required=True)
+    rp.add_argument("--build", required=True)
+    rp.add_argument("--row", type=int)
+    rp.add_argument("--asks")
+    rp.add_argument("--id")
+    rp.add_argument("--filed")
     sc = sub.add_parser("return-schema")
     sc.add_argument("--role", required=True)
     sc.add_argument("--upstream")
@@ -3271,6 +3474,13 @@ def main(argv):
             sent[name] = value
         if "question" not in sent:
             ap.error("send takes --input question=<file>")
+    if a.verb == "route-repair":
+        if not SLUG_RE.match(a.build):
+            ap.error("--build '%s' is not a slug of letters" % a.build)
+        if (a.id is None) != (a.filed is None) or a.row is None and (a.id or a.asks) is not None:
+            ap.error("route-repair takes --id and --filed together, and --id, --filed and --asks only with --row")
+        if a.id is not None and not (UNIT_RE.match(a.id) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", a.filed)):
+            ap.error("--id '%s' is no <FAMILY>-<slug>-<digits> or --filed '%s' no YYYY-MM-DD" % (a.id, a.filed))
     if a.verb == "check-return":
         # TOOL-dBoundRoles-5 S5 - a broken return check never blocks a stop: every failure exits 0.
         try:
@@ -3434,7 +3644,7 @@ def main(argv):
         if not memory_root:
             raise lib.RolesError("%s declares no MEMORY_ROOT, or is absent" % conf.as_posix())
         # the roster reads no charter: on a first install the playbook render writes it
-        charter_path = None if a.verb in ("roster", "facts") else lib.resolve_charter_path(root)
+        charter_path = None if a.verb in ("roster", "facts", "route-repair") else lib.resolve_charter_path(root)
     except lib.RolesError as e:
         print("handoff: %s" % e, file=sys.stderr)
         return 2
@@ -3455,6 +3665,9 @@ def main(argv):
     try:
         if a.verb == "roster":
             print_roster(memory_root)
+            return 0
+        if a.verb == "route-repair":
+            print_repair_routes(root, memory_root, pathlib.Path(a.return_file), a.build, a.row, a.asks, a.id, a.filed)
             return 0
         if a.verb == "facts":
             print_input_facts(root, memory_root, a.build, inputs)

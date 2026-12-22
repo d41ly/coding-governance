@@ -392,8 +392,8 @@ line reads `loosening` or `breaking` with one `git grep`, and reads each candida
 memory-tree kit's `build_records.py read`, which decides. For each it files one HIGH ask through the
 leg-ask factory `write_leg_ask`, naming the unit, the record's file stem and `git revert --no-edit
 <sha>` of the oldest commit adding the record; a second close reuses the OPEN ask and writes nothing.
-Its lines open `deviations:`, the prefix `ASK_SAY` hands `write_ask_rows` and `write_leg_ask`, which
-print `gates-green:` for every other caller. One line per candidate and one count line,
+Its lines open `deviations:`, the prefix `ASK_SAY` hands `write_ask_rows`, `write_leg_ask` and
+`write_ask_views`, which print `gates-green:` for a caller that sets none; `--repaired` sets `repaired:`. One line per candidate and one count line,
 `deviations: <n> record(s) of <slug>, <c> loosening or breaking, <f> filed or reused`, then the close
 goes on. It never refuses the close: an unresolved kit, a blank `ASKS_CMD`, a record in no commit and
 a risk outside the set each print one line and file nothing. The asks are staged, so under `in-place`

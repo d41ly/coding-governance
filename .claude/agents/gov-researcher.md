@@ -144,6 +144,10 @@ Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of
 
 Or raise a probe, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
 
+Or stop on a false handed fact, returning outcome: contradicted; handed (text); found (text); read (text).
+
+Where you finish instead, declare it in `establishes` as a `repair` row, its text `handed=<key> · found=<one line> · read=<key>`. A repair whose correction would change what you were asked to produce is a divergence: return diverged. A repair changes no record but your own return.
+
 ## Trust
 
 - Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).
