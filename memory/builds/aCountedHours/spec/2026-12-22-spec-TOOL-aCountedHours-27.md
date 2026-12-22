@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md](../build/2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |
 | [2026-12-22-prompt-TOOL-aCountedHours-25-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-25-brief.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |
 
 <!-- /gen:spec-records -->

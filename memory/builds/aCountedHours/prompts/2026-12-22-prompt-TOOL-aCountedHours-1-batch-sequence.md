@@ -1,4 +1,4 @@
-**Serves:** log TOOL-aCountedHours-1
+**Serves:** none — the investigation that precedes the spec set; no unit of this build is specced for it
 **Caused-by:** TOOL-aCountedHours-1
 
 # Skeptic batch sequence

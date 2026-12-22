@@ -18,7 +18,7 @@ brief as inputs and the question `Build unit 25 from its spec.`
 **Evidences:** TOOL-aCountedHours-25
 - AC1 — `--part pointer` — stdout was two lines: the written file's marker line, and the pointer line naming the
   file and line 64, the first line that is exactly `## Task` in it.
-- AC2 — `--part pointer --stdout` — exit 2, 0 bytes on stdout, `--part pointer names the prompt file, and --stdout
+- AC2 — `--part pointer --stdout` — exit 2, nothing on stdout, `--part pointer names the prompt file, and --stdout
   writes none` on stderr, and the same untracked files before and after.
 - AC3 — `node tools/roles/spawn-guard.js` — exit 0 on the two lines, and exit 0 with CRLF endings and blank ends.
   The base guard exited 2 on both, naming prompt line 2. The clone's own guard, beside its policy kit, exited 0 too.

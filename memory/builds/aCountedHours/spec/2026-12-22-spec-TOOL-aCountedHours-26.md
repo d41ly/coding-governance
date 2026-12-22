@@ -1,11 +1,12 @@
 # TOOL-aCountedHours-26 — the prompt writer renders the next role's prompt and returns the two lines that start it
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 2 · closes TOOL-aCountedHours-26
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 2 · closes TOOL-aCountedHours-26
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md](../build/2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-27 |
 | [2026-12-22-prompt-TOOL-aCountedHours-25-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-25-brief.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-27 |
 
 <!-- /gen:spec-records -->
