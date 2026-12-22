@@ -365,7 +365,12 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   harness.
 - **The `returned` line** appears once the agent has finished. It says what the agent produced:
   `committed <sha>`, `not committed`, `failed`, or how many files it wrote. It then gives the wall
-  time, the output tokens and the same run and agent id.
+  time, the output tokens and the same run and agent id. When the policy key `notices.record` asks for
+  them, what the agent produced is followed by ` + notice <class> <names>` for each kind of warning the
+  harness attached to the return: `security` when the agent's answer matched its prompt-injection
+  patterns, `failure` when an MCP server did not connect, and `other` for anything else. Read a return
+  marked `security` before you act on it. The key's default, `none`, adds nothing, and a run-log kit that
+  is missing or cannot answer leaves the line without them and says so in one `notices unread` note.
 - **`unknown`** means nothing has recorded that field yet: for example, a model the agent has not
   replied with and its call did not report. Such a line is not added to the ledger until a later
   run fills the field.

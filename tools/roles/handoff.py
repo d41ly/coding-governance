@@ -210,7 +210,12 @@ the label (TOOL-aOrientedCast-27). With `--write`, each line holding no `unknown
 build's one `<MEMORY_ROOT>/builds/<build>/build/*-agent-ledger.md`, its prompt link re-rooted at
 that folder; without it nothing is written and one note names the held lines and `--write`, so a
 mid-pass call leaves the tree as it found it. Pass `--write` only at a bookkeeping step, when no
-pass is running. The session's parsed calls are kept in one record per session file under
+pass is running. A `returned` line's outcome closes with ` + notice <class> <label>,<label>` for each
+class of harness notice its agent's return carried, the injection guard's match and the agent's failed
+MCP servers, as the run-log kit's `runlog.py notices` admits them under the policy key `notices.record`,
+whose default `none` adds nothing (TOOL-dFurnishedOrders-3 S4); where that verb cannot be run or
+refuses, no suffix is written and one `notices unread` note says why. The session's parsed calls are
+kept in one record per session file under
 `<git-common-dir>/handoff-calls/`, keyed by this file's sha256, the file's resolved path and the
 sha256 of the bytes it consumed, so a later call parses only the lines appended since; any other
 record is a miss and a read from byte 0, and deleting the folder clears it (TOOL-aTrimmedWait-7).
@@ -486,6 +491,10 @@ MAIL_HOME, MAIL_SCRIPT, INTAKE_KIND = "unattended", "unattended.sh", "intake"
 SEND_INPUTS = ("question", "goal", "todo", "route")
 SEND_RECIPIENTS = ("build:", "unit:")
 MAIL_BOUND_S = 300
+#: The run-log kit's verb printing one transcript's harness notices (TOOL-dFurnishedOrders-3 S4), its bound per run,
+#: and what the one note opens with where the notices are not read.
+NOTICES_HOME, NOTICES_SCRIPT, NOTICES_BOUND_S = "runlog", "runlog.py", 30
+NOTICES_UNREAD = "notices unread: "
 #: How long `route-refusal`'s draw may take: on a build with a transition log it is a git commit, hooks and all.
 DRAW_BOUND_S = 300
 ROLE_SLOT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -2321,6 +2330,36 @@ def derive_record_return(msg):
                      and isinstance(b.get("text"), str))
 
 
+def load_notices(root, path, notes):
+    """`{call id or None: [(class, labels)]}`, the harness notices of the transcript at `path` that the policy key
+    `notices.record` admits (TOOL-dFurnishedOrders-3 S4), a None key holding those no agent call came back with.
+    They are the lines of the run-log kit's `runlog.py notices`, run in `root` under NOTICES_BOUND_S, so this kit
+    neither parses a notice nor reads the key. No run-log kit, a run that ends any way but 0 and a key that
+    verb could not read each append one NOTICES_UNREAD note to `notes`; once one stands, no later transcript is
+    read, and every answer is {}. Any other line the verb says of itself is a note and stops nothing."""
+    if any(n.startswith(NOTICES_UNREAD) for n in notes):
+        return {}
+    held = {}
+    try:
+        script = lib.resolve_kit_dir(NOTICES_HOME, NOTICES_SCRIPT, KIT_DIR) / NOTICES_SCRIPT
+        p = subprocess.run([sys.executable, str(script), "notices", "--transcript", str(path), "--json"],
+                           cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
+                           errors="replace", timeout=NOTICES_BOUND_S, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        said = [ln for ln in p.stderr.splitlines() if ln.startswith("runlog: ")]
+        if p.returncode:
+            notes.append(NOTICES_UNREAD + (said[-1] if said else "%s notices exited %d" % (NOTICES_SCRIPT, p.returncode)))
+            return {}
+        for row in map(json.loads, p.stdout.splitlines()):
+            held.setdefault(row["call"], []).append((row["class"], tuple(row["labels"])))
+        notes.extend((NOTICES_UNREAD if "notices.record unread" in ln else "") + ln for ln in said)
+    except subprocess.TimeoutExpired:
+        notes.append(NOTICES_UNREAD + "%s notices did not return within %d s" % (NOTICES_SCRIPT, NOTICES_BOUND_S))
+    except (LookupError, OSError, ValueError, TypeError) as e:
+        notes.append(NOTICES_UNREAD + str(e))
+        return {}
+    return held
+
+
 def load_agent_transcript(path):
     """What one agent's transcript and the `.meta.json` beside it record, each None when nothing does:
     `type` and `description` from the meta; `effort` and `model`, the last `assistant` record's
@@ -2332,9 +2371,11 @@ def load_agent_transcript(path):
     return of its last `assistant` record carrying one, `derive_record_return`'s: a `SubagentHandback`
     message, else the record's text, its `message.content` string or the `text` of its content blocks of type
     `text` joined by newlines, so a later hand-back wins over an earlier text and a later text over an earlier
-    hand-back (TOOL-dQuickFold-3 S1). The one walk of an agent transcript: every reader,
-    `check-return`, `--framed-by` and `agent-return` among them, takes its fields from here."""
-    out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last"))
+    hand-back (TOOL-dQuickFold-3 S1); and `notices`, None here, which `print_agent_lines` alone fills through
+    `load_notices` (TOOL-dFurnishedOrders-3 S4), so a stop hook's read starts no second process. The one walk of
+    an agent transcript: every reader, `check-return`, `--framed-by` and `agent-return` among them, takes its
+    fields from here."""
+    out = dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last", "notices"))
     out["files"] = set()
     path = pathlib.Path(path)
     try:
@@ -2703,7 +2744,8 @@ def load_agent_record(session_dir, agent_id, run_id=None):
     id, or a given `run_id`, is off `PATH_ID_RE`'s shape (TOOL-dWellOiledMachine-975 S3)."""
     p = resolve_agent_transcript(session_dir, agent_id, run_id)
     return load_agent_transcript(p) if p is not None else dict(
-        dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
+        dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last", "notices")),
+        files=set())
 
 
 def load_run_agents(session_dir, run_id):
@@ -2799,6 +2841,15 @@ def render_outcome(failed, status, result, files):
     return "wrote 1 file" if len(files) == 1 else "wrote %d files" % len(files)
 
 
+def render_notice_suffix(notices):
+    """What a `returned` line's outcome closes with for its agent's `(class, labels)` pairs, ` + notice <class>
+    <label>,<label>` once per class present, each label once; `` for none (TOOL-dFurnishedOrders-3 S4)."""
+    held = {}
+    for cls, labels in notices:
+        held.setdefault(cls, {}).update(dict.fromkeys(labels))
+    return "".join(" + " + " ".join(["notice", cls, ",".join(labels)]).rstrip() for cls, labels in held.items())
+
+
 def render_wall(seconds):
     """`45s` under a minute, `7m47s` under an hour, `1h02m` beyond; UNKNOWN for None."""
     if seconds is None:
@@ -2882,7 +2933,9 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
     line once it has returned, filled by name from the session's records and the role index
     (TOOL-aOrientedCast-20). When `write` is true, add each line holding no UNKNOWN
     field to the build's agent ledger; else write nothing and note the held lines and `--write`
-    (TOOL-aOrientedCast-25). RolesError on a refusal, with nothing printed."""
+    (TOOL-aOrientedCast-25). A `returned` line's outcome closes with its agent's harness notices, those its
+    return came back with and those of its own transcript, `load_notices`' (TOOL-dFurnishedOrders-3 S4).
+    RolesError on a refusal, with nothing printed."""
     from render_agents import INDEX_REL  # the renderer's index path, as print_roster imports the checker's
     doc = charter_path.relative_to(root).as_posix() if root in charter_path.parents else charter_path.as_posix()
     shapes = lib.extract_microformat_shapes(lib.load_text(charter_path))
@@ -2904,6 +2957,12 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         ok = p is not None and root in p.parents and (p.is_file() or not need_file)
         return p.relative_to(root).as_posix() if ok else None
 
+    def read_agent_notices(aid, tr, run=None, on_return=()):
+        path = resolve_agent_transcript(sdir, aid, run)
+        own = load_notices(root, path, notes).get(None, []) if path is not None and path.is_file() else []
+        tr["notices"] = [*on_return, *own]
+        return render_notice_suffix(tr["notices"])
+
     agents = []  # (agent id, transcript, role fallback, unit, prompt path, model fallback, returned, outcome)
     if handoff_arg is not None:
         hpath = pathlib.Path(os.path.normpath(root / handoff_arg))
@@ -2919,6 +2978,7 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
             raise lib.RolesError("no Agent call in %s opens its prompt with the marker line of %s and has a "
                                  "result naming its agent" % (session.as_posix(), hrel))
         build, run = marker.group("build"), "direct"
+        by_call = load_notices(root, session, notes)
         for c in hits:
             aid = c["result"]["agentId"]
             tr = load_agent_record(sdir, aid)
@@ -2926,7 +2986,8 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
             returned = c["id"] in notified or c["result"].get("status") == "completed"
             agents.append((aid, tr, marker.group("role"), unit, (hpath.name, marker.group("path")),
                            c["result"].get("resolvedModel"), returned,
-                           render_outcome(False, notified.get(c["id"]), None, tr["files"])))
+                           render_outcome(False, notified.get(c["id"]), None, tr["files"])
+                           + (read_agent_notices(aid, tr, None, by_call.get(c["id"], ())) if returned else "")))
     else:
         started = load_run_agents(sdir, run_id)
         wf = next((c for c in calls if c["name"] == "Workflow" and isinstance(c["result"], dict)
@@ -2958,7 +3019,8 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         for e, tr in started:
             unit =extract_label_unit(e["label"]) or e["label"] or tr["description"]
             agents.append((e["id"], tr, None, unit, (prompt.rsplit("/", 1)[-1], prompt) if prompt else (None, None),
-                           None, e["returned"], render_outcome(e["failed"], None, e["result"], tr["files"])))
+                           None, e["returned"], render_outcome(e["failed"], None, e["result"], tr["files"])
+                           + (read_agent_notices(e["id"], tr, run_id) if e["returned"] else "")))
     out, ledger = [], []
     for aid, tr, role_fallback, unit, (name, path), model_fallback, returned, outcome in agents:
         role = tr["type"] or role_fallback

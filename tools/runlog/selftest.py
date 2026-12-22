@@ -564,7 +564,12 @@ from collections import Counter  # noqa: E402
 # `test_follow_through_plants`' three AC6 plants, each its reads, cross-build and same-build, and AC7's three
 # verdicts. Its decoy checks move it by 3.
 # 6 + 3 = 9
-ASSERTION_FLOOR = 1759
+# RAISED 1759 -> 1772 by TOOL-dFurnishedOrders-3, the harness notices: ONE new arm with 10 checks —
+# `test_extract_notices`' recognizer under each value (AC1, AC2), its key read through the policy kit (AC3), its
+# scenario extracted under each value and the servers field that does not read (AC4), the `notices` verb's rows,
+# its unread key and its absent file, and the stored session. Its decoy checks move it by 3.
+# 10 + 3 = 13
+ASSERTION_FLOOR = 1772
 
 PASS = []
 FAIL = []
@@ -1833,10 +1838,10 @@ def scan_named(roots, needle):
     return sorted(hits)
 
 
-def read_events(projects, name, **kw):
+def read_events(projects, name, notices="none", **kw):
     sid = build_scenario(projects, name, **kw)
     tree = rx.resolve_session_tree(sid, projects)
-    return sid, tree, rx.extract_session(tree)
+    return sid, tree, rx.extract_session(tree, notices=notices)
 
 
 def read_tools(session):
@@ -2808,6 +2813,60 @@ def test_extract_context_fill_root():
           got, ("raised", True))
 
 
+def test_extract_notices():
+    """TOOL-dFurnishedOrders-3 AC1 to AC4: the recognizer over the guard's bracket, an unknown one and a servers
+    attachment, under each value of `notices.record`; that key read through the policy kit in a repository whose
+    commits set it; and the `notices` scenario extracted under each value, its near misses (a shell result
+    quoting the bracket, a servers field that is no list) recording nothing. WHAT THIS DOES NOT CHECK: that the
+    harness still spells its bracket this way."""
+    both, every = "security-and-failures", "all"
+    guard = ("[harness: subagent output matched instruction-shaped pattern(s): settings-json, "
+             "permissions-allow-deny. Control tags")
+    matched = ("security", ("settings-json", "permissions-allow-deny"))
+    check("extract notices AC1: the guard's match is a security notice naming its patterns, and nothing under none",
+          (rx.derive_notices(guard, both), rx.derive_notices(guard, "none")), ([matched], []))
+    check("extract notices AC1: another bracket is a notice under all alone, and plain text is none",
+          (rx.derive_notices("[harness: something new]", every), rx.derive_notices("[harness: something new]", both),
+           rx.derive_notices("The agent quoted " + guard, every)), ([("other", ())], [], []))
+    servers = {"type": "deferred_tools_delta", "needsAuthMcpServers": [{"name": "x"}],
+               "failedMcpServers": [{"name": "incms-test", "errorCode": "ECONNREFUSED", "error": "free text"}]}
+    failed = ("failure", ("incms-test:ECONNREFUSED",))
+    check("extract notices AC2: a failed server is a failure, one awaiting authorisation is other, under all alone",
+          [rx.derive_mcp_notices(servers, v) for v in ("none", both, every)],
+          [[], [failed], [failed, ("other", ("x",))]])
+    base, projects = build_projects("runlog-notices-")
+    repo, write_policy = build_orient_repo(base)
+    unset = rx.read_notices_value(repo)
+    write_policy('notices.record = "all"\n')
+    check("extract notices AC3: the key reads none in a repository that never set it and all once a commit sets it",
+          (unset, rx.read_notices_value(repo)), ("none", "all"))
+    want = {"none": [], both: [failed + (None,), matched + (1,)],
+            every: [failed + (None,), ("other", ("x",), None), matched + (1,), ("other", (), 2)]}
+    got = {v: [(e["class"], tuple(e["labels"]), e["call"])
+               for e in read_events(projects, "notices", notices=v)[2]["events"] if e["kind"] == "notice"] for v in want}
+    check("extract notices AC4: the scenario's session holds what each value admits, each notice once, joined to its "
+          "call, and none from a shell result", got, want)
+    sid, tree, session = read_events(projects, "notices", notices=every)
+    check("extract notices AC4: the servers attachment that does not read is counted",
+          session["coverage"]["bad_notices"], 1)
+    env = build_arm_env(base)
+    r = run_runlog(["notices", "--transcript", str(tree.main), "--json"], repo, env)
+    check("extract notices S4: the notices verb prints one object per notice, the agent call's tool-use id its call",
+          (r.returncode, [json.loads(ln) for ln in r.stdout.splitlines()]),
+          (0, [{"call": tid, "class": cls, "labels": labels} for tid, cls, labels in (
+              (None, "failure", ["incms-test:ECONNREFUSED"]), (None, "other", ["x"]),
+              ("toolu_nt_ag", "security", list(matched[1])), ("toolu_nt_sync", "other", []))]))
+    r = run_runlog(["notices", "--transcript", str(tree.main), "--json"], base, env)
+    check("extract notices S2: where the policy kit refuses, nothing prints and stderr says the key is unread",
+          (r.returncode, r.stdout, "notices.record unread" in r.stderr), (0, "", True))
+    r = run_runlog(["notices", "--transcript", str(base / "absent.jsonl"), "--json"], repo, env)
+    check("extract notices S4: a transcript path naming no file exits 2", (r.returncode, r.stdout), (2, ""))
+    run_runlog(["extract", "--session", sid, "--transcripts", str(projects)], repo, env)
+    check("extract notices S3: the extract verb stores the session with the notices the repository's key admits",
+          [e["class"] for e in read_store_json(base / "store", sid).get("events", []) if e["kind"] == "notice"],
+          [cls for cls, _labels, _call in want[every]])
+
+
 def test_extract_ac10_members():
     for row in TOOL_CLASS_ROWS:
         got = rx.derive_tool_class(row["tool"], row["input"])
@@ -2838,7 +2897,7 @@ def test_extract_ac10_members():
           got, [(r["cls"], r["flags"]) for r in TOOL_CLASS_ROWS])
     kinds, srcs, vias = set(), set(), set()
     for name in TRANSCRIPTS["scenarios"]:
-        _sid, _tree, s = read_events(projects, name)
+        _sid, _tree, s = read_events(projects, name, notices="all")
         for e in s["events"]:
             kinds.add(e["kind"])
             srcs.add(e.get("src", "main"))

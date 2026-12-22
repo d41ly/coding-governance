@@ -18,6 +18,7 @@
     python <this kit>/runlog.py memory [--from <utc>] [--to <utc>] | --landed <rev> [--transcripts <dir>]
     python <this kit>/runlog.py memory --fixture --plant <case>
     python <this kit>/runlog.py read-paths < <command>
+    python <this kit>/runlog.py notices --transcript <file> --json
 
 `check-records` is the schema leg (TOOL-dLoggedFlight-10): it grades every committed run record's
 STAGED bytes against the closed schema and every tracked run's start and window from git alone, prints
@@ -50,6 +51,13 @@ share of the window `extract.derive_context_window` derives for its model (KICK-
 its last main `usage` event read, times 100 rounded down, with `context: window <tokens> · <source>` on
 stderr; or `none` with no main usage in it, and nothing on stderr. It parses the main file alone,
 writes nothing and exits 0, or 2 when the path names no file.
+`notices` prints one JSON object per harness notice one transcript holds, `{"call", "class", "labels"}`
+(TOOL-dFurnishedOrders-3): what the injection guard matched on a return and which MCP servers failed, held to
+the policy key `notices.record` read in the repository it runs in, so nothing prints under the default
+`none`. `call` is the tool-use id of the agent call the return came back from, else null. It reads that file
+alone, writes nothing and exits 0, or 2 when the path names no readable file. An unread policy key and a
+servers attachment that does not read are each one stderr line opening `runlog: `, and change no status.
+`extract` holds each stored session's `notice` events to the same key, read once per run.
 `model` joins one run's sources into the run model and prints it, the whole JSON with `--json`, and
 writes a local copy beside the extracts; it exits 2 when the build has no committed run-state file or
 the run number names no run, and a store that does not resolve costs the copy, never the print.
@@ -371,8 +379,9 @@ def cmd_extract(args) -> int:
             refused += 1
             print(str(exc), file=sys.stderr)
     written = absent = failed = 0
+    notices = ex.read_notices_value(".") if jobs else ex.NOTICES_DEFAULT
     for tree, attribution, slugs in jobs:
-        session = ex.extract_session(tree, attribution, slugs)
+        session = ex.extract_session(tree, attribution, slugs, notices)
         row = {"sid": tree.sid, "attribution": attribution, "slugs": session["slugs"]}
         if tree.main is None:
             absent += 1
@@ -431,6 +440,26 @@ def cmd_context(args) -> int:
     # Rounded to nine places before the floor, so a share of exactly 0.6 reads 60, never 59.
     print(f"{int(round(fill * 100, 9))}%")
     print(f"context: window {window} · {source}", file=sys.stderr)
+    return 0
+
+
+def cmd_notices(args) -> int:
+    path = pathlib.Path(args.transcript)
+    if not path.is_file():
+        print(f"runlog: notices {path.as_posix()} names no file", file=sys.stderr)
+        return 2
+    value = ex.read_notices_value(".")
+    if value == ex.NOTICES_DEFAULT:
+        return 0
+    rows, cov = ex.read_transcript_notices(path, value)
+    if cov["unreadable"]:
+        print(f"runlog: notices {path.as_posix()} could not be read", file=sys.stderr)
+        return 2
+    sys.stdout.write("".join(json.dumps(row) + "\n" for row in rows))
+    sys.stdout.flush()
+    if cov["bad_notices"]:
+        print(f"runlog: {cov['bad_notices']} servers attachment(s) of {path.name} did not read and were skipped",
+              file=sys.stderr)
     return 0
 
 
@@ -719,7 +748,13 @@ def main(argv=None) -> int:
     pmem.add_argument("--plant", choices=mm.FIXTURE_CASES, help="with --fixture: the case to plant")
     sub.add_parser("read-paths", help="print the path words the shell command on stdin reads, one per line; "
                    "writes nothing")
+    pno = sub.add_parser("notices", help="print the harness notices one transcript holds, as notices.record "
+                         "admits them; writes nothing")
+    pno.add_argument("--transcript", required=True, help="one transcript .jsonl, a session's or an agent's")
+    pno.add_argument("--json", action="store_true", required=True, help="one JSON object per notice, the one form")
     args = ap.parse_args(argv)
+    if args.cmd == "notices":
+        return cmd_notices(args)
     if args.cmd == "read-paths":   # TOOL-dLinkedLibrary-52 S51: the one definition of a shell read, as a verb
         sys.stdout.write("".join(p + "\n" for p in ex.derive_read_paths(sys.stdin.read())))
         return 0

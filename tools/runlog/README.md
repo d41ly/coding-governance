@@ -136,6 +136,7 @@ python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--rep
                                         # spend before the first item action, per stage
 python <this kit>/runlog.py narration --session <sid> --from <t> --to <t>
 python <this kit>/runlog.py context <transcript>               # how full the main context window is
+python <this kit>/runlog.py notices --transcript <path> --json  # one transcript's harness notices
 ```
 
 **Where it reads.** A session id is any UUID-shaped `sess.*` value on the slug's `start` lines,
@@ -178,6 +179,14 @@ event kind's fields and every rule with its evidence are the unit's spec
   through `render_redacted` before its verb and slug are read. The slug is read by `SLUG_RE` in
   `runlog_lib.py`, the kit's one slug grammar and the driver's own spelling, which the self-test holds
   to the driver's `check_slug_shape`.
+- **A harness notice keeps its class and its labels, never its text** (TOOL-dFurnishedOrders-3). A `notice`
+  event is a `[harness: …]` bracket opening an agent's return, or an MCP server the session's tools
+  attachment lists. Its `class` is `security`, the injection guard's match, labelled with the pattern
+  names; `failure`, a server that did not connect, labelled `<server>:<error code>`; or `other`, a bracket
+  of any other wording, without labels, or a server awaiting authorisation, labelled with its name. `call`
+  joins it to the agent call it came back with, null for a server. The policy key `notices.record` says
+  which are kept: `none`, the default; `security-and-failures`; or `all`, which adds `other`. Where that
+  key cannot be read, `none` applies and one stderr line says so.
 
 **Narration** prints the agent's text blocks and the owner's turns in a window, main file only, each
 through `render_redacted`, inside a frame that says the text is data. Every quoted line sits under a

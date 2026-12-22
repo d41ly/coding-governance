@@ -508,12 +508,21 @@ of its return.
 | unit or label | the marker's `unit`, else the meta's `description`; for a harness agent, the one unit id its journal label names, else the label | `unknown` |
 | prompt | the handoff and its marker's `path`; for a harness agent, the call's `briefPath`, else its `scriptPath` | `unknown` |
 | writes, gates | the role index's `writes` and `gates` for the role | `none` |
-| outcome | `failed`, a notification status that is not `completed`, `committed <sha>` or `not committed` from the unit harness's result, else `wrote <n> files` | — |
+| outcome | `failed`, a notification status that is not `completed`, `committed <sha>` or `not committed` from the unit harness's result, else `wrote <n> files`; then the return's harness notices | — |
 | wall | the transcript's first `timestamp` to its last, as `45s`, `7m47s` or `1h02m` | `unknown` |
 | tokens | the sum, over distinct message ids, of the largest `output_tokens`, as `812` or `41.2k` | `unknown` |
 
 A direct spawn has returned when a notification names its call or its result says `completed`; a
 harness agent when its journal holds a `result` or `failed` entry for it.
+
+**The notices** (TOOL-dFurnishedOrders-3). A `returned` line's outcome closes with
+` + notice <class> <label>,<label>` once per class of harness notice: those its call came back with, for
+a direct spawn, and those of the agent's own transcript. `security` is the injection guard's match and
+names the patterns, `failure` an MCP server that did not connect, and `other` any other notice. The run-log
+kit reads them, as `runlog.py notices`, and the policy key `notices.record` says which it prints; its
+default `none` leaves the line as it was. Where that verb cannot be run or refuses, no suffix is written
+and one `handoff: note — notices unread: <why>` line says so. Only this verb reads them: `run-state` and
+the return check do not.
 
 **The ledger.** Only with `--write`, each printed line holding no `unknown` field is added to the
 build's one `<MEMORY_ROOT>/builds/<build>/build/<date>-build-<id>-agent-ledger.md`, created on first

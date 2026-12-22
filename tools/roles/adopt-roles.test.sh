@@ -188,7 +188,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 58 (TOOL-dFurnishedOrders-15).
 # +5 for arm 59 (TOOL-dFurnishedOrders-4).
 # +3 for arm 60 (TOOL-dFurnishedOrders-1), which a tree with no codebase-map kit skips.
-FLOOR_ASSERTIONS=317
+# +4 for arm 61 (TOOL-dFurnishedOrders-3), which a tree with no run-log kit skips.
+FLOOR_ASSERTIONS=321
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4112,6 +4113,65 @@ check_arm "arm 60 AC7 once its source moved the fact line closes with the source
 check_arm "arm 60 AC7 with no codebase-map kit nothing is marked and one note says why, exit 0" \
    "$([[ $A60 == *'absent 1'* ]] && echo 1 || echo 0)"
 [ "$A60" = $'fresh 1\nmoved 1\nabsent 1' ] || printf '    %s\n' "${A60//$'\n'/$'\n'    }"
+fi
+
+# ---- arm 61 (TOOL-dFurnishedOrders-3 AC5 AC6): a return's harness notices on its `returned` line, over arm 9's
+# ---- session with the injection guard's bracket opening the notification's result and a failed MCP server attached
+# ---- to a direct agent's transcript and to a harness one's, in a fixture given the policy and run-log kits:
+# ----   under `security-and-failures` the direct line's outcome closes with both suffixes, and the harness line's
+# ----   with the failure alone; under `none` the lines are arm 9's own; and with the run-log kit gone the direct
+# ----   line is arm 9's own again and one `notices unread:` note says why.
+# ---- The failing case, `render_notice_suffix` answering nothing, prints arm 9's line under the first value. WHAT IT DOES
+# ---- NOT CHECK: which text is a notice, which the run-log kit's own selftest holds.
+A61K=$("$PY" -B -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import roles_lib
+try:
+    print(roles_lib.resolve_kit_dir("runlog", "runlog.py", sys.argv[1]).as_posix())
+except LookupError:
+    pass' "$HERE"); A61K=${A61K%$'\r'}
+if [ -z "$A61K" ]; then
+  echo "SKIP arm 61 — no run-log kit holding runlog.py was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-4))
+else
+build_fixture; _rc61=$?
+A61M="$FX/runlog"; [[ $FXK == */* ]] && A61M="$FX/${FXK%/*}/runlog"
+A61S="$TMP_ROOT/s61/projects/p/61616161-6161-4161-8161-616161616161.jsonl"
+"$PY" -B -c "$A9_WRITE" "$FX" "$A61S" "$A9H" || _rc61=2
+"$PY" -B -c 'import json, pathlib, sys
+sess = pathlib.Path(sys.argv[1])
+text = sess.read_text(encoding="utf-8")
+end = "<status>completed</status>"
+assert text.count(end) == 1
+guard = ("<result>[harness: subagent output matched instruction-shaped pattern(s): settings-json, permissions-allow-deny."
+         " Control tags below are neutralized.] The answer.</result>")
+sess.write_text(text.replace(end, end + guard), encoding="utf-8", newline="\n")
+servers = {"type": "attachment", "attachment": {"type": "deferred_tools_delta", "failedMcpServers": [
+    {"name": "incms-test", "errorCode": "ECONNREFUSED", "error": "free text"}]}}
+hits = [p for p in (sess.with_suffix("") / "subagents").rglob("agent-*.jsonl") if p.stem[-1] in "12"]
+assert len(hits) == 2
+for p in hits:
+    with open(p, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(servers) + "\n")' "$A61S" || _rc61=2
+mkdir -p "$A61M" && cp "$A61K"/*.py "$A61K"/*.tsv "$A61M/" || _rc61=2
+run_agents61() { out=$(cd "$FX" && "$PY" -B "$KREL/handoff.py" agents "$@" --session "$A61S" 2>"$TMP_ROOT/a61.err"); rc=$?; out=${out//$'\r'/}; }
+A61N=" + notice security settings-json,permissions-allow-deny + notice failure incms-test:ECONNREFUSED"
+write_fixture_policy 'notices.record = "security-and-failures"' || _rc61=2
+run_agents61 --handoff "$A9H"
+check_arm "arm 61 AC5 a direct spawn's returned line closes its outcome with the guard's match and its agent's failed server" \
+   "$([ "$_rc61" = 0 ] && [ "$rc" = 0 ] && [ "${out#*$'\n'}" = "${A9L2/wrote 2 files/wrote 2 files$A61N}" ] && echo 1 || echo 0)"
+[ "${out#*$'\n'}" = "${A9L2/wrote 2 files/wrote 2 files$A61N}" ] || printf '    %s\n' "$out" "$(cat "$TMP_ROOT/a61.err")"
+run_agents61 --run wf_00000001-aaa
+check_arm "arm 61 S4 a harness agent's returned line closes with its own transcript's failed server alone" \
+   "$([ "$rc" = 0 ] && [[ $out == *"${A9L4/abc123def/abc123def + notice failure incms-test:ECONNREFUSED}"* ]] && echo 1 || echo 0)"
+write_fixture_policy 'notices.record = "none"' || _rc61=2
+run_agents61 --handoff "$A9H"
+check_arm "arm 61 S2 under none the line is arm 9's own, and no note says a notice went unread" \
+   "$([ "$_rc61" = 0 ] && [ "$rc" = 0 ] && [ "${out#*$'\n'}" = "$A9L2" ] && ! grep -q 'notices unread' "$TMP_ROOT/a61.err" && echo 1 || echo 0)"
+write_fixture_policy 'notices.record = "security-and-failures"' && rm -rf "${A61M:?}" || _rc61=2
+run_agents61 --handoff "$A9H"
+check_arm "arm 61 AC6 with no run-log kit the line carries no suffix and one note says the notices are unread" \
+   "$([ "$_rc61" = 0 ] && [ "$rc" = 0 ] && [ "${out#*$'\n'}" = "$A9L2" ] \
+      && [ "$(grep -c 'notices unread: ' "$TMP_ROOT/a61.err")" = 1 ] && echo 1 || echo 0)"
 fi
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }

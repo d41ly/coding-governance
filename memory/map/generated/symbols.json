@@ -5023,6 +5023,11 @@
       "file": "tools/process-monitor/scope.py"
     },
     {
+      "id": "build_notice_rows",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "build_ok",
       "kind": "function",
       "file": "tools/check-testsuite-counts.test.sh"
@@ -15483,6 +15488,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "cmd_notices",
+      "kind": "function",
+      "file": "tools/runlog/runlog.py"
+    },
+    {
       "id": "cmd_observe",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -19423,6 +19433,11 @@
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
+      "id": "derive_mcp_notices",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "derive_mean_max",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -19661,6 +19676,16 @@
       "id": "derive_note_span",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "derive_notices",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_notification_notices",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
     },
     {
       "id": "derive_number",
@@ -24966,6 +24991,11 @@
       "id": "load_namespaces",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "load_notices",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "load_or_refuse",
@@ -36553,6 +36583,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "read_notices_value",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "read_now_ms",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
@@ -40686,6 +40721,11 @@
       "id": "read_transcript_calls",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_transcript_notices",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
     },
     {
       "id": "read_transition",
@@ -44996,6 +45036,11 @@
       "id": "render_node_beat",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "render_notice_suffix",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_offender_keys",
@@ -50334,6 +50379,11 @@
     },
     {
       "id": "run_agents23",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "run_agents61",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
     },
@@ -61409,6 +61459,11 @@
     },
     {
       "id": "test_extract_main_transcripts_inside",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_extract_notices",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
     },

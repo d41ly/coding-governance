@@ -88,7 +88,7 @@ SCHEMA = 1
 # The CLOSED lists the self-test holds its fixtures against, in both directions: a member with no
 # fixture producing it reds, and so does a fixture producing something that is not a member.
 KINDS = ("tool", "tool_end", "owner", "keepalive", "compact", "api_error", "limit", "denial",
-         "workflow", "agent", "usage")
+         "workflow", "agent", "usage", "notice")
 CLASSES = ("driver", "git-commit", "git-merge", "git-push", "bar", "test", "read", "write", "edit",
            "workflow", "agent", "cron", "ask", "other")
 FLAGS = ("destructive", "piped")
@@ -142,6 +142,19 @@ SHELL_PRIORITY = ("driver", "git-push", "git-merge", "git-commit", "bar", "test"
 REPO_KEY_HEX = 16
 STATE_DIR_NAME = "runlog"
 SESSIONS_DIR = "sessions"
+# The harness notices (TOOL-dFurnishedOrders-3): the closed list of their classes, and the classes each value
+# of the policy key `notices.record` admits. `none` is the catalogue's default,
+# typed here for the tree whose policy kit cannot answer.
+NOTICES_DEFAULT = "none"
+NOTICE_CLASSES = ("security", "failure", "other")
+NOTICE_ADMITS = {"none": (), "security-and-failures": ("security", "failure"), "all": NOTICE_CLASSES}
+# The bracket the harness opens a returned result with, its injection guard's form in the group `names`.
+# ponytail: a guard list cut before its `.` keeps its last name as cut; a lead longer than RESULT_LEAD, or a
+# label saying the list was cut, is the way past it.
+NOTICE_RE = re.compile(r"\s*\[harness: (?:subagent output matched instruction-shaped pattern\(s\): "
+                       r"(?P<names>.*?)(?:\.(?=\s|$)|$))?", re.S)
+RESULT_LEAD = 200
+RESULT_TAG_RE = re.compile(r"<result>(.{0,%d})" % RESULT_LEAD, re.S)
 
 
 @dataclass(frozen=True)
@@ -775,6 +788,56 @@ def _derive_owner_class(rec, text) -> str | None:
     return "candidate"
 
 
+def derive_notices(text, value) -> list:
+    """The harness notices opening `text`, the head of one returned result, as `(class, labels)` pairs, those
+    `value` of the policy key `notices.record` admits (TOOL-dFurnishedOrders-3 S1, S2): the injection guard's
+    match is `security`, labelled with the pattern names it lists; any other `[harness: ` bracket is `other`.
+    Nothing of the text is kept but those names, each through `_derive_label` or left out."""
+    m = NOTICE_RE.match(text) if NOTICE_ADMITS[value] else None
+    if m is None:
+        return []
+    if m.group("names") is None:
+        pair = ("other", ())
+    else:
+        pair = ("security", tuple(filter(None, map(_derive_label, re.split(r",\s*", m.group("names"))))))
+    return [pair] if pair[0] in NOTICE_ADMITS[value] else []
+
+
+def derive_mcp_notices(attachment, value) -> list:
+    """The MCP connection notices of one `deferred_tools_delta` attachment, as `derive_notices` answers
+    (TOOL-dFurnishedOrders-3 S1): one `failure` per `failedMcpServers` entry, labelled `<name>:<errorCode>`, and
+    one `other` per `needsAuthMcpServers` entry, labelled `<name>`. An entry's `error` text is never read.
+    ValueError on a field that is no list of named entries, which the scan counts."""
+    out = []
+    for field, cls, keys in (("failedMcpServers", "failure", ("name", "errorCode")),
+                             ("needsAuthMcpServers", "other", ("name",))):
+        if cls not in NOTICE_ADMITS[value]:
+            continue
+        entries = attachment.get(field)
+        if entries is None:
+            continue
+        if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get("name"), str)
+                                                    for e in entries):
+            raise ValueError(f"a {field} that is not a list of named servers")
+        for entry in entries:
+            label = _derive_label(":".join(str(entry[k]) for k in keys if entry.get(k) is not None))
+            out.append((cls, (label,) if label else ()))
+    return out
+
+
+def derive_notification_notices(text, value) -> list:
+    """`(tool_use_id or None, pairs)` per notification block of `text` whose `<result>` opens with a notice
+    `value` admits: the block's first id is the call the result came back from."""
+    out = []
+    for block in NOTIFICATION_RE.findall(text) or [text]:
+        result = RESULT_TAG_RE.search(block)
+        pairs = derive_notices(result.group(1), value) if result else []
+        if pairs:
+            tid = TOOL_USE_ID_RE.search(block)
+            out.append((tid.group(1) if tid else None, pairs))
+    return out
+
+
 def _derive_notifications(text) -> list:
     """`(tool_use_id, status, rc)` per notification block a text carries."""
     blocks = NOTIFICATION_RE.findall(text) or [text]
@@ -792,11 +855,11 @@ def _derive_notifications(text) -> list:
 def _read_result_text(block) -> str:
     content = block.get("content")
     if isinstance(content, str):
-        return content[:200]
+        return content[:RESULT_LEAD]
     if isinstance(content, list):
         for item in content:
             if isinstance(item, dict) and isinstance(item.get("text"), str):
-                return item["text"][:200]
+                return item["text"][:RESULT_LEAD]
     return ""
 
 
@@ -848,7 +911,14 @@ def _scan_assistant(rec, src, t, key, items, usage, cron_out) -> None:
                     have[i] = v
 
 
-def _scan_user(rec, src, t, key, items, wf_runs) -> None:
+def _scan_notification(text, src, t, key, items, notices) -> None:
+    """The items of one text carrying task notifications: what each ended, then the notices they rode in."""
+    items.append((t, key[0], key[1], 0, "notify", tuple(_derive_notifications(text))))
+    for tid, pairs in derive_notification_notices(text, notices):
+        items.append((t, key[0], key[1], 0, "notice", (src, tid, False, pairs)))
+
+
+def _scan_user(rec, src, t, key, items, wf_runs, notices) -> None:
     msg = rec.get("message") if isinstance(rec.get("message"), dict) else {}
     content = msg.get("content")
     results = [b for b in content if isinstance(b, dict) and b.get("type") == "tool_result"] \
@@ -871,12 +941,15 @@ def _scan_user(rec, src, t, key, items, wf_runs) -> None:
                            int(m.group(1)) if m else None, is_async,
                            denial if sub == 0 else None, hook, "toolDenialKind" in rec and sub == 0,
                            src)))
+            pairs = derive_notices(lead, notices)
+            if pairs and isinstance(block.get("tool_use_id"), str):
+                items.append((t, key[0], key[1], sub, "notice", (src, block["tool_use_id"], True, pairs)))
         return
     text = _read_text(rec)
     if text is None:
         return
     if "<tool-use-id>" in text:
-        items.append((t, key[0], key[1], 0, "notify", tuple(_derive_notifications(text))))
+        _scan_notification(text, src, t, key, items, notices)
     if src != "main":
         return
     oclass = _derive_owner_class(rec, text)
@@ -888,19 +961,30 @@ def _scan_user(rec, src, t, key, items, wf_runs) -> None:
         items.append((t, key[0], key[1], 0, "text", (_derive_hash(text), rec.get("isMeta") is True)))
 
 
-def _scan_record(rec, src, t, key, items, usage, wf_runs, cron) -> None:
+def _scan_record(rec, src, t, key, items, usage, wf_runs, cron, notices, cov) -> None:
+    """One record's items. `notices` is the value of `notices.record`; a tools attachment whose servers do not
+    read is skipped and counted in `cov`."""
     typ = rec.get("type")
     if typ == "assistant":
         _scan_assistant(rec, src, t, key, items, usage, cron)
     elif typ == "user":
-        _scan_user(rec, src, t, key, items, wf_runs)
+        _scan_user(rec, src, t, key, items, wf_runs, notices)
     elif typ == "attachment":
         att = rec.get("attachment")
+        if isinstance(att, dict) and att.get("type") == "deferred_tools_delta":
+            try:
+                pairs = derive_mcp_notices(att, notices)
+            except ValueError:
+                cov["bad_notices"] += 1
+                return
+            if pairs:
+                items.append((t, key[0], key[1], 0, "notice", (src, None, False, pairs)))
+            return
         if not isinstance(att, dict) or att.get("type") != "queued_command":
             return
         prompt = att.get("prompt")
         if isinstance(prompt, str) and "<tool-use-id>" in prompt:
-            items.append((t, key[0], key[1], 0, "notify", tuple(_derive_notifications(prompt))))
+            _scan_notification(prompt, src, t, key, items, notices)
         origin = att.get("origin")
         if (src == "main" and att.get("commandMode") == "prompt" and isinstance(origin, dict)
                 and origin.get("kind") == "human"):
@@ -908,7 +992,7 @@ def _scan_record(rec, src, t, key, items, usage, wf_runs, cron) -> None:
     elif typ == "queue-operation":
         text = rec.get("content")
         if isinstance(text, str) and "<tool-use-id>" in text:
-            items.append((t, key[0], key[1], 0, "notify", tuple(_derive_notifications(text))))
+            _scan_notification(text, src, t, key, items, notices)
     elif typ == "system":
         subtype = rec.get("subtype")
         if subtype == "compact_boundary":
@@ -929,7 +1013,30 @@ def _scan_record(rec, src, t, key, items, usage, wf_runs, cron) -> None:
 def _build_coverage(tree: SessionTree) -> dict:
     return {"tree": "absent" if tree.main is None else "present", "files": 0, "records": 0,
             "torn": 0, "dup_uuids": 0, "unknown_types": {}, "untimed": 0, "wf_missing": 0,
-            "escaped": tree.escaped, "unreadable": 0, "copies": tree.copies}
+            "escaped": tree.escaped, "unreadable": 0, "copies": tree.copies, "bad_notices": 0}
+
+
+def _derive_agent_ids(items) -> set:
+    """The tool-use id of every agent call among the compact `items`."""
+    return {p[0] for *_key, tag, p in items if tag == "use" and p[2] == "agent" and p[0] is not None}
+
+
+def build_notice_rows(items) -> list:
+    """`(t, src, tool_use_id or None, class, labels)` per notice among the compact `items`, in event order. One a
+    tool result opened with counts only where the call was an agent's, since any other tool's output is
+    quoted text; a pair repeated for one call, or for none, within one file is kept once, since a
+    notification is queued, attached and delivered, and the servers' state is attached again and again."""
+    agents = _derive_agent_ids(items)
+    out, seen = [], set()
+    for t, file_no, _l, _s, _tag, (src, tid, on_result, pairs) in sorted(
+            (it for it in items if it[4] == "notice"), key=lambda it: it[:4]):
+        if on_result and tid not in agents:
+            continue
+        for cls, labels in pairs:
+            if (file_no, tid, cls, labels) not in seen:
+                seen.add((file_no, tid, cls, labels))
+                out.append((t, src, tid, cls, labels))
+    return out
 
 
 def _build_events(items, usage, cron_items) -> list:
@@ -1004,6 +1111,10 @@ def _build_events(items, usage, cron_items) -> list:
         elif tag == "agent":
             src, label, depth = p
             events.append({"t": t, "kind": "agent", "src": src, "label": label, "depth": depth})
+    for t, src, tid, cls, labels in build_notice_rows(items):
+        idx = calls.get(tid)
+        events.append({"t": t, "kind": "notice", "src": src, "class": cls, "labels": list(labels),
+                       "call": events[idx]["call"] if idx is not None else None})
     for t, _f, _l, src, model, tin, tout, tcr, tcw in sorted(usage.values(), key=lambda u: u[:3]):
         events.append({"t": t, "kind": "usage", "src": src, "model": model, "in": tin, "out": tout,
                        "cache_read": tcr, "cache_write": tcw})
@@ -1013,14 +1124,17 @@ def _build_events(items, usage, cron_items) -> list:
     return events
 
 
-def extract_session(tree: SessionTree, attribution="given", slugs=()) -> dict:
+def extract_session(tree: SessionTree, attribution="given", slugs=(), notices=NOTICES_DEFAULT) -> dict:
     """One session's structural extract: the data model the kit README states. Never raises on a
     transcript's contents: a torn line, an unknown type or a missing file lands in `coverage`.
 
     `extracted_at` is the integer epoch second at which this extraction STARTED, floored, read before
     the first file is opened (TOOL-dLoggedFlight-16 S1), so a stamp at or after a run's window end
     says every file was read after that window closed. It does not say the transcript was whole; the
-    kit README's non-checks say so. The model's `check_extract_covers` is the one reader of the field."""
+    kit README's non-checks say so. The model's `check_extract_covers` is the one reader of the field.
+
+    `notices` is the value of the policy key `notices.record`, `read_notices_value`'s; the session holds the
+    `notice` events that value admits and no other (TOOL-dFurnishedOrders-3 S3)."""
     extracted_at = int(time.time())
     cov = _build_coverage(tree)
     versions: dict = {}
@@ -1058,13 +1172,13 @@ def extract_session(tree: SessionTree, attribution="given", slugs=()) -> dict:
             # Scanned into throwaway lists, so a record that would have yielded an event is COUNTED
             # as untimed rather than silently dropped, and one that yields nothing is not counted.
             probe, probe_cron = [], []
-            _scan_record(rec, src, 0.0, (file_no, lineno), probe, {}, set(), probe_cron)
+            _scan_record(rec, src, 0.0, (file_no, lineno), probe, {}, set(), probe_cron, notices, cov)
             if probe or probe_cron:
                 cov["untimed"] += 1
             continue
         if file_no > 0 and (file_no not in first_t or t < first_t[file_no]):
             first_t[file_no] = t
-        _scan_record(rec, src, t, (file_no, lineno), items, usage, wf_runs, cron_items)
+        _scan_record(rec, src, t, (file_no, lineno), items, usage, wf_runs, cron_items, notices, cov)
     files = _build_file_list(tree)
     for file_no, (src, path) in enumerate(files):
         if file_no == 0:
@@ -1100,6 +1214,21 @@ def extract_session(tree: SessionTree, attribution="given", slugs=()) -> dict:
             "extracted_at": extracted_at,
             "tree_bytes": tree_bytes, "engine_versions": dict(sorted(versions.items())),
             "coverage": cov, "events": _build_events(items, usage, cron_items)}
+
+
+def read_transcript_notices(path, value) -> tuple:
+    """`(rows, coverage)` of the ONE transcript at `path`, no file beside it read (TOOL-dFurnishedOrders-3 S4): one
+    `{"call", "class", "labels"}` per notice `value` admits, `call` the tool-use id of the agent call it came
+    back from, else None. An untimed record counts, since only the order of the rows rests on the time."""
+    path = pathlib.Path(path)
+    tree = SessionTree(sid=path.stem, main=path)
+    cov, items = _build_coverage(tree), []
+    for src, file_no, lineno, rec in read_records(tree, cov):
+        _scan_record(rec, src, parse_time(rec.get("timestamp")) or 0.0, (file_no, lineno), items, {}, set(), [],
+                     value, cov)
+    agents = _derive_agent_ids(items)
+    return [{"call": tid if tid in agents else None, "class": cls, "labels": list(labels)}
+            for _t, _src, tid, cls, labels in build_notice_rows(items)], cov
 
 
 def build_usage(events) -> dict:
@@ -1572,6 +1701,23 @@ def run_kit_verb(home, anchor, args, repo) -> tuple:
     except OSError as exc:
         return None, "", f"{anchor} did not run: {exc}"
     return proc.returncode, proc.stdout, (proc.stderr.strip().splitlines() or [""])[-1]
+
+
+def read_notices_value(repo) -> str:
+    """The value of the policy key `notices.record` in the repository `repo`, whatever its source, through the
+    policy kit's `policy.py get` run there (TOOL-dFurnishedOrders-3 S2). Where that kit is absent, refuses, or
+    answers a value this kit does not know, the answer is NOTICES_DEFAULT and one stderr line says why."""
+    rc, out, why = run_kit_verb("policy", "policy.py", ["get", "notices.record", "--json"], repo)
+    if rc == 0:
+        try:
+            value = json.loads(out)["value"]
+            if value in NOTICE_ADMITS:
+                return value
+            why = f"it reads {value!r}, none of {', '.join(NOTICE_ADMITS)}"
+        except (ValueError, KeyError, TypeError):
+            why = "the policy reader printed no value"
+    print(f"runlog: notices.record unread, so no notice is recorded: {why or 'exit %s' % rc}", file=sys.stderr)
+    return NOTICES_DEFAULT
 
 
 def _read_orient_git(repo, args) -> str | None:
