@@ -1765,8 +1765,8 @@ SG26_NEAR=(
   "PowerShell;Write-Error \"handoff.py frame x\""
   "Bash;\"\$GIT\" commit -m \"handoff.py frame x\""
   "Bash;\$N --text \"handoff.py frame x\""
-  "Bash;./tools/ask.sh \"why does handoff.py frame refuse\""
-  "Bash;\"\$PY\" tools/memory-recall/query.py \"why does handoff.py frame refuse\""
+  "Bash;./kit/ask.sh \"why does handoff.py frame refuse\""
+  "Bash;\"\$PY\" kit/query.py \"why does handoff.py frame refuse\""
   "Bash;git commit -m \"\$(cat <<'EOF'${sg31_nl}the writer's own handoff.py frame x${sg31_nl}EOF${sg31_nl})\""
   'Bash;echo "it'
 )
