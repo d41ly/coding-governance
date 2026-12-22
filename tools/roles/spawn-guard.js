@@ -239,8 +239,9 @@ function buildTaskDigest(section) {
 
 // TOOL-dBoundRoles-13 S4 - a handed fact's line, the roles kit's `FACT_RE` spelled again with the same
 // named groups, since a kit imports no sibling kit: the key `derive_fact_key` cut and the class
-// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section.
-const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed) -->$/
+// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section. The optional `stale=`
+// names the moved source of a claimed record (TOOL-dFurnishedOrders-1 S6); the re-cut compares the key alone.
+const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed)(?: stale=(?<stale>.+@(?:[0-9a-f]{12}|absent)))? -->$/
 const FACT_SOURCE_RE = /^(?<form>blob|record):(?<ref>.+)@(?<sha>[0-9a-f]{12})(?::[0-9]+-[0-9]+)?$/
 // TOOL-dBoundRoles-46 S1 - the typed inputs: `handoff.py`'s `INPUT_NAMES` less its `PATH_INPUTS`, which this
 // set equals, spelled again since a kit imports no sibling kit. A typed value is authored text, not handed

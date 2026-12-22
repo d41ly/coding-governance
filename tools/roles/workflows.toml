@@ -83,14 +83,14 @@ twin = "never"
 
 [[workflow]]
 name = "orient"
-driver = "main-loop"
+driver = "agent"
 harness = "/session-kickoff"
 roles = ["gov-orienter"]
 kind = "single"
 checklist = "none"
 orientation = "unit.orient.reader"
 enforced-by = ["manifest-check.sh --card --append"]
-trigger = "once per session, at kickoff, before the first work-unit is opened"
+trigger = "once per session, at session start, in a sidechain, before the first work-unit is opened"
 
 [[workflow]]
 name = "reuse"

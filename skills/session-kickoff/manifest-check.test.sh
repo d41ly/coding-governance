@@ -1895,8 +1895,9 @@ chmod +x "$SHIM/git" "$SHIM/python"
 [ "$got" = 0 ] && grep -q '^- TOOL-cBriefedPilot-11 — one clause' "$(read_card_copy "$CCLONE" "$K2A")" && ! grep -q 'UNVERIFIED' "$(read_card_copy "$CCLONE" "$K2A")" \
   && { echo "ok   K2 AC1 a clean body is appended with no UNVERIFIED line"; pass=$((pass+1)); } \
   || { echo "FAIL K2 AC1 a clean body is appended with no UNVERIFIED line (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
-# The card store's one lookup of its writer, `ls-files -- session_binding.py …`, is the runtime kit's, not the reader's.
-check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py')"
+# The card store's one lookup of its writer, `ls-files -- session_binding.py …`, is the runtime kit's, and the
+# recall check's of its verb, `ls-files -- map_diff.py …`, the codebase-map kit's: neither is the reader's.
+check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py\|map_diff\.py')"
 check_eq "K2 AC1 the checker spawned the id reader exactly once" "1" "$(grep -c 'corpus_ids.py --print-defined-ids$' "$SPAWN_LOG")"
 check_eq "K2 AC1 the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2A")")"
 # AC6, clean half — before the misses arrive.
@@ -2525,6 +2526,51 @@ CHECK=$L3_CHECK
   && { echo "ok   L3 a checker outside the repo grades ids through the repo's flat memory-tree reader (exit 0)"; pass=$((pass+1)); } \
   || { echo "FAIL L3 a checker outside the repo grades ids through the repo's flat memory-tree reader (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 
+# ---- TOOL-dFurnishedOrders-1 AC4 AC5 AC6: recall re-verified once, at the append -----------------
+# A READY body citing `memory/rec.md`, which names `src/a.py` in a code span, a later commit having moved
+# `src/a.py`: over the codebase-map kit copied in flat the row gains its `RECALL — stale` line and the append
+# counts one, `--card --check` judges no token of that line, whose source sits in a directory so it would
+# read as a path, and with the kit's `map_diff.py` gone one `RECALL — unchecked:` line sits under the
+# heading, exit 0. The id reader is a stub, as L3's is. Staged red by dropping the `check_card_recall` call,
+# and the check row alone by dropping `RECALL` from `extract_card_tokens`' blank rule. Neither
+# break was run by the pass that wrote this, which probed the same behaviours over its own fixture.
+# WHAT IT DOES NOT CHECK: the staleness rule, which the codebase-map kit's own selftest holds.
+CM_DIR=""
+if _mt_py=$(resolve_python 2>/dev/null); then
+  for _mt_here in "$(dirname "$CHECK")" "$GOVROOT"; do
+    CM_DIR=$(resolve_kit_dir "$_mt_py" codebase-map map_diff.py "$_mt_here" 2>/dev/null) && break
+  done
+fi
+[ -n "$CM_DIR" ] || CM_DIR=$(dirname "$(git -C "$GOVROOT" ls-files -- '*/map_diff.py' | head -1)")
+if [ ! -f "$GOVROOT/$CM_DIR/map_diff.py" ]; then
+  echo "SKIP recall arms — no codebase-map kit holding map_diff.py resolves here"; RECALL_SKIPPED=5
+else
+  RECALL_SKIPPED=0
+  mkrepo recall; mkdir -p "$R/memory" "$R/src" "$R/codebase-map" "$R/memory-tree"
+  cp "$GOVROOT/$CM_DIR"/*.py "$R/codebase-map/"; cp "$GOVROOT/$MT_DIR"/*.py "$R/memory-tree/"
+  printf 'print("# id-ere: TOOL-zRecallArm-[0-9]+")\nprint("TOOL-zRecallArm-1")\n' > "$R/memory-tree/corpus_ids.py"
+  printf 'MEMORY_ROOT=memory\n' > "$R/.memory-tree.conf"
+  printf 'one\n' > "$R/src/a.py"; printf 'Read `src/a.py:1`.\n' > "$R/memory/rec.md"; commit_all "$R" "the record and its source"
+  printf 'two\n' > "$R/src/a.py"; commit_all "$R" "the source moves"
+  recall_blob=$(git -C "$R" rev-parse HEAD:src/a.py)
+  write_recall_card() { # <sid> -> the append's exit, its output in $CARD_OUT and the card at $R/.git/orientation/<sid>.md
+    (cd "$R" && bash "$CHECK" --card --write --session "$1" </dev/null >/dev/null 2>&1)
+    { render_task_section; printf '## records\n- `memory/rec.md:1` — the design\n%s\n' "$(render_ready_line "$(head_sha "$R")")"; } \
+      | (cd "$R" && bash "$CHECK" --card --append --session "$1" > "$CARD_OUT" 2>&1)
+  }
+  write_recall_card "$NONCE-rc1"; got=$?
+  check_eq "recall AC4 the row citing a record whose source moved carries its stale line, exit 0" \
+    "0 RECALL — stale memory/rec.md stale=src/a.py@${recall_blob:0:12}" "$got $(grep -A1 '^- `memory/rec.md:1`' "$R/.git/orientation/$NONCE-rc1.md" | tail -1)"
+  check_eq "recall AC4 the appended line counts it" "1" "$(grep -c '^appended — .* · 1 stale · ' "$CARD_OUT")"
+  (cd "$R" && bash "$CHECK" --card --check --session "$NONCE-rc1" > "$CARD_OUT" 2>&1)
+  check_eq "recall AC6 --card --check judges no token of the stale line" "0" "$(grep -c 'src/a\.py' "$CARD_OUT")"
+  git -C "$R" rm -q --cached codebase-map/map_diff.py; rm -f "$R/codebase-map/map_diff.py"; commit_all "$R" "no map kit"
+  write_recall_card "$NONCE-rc2"; got=$?
+  check_eq "recall AC5 with no map kit one unchecked line sits under the heading, exit 0" \
+    "0 RECALL — unchecked: no codebase-map map_diff.py resolves in this tree" "$got $(grep -A1 '^## records' "$R/.git/orientation/$NONCE-rc2.md" | tail -1)"
+  check_eq "recall AC5 the appended line counts no record as fresh or stale" "1" "$(grep -c '^appended — .* · ? stale · ' "$CARD_OUT")"
+fi
+
 # ---- TOOL-aGraftedHelix-2: the `claims —` cell, each arm observed RED on a staged break first ----
 # Every arm writes in worktree A of the card clone, whose one remote is re-pointed at a bare
 # repository of seeded claims and restored after the block. A claim is a real `gov-claim` commit over
@@ -2995,7 +3041,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # over a scratch fixture.
 # +12: RAISED by TOOL-dLinkedLibrary-10's `retrofit —` block, eight run_card and four check_eq calls,
 # counted off the block; no suite ran in the pass, each stub state was probed alone over a scratch fixture.
-FLOOR_ASSERTIONS=508
+# +5: RAISED by TOOL-dFurnishedOrders-1 — the recall block's five check_eq calls, counted off the block, which
+# a tree with no codebase-map kit skips; no suite ran in the pass.
+FLOOR_ASSERTIONS=$((513 - ${RECALL_SKIPPED:-0}))
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

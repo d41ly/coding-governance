@@ -12,8 +12,16 @@ reference; this page is the short version.
 
 ## How a task reaches an agent
 
-1. **Kickoff writes the card.** Its `## task` block carries the goal, scope, cut-line, To-do, Reuse,
-   acceptance check and gates.
+1. **The orientation scout writes the card.** At session start `/session-kickoff` spawns
+   `gov-orienter` once, in a sidechain, from a rendered work order whose `question` is your message and
+   the session id. The scout runs the kickoff's steps, appends the card and returns it; the main session
+   puts the card's `## open` rows to you. Where the kit ships no scout, or no build folder exists yet to
+   render its work order under, the main session runs the steps itself. The card's `## task` block carries
+   the goal, scope, cut-line, To-do, Reuse, acceptance check and gates. Each record under `## records` is
+   re-checked once, as the card is appended: a record older than a source it cites gets a
+   `RECALL — stale <record> stale=<source>@<blob>` line beneath its row, so re-read that source before you
+   act on the record. A `RECALL — unchecked: <why>` line means the check could not answer, not that the
+   records are fresh.
 2. **The orientation scout places a request; you record its placement and check it.** Handed a request
    to place, the orientation scout, `gov-orienter`, returns `outcome: placed`, the `disposition`,
    `reason`, `evidence` and `observations` lines of its placement, and an `answers` line naming the
@@ -74,7 +82,8 @@ reference; this page is the short version.
    `<!-- gov:fact key=<key> class=<class> -->`. The key names what the value was cut from:
    `record:<path>@<12 hex>` for a record or the card, `blob:<path>@<12 hex>:1-<n>` for `input:code`,
    `cmd:` for a typed argument. The class, `witnessed`, `decided` or `claimed`, is derived from the key
-   and its source, never typed. The content follows its fact line inside a fence of backticks one
+   and its source, never typed. A `claimed` record older than a source it cites is still handed, its line
+   closing `class=claimed stale=<source>@<12 hex> -->`, or `@absent` where the source is gone. The content follows its fact line inside a fence of backticks one
    longer than any backtick run it holds, so a fact line or `gov:handoff` marker line the content
    quotes, as a spec often does, is read as text, never as a fact or a marker. A typed input,
    `--input question=` or `--input diff=`, is your own text and is written without a fence. A line

@@ -183,7 +183,7 @@
 ## Agent roles — hand the work to its role
 
 <!-- one-line -->
-- `gov-orienter`: Orients one session for one task, read-only. Optional, the main loop may orient itself. Output: the card, to the main loop.
+- `gov-orienter`: Orients one session for one task, read-only. Mandatory at session start — unenforced — no gate sees a session that oriented inline. Output: the card, to the main loop.
 - `gov-reuse-scout`: Finds the seam a new behaviour should extend. Optional, when kickoff asks for one. Output: the seam, to its caller.
 - `gov-spec-writer`: Writes each unit's spec, never code. Mandatory for every spec written. Output: specs in `memory/builds/<slug>/spec/`.
 - `gov-builder`: Builds one unit from its spec and commits it. Mandatory for every unit built. Output: commits under `ROUTED_PATHS`.

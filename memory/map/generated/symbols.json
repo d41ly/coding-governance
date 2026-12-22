@@ -8093,6 +8093,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "check_card_recall",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "check_card_route",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -26978,6 +26983,11 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "measure_claim_staleness",
+      "kind": "function",
+      "file": "tools/codebase-map/map_lib.py"
+    },
+    {
       "id": "measure_class_cells",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -27561,6 +27571,11 @@
       "id": "measure_spawns",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "measure_stale_records",
+      "kind": "function",
+      "file": "tools/codebase-map/map_diff.py"
     },
     {
       "id": "measure_stalled_acts",
@@ -32376,6 +32391,11 @@
       "id": "read_cited_ids",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
+    },
+    {
+      "id": "read_cited_paths",
+      "kind": "function",
+      "file": "tools/codebase-map/map_lib.py"
     },
     {
       "id": "read_claim_body",
@@ -39956,6 +39976,11 @@
       "id": "read_stale_header_waiver",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_stale_records",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_stall_lines",
@@ -62538,6 +62563,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_record_staleness",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
+    },
+    {
       "id": "test_record_template_pairs",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -66671,6 +66701,11 @@
       "id": "write_readers_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_recall_card",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "write_recall_rows",

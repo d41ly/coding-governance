@@ -150,7 +150,10 @@ MARKER_RE = re.compile(r"^<!-- gov:handoff role=(?P<role>\S+) build=(?P<build>\S
 #: `reads` block, its key `derive_fact_key`'s and its class `derive_fact_class`'s; the hooks kit's spawn guard
 #: spells it again, as a kit imports no sibling kit. A text's fact lines are read only on the lines
 #: `read_unfenced_lines` yields, so a fact line quoted inside handed content is content (TOOL-dBoundRoles-38 S4).
-FACT_RE = re.compile(r"^<!-- gov:fact key=(?P<key>\S+) class=(?P<class>witnessed|decided|claimed) -->$", re.M)
+#: The optional ` stale=<source path>@<blob12>`, or `@absent`, marks a claimed record a cited source of which moved
+#: after it (TOOL-dFurnishedOrders-1 S6); a source path may hold a space, where a key may not.
+FACT_RE = re.compile(r"^<!-- gov:fact key=(?P<key>\S+) class=(?P<class>witnessed|decided|claimed)"
+                     r"(?: stale=(?P<stale>.+@(?:[0-9a-f]{12}|absent)))? -->$", re.M)
 #: An anchor (TOOL-dBoundRoles-24 S1): a backticked span whose text opens with a fact-key prefix `derive_fact_key`
 #: writes, `blob:`, `record:` or `cmd:`, its text the group `span`. The group `key` is set only where the span is a
 #: whole key of its form, `blob:<path>@<12 hex>:<lo>-<hi>`, `record:<id>@<12 hex>` or `cmd:<12 hex>:<12 hex>`; a
@@ -2973,10 +2976,11 @@ def derive_fact_class(key, root):
     return "decided" if decided else "witnessed" if form == "blob" else "claimed"
 
 
-def render_fact_line(key, root):
-    """`<!-- gov:fact key=<key> class=<class> -->`, the class `derive_fact_class`'s; a key `FACT_RE` cannot
+def render_fact_line(key, root, stale=None):
+    """`<!-- gov:fact key=<key> class=<class> -->`, the class `derive_fact_class`'s, with ` stale=<stale>` after
+    it where `stale`, a moved source's `<path>@<blob12|absent>`, is given; a key `FACT_RE` cannot
     read back, a path holding whitespace say, raises RolesError naming it."""
-    line = "<!-- gov:fact key=%s class=%s -->" % (key, derive_fact_class(key, root))
+    line = "<!-- gov:fact key=%s class=%s%s -->" % (key, derive_fact_class(key, root), " stale=%s" % stale if stale else "")
     if not FACT_RE.match(line):
         raise RolesError("the fact key %r does not read back through FACT_RE: a path holding whitespace "
                          "cannot be handed as a keyed fact" % key)

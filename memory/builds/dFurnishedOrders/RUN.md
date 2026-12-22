@@ -109,3 +109,12 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T06:22:28Z dispatch · item 2b77ff10 TOOL-dFurnishedOrders-1 · reason tools/codebase-map/map_lib.py tools/codebase-map/map_diff.py tools/codebase-map/selftest.py tools/codebase-map/README.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/SKILL.md tools/template-size-limits.txt tools/roles/agents/gov-orienter.agent.md tools/roles/workflows.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/spawn-guard.js help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-1-1-acceptance-ledger.md tools/roles/README.md AGENTS.md .governance/instructions.lock tools/roles/instructions.toml
 
 2026-12-22T06:22:30Z brief · item TOOL-dFurnishedOrders-1 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T06:51:40Z draw · re-dispatch · TOOL-dFurnishedOrders-1 · 13/124 · 20261222T065140Z-c92c23
+
+2026-12-22T06:51:40Z dispatch · item e6af824e TOOL-dFurnishedOrders-1 · reason tools/hooks/README.md .claude/agents/gov-orienter.md .claude/roles.json memory/map/generated/symbols.json
+2026-12-22T07:02:03Z draw · re-dispatch · TOOL-dFurnishedOrders-1 · 14/124 · 20261222T070203Z-921181
+
+2026-12-22T07:02:03Z dispatch · item e6af824e TOOL-dFurnishedOrders-1 · reason memory/guides/SESSION-KICKOFF.md
+2026-12-22T07:11:45Z draw · re-dispatch · TOOL-dFurnishedOrders-1 · 15/124 · 20261222T071145Z-7d7e6f
+
+2026-12-22T07:11:45Z dispatch · item e6af824e TOOL-dFurnishedOrders-1 · reason tools/hooks/README.md .claude/agents/gov-orienter.md .claude/roles.json memory/map/generated/symbols.json memory/guides/SESSION-KICKOFF.md .governance/instructions.lock AGENTS.md help/roles.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-1-1-acceptance-ledger.md skills/session-kickoff/SKILL.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/codebase-map/README.md tools/codebase-map/map_diff.py tools/codebase-map/map_lib.py tools/codebase-map/selftest.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-orienter.agent.md tools/roles/handoff.py tools/roles/roles_lib.py tools/roles/spawn-guard.js tools/roles/workflows.toml

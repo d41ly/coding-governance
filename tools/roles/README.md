@@ -225,7 +225,12 @@ source's bytes with CRLF folded, so one fact keys one way on every checkout. The
 `roles_lib.derive_fact_class(key, root)`'s, read off the key and its source, so no agent types one:
 `decided` for `.governance/policy.toml`, `<MEMORY_ROOT>/DECISIONS.md` and a record whose status header
 tail carries `ratified <date>`; `claimed` for any other `record:` key and a typed argument; `witnessed`
-for any other `blob:` or `cmd:` key. The hooks kit's spawn guard re-derives each `blob:` and `record:`
+for any other `blob:` or `cmd:` key. A `claimed` `record:` fact whose file is older than a source it
+cites carries ` stale=<source path>@<blob12>` after the class, or `@absent` where HEAD holds no such
+source (TOOL-dFurnishedOrders-1): the codebase-map kit's `map_diff.py --stale-records` answers it, asked
+once per render. The mark is evidence for the reader and refuses nothing; the key and the class are
+unchanged by it. With no codebase-map kit, or a run that fails, no fact is marked and one note says why.
+The hooks kit's spawn guard re-derives each `blob:` and `record:`
 key at the spawn and refuses one whose source moved; a handoff rendered before this carries no fact
 line and is admitted as before. `python handoff.py facts --build <slug> [--unit <id>] --input
 <key>=<value>...` prints the same cut, one line of JSON, the list `[{name, key, class, text}]` in the
@@ -1068,7 +1073,7 @@ key holds.
 
 | name | driver | harness | roles | stages | enforced-by | trigger | kind | checklist | orientation | merge | twin | of | experiment |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| orient | main-loop | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at kickoff, before the first work-unit is opened | single | none | unit.orient.reader | — | — | — | — |
+| orient | agent | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at session start, in a sidechain, before the first work-unit is opened | single | none | unit.orient.reader | — | — | — | — |
 | reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | unit.orient.reader | — | — | — | — |
 | spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit | panel | none | unit.orient.verifier-cold | — | — | — | — |

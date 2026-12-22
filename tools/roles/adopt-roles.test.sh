@@ -187,7 +187,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +7 for arm 57 (TOOL-dFurnishedOrders-5).
 # +5 for arm 58 (TOOL-dFurnishedOrders-15).
 # +5 for arm 59 (TOOL-dFurnishedOrders-4).
-FLOOR_ASSERTIONS=314
+# +3 for arm 60 (TOOL-dFurnishedOrders-1), which a tree with no codebase-map kit skips.
+FLOOR_ASSERTIONS=317
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4043,6 +4044,75 @@ check_arm "arm 59 AC4 an unknown class, or a bullet naming none, exits 1 naming 
 check_arm "arm 59 AC3 with no gotchas.py in the memory-tree kit the slot is not-installed and names its fallback" \
    "$([[ $A59 == *'absent 1'* ]] && echo 1 || echo 0)"
 [ "$A59" = $'renderer 1\nfilled 1\nnone 1\nunknown 1\nabsent 1' ] || printf '    %s\n' "${A59//$'\n'/$'\n'    }"
+
+# ---- arm 60 (TOOL-dFurnishedOrders-1 AC7): a claimed record older than a source it cites is handed marked, over a
+# ---- scaffolded fixture given the codebase-map kit's modules. The spec cites `a.py`, which a later commit moves, and the
+# ---- builder's order is rendered over it, since the spec writer's needs a session card a roles-kit fixture lacks and the
+# ---- mark reads no role. The slice prints `<case> <0|1>`:
+# ----   fresh       before the move the `input:spec` fact line closes at its class
+# ----   moved       after it, the same line closes ` stale=a.py@<the blob's 12 hex>`, and the kit's FACT_RE reads the two back
+# ----   absent      with the codebase-map kit gone nothing is marked, the render exits 0, and one note says why
+# ---- The failing case, `render_fact_line` given no mark, prints moved 0. WHAT IT DOES NOT CHECK: the staleness rule, which
+# ---- the codebase-map kit's own selftest holds, or that a role acts on the mark.
+A60K=$("$PY" -B -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import roles_lib
+try:
+    print(roles_lib.resolve_kit_dir("codebase-map", "map_diff.py", sys.argv[1]).as_posix())
+except LookupError:
+    pass' "$HERE"); A60K=${A60K%$'\r'}
+if [ -z "$A60K" ]; then
+  echo "SKIP arm 60 — no codebase-map kit holding map_diff.py was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-3))
+else
+build_fixture; _rc60=$?
+A60M="$FX/codebase-map"; [[ $FXK == */* ]] && A60M="$FX/${FXK%/*}/codebase-map"
+mkdir -p "$A60M" "$FX/$MR/builds/tFix/spec" "$FX/$MR/builds/tFix/prompts" && cp "$A60K"/*.py "$A60M/" || _rc60=2
+A60=$("$PY" -B -c 'import os, pathlib, shutil, subprocess, sys
+fx, kit, cm = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr = sys.argv[4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def run(*argv):
+    p = subprocess.run(argv, cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", ""), p.stderr.replace("\r", "")
+def commit(source):
+    (fx / "a.py").write_text(source, encoding="utf-8", newline="\n")
+    run("git", "add", "-A")
+    rc, out, err = run("git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", source)
+    assert rc == 0, out + err
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+(fx / spec).write_text("# TOOL-tFix-1\n\nReads `a.py:1`.\n", encoding="utf-8", newline="\n")
+def render():
+    rc, out, err = run(sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", "gov-builder", "--build",
+                       "tFix", "--unit", "TOOL-tFix-1", "--input", "spec=" + spec, "--stdout")
+    lines = [ln for ln in out.split("\n") if ln.startswith("<!-- gov:fact key=record:" + spec)]
+    return rc, lines[0] if len(lines) == 1 else str(lines), out, err
+commit("one")
+rc, line, _out, err = render()
+say("fresh", rc == 0 and line.endswith(" class=claimed -->"), (rc, line, err))
+commit("two")
+want = "a.py@" + run("git", "rev-parse", "HEAD:a.py")[1][:12]
+rc, line, _out, err = render()
+m = lib.FACT_RE.match(line)
+say("moved", rc == 0 and line.endswith(" class=claimed stale=%s -->" % want) and m and m.group("stale") == want, (rc, line, err))
+shutil.rmtree(cm)
+rc, line, out, err = render()
+say("absent", rc == 0 and line.endswith(" class=claimed -->") and (out + err).count("so none is marked stale") == 1, (rc, line, err))
+' "$FX" "$FX/$FXK" "$A60M" "$MR" 2>&1); A60=${A60//$'\r'/}
+check_arm "arm 60 AC7 a claimed spec no newer source has passed is handed with no mark" \
+   "$([ "$_rc60" = 0 ] && [[ $A60 == *'fresh 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 60 AC7 once its source moved the fact line closes with the source and its blob, and FACT_RE reads both" \
+   "$([[ $A60 == *'moved 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 60 AC7 with no codebase-map kit nothing is marked and one note says why, exit 0" \
+   "$([[ $A60 == *'absent 1'* ]] && echo 1 || echo 0)"
+[ "$A60" = $'fresh 1\nmoved 1\nabsent 1' ] || printf '    %s\n' "${A60//$'\n'/$'\n'    }"
+fi
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

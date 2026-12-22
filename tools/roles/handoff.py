@@ -339,7 +339,11 @@ line, or a fence it never closes, refuses naming `input:<name>` and the line (TO
 `upstream:rows` file, `record:card/<session id>` for a card value (a `--card` inside the repository keys by
 its own path, else `card/<stem>`), `blob:<path>@<blob12>:1-<n>` for `input:code`, and `cmd:<argv12>:<out12>`
 over the fixed argv `--input`, NUL, `<name>` for a typed argument; the class is `roles_lib.derive_fact_class`'s,
-so no agent types one. The hooks kit's spawn guard re-derives each `blob:` and `record:` key at the spawn and
+so no agent types one. A `record:` fact of class `claimed` whose file is older than a source it cites carries
+` stale=<source path>@<blob12>` after the class, `@absent` where HEAD holds no such source (TOOL-dFurnishedOrders-1
+S6): the codebase-map kit's `map_diff.py --stale-records` answers it, run once per render under CHECKER_BOUND_S, and
+where that kit, the run or the answer fails a note says so and no fact is marked. The hooks kit's spawn guard
+re-derives each `blob:` and `record:` key at the spawn and
 refuses a moved one. `facts` prints, as one line of JSON, the list `[{name, key, class, text}]` of each
 `--input` as `render` hands it, refusing as it refuses; a caller that cannot spawn through the guard, the
 unit harness's caller, passes it on.
@@ -1265,6 +1269,33 @@ def read_reuse_slot(root, slug, unit, role):
     return text or None
 
 
+def read_stale_records(root, keys, notes):
+    """`{fact key: "<source path>@<blob12|absent>"}` for each of `keys` that is a `claimed` `record:` key of a file
+    older than a source it cites (TOOL-dFurnishedOrders-1 S6): the codebase-map kit's `map_diff.py
+    --stale-records`, found by `resolve_kit_dir` and run once under CHECKER_BOUND_S over every such record, the
+    card's `card/<session id>` left out. No such key runs nothing. No kit, a run past the bound or a refusal
+    marks nothing and appends one note, as does each record the verb could not measure."""
+    held = {k: k[len("record:"):].rsplit("@", 1)[0] for k in keys if k.startswith("record:")
+            and not k.startswith("record:card/") and lib.derive_fact_class(k, root) == "claimed"}
+    if not held:
+        return {}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        script = lib.resolve_kit_dir("codebase-map", "map_diff.py", KIT_DIR) / "map_diff.py"
+        r = subprocess.run([sys.executable, str(script), "--stale-records", *sorted(set(held.values()))],
+                           cwd=str(root), env=env, capture_output=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=CHECKER_BOUND_S)
+        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
+    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
+        why = str(exc).split("\n")[0]
+    said = [] if why else r.stdout.splitlines()
+    if notes is not None:
+        notes += ["no claimed record's sources were checked for a move, so none is marked stale: %s" % why] if why else [
+            "a claimed record's sources were not checked: %s" % ln for ln in said if " unmeasured: " in ln]
+    marks = dict(ln.split(" stale=", 1) for ln in said if " stale=" in ln)
+    return {k: marks[path] for k, path in held.items() if path in marks}
+
+
 def read_bug_class_slot(root, inputs):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
     classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
@@ -1570,6 +1601,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                            else extract_brief_section(brief_text, field))
                 if section is not None:
                     values[k.rstrip("?")] = section
+    # TOOL-dFurnishedOrders-1 S6: the moved sources of the claimed records, asked once, every key cut by here
+    stale = read_stale_records(root, list(fact_keys.values()), notes)
     sources = {"task": ("card", card), "card": ("card", card), "brief": ("brief record", brief),
                "input": ("arguments", None), "upstream": ("arguments", None)}
     # TOOL-dBoundRoles-48 S2: each block is `(slot, text, fences)`, `fences` the `(line offset, fence)` of each
@@ -1602,7 +1635,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             if typed:
                 refusals += lib.check_authored_lines(v, key)
             fence = None if typed else lib.render_handed_fence(v)
-            part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root), v if typed else fence)
+            part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root, stale.get(fact)), v if typed else fence)
             # TOOL-dBoundRoles-23 S1: each block carries its frame slot and its handed fences
             blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), part, None if typed else [(0, fence)]))
             handed_reads.add(key)
@@ -1642,7 +1675,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             elif fact and not check_placeholder(v):
                 handed_keys.add(fact)
                 fences.append(lib.render_handed_fence(v))
-                subs.append("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root), fences[-1]))
+                subs.append("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root, stale.get(fact)), fences[-1]))
             elif not k.endswith("?"):
                 if not any(r.startswith(key + " — ") for r in refusals):
                     refusals.append("%s — the item %s's input carries no value this render resolves" % (head, item))
