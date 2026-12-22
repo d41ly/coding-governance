@@ -69,6 +69,6 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | briefs | `2026-12-22-prompt-TOOL-aCountedHours-1-skeptic-start.md`, `2026-12-22-prompt-TOOL-aCountedHours-1-skeptic-sequence.md` and 22 more under prompts/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-1-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-1-findings.tsv` |
-| open asks | `BACKLOG.md`, 24 open |
+| open asks | `BACKLOG.md`, 23 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->

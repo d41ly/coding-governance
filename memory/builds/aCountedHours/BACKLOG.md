@@ -51,3 +51,10 @@
 - SEV · TOOL-aCountedHours-22 · LOW · an expired login stopped W for 5.7 h unseen
 - SEV · TOOL-aCountedHours-23 · LOW · the runs never tried before the owner objected
 - SEV · TOOL-aCountedHours-24 · LOW · only part of 11.7 h is avoidable
+- SCOPE · TOOL-aCountedHours-3 · accept the owner ruled on 2026-12-22 that a build does not wait for pass legs, and the protocol, the method and the harness start the next disjoint unit at once and fix a red before anything builds on that unit
+- WONTDO · TOOL-aCountedHours-10 · the owner, 2026-12-22: the full bar runs only at the end
+- SCOPE · TOOL-aCountedHours-13 · accept the owner ruled on 2026-12-22 that a run ends a parentless process only when it runs this repository's own script, is past its declared limit and was started by that same run, and a planted one is ended and logged while another run's is left alone
+- SCOPE · TOOL-aCountedHours-16 · accept the owner ruled on 2026-12-22 that only units whose parents are built or being built are specced in full, and the method and the harness follow it
+- SCOPE · TOOL-aCountedHours-17 · accept the owner ruled on 2026-12-22 that a repair of a just-built unit or a finding below a blocker is a fix pass with a record and no spec, and the charter's spec practice and BUILD-METHOD M4 say the same thing
+- SCOPE · TOOL-aCountedHours-18 · accept the owner ruled on 2026-12-22 that the chain packet is generated and not committed, that the departures report and the re-pin stay, and that an agent completes both during a live chain run with no owner turn and no typed command
+- SCOPE · TOOL-aCountedHours-24 · accept the owner ruled on 2026-12-22 that the prompt writer stays and is repaired, a spawn carries the marker line alone, the writer reads its named sources, renders the next role's prompt and returns its marker line, and no pin check grades a saved prompt log

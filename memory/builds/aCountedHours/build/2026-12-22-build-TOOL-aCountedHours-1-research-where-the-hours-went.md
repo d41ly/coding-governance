@@ -83,7 +83,7 @@ it yet.
 | 4 | The orientation card is rewritten for every unit, about 100 seconds each. | W 6.1 to 11.4 h, L 3.5 to 4.1 h | Open | Let `--dispatch` write the card. |
 | 5 | The claim falls due on every third tick, and each of those ticks runs a full resume and audit. The audit grew from 4 s to 217 s, and to 382 s after the 21 December merge. | W 5.1 h alone and 27.6 h in all, L 1.6 h and 10.6 h | Open and growing | Renew the claim inside `--wake` with the existing `--beat` write. Read history once for all units in the audit. |
 | 6 | The chain packet was rendered again after each spec change and blocked dispatch while stale. | W 6.7 h | Fixed: `70e4d30ffa`, used at 21 s. The duty remains. | OWNER: render it on demand and stop committing it. |
-| 7 | The session retyped every handoff prompt in full. | L 5.9 h, W 2.5 h | Fixed: handed by reference | None |
+| 7 | The session retyped every handoff prompt in full. | L 5.9 h, W 2.5 h | Partly fixed: handed by reference, still 8,000 to 9,000 characters typed per spawn | Spawn by the marker line alone, see The prompt writer |
 | 8 | The pass-leg runner hung, three times on 18 December with no leg started. | W 2.6 h, plus 1.6 h | Partly fixed; the 18 December cause is unknown | Fail after two minutes with no leg started, naming what it waits on. |
 
 ### Rework
@@ -159,18 +159,65 @@ it yet.
 | 55 | Specs reached the run with open forks: 20 in W and 17 in L. | W 91 min, L 17 min | Open: `--check-specs` does not name them | Have it list forked and deferred specs. |
 | 56 | W launched its first builder on a deferred spec, which the write gate refuses. | 8 min | Open: `--dispatch` refuses no deferred spec | Refuse it before the slow check. |
 
-## What the owner has to decide
+## The owner's rulings, 22 December 2026
 
-Each of these changes a rule or a policy value. They are in the order I would take them.
+| Rows | Ruling | Ask |
+|---|---|---|
+| 1 | Do not wait for the pass legs. The next unit starts at once where it shares no file with the one being checked. A red is fixed before anything builds on that unit. | 3 |
+| 38 | Declined. The full bar stays once, at the end. | 10 |
+| 34 | Hold a unit only for a unit it declares it depends on, or one it shares files with. The order number stops holding units. | `TOOL-dDerivedDocket-59` |
+| 41 | A run may end a process itself when the process has no parent, runs this repository's own script, is past its declared limit and was started by that same run. Every kill is logged. | 13 |
+| 15, 47 | A repair of a just-built unit, or a closing-review finding below a blocker, is a fix pass with a short record and no spec. A blocker still gets a unit. Scope that lands on main later joins a later build. This changes the charter's `[spec]` practice. | 17 |
+| 14 | Spec in full only the units whose parents are built or being built. Later units keep a short scope. | 16 |
+| 6 | Stop committing the chain packet. It is still generated. | 18 |
+| 44, 49 | Keep the departures report and the re-pin. Neither may ever wait for the owner, or need a command the owner types. | 18 |
+| 19 | Stop grading citations and numbers inside saved prompt logs. | 24 |
+| 28 | Keep the prompt writer and repair it. It must act at once on the context it is handed, and hand on a complete prompt. | 24 |
 
-1. Row 1: stop waiting for the pass legs. This is the largest open wait and pays with a single lane.
-2. Row 38: one background bar at intervals. It catches what row 1 stops waiting for.
-3. Row 34: hold units by dependency, not by number.
-4. Row 41: let a run end its own wedged processes.
-5. Rows 15 and 47: a repair is a fix pass, not a new unit. The charter's `[spec]` practice exempts only inline red fixes today, so this one changes the charter.
-6. Row 14: spec only the next few units in full.
-7. Rows 6, 44 and 49: stop committing the packet and the departures report, and relax the re-pin.
-8. Rows 19 and 28: exempt frozen prompt logs, and drop the prompt-writer step.
+Two consequences follow. With row 38 declined, a red that only the full bar sees still surfaces at the close.
+The pass legs still run after each unit, so the quick checks are not lost.
+
+The owner took the re-pin to be already free of the owner on main. At `dcfa927097` it is not.
+`derive_caller` in the packet instrument still refuses `--repin` during a live chain run unless a person
+types yes at a console. The last re-pin of that kind was recorded on 21 December, at `f22ad51b82`. The
+report's own speed is fixed, and nothing in the report waits for the owner.
+
+## The prompt writer
+
+The agent is quick and the hand-offs around it are slow. Measured over 126 cycles in W and 117 in L:
+
+| Step | W | L |
+|---|---|---|
+| Rendering the writer's work order | 1.5 h | 1.2 h |
+| The main session typing that prompt into the spawn | 1.2 h | 3.0 h |
+| The prompt writer working | 0.3 h, median 8 s | 0.3 h, median 10 s |
+| Rendering the next role's prompt | 0.6 h | 0.5 h |
+| The main session typing that prompt into the spawn | 1.2 h | 2.7 h |
+
+The typing time follows the prompt's length almost exactly: 3.0 seconds per 1,000 characters, correlation
+0.97 to 1.00. The spawn guard causes it. It admits a spawn only when the prompt repeats the rendered task
+word for word, although that task is already in a file whose hash the guard checks.
+
+The writer also adds little, by design. Its role file tells it to compose from the driver's details and
+the work order alone. Of 243 runs, 29 looked at anything else and none opened a spec with the read tool.
+It refused 3 times. One of those was checked and was sound: it caught an order to edit a closed spec.
+
+The repair has three parts. None is built.
+
+1. **Spawn by the marker line.** The guard admits a prompt that is the marker line alone, and checks the
+   file and its hash as it does now. The agent's first act is to read that file. This serves every direct
+   spawn, not only the prompt writer's, and removes nearly all of the 2.4 h (W) and 5.7 h (L) of typing.
+2. **The writer finishes the job.** It renders the next role's prompt itself and returns only that marker
+   line. A framing the renderer refuses is corrected by the writer, not by the main session. The main
+   session makes two short spawns and one render.
+3. **The writer orients the prompt.** It is handed the spec, the brief and the previous agent's return by
+   path, and reads them. It adds what the next role would otherwise find out for itself: the files and
+   symbols to open first, each checked to exist; what changed since the spec was written; the known bug
+   classes for those files. A spec line that no longer matches the tree goes back to the spec writer
+   before a builder starts. It has a declared limit on calls and time.
+
+Part 3 costs agent time and its gain is not measured. It is worth having if it cuts the hand-backs of row
+9, so the first build that uses it should count them.
 
 ## Asks filed
 
