@@ -167,9 +167,17 @@ row per key, `<key fields> TAB <count> TAB <sha> TAB <disposition>`. Its home is
 than path-shaped, so the driver's ledger class recognises it by that header on all three sides and
 never by `%P`; headers that disagree are a whole-file conflict. Over a ledger every line that is
 neither blank nor `#` is a row, keyed by the header's key fields, every postcondition reads that row
-plane, and the audit line's census field reads `ledger-keyed`. Two rows meet by one rule: a key one
-side drained and the other left alone is removed, and a key both sides changed keeps the lower count
-with that side's sha and disposition; equal counts that differ otherwise conflict. A ledger's
+plane, and the audit line's census field reads `ledger-keyed`. A key one side drained and the other
+left alone is removed. A key both sides changed, or both added, differently merges by the reconcile
+rule `RECONCILE_RULES` in `merge-rows.py` maps the header's direction to (TOOL-dSummedRow-1). `sum`,
+for `shrink-only` and `declared-set`, writes `%A + %B - %O` into the fields of the side that moved
+the way the net change did, writes no row at zero, and conflicts on a net change of zero, a negative
+sum or a key absent from `%O`. `lower`, for `ceiling`, keeps the lower cap with its sha and
+disposition and conflicts where either side raised it or the counts tie. `conflict`, for
+`append-only`, conflicts. A direction the table lacks fails the merge closed as a whole-file
+conflict, and the audit line counts the keys a rule settled as `<n> reconciled by <rule>`, `none` off
+the ledger plane. A sum is exact only where the two sides' changes are disjoint; the ledger's own leg
+reds a wrong one at the bar. A ledger's
 attribute is one line beside the ones above, `<home> merge=rows`, which the unit that converts a
 population into a ledger adds; no second driver and no second `git config` line exist.
 

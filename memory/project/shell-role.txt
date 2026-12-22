@@ -81,7 +81,7 @@ tools/memory-tree/hygiene-parity.test.sh	173	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/memory-tree/kit-dogfood-parity.test.sh	422	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/marker-contract.test.sh	483	5d48ce2e2a042c7068cc5fa95ff8055d1272bd9c	widened:2026-12-20-build-TOOL-dLightToll-3-widen-4
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/memory-tree/merge-rows.test.sh	1620	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	523	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-8
 tools/playbook/adopt-playbook.sh	507	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
