@@ -13,7 +13,7 @@ The owner's invocation, 2026-12-22. The fold is owed by the build method after u
 
 ### Goal
 
-FOLD: bring `memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-40.md` level with what was built, from each record listed here:
+FOLD: bring `memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md` level with what was built, from each record listed here:
 
 - `memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-686.md`
 - `memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687.md`
