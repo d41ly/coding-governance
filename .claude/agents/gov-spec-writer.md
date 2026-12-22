@@ -253,7 +253,7 @@ predicate necessarily contains the words that satisfy it.
   retired lookup's name counts only on a spec dated before the commit that deleted it.
 - **The recall terms you used**, on a line naming them (`Recall terms used: ...`, or the `--terms`
   invocation). Composing 8-14 terms in this corpus's own jargon is the expensive half of the probe,
-  and BUILD-METHOD M7's regrounding step 5 re-runs the query FROM that line — a §10 without it makes
+  and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe

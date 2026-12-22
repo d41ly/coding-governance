@@ -3772,7 +3772,7 @@ declared = clean.replace(b"\nrules: ", b"\nslices: " + bad.encode() + b"\nrules:
 tester.write_bytes(declared)
 rc, got, notes, out = grade("R3")
 say("unresolved", declared != clean and rc == 1 and len(got) == 1 and tester.name in got[0] and bad in got[0], out)
-resolver = tools / "playbook" / "gov_tag.py"
+resolver = next(tools.glob("*/gov_tag.py"))
 aside = resolver.rename(resolver.with_name("gov_tag.aside"))
 rc, got, notes, out = grade("R3")
 aside.rename(resolver)
