@@ -281,3 +281,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T17:14:34Z draw · re-dispatch · TOOL-dFurnishedOrders-9 · 46/124 · 20261222T171434Z-fa79b0
 
 2026-12-22T17:14:34Z dispatch · item b54f057f TOOL-dFurnishedOrders-9 · reason tools/loop/loop_items.py tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T17:27:31Z dispatch · item e958ab45 TOOL-dFurnishedOrders-10 · reason tools/runlog/extract.py tools/runlog/runlog.py tools/runlog/selftest.py tools/runlog/README.md tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T17:27:34Z brief · item TOOL-dFurnishedOrders-10 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
