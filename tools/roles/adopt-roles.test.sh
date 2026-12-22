@@ -3901,10 +3901,10 @@ for case, slot, value, said in (("shipped", None, None, None), ("unread", "gov-s
     path = slot and kit / "agents" / (slot + ".agent.md")
     held = path and path.read_bytes()
     if path:
-        path.write_bytes(re.sub(rb"(?m)^subject-reads: .*\n", b"subject-reads: %s\n" % value, held.replace(b"\r\n", b"\n")))
+        path.write_bytes(re.sub(rb"(?m)^subject-reads: .*\n", b"subject-reads: %s\n" % value, held.replace(b"\r\n", b"\n"), count=1))
     rc, out = run(kit / "check_roles.py", "--root", str(fx))
     red = [ln for ln in out.split("\n") if ": R3 " in ln]
-    say(case, rc == 1 and len(red) == 1 and slot in red[0] and said in red[0] if path else "roles: graded 12 roles" in out and not red, (rc, red or out))
+    say(case, rc == 1 and len(red) == 1 and slot in red[0] and said in red[0] if path else "roles: graded %d roles" % len(index) in out and not red, (rc, red or out))
     if path:
         path.write_bytes(held)
 ' "$FX" "$FX/$FXK" "$_t57" "$HERE" 2>&1); A57=${A57//$'\r'/}

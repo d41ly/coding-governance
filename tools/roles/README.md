@@ -190,8 +190,8 @@ show; `record` runs it and says nothing. Each decision is one JSON line in
 `<git common dir>/gov/answered-calls/<session_id>.jsonl`, and `roles_lib.read_answered_calls(root, session_id)` reads
 them back as records and a count of malformed lines, or None where the session has no file. A failure of the hook itself
 is a `hook-failed` line there, a policy read past its 5 seconds on a busy machine included: the call runs below
-Claude Code 2.1.295 and where the version is not readable, and from that version the hook exits 1, so
-`runtime.hook-failure` decides.
+Claude Code 2.1.295 and where the version is not readable. From that version the hook exits 1, so
+`runtime.hook-failure` decides where a policy source sets it, and the fragment's own `failure`, `open`, where none does.
 
 A method slice reaches the hook only through the work order: one rendered into an agent file is not read, since the file
 on disk does not prove what the running agent was started with. The file's header lists the reads it does not see. Its
