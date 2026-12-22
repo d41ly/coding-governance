@@ -651,7 +651,8 @@ for name, (r, prompt, wf) in calls.items():
       && git config user.name t && git add -A && git commit -qm framing --no-verify \
       && git update-ref refs/heads/pf-unset "$(git commit-tree "$(git mktree </dev/null)" -m 'no policy file')" )
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: a builder task with no framing:job under the default prompt-writer -> deny naming prompts.author" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" 'prompts.author is prompt-writer, so a gov-builder task carries the prompt writer'"'"'s framing'
-  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bxFix --unit T-1'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-unframed: ...naming the three-call route, --for then --framed-by" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--for gov-builder --build bxFix --unit T-1 --input question=<your details> ... --part pointer'
+  GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 CH30 AC6 spawn-unframed: ...and the --framed-by command as a session can run it" 2 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK" '--framed-by <the prompt writer'"'"'s agent id> --part pointer'
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed: its Framed by: line names the prompt writer's work order and task-sha -> allow" 0 "$(cat "$TMP/spawn-framed.json")" "$PF_HOOK"
   GOV_DEFAULT_BRANCH=pf-unset run_limit_call "rule6 BR4 AC3 spawn-framed-by-researcher: its Framed by: line names a role=gov-researcher work order -> deny" 2 "$(cat "$TMP/spawn-framed-by-researcher.json")" "$PF_HOOK" 'marker names role=gov-researcher, not gov-prompt-writer'
   run_limit_call "rule6 BR4 AC3 spawn-unframed: under requesting-worker-rendered the unframed builder task -> allow" 0 "$(cat "$TMP/spawn-unframed.json")" "$PF_HOOK"
@@ -784,6 +785,13 @@ ftask = task + "\n### input:spec\n\n<!-- gov:fact key=record:%s@%s class=claimed
 faced = pre + "2026-10-11-prompt-T-1-4-researcher.md"
 MF = render_marker(faced, ftask)
 write_prompt_file(faced, MF, ftask)
+# TOOL-aCountedHours-30 - that handoff with the list `--read` adds after its last fenced block: `rheaded` under the
+# `### reads` heading the renderer writes, `rbare` with no heading.
+rlist, reads = "\nreads:\n- record:fx#section.goal 12 B\n", {}
+for k, (name, sec) in enumerate({"rheaded": ftask + "\n### reads\n" + rlist, "rbare": ftask + rlist}.items()):
+    rel = pre + "2026-12-22-prompt-T-1-%d-researcher.md" % (70 + k)
+    reads[name] = render_marker(rel, sec) + "\n\n" + sec
+    write_prompt_file(rel, render_marker(rel, sec), sec)
 # TOOL-dBoundRoles-92 - a fact under each other source form: the card of the session ho-c4, cut over its bytes as
 # they stand, and one of a session with no card; a key escaping the checkout, spelled four ways; and a spec written
 # here for the arm to remove. Each handed block is a fenced line no check reads.
@@ -919,10 +927,28 @@ prompts = {
     "moved": MM + "\n\n" + mtask,
     "open": MO + "\n\n" + otask,
 }
+# TOOL-aCountedHours-25 - the two-line prompt, as render_pointer_prompt prints it: write_prompt_file puts `## Task` on
+# line 11. Each other variant changes one thing in it, or points at a file that moved.
+def render_pointer(mark, rel, line=11):
+    return "%s\nYour task is in %s, from line %d, its \"## Task\" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.\n" % (mark, rel, line)
+P = render_pointer(M, ok)
+prompts.update({
+    "ptr": P,
+    "ptrcrlf": ("\n\n" + P + "\n\n").replace("\n", "\r\n"),
+    "ptrpath": render_pointer(M, stale),
+    "ptrline": render_pointer(M, ok, 12),
+    "ptrblank": P.replace("\n", "\n\n", 1),
+    "ptrword": P.replace("before you act.", "before you act. Hurry."),
+    "ptrmore": P + "Also do this.\n",
+    "ptrsha": render_pointer(render_marker(ok, task + "x"), ok),
+    "ptrstale": render_pointer(render_marker(stale, task), stale),
+    "ptrfact": render_pointer(MF, faced),
+})
 
 prompts.update({name: typed[name] + "\n\n" + sec for name, sec in tvars.items()})
 prompts.update({name: mark + "\n\n" + sec for name, (mark, sec) in (*flips.items(), *forms.items())})
 prompts.update(s13)
+prompts.update(reads)
 for k, v in prompts.items():
     with open(out + "." + k, "w", newline="") as f:
         f.write(v)
@@ -984,7 +1010,7 @@ run_spawn "rule6 AC2: Explore refused, naming the researcher" 2 Explore ok 'neve
 run_spawn "rule6 AC2: no subagent_type refused" 2 - ok 'the `prompts.author` line. ¶ null ¶'
 run_spawn "rule6 AC2: the agent-false gov-fx-off refused" 2 gov-fx-off ok 'the `prompts.author` line. ¶ "gov-fx-off" ¶'
 run_spawn "rule6 AC2: a type refusal lists gov-researcher" 2 general-purpose ok 'gov-builder, gov-researcher'
-run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part task'
+run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part pointer'
 run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 0 ¶'
 run_spawn "rule6 AC2: two markers refused" 2 gov-researcher two 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 2 ¶'
 run_spawn "rule6 AC2: a marker role unlike the type refused" 2 gov-researcher role "the marker's role is not the call's \`subagent_type\`"
@@ -995,6 +1021,19 @@ run_spawn "rule6 AC2: a section one character off refused" 2 gov-researcher off 
 run_spawn "rule6 AC2: a freeform line before the marker refused" 2 gov-researcher pre 'prompt line 1 is not the marker line'
 run_spawn "rule6 AC2: a freeform line after the section refused" 2 gov-researcher post 'differs from'
 run_spawn "rule6 AC2: a file edited after rendering refused" 2 gov-researcher stale 'edited after rendering'
+# TOOL-aCountedHours-25 — the marker line and the pointer line, and nothing else, stand for the file's section. Against
+# the guard at base the two admitted rows are refused naming prompt line 2; with the pointer comparison cut out of
+# checkHandoffSpawn the five changed prompts are admitted, and with a return in its place the last two refusals are.
+CH25_WANT='¶ Your task is in memory/builds/bxFix/prompts/2026-10-11-prompt-T-1-researcher.md, from line 11, its "## Task" line'
+run_spawn "rule6 CH25 AC3: a two-line pointer prompt is admitted" 0 gov-researcher ptr ""
+run_spawn "rule6 CH25 AC3: ...and with CRLF endings and blank ends" 0 gov-researcher ptrcrlf ""
+run_spawn "rule6 CH25 AC4: a changed path refused, naming the wanted line 2" 2 gov-researcher ptrpath "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a changed line number refused, naming the wanted line 2" 2 gov-researcher ptrline "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a blank line between the two refused, naming the wanted line 2" 2 gov-researcher ptrblank "¶ 3 ¶ \"\" $CH25_WANT"
+run_spawn "rule6 CH25 AC4: an added word refused, naming the wanted line 2" 2 gov-researcher ptrword "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a third line refused, naming the wanted line 2" 2 gov-researcher ptrmore "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a changed task-sha refused by the file's marker check" 2 gov-researcher ptrsha "byte-equal to the prompt's. "
+run_spawn "rule6 CH25 AC5: a file edited after its render refused under the pointer form too" 2 gov-researcher ptrstale 'edited after rendering'
 # AC3 — five refusals, then the call that is admitted.
 for i in 1 2 3 4 5; do run_spawn "rule6 AC3: refused spawn $i" 2 general-purpose ok 'not an agent-true role' ho-s3 ho-p3 "ho-r$i"; done
 run_spawn "rule6 AC3: the spawn after five refusals is admitted" 0 gov-researcher ok "" ho-s3 ho-p3 ho-ac3-u
@@ -1044,6 +1083,7 @@ run_spawn "rule6 BR13 AC3: a handoff whose handed spec is unchanged is admitted"
 printf 'One more line.\n' >> "$HOREPO/memory/builds/bxFix/spec/fact.md"
 run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "what its source reads now. ¶ record:memory/builds/bxFix/spec/fact.md@"
 run_spawn "rule6 BR13 AC3: ...and naming the re-render that cuts it fresh" 2 gov-researcher fact "re-render the handoff, which cuts it fresh"
+run_spawn "rule6 CH25 AC5: ...and refused under the pointer form too, naming its record: key" 2 gov-researcher ptrfact "what its source reads now. ¶ record:memory/builds/bxFix/spec/fact.md@"
 write_handoff
 run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitted" 0 gov-researcher fact ""
 # TOOL-dBoundRoles-92 AC15 - the other three source forms of the re-cut: the card, read through readCard, a key that
@@ -1119,6 +1159,11 @@ HOOK="$HOOKX" run_spawn "rule6 BR58 AC12: ...and admitted where a scratch copy's
 run_spawn "rule6 BR48 AC3: a section flipped around its handed block refused, naming the surfaced fact line" 2 gov-researcher fflip "reads a fact line no unfenced \`### \` heading stands two lines above, so it would stand as an executor fact. ¶ opening ¶ 26 ¶"
 run_spawn "rule6 BR48 AC3: the handoff wrapped in the task envelope, closed naming its own path, admitted" 0 gov-researcher fwrap ""
 run_spawn "rule6 BR48 AC3: ...and closed naming another path refused, naming that line" 2 gov-researcher fwrapx "sits between the handed block's fence and the next block, where only blank lines may. ¶ input:spec ¶ 28 ¶"
+# TOOL-aCountedHours-30 AC10 - the `--read` list after a handed block. Under its `### reads` heading it is a block of
+# its own and admitted; with no heading it is stray text after the spec's fence, refused naming that block and line.
+# With the two variants swapped, both rows red.
+run_spawn "rule6 CH30 AC10: a read list under its own reads heading after a fenced block is admitted" 0 gov-researcher rheaded ""
+run_spawn "rule6 CH30 AC10: ...and with no heading refused as stray text after the block's fence" 2 gov-researcher rbare "sits between the handed block's fence and the next block, where only blank lines may. ¶ input:spec ¶"
 # AC3 - the pack's TYPED_INPUTS equals handoff.py's INPUT_NAMES less its PATH_INPUTS, both read at run time from
 # the roles kit beside this one. Against a TYPED_INPUTS missing a name, or a typed input added to handoff.py
 # alone, the row reds; with no roles kit beside this one, it reds, as nothing could be compared.
@@ -1532,8 +1577,10 @@ n=$((pass+fail))
 # +20 for the twelve framing refusals and the eight rows of the other fact sources (TOOL-dBoundRoles-92).
 # +3 for rule 9's three rows over the hooks kit's actions.free fixture (KICK-dKeptSession-8, KICK-dKeptSession-43),
 # carried from the retired hook's suite at dBoundRoles' merge of origin/main.
+# +10 for the pointer prompt's two admits and eight refusals (TOOL-aCountedHours-25).
+# +3 for the unframed refusal's second command and the read list with and without its heading (TOOL-aCountedHours-30).
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=225
+FLOOR_ASSERTIONS=238
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL $pass assertions passed against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

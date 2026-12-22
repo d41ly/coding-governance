@@ -3498,6 +3498,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "buildLexedView",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "buildNativePath",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -3550,7 +3555,7 @@
     {
       "id": "buildTaskDigest",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "buildTreeKey",
@@ -6883,6 +6888,16 @@
       "file": "tools/hooks/leak-rows.js"
     },
     {
+      "id": "checkFrameCaller",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkFrameOrder",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkFraming",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -6928,6 +6943,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHandoffText",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkHarnessCall",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -6941,6 +6961,11 @@
       "id": "checkHarnessLanded",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "checkHeadAt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "checkHeartbeat",
@@ -8383,6 +8408,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "check_closed_arms",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "check_closing_writer",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8421,6 +8451,11 @@
       "id": "check_command_adapter_row",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_command_runners",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "check_commands",
@@ -8983,6 +9018,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_entry_points",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_entry_producer",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -9398,9 +9438,19 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_frame_cases",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_framing_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "check_framing_return",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "check_free_line",
@@ -11118,6 +11168,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_orienting_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_origin",
       "kind": "function",
       "file": "tools/memory-tree/record_origin.py"
@@ -12186,6 +12241,11 @@
       "id": "check_record_versions",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "check_recorded_arguments",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_recorded_move",
@@ -13311,6 +13371,11 @@
       "id": "check_spawn_ceiling",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "check_spawn_commands_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_spawn_guard",
@@ -17616,6 +17681,11 @@
       "id": "derive_derived_rows",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "derive_destination_args",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "derive_digest",
@@ -22795,7 +22865,7 @@
     {
       "id": "extractTaskSection",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "extractTurnAgents",
@@ -29423,6 +29493,11 @@
       "file": "tools/runlog/follow_through.py"
     },
     {
+      "id": "print_framed_spawn",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "print_gap_keys",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -30268,6 +30343,16 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "readAgentPrompt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readAt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readBoundKey",
       "kind": "function",
       "file": "tools/runtime/run-lease.js"
@@ -30589,6 +30674,11 @@
     },
     {
       "id": "readPaths",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readPointedTask",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -33061,6 +33151,11 @@
       "id": "read_design_view",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_destination_args",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_detected",
@@ -39723,6 +39818,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_spec_commit",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_spec_disposal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -43263,6 +43363,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "renderFrameDeny",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "renderGateDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -43471,6 +43576,11 @@
       "id": "renderPerLineBlanked",
       "kind": "function",
       "file": "tools/workflows/check-review-join.js"
+    },
+    {
+      "id": "renderPointerLine",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "renderPollDeny",
@@ -44156,6 +44266,11 @@
       "id": "render_deploy_tail",
       "kind": "function",
       "file": "tools/govkit/fixture_target.py"
+    },
+    {
+      "id": "render_destination_block",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_dirt",
@@ -45068,6 +45183,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "render_pointer_prompt",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "render_pointer_row",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -45711,6 +45831,11 @@
       "id": "render_spec",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "render_spec_drift",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_spec_records",
@@ -52633,6 +52758,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_frame_routes",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "run_fresh_target",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -53214,6 +53344,11 @@
     },
     {
       "id": "run_handoff_render",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "run_handoff_verb",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
     },
@@ -57380,6 +57515,11 @@
     {
       "id": "run_writer",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_writer",
+      "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
@@ -57573,9 +57713,24 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "scanBodies",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanClose",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "scanCode",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanCode",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanCommandHeads",
@@ -57593,6 +57748,11 @@
       "file": "tools/runtime/gate-guard.js"
     },
     {
+      "id": "scanDouble",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "scanEndlessLoop",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
@@ -57606,6 +57766,16 @@
       "id": "scanFanout",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
+    },
+    {
+      "id": "scanHandoffCalls",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanHandoffReading",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanInPlaceOperands",
@@ -57691,6 +57861,11 @@
       "id": "scanSegments",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "scanSign",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanSimple",
@@ -58953,6 +59128,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "scan_spawn_commands",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "scan_spawn_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -59706,6 +59886,11 @@
       "id": "selfcheck",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "setBlank",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "set_ad_field",
@@ -66523,6 +66708,11 @@
       "file": "tools/playbook/memory_index.py"
     },
     {
+      "id": "write_prompt_file",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "write_prose_scenario",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -67456,6 +67646,11 @@
       "id": "write_su_record",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sw7_pointer",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "write_sw7_prompt",

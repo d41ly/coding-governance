@@ -110,22 +110,29 @@
       ]
     },
     "hooks.scratch-guard.driver-read.malformed": {
-      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads holds a value none of `none-scout-only`, `state-reads-only` and `read-only-probes`, so no read is admitted under it. Below, in order: the tool and the value.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}\n{value}",
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads holds a value none of `none-scout-only`, `state-reads-only` and `read-only-probes`, so no read is admitted under it. Below, in order: the tool and the value.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part pointer` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}\n{value}",
       "slots": [
         "tool",
         "value"
       ]
     },
     "hooks.scratch-guard.driver-read.none-scout-only": {
-      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is none-scout-only, under which every read the main loop would make is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is none-scout-only, under which every read the main loop would make is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part pointer` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
       "slots": [
         "tool"
       ]
     },
     "hooks.scratch-guard.driver-read.state-reads-only": {
-      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is state-reads-only, under which the main loop reads cheap state only, a Read of one named file, `next`, a short git state command; every other tool is a search, and anything exploratory is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is state-reads-only, under which the main loop reads cheap state only, a Read of one named file, `next`, a short git state command; every other tool is a search, and anything exploratory is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part pointer` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
       "slots": [
         "tool"
+      ]
+    },
+    "hooks.scratch-guard.frame-caller": {
+      "text": "BLOCKED by scratch-guard: only a gov-prompt-writer agent runs `handoff.py frame`, on the one work order its own prompt names, and it never runs `handoff.py render`. The prompt writer's route is the command under `### destination` in its task, unchanged. The driver's route is to render the prompt writer with `handoff.py render --role gov-prompt-writer --for <role> --part pointer`, spawn it, and spawn the role with the two lines and the description it returns. Below, in order: the caller and the command it ran, with the reason where the caller is a prompt writer.\n{caller}\n{command}",
+      "slots": [
+        "caller",
+        "command"
       ]
     },
     "hooks.scratch-guard.free-action.deny": {
@@ -282,7 +289,7 @@
       ]
     },
     "hooks.scratch-guard.role-writer.class": {
-      "text": "BLOCKED by scratch-guard: this write targets a path its writer's role may not write, in the review class's folder or in none of the spec, product and review classes (`other`). Below, in order: the tool, its target, its class, what the writer's role may write, the roles whose class covers it, and the caller's remedy where there is one.\nFor the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part task`, or leave it to the main loop.\n{tool}\n{target}\n{class}\n{rule}\n{covers}\n{caller}",
+      "text": "BLOCKED by scratch-guard: this write targets a path its writer's role may not write, in the review class's folder or in none of the spec, product and review classes (`other`). Below, in order: the tool, its target, its class, what the writer's role may write, the roles whose class covers it, and the caller's remedy where there is one.\nFor the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part pointer`, or leave it to the main loop.\n{tool}\n{target}\n{class}\n{rule}\n{covers}\n{caller}",
       "slots": [
         "tool",
         "target",
@@ -369,7 +376,7 @@
       ]
     },
     "hooks.scratch-guard.role-writer.writer": {
-      "text": "BLOCKED by scratch-guard: this write targets a path of a class its writer may not write. Below, in order: the tool, its target, the class, who its writer is, the role index, each role the index lets write that class (`writes`), and no other writer, with the command that renders its handoff, and the status flip admitted.\nFor each role listed, run `handoff.py render --role <role> --build <slug> --part task` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument.\n{tool}\n{target}\n{class}\n{writer}\n{index}\n{routes}\n{flip}",
+      "text": "BLOCKED by scratch-guard: this write targets a path of a class its writer may not write. Below, in order: the tool, its target, the class, who its writer is, the role index, each role the index lets write that class (`writes`), and no other writer, with the command that renders its handoff, and the status flip admitted.\nFor each role listed, run `handoff.py render --role <role> --build <slug> --part pointer` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument.\n{tool}\n{target}\n{class}\n{writer}\n{index}\n{routes}\n{flip}",
       "slots": [
         "tool",
         "target",
@@ -488,7 +495,7 @@
       "slots": []
     },
     "hooks.scratch-guard.shell-write.allowance-unread": {
-      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the work order's allowance is not read. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and why the allowance is not read.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{reason}",
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the work order's allowance is not read. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and why the allowance is not read.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part pointer` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{reason}",
       "slots": [
         "tool",
         "target",
@@ -502,7 +509,7 @@
       "slots": []
     },
     "hooks.scratch-guard.shell-write.outside-allowance": {
-      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the work order's first record, the marker it opens with, and the allowance.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{path}\n{role}\n{record}\n{marker}\n{allowance}",
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the file its allowance was read from, the marker its prompt opens with, and the allowance.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part pointer` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{path}\n{role}\n{record}\n{marker}\n{allowance}",
       "slots": [
         "tool",
         "target",
@@ -516,7 +523,7 @@
       ]
     },
     "hooks.scratch-guard.shell-write.write-gate": {
-      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the write gate refuses that Write. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and the write gate's refusal.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{refusal}",
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the write gate refuses that Write. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and the write gate's refusal.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part pointer` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{refusal}",
       "slots": [
         "tool",
         "target",

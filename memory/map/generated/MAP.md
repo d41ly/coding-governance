@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 203 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 206 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -416,11 +416,13 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `boundary-arm-sits-past-its-margin.md` | unattended-stops |
 | `bounded-through-a-pipe-is-unbounded.md` | run-gates, unattended |
 | `budget-row-not-remeasured-after-added-arms.md` | policy |
+| `caller-checked-but-not-its-argument.md` | agent-cap |
 | `canary-waits-on-a-rendezvous-not-a-clock.md` | run-gates |
 | `carried-forward-row-read-as-current.md` | agent-cap |
 | `changed-mode-selection-ignores-doc-reads.md` | run-gates |
 | `check-format-grades-two-populations.md` | build-readme-surface |
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
+| `command-guard-reads-one-spelling.md` | agent-cap |
 | `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
@@ -503,6 +505,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
 | `overlap-judged-from-the-invocation-interval.md` | run-gates-turnstile |
+| `own-commit-read-as-drift.md` | roles |
 | `owner-item-without-its-reject-outcome.md` | build-method |
 | `parser-drops-rows-it-cannot-place.md` | memory-tree-hygiene |
 | `path-keyed-row-strands-on-a-rename.md` | build-method |

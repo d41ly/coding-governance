@@ -150,6 +150,11 @@
             "remedy-call": "none"
           },
           {
+            "rule": "frame-caller",
+            "remedy": "render the prompt writer with --for, spawn it, and spawn the role with the lines it returns",
+            "actor": "driver"
+          },
+          {
             "rule": "driver-read",
             "remedy": "dispatch a scout, the gov-researcher role, through a rendered handoff, and read what it returns",
             "actor": "driver"

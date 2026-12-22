@@ -14,10 +14,10 @@ PreToolUse guards — fan-out bounded across Workflow+Agent, scratch bounded acr
 - kits 1: `hooks`
 - harness-hooks 4: `PreToolUse tools/hooks/scratch-guard.js`, `SubagentStart tools/hooks/scratch-guard.js`, `UserPromptSubmit tools/hooks/scratch-guard.js`, `Stop tools/hooks/format-guard.js`
 - workflow-scripts 1: `check-verifier-fanout.js`
-- gotcha-classes 10: `bash-c-multiline-flattens-under-msys.md`, `held-suite-guard-misses-a-sibling-kit.md`
+- gotcha-classes 12: `bash-c-multiline-flattens-under-msys.md`, `held-suite-guard-misses-a-sibling-kit.md`
 - guides 1
 - globs 11
-- cut 20 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 22 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## annotation-style
 
@@ -277,9 +277,9 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 - kits 1: `roles`
 - harness-hooks 2: `PreToolUse tools/roles/spawn-guard.js`, `SubagentStop tools/roles/return-check.sh`
 - rendered-skills 1: `build`
-- gotcha-classes 1
+- gotcha-classes 2
 - globs 1: `tools/roles/**`
-- cut 1 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 2 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## row-grammar
 

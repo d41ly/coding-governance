@@ -225,7 +225,7 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.scratch-guard.role-writer.writer"]
 budget = "block"
-text = "For each role listed, run `handoff.py render --role <role> --build <slug> --part task` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument."
+text = "For each role listed, run `handoff.py render --role <role> --build <slug> --part pointer` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument."
 help = "A caller told only to use another role tends to type a prompt by hand, which the spawn guard then refuses as well."
 owner = "dWellOiledMachine"
 
@@ -297,7 +297,7 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.scratch-guard.role-writer.class"]
 budget = "block"
-text = "For the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part task`, or leave it to the main loop."
+text = "For the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part pointer`, or leave it to the main loop."
 help = "A role agent cannot spawn its replacement, so the remedy speaks to the driver that can."
 owner = "dWellOiledMachine"
 
@@ -489,7 +489,7 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.scratch-guard.shell-write.outside-allowance"]
 budget = "block"
-text = "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the work order's first record, the marker it opens with, and the allowance."
+text = "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the file its allowance was read from, the marker its prompt opens with, and the allowance."
 enforced-by = ["scratch-guard.js refuses a role agent's shell write the write gate or the work order's allowance refuses"]
 help = "Passes run beside each other on the promise that each keeps to its own paths, and a stray shell write breaks that promise silently."
 owner = "dWellOiledMachine"
@@ -622,6 +622,19 @@ budget = "block"
 text = "BLOCKED by scratch-guard: the file below is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see `help/slow-suites.md`."
 enforced-by = ["scratch-guard.js refuses every tool write to a slow-suite grant file"]
 help = "An agent that could write the grant could start the slow suites the owner alone pays for."
+owner = "dWellOiledMachine"
+
+# ---- frame-caller -------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.frame-caller.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.frame-caller"]
+budget = "block"
+text = "BLOCKED by scratch-guard: only a gov-prompt-writer agent runs `handoff.py frame`, on the one work order its own prompt names, and it never runs `handoff.py render`. The prompt writer's route is the command under `### destination` in its task, unchanged. The driver's route is to render the prompt writer with `handoff.py render --role gov-prompt-writer --for <role> --part pointer`, spawn it, and spawn the role with the two lines and the description it returns. Below, in order: the caller and the command it ran, with the reason where the caller is a prompt writer."
+enforced-by = ["scratch-guard.js refuses handoff.py frame from any caller but the prompt writer, and from a prompt writer on any work order but its own"]
+help = "The script cannot see who runs it, and a driver framing its own task would skip the one reader who checks the details against the work order."
 owner = "dWellOiledMachine"
 
 # ---- guard-threw --------------------------------------------------------------------------------------------------
@@ -981,7 +994,7 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.scratch-guard.shell-write.write-gate", "message.hooks.scratch-guard.shell-write.allowance-unread", "message.hooks.scratch-guard.shell-write.outside-allowance"]
 budget = "block"
-text = "If the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7)."
+text = "If the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part pointer` (TOOL-dBoundRoles-7)."
 help = "The agent cannot widen its own order, so this tells it to hand the need back instead of trying another shell shape."
 owner = "dWellOiledMachine"
 
@@ -1001,6 +1014,6 @@ level = 3
 type = "pointer"
 scope = ["message.hooks.scratch-guard.driver-read.state-reads-only", "message.hooks.scratch-guard.driver-read.none-scout-only", "message.hooks.scratch-guard.driver-read.malformed"]
 budget = "block"
-text = "For the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py."
+text = "For the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part pointer` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py."
 help = "The read itself is usually reasonable, so the driver is given the route that gets it done and the owner the key that would lift the rule."
 owner = "dWellOiledMachine"
