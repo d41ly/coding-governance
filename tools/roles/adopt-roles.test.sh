@@ -183,7 +183,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +13 for arm 55's cases (TOOL-dGradedGrowth-1).
 # +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
-FLOOR_ASSERTIONS=292
+# +5 for arm 56 (TOOL-dFurnishedOrders-8).
+FLOOR_ASSERTIONS=297
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3724,6 +3725,82 @@ _v=0; [[ $A55C == *$'\ninstall-owned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm
 _v=0; [[ $A55C == *$'\ngit-dir 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC3 git-dir: GIT_DIR naming an empty repository, the same growth graded, one R5 defect" "$_v"
 _v=0; [[ $A55C == *$'\nno-remote 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-remote: origin removed, growth not graded and the missing remote named" "$_v"
 [ "$_a55" = 11111111111111111 ] || sed 's/^/    /' "$TMP_ROOT/a55.cases"
+
+# ---- arm 56 (TOOL-dFurnishedOrders-8 AC3 AC5): R3's slice join and the two bans on a protocol's file name, over a fixture
+# ---- holding the whole kits arm 46 names and this repository's build method as its one guide, committed. One slice
+# ---- stages each case, restores what it planted and prints `<case> <0|1>`:
+# ----   clean       no R3 line, exit 0, and one note naming the absent spec format, whose slices are not graded
+# ----   unresolved  gov-tester declaring `doc.build-method#m99-no-such-section`, a tag the real resolver answers with no
+# ----               row: one R3 line naming the file and the tag, exit 1
+# ----   body        `BUILD-METHOD.md` appended to gov-tester's body: an R5 line naming the file and the name, exit 1
+# ----   overlay     the name in a committed level-5 unit of gov-tester: an R10 line naming the unit's tag, exit 1
+# ----   unarmed     the resolver renamed aside, the unresolved slice still declared: no R3 line and one note naming gov_tag.py
+# ---- The failing cases, owed at the close and not observed by the pass that wrote this: `check_roles.py` with the loop
+# ---- over `slice_defects` removed, under which unresolved exits 0; and `parse_charter` returning no `protocol_files`,
+# ---- under which body and overlay print neither line. WHAT IT DOES NOT CHECK: the rendered slice, which
+# ---- render_agents.py's arm 4 observes, or that a role declares every section its body cites.
+build_fixture; _rc56=$?
+write_fixture_policy '# arm 56' || _rc56=2
+_t56=$FX; [[ $FXK == */* ]] && _t56=$FX/${FXK%/*}
+A56=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+fx, kit, tools, source, repo = (pathlib.Path(p).resolve() for p in sys.argv[1:6])
+guide, guide_name = pathlib.PurePosixPath(sys.argv[6]) / "guides", "BUILD-METHOD.md"
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+def git(*args):
+    subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True, env=env,
+                   capture_output=True)
+def grade(rule):
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = (p.stdout + p.stderr).splitlines()
+    return p.returncode, [ln for ln in lines if ": %s — " % rule in ln], [ln for ln in lines if "roles: note: " in ln], lines
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % " | ".join(map(str, got))[-1500:])
+for home in ("loop", "playbook", "memory-tree", "lib"):
+    shutil.copytree(source.parent / home, tools / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+(fx / guide).mkdir(parents=True, exist_ok=True)
+shutil.copyfile(repo / guide / guide_name, fx / guide / guide_name)
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "the whole kits and the build method")
+rc, got, notes, out = grade("R3")
+say("clean", rc == 0 and not got and sum("TEMPLATE-SPEC.md is not installed here" in n for n in notes) == 1, out)
+tester, bad = kit / "agents" / "gov-tester.agent.md", "doc.build-method#m99-no-such-section"
+clean = tester.read_bytes()
+declared = clean.replace(b"\nrules: ", b"\nslices: " + bad.encode() + b"\nrules: ", 1)
+tester.write_bytes(declared)
+rc, got, notes, out = grade("R3")
+say("unresolved", declared != clean and rc == 1 and len(got) == 1 and tester.name in got[0] and bad in got[0], out)
+resolver = tools / "playbook" / "gov_tag.py"
+aside = resolver.rename(resolver.with_name("gov_tag.aside"))
+rc, got, notes, out = grade("R3")
+aside.rename(resolver)
+say("unarmed", not got and sum("no gov_tag.py" in n for n in notes) == 1, out)
+tester.write_bytes(clean + ("\nRead %s first.\n" % guide_name).encode())
+rc, got, notes, out = grade("R5")
+say("body", rc == 1 and any(tester.name in ln and guide_name in ln for ln in got), out)
+tester.write_bytes(clean)
+tag = "repo." + "fx-guide"
+with open(fx / ".governance" / "instructions.toml", "a", encoding="utf-8", newline="\n") as fh:
+    fh.write("\n[[unit]]\ntag = \"%s\"\nlevel = 5\ntype = \"adopter-rule\"\nscope = [\"role.%s\"]\nbudget = \"block\"\ntext = %s\n"
+             % (tag, "gov-" + "tester", json.dumps("Read %s first." % guide_name)))
+git("add", "-A")
+git("commit", "-q", "--no-verify", "-m", "plant")
+rc, got, notes, out = grade("R10")
+say("overlay", rc == 1 and any(tag in ln and guide_name in ln for ln in got), out)
+' "$FX" "$FX/$FXK" "$_t56" "$HERE" "$REPO" "$MR" 2>&1); A56=${A56//$'\r'/}
+check_arm "arm 56 the fixture grades clean, exit 0, with one note naming the spec format it does not hold" \
+   "$([ "$_rc56" = 0 ] && [[ $A56 == *'clean 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 56 AC3 a slice no section answers is one R3 line naming the role file and the tag, exit 1" \
+   "$([[ $A56 == *'unresolved 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 56 ...and with no tag resolver installed, no R3 line and one note naming gov_tag.py" \
+   "$([[ $A56 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 56 AC5 a protocol's file name in a role body is an R5 line naming both, exit 1" \
+   "$([[ $A56 == *'body 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming the unit's tag, exit 1" \
+   "$([[ $A56 == *'overlay 1'* ]] && echo 1 || echo 0)"
+[ "$A56" = $'clean 1\nunresolved 1\nunarmed 1\nbody 1\noverlay 1' ] || printf '    %s\n' "${A56//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

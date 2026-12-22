@@ -18,16 +18,6 @@ writes: none
 - [ids] Every tracked id is `FAMILY-<slug>-<seq>`, minted by the session that owns it: never a shared counter, never a renumber.
 - [tokens] Spend tokens on new judgment: never re-read what is in context, bound every output, pin a diff base to a sha, and stop once verified.
 
-### Protocols — read the one whose trigger holds
-
-<!-- one-line -->
-- A build of more than one pass: `memory/guides/BUILD-METHOD.md`.
-- Writing a spec, or adding a write path or surface: `memory/TEMPLATE-SPEC.md`.
-- Any record, index or id under `memory/`: `memory/HYGIENE.md`.
-- Any review or `Workflow` fan-out: `memory/guides/REVIEW-PROTOCOL.md`.
-- A run that merges and pushes with no owner turn: `memory/guides/UNATTENDED-PROTOCOL.md`.
-<!-- /one-line -->
-
 ### Facts
 
 - **Product:** coding-governance ships project-agnostic governance and tooling for running agents across several machines on one repo, and dogfoods every kit it ships.

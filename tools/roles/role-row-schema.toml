@@ -74,6 +74,10 @@ name = "rules"
 shape = "set"
 
 [[field]]
+name = "slices"
+shape = "set"
+
+[[field]]
 name = "mandatory"
 shape = "scalar"
 

@@ -10,7 +10,8 @@ of a head winning, as the hooks kit's format guard reads the fence (TOOL-aOrient
 `extract_prompt_marker` reads an `Agent` prompt's marker line as the hooks kit's spawn guard does.
 `render_role` is the one composition of a role with the repository's own rules for it, the overlay's
 level-5 units selecting it, which `read_role_units` reads (TOOL-dBoundRoles-19), and `render_charter_blocks`
-the one composition of the charter text a role carries: every consumer that hands a role to an agent
+the one composition of the charter text a role carries, the protocol sections its `slices` name
+(`resolve_slices`, TOOL-dFurnishedOrders-8) closing it: every consumer that hands a role to an agent
 calls both, so a role reaches an agent the same way by every route. `render_static_block` composes the
 two into the agent file's body, the block R5 measures against the role's `budget`, and
 `check_single_carry` keeps `instructions.task-charter` from carrying the charter twice (TOOL-dBoundRoles-15).
@@ -95,8 +96,19 @@ SECTION_ONE_RE = re.compile(r"^## 1\. ")
 RULE_LINE_RE = re.compile(r"^- \[([a-z0-9][a-z0-9-]*)\] ")
 #: One entry of a role's `rules` value: a tag, a trailing `?` marking it optional.
 RULE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\??$")
-#: The charter headings every agent type and handoff carries whole, in this order (§8 F3).
-CARRIED_SECTIONS = ("Protocols", "Facts")
+#: The charter headings every agent type carries whole, in this order (§8 F3). `## Protocols`, a list of whole
+#: documents, is none: a role is handed the sections its `slices` name instead (TOOL-dFurnishedOrders-8 S5).
+CARRIED_SECTIONS = ("Facts",)
+#: A backticked path ending in `.md` in the charter's `## Protocols` section: a protocol's file, whose name
+#: `parse_charter` returns in `protocol_files` and the catalogue checker's R5 and R10 ban from a body.
+PROTOCOL_PATH_RE = re.compile(r"`([^`\s]*\.md)`")
+#: One entry of a role's `slices` value: the playbook kit's section tag of one `##` section of a document.
+SLICE_TAG_RE = re.compile(r"^(?P<doc>doc\.[a-z0-9][a-z0-9-]*)#[a-z0-9][a-z0-9-]*$")
+#: The `instructions.slices` values, the first the one a read of None, no policy kit, takes.
+SLICE_MODES = ("handed", "pointer")
+#: The line of an entry no resolver could place, and the note a render prints once for that case.
+NO_RESOLVER = "no tag resolver"
+NO_RESOLVER_NOTE = "doc tags unresolved: no gov_tag.py; each slice renders as its tag alone"
 #: A v3.x charter's numbered heading, kept only to tell a pre-tag charter from an unknown doc.
 SECTION_RE = re.compile(r"^## (§\d+) — ")
 LEGACY_NOTE = ("%s is a pre-tag charter: it carries `## §<n> — ` headings and no practice rule tag, "
@@ -1069,16 +1081,27 @@ def read_envelope_row(rows, rel, memory_root):
     return None
 
 
+def parse_sections(lines):
+    """`[(heading line, its 1-based number, the lines after it)]` for each `## ` section of `lines`, a section
+    ending at the line before the next `## ` heading or at the last line. A heading `read_unfenced_lines` does not
+    yield, one inside a fence, opens no section (TOOL-dFurnishedOrders-8 S2)."""
+    heads = [n for n, ln in read_unfenced_lines("\n".join(lines)) if ln is not None and ln.startswith("## ")]
+    return [(lines[n - 1], n, lines[n:end - 1]) for n, end in zip(heads, heads[1:] + [len(lines) + 1])]
+
+
 def parse_charter(text, where):
-    """The governing doc as `{"shape", "rules", "carried"}`; RolesError (R0) on a doc this kit cannot read.
+    """The governing doc as `{"shape", "rules", "carried", "protocol_files"}`; RolesError (R0) on a doc this kit
+    cannot read.
 
     Only the playbook region is read when the text holds its marker pair; a malformed pair, or practices
     pair, is R0, and a text holding neither marker is read whole. A
-    section is a `## ` line and the lines up to the next one. The `- [<tag>] ` lines between the
+    section is `parse_sections`'. The `- [<tag>] ` lines between the
     practices markers, each a whole line with the opener first, are the rules, kept whole in charter
     order; a charter carrying no such pair, one seeded before them, has its rules read from the
     section `SECTION_ONE_RE` heads. Each CARRIED_SECTIONS name is the first section headed by it, as
-    `(heading, body)` with the body's blank edges trimmed. With a rule the shape is `tagged` and every
+    `(heading, body)` with the body's blank edges trimmed. `protocol_files` is the sorted file names the
+    backticked `.md` paths of a `## Protocols` section end in, `[]` where the doc holds no such section, which no
+    role carries and no check requires (TOOL-dFurnishedOrders-8 S5). With a rule the shape is `tagged` and every
     carried section is required; with none and a `## §<n> — ` heading it is `legacy`, carrying nothing;
     otherwise the doc is refused. `where` is the path every message names.
     """
@@ -1094,12 +1117,14 @@ def parse_charter(text, where):
     # Charter block, where the closer would read as another document's
     enveloped = {n for n, *_ in read_envelopes(text)}
     kept = [ln for n, ln in enumerate(text.split("\n"), 1) if n not in enveloped]
-    sections = []
-    for line in kept:
-        if line.startswith("## "):
-            sections.append((line, []))
-        elif sections:
-            sections[-1][1].append(line)
+    sections = [(head, body) for head, _n, body in parse_sections(kept)]
+
+    def read_section(name):
+        return next(((head, body) for head, body in sections
+                     if head == "## " + name or head.startswith("## %s " % name)), None)
+
+    protocol_files = sorted({m.rsplit("/", 1)[-1] for m in PROTOCOL_PATH_RE.findall(
+        "\n".join((read_section("Protocols") or ("", []))[1]))})
     try:
         held = read_region("\n".join(kept), PRACTICES_OPEN, PRACTICES_CLOSE)
     except RegionError as e:
@@ -1117,14 +1142,13 @@ def parse_charter(text, where):
             rules[m.group(1)] = line
     if not rules:
         if any(SECTION_RE.match(ln) for ln in text.split("\n")):
-            return {"shape": "legacy", "rules": {}, "carried": []}
+            return {"shape": "legacy", "rules": {}, "carried": [], "protocol_files": protocol_files}
         raise RolesError("%s: R0 — the governing doc carries no practice rule tag, between the practices "
                          "markers or under a numbered first heading, and no '## §<n> — ' heading, so it is "
                          "no charter this kit reads" % where)
     carried = []
     for name in CARRIED_SECTIONS:
-        hit = next(((head, body) for head, body in sections
-                    if head == "## " + name or head.startswith("## %s " % name)), None)
+        hit = read_section(name)
         if hit is None:
             raise RolesError("%s: R0 — the governing doc carries practice rule tags and no '## %s' "
                              "section, which every role agent carries" % (where, name))
@@ -1134,7 +1158,7 @@ def parse_charter(text, where):
         while body and not body[-1].strip():
             body.pop()
         carried.append((hit[0][3:], "\n".join(body)))
-    return {"shape": "tagged", "rules": rules, "carried": carried}
+    return {"shape": "tagged", "rules": rules, "carried": carried, "protocol_files": protocol_files}
 
 
 def extract_microformat_shapes(text):
@@ -1337,10 +1361,170 @@ def check_rule_tags(charter, value):
     return defects, notes
 
 
-def render_charter_blocks(charter, where, value, notes=None):
+#: Each `(kit, root, tag)` the resolver was asked this process, mapped to `(path, line)`, or to the line saying
+#: why it answers no place, so a tag two roles name costs one run.
+_SLICE_ROWS = {}
+
+
+def parse_role_slices(value):
+    """The entries of a role's raw `slices` value, comma-separated, in order; `[]` for None."""
+    return [e.strip() for e in (value or "").split(",") if e.strip()]
+
+
+def read_slice_rows(root, tags, kit):
+    """`{tag: (path, line)}` of `tags`, or `{tag: <why it has none>}`, each what the playbook kit at `kit` prints
+    for `gov_tag.py where <tag> --json` run in `root`, once per process. The first run goes alone, since it may
+    build the tag index the rest read; the rest run side by side, each a read of about three seconds."""
+    import concurrent.futures
+    import os
+    import subprocess
+    import sys
+    base = (str(kit), pathlib.Path(root).absolute().as_posix())
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def run_where(tag):
+        try:
+            p = subprocess.run([sys.executable, str(pathlib.Path(kit) / "gov_tag.py"), "where", tag, "--json"],
+                               cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
+                               stdin=subprocess.DEVNULL, env=env, timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return "the tag resolver did not run: %s" % exc
+        said = [ln for ln in (p.stderr or "").splitlines() if ln.strip()]
+        try:
+            hits = json.loads(p.stdout)
+            places = [(str(h["path"]), int(h["line"])) for h in hits]
+        except (ValueError, KeyError, TypeError):
+            return said[-1] if said else "gov_tag.py where exited %d printing no place" % p.returncode
+        if len(places) != 1:
+            return "it resolves to %d places" % len(places) if places else "it resolves to no section"
+        return places[0]
+
+    want = [t for t in dict.fromkeys(tags) if base + (t,) not in _SLICE_ROWS]
+    if want:
+        _SLICE_ROWS[base + (want[0],)] = run_where(want[0])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            for tag, row in zip(want[1:], pool.map(run_where, want[1:])):
+                _SLICE_ROWS[base + (tag,)] = row
+    return {t: _SLICE_ROWS[base + (t,)] for t in tags}
+
+
+def check_slices(root, entries, kit_dir=None):
+    """`(slices, defects, notes)` of the `slices` entries `entries` of one role (TOOL-dFurnishedOrders-8 S2, S6),
+    each slice `(tag, path, lo, hi, text)` in declaration order: the `##` section the tag resolves to, `lo` its
+    heading's line, `hi` the line before the next unfenced `## ` heading or the file's last, and `text` the lines
+    after the heading, its blank edges and the document's own envelope lines left out. An entry that is no
+    `doc.<name>#<seg>` tag, is named twice, or resolves to no one section is one defect. Two cases are no defect
+    and one note each, the slice's `path` None and its `text` why: no playbook kit holds `gov_tag.py`, found from
+    `kit_dir`, this file's directory unless given; and the document registry names the tag's document at a path
+    this tree does not hold, a kit not installed here."""
+    root = pathlib.Path(root)
+    kit_dir = kit_dir or pathlib.Path(__file__).absolute().parent
+    slices, defects, notes, seen, good = [], [], [], set(), []
+    for tag in entries:
+        if not SLICE_TAG_RE.match(tag):
+            defects.append("slices entry '%s' is not a doc.<name>#<seg> tag" % tag)
+        elif tag in seen:
+            defects.append("slices entry '%s' is named twice" % tag)
+        else:
+            good.append(tag)
+        seen.add(tag)
+    if not good:
+        return slices, defects, notes
+    try:
+        kit = resolve_kit_dir("playbook", "gov_tag.py", kit_dir)
+    except LookupError:
+        return [(tag, None, 0, 0, NO_RESOLVER) for tag in good], defects, [NO_RESOLVER_NOTE]
+    try:
+        registry = load_document_registry(kit_dir)
+    except (LookupError, RolesError):   # none, or one the envelope read names: the resolver alone answers
+        registry = []
+    conf = root / ".memory-tree.conf"
+    memory_root = (read_conf_key(conf, "MEMORY_ROOT") if conf.is_file() else None) or ""
+    absent = {}
+    for row in registry:
+        path = str(row.get("path", "")).replace("{memory_root}", memory_root)
+        if "*" not in path and not (root / path).is_file():
+            absent[row.get("tag")] = path
+    held = [tag for tag in good if SLICE_TAG_RE.match(tag).group("doc") not in absent]
+    places = read_slice_rows(root, held, kit)
+    for tag in good:
+        if tag not in places:
+            path = absent[SLICE_TAG_RE.match(tag).group("doc")]
+            slices.append((tag, None, 0, 0, "no %s" % path))
+            note = "%s is not installed here; each slice of it renders as its tag alone" % path
+            notes += [note] if note not in notes else []
+            continue
+        if isinstance(places[tag], str):
+            defects.append("slices entry '%s' does not resolve: %s" % (tag, places[tag]))
+            continue
+        path, lo = places[tag]
+        lines = load_text(root / path).split("\n")
+        lines = lines[:-1] if lines[-1] == "" else lines   # the file's last newline ends a line and opens none
+        body = next((body for _head, n, body in parse_sections(lines) if n == lo), None)
+        if body is None:
+            defects.append("slices entry '%s' resolves to %s:%d, which opens no ## section" % (tag, path, lo))
+            continue
+        text = "\n".join(body)
+        cut = {n for n, *_ in read_envelopes(text)}
+        text = "\n".join(ln for n, ln in enumerate(body, 1) if n not in cut).strip("\n")
+        slices.append((tag, path, lo, lo + len(body), text))
+    return slices, defects, notes
+
+
+def resolve_role_slices(root, roles, kit_dir, notes=None):
+    """`{slot: slices}` of each role of `roles`, `resolve_slices`' for its front matter, a refusal naming the role
+    file; every role's tags are asked in one `read_slice_rows` pass first."""
+    entries = {slot: parse_role_slices(r["keys"].get("slices")) for slot, r in roles.items()}
+    check_slices(root, sorted({e for held in entries.values() for e in held}), kit_dir)
+    return {slot: resolve_slices(root, held, kit_dir, notes, roles[slot]["path"].as_posix())
+            for slot, held in entries.items()}
+
+
+def resolve_slices(root, entries, kit_dir=None, notes=None, where="slices"):
+    """`check_slices`' slices for a render: RolesError, one `<where>: R3 — <defect>` line each, where any entry is
+    a defect; each note appended to `notes`, when a list is given, unless it holds it already."""
+    slices, defects, found = check_slices(root, entries, kit_dir)
+    if defects:
+        raise RolesError("\n".join("%s: R3 — %s" % (where, d) for d in defects))
+    if notes is not None:
+        notes.extend(n for n in found if n not in notes)
+    return slices
+
+
+def read_slice_mode(root):
+    """`instructions.slices` in the repository at `root`, its catalogue default where unset; with no policy kit,
+    which `read_policy_setting` notes, the first of SLICE_MODES (TOOL-dFurnishedOrders-8 S4)."""
+    return read_policy_setting("instructions.slices", root, with_default=True) or SLICE_MODES[0]
+
+
+def render_slices_block(slices, mode):
+    """The `### Method slices` block of `check_slices`' `slices`, or `""` with none (TOOL-dFurnishedOrders-8 S3).
+    Under `handed` each is a `#### <tag> — <path>:<lo>-<hi>` heading and its text, a heading line of it demoted
+    two levels and a fenced line untouched; under `pointer` each is one line naming its tag, path and lines. A
+    slice with no path is one line saying what is not installed, in either mode."""
+    out, listed = "", False
+    for tag, path, lo, hi, text in slices:
+        line = path is None or mode == "pointer"
+        if path is None:
+            chunk = "- `%s` — not installed: %s" % (tag, text)
+        elif mode == "pointer":
+            chunk = "- `%s` — `%s` lines %d-%d" % (tag, path, lo, hi)
+        else:
+            lines = text.split("\n")
+            for n, ln in read_unfenced_lines(text):
+                if ln is not None:
+                    lines[n - 1] = re.sub(r"^#{1,4}(?= )", lambda m: "##" + m.group(0), ln)
+            chunk = "#### %s — %s:%d-%d\n\n%s" % (tag, path, lo, hi, "\n".join(lines))
+        out += ("\n" if listed and line else "\n\n") + chunk
+        listed = line
+    return "### Method slices" + out if out else ""
+
+
+def render_charter_blocks(charter, where, value, notes=None, slices=(), mode=SLICE_MODES[0]):
     """The charter text a role agent carries: `### Charter rules` holding the practice lines the
     `rules` value cites, in charter order, when it cites any, then each carried section under a
-    `### ` heading, joined by one blank line and ending in one newline; `""` on a legacy charter.
+    `### ` heading, then `render_slices_block`'s of the role's resolved `slices` under `mode`, joined by
+    one blank line and ending in one newline; `""` on a legacy charter.
 
     A defect raises RolesError, one `<where>: R4 — <defect>` line each; a note is appended to
     `notes` as `<where>: <note>` when a list is given.
@@ -1356,6 +1540,7 @@ def render_charter_blocks(charter, where, value, notes=None):
     lines = [line for tag, line in charter["rules"].items() if tag in cited]
     blocks = ["### Charter rules\n\n" + "\n".join(lines)] if lines else []
     blocks += ["### %s\n\n%s" % (head, body) for head, body in charter["carried"]]
+    blocks += [b for b in (render_slices_block(slices, mode),) if b]
     return "\n\n".join(blocks) + "\n"
 
 
@@ -2544,11 +2729,12 @@ def read_role_units(root, kit_dir, slot=None):
 
 
 def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=(), missing=(), rows=None,
-                        charter_doc=""):
+                        charter_doc="", slices=(), mode=SLICE_MODES[0]):
     """The role's static block, the one composition of the bytes an agent file carries after its front
     matter (TOOL-dBoundRoles-15 S1): `render_role`'s output with `gates`, the legs its `## Ceiling`
     names, then each of `missing`, the `Missing required unit:` lines the load-set check printed for it;
-    and `## Charter` with `render_charter_blocks`' blocks for `role`'s `rules`. With `rows`, the document
+    and `## Charter` with `render_charter_blocks`' blocks for `role`'s `rules` and its resolved `slices`,
+    `resolve_slices`' for its front matter, under `mode`, `read_slice_mode`'s. With `rows`, the document
     registry, the charter comes first, in the envelope of the charter's row at `charter_doc`, then the
     role, all in the agent file's own envelope (PLAY-dOrderedCharter-5 S1); with `rows` None the role
     comes first and the charter after it, unenveloped. A charter that yields no block renders no
@@ -2557,7 +2743,8 @@ def render_static_block(kit_dir, slot, role, memory_root, charter, notes, gates=
     body = render_role(kit_dir, slot, memory_root, gates)
     if missing:
         body += "\n" + "\n".join(missing) + "\n"
-    blocks = render_charter_blocks(charter, role["path"].as_posix(), role["keys"].get("rules", ""), notes)
+    blocks = render_charter_blocks(charter, role["path"].as_posix(), role["keys"].get("rules", ""), notes,
+                                   slices, mode)
     if blocks and rows is None:
         body += "\n## Charter\n\n" + blocks
     elif blocks:

@@ -13198,6 +13198,16 @@
       "file": "tools/runlog/memory_measure.py"
     },
     {
+      "id": "check_slices",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_slices_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_slot",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -28738,6 +28748,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "parse_role_slices",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "parse_row",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -28751,6 +28766,11 @@
       "id": "parse_sections",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "parse_sections",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "parse_seen",
@@ -39498,6 +39518,16 @@
       "file": "tools/runlog/memory_measure.py"
     },
     {
+      "id": "read_slice_mode",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_slice_rows",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_slot_dirs",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -45598,6 +45628,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "render_slices_block",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "render_slot",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -49108,6 +49143,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "resolve_role_slices",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "resolve_roles_verb",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -49341,6 +49381,11 @@
       "id": "resolve_skill_home",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "resolve_slices",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "resolve_slot_data_dir",

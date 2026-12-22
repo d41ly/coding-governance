@@ -16,16 +16,6 @@ writes: none
 
 - [reuse] Reuse before building: find the seam to extend first, and at a kind's second instance extract its factory, never a copy.
 
-### Protocols — read the one whose trigger holds
-
-<!-- one-line -->
-- A build of more than one pass: `memory/guides/BUILD-METHOD.md`.
-- Writing a spec, or adding a write path or surface: `memory/TEMPLATE-SPEC.md`.
-- Any record, index or id under `memory/`: `memory/HYGIENE.md`.
-- Any review or `Workflow` fan-out: `memory/guides/REVIEW-PROTOCOL.md`.
-- A run that merges and pushes with no owner turn: `memory/guides/UNATTENDED-PROTOCOL.md`.
-<!-- /one-line -->
-
 ### Facts
 
 - **Product:** coding-governance ships project-agnostic governance and tooling for running agents across several machines on one repo, and dogfoods every kit it ships.

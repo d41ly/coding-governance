@@ -39,8 +39,9 @@ reference; this page is the short version.
    practices it needs, under `rules`. It also says when the role is mandatory, under `mandatory`, and
    where its output goes, under `output`. Its limits are under `never`, each paired with the hook,
    gate leg or stated absence that enforces it, and what it hands back is the typed template under
-   `return`, which always holds a closed `outcome`. Its agent carries those rule lines and the
-   charter's Protocols and Facts sections whole, and its role text closes with `## Never`,
+   `return`, which always holds a closed `outcome`. Its agent carries those rule lines, the
+   charter's Facts section whole and the protocol sections it names under `slices`, and its role text
+   closes with `## Never`,
    `## Ceiling` (its tools, its write class and the gate legs it may run) and `## Return`.
 4. **The handoff renderer joins them.** `handoff.py render` writes one prompt file under the build's
    `prompts/` folder, with `## Role` and then `## Task`, filled from the card, the build's brief and
@@ -154,7 +155,14 @@ reference; this page is the short version.
 6. **The agent runs as a native type.** Each role is rendered into `.claude/agents/gov-<role>.md`,
    which starts without the full charter and at the reasoning effort the policy file sets, held to
    the floor `medium` that only your own policy key goes below (see "The effort floor" below). It
-   carries the practices its role cites and the charter's Protocols and Facts sections, first.
+   carries the practices its role cites, the charter's Facts section and its method slices, first.
+   A method slice is one section of a protocol document, the build method's M6 for the builder say,
+   that the role declares under `slices`. The policy key `instructions.slices` says how it travels:
+   `handed`, the default, puts the section's text in the agent file, and `pointer` puts one line there
+   naming its file and its lines. When you edit a protocol section a role carries, or move it down
+   its file, the role files that carry it go stale, and `render_agents.py --check` names them until you
+   run `render_agents.py --write`. A section whose document your install does not hold is one line
+   saying so, never a refusal.
    The dispatcher passes the level for the model in use: a harness call carries `efforts`, the JSON
    `handoff.py stage-efforts <workflow> --model <id>` prints, where `<id>` is the session's own
    model id as its environment states it. `handoff.py stage-rows <harness>` prints, for every

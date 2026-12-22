@@ -709,7 +709,7 @@ the hooks to read. Its body is the role's static block, `render_static_block`'s 
 role's charter, so `instructions.task-charter` keeps the charter out of every task, as "The handoff
 renderer" says, and the checker's R5 measures this whole block against the role's `budget`. The charter blocks are a `### Charter rules` block holding the
 practice lines whose tag the role's `rules` key cites, in charter order, then the charter's
-`## Protocols` and `## Facts` sections whole, each under a `### ` heading. Where the playbook kit's
+`## Facts` section whole, under a `### ` heading, then the role's method slices. Where the playbook kit's
 document registry reads, the charter part sits in the envelope of the charter's registry row, level 0,
 and the whole body in the agent file's own level-5 envelope (PLAY-dOrderedCharter-5 S1); with no
 playbook kit the body renders unranked, the role first and the charter after it, with one
@@ -722,7 +722,22 @@ agent started with the charter omitted holds only its system prompt and its task
 hands it no handoff would otherwise give it no charter at all; the agent file is the one copy, since
 a handoff carries none. A pre-tag (v3.x) charter, with
 `## §<n> — ` headings and no rule tag, renders every type with no `## Charter` and prints one note
-asking for a reseed; a doc of neither shape refuses. Beside the types sits `.claude/roles.json`, the generated index the hooks read: every role
+asking for a reseed; a doc of neither shape refuses.
+
+**The method slices** (TOOL-dFurnishedOrders-8). A role carries no list of whole protocol documents: its
+`slices` key names the protocol sections its body cites, each by the section tag `doc.<name>#<seg>` the
+playbook kit's `gov_tag.py where` resolves, and `roles_lib.resolve_slices` cuts each from its `## ` heading to
+the next one outside a fence. They render under `### Method slices`, as the policy key `instructions.slices`
+says: `handed`, the default, puts each section's text there under
+`#### <tag> — <path>:<first line>-<last line>`; `pointer` puts one line per section naming its tag, its path and
+its lines. A role with no `slices` renders no such heading. Editing a sliced section, or adding a line above
+one, stales every role file that carries it until `python render_agents.py --write` runs, and
+`render_agents.py --check` names each. A tag that resolves to no section refuses the render, exit 2, and reds as
+R3. With no tag resolver installed, or a document whose kit is not installed here, the render prints one note and
+the slice is its tag alone, `not installed:` and why. The first resolve in a fresh clone builds the tag index,
+which can take a minute.
+
+Beside the types sits `.claude/roles.json`, the generated index the hooks read: every role
 with its `workflow`, `writes`, `agent`, `layer` and `acts-as`, `agent: false` roles included, its
 `role-sha`, and `harnesses`, the
 repo-relative scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld
@@ -883,7 +898,8 @@ invoking `/build`.
 the role files, the overlays and the workflow table against each other in both directions, and every
 `rules` tag against the practice tags of the governing doc, which it locates through the
 memory-tree conf's `CHARTER` key; a body or an overlay spelling a protocol's file name reds as R5 or
-R10. R5 also measures every role's whole static block, `render_static_block`'s bytes with its
+R10, and a `slices` entry that is no section tag, resolves to no section or is named twice as R3. R5 also
+measures every role's whole static block, `render_static_block`'s bytes with its
 `## Charter`, its granted gate legs and its registry envelopes, against the role's `budget`
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a

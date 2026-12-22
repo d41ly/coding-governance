@@ -153,7 +153,7 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "59de6019c4fb",
+      "role-sha": "bf9ed652cffb",
       "shapes": [
         "per-unit"
       ],
@@ -177,7 +177,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "0020106d4370",
+      "role-sha": "6915b7ec8ea3",
       "shapes": [
         "single"
       ],
@@ -201,7 +201,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "5866fb163998",
+      "role-sha": "a66025cbeb3c",
       "shapes": [
         "single",
         "twin"
@@ -258,7 +258,7 @@
         "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "dafc6ad3b3c1",
+      "role-sha": "f31fda2fe1f9",
       "shapes": [
         "per-unit"
       ],

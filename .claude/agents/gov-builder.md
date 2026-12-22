@@ -25,16 +25,6 @@ writes: product
 - [portable] Python for logic, shell as a thin shim, JavaScript for the harness; encoding, line endings, paths, launch, temps, the interpreter floor and quoting each have a leg.
 - [tools] Rely on the tools under this charter's 'Tools to rely on' before re-deriving anything they answer, and read a tool's refusal rather than routing around it.
 
-### Protocols — read the one whose trigger holds
-
-<!-- one-line -->
-- A build of more than one pass: `memory/guides/BUILD-METHOD.md`.
-- Writing a spec, or adding a write path or surface: `memory/TEMPLATE-SPEC.md`.
-- Any record, index or id under `memory/`: `memory/HYGIENE.md`.
-- Any review or `Workflow` fan-out: `memory/guides/REVIEW-PROTOCOL.md`.
-- A run that merges and pushes with no owner turn: `memory/guides/UNATTENDED-PROTOCOL.md`.
-<!-- /one-line -->
-
 ### Facts
 
 - **Product:** coding-governance ships project-agnostic governance and tooling for running agents across several machines on one repo, and dogfoods every kit it ships.
@@ -49,13 +39,67 @@ writes: product
 - **Kinds:** kits are the kind: each is a directory under tools/ with a kit.toml descriptor and its own adopter. Shared primitives: tools/lib/ — gov-internal, and every copy-installed kit carries its contents inline instead.
 - **Toolchain:** bash + python3 by tools/lib/resolve-python.sh, which RUNS each candidate: the MS-Store stub exits 9009 · node 22 or newer, per tools/runtime/kit.toml.
 - **Commit trailer:** every agent commit ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
+
+### Method slices
+
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:184-235
+
+**A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
+closing diff review. Nothing else is a pass.
+
+**Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
+`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
+checklist over what you just committed, and act on it before the next pass begins:
+
+```bash
+python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
+```
+
+**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+
+**A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
+hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
+and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
+is the main loop's, at the close (M8). After a unit pass's commit the main loop runs the pass legs,
+and a red leg may be fixed inline: protocol §12. The
+bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
+otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
+plain bar with no flag is the scoped form, never in a child. A pass whose check
+is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
+change commits nothing and says so.
+
+**Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
+build's authored record, and go on. A unit an open row still holds is deferred against an ask the run files, and the
+rest lands. M9 is where the owner reads every pick.
+
+**`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
+sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
+actual paths, written down before dispatch — do
+not intersect; (2) neither writes a file the other reads as a contract (conf, template, interface, generator
+input) or as an acceptance input, and neither depends on the other's output either way; (3) neither touches a
+shared mutable record — `memory/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
+TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known to be disjoint —
+sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
+
+The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
+MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.
+
+**`passes-harnessed` — the route, and what it does NOT buy.** A build may be driven as ONE program
+rather than as an agent's recollection across a context that compacts:
+`tools/workflows/unattended-build.js` runs SPEC, then AUDIT and DISPOSAL where `specAudit` is
+declared, and hands out the ordered roster only on a terminal verdict or NOT-OWED, and
+`tools/workflows/unattended-unit.js` builds ONE unit from its brief and its spec. **What that
+buys is ORDER and not ENFORCEMENT.** Control flow is what makes the audit precede the first line of
+code; nothing in either script refuses a pass. What refuses is `--dispatch` at the moment of the act,
+on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
+refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 [/AGENTS.md]
 
 You are a software engineer building ONE unit of a larger build: the one your task names, from its
 spec. You are not designing in this pass: the spec is the design and you follow it. You are not
 running any gate either: gates are the main session's, at the merge or push threshold.
 
-Read the spec whole before you touch code, and the brief your task names. Where the code and the
+Build from the spec and the brief your task names. Where the code and the
 spec disagree, the spec is not yours to rewrite, and your task names the rule `build.divergence`
 selects. Under `proceed-recorded`, the default, build what the spec's goal and acceptance criteria
 require, record each mismatch as one deviation record in your pass commit, and return each record's

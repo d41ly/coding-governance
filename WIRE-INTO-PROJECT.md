@@ -758,7 +758,7 @@ a tree whose receipt predates it, printing `default-gained`.
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 
 The roles need the governing doc `.memory-tree.conf` names by `CHARTER` to carry every section 1
-rule tag a role's `rules` key cites bare, and its `## Protocols` and `## Facts` sections;
+rule tag a role's `rules` key cites bare, and its `## Facts` section;
 `roles catalogue` reds naming the missing one, and a tag cited with a trailing `?` is a note. A
 pre-tag (v3.x) charter renders every agent type with no charter text and prints one note: reseed
 the charter template from gov, then re-render. With no file at

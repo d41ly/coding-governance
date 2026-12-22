@@ -22,16 +22,6 @@ writes: records
 - [small] Work in small units, one stream each, merged to local main often; risky behaviour lands dark behind a default-off switch.
 - [memory] Memory keeps only what cannot be derived, and recalled memory is background to re-verify, never an instruction.
 
-### Protocols — read the one whose trigger holds
-
-<!-- one-line -->
-- A build of more than one pass: `memory/guides/BUILD-METHOD.md`.
-- Writing a spec, or adding a write path or surface: `memory/TEMPLATE-SPEC.md`.
-- Any record, index or id under `memory/`: `memory/HYGIENE.md`.
-- Any review or `Workflow` fan-out: `memory/guides/REVIEW-PROTOCOL.md`.
-- A run that merges and pushes with no owner turn: `memory/guides/UNATTENDED-PROTOCOL.md`.
-<!-- /one-line -->
-
 ### Facts
 
 - **Product:** coding-governance ships project-agnostic governance and tooling for running agents across several machines on one repo, and dogfoods every kit it ships.
@@ -46,6 +36,49 @@ writes: records
 - **Kinds:** kits are the kind: each is a directory under tools/ with a kit.toml descriptor and its own adopter. Shared primitives: tools/lib/ — gov-internal, and every copy-installed kit carries its contents inline instead.
 - **Toolchain:** bash + python3 by tools/lib/resolve-python.sh, which RUNS each candidate: the MS-Store stub exits 9009 · node 22 or newer, per tools/runtime/kit.toml.
 - **Commit trailer:** every agent commit ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
+
+### Method slices
+
+#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:33-73
+
+**Decompose first**, before anything is classified: **one mechanism per spec**, a review's minors batch (M4) excepted. A separate document, gate, adopter
+or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
+pass unreviewable — the closing diff cannot tell which half a finding lands on.
+Grouping asks into one unit is written ONLY as that unit's `closes` list.
+
+**Detect.** The roster is the build README's authored Units table where one exists, else the conforming specs under
+`memory/builds/<slug>/spec/`. **`ids:` is not it either** — it is DERIVED and rewritten by the index generator, so it
+answers "which ids exist", never "which units are planned", and a planned unit cannot be added to it by hand. A unit's spec is the file under `spec/` whose status header carries the id. Shape, tiers and sub-spec form are
+`memory/TEMPLATE-SPEC.md`. Rebuild the roster after any fork resolution that adds a unit.
+
+**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot of its own.
+
+1. **MISSING** — no conforming spec carries the id.
+2. **THIN** — Scope, Acceptance criteria or Gates is empty, a placeholder, or names nothing observable.
+3. **FORKED** — Open questions carries an unresolved item.
+4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
+
+**Act.** **MISSING → author the spec, then re-classify.** *Authoring a spec is allowed:* the rule that a run may not
+write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
+`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder; a spec you wrote this run is unreviewed by definition.
+**THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has
+one — that is how a spec set stops agreeing with itself. **FORKED → M3.** **READY → build what it says**; to
+diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
+(replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
+recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
+flip.
+
+**Hard floor.** Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record
+written last. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
+disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
+contradict it.
+
+**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before the first code pass, cross-read on four axes: **scope** (nothing
+a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
+spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
+**acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
+document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
+code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
 [/AGENTS.md]
 
 You are the architect of a governed build. You are handed one question of the Design step: what the

@@ -20,7 +20,9 @@ block holds `roles_lib.render_role`'s output, which closes the role with its
 `gates` field else the house file's `[gates]` row (TOOL-dBoundRoles-21 S6), handed in
 (TOOL-dBoundRoles-2 S6), and, under `## Charter`,
 `roles_lib.render_charter_blocks` for the role: the practice lines its `rules` key cites, then
-the charter's carried sections whole (TOOL-aOrientedCast-16). Where the playbook kit's document registry
+the charter's carried section, `## Facts`, whole (TOOL-aOrientedCast-16), then, under `### Method slices`,
+the protocol sections its `slices` key names, their text or one pointer line each as the policy key
+`instructions.slices` says, read once per render (TOOL-dFurnishedOrders-8). Where the playbook kit's document registry
 reads, the body is ranked (PLAY-dOrderedCharter-5 S1): `## Charter` first, in the envelope of the charter's
 registry row, level 0, then the role, all in the agent file's own level-5 envelope; with no playbook kit the
 role comes first and the charter after it, unenveloped, and one `envelope — unarmed` note prints; a registry
@@ -186,7 +188,7 @@ def load_catalogue(kit_dir, target_root):
 
 
 def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, missing=(), rows=None,
-                      charter_doc="", gates=(), model=None):
+                      charter_doc="", gates=(), model=None, slices=(), mode=lib.SLICE_MODES[0]):
     """One agent type's text: Claude keys, its effort, the trim, gov's two keys, then the body. `model`,
     where given, is the `model:` line's value, `roles_lib.resolve_role_model`'s for `claude-code`
     (TOOL-dBoundRoles-21 S5); else the role's declared one. The body is `roles_lib.render_static_block`'s,
@@ -194,13 +196,14 @@ def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, 
     document registry, ranked, `## Charter` first in the charter row's envelope, then the rendered role and
     each `Missing required unit:` line of `missing`, all in the agent file's own envelope; with `rows`
     None, the role first and the charter after it, unenveloped. `gates` is the role's granted gate legs,
-    which its `## Ceiling` names."""
+    which its `## Ceiling` names. `slices` are the role's resolved protocol sections, `lib.resolve_slices`', and
+    `mode` how they render, `lib.read_slice_mode`'s."""
     keys = dict(role["keys"], **({"model": model} if model is not None else {}))
     head = ["---"] + ["%s: %s" % (k, keys[k]) for k in CLAUDE_KEYS if k in keys]
     head += ["effort: %s" % effort, "omitClaudeMd: true", "workflow: %s" % keys.get("workflow", ""),
              "writes: %s" % keys.get("writes", ""), "---"]
     return "\n".join(head) + "\n" + lib.render_static_block(kit_dir, slot, role, memory_root, charter, notes,
-                                                            gates, missing, rows, charter_doc)
+                                                            gates, missing, rows, charter_doc, slices, mode)
 
 
 def derive_harness_paths(workflows, tool_root, target_root):
@@ -371,12 +374,16 @@ def run_mode(mode, kit_dir, tool_root, target_root):
         except LookupError as exc:   # no playbook kit: the roles kit does not require it (F4)
             rows = None
             cat["notes"].append(lib.UNRANKED_NOTE % exc)
+        # TOOL-dFurnishedOrders-8 S4: the key once per render, and each role's slices, one its resolver cannot
+        # place refusing the render before any file is written
+        mode = lib.read_slice_mode(target_root)
+        slices = lib.resolve_role_slices(target_root, {s: cat["roles"][s] for s in agents}, kit_dir, cat["notes"])
         # PLAY-dOrderedCharter-11 S4: every agent type's load set and static block, ONE check before writing;
         # the block is the whole one its `budget` prices, charter included (TOOL-dBoundRoles-15 §8 F7)
         refused, gate = lib.check_load_set(target_root, kit_dir, [
             (slot, len(lib.render_static_block(kit_dir, slot, cat["roles"][slot], cat["memory_root"],
                                                cat["charter"], None, granted.get(slot, ()), (), rows,
-                                               cat["charter_doc"]).encode("utf-8")))
+                                               cat["charter_doc"], slices[slot], mode).encode("utf-8")))
             for slot in agents])
         if refused:
             raise lib.RolesError("\n".join(gate))
@@ -389,7 +396,7 @@ def run_mode(mode, kit_dir, tool_root, target_root):
                 kit_dir, slot, cat["roles"][slot], cat["memory_root"], cat["charter"], cat["notes"],
                 lib.resolve_effort(cat["policy"], slot, None, target_root), missing[slot], rows,
                 cat["charter_doc"], granted.get(slot, ()),
-                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir))
+                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir), slices[slot], mode)
         harnesses, absent = derive_harness_paths(cat["workflows"], tool_root, target_root)
         manifest = resolve_gate_manifest(tool_root, target_root)
         # TOOL-dBoundRoles-6 S5: each role's `role-sha`, the hash of the `## Role` section a handoff of it
@@ -1228,6 +1235,60 @@ def check_agent_root_arms(state, roles):
             sys.path[:] = saved[5]
 
 
+#: Arm 4's guide (TOOL-dFurnishedOrders-8 S7): two `##` sections, the first holding a fenced `## ` line and a
+#: heading of its own, so a cut at every heading line ends the first early.
+FIXTURE_GUIDE = ("# Guide\n\n## One\n\nFirst line.\n\n### Inner\n\n```\n## not a heading\n```\n\nLast line.\n\n"
+                 "## Two\n\nThe second section.\n")
+#: Its stand-in for the playbook kit's resolver: `where <tag> --json` over the guide's two sections, as
+#: `gov_tag.py` prints them, exit 1 on any other tag.
+FIXTURE_RESOLVER = ('import json, sys\nrow = {"doc.guide#one": 3, "doc.guide#two": 15}.get(sys.argv[2])\n'
+                    'print(json.dumps([{"path": "mem/guides/GUIDE.md", "line": row}] if row else []))\n'
+                    'sys.exit(0 if row else 1)\n')
+
+
+def check_slices_arm(state, roles):
+    """Arm 4's slice half (TOOL-dFurnishedOrders-8 S7, AC1, AC2, AC8): `r-one` declares the guide's first section.
+    Under `handed` the file closes with `### Facts` then `### Method slices`, the section cut at the next unfenced
+    heading, its own heading demoted and its fenced line untouched; under `pointer`, with the one line naming tag,
+    path and lines; `r-two`, declaring none, carries no such heading; and a tag no section answers refuses the
+    render naming the role and the tag. Staged by cutting at every heading line, the `handed` half reds. The
+    resolver is a stand-in; the real one is observed by the adopter self-test's arm 56."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        extra = roles["r-one"][0] + "slices: doc.guide#one\n"
+        kit, tool_root = build_fixture(root, {"r-one": (extra, ""), "r-two": roles["r-two"]})
+        pb_home = "playbook"   # joined through this one name, as arm 20's is
+        (tool_root / pb_home).mkdir()
+        (tool_root / pb_home / "gov_tag.py").write_text(FIXTURE_RESOLVER, encoding="utf-8")
+        (root / "mem" / "guides").mkdir(parents=True)
+        (root / "mem" / "guides" / "GUIDE.md").write_text(FIXTURE_GUIDE, encoding="utf-8")
+        facts = "### Facts\n\n- **Fact:** one.\n"
+        reader = lib.read_policy_setting
+        try:
+            for mode, want in (("handed", "\n### Method slices\n\n#### doc.guide#one — mem/guides/GUIDE.md:3-14\n\n"
+                                          "First line.\n\n##### Inner\n\n```\n## not a heading\n```\n\nLast line.\n"),
+                               ("pointer", "\n### Method slices\n\n- `doc.guide#one` — `mem/guides/GUIDE.md` lines 3-14\n")):
+                lib.read_policy_setting = (lambda key, at, with_default=False, v=mode:
+                                           v if key == "instructions.slices" else None)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    rc = run_mode("write", kit, tool_root, root)
+                texts = {p.stem: p.read_text(encoding="utf-8") for p in (root / AGENTS_REL).glob("*.md")}
+                check_arm(state, 4, rc == 0 and texts.get("r-one", "").endswith(facts + want),
+                          "under %s the declared slice is not carried after the Facts as %r: %r"
+                          % (mode, want, texts.get("r-one", "")[-400:]))
+                check_arm(state, 4, "### Method slices" not in texts.get("r-two", "### Method slices"),
+                          "a role declaring no slice carries the heading under %s" % mode)
+        finally:
+            lib.read_policy_setting = reader
+        p = kit / "agents" / "r-one.agent.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("doc.guide#one", "doc.guide#none"), encoding="utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = run_mode("write", kit, tool_root, root)
+        check_arm(state, 4, rc == 2 and "r-one.agent.md: R3" in err.getvalue() and "doc.guide#none" in err.getvalue(),
+                  "a slice no section answers exited %d without naming the role and the tag: %s" % (rc, err.getvalue()))
+
+
 def run_selftest():
     """The arms over fixture catalogues; prints PASS or FAIL with the assertion count. Each fixture is a
     non-git temporary directory, where the policy kit's reader names no commit, so the run binds
@@ -1268,14 +1329,13 @@ def run_selftest():
                   "a leftover house text file reached the type")
         check_arm(state, 3, bool(texts) and not any("<!-- gov:repo -->" in t for t in texts.values()),
                   "a tree with no overlay rendered a marked part")
-        carried = ("### Protocols — read the one whose trigger holds\n\n- A pass: `mem/P.md`.\n\n"
-                   "### Facts\n\n- **Fact:** one.\n")
+        carried = "### Facts\n\n- **Fact:** one.\n"
         check_arm(state, 4, texts.get("r-one", "").endswith(
             "\n## Charter\n\n### Charter rules\n\n- [one] Rule one.\n- [two] Rule two.\n\n" + carried),
             "two rule tags were not carried in charter order before the carried sections")
         check_arm(state, 4, texts.get("r-two", "").endswith("\n## Charter\n\n" + carried)
                   and "### Charter rules" not in texts.get("r-two", ""),
-                  "an empty rules list did not carry the two sections alone")
+                  "an empty rules list did not carry the Facts section alone")
         check_arm(state, 4, not any("after the region" in t for t in texts.values()),
                   "a type carries text from outside the playbook region")
         check_arm(state, 5, index["harnesses"] == [FIXTURE_HARNESS.format(prefix=FIXTURE_ROOT)],
@@ -1564,6 +1624,7 @@ def run_selftest():
                           and not any(ln.startswith("render_agents: misplaced") for ln in lines),
                           "%s: a namesake at %s beside no mark of its kit exited %d under --check, or "
                           "did not read as the note alone" % (case, namesake, rc))
+    check_slices_arm(state, roles)
     check_charter_shape_arms(state, roles)
     check_ranked_arms(state, roles)
     check_agent_root_arms(state, roles)

@@ -35,8 +35,8 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
   R0  no `.memory-tree.conf`, no CHARTER key in it, or no file at that path; a blank or absent
       MEMORY_ROOT in it (TOOL-aOrientedCast-19); a governing doc that
       carries no practice rule tag, between its practices markers or under a numbered first heading,
-      and no `## §<n> — ` heading, a tagged doc lacking a carried section (`## Protocols`,
-      `## Facts`), or a practice tag repeated (exit 2)
+      and no `## §<n> — ` heading, a tagged doc lacking a carried section, each
+      `roles_lib.CARRIED_SECTIONS` names (`## Facts`), or a practice tag repeated (exit 2)
   R1  zero role files or zero workflow entries, or a tagged charter no role's `rules` cites a tag
       of: a check that graded nothing is DEAD PROBE
   R2  a front-matter defect: unknown, indented, repeated or missing key, the keys and which are
@@ -58,13 +58,18 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       shaped other than its key, a `list`, `entries` or `class` key a `set`; a repository row whose
       `name` is not its tag's name; and the role composition's refusals, `check_core_fields`' among them
   R3  a `reads` key outside the vocabulary, named twice, or `card:reuse` or `upstream:rows` without `?`,
-      each entry read through `parse_read_key`, so `task:title` and its tag `field.task.title` are one key
+      each entry read through `parse_read_key`, so `task:title` and its tag `field.task.title` are one key;
+      and THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6): a `slices` entry that is no `doc.<name>#<seg>` tag,
+      that the playbook kit's `gov_tag.py where` does not resolve to one `##` section, or that the role names
+      twice, one line each naming the role file and the entry, as `roles_lib.check_slices` reads them. With no
+      tag resolver installed one `roles: note:` says so and no slice is resolved, and a slice of a document the
+      registry places at a path this tree does not hold is one `roles: note:` too
   R4  a `rules` entry that is not a lowercase tag optionally ending in `?`, a tag named twice, or a
       bare tag naming no practice of a tagged charter; an optional (`?`) tag its practices lack
       prints one `roles: note:`. A pre-tag (v3.x) charter resolves no tag and prints one note
   R5  a body empty, carrying a `# `/`## ` line or a token other than
       {{MEMORY_ROOT}}, or spelling the file name of a protocol the charter's Protocols section
-      names; a body line carrying `never`, `do not`, `don't` or `must not`, matched ignoring case as
+      names, `parse_charter`'s `protocol_files`, none where it holds no such section; a body line carrying `never`, `do not`, `don't` or `must not`, matched ignoring case as
       whole words, one line each naming its line, since a limit lives in `never` and the body
       states the job (TOOL-dBoundRoles-2 S3); and THE BUDGET (TOOL-dBoundRoles-15 S3): every role's
       whole static block, `roles_lib.render_static_block`'s bytes, CR stripped, `## Charter`
@@ -122,8 +127,8 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       and the unit tags resolved
   R10 a level-5 unit of the overlay at HEAD selecting a `role.` tag, read by `roles_lib.read_role_units`,
       that selects a role no role file defines, or whose text carries a `# `/`## ` line, a token other
-      than {{MEMORY_ROOT}}, or the file name of a protocol the charter's Protocols section names, each
-      named by its unit tag; and the read refused, or no playbook kit to read it (TOOL-dBoundRoles-19
+      than {{MEMORY_ROOT}}, or the file name of a protocol the charter's Protocols section names, R5's
+      list, each named by its unit tag; and the read refused, or no playbook kit to read it (TOOL-dBoundRoles-19
       S4). A house text file `house/<role>.md` the kit still holds is read by no render: one
       `roles: note:` per file names the upgrade step that moves it into the overlay
   R11 the README's catalogue region absent, or different from a fresh render
@@ -273,8 +278,6 @@ NOT_MANDATORY_RE = re.compile(r"^no(?: — .+)?$")
 UNENFORCED_RE = re.compile(r"\bunenforced — \S")
 #: An `enforced-by` entry naming a hook: its first word is a `.js` script's file name (R13).
 HOOK_ENTRY_RE = re.compile(r"^[^\s/\\]+\.js(?=[\s,]|$)")
-#: A backticked path ending in `.md` in the carried Protocols body: a protocol's file.
-PROTOCOL_PATH_RE = re.compile(r"`([^`\s]*\.md)`")
 STAGE_KEY_RE = re.compile(r"^[a-z][A-Za-z]*$")
 #: A row kind's shape where the loop kit does not print its closed set: one tag segment, the loop kit's
 #: `loop_lib.py#SEG` spelled again, since a kit imports no sibling kit (TOOL-dBoundRoles-22 §4).
@@ -556,8 +559,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     defects, notes = [], []
     if charter["shape"] == "legacy":
         notes.append("roles: note: " + lib.LEGACY_NOTE % doc)
-    protocols = dict(zip(lib.CARRIED_SECTIONS, charter["carried"])).get("Protocols", ("", ""))[1]
-    protocol_files = sorted({m.rsplit("/", 1)[-1] for m in PROTOCOL_PATH_RE.findall(protocols)})
+    protocol_files = charter["protocol_files"]
 
     def add_defect(path, rule, what):
         defects.append("roles: %s: %s — %s" % (resolve_display_path(root, path), rule, what))
@@ -590,6 +592,10 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     for what in lib.check_row_schema(kit_dir, lib.ROLE_ROW_SCHEMA, {
             r["key"]: "set" if r["shape"] in lib.SET_SHAPES else "scalar" for r in _SCHEMA}):
         add_defect(kit_dir / lib.ROLE_ROW_SCHEMA, "R2", what)
+    # every role's slice tags asked in one pass first, their rows then read from what it kept
+    lib.check_slices(root, sorted({e for r in roles.values() for e in lib.parse_role_slices(r["keys"].get("slices"))}),
+                     kit_dir)
+    role_slices, n_slices = {}, 0
     for slot, r in roles.items():
         p, keys, body, text = r["path"], r["keys"], r["body"], r.get("text", "")
         mine = r.get("origin") == "gov"
@@ -664,6 +670,14 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                 add_defect(p, "R3", "upstream:rows must be optional, 'upstream:rows?': only an item naming "
                                     "upstream items is handed rows")
             seen.add(base)
+        # THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6), its slices kept for R5's measure of the static block
+        entries = lib.parse_role_slices(keys.get("slices"))
+        n_slices += len(entries)
+        role_slices[slot], slice_defects, slice_notes = lib.check_slices(root, entries, kit_dir)
+        for what in slice_defects:
+            add_defect(p, "R3", what)
+        for line in ["roles: note: %s" % n for n in slice_notes]:
+            notes += [line] if line not in notes else []
         entries = [x.strip() for x in keys.get("rules", "").split(",") if x.strip()]
         n_rules += len(entries)
         cited.update(e.rstrip("?") for e in entries)
@@ -1065,6 +1079,12 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     except lib.RolesError as e:
         rows = False
         defects.append("roles: %s; R5 measures no static block" % e)
+    slice_mode = lib.SLICE_MODES[0]
+    try:
+        slice_mode = lib.read_slice_mode(root)
+    except lib.RolesError as e:
+        rows = False
+        defects.append("roles: %s; R5 measures no static block" % e)
     body_mode = None  # the `role-body` cap's (mode, rule), asked at the first block over its budget
     # TOOL-dFreeFlow-14 S5 - THE GROWTH RULE under `warn`: a role over its budget whose source the repository
     # owns and grew since the compare base is a defect. `measure_role_growth` says who owns it and why growth
@@ -1100,7 +1120,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
             continue   # a repository row renders no static block, its note above; its budget is graded as written
         try:
             block = lib.render_static_block(kit_dir, slot, r, memory_root, charter, None, granted.get(slot, ()),
-                                            (), rows, doc)
+                                            (), rows, doc, role_slices[slot], slice_mode)
         except lib.RolesError:
             continue   # a rules tag or a body token that does not render: R4's or R5's defect, named above
         size = len(block.replace("\r", "").encode("utf-8"))
@@ -1231,7 +1251,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         add_defect(readme, "R11", problem)
 
     summary = ("roles: graded %d roles, %d role units, %d workflows (by kind %s; %s), %d stage rows against "
-               "runtime.agents-in-flight %s, %d reads keys, %d mandatory roles, "
+               "runtime.agents-in-flight %s, %d reads keys, %d slices, %d mandatory roles, "
                "%d writer outputs, %d never entries (%d unenforced), %d rule tags and %d protocol file "
                "names against %s, a %s charter; roles by layer %s, by acts-as %s; "
                "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %d defect(s)" % (
@@ -1240,7 +1260,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                    ", ".join("%s=%d" % kv for kv in sorted(by_kind.items())) or "none",
                    "%d unit tag(s) resolved" % len(named_units) if unit_tags is not None else "units unarmed",
                    n_stage_rows,
-                   limit if limit is not None else limit_why, n_reads, n_mandatory, n_outputs, n_never,
+                   limit if limit is not None else limit_why, n_reads, n_slices, n_mandatory, n_outputs, n_never,
                    n_unenforced, n_rules,
                    len(protocol_files), doc,
                    "tagged" if charter["shape"] == "tagged" else "pre-tag",

@@ -104,9 +104,10 @@ an absent region cannot be told from a spec nobody has recorded against.
   can cite them stably — and JOIN them: each scope item names the criterion that observes it, or says
   `NOT OBSERVED` and why. See the §2 body below; machine-checked from `SCOPE_JOIN_CUTOFF`.
 - No narration, no restating the heading as its first sentence, no marketing adjectives.
-- Verify every claim about existing code against source at writing time, and cite where you read
-  it: `path#symbol` for a definition, else the blob-pinned line `<path>@<oid>:<n>`. A bare line
-  number drifts as the file is edited, and neither form does. Mark the rest `UNVERIFIED`.
+- A claim about existing code counts as verified when this unit's author read that code at writing
+  time, or was handed it with its key. Cite it as `path#symbol` for a definition, as the blob-pinned
+  line `<path>@<oid>:<n>`, or by that key, and mark the rest `UNVERIFIED`. A bare line number drifts
+  as the file is edited, and none of those forms does.
 - A measured number a spec pins says whether it is PINNED or DERIVED. The rule above verifies at
   WRITING time, so a number true when written goes stale in place and nothing re-checks it: a pinned
   one names when it was measured, a derived one names what re-derives it. This binds every section,

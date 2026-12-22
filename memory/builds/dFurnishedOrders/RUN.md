@@ -46,3 +46,10 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T02:16:16Z dispatch · item 6b19b6dc TOOL-dFurnishedOrders-8 · reason tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/handoff.py tools/roles/role-schema.toml tools/roles/role-row-schema.toml tools/roles/agents tools/roles/README.md tools/roles/adopt-roles.test.sh tools/memory-tree/SPEC-TEMPLATE.template.md memory/TEMPLATE-SPEC.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T02:16:19Z brief · item TOOL-dFurnishedOrders-8 · reason 8d26086718d4 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md
+2026-12-22T02:46:14Z budget · frozen · 60 unit(s) · 124
+2026-12-22T02:46:14Z draw · re-dispatch · TOOL-dFurnishedOrders-8 · 1/124 · 20261222T024614Z-f76d6c
+
+2026-12-22T02:46:14Z dispatch · item ebaa4b12 TOOL-dFurnishedOrders-8 · reason WIRE-INTO-PROJECT.md
+2026-12-22T02:56:46Z draw · re-dispatch · TOOL-dFurnishedOrders-8 · 2/124 · 20261222T025646Z-36071f
+
+2026-12-22T02:56:46Z dispatch · item ebaa4b12 TOOL-dFurnishedOrders-8 · reason WIRE-INTO-PROJECT.md help/roles.md memory/TEMPLATE-SPEC.md memory/builds/dFurnishedOrders/build memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents tools/roles/check_roles.py tools/roles/handoff.py tools/roles/render_agents.py tools/roles/role-row-schema.toml tools/roles/role-schema.toml tools/roles/roles_lib.py

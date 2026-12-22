@@ -1397,11 +1397,14 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     shown_rows = rows if ranked else None
     # PLAY-dOrderedCharter-5 S3: the charter rides once, in the agent file; the render still grades the tags,
     # here, where the load-set check measures the whole static block (TOOL-dBoundRoles-15 §8 F7)
+    # TOOL-dFurnishedOrders-8 S4: that block holds the role's slices, resolved so its measure is the agent file's;
+    # no task carries one
     block, tag_refusals = role_text, []
     if charter is not None:
         try:
+            slices = lib.resolve_role_slices(root, {role: roles[role]}, KIT_DIR, notes)[role]
             block = lib.render_static_block(KIT_DIR, role, roles[role], memory_root, charter, notes,
-                                            granted.get(role, ()), (), rows, doc)
+                                            granted.get(role, ()), (), rows, doc, slices, lib.read_slice_mode(root))
         except lib.RolesError as e:
             tag_refusals = str(e).split("\n")
     code = values.get("input:" + CODE_INPUT)
