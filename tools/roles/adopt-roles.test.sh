@@ -4159,7 +4159,7 @@ write_fixture_policy 'notices.record = "security-and-failures"' || _rc61=2
 run_agents61 --handoff "$A9H"
 check_arm "arm 61 AC5 a direct spawn's returned line closes its outcome with the guard's match and its agent's failed server" \
    "$([ "$_rc61" = 0 ] && [ "$rc" = 0 ] && [ "${out#*$'\n'}" = "${A9L2/wrote 2 files/wrote 2 files$A61N}" ] && echo 1 || echo 0)"
-[ "${out#*$'\n'}" = "${A9L2/wrote 2 files/wrote 2 files$A61N}" ] || printf '    %s\n' "$out" "$(cat "$TMP_ROOT/a61.err")"
+[ "${out#*$'\n'}" = "${A9L2/wrote 2 files/wrote 2 files$A61N}" ] || printf '    %s\n' "$out" "$(<"$TMP_ROOT/a61.err")"
 run_agents61 --run wf_00000001-aaa
 check_arm "arm 61 S4 a harness agent's returned line closes with its own transcript's failed server alone" \
    "$([ "$rc" = 0 ] && [[ $out == *"${A9L4/abc123def/abc123def + notice failure incms-test:ECONNREFUSED}"* ]] && echo 1 || echo 0)"
