@@ -333,3 +333,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T22:13:41Z dispatch · item 71e3ac25 TOOL-dFurnishedOrders-18 · reason tools/playbook/load_sets.py tools/playbook/adopt-playbook.sh tools/roles/handoff.py tools/roles/render_agents.py tools/roles/README.md tools/roles/adopt-roles.test.sh help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-22T22:13:43Z brief · item TOOL-dFurnishedOrders-18 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T22:59:24Z dispatch · item d56325b8 TOOL-dFurnishedOrders-2 · reason tools/roles/handoff.py tools/roles/agents/gov-prompt-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/roles/adopt-roles.test.sh help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md .claude/agents .claude/roles.json memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T22:59:27Z brief · item TOOL-dFurnishedOrders-2 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
