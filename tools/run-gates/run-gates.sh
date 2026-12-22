@@ -5882,7 +5882,9 @@ sys.stdout.buffer.write(("\n".join(out) + "\n").encode())
       || ATTR_WHY_ALL="the normaliser could not be written into the scratch dir"
   fi
 
-  # THE PASS'S OWN BOUND, printed before it starts: the sum of the red legs' R ceilings.
+  # THE PASS'S OWN BOUND, printed before it starts: the sum of the red legs' R ceilings. A leg green at
+  # R runs once more at its own commit under the same ceiling (the control, TOOL-cFencedWalk-8), and
+  # never also takes the age probe, so the outrun warning compares twice the sum with the wall.
   for i in $RED_LEGS; do
     row=$(read_row_at "${names[$i]}")
     [ -n "$row" ] || continue
@@ -5894,10 +5896,11 @@ sys.stdout.buffer.write(("\n".join(out) + "\n").encode())
   [ "$unbounded" -gt 0 ] && printf ', plus %s leg(s) R leaves unbounded' "$unbounded"
   if [ "$WALL" -gt 0 ] && [ "$WALL_END" -gt 0 ]; then
     rem=$(( WALL_END - EPOCHSECONDS ))
-    { [ "$sum" -gt "$rem" ] || [ "$unbounded" -gt 0 ]; } \
+    { [ $((2 * sum)) -gt "$rem" ] || [ "$unbounded" -gt 0 ]; } \
       && printf ' — it can outrun the %ss the wall has left, and an R run the wall cuts reads DEAD PROBE `cut by the wall`' "$rem"
   fi
   printf '\n'
+  echo "run-gates: a red leg green at R runs once more at its own commit, under its R ceiling, so the pass can take up to twice its bound"
   # THE AGE PROBE'S BOUND, printed before it starts too (TOOL-dDerivedDocket-24): one run at R~n and a
   # bisection of the window, so at most 1 + ceil(log2 n) more runs of each INHERITED leg, each under
   # R's ceiling for its row and all of them inside the same wall.

@@ -13466,6 +13466,9 @@ hit  "$out" "--handoff --code owner-landing is refused unless the attribution re
 same "AC4 an OWN red wrote nothing" "$(sum)" "$before"
 build_hold_fixture; seed_handoff_bar RED INHERITED
 hit  "$(run --handoff tRun --code owner-landing --reason r --reaped k1)" "phase HELD · code owner-landing"
+# TOOL-cFencedWalk-8 AC2: an all-ENVIRONMENT red is admitted exactly as an all-INHERITED one.
+build_hold_fixture; seed_handoff_bar RED ENVIRONMENT
+hit  "$(run --handoff tRun --code owner-landing --reason r --reaped k1)" "phase HELD · code owner-landing"
 build_hold_fixture; before=$(sum)
 out=$(run --handoff tRun --code owner-landing --reason r --reaped k1)
 hit  "$out" "the condition that failed: no gates-run fact in this record names a bar"
@@ -17109,6 +17112,7 @@ build_ih_policy "$IH_LAND"
 out=$(IH_VERDICT=ENVIRONMENT run_ih --close tRun $IHOVR)
 hit  "$out" "gates-green MET over a red every row of which passes under verdict.blocks own-mixed-contended: x leg red at ${IH_R:0:8}; ENVIRONMENT, green at its own commit in a clean checkout: x leg; none aged past the 10-landing age bound"
 miss "$out" "red: leg x leg red at"
+hit  "$(read_ih_facts)" "gates-inherited: ${IH_R:0:8} x leg · ENVIRONMENT x leg"
 for _b in "" 0 ten; do
   build_ih_policy "own-mixed-contended|INHERITED_RED_MAX_AGE=$_b\n"
   out=$(run_ih --close tRun $IHOVR)
@@ -17242,6 +17246,13 @@ run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
 hit  "$out" "override recorded for 'gates-green'"
 hit  "$(read_ih_facts)" "override · item gates-green · reason One leg red and it is not this build's"
+# TOOL-cFencedWalk-8 AC2: over an all-ENVIRONMENT record under every-red, the hold line names the
+# ENVIRONMENT legs, and the gates-green override is admitted as over an all-INHERITED one.
+build_ih_policy "$IH_PARK"
+out=$(IH_VERDICT=ENVIRONMENT run_ih --close tRun $IHOVR)
+hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:8}, INHERITED or ENVIRONMENT, green at its own commit in a clean checkout: x leg; verdict.blocks=every-red"
+out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
+hit  "$out" "override recorded for 'gates-green'"
 
 # AC7: the out-of-scope abort over a MIXED attribution refuses; over an inherited-only one it proceeds.
 build_ih_policy "$IH_PARK"

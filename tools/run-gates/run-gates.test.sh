@@ -3107,6 +3107,9 @@ check_attr_line "$aeout" "env leg" "ENVIRONMENT · green at R and at its own com
 check_attr_line "$aeout" "own leg" "OWN · green at R and red at its own commit ${_ae_l:0:8}" \
   "TOOL-cFencedWalk-1 AC1/AC2 a red the commit holds reads OWN, graded at R after the first leg's control"
 n=$((n+1))
+printf '%s\n' "$aeout" | grep -qF 'run-gates: a red leg green at R runs once more at its own commit, under its R ceiling' \
+  || { echo "canary: attribution — TOOL-cFencedWalk-8 AC4 the prologue does not print the control's cost"; fail=1; }
+n=$((n+1))
 [ "$(git -C "$AE" worktree list | grep -c .)" = 1 ] \
   || { echo "canary: attribution — TOOL-cFencedWalk-1 AC2 the R worktree outlived a run whose control moved it"; fail=1; }
 aehout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD)
