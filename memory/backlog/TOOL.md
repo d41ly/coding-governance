@@ -592,6 +592,7 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-20](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the roles suite's arms 8 and 31 red on main and on dFreeFlow alike:… |
 | [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-10 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
+| [TOOL-dFurnishedOrders-64](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | THE BREAKER'S REFUSAL ANSWERS NO HANDED ROW.… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |
