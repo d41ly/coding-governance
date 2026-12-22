@@ -35,22 +35,23 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
+| [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
 Records: 12 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dHeldStamp-1.
+Ids no `spec-audit` record has ever named: TOOL-dHeldStamp-1 TOOL-dHeldStamp-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -58,6 +59,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Step | Units | Parallel |
 |---|---|---|
 | 1 | `TOOL-dHeldStamp-1` | no |
+| 2 | `TOOL-dHeldStamp-2` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
