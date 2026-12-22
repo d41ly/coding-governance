@@ -3853,7 +3853,7 @@ say("default", rc == 0 and all(t.count("\n## Trust\n") == 1 and t.index("\n## Re
     and (index["gov-skeptic"]["verifies"], index["gov-builder"]["verifies"]) == (["claim"], []), (rc, out, skeptic, builder))
 sys.path.insert(0, str(kit))
 import roles_lib as lib
-got = [run(tools / "policy" / "policy.py", "get", key) for key in ("roles.trust", "roles.verifier-context")]
+got = [run(next(tools.glob("*/policy.py")), "get", key) for key in ("roles.trust", "roles.verifier-context")]
 say("fallback", got == [(0, value + "\n") for value in lib.ROLE_POSTURE], got)
 (fx / ".governance").mkdir(exist_ok=True)
 (fx / ".governance" / "policy.toml").write_text("[roles]\ntrust = \"witnessed-only\"\nverifier-context = \"warm\"\n",

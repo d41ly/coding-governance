@@ -4,7 +4,7 @@
 
 - **Departs from:** `TOOL-dFurnishedOrders-5@rev-5` [design]
 - **Hand-off:** spec-to-code
-- **Before:** section 4 calls renderIntent's commit-message read the one carrier of the author's reasoning, and S5 withholds that one.
+- **Before:** section 4 names renderIntent's commit-message read the one carrier of the author's reasoning, and S5 withholds that one.
 - **After:** the intent lens's brief in lenses.toml, which gave the same order, now reads what the INTENT block names, so renderIntent is the one carrier under either value, and REVIEW_SHAPE moves to r5.
 - **Cause:** builder discovery
 - **Reason:** with the brief unchanged the intent finder's cold prompt still holds the order, so AC6 could not pass.

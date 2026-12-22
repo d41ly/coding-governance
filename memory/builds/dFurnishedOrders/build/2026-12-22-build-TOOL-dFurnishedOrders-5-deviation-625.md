@@ -5,7 +5,7 @@
 - **Departs from:** `TOOL-dFurnishedOrders-5@rev-5` [design]
 - **Hand-off:** spec-to-code
 - **Before:** the files-touched list names no path under tools/loop.
-- **After:** tools/loop/factories.py writes verifies none into a new role, its fixture ceiling rises by the block's 329 bytes, and the fixture role rows of factories.py and loop_items.py carry the field.
+- **After:** tools/loop/factories.py writes verifies none into a new role, its fixture ceiling rises by the block's size, and the fixture role rows of factories.py and loop_items.py carry the field.
 - **Cause:** builder discovery
 - **Reason:** S1 makes the field required, so a role the factory wrote without it would be an R2 defect the day it is written.
 - **Evidence:** `tools/loop/factories.py#write_role`
