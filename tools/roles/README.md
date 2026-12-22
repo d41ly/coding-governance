@@ -472,6 +472,22 @@ key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn o
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor a forged line inside a framing field.
+THE BATCH (TOOL-dFurnishedOrders-2): the policy key `prompts.batch` says how many tasks one prompt-writer call frames,
+`per-batch`, its default, one step's tasks of one role, or `per-task`, one. Under `per-batch`, `render --role
+gov-prompt-writer --for <role> --item <tag>` with `--unit` given once per unit writes one batch work order: a
+`### input:work-order:<unit id>` block per unit, each the content above for that unit, in one file whose marker carries
+`unit=-`. A unit's spec is the one file under the build's `spec/` folder whose first line defines its id,
+`handoff.resolve_unit_spec`, so `--input spec=` beside several units refuses; every other flag reaches each block alike.
+`handoff.check_batch_bound` refuses, exit 1, a second unit under `per-task` or with no policy kit, a batch with no `--item`,
+one whose role `roles_lib.read_item_matrix` does not list at that item, one of more units than
+`runtime.agents-in-flight`, and one whose matrix or limit nobody answers; one render per unit is always open. The prompt
+writer returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit, in JSON, as every return of
+its template is since that field is a list. THE SPLIT: `render --role <dest> --unit <id> --framed-by <agent id>` finds the
+batch by those heads, `handoff.read_batch_units`, and places that unit's entry alone, each destination's `Framed by:`
+naming the one batch file. First it grades every entry: `handoff.check_batch_tasks` names a unit `dropped`, `invented` or
+`doubled` and an entry of the wrong shape, and each framing field meets the authored-line rule, so one failing entry
+refuses every destination, and the prompt writer is rendered again. WHAT THIS DOES NOT CHECK: that an entry frames its own
+unit's work and not a sibling's.
 THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
@@ -1300,7 +1316,7 @@ key holds.
 | `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
-| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |
+| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text?, tasks:list? |
 | `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, matches:text, index:text, seam:path?, evidence:text |
 | `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |

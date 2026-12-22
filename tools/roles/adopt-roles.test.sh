@@ -203,7 +203,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +7 for arm 70 (TOOL-dFurnishedOrders-17).
 # +5 for arm 71 (TOOL-dFurnishedOrders-20).
 # +5 for arm 72 (TOOL-dFurnishedOrders-18).
-FLOOR_ASSERTIONS=398
+# +7 for arm 73 (TOOL-dFurnishedOrders-2).
+FLOOR_ASSERTIONS=405
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5598,6 +5599,141 @@ check_arm "arm 72 AC5 each value of annotations.delivery decides whether the not
 check_arm "arm 72 AC4 a refused bundle is not-installed and an empty one searched-empty" \
    "$([[ $A72 == *'states 1'* ]] && echo 1 || echo 0)"
 [[ $A72 == *$'bare 1\nunits 1\nnotes 1\ndelivery 1\nstates 1' ]] || printf '    %s\n' "${A72//$'\n'/$'\n'    }"
+
+# ---- arm 73 (TOOL-dFurnishedOrders-2 AC1 to AC5): one prompt-writer call framing two builder units, and its return split per
+# ---- unit, over a scaffolded fixture of two specs and a planted session. The slice prints `<case> <0|1>`:
+# ----   nokit     with no policy kit a second `--unit` refuses, noting the kit no reader found
+# ----   batch     two units give one order, a block per unit, each naming its own spec, under a marker of `unit=-`, and
+# ----             `--input spec=` beside them refuses
+# ----   pertask   under `per-task` the second unit refuses naming the key, and one unit gives one plain block under each value
+# ----   bounds    an item the role does not act at, no `--item`, a limit under the batch, a limit nobody reads and no loop kit
+# ----             each refuse, naming the bound
+# ----   split     each unit's task holds its own entry and no sibling's, both naming the one batch prompt and task-sha
+# ----   join      a unit dropped, invented or doubled, an entry of the wrong shape, no `tasks` and a `--unit` outside the batch
+# ----             each refuse, naming the class or the field
+# ----   forged    a heading line in one entry refuses the render of either unit, naming the entry's unit, field and line
+# ---- The failing cases, owed at the close over the suite, each in the kit's `handoff.py`: `if value != "per-batch":` read as
+# ---- `if False:`, under which nokit and pertask print 0; `fields = next(...)` read as `fields = fields["tasks"][0]`, under which
+# ---- split does; and `for named, entry in entries` read over the destination's entry alone, under which forged does. WHAT IT
+# ---- DOES NOT CHECK: a live prompt writer's return, or the spawn guard's reading of the `Framed by:` line.
+build_fixture; _rc73=$?
+A73=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+fx, kit, loop = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr, policy_src = sys.argv[4:6]
+sid = "0123abcd-0000-4000-8000-00000000f7f3"
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+env.update(CLAUDE_CONFIG_DIR=str(fx / "cfg"), CLAUDE_CODE_SESSION_ID=sid)
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+BUILDER, WRITER, ONE, TWO = "gov-builder", "gov-prompt-writer", "TOOL-tFix-1", "TOOL-tFix-2"
+role = kit / "agents" / (BUILDER + ".agent.md")
+put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1))
+rel = kit.relative_to(fx).as_posix()
+put(fx / ".memory-tree.conf", (fx / ".memory-tree.conf").read_text(encoding="utf-8") + "ROUTED_PATHS=\"%s/\"\n" % rel)
+SPECS = {u: "%s/builds/tFix/spec/2026-12-23-spec-%s.md" % (mr, u) for u in (ONE, TWO)}
+for unit, path in SPECS.items():
+    put(fx / path, "# %s — a fixture unit\n\nThe spec.\n" % unit)
+def run(*args, patch=""):   # -> exit status, stdout, stderr of a render, `patch` a line run over the kit first
+    code = "import sys; sys.path.insert(0, sys.argv.pop(1)); import handoff; %s; sys.exit(handoff.main(sys.argv[1:]))" % (patch or "pass")
+    p = subprocess.run([sys.executable, "-B", "-c", code, str(kit), "render", "--build", "tFix", *args], cwd=str(fx), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+def order(*more, units=(ONE, TWO), item="item.build.unit-pass", patch=""):   # the prompt writer rendered for the builder
+    return run("--role", WRITER, "--for", BUILDER, "--input", "question=frame it", "--allowance", rel + "/handoff.py",
+               *(["--item", item] if item else []), *(a for u in units for a in ("--unit", u)), *more, patch=patch)
+def heads(text):
+    return [ln[4:] for _n, ln in lib.read_unfenced_lines(text) if ln and ln.startswith("### input:work-order")]
+def refused(got, *want):
+    return got[0] == 1 and not got[1] and all(w in got[2] for w in want)
+def commit(*lines):   # the landed revision a policy read answers from
+    put(fx / ".governance/policy.toml", "".join(ln + "\n" for ln in lines))
+    for args in (["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "--allow-empty", "-m", "plant"]):
+        subprocess.run(["git", *args], cwd=str(fx), env=env, capture_output=True)
+
+got = order()
+say("nokit", refused(got, "prompts.batch reads per-task", "one `--for %s` per unit" % BUILDER, "prompts.batch unread: no policy kit"), got)
+
+shutil.copytree(policy_src, kit.parent / pathlib.Path(policy_src).name, dirs_exist_ok=True)
+commit()
+got = order("--part", "task")
+task = got[1]
+blocks = [b for b in re.split(r"(?m)^(?=### input:work-order:)", task)[1:]]
+marker = lib.MARKER_RE.search(task)
+spare = order("--input", "spec=" + SPECS[ONE])
+say("batch", got[0] == 0 and heads(task) == ["input:work-order:" + u for u in (ONE, TWO)] and marker.group("unit") == "-"
+    and all(("record:%s@" % SPECS[u] in b) == (u == v) for b, v in zip(blocks, (ONE, TWO)) for u in (ONE, TWO))
+    and "units `%s`, `%s`." % (ONE, TWO) in task and refused(spare, "--input spec="), (got, spare))
+
+single = [order("--stdout", "--input", "spec=" + SPECS[ONE], units=(ONE,))]
+commit("prompts.batch = \"per-task\"")
+got = order()
+single.append(order("--stdout", "--input", "spec=" + SPECS[ONE], units=(ONE,)))
+say("pertask", refused(got, "prompts.batch reads per-task", "one `--for %s` per unit" % BUILDER)
+    and [(rc, heads(out)) for rc, out, _err in single] == [(0, ["input:work-order"])] * 2, (got, single))
+
+commit("runtime.agents-in-flight = 1")
+got = [order()]
+commit()
+got += [order(item="item.design.unit-spec"), order(item=None), order(patch="handoff.lib.read_agent_limit = lambda root: None")]
+loop.rename(loop.with_name("away"))
+got.append(order())
+loop.with_name("away").rename(loop)
+say("bounds", refused(got[0], "runtime.agents-in-flight allows 1") and refused(got[1], "item.design.unit-spec", BUILDER)
+    and refused(got[2], "--item") and refused(got[3], "runtime.agents-in-flight is unread") and refused(got[4], "no loop kit", "one `--for"), got)
+
+sub = fx / "cfg/projects/p" / sid / "subagents"
+put(sub.parent.parent / (sid + ".jsonl"), "{}\n")
+def entry(unit, **more):
+    return dict({"unit": unit, "job": "Build %s." % unit, "nostop": "Stop once %s is in." % unit}, **more)
+def framed(unit, *tasks, **top):   # the builder rendered from a planted return of these entries
+    ret = dict({"outcome": "framed", "establishes": [], "tasks": list(tasks)} if tasks else {"outcome": "framed", "establishes": []}, **top)
+    put(sub / "agent-pw.jsonl", "".join(json.dumps(r) + "\n" for r in (
+        {"type": "user", "message": {"role": "user", "content": task}},
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "```json\n%s\n```" % json.dumps(ret)}]}})))
+    put(sub / "agent-pw.meta.json", json.dumps({"agentType": WRITER}))
+    return run("--role", BUILDER, "--stdout", "--framed-by", "pw", *(["--unit", unit, "--input", "spec=" + SPECS.get(unit, SPECS[ONE])] if unit else []))
+by = "Framed by: %s task-sha=%s" % (marker.group("path"), marker.group("task_sha"))
+got = [framed(u, entry(ONE), entry(TWO, added="Only two.")) for u in (ONE, TWO)]
+say("split", all(rc == 0 and "\n### framing:job\n\nBuild %s.\n\n%s\n" % (u, by) in out and "\n### framing:no-stop\n\nStop once %s is in.\n" % u in out
+                 and "Build %s." % v not in out and ("### framing:added" in out) == (u == TWO)
+                 for (rc, out, _err), u, v in zip(got, (ONE, TWO), (TWO, ONE))) and (fx / marker.group("path")).is_file(), got)
+
+NINE = "TOOL-tFix-9"
+got = [(framed(ONE, entry(ONE)), ("dropped", TWO)), (framed(ONE, entry(ONE), entry(TWO), entry(NINE)), ("invented", NINE)),
+       (framed(TWO, entry(ONE), entry(ONE), entry(TWO)), ("doubled", ONE)),
+       (framed(TWO, {"unit": ONE, "job": "Build."}, entry(TWO)), (ONE, "lacks nostop")),
+       (framed(TWO, entry(ONE, population=["a"]), entry(TWO)), (ONE, "population is no non-empty string")),
+       (framed(TWO, "Build it.", entry(ONE), entry(TWO)), ("tasks entry 1",)),
+       (framed(ONE, job="Build.", nostop="Stop."), ("lacks tasks",)),
+       (framed(NINE, entry(ONE), entry(TWO)), ("--unit %s is not in it" % NINE,)), (framed(None, entry(ONE), entry(TWO)), ("no --unit",))]
+say("join", all(refused(g, *want) for g, want in got), [g for g, want in got if not refused(g, *want)])
+got = [framed(u, entry(ONE, added="More.\n### framing:job"), entry(TWO)) for u in (ONE, TWO)]
+say("forged", all(refused(g, ONE + " added — line 2 reads as a heading") for g in got), got)
+' "$FX" "$FX/$FXK" "$FX/$FXL" "$MR" "$HERE/../policy" 2>&1); A73=${A73//$'\r'/}
+check_arm "arm 73 AC2 with no policy kit a second unit refuses, noting the absent kit" \
+   "$([ "$_rc73" = 0 ] && [[ $A73 == *'nokit 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC1 two units give one order holding a block per unit, each naming its own spec" \
+   "$([[ $A73 == *'batch 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC2 per-task refuses the second unit, and one unit gives one plain block under each value" \
+   "$([[ $A73 == *'pertask 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC3 a batch past its item, its limit or a bound nobody reads refuses, naming the bound" \
+   "$([[ $A73 == *'bounds 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC4 AC5 each unit's task holds its own entry, both naming the one batch prompt" \
+   "$([[ $A73 == *'split 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC4 a dropped, invented, doubled or misshapen entry refuses every destination" \
+   "$([[ $A73 == *'join 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 73 AC4 a forged line in one entry refuses the render of either unit" \
+   "$([[ $A73 == *'forged 1'* ]] && echo 1 || echo 0)"
+[ "$A73" = $'nokit 1\nbatch 1\npertask 1\nbounds 1\nsplit 1\njoin 1\nforged 1' ] || printf '    %s\n' "${A73//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

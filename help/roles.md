@@ -196,7 +196,7 @@ reference; this page is the short version.
    the prompt writer with that task and the name it prints. `--for` hands it your details under
    `input:question` and the role's whole work order under `input:work-order`: its role text, every input
    it reads, its allowance and its return template. Only `--for` fills that input, and
-   `--input work-order=` is refused. The prompt writer writes nothing. It returns `framed` with `job` and
+   `--input work-order=` is refused. The prompt writer writes nothing. It returns JSON: `framed` with `job` and
    `nostop`, and `population` and `added` where it has them, or a refusal (see "When a role refuses
    its item"). Then
    `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id>` reads that return
@@ -210,6 +210,18 @@ reference; this page is the short version.
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no
    `--framed-by`. Work handed to another session is framed there: see "How work passes to another session".
+
+   Several tasks of one role at one item, such as five spec writers, need one prompt-writer call and not
+   five. The policy key `prompts.batch` decides: `per-batch`, its default, frames them together, and
+   `per-task` frames each alone. For a batch, give the first render `--item <tag>` and one `--unit <id>`
+   per task, and leave `--input spec=` out, because each unit's spec is found in the build's `spec/`
+   folder by the id on its first line. The batch work order holds one `### input:work-order:<unit id>`
+   block per unit, and the prompt writer returns `tasks`, one entry per unit. Then render the role once
+   per unit, each with that one agent id in `--framed-by`: the render splits the return and hands each
+   agent its own entry. The batch is refused, naming the cause, when the role does not act at that item,
+   when it holds more units than `runtime.agents-in-flight`, or when either cannot be read. A return that
+   leaves a unit out, adds one, repeats one or holds a badly formed entry is refused for every unit, and
+   you render the prompt writer again. With no policy kit each unit takes its own three calls.
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input

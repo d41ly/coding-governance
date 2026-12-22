@@ -4,7 +4,7 @@
     python handoff.py render --role <name> --build <slug> [--unit <id>] [--item <tag> [--allowance <path>]...]
                              [--card <path>]
                              [--input <key>=<value>]... [--upstream <rows file>] [--read <key>]...
-                             [--for <role> | --framed-by <agent id>]
+                             [--for <role> [--unit <id>]... | --framed-by <agent id>]
                              [--out <path> | --stdout | --stand-in]
                              [--part full|task]
     python handoff.py facts --build <slug> [--unit <id>] --input <key>=<value>...
@@ -138,6 +138,13 @@ task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `##
 closing with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`, inside the bytes `task-sha`
 covers. The prompt writer's own task is framed by no prompt writer: `--framed-by` on it and `--for` naming it
 refuse.
+THE BATCH (TOOL-dFurnishedOrders-2): under the policy key `prompts.batch` at `per-batch`, its default, `--for <role>`
+with `--unit` given several times hands one `### input:work-order:<unit id>` block per unit, each the content above for
+that unit, its spec found by `resolve_unit_spec`, in one work order whose marker carries `unit=-`. `check_batch_bound`
+refuses one under `per-task` or with no policy kit, with no `--item`, beside `--input spec=`, of a role the item does not
+seat, or of more units than `runtime.agents-in-flight`, and where no loop kit or no limit answers. The prompt writer
+returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit; `--framed-by` with one `--unit` of the
+batch places that unit's entry, once every entry passes `check_batch_tasks` and the authored-line rule.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
@@ -1272,7 +1279,79 @@ def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, car
     return "%s\n\n### allowance\n\n%s\n\n### return\n\n%s\n" % (body, lines, keys.get("return") or "none")
 
 
-def read_framing(root, slug, agent_id):
+def resolve_unit_spec(root, memory_root, slug, unit):
+    """The repo-relative path of the unit's spec (TOOL-dFurnishedOrders-2 S1): the one file under the build's `spec/`
+    folder whose first line defines `unit`, the rule `resolve_build_ledger` reads ids by; None where there is none, and
+    RolesError naming both where two do."""
+    folder = root / memory_root / "builds" / slug / "spec"
+    found = [p.relative_to(root).as_posix() for p in sorted(folder.rglob("*.md"))
+             if lib.load_text(p).startswith("# %s — " % unit)] if folder.is_dir() else []
+    if len(found) > 1:
+        raise lib.RolesError("input:spec — %d files define %s on their first line, %s; one unit keeps one spec"
+                             % (len(found), unit, " and ".join(found)))
+    return found[0] if found else None
+
+
+def check_batch_bound(root, dest, item, units, inputs):
+    """RolesError unless one prompt-writer call may frame every unit of `units` for the role `dest`
+    (TOOL-dFurnishedOrders-2 S1 S2 S5): `prompts.batch` reads `per-batch`, a missing policy kit reading `per-task`; the
+    batch names the `--item` its tasks share; no `--input spec=` stands for several units; `dest` acts at that item by
+    `lib.read_item_matrix`; and the units are no more than `lib.read_agent_limit`. A matrix or a limit nobody answers
+    refuses too, since an unread bound is not the absence of one."""
+    route = "render one `--for %s` per unit, each with its own --unit" % dest
+    unread = []
+    value = lib.read_slot_setting("prompts.batch", root, "per-task", unread)
+    if value != "per-batch":
+        raise lib.RolesError("\n".join(["--unit given %d times: prompts.batch reads %s, so one prompt-writer call frames "
+                                        "one task; %s" % (len(units), value, route)] + ["note — " + ln for ln in unread]))
+    if item is None:
+        raise lib.RolesError("--unit given %d times with no --item: a batch is the tasks one step sends to one role, so "
+                             "pass the --item <tag> they share, or %s" % (len(units), route))
+    if "spec" in inputs:
+        raise lib.RolesError("--input spec= beside %d units: one path is one unit's spec, and each unit's is the file "
+                             "under the build's spec/ folder whose first line defines its id; drop the flag" % len(units))
+    matrix = lib.read_item_matrix(KIT_DIR)
+    if matrix is None:
+        raise lib.RolesError("--unit given %d times: no loop kit resolves to say whether %s acts at %s; %s"
+                             % (len(units), dest, item, route))
+    if not any(item in tags for tags in matrix["roles"].get(dest, {}).values()):
+        raise lib.RolesError("--item %s: %s does not act at that item, so its tasks are no batch of it" % (item, dest))
+    limit = lib.read_agent_limit(root)
+    if limit is None or len(units) > limit:
+        raise lib.RolesError("--unit given %d times: runtime.agents-in-flight %s; %s" % (
+            len(units), "is unread" if limit is None else "allows %d agents at once" % limit, route))
+
+
+def read_batch_units(text):
+    """The unit ids of the batch the prompt writer's task `text` frames (TOOL-dFurnishedOrders-2 S4), in order: one per
+    `### input:work-order:<unit id>` head outside every fence; `[]` for a task framing one unit."""
+    head = "### %s:" % WORK_ORDER_KEY
+    return [line.rstrip()[len(head):] for _n, line in lib.read_unfenced_lines(text) if line and line.startswith(head)]
+
+
+def check_batch_tasks(tasks, units):
+    """One line per defect of a batch's return entries `tasks` against its `units` (TOOL-dFurnishedOrders-2 S4), `[]` where
+    they join: a batch unit with no entry `dropped`, an entry outside the batch `invented`, a unit with two `doubled`;
+    an entry that is no object naming its unit, one lacking `job` or `nostop`, and a framing field that is no non-empty
+    string. `lib.check_return` grades `tasks` as a JSON array and reads no entry."""
+    out, seen = [], []
+    for n, entry in enumerate(tasks, 1):
+        unit = entry.get("unit") if isinstance(entry, dict) else None
+        if not isinstance(unit, str):
+            out.append("tasks entry %d — it is no object naming its unit in `unit`" % n)
+            continue
+        if unit not in units:
+            out.append("invented — %s is no unit of the batch" % unit[:80])
+        elif unit in seen:
+            out.append("doubled — %s has more than one entry" % unit)
+        seen.append(unit)
+        out += ["%s — its entry lacks %s" % (unit[:80], field) for field in ("job", "nostop") if field not in entry]
+        out += ["%s — its %s is no non-empty string" % (unit[:80], field) for field, _head in FRAMING_FIELDS
+                if field in entry and not (isinstance(entry[field], str) and entry[field].strip())]
+    return out + ["dropped — %s is a unit of the batch with no entry" % unit for unit in units if unit not in seen]
+
+
+def read_framing(root, slug, agent_id, unit=None):
     """`(fields, framed_by)` of the prompt writer whose agent id `--framed-by` names (TOOL-dBoundRoles-4 S3):
     its transcript `agent-<id>.jsonl` under the `subagents` folder of the session `resolve_session_file` finds
     with no `--session` (§8 F6), the id admitted only in `PATH_ID_RE`'s shape, as `print_agent_lines` finds one;
@@ -1283,7 +1362,12 @@ def read_framing(root, slug, agent_id):
     field holding a line `lib.check_authored_lines` refuses (TOOL-dBoundRoles-43 S36). `fields` is the return object,
     `framed_by` the `<prompt path> task-sha=<12hex>` of that marker, and the third item the agent transcript's
     path, where a bounded population's full list stays (TOOL-dBoundRoles-23 S3). RolesError naming each failed
-    condition."""
+    condition.
+
+    A BATCH (TOOL-dFurnishedOrders-2 S4): where that work order hands several units, `read_batch_units`', the return
+    carries `tasks` in place of the top-level `job` and `nostop`, `fields` is the entry of `unit`, and a `unit` outside
+    the batch refuses. Every entry is graded, by `check_batch_tasks` and the authored-line rule, whichever unit is
+    rendered, so one failing entry refuses every destination."""
     if not PATH_ID_RE.match(agent_id):
         raise lib.RolesError("--framed-by '%s' is not an agent id of letters, digits, '_' and '-'" % agent_id[:80])
     session, why = resolve_session_file(root, None)
@@ -1323,15 +1407,28 @@ def read_framing(root, slug, agent_id):
     if fields.get("outcome") != "framed":
         raise lib.RolesError("--framed-by %s: the prompt writer returned outcome %s, not framed: %s"
                              % (agent_id, fields.get("outcome"), fields.get("remedy") or "it gave no remedy"))
-    lacking = [f for f in ("job", "nostop") if f not in fields]
+    units = read_batch_units(first)
+    lacking = [f for f in (("tasks",) if units else ("job", "nostop")) if f not in fields]
     if lacking:
-        raise lib.RolesError("--framed-by %s: the prompt writer's framed return lacks %s, which every framing "
-                             "carries" % (agent_id, " and ".join(lacking)))
+        raise lib.RolesError("--framed-by %s: the prompt writer's framed return lacks %s, which every framing%s "
+                             "carries" % (agent_id, " and ".join(lacking), " of a batch" if units else ""))
+    entries = [("", fields)]
+    if units:
+        if unit not in units:
+            raise lib.RolesError("--framed-by %s: %s, and the prompt writer's work order is a batch of %s"
+                                 % (agent_id, "--unit %s is not in it" % unit if unit else "no --unit",
+                                    ", ".join(units)))
+        unjoined = check_batch_tasks(fields["tasks"], units)
+        if unjoined:
+            raise lib.RolesError("--framed-by %s: the prompt writer's tasks do not frame its batch, so no destination is "
+                                 "rendered from them; render the prompt writer again:\n%s" % (agent_id, "\n".join(unjoined)))
+        entries = [(entry["unit"] + " ", entry) for entry in fields["tasks"]]
+        fields = next(entry for entry in fields["tasks"] if entry["unit"] == unit)
     # TOOL-dBoundRoles-43 S36: a framing field is placed unfenced in the hashed task, so before any is placed a
     # line an executor reads as a heading, a fact line, a marker line or a framing line refuses, naming the field
     # and the line, through the authored-line rule a typed input meets
-    forged = [ln for field, _head in FRAMING_FIELDS if field in fields
-              for ln in lib.check_authored_lines(str(fields[field]).replace("\r\n", "\n"), field)]
+    forged = [ln for named, entry in entries for field, _head in FRAMING_FIELDS if field in entry
+              for ln in lib.check_authored_lines(str(entry[field]).replace("\r\n", "\n"), named + field)]
     if forged:
         raise lib.RolesError("--framed-by %s: the prompt writer's return places an executor-shaped line in the task, "
                              "so nothing is rendered:\n%s" % (agent_id, "\n".join(forged)))
@@ -1726,7 +1823,7 @@ def check_memory_reads(root, role, keys):
 
 def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card_arg, inputs, out_path,
                    notes=None, tail="", upstream=None, item=None, allowance=(), for_role=None, framed_by=None,
-                   ranked=True, memory_reads=(), features=()):
+                   ranked=True, memory_reads=(), features=(), batch=()):
     """`(path, text, task_part)` of the prompt file; raises RolesError naming every key that refused.
     The charter library's notes are appended to `notes` when a list is given; `tail` goes before
     the derived name's `.md`; `upstream` is the rows file `--upstream` names, the `upstream:rows` source;
@@ -1747,20 +1844,25 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     `memory_reads` the `--read` keys, measured before anything else and written as a `reads:` list
     (TOOL-dTotalRecall-9 S8), the body of the `### memory` slot (TOOL-dFurnishedOrders-11 S1).
     `features` the order's `feature.` tags, which fill `### instructions` and `### code-notes`: the command passes none,
-    since no reader maps an order to its features yet, and no flag takes one (TOOL-dFurnishedOrders-18 S3)."""
+    since no reader maps an order to its features yet, and no flag takes one (TOOL-dFurnishedOrders-18 S3).
+    `batch` the units of a `--for` render framing several, `unit` then None (TOOL-dFurnishedOrders-2 S1): one
+    `### input:work-order:<unit>` block each, in that order, its spec `resolve_unit_spec`'s, once `check_batch_bound`
+    admits them."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
     build_dir = root / memory_root / "builds" / slug
     if not build_dir.is_dir():
         raise lib.RolesError("the build folder %s does not exist" % build_dir.as_posix())
+    if batch:
+        check_batch_bound(root, for_role, item, batch, inputs)
     # TOOL-dBoundRoles-4 S3 F3: the prompt writer's own task is the driver's details, rendered unframed
     framing, bound = [], lib.FRAME_LIST_BOUND
     if framed_by is not None:
         if role == PROMPT_WRITER:
             raise lib.RolesError("--framed-by %s: %s's own task is its driver's details rendered as they are, "
                                  "and is framed by no prompt writer (TOOL-dBoundRoles-4 F3)" % (framed_by, role))
-        fields, answers, transcript = read_framing(root, slug, framed_by)
+        fields, answers, transcript = read_framing(root, slug, framed_by, unit)
         # TOOL-dBoundRoles-23 S2: no item hands a population lister, so an item's framing carries the population
         if item is not None and for_role is None and "population" not in fields:
             raise lib.RolesError("--framed-by %s: the item %s's work order hands no population lister, so its "
@@ -1797,10 +1899,21 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         values[name], fact_keys[name] = text, key
     # TOOL-dBoundRoles-4 S1: the destination's resolved work order, handed as content keyed by the fixed argv
     # `--for`, NUL, `<role>` over the text, which the renderer composed and no agent typed
-    if for_role is not None:
-        values[WORK_ORDER_KEY] = render_for_work_order(root, memory_root, charter_path, for_role, slug, unit,
-                                                       card_arg, inputs, upstream, item, allowance, features)
-        fact_keys[WORK_ORDER_KEY] = lib.derive_fact_key("cmd", ["--for", for_role], values[WORK_ORDER_KEY])
+    # TOOL-dFurnishedOrders-2 S1: a batch hands one such block per unit, its key and its argv naming the unit
+    for uid in (batch or (unit,)) if for_role is not None else ():
+        key, argv, handed_inputs = WORK_ORDER_KEY, ["--for", for_role], inputs
+        try:
+            if batch:
+                spec = resolve_unit_spec(root, memory_root, slug, uid)
+                key, argv = "%s:%s" % (WORK_ORDER_KEY, uid), argv + ["--unit", uid]
+                handed_inputs = dict(inputs, spec=spec) if spec else inputs
+            values[key] = render_for_work_order(root, memory_root, charter_path, for_role, slug, uid, card_arg,
+                                                handed_inputs, upstream, item, allowance, features)
+        except lib.RolesError as e:
+            if not batch:
+                raise
+            raise lib.RolesError("\n".join("--unit %s: %s" % (uid, ln) for ln in str(e).split("\n"))) from None
+        fact_keys[key] = lib.derive_fact_key("cmd", argv, values[key])
     # PLAY-dOrderedCharter-11 S4: the role's load set and its block's budget, before any card or brief is read;
     # a supplied code block is measured beside it, CR stripped (PLAY-dOrderedCharter-27 S4)
     # TOOL-dBoundRoles-2 S6: the role closes with its never list, its ceiling and its return, the ceiling's
@@ -1862,7 +1975,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     gaps = [ln for ln in gate if ln.startswith("**Load gaps:**")]
     if notes is not None:
         notes.extend(ln for ln in gate if ln not in missing and ln not in gaps)
-    unit_id = unit
+    unit_id = batch[0] if batch else unit
     if unit_id is None:
         fm = lib.FRONT_MATTER_RE.match(lib.load_text(build_dir / "README.md")) \
             if (build_dir / "README.md").is_file() else None
@@ -1877,6 +1990,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     reads = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in keys.get("reads", "").split(",") if x.strip())]
     if not any(k.rstrip("?") == "input:" + CODE_INPUT for k in reads):
         reads.append("input:%s?" % CODE_INPUT)  # the derived optional key every role carries
+    if batch:   # TOOL-dFurnishedOrders-2 S1: one key per unit, where the one work order would stand
+        at = [k.rstrip("?") for k in reads].index(WORK_ORDER_KEY)
+        reads[at:at + 1] = ["%s:%s" % (WORK_ORDER_KEY, uid) for uid in batch]
     # TOOL-dBoundRoles-3 S2: the item's inputs, each read as its native key, so every source either list names is read
     item_keys = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in (declaration or {}).get("inputs") or ()
                                          if isinstance(x, str) and x.strip())]
@@ -2140,6 +2256,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     frame = lib.derive_frame(blocks)
     blocks, fences = [b[1] for b in frame], {i: b[2] for i, b in enumerate(frame) if b[2] is not None}
     opening = ("This handoff is for build `%s`, unit `%s`." % (slug, unit_id) if unit
+               else "This handoff is for build `%s`, and frames one task for each of the units %s."
+               % (slug, ", ".join("`%s`" % uid for uid in batch)) if batch
                else "This handoff is for build `%s`, and names no single unit." % slug)
     # TOOL-dTotalRecall-4 S6: the agent's root, by `builds.agent-root`.
     agent_root = read_agent_root(root, notes)
@@ -2194,7 +2312,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         lib.derive_section_sha(role_sec), lib.derive_section_sha(task_sec))
     # TOOL-dTotalRecall-36 S3: the cause line under the binding, ahead of any load-gaps line
     head = "**Serves:** log %s\n**Caused-by:** %s\n%s\n# %s handoff — %s\n\n%s\n\n" % (
-        unit_id, unit_id, "".join(g + "\n" for g in gaps), role, unit_id, marker)
+        " ".join(batch or (unit_id,)), unit_id, "".join(g + "\n" for g in gaps), role, unit_id, marker)
     return path, head + role_sec + task_sec, marker + "\n\n" + task_sec
 
 
@@ -3838,7 +3956,7 @@ def main(argv):
     r = sub.add_parser("render")
     r.add_argument("--role", required=True)
     r.add_argument("--build", required=True)
-    r.add_argument("--unit")
+    r.add_argument("--unit", action="append", default=[])
     r.add_argument("--item")
     r.add_argument("--allowance", action="append", default=[])
     r.add_argument("--card")
@@ -4027,14 +4145,23 @@ def main(argv):
             if name == "diff" and "\n" in value:
                 ap.error("--input diff is one line")
             inputs[name] = value
-        m = UNIT_RE.match(a.unit or "")
         if not SLUG_RE.match(a.build):
             ap.error("--build '%s' is not a slug of letters" % a.build)
-        if a.unit is not None and not m:
-            ap.error("--unit '%s' does not read <FAMILY>-<slug>-<digits>" % a.unit)
-        if m and m.group(1) != a.build:
-            ap.error("--unit %s carries the slug %s, not the build's %s: a slug mismatch"
-                     % (a.unit, m.group(1), a.build))
+        units = a.unit if a.verb == "render" else [a.unit] if a.unit is not None else []
+        for unit in units:
+            m = UNIT_RE.match(unit)
+            if not m:
+                ap.error("--unit '%s' does not read <FAMILY>-<slug>-<digits>" % unit)
+            if m.group(1) != a.build:
+                ap.error("--unit %s carries the slug %s, not the build's %s: a slug mismatch"
+                         % (unit, m.group(1), a.build))
+            if units.count(unit) > 1:
+                ap.error("--unit %s is given twice" % unit)
+        # TOOL-dFurnishedOrders-2 S1: several units are one prompt-writer call's batch, and no other render's
+        if len(units) > 1 and a.for_role is None:
+            ap.error("--unit is given %d times: only `render --role %s --for <role>` frames several units"
+                     % (len(units), PROMPT_WRITER))
+        batch, a.unit = (tuple(units), None) if len(units) > 1 else ((), units[0] if units else None)
     g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8")
     if g.returncode != 0 or not g.stdout.strip():
         print("handoff: the working directory is in no git repository", file=sys.stderr)
@@ -4189,7 +4316,7 @@ def main(argv):
                                                a.unit, a.card, inputs, out, notes,
                                                lib.STAND_IN_TAIL if a.stand_in else "", a.upstream, item=a.item,
                                                allowance=a.allowance, for_role=a.for_role, framed_by=a.framed_by,
-                                               memory_reads=a.read)
+                                               memory_reads=a.read, batch=batch)
         for line in notes:
             print("handoff: note — %s" % line, file=sys.stderr)
         if not a.stand_in:

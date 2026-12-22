@@ -7878,6 +7878,16 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_batch_bound",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "check_batch_tasks",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_bench",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -31833,6 +31843,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "read_batch_units",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_batched_answer",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -50256,6 +50271,11 @@
       "id": "resolve_unattended_sh",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "resolve_unit_spec",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "resolve_user_state_dir",
