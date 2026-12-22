@@ -3611,6 +3611,7 @@ tools/roles/adopt-roles.test.sh::render51	none	1	2c97cf8dc77e74b56665c3b0e49700c
 tools/roles/adopt-roles.test.sh::render_flip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/adopt-roles.test.sh::run_adopter	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/adopt-roles.test.sh::run_agents23	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/adopt-roles.test.sh::run_agents61	none	1	b7314459ddb2887b501eb40ea30ac4aad07b4d0c	seeded
 tools/roles/adopt-roles.test.sh::run_spawn_guard50	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/roles/adopt-roles.test.sh::write_cut35	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded
 tools/roles/adopt-roles.test.sh::write_fixture_policy	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
@@ -3619,6 +3620,7 @@ tools/roles/check_roles.py::check_roles.check_twin_value	none	1	a052fc6b1c3de8f6
 tools/roles/check_roles.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::read_base_source.run_git	none	1	aadd5f11b0d73df0180b47238c5419fb50b5b345	seeded
 tools/roles/handoff.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/handoff.py::print_agent_lines.read_agent_notices	none	1	b7314459ddb2887b501eb40ea30ac4aad07b4d0c	seeded
 tools/roles/handoff.py::print_agent_lines.resolve_repo_path	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_roster.derive_rank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_shape_line.render_group	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -4084,7 +4086,6 @@ tools/runlog/extract.py::_read_peak_bytes.ProcessMemoryCounters	none	1	a052fc6b1
 tools/runlog/extract.py::_read_result_text	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/extract.py::_read_separator	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/extract.py::_scan_assistant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/runlog/extract.py::_scan_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/extract.py::_scan_user	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/follow_through.py::derive_rate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/follow_through.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4143,6 +4144,7 @@ tools/runlog/runlog.py::cmd_extract	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33
 tools/runlog/runlog.py::cmd_journal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_model	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_narration	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/runlog/runlog.py::cmd_notices	none	1	b7314459ddb2887b501eb40ea30ac4aad07b4d0c	seeded
 tools/runlog/runlog.py::cmd_prose	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_verify	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
