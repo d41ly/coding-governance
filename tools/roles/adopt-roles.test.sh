@@ -4775,7 +4775,8 @@ rc, out, err = run("--check")
 say("silent", rc == 0 and "items unresolved" not in out + err, (rc, out, err))
 shutil.move(str(loop), str(fx / "loop.away"))
 rc, out, err = run("--write")
-say("absent", rc == 0 and all(g == (0, []) for g in read_items().values()) and err.count("items unresolved") == 1, (rc, out, err))
+left = read_items()
+say("absent", rc == 0 and left == {s: (0, []) for s in got} and err.count("items unresolved") == 1, (rc, left, err))
 ' "$FX" "$FX/$FXK" "$FX/$FXL" 2>&1); A66=${A66//$'\r'/}
 check_arm "arm 66 AC4 each agent file lists its own role's items and no other's, and an idle role lists none" \
    "$([ "$_rc66" = 0 ] && [[ $A66 == *'row 1'* ]] && echo 1 || echo 0)"
