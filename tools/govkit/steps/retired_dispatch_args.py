@@ -6,19 +6,26 @@
 `<key>` is `checklist` for `unattended/retire-pass-checklist` and `prebuild` for
 `review-harness/retire-prebuild`, each step's row in its kit's descriptor. `unattended-unit.js` refuses a
 call passing either key. `update` renders the kits' own files; the adopter's code is the adopter's, so
-nothing here writes. The WITNESS exits 0 when no tracked file of the target outside its installed kit
-files, the `files` rows of `.governance/install.json`, still hits, and 1 listing each that does. The UP
-runs the same scan and exits 1 with each hit's remedy, so the walk stops with the work named. The DOWN
-undoes nothing, since the up wrote nothing, and exits 0.
+nothing here writes. The WITNESS exits 0 when no call site of the target still hits, and 1 listing each
+that does. The UP runs the same scan and exits 1 with each hit's remedy, so the walk stops with the work
+named. Both first print one line counting what they scanned and what they left out. The DOWN undoes
+nothing, since the up wrote nothing, and exits 0.
+
+THE POPULATION (TOOL-dFurnishedOrders-25) is the target's tracked files less its installed kit files, the
+`files` rows of `.governance/install.json`, less everything under its memory root, and less every `*.md`:
+a record is frozen and prose quotes a command, so neither is a call site. The memory root is `MEMORY_ROOT`
+of the target's `.memory-tree.conf`, `memory` where the conf or the key is absent; one that is absolute or
+carries a `..` segment refuses before any scan.
 
 A FILE HITS when it names `unattended-unit.js` and spells the key as an object key, quoted or not, or,
 for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`.
 
-Exit 0 no hit or a down, 1 a hit or a target that cannot be read, 2 a usage error.
-WHAT IT DOES NOT CHECK: a key passed through a variable, or a file the target does not track. A record
-quoting the command is a hit like any other file (TOOL-dFurnishedOrders-25 bounds the population).
+Exit 0 no hit or a down, 1 a hit, a refused memory root or a target that cannot be read, 2 a usage error.
+WHAT IT DOES NOT CHECK: a key passed through a variable, a file the target does not track, or an adopter's
+markdown that tells a run to use the per-pass command.
 """
 
+import importlib.util
 import json
 import os
 import pathlib
@@ -26,7 +33,9 @@ import re
 import subprocess
 import sys
 
-SAY = "retired-dispatch-args"
+SAY = "retired_dispatch_args"
+GOV = pathlib.Path(__file__).resolve().parents[1]
+CONF = ".memory-tree.conf"
 HARNESS = "unattended-unit.js"
 PASS_COMMAND = "gotchas.py --for-diff HEAD~1..HEAD"
 #: Each retired key: what the reader is told to do with a file that still passes it.
@@ -35,6 +44,29 @@ REMEDIES = {
     "prebuild": "drop the key; the unit's spec names its bug classes under `### Bug classes`",
 }
 VERBS = ("up", "down", "witness")
+
+
+def load_module(name, path):
+    """A module imported by its path under `name`: the runner's `-I` drops this file's directory from `sys.path`."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def read_memory_root(target):
+    """The target's `MEMORY_ROOT`, read by gov's own memory-tree `parse_conf`; ValueError where it leaves the target."""
+    kit = load_module("upgrade_steps", GOV / "upgrade_steps.py").resolve_kit_dir("memory-tree", "tree_lib.py", GOV)
+    conf, path = {"MEMORY_ROOT": "memory"}, target / CONF
+    if path.is_file():
+        text = path.read_bytes().decode("utf-8-sig", "replace")
+        load_module("gov_tree_lib", kit / "tree_lib.py").parse_conf(text, conf)
+    # the Windows flavour reads both separators and a drive, so one test holds on every node
+    root = pathlib.PureWindowsPath(conf["MEMORY_ROOT"])
+    if root.anchor or ".." in root.parts:
+        raise ValueError("%s: MEMORY_ROOT=%s leaves the target; name a directory inside it" % (CONF, conf["MEMORY_ROOT"]))
+    return root.as_posix()
 
 
 def read_kit_files(target):
@@ -46,19 +78,33 @@ def read_kit_files(target):
     return {str(r["path"]) for r in rows if isinstance(r, dict) and r.get("path")}
 
 
-def scan_retired_args(target, key):
-    """`(path, line number, why)` of the first hit of each tracked file outside the target's kit files."""
+def derive_call_sites(target, memory_root):
+    """`(call sites, tracked, under the memory root, markdown)`: the target's tracked files that may hold a
+    call, sorted, then how many files it tracks and how many each of the two subtractions took, in that order."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     out = subprocess.run(["git", "ls-files", "-z"], cwd=str(target), env=env, capture_output=True, timeout=60)
     if out.returncode != 0:
         raise OSError("git ls-files exited %d: %s" % (out.returncode, out.stderr.decode("utf-8", "replace").strip()))
-    passes = re.compile(r"(?:^|[^A-Za-z0-9_$])[\"']?%s[\"']?\s*:" % re.escape(key))
-    kit_files, hits = read_kit_files(target), []
-    for rel in sorted(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p):
-        path = target / rel
-        if rel in kit_files or not path.is_file():
+    tracked = sorted(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p)
+    kit_files, sites, records, markdown = read_kit_files(target), [], 0, 0
+    for rel in tracked:
+        if rel in kit_files:
             continue
-        text = path.read_bytes().decode("utf-8", "replace")
+        if rel.startswith(memory_root + "/"):
+            records += 1
+        elif rel.endswith(".md"):
+            markdown += 1
+        elif (target / rel).is_file():
+            sites.append(rel)
+    return sites, len(tracked), records, markdown
+
+
+def scan_retired_args(target, key, sites):
+    """`(path, line number, why)` of the first hit of each of the target's call sites."""
+    passes = re.compile(r"(?:^|[^A-Za-z0-9_$])[\"']?%s[\"']?\s*:" % re.escape(key))
+    hits = []
+    for rel in sites:
+        text = (target / rel).read_bytes().decode("utf-8", "replace")
         named = HARNESS in text
         for n, line in enumerate(text.split("\n"), 1):
             if key == "checklist" and PASS_COMMAND in line:
@@ -80,8 +126,12 @@ def main(argv):
         print("%s: down · %s · the up writes nothing, so nothing is restored" % (SAY, key))
         return 0
     try:
-        hits = scan_retired_args(target, key)
-    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        root = read_memory_root(target)
+        sites, tracked, records, markdown = derive_call_sites(target, root)
+        print("%s: scanned %d call site(s) of %d tracked file(s); excluded %d under %s/ and %d markdown"
+              % (SAY, len(sites), tracked, records, root, markdown))
+        hits = scan_retired_args(target, key, sites)
+    except (OSError, ValueError, LookupError, subprocess.TimeoutExpired) as e:
         sys.stderr.write("%s: %s refused · %s\n" % (SAY, verb, e))
         return 1
     for rel, n, why in hits:
