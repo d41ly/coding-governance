@@ -200,8 +200,8 @@
  * (TOOL-dBoundRoles-93) — places it against the
  * payload `cwd`, and judges one in the session's repository with checkRouted on a synthetic `Write` of it, so the route arm, the role arm
  * and step 6b class it exactly as they class an `Edit`. Where the agent's work order, the first
- * `user` record of its transcript, hands an `### allowance` block in its `## Task` section
- * (readWorkOrderAllowance), a target the class admits must also lie under one of its entries
+ * `user` record of its transcript or the prompt file a pointer prompt there names, hands an
+ * `### allowance` block in its `## Task` section (readWorkOrderAllowance), a target the class admits must also lie under one of its entries
  * (checkRoutedEntry, the matcher the product class reads); a `none` allowance admits no repository
  * write. No transcript, no readable first record or no block holds the write to its class alone,
  * with one witness line. `checkShellWrites` is the predicate and its comment is the ONE evaluation
@@ -1951,7 +1951,7 @@ function renderRoleDeny(cls, index, writers, w) {
         : renderMessage('hooks.scratch-guard.role-writer.role', { role: w.agentType, writes: r.writes }, __dirname)
   return renderRefusal('hooks.scratch-guard.role-writer.writer', {
     tool: w.tool, target: w.target, class: cls, writer, index: index.shown,
-    routes: writers.map((n) => `${n}: handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part task`).join('\n'),
+    routes: writers.map((n) => `${n}: handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part pointer`).join('\n'),
     flip: cls === 'spec' ? renderMessage('hooks.scratch-guard.role-writer.spec-flip', {}, __dirname) : '',
   }, __dirname)
 }
@@ -2420,6 +2420,44 @@ const DEVICE_NAME = /^(?:[Nn][Uu][Ll]|[Cc][Oo][Nn]|\/dev\/(?:null|stdout|stderr|
 const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
 
 /**
+ * The `## Task` section: from the first line that is exactly `## Task` to the end of the text, CRLF
+ * folded to LF, or null. The renderer's span (`handoff.py`'s `check` hashes the same bytes). Walked
+ * by line, not by a multiline `$`, which in JS also matches before a lone CR and in Python does not.
+ */
+function extractTaskSection(text) {
+  const t = String(text).replace(/\r\n/g, '\n')
+  let at = 0
+  for (const line of t.split('\n')) {
+    if (line === '## Task') return t.slice(at)
+    at += line.length + 1
+  }
+  return null
+}
+
+/** The first twelve lowercase hex digits of the SHA-256 of a section's UTF-8 bytes. */
+function buildTaskDigest(section) {
+  return require('crypto').createHash('sha256').update(String(section), 'utf8').digest('hex').slice(0, 12)
+}
+
+/**
+ * TOOL-aCountedHours-25 S3: the `## Task` section a pointer prompt's marker names, `{ section, from }`, `from` the
+ * prompt file, read under the checkout above each of <starts> in turn; the first whose digest is the marker's
+ * `task-sha`, so a file edited after the spawn answers nothing. null where none does. Never throws.
+ */
+function readPointedTask(marker, starts) {
+  const path = require('path')
+  for (const start of starts) {
+    const hit = typeof start === 'string' && start ? resolveToplevel(path.resolve(buildNativePath(start))) : null
+    if (!hit) continue
+    const file = path.join(hit.toplevel, marker.path)
+    let section = null
+    try { section = extractTaskSection(require('fs').readFileSync(file, 'utf8')) } catch { section = null }
+    if (section !== null && buildTaskDigest(section) === marker.taskSha) return { section, from: buildComparablePath(file) }
+  }
+  return null
+}
+
+/**
  * S4: the allowance of the work order a role agent was spawned with, read from its transcript, where
  * spawn-guard.js's rule 6 verified the prompt against its prompt file byte for byte. The transcript is
  * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
@@ -2430,14 +2468,18 @@ const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
  * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
  * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
  * a backtick pair around it stripped, and a body reading `none` the empty list.
- * `{ entries, from, marker }` when found, `from` the transcript and `marker` the prompt's first line
- * where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
+ * A pointer prompt (TOOL-aCountedHours-25 S3), one with no `## Task` line whose first line, blank ends trimmed as the
+ * spawn guard trims them, is its one marker, hands no section itself: readPointedTask reads the section of the
+ * marker's file, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and the walk above runs over it.
+ * `{ entries, from, marker }` when found, `from` the transcript, or a pointer prompt's prompt file, and `marker`
+ * the prompt's first line where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
  * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
- * parse (S39), and two or more `### allowance` headings outside every fence, naming the count (S35);
+ * parse (S39), two or more `### allowance` headings outside every fence, naming the count (S35), and a pointer
+ * prompt no file of whose path holds a section of the marker's `task-sha`, naming both;
  * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
  * other file and never throws on a missing one.
  */
-function readWorkOrderAllowance(data) {
+function readWorkOrderAllowance(data, env = process.env) {
   const fs = require('fs')
   const path = require('path')
   const tp = typeof data.transcript_path === 'string' ? data.transcript_path : ''
@@ -2450,7 +2492,7 @@ function readWorkOrderAllowance(data) {
   try { runs = fs.readdirSync(path.join(sub, WORKFLOW_RUNS_DIR)).filter((r) => RUN_ID_RE.test(r)).sort() } catch { runs = [] }
   const file = [path.join(sub, name), ...runs.map((r) => path.join(sub, WORKFLOW_RUNS_DIR, r, name))].find((f) => fs.existsSync(f))
   if (!file) return { why: `no agent transcript ${name} under ${buildComparablePath(sub)}` }
-  const from = buildComparablePath(file)
+  let from = buildComparablePath(file)
   const parts = []
   let fd = null
   let read = 0
@@ -2479,7 +2521,15 @@ function readWorkOrderAllowance(data) {
   const c = d.message && d.message.content
   const prompt = typeof c === 'string' ? c
     : Array.isArray(c) ? c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : ''
-  const walked = [...readUnfencedLines(prompt)]
+  const first = prompt.trim().split(/\r?\n/)[0]
+  let walked = [...readUnfencedLines(prompt)]
+  const marks = extractHandoffMarker(prompt)
+  if (marks.length === 1 && marks[0].line === first && walked.every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')) {
+    const pointed = readPointedTask(marks[0], [env.CLAUDE_PROJECT_DIR, data.cwd])
+    if (!pointed) return { deny: `the prompt in ${from} points at ${marks[0].path}, and no file there holds a ## Task section hashing to ${marks[0].taskSha}, the marker's task-sha, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+    from = pointed.from
+    walked = [...readUnfencedLines(pointed.section)]
+  }
   // TOOL-dBoundRoles-50 S17: a prompt the walk ends inside a fence holds no allowance anyone can read
   const open = walked.find(([, l]) => l === null)
   if (open) return { deny: `a fence opened at line ${open[0]} of the prompt in ${from} is never closed, so its allowance block cannot be read outside a fence and no write of this typed agent is admitted` }
@@ -2497,7 +2547,6 @@ function readWorkOrderAllowance(data) {
     const b = /^- (.+)$/.exec(l)
     if (b) entries.push(b[1].trim().replace(/^`(.*)`$/, '$1'))
   }
-  const first = prompt.split(/\r?\n/)[0]
   return { entries, from, marker: first.startsWith('<!-- gov:handoff') ? first.trim() : '' }
 }
 
@@ -2517,9 +2566,9 @@ function readWorkOrderAllowance(data) {
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
  *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, the
  *        `shell-write.write-gate` refusal around it; a witness is kept
- *     c. readWorkOrderAllowance(data), read once per call: its `deny` (a first record past the bound or
- *        not parsing, two allowance headings outside every fence) → deny naming it (TOOL-dBoundRoles-43
- *        S35, S39); found, and checkRoutedEntry places the target's repo-relative path under none of
+ *     c. readWorkOrderAllowance(data, env), read once per call: its `deny` (a first record past the bound or
+ *        not parsing, two allowance headings outside every fence, a pointer prompt whose file is gone or
+ *        edited) → deny naming it (TOOL-dBoundRoles-43 S35, S39, TOOL-aCountedHours-25 S3); found, and checkRoutedEntry places the target's repo-relative path under none of
  *        its entries → deny naming the allowance and the work order; an empty list admits no target
  *  4. the witnesses step 3b kept, and, where step 3c read no allowance, one naming why, joined on one
  *     line → witness; else null
@@ -2558,7 +2607,7 @@ function checkShellWrites(cmd, data, env) {
       return { deny: renderRefusal('hooks.scratch-guard.shell-write.write-gate', { ...at, refusal: extractRuleLine(verdict.deny)[0].trimEnd() }, __dirname) }
     }
     if (verdict && verdict.witness && !witnesses.includes(verdict.witness)) witnesses.push(verdict.witness)
-    if (allowance === null) allowance = readWorkOrderAllowance(data)
+    if (allowance === null) allowance = readWorkOrderAllowance(data, env)
     if (allowance.deny) return { deny: renderRefusal('hooks.scratch-guard.shell-write.allowance-unread', { ...at, reason: allowance.deny }, __dirname) }
     if (!allowance.entries) continue
     const rel = shown.slice(buildComparablePath(mine.hit.toplevel).length + 1)
@@ -3982,4 +4031,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance,checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

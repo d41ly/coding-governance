@@ -654,6 +654,15 @@
 <!-- slot: route -->
 <!-- slot: author -->
 
+## hooks.spawn-guard.role-handoff.pointer-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.pointer-line -->
+<!-- slot: count -->
+<!-- slot: read -->
+<!-- slot: want -->
+<!-- slot: route -->
+<!-- slot: author -->
+
 ## hooks.spawn-guard.role-handoff.task-sha
 
 <!-- units: message.hooks.spawn-guard.role-handoff.task-sha -->

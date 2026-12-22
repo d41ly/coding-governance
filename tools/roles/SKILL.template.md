@@ -91,12 +91,12 @@ follow it instead.
   hand-out's `nextAction` orders them.
 - A fork goes to the owner through `AskUserQuestion`, never to a park: no mandate delegates it (M3).
 - You write no freeform agent prompt. A direct spawn is an `Agent` call whose `subagent_type` is the
-  role rendered, whose `prompt` is the render's output, unchanged, and whose `description` is the name
+  role rendered, whose `prompt` is the two lines the render prints, unchanged, and whose `description` is the name
   the render prints on stderr after `handoff: description — `; the spawn guard refuses any other.
   While `prompts.author` is `prompt-writer`, its default, a direct spawn is the prompt writer's three
   calls: render the prompt writer with `--for`, spawn it, render the role with `--framed-by` and spawn that:
-  `python {{KIT_DIR}}/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part task`
-  `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part task`
+  `python {{KIT_DIR}}/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part pointer`
+  `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
   The second render reads the prompt writer's return from its transcript, so you retype none of it.
   Under `requesting-worker-rendered` the second line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON

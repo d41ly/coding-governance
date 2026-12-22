@@ -289,15 +289,19 @@ both when `CLAUDE_PROJECT_DIR` is set. Once read, the index is:
   list** — every `Workflow` call is refused as UNARMED.
 
 An `Agent` call passes only when `subagent_type` is an `agent`-true role (a built-in type such as
-`Explore` or `general-purpose` never is), and `prompt`, line endings folded and its ends trimmed, is
-exactly the output of `handoff.py render --role <name> --build <slug> --part task`: ONE
-`gov:handoff` marker line naming that role, blank lines, then the `## Task` section of the file the
-marker's `path` names. The marker is `<!-- gov:handoff role=<slot> build=<slug> unit=<id|->
+`Explore` or `general-purpose` never is), and `prompt`, line endings folded and its ends trimmed, is one of
+the two forms `handoff.py render --role <name> --build <slug>` prints. Under `--part pointer` it is TWO lines:
+the one `gov:handoff` marker line naming that role, and the pointer line, which sends the agent to the file the
+marker's `path` names, from the line its `## Task` starts at (TOOL-aCountedHours-25). Under `--part task` it is
+the marker line, blank lines, then that `## Task` section itself. A prompt holding a `## Task` line is judged as the
+second form, any other as the first, and every check below reads the file under both. The marker is `<!-- gov:handoff role=<slot> build=<slug> unit=<id|->
 item=<item.step.name|-> path=<rel> role-sha=<12hex> task-sha=<12hex> -->`, its fields read by name;
 `item=` is optional, so a marker written before the renderer wrote it is admitted too
 (TOOL-dBoundRoles-17). That path is repo-relative under `builds/<build>/prompts/`; the file must hold
 the same single marker, and its section must hash to the marker's `task-sha`, so a file edited after
-rendering is refused too. A refusal names the first prompt line that differs; resend the file's bytes.
+rendering is refused too. A refusal names the first prompt line that differs, or the pointer line it wanted; resend
+the printed bytes. A pointer is read after the spawn, so a file edited between the admission and the agent's read
+reaches the agent unchecked, and nothing checks that the agent read it.
 Then the role text (TOOL-dBoundRoles-6 S6): the marker's `role-sha` is compared with the `role-sha`
 the index holds for that role, the hash `render_agents.py` writes of the `## Role` section the roles
 kit's `render_role_section` composes, the same section a handoff carries. An index holding no
@@ -640,7 +644,7 @@ strings, refuses every spec and product write, naming the file. Both verdicts al
 agent's write outside the spec and product classes, at step 6b. An index naming no `agent`-true role for a class refuses that class as UNARMED.
 Each refusal names the target, its class, the writer, the roles the index admits, the index, and the
 route to such a role: render its handoff with `handoff.py render --role <name> --build <slug> --part
-task` and pass the output as the prompt of an `Agent` call whose `subagent_type` is that role, or
+pointer` and pass the output as the prompt of an `Agent` call whose `subagent_type` is that role, or
 name the role in its harness's `roles` argument. A spec refusal also names the status flip.
 
 **Its ceiling**, beside the gate's: the main loop's Bash or PowerShell write is never seen, the
@@ -909,12 +913,15 @@ payload's `transcript_path` without `.jsonl` and each id admitted only in the sh
 prompt's `## Task` section, one repo-relative prefix per `- ` bullet, is the allowance: a target
 the class verdict admits is admitted only under one of its entries, matched by `checkRoutedEntry`,
 the one matcher of the `ROUTED_PATHS` grammar the product class reads too. A block reading `none`
-admits no repository write. Only an allowance narrows: a target the class refuses is refused
-whatever the block says. No transcript, no readable first record or no block holds the write to its
+admits no repository write. A pointer prompt holds no section, so `readPointedTask` reads the one in the file its
+marker names, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and takes it only where it
+hashes to the marker's `task-sha`: a file edited or gone since the spawn denies the write, naming the path and the
+digest, so an agent cannot widen its own allowance (TOOL-aCountedHours-25). Only an allowance narrows: a target the
+class refuses is refused whatever the block says. No transcript, no readable first record or no block holds the write to its
 class alone, with one witness line naming `allowance not located` and why.
 
 **The refusal** names the target, the shape that wrote it, the write gate's verdict or the
-allowance it fell outside with the transcript and the work order's marker line, and the remedy's
+allowance it fell outside with the file it was read from and the work order's marker line, and the remedy's
 actor: the driver, which re-scopes the work order or routes the write to a role whose class covers
 it. A throw inside the check refuses a role agent; the main loop, which carries no `agent_type`, is
 never judged by it and meets only the write-target guard and the orientation check.

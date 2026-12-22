@@ -27,8 +27,10 @@
  * (TOOL-dBoundRoles-6 S3); broken refuses both tools; no `agent`-true role refuses every `Agent` call, and
  * an empty `harnesses` list every `Workflow` call, as UNARMED. An `Agent` call is admitted only when
  * its `subagent_type` is an `agent`-true role and its `prompt` is, line endings folded and its ends
- * trimmed, exactly one `gov:handoff` marker line naming that role, blank lines, and the `## Task`
- * section of the file the marker's `path` names under `builds/<build>/prompts/`, that file holding the
+ * trimmed, exactly one `gov:handoff` marker line naming that role, then either blank lines and the `## Task`
+ * section of the file the marker's `path` names under `builds/<build>/prompts/`, or, with no `## Task` line, the
+ * one pointer line `handoff.py render --part pointer` prints, naming that file and the line its section starts at
+ * (TOOL-aCountedHours-25, `renderPointerLine`), every check below reading the file either way; that file holding the
  * same single marker and a section whose SHA-256 prefix is the marker's `task-sha` and whose walk ends
  * outside every fence (TOOL-dBoundRoles-38 S5: a marker or fact line inside a fence is handed content,
  * counted and re-cut by no step, every line read through the hooks kit's `readUnfencedLines`), no typed
@@ -68,7 +70,8 @@
  * the agents a running harness spawns through its own `agent()`, a nested harness call the text scan cannot
  * see (NESTED CEILING below), a session-to-session message, a self-consistent hand-written prompt file whose
  * marker copies the index's `role-sha`, and an index edited by shell, which the write gate's step 5a refuses
- * only to a tool write, all pass it.
+ * only to a tool write, all pass it. So does a prompt file edited between a pointer prompt's admission and the
+ * agent's read of it, and nothing checks that the agent read it.
  *
  * RULE 8 (TOOL-aGuardedEffort-1) — the level a call runs at is the one the effort policy gives its
  * model. Armed by the index's `effort` key, which the roles kit's renderer writes with every level
@@ -219,22 +222,10 @@ function resolveCheckoutRoot(start) {
 // written; the renderer is named by its bare file name in every message.
 const HANDOFF_MARK = 'gov:handoff'
 
-// The `## Task` section: from the first line that is exactly `## Task` to the end of the text, CRLF
-// folded to LF, or null. The renderer's span (`handoff.py`'s `check` hashes the same bytes). Walked
-// by line, not by a multiline `$`, which in JS also matches before a lone CR and in Python does not.
-function extractTaskSection(text) {
-  const t = String(text).replace(/\r\n/g, '\n')
-  let at = 0
-  for (const line of t.split('\n')) {
-    if (line === '## Task') return t.slice(at)
-    at += line.length + 1
-  }
-  return null
-}
-
-// The first twelve lowercase hex digits of the SHA-256 of a section's UTF-8 bytes.
-function buildTaskDigest(section) {
-  return require('crypto').createHash('sha256').update(String(section), 'utf8').digest('hex').slice(0, 12)
+// The second line of a pointer prompt (TOOL-aCountedHours-25), for the marker's `path` and the line of the file its
+// `## Task` starts at. `handoff.py`'s `render_pointer_prompt` prints the same line; a drift refuses the spawn.
+function renderPointerLine(rel, line) {
+  return `Your task is in ${rel}, from line ${line}, its "## Task" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.`
 }
 
 // TOOL-dBoundRoles-13 S4 - a handed fact's line, the roles kit's `FACT_RE` spelled again with the same
@@ -465,6 +456,7 @@ function renderAuthorNote(root) {
 function checkHandoffSpawn(data, index, root) {
   const fs = require('fs')
   const { renderRefusal } = loadMessages()
+  const { extractTaskSection, buildTaskDigest } = loadScratchGuard()
   // TOOL-dBoundRoles-10 S3 - prompts.author, read once per Agent call here, at the rule's start; every rule-6
   // refusal of the call carries the line this read composed as its `author` slot.
   renderAuthorNote(root)
@@ -509,20 +501,30 @@ function checkHandoffSpawn(data, index, root) {
     return renderRefusal('hooks.spawn-guard.role-handoff.file-marker', { path: m.path, count: fileMarks.length, ...deriveSlots() }, __dirname)
   }
   if (section === null) return renderRefusal('hooks.spawn-guard.role-handoff.no-task', { path: m.path, ...deriveSlots() }, __dirname)
-  // F4 (a): the whole prompt is the marker, blank lines and the section — line endings folded, the two
-  // ends trimmed, and each line's trailing whitespace aside. Anything else is a freeform prompt.
+  // F4 (a): the whole prompt is the marker, blank lines and the section, or, holding no `## Task` line, the
+  // marker and the pointer line (TOOL-aCountedHours-25) — line endings folded, the two ends trimmed, and each
+  // line's trailing whitespace aside. Anything else is a freeform prompt.
   const got = ti.prompt.replace(/\r\n/g, '\n').trim().split('\n').map((l) => l.trimEnd())
   const want = section.replace(/\s+$/, '').split('\n').map((l) => l.trimEnd())
   let k = 1
   while (k < got.length && got[k] === '') k++
   if (got[0] !== m.line) return renderRefusal('hooks.spawn-guard.role-handoff.first-line', { read: JSON.stringify(got[0].slice(0, 120)), ...deriveSlots() }, __dirname)
-  for (let j = 0; j <= want.length; j++) {
-    const g = got[k + j]
-    if (j === want.length ? g === undefined : g === want[j]) continue
-    return renderRefusal('hooks.spawn-guard.role-handoff.prompt-line', {
-      line: k + j + 1, path: m.path, prompt: JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120)),
-      file: JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120)), ...deriveSlots(),
-    }, __dirname)
+  if (sent === null) {
+    const pointer = renderPointerLine(m.path, lead + 1)
+    if (got.length !== 2 || got[1] !== pointer) {
+      return renderRefusal('hooks.spawn-guard.role-handoff.pointer-line', {
+        count: got.length, read: JSON.stringify(got.length < 2 ? '(end)' : got[1].slice(0, 120)), want: pointer, ...deriveSlots(),
+      }, __dirname)
+    }
+  } else {
+    for (let j = 0; j <= want.length; j++) {
+      const g = got[k + j]
+      if (j === want.length ? g === undefined : g === want[j]) continue
+      return renderRefusal('hooks.spawn-guard.role-handoff.prompt-line', {
+        line: k + j + 1, path: m.path, prompt: JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120)),
+        file: JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120)), ...deriveSlots(),
+      }, __dirname)
+    }
   }
   const digest = buildTaskDigest(section)
   if (digest !== m.taskSha) return renderRefusal('hooks.spawn-guard.role-handoff.task-sha', { path: m.path, digest, sha: m.taskSha, ...deriveSlots() }, __dirname)

@@ -113,16 +113,16 @@ reference; this page is the short version.
 5. **The prompt writer frames the task: render it with `--for`, spawn it, render the role with `--framed-by`.**
    While the policy key `prompts.author` is `prompt-writer`, its default, a direct spawn of any role
    takes these three calls. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
-   --unit <id> --input question=<your details>`, adding the `--input` values the role reads, and spawn
-   the prompt writer with that task and the name it prints. `--for` hands it your details under
+   --unit <id> --input question=<your details> --part pointer`, adding the `--input` values the role reads, and
+   spawn the prompt writer with the two lines and the name it prints. `--for` hands it your details under
    `input:question` and the role's whole work order under `input:work-order`: its role text, every input
    it reads, its allowance and its return template. Only `--for` fills that input, and
    `--input work-order=` is refused. The prompt writer writes nothing. It returns `framed` with `job` and
    `nostop`, and `population` and `added` where it has them, or a refusal (see "When a role refuses
    its item"). Then
-   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id>` reads that return
-   from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
-   role with that task. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
+   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
+   return from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
+   role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
    `job` and `nostop`; anything else is refused, naming what failed. The role's task then ends with one
    block per field, `### framing:job`, `### framing:population`, `### framing:added` and
@@ -235,11 +235,15 @@ refuses the render, naming the key.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and placeholders -->
   ```bash
-  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part task
+  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part pointer
   ```
 
-  Pass that output, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
-  `gov-builder`. An edited prompt is refused. Pass the name it prints on stderr after
+  It writes the prompt file and prints two lines: the marker line, and a line telling the agent to read
+  its task from that file. Pass those two lines, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
+  `gov-builder`. An edited line, or a word beside the two, is refused. The agent reads the file after the
+  spawn, so leave it alone until the agent is done: an edit before that read reaches the agent unchecked, and
+  one after the spawn refuses the agent's shell writes. For an agent started in another worktree, which does
+  not hold the file, use `--part task`: it prints the whole task, still works, and is passed the same way. Pass the name it prints on stderr after
   `handoff: description — ` as the call's `description`; any other name is refused.
   That `Agent` call also carries `effort`: the role's value in the JSON
   `handoff.py role-efforts --model <id>` prints. A spawn at another level is refused, and the
@@ -554,6 +558,9 @@ keeps it and names it.
   `Framed by:` line naming anything but a prompt writer's work order under the build's `prompts/`
   folder whose marker holds that task-sha. The refusal names the key, its value and the prompt
   writer's three calls: render it with `--for`, spawn it, render the role with `--framed-by`.
+- A changed pointer: an `Agent` call whose prompt holds no `## Task` section and is not exactly the two lines
+  `handoff.py render --part pointer` prints. The refusal shows the line 2 it wanted. Resend those lines, or
+  render again if the prompt file changed.
 - A misnamed spawn: an `Agent` call whose `description` is not the name `handoff.py render` printed.
 - A stale handoff: an `Agent` call whose handoff was rendered from role text other than the text its
   agent type was rendered from. The marker's `role-sha` must equal the `role-sha` the role index

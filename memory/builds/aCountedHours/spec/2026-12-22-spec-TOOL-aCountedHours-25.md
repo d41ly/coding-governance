@@ -1,11 +1,16 @@
 # TOOL-aCountedHours-25 — a direct spawn starts from its marker line and one pointer line
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 1 · closes TOOL-aCountedHours-25
+**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 1 · closes TOOL-aCountedHours-25
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-25-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-25-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-aCountedHours-25-deviation-1.md](../build/2026-12-22-build-TOOL-aCountedHours-25-deviation-1.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-25-deviation-2.md](../build/2026-12-22-build-TOOL-aCountedHours-25-deviation-2.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-25-deviation-3.md](../build/2026-12-22-build-TOOL-aCountedHours-25-deviation-3.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-25-deviation-4.md](../build/2026-12-22-build-TOOL-aCountedHours-25-deviation-4.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-25-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-25-brief.md) | research | TOOL-aCountedHours-26 TOOL-aCountedHours-27 |
 
 <!-- /gen:spec-records -->

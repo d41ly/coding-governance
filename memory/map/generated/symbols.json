@@ -3550,7 +3550,7 @@
     {
       "id": "buildTaskDigest",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "buildTreeKey",
@@ -22795,7 +22795,7 @@
     {
       "id": "extractTaskSection",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "extractTurnAgents",
@@ -30589,6 +30589,11 @@
     },
     {
       "id": "readPaths",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readPointedTask",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -43473,6 +43478,11 @@
       "file": "tools/workflows/check-review-join.js"
     },
     {
+      "id": "renderPointerLine",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
+    },
+    {
       "id": "renderPollDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -45066,6 +45076,11 @@
       "id": "render_pointer",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
+    },
+    {
+      "id": "render_pointer_prompt",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_pointer_row",
@@ -67456,6 +67471,11 @@
       "id": "write_su_record",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sw7_pointer",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "write_sw7_prompt",

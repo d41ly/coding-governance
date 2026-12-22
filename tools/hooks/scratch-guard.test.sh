@@ -1890,6 +1890,30 @@ run_shell_write "BR7-AC5 allowance-out: gov-spec-writer redirects under another 
 write_sw7_transcript 'none'
 run_shell_write "BR7-AC5 a none allowance: the same write under mem/builds/bxFix/spec/ -> deny naming none" 2 "any;;outside the allowance;;none, which admits no repository write" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 run_shell_write "BR7-AC6 allowance-absent: no transcript_path -> allow, one witness naming allowance not located" 0 "one;;allowance not located" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7
+# TOOL-aCountedHours-25 AC7 — write_sw7_pointer <allowance body> <lead>: a prompt file in the payload's checkout holding the
+# work order, and a transcript whose prompt is <lead>, the file's marker and the pointer line, so the allowance is the
+# file's. `edit` widens the block in the file after the spawn, `gone` removes the file. Against the reader at base each
+# deny row is admitted with the not-located witness; with the digest compare cut out the edited row is admitted.
+SG7_PF="$SG_CWD_WT/mem/builds/bxFix/prompts/sw7-pointer.md"
+write_sw7_pointer() {
+  "$TESTPY" -c 'import hashlib,json,os,sys
+d=os.path.join(sys.argv[1],"subagents"); os.makedirs(d,exist_ok=True); os.makedirs(os.path.dirname(sys.argv[4]),exist_ok=True)
+rel="mem/builds/bxFix/prompts/sw7-pointer.md"
+task="## Task\n\n### allowance\n\n"+sys.argv[2]+"\n\n### return\n\nnone\n"
+m="<!-- gov:handoff role=gov-spec-writer build=bxFix unit=TOOL-xFix-20 path=%s role-sha=0123456789ab task-sha=%s -->" % (rel,hashlib.sha256(task.encode()).hexdigest()[:12])
+open(sys.argv[4],"w",encoding="utf-8",newline="\n").write("# a handoff\n\n"+m+"\n\n## Role\n\nYou write.\n\n"+task)
+p=sys.argv[3]+m+"\nYour task is in "+rel+", from line 9, its \"## Task\" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.\n"
+open(os.path.join(d,"agent-a7.jsonl"),"w",encoding="utf-8",newline="\n").write(json.dumps({"type":"user","message":{"role":"user","content":p}})+"\n")' "$SG_TMP_N/sw7sess" "$1" "$2" "$SG7_PF"
+}
+write_sw7_pointer '- mem/builds/bxFix/spec/' ''
+run_shell_write "CH25-AC7 a pointer prompt: a write under the allowance of its prompt file -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+run_shell_write "CH25-AC7 ...and a write outside it -> deny naming the allowance and the prompt file" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/;;prompts/sw7-pointer.md;;gov:handoff" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+write_sw7_pointer '- mem/builds/bxFix/spec/' $'\n\n'
+run_shell_write "CH25-AC7 ...and so under blank lines the spawn guard trims -> deny naming the allowance" 2 "any;;outside the allowance;;prompts/sw7-pointer.md" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+sed 's|^- mem/builds/bxFix/spec/$|&\n- mem/|' "$SG7_PF" > "$TMP/sw7-pointer.edit" && cp "$TMP/sw7-pointer.edit" "$SG7_PF"
+run_shell_write "CH25-AC7 ...its file's allowance widened after the spawn -> deny naming the path and the digest it lacks" 2 "any;;prompts/sw7-pointer.md, and no file there holds a ## Task section hashing to" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+rm -f "$SG7_PF"
+run_shell_write "CH25-AC7 ...its file gone -> deny naming the path and the digest" 2 "any;;prompts/sw7-pointer.md, and no file there holds a ## Task section hashing to" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 # TOOL-dBoundRoles-43 AC35 AC39 — write_sw7_prompt <task body> [truncate] [pad bytes]: the same transcript, its
 # `## Task` body given whole, the prompt padded to the given byte count with a `### spec` block before it, and
 # the first record cut mid-JSON with `truncate`. `allowance-shadowed`: a handed block whose fence quotes a wider
@@ -3405,8 +3429,10 @@ n=$((pass+fail))
 # arms (1 for AC3, 1 for AC5, 2 for AC6), counted by hand under the same rule.
 # MERGED 902 / 947 -> 960 at dWellOiledMachine's reconcile with origin/main 7ed4584d: dSettledFork's 947 and this
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
+# 965 = 960 + 5: TOOL-aCountedHours-25's 5 run_shell_write rows over a pointer prompt (AC7), counted by hand under the
+# same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=960
+FLOOR_ASSERTIONS=965
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

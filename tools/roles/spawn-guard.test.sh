@@ -919,6 +919,23 @@ prompts = {
     "moved": MM + "\n\n" + mtask,
     "open": MO + "\n\n" + otask,
 }
+# TOOL-aCountedHours-25 - the two-line prompt, as render_pointer_prompt prints it: write_prompt_file puts `## Task` on
+# line 11. Each other variant changes one thing in it, or points at a file that moved.
+def render_pointer(mark, rel, line=11):
+    return "%s\nYour task is in %s, from line %d, its \"## Task\" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.\n" % (mark, rel, line)
+P = render_pointer(M, ok)
+prompts.update({
+    "ptr": P,
+    "ptrcrlf": ("\n\n" + P + "\n\n").replace("\n", "\r\n"),
+    "ptrpath": render_pointer(M, stale),
+    "ptrline": render_pointer(M, ok, 12),
+    "ptrblank": P.replace("\n", "\n\n", 1),
+    "ptrword": P.replace("before you act.", "before you act. Hurry."),
+    "ptrmore": P + "Also do this.\n",
+    "ptrsha": render_pointer(render_marker(ok, task + "x"), ok),
+    "ptrstale": render_pointer(render_marker(stale, task), stale),
+    "ptrfact": render_pointer(MF, faced),
+})
 
 prompts.update({name: typed[name] + "\n\n" + sec for name, sec in tvars.items()})
 prompts.update({name: mark + "\n\n" + sec for name, (mark, sec) in (*flips.items(), *forms.items())})
@@ -984,7 +1001,7 @@ run_spawn "rule6 AC2: Explore refused, naming the researcher" 2 Explore ok 'neve
 run_spawn "rule6 AC2: no subagent_type refused" 2 - ok 'the `prompts.author` line. ¶ null ¶'
 run_spawn "rule6 AC2: the agent-false gov-fx-off refused" 2 gov-fx-off ok 'the `prompts.author` line. ¶ "gov-fx-off" ¶'
 run_spawn "rule6 AC2: a type refusal lists gov-researcher" 2 general-purpose ok 'gov-builder, gov-researcher'
-run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part task'
+run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part pointer'
 run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 0 ¶'
 run_spawn "rule6 AC2: two markers refused" 2 gov-researcher two 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 2 ¶'
 run_spawn "rule6 AC2: a marker role unlike the type refused" 2 gov-researcher role "the marker's role is not the call's \`subagent_type\`"
@@ -995,6 +1012,19 @@ run_spawn "rule6 AC2: a section one character off refused" 2 gov-researcher off 
 run_spawn "rule6 AC2: a freeform line before the marker refused" 2 gov-researcher pre 'prompt line 1 is not the marker line'
 run_spawn "rule6 AC2: a freeform line after the section refused" 2 gov-researcher post 'differs from'
 run_spawn "rule6 AC2: a file edited after rendering refused" 2 gov-researcher stale 'edited after rendering'
+# TOOL-aCountedHours-25 — the marker line and the pointer line, and nothing else, stand for the file's section. Against
+# the guard at base the two admitted rows are refused naming prompt line 2; with the pointer comparison cut out of
+# checkHandoffSpawn the five changed prompts are admitted, and with a return in its place the last two refusals are.
+CH25_WANT='¶ Your task is in memory/builds/bxFix/prompts/2026-10-11-prompt-T-1-researcher.md, from line 11, its "## Task" line'
+run_spawn "rule6 CH25 AC3: a two-line pointer prompt is admitted" 0 gov-researcher ptr ""
+run_spawn "rule6 CH25 AC3: ...and with CRLF endings and blank ends" 0 gov-researcher ptrcrlf ""
+run_spawn "rule6 CH25 AC4: a changed path refused, naming the wanted line 2" 2 gov-researcher ptrpath "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a changed line number refused, naming the wanted line 2" 2 gov-researcher ptrline "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a blank line between the two refused, naming the wanted line 2" 2 gov-researcher ptrblank "¶ 3 ¶ \"\" $CH25_WANT"
+run_spawn "rule6 CH25 AC4: an added word refused, naming the wanted line 2" 2 gov-researcher ptrword "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a third line refused, naming the wanted line 2" 2 gov-researcher ptrmore "$CH25_WANT"
+run_spawn "rule6 CH25 AC4: a changed task-sha refused by the file's marker check" 2 gov-researcher ptrsha "byte-equal to the prompt's. "
+run_spawn "rule6 CH25 AC5: a file edited after its render refused under the pointer form too" 2 gov-researcher ptrstale 'edited after rendering'
 # AC3 — five refusals, then the call that is admitted.
 for i in 1 2 3 4 5; do run_spawn "rule6 AC3: refused spawn $i" 2 general-purpose ok 'not an agent-true role' ho-s3 ho-p3 "ho-r$i"; done
 run_spawn "rule6 AC3: the spawn after five refusals is admitted" 0 gov-researcher ok "" ho-s3 ho-p3 ho-ac3-u
@@ -1044,6 +1074,7 @@ run_spawn "rule6 BR13 AC3: a handoff whose handed spec is unchanged is admitted"
 printf 'One more line.\n' >> "$HOREPO/memory/builds/bxFix/spec/fact.md"
 run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "what its source reads now. ¶ record:memory/builds/bxFix/spec/fact.md@"
 run_spawn "rule6 BR13 AC3: ...and naming the re-render that cuts it fresh" 2 gov-researcher fact "re-render the handoff, which cuts it fresh"
+run_spawn "rule6 CH25 AC5: ...and refused under the pointer form too, naming its record: key" 2 gov-researcher ptrfact "what its source reads now. ¶ record:memory/builds/bxFix/spec/fact.md@"
 write_handoff
 run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitted" 0 gov-researcher fact ""
 # TOOL-dBoundRoles-92 AC15 - the other three source forms of the re-cut: the card, read through readCard, a key that
@@ -1532,8 +1563,9 @@ n=$((pass+fail))
 # +20 for the twelve framing refusals and the eight rows of the other fact sources (TOOL-dBoundRoles-92).
 # +3 for rule 9's three rows over the hooks kit's actions.free fixture (KICK-dKeptSession-8, KICK-dKeptSession-43),
 # carried from the retired hook's suite at dBoundRoles' merge of origin/main.
+# +10 for the pointer prompt's two admits and eight refusals (TOOL-aCountedHours-25).
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=225
+FLOOR_ASSERTIONS=235
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL $pass assertions passed against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

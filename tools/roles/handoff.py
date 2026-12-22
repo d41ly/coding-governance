@@ -6,7 +6,7 @@
                              [--input <key>=<value>]... [--upstream <rows file>] [--read <key>]...
                              [--for <role> | --framed-by <agent id>]
                              [--out <path> | --stdout | --stand-in]
-                             [--part full|task]
+                             [--part full|task|pointer]
     python handoff.py facts --build <slug> [--unit <id>] --input <key>=<value>...
     python handoff.py harness-args <harness>
     python handoff.py stage-rows <harness>
@@ -70,6 +70,9 @@ charter row's direction; then the rest of the task at level 6, doc the prompt fi
 kit it renders unranked and prints one `envelope — unarmed` note; a registry that does not read refuses.
 It writes the file under the build's `prompts/` folder, printing its repo-relative path. `--part task` prints
 the marker line, a blank line and the `## Task` section instead; `--stdout` writes nothing and prints.
+`--part pointer` writes the file and prints the two lines a direct spawn passes as its prompt (TOOL-aCountedHours-25):
+the marker line and `render_pointer_prompt`'s line naming the file and where its task starts. With `--stdout`
+it is a usage error, exit 2, since the line would name a file never written.
 Outside `--stand-in` it prints one stderr line after the notes, `handoff: description — <name>`, the
 spawn's name `<build> · <unit> · <workflow>`, the unit part left out with no `--unit`: the `Agent`
 call passes it as `description`, and the hooks kit's spawn guard derives the same name and refuses
@@ -915,6 +918,16 @@ def render_reference_line(rel):
     §4 "The reference line"): the role reads the file itself, and the block's fact line names the blob it was cut at."""
     return ("Handed by reference, not copied: read %s whole before you act on it; the fact key above names the blob "
             "it was cut at." % rel)
+
+
+def render_pointer_prompt(text):
+    """The two-line prompt of a direct spawn, from a prompt file's `text` alone (TOOL-aCountedHours-25): its marker line, then
+    the line sending the agent to the marker's `path` from the file's first `## Task` line on. The spawn guard's
+    `renderPointerLine` spells the second line again, a kit file importing no script of another language."""
+    marker = lib.extract_unfenced_marker(text)
+    line = text.count("\n", 0, TASK_HEAD_RE.search(text).start()) + 1
+    return ("%s\nYour task is in %s, from line %d, its \"## Task\" line, to the end of the file. Read all of it, in as "
+            "many reads as it takes, before you act.\n" % (marker.group(0), marker.group("path"), line))
 
 
 def render_route_line(slug, unit, spec):
@@ -2986,7 +2999,7 @@ def main(argv):
     dest.add_argument("--out")
     dest.add_argument("--stdout", action="store_true")
     dest.add_argument("--stand-in", action="store_true")
-    r.add_argument("--part", choices=("full", "task"), default="full")
+    r.add_argument("--part", choices=("full", "task", "pointer"), default="full")
     fa = sub.add_parser("facts")
     fa.add_argument("--build", required=True)
     fa.add_argument("--unit")
@@ -3129,6 +3142,8 @@ def main(argv):
         except lib.RolesError as e:
             print("handoff: %s" % e, file=sys.stderr)
             return 1
+    if a.verb == "render" and a.part == "pointer" and a.stdout:
+        ap.error("--part pointer names the prompt file, and --stdout writes none")
     inputs = {}
     if a.verb == "facts" and not a.input:
         ap.error("facts: name at least one --input <name>=<value>")
@@ -3311,7 +3326,8 @@ def main(argv):
         path.parent.mkdir(exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
-    shown = task_part if a.part == "task" else (text if a.stdout else path.relative_to(root).as_posix() + "\n")
+    shown = (task_part if a.part == "task" else render_pointer_prompt(text) if a.part == "pointer"
+             else text if a.stdout else path.relative_to(root).as_posix() + "\n")
     sys.stdout.buffer.write(shown.encode("utf-8"))
     return 0
 

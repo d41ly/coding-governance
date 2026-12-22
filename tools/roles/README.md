@@ -127,7 +127,7 @@ wiring moves from the retired hook to the pack through the hooks kit's upgrade s
 ## The handoff renderer
 
 `python handoff.py render --role <name> --build <slug> [--unit <id>] [--card <path>]
-[--input <key>=<value>]... [--upstream <rows file>] [--out <path> | --stdout | --stand-in] [--part full|task]`
+[--input <key>=<value>]... [--upstream <rows file>] [--out <path> | --stdout | --stand-in] [--part full|task|pointer]`
 turns a role and one task
 into the prompt its agent is handed (TOOL-aOrientedCast-2). The file holds the role as `render_role`
 renders it under `## Role`, then `## Task`: one block per key of the role's `reads`, in declared
@@ -395,8 +395,12 @@ item, which carries no `### return` block, nor a lister an item declares, which 
 grades the envelopes: every one opened closes, and their levels never decrease down the `## Role` part
 or the `## Task` part, each failure naming the envelope; it prints each part's levels in order, and a
 file holding no envelope, a prompt record rendered before them, reads `unranked` and passes;
-`--part task` prints the marker and the task section alone, which is what a typed agent spawn
-carries. Outside `--stand-in`, `render` also prints one stderr line, `handoff: description — <name>`,
+`--part pointer` prints the two lines a typed agent spawn carries, the marker and the line sending the agent to the
+written file from its `## Task` line on (TOOL-aCountedHours-25); with `--stdout`, which writes no file, it is a usage
+error. `--part task` prints the marker and the task section alone, which the spawn guard admits too and which an
+agent started in another worktree needs, since that checkout does not hold the file. A pointer leaves one gap a full
+prompt does not: the agent reads the file after the spawn, so an edit between the two reaches it unchecked, and
+nothing checks that it read the file. Outside `--stand-in`, `render` also prints one stderr line, `handoff: description — <name>`,
 after its notes: the spawn's name, `<build> · <unit> · <workflow>` with the role's catalogue
 `workflow`, or `<build> · <workflow>` with no `--unit`. The `Agent` call passes it as `description`,
 and this kit's spawn guard derives the same name from the marker and the role index and refuses
