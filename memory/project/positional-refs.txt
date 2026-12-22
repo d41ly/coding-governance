@@ -19304,15 +19304,7 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/memory-recall/query.py:172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/check_roles.py:51-53	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/roles_lib.py:632	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:43-49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:532	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:535	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:94	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:755	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:808	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:909-913	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	tools/memory-tree/check-memory-hygiene.sh:957	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	tools/runlog/runlog.py:497-564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	handoff.py:412-414	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	handoff.py:417-421	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	roles_lib.py:36-40	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
