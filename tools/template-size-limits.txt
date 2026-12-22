@@ -51,7 +51,7 @@
 coding-governance-agents.template.md	49152
 
 # --- the kickoff engine -------------------------------------------------------------------------
-# 18432 = 18 KiB. It has never moved. The engine rides the same gate as the template because the
+# 18432 = 18 KiB until 2026-12-22, its one movement below. The engine rides the same gate as the template because the
 # script takes its subject as an argument; before this file existed, this number lived as a POSITIONAL
 # in <prefix>/gate-legs.json, which is what made it invisible here and unjustified there.
 #
@@ -60,7 +60,12 @@ coding-governance-agents.template.md	49152
 # cap, and verified it rather than assuming: a positional beats the environment, so
 # `MAX_BYTES=999999` could not lift the engine to 48 KiB. Moving the number here without putting the
 # declaration above the environment would have silently undone that, which the spec audit caught.
-skills/session-kickoff/SKILL.md	18432
+#
+# RAISED 18432 -> 19456 = 19 KiB, 2026-12-22, by TOOL-dFurnishedOrders-1, on this file's four raise terms:
+# the paragraph that has the main session spawn the orientation scout in a sidechain takes the engine to
+# 19014 bytes CR-stripped. Funding it by cutting would take prose other units own, and naming the sidechain
+# only in the role file would leave the main session never spawning it (the unit's spec, section 8 F3).
+skills/session-kickoff/SKILL.md	19456
 
 # --- this repo's own rendered charter -----------------------------------------------------------
 # 64512 bytes. SEEDED FROM THE LANDED MEASUREMENT, not from a projection: the file measured 59847
