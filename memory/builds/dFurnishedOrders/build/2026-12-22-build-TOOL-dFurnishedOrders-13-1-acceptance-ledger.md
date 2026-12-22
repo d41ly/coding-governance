@@ -6,8 +6,8 @@ No merge bar, gate leg, suite or slice of one was run in this pass. The naming l
 
 **Evidences:** TOOL-dFurnishedOrders-13
 - AC1 — `manifest-check.sh --card --append` — with no renderer tracked, exited 0 and stored the not-installed cell on the line after `live —`, over both card stores.
-- AC2 — `manifest-check.sh --card --append` — with a cell in that body, exited 1 naming the not-installed state, and the stored card compared equal to the one before.
+- AC2 — `manifest-check.sh --card --append` — with a `project-map —` cell in that body, exited 1 naming the not-installed state, and the stored card compared equal to the one before.
 - AC3 — `manifest-check.sh --card --append` — with a stub renderer tracked, stored the head and both rows after `live —`, a miss keyed to a lifted row beneath that row, and no cell below `recent —`.
 - AC4 — `manifest-check.sh --card --append` — a body with no cell, one headed `project-map — level 0` and one with two cells each exited 1 naming the expected head, the card unchanged.
-- AC5 — `manifest-check.sh --card --append` — with the cap at the card's bytes without the cell plus the criterion's margin, exited 2 on the cap line, the card unchanged.
+- AC5 — `manifest-check.sh --card --append` — with `CARD_CAP_BYTES` at the card's bytes without the cell plus the criterion's margin, exited 2 on the cap line, the card unchanged.
 - AC6 — `grep -n` — printed the cell's lines of `gov-orienter.agent.md` and of the engine's Step 5.
