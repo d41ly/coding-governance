@@ -212,3 +212,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T13:17:10Z draw · re-dispatch · TOOL-dFurnishedOrders-7 · 31/124 · 20261222T131710Z-522c08
 
 2026-12-22T13:17:10Z dispatch · item 3134953b TOOL-dFurnishedOrders-7 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/roles.md tools/memory-tree/backlog.py tools/memory-tree/gen_build_index.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json .claude/roles.json
+
+2026-12-22T13:31:33Z dispatch · item cea21faf TOOL-dFurnishedOrders-14 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/answered-calls.js tools/roles/spawn-guard.js tools/roles/README.md tools/roles/adopt-roles.test.sh tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/hooks/README.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T13:31:37Z brief · item TOOL-dFurnishedOrders-14 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md

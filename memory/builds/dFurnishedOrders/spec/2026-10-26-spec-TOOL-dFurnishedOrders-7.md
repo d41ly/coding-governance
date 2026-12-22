@@ -28,6 +28,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-deviation-737.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-deviation-737.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-deviation-738.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-deviation-738.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-red-fix-14.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-red-fix-14.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-7-red-fix-15.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-red-fix-15.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-widen-14.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-widen-14.md) | widen | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-widen-15.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-widen-15.md) | widen | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-7-widen-16.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-7-widen-16.md) | widen | — |
@@ -41,6 +42,7 @@
 | [2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md) | journal | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md) | research | TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-15 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-7-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-7-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
