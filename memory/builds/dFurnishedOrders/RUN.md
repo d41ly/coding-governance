@@ -195,3 +195,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T12:10:29Z draw · re-dispatch · TOOL-dFurnishedOrders-24 · 28/124 · 20261222T121029Z-c61760
 
 2026-12-22T12:10:29Z dispatch · item 2fe9120f TOOL-dFurnishedOrders-24 · reason tools/roles/handoff.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md memory/builds/dFurnishedOrders/build memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-24.md tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/roles_lib.py memory/map/generated/symbols.json
+
+2026-12-22T12:21:19Z dispatch · item ea168e86 TOOL-dFurnishedOrders-47 · reason tools/govkit/selftest.py tools/run-gates/selftest-budgets.txt memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-47.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T12:21:22Z brief · item TOOL-dFurnishedOrders-47 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
