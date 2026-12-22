@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0209@97727c41 whole
 
@@ -59,11 +59,13 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
   gains `instructions`: `filled` when a unit is added, `searched-empty` when the
   feature part is armed and adds none, `not-installed: <why>` when it reports `unarmed`, the order
   carries no feature, or no playbook kit resolves. Observed by AC2 and AC3.
-- **S3** — The order's features. `render_handoff` passes `features=()` until dLinkedLibrary's house
-  index lands and hands an item's feature tags; the hand-over is that index's reader filling the
-  argument, and no flag lets a caller type features in its place. With none, S2 renders
-  `not-installed: no feature tags for this order; dLinkedLibrary's house index hands them`. Observed by
-  AC3.
+- **S3** — The order's features. `render_handoff` passes `features=()`, since nothing maps an order to
+  its feature tags at `e8a857f6c9`: `tools/roles/handoff.py` names no feature, and dLinkedLibrary's
+  landed house index, `tools/codebase-map/house_index.py`, describes a whole tree and takes no item. It
+  prints a `feature.<name>` tag only for a reuse entry, and this repository tracks no `*.reuse.toml`
+  file, so here it prints none. A later reader that maps an item's seed to its features fills the argument, and
+  no flag lets a caller type features in its place. With none, S2 renders `not-installed: no feature
+  tags for this order; no reader maps an order to its features yet`. Observed by AC3.
 - **S4** — The code notes from the bundle. `read_code_notes(root, features)` in `handoff.py` returns
   the `(rows, rest)` pair TOOL-dFurnishedOrders-11's `render_code_notes_slot(rows, rest)` renders into
   `### code-notes` under its `CODE_NOTES_BYTES` cap: for each feature in order it runs
@@ -86,13 +88,14 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
   `### code-notes` block. Observed by AC5.
 - **S6** — The docs. `tools/roles/README.md`'s handoff section and `help/roles.md`'s "How a task
   reaches an agent" name the `### instructions` and `### code-notes` blocks, the three delivery values
-  and the dLinkedLibrary hand-over. Observed by AC6.
+  and that no reader hands an order its feature tags yet. Observed by AC6.
 
 ## 3. Non-goals (OUT)
 
-- Registering the `feature` namespace, the `gov:feature` and `gov:note` annotations and the house index
-  that maps an item's seed to its features: dLinkedLibrary's. This unit reads the selector and the
-  features once they exist and builds neither.
+- Registering the `feature` namespace and the `gov:feature` and `gov:note` annotations:
+  dLinkedLibrary's. This unit reads the selector and builds none of them.
+- The reader that maps an item's seed to its features. The landed house index is not one, and no unit
+  of this build or of dLinkedLibrary specs it. This unit takes the features once a reader hands them.
 - The bundle verb, its fold and its inline budget semantics: PLAY-dOrderedCharter-25. The load-set
   deriver, its other selectors and its refusals: PLAY-dOrderedCharter-11.
 - The code-notes slot's head, `render_code_notes_slot`, its 2 KB cap and `derive_slot_cut`:
@@ -108,7 +111,7 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the one renderer of the `### instructions` and `### code-notes` state lines
 - **consumes-from** external — PLAY-dOrderedCharter-11 S1's `derive_load_set` and its `derive` verb; PLAY-dOrderedCharter-25 S1 and S3's `gov_tag.py bundle --inline --bytes`; PLAY-dOrderedCharter-19 S2's `namespaces.toml`; TOOL-dBoundRoles-3 S1's `--item`; TOOL-dBoundRoles-23 S1's `FRAME_SLOTS`
 - **consumes-from** external — TOOL-dLinkedLibrary-20 S1: `role = "selects"` on the `feature` row of `tools/playbook/namespaces.toml`, which arms S1's feature part through `tools/playbook/load_sets.py#check_selector_armed`; dLinkedLibrary is this build's parent by E4
-- **hands-off** external — dLinkedLibrary: handing each order's feature tags to `render_handoff`, which arms S1 to S4 with no change here
+- **hands-off** external — a later reader, specced by no unit at `e8a857f6c9`: handing each order's feature tags to `render_handoff`, which arms S1 to S4 with no change here
 - **hands-off** `TOOL-dFurnishedOrders-29` — the instructions slot and its readers, which unit 29 S26 holds once in `ORDER_SLOTS` and S24 bounds (ids 10, 57)
 
 ## 4. Design
@@ -117,7 +120,7 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
 
 ```
 render_handoff --item <tag>
-  features = ()                                    S3: dLinkedLibrary fills this
+  features = ()                                    S3: nothing fills this yet
   render_order_instructions(root, role, item, features)
     load_sets.py derive --reader <role> --item <tag> [--feature <t>]...
       -> the feature part: unit tags | "unarmed — feature.*: <why>"
@@ -135,7 +138,7 @@ render_handoff --item <tag>
 ```
 ### instructions
 
-slot instructions · not-installed: no feature tags for this order; dLinkedLibrary's house index hands them
+slot instructions · not-installed: no feature tags for this order; no reader maps an order to its features yet
 
 ### code-notes
 
@@ -172,8 +175,8 @@ None stored. A work order rendered before this unit carries neither block.
 
 ### Rollout
 
-Live at landing; both blocks read `not-installed` until dLinkedLibrary lands, and arm with no change
-here when its reader hands features.
+Live at landing; both blocks read `not-installed` until a reader hands an order its feature tags, and
+arm with no change here when one does. The landed house index maps no order to a tag.
 
 ### Files touched (estimate)
 
@@ -186,10 +189,11 @@ here when its reader hands features.
 
 ### Alternatives rejected
 
-- **A `--feature` render flag the driver types.** It has the driver type what the house index derives,
+- **A `--feature` render flag the driver types.** It has the driver type what a reader should derive,
   the `[derive]` rule's defect, and adds a public flag no clause names.
 - **The order's features derived now from the tag index's `feature` rows whose sites meet the seed.**
-  That is the house index's relation, dLinkedLibrary's mechanism, which the brief forbids building here.
+  That is the relation from a seed to its features, a mechanism of its own, which the brief forbids
+  building here.
 - **A running budget split across features here.** It is a second cut beside unit 11's
   `derive_slot_cut`, two rules for one cap.
 
@@ -224,8 +228,8 @@ here when its reader hands features.
   fixture: TOOL-dFurnishedOrders-8's slice rendering, built before this unit's pass in build order.
 - **AC3** — When `python handoff.py render --role gov-builder --build tFix --unit TOOL-tFix-1 --item
   item.build.unit-pass --stdout` runs in a scratch adopter, its `## Task` holds `### instructions` with
-  `slot instructions · not-installed: ` naming dLinkedLibrary, and `### code-notes` with
-  `slot code-notes · not-installed: `.
+  `slot instructions · not-installed: ` saying no reader maps an order to its features yet, and
+  `### code-notes` with `slot code-notes · not-installed: `.
   Red when: either block is absent or reads `searched-empty`, so a role reads "nothing applies" from a
   selector nobody armed.
 - **AC4** — When `python -c` calls `handoff.read_code_notes` with two planted features whose
@@ -253,13 +257,15 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
 
 ## 8. Open questions
 
-- **F1 — Where does a work order's feature list come from before dLinkedLibrary lands?** Options:
-  (a) nowhere: `render_handoff` passes none and both blocks read `not-installed`, the house index's
-  reader filling the argument at its landing; (b) derived now from the tag index's `feature` rows whose
-  sites meet the item's seed; (c) a `--feature` render flag. (b) builds the house index's relation,
-  a later build's mechanism the packet's Non-goals keep out; (c) has a caller type what the design
+- **F1 — Where does a work order's feature list come from before a reader hands one?** Options:
+  (a) nowhere: `render_handoff` passes none and both blocks read `not-installed`, a later reader
+  filling the argument at its landing; (b) derived now from the tag index's `feature` rows whose
+  sites meet the item's seed; (c) a `--feature` render flag. (b) builds the relation from a seed to its
+  features, a mechanism the packet's Non-goals keep out; (c) has a caller type what the design
   derives and adds a public surface no clause names, veto 2. RESOLVED (agent, 2026-10-26, delegated):
-  (a), rung 3, the clause's own "once dLinkedLibrary arms that selector". widens: none · relaxes: none
+  (a), rung 3, the clause's own "once dLinkedLibrary arms that selector". widens: none · relaxes: none.
+  Re-cited 2026-12-22: the fork named dLinkedLibrary's house index as that reader; the index landed
+  and maps no order to a feature tag, so the reader is unassigned and (a) stands.
 - **F2 — Who arms `feature.*`, dLinkedLibrary or dTotalRecall?** The night pass says dTotalRecall
   registers the namespace (night-pass.md:268-269) and PLAY-dOrderedCharter-25 §3 repeats it; the
   clause says dLinkedLibrary. RESOLVED (agent, 2026-10-26, delegated): the clause, rung 1; S1 keys on
@@ -298,6 +304,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
   matching TOOL-dFurnishedOrders-8 S4 at its rev-3 (row 35); nothing else moved.
 - rev-4 · 2026-12-03 · §2 S2 · §4 · §7 · §10 · `render_handoff` cited by symbol, `### instructions` placed in the `boundaries` slot beside `### allowance`, the slot's one block as built, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 43, 44.
 - rev-5 · 2026-12-04 · §2 S1, §3 Edges, §8 F2 · the `feature` row's `role = "selects"` is consumed from TOOL-dLinkedLibrary-20 S1 of the parent dLinkedLibrary, read by `tools/playbook/load_sets.py#check_selector_armed`, by a consumes-from external edge, the hands-off keeping only the order's feature tags, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation `2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612`, rows 11.
+- rev-6 · 2026-12-22 · §2 S3 S6, §3 Non-goals and Edges, §4 The flow, The blocks, Rollout and Alternatives rejected, §6 AC3, §8 F1 · corrected against the code at `e8a857f6c9`: the landed house index maps no order to a feature tag and nothing else does, so the stand-in line's reason is that no reader maps an order to its features yet; no fork's decision moved; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.
 
 ## 10. Reuse audit
 

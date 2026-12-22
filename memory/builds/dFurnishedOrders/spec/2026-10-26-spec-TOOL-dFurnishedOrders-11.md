@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer
 
-**Status:** DEFERRED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-8 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0202@504bb58f whole
 **Carries:** node:policy-key.retrofit.slot-bytes
@@ -21,6 +21,9 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md) | research | TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-46 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-11-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-11-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -31,10 +34,11 @@ The work order's memory slices, code-notes slot and legacy slot, each under its 
 own answer (systems `[cross]`), the legacy slot in its four states and capped by
 `retrofit.slot-bytes`, the memory slices rendering "not installed" until dTotalRecall's section
 extractors and `record show` land, and the reuse scout's house index handed first, as a pointer or
-not at all as `roles.orientation.house-index` says, rendering "not installed" until dLinkedLibrary's
-house index lands, each value seen on a planted work order. Today `render_handoff`
-(`tools/roles/handoff.py:312`) renders no slot of any kind; the only absent-input line is
-`Not supplied, optional:` (`:412-414`).
+not at all as `roles.orientation.house-index` says, each value seen on a planted work order.
+dLinkedLibrary's index has landed (`tools/codebase-map/house_index.py`), so that slot reads "not
+installed" only where an install lacks the program or its run fails. Today
+`tools/roles/handoff.py#render_handoff` renders none of these four slots, and the scout's role text
+has the scout run the index program itself.
 
 ## 2. Scope (IN)
 
@@ -62,10 +66,20 @@ house index lands, each value seen on a planted work order. Today `render_handof
   in a subprocess; a seed that prints `unarmed — <source>: <why>`, or a work order naming no item,
   renders `not-installed` with that reason. Observed by AC3 and AC4.
 - **S4** — The house index, `### house-index`, in the reuse scout's work order only
-  (`gov-reuse-scout`), as `roles.orientation.house-index` says: under `handed` and `pointer` the
-  block is the first block of `## Task` after its opening line, and renders `not-installed:
-  dLinkedLibrary's house index has not landed (delivery <value>)`; under `off` there is no block.
-  `render_house_index_slot` in `roles_lib.py`. Observed by AC5.
+  (`gov-reuse-scout`), as `roles.orientation.house-index` says. `read_house_index_slot(root)` in
+  `tools/roles/handoff.py` returns the block, rendered through `render_slot`, or None:
+  - `handed`: `filled`, its body the whole output of a bare `house_index.py` run, inside
+    `render_handed_fence` (§4 "The house index").
+  - `pointer`: `filled`, its body the one line `python <kit>/house_index.py`, `<kit>` the resolved kit
+    relative to the repository root. The program is not run.
+  - `off`: no block, and the program is not run.
+
+  Under `handed` and `pointer`, an install whose codebase-map kit holds no `house_index.py` renders
+  `not-installed: no codebase-map kit holds house_index.py in this install`. Under `handed`, a run that
+  refuses, prints nothing or passes `HOUSE_INDEX_BOUND_S` renders `not-installed: <why>`. The block is
+  the first of the frame's `material` slot (§4 "The blocks"). The scout's role text changes with it, so
+  the scout reads a handed index and runs the program only where none was handed (§4 "The scout's role
+  text"). Observed by AC5.
 - **S5** — The cut: `derive_slot_cut(rows, cap, rest)` in `roles_lib.py`, keeping whole rows in order
   while the kept bytes plus the cut line stay within `cap`, then one line `… <n> row(s) past <cap> B:
   <rest>`, `rest` naming where the remaining rows are read. Rows past a cap are left to that reader
@@ -78,8 +92,9 @@ house index lands, each value seen on a planted work order. Today `render_handof
   then means only that no policy kit was found, and only then does each read `1024` and `handed`,
   with that read's note naming the fallback. Observed by AC4 and AC5.
 - **S8** — The docs: `help/roles.md` "How a task reaches an agent" (`:13-27`) names the four slots,
-  their states and the two keys; `tools/roles/README.md`'s handoff section names the renderers.
-  Observed by AC7.
+  their states and the two keys; `tools/roles/README.md`'s handoff section names the renderers;
+  `help/reuse.md` "What the scout returns" says where the scout's index comes from under each value of
+  `roles.orientation.house-index`. Observed by AC7.
 - **S9** — The ledger's verbs in the memory-tree copy. The CLI of `tools/lib/legacy_ledger.py`,
   `_print_finding`, `cmd_read`, `cmd_compare`, `cmd_carry` and `main`, moves inside that file's
   `legacy_ledger_py` block, so `tools/memory-tree/legacy_ledger.py` carries it byte-identical under the
@@ -101,9 +116,10 @@ house index lands, each value seen on a planted work order. Today `render_handof
 - The legacy ledger, its registrations and its rows: TOOL-dWitnessedBar-13's, beyond S9's carry of
   its CLI into the memory-tree copy and the `registrations` verb. Draining the rows is the builder's
   pass, not the renderer's.
-- The house index and the map it carries for the reuse scout
-  (`memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-project-map.md:624`):
-  dLinkedLibrary's, which has no spec. This unit renders the stand-in only.
+- The house index's sections, ranking and byte ceiling: TOOL-dLinkedLibrary-2's, landed. This unit
+  hands its output unchanged. The map the design has that index carry for the reuse scout
+  (`memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-project-map.md:624`) is not
+  among the landed `SECTIONS`, and this unit adds none.
 - The `map`, `code`, `problems` and `bug-classes` slots: units 12, 17, 20 and 4.
 - A catalogue row: both keys have one (`tools/policy/catalogue.toml:1386`, `:1548`).
 
@@ -112,8 +128,8 @@ house index lands, each value seen on a planted work order. Today `render_handof
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the one renderer of a slot's head and state line, whose closed state set S6 extends with `not-seeded`
 - **hands-off** `TOOL-dFurnishedOrders-18` — `### code-notes`, the slot, its 2 KB cap and `render_code_notes_slot`, which unit 18 fills from the tag's bundle as `annotations.delivery` says
 - **hands-off** `TOOL-dFurnishedOrders-17` — `derive_slot_cut`, the whole-row cut unit 17 applies to the `code` slot under `memory.code-budget`
-- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), landed as `tools/memory-tree/record_find.py`, `gov_record.py show|budget` and the `reads:` list of `tools/roles/handoff.py#render_handoff`; TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI), landed as `tools/lib/legacy_ledger.py` and its memory-tree copy, which S9 widens; TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S3 (the `--item` flag naming the item a seed is resolved for); an absent source is this unit's `not-installed` state
-- **hands-off** external — TOOL-dTotalRecall-9 S8 writes its `reads:` list as the body of `### memory`; dLinkedLibrary's house index fills `### house-index` and carries the map for the reuse scout
+- **consumes-from** external — TOOL-dTotalRecall-9 S5 and S8 (`record show`, the `reads:` list), landed as `tools/memory-tree/record_find.py`, `gov_record.py show|budget` and the `reads:` list of `tools/roles/handoff.py#render_handoff`; TOOL-dWitnessedBar-13 S1, S2, S8 and S10 (the legacy ledger, its memory-tree copy and its CLI), landed as `tools/lib/legacy_ledger.py` and its memory-tree copy, which S9 widens; TOOL-dPlacedRequest-8 S4 (`resolve_item_seed`), TOOL-dBoundRoles-17 S3 (the `--item` flag naming the item a seed is resolved for); TOOL-dLinkedLibrary-2 S2 to S4 (the house index), landed as the bare run of `tools/codebase-map/house_index.py`, which S4 hands; an absent source is this unit's `not-installed` state
+- **hands-off** external — TOOL-dTotalRecall-9 S8 writes its `reads:` list as the body of `### memory`
 - **hands-off** `TOOL-dFurnishedOrders-29` — the legacy slot's seed, its two key reads and its ledger read, which unit 29 S10, S9, S6, S8 and S24 settle (ids 30, 16, 29, 27, 26, 57)
 
 ## 4. Design
@@ -125,9 +141,14 @@ house index lands, each value seen on a planted work order. Today `render_handof
 
 This handoff is for build `tFix`, unit `TOOL-tFix-1`.
 
-### house-index            <- gov-reuse-scout only, first, unless the key is off
+### house-index            <- gov-reuse-scout only, first of the material slot, unless the key is off
 
-slot house-index · not-installed: dLinkedLibrary's house index has not landed (delivery handed)
+slot house-index · filled
+
+<fence>
+# House index — <tree> at <sha8>
+…
+<fence>
 
 ### input:question
 …
@@ -147,8 +168,68 @@ tools/roles/handoff.py · sh-hygiene 3 · encoding 1
 … 4 row(s) past 1024 B: the rest in <the population's ledger at its home>
 ```
 
-The slot blocks follow the `reads` blocks and precede the charter blocks, inside `## Task`, so the
-marker's `task-sha` covers them (`handoff.py:417-421`). Each head is J4's, spelled once.
+`render_handoff` appends each block with a slot of `tools/roles/roles_lib.py#FRAME_SLOTS`, and
+`derive_frame` sorts them by it. The sort is stable, so blocks of one slot keep the order they were
+appended in. All four blocks take the slot `material`:
+
+- `### house-index` is appended before the loop over the role's `reads`, so it is the first `material`
+  block and the first content the scout is handed. Only the frame's `role` blocks can precede it:
+  `### item` under `--item` and `### framing:job` under `--framed-by`, which state the job and hand no
+  material. In an order cut with neither, it is the first block after the opening.
+- `### memory`, `### code-notes` and `### legacy` are appended in that order where the `reads:` list is
+  appended today. They close the `material` slot, after the `reads` blocks, the cited policy keys and
+  `### inputs`, and before the `boundaries` blocks, `### allowance` and `### bug-classes` among them.
+
+All of them sit in `## Task`, so the marker's `task-sha` covers them. The task carries no charter block:
+the charter rides in the agent file. Each head is J4's, spelled once.
+
+### The house index
+
+**The run.** `read_house_index_slot` resolves and runs the program as
+`tools/roles/handoff.py#read_reuse_slot` does: `resolve_kit_dir("codebase-map", "house_index.py",
+KIT_DIR)`, `sys.executable`, the repository root as the working directory, every `GIT_` variable left
+out, stdin closed. It passes no argument. `<why>` is the last stderr line, else `exit <n>`, else
+`house_index.py printed nothing`, else `house_index.py passed its <n> s bound`.
+
+**The bound.** `HOUSE_INDEX_BOUND_S = 180`, a constant of `handoff.py`, PINNED 2026-12-22. Two bare
+runs over this repository at `e8a857f6c9`, on a busy node, took about
+60 s and 63 s (PINNED 2026-12-22), and `CHECKER_BOUND_S` is 30 s (PINNED at the same commit), so under
+that bound each run would expire and the slot would never fill. About three times the slower run leaves
+room for a slower node, and a hung run still ends as `not-installed` with its reason instead of holding
+the render. A caller's own timeout on the render has to exceed this bound. When
+TOOL-dFurnishedOrders-29 S24 moves the slot subprocesses into `run_slot_reader`, this call passes
+`HOUSE_INDEX_BOUND_S` as its `bound`, since that reader's own default is `CHECKER_BOUND_S`'s value.
+
+**The body.** The index opens `# House index` and carries `##` and `###` headings, which would read as
+blocks of the order or end `## Task`. It is therefore carried inside `render_handed_fence`, whose run of
+backticks is longer than any in the content. `render_slot` puts a `filled` body four lines below its
+heading, where `tools/roles/handoff.py#derive_block_extents` expects a handed block's fence, so the block
+is appended with `[(0, fence)]`. The fence checks then cover it, and the anchor check leaves its content
+out as handed text. The `pointer` and `not-installed` forms are authored text, appended with None.
+
+**When the order holds no index.** Under `pointer`, `off` and a failed run the scout runs the program
+once itself. With no program installed it says so in `evidence` and searches without an index.
+
+### The scout's role text
+
+The second paragraph of `tools/roles/agents/gov-reuse-scout.agent.md`, which tells the scout to run the
+program before any search, becomes:
+
+```
+Before any search, read the house index whole: the libraries, canonical copies, symbols and callers,
+gate legs, bug classes, dossier seams and reuse entries this house already has. Where your task hands
+it, in its `### house-index` block or as a file it names, read that copy and do not run the program.
+Otherwise run the codebase-map kit's `house_index.py` once from the repository root, with a timeout of
+at least three minutes; where none is installed, say so in `evidence` and search without it. Then
+follow the index's `## Steps` in order: sketch, census, and search every sketched piece.
+```
+
+The file a task names is the benchmark's case (`tools/workflows/reuse-bench.js#renderPrompt`). The text is
+longer, and the role's static block leaves its `budget` no headroom:
+5227 of 5228 bytes, PINNED 2026-12-22 at `e8a857f6c9`. So the same commit raises
+`budget` to the byte length `tools/roles/roles_lib.py#render_static_block` gives, a DERIVED figure.
+`render_agents.py --write` then renders `.claude/agents/gov-reuse-scout.md` and the
+role's `role-sha` in `.claude/roles.json`.
 
 ### The legacy states
 
@@ -172,7 +253,7 @@ the memory-tree copy.
 | memory | `memory.item-budget` | `memory.over-budget`, S8's |
 | code-notes | 2 KB, no key | S5's cut, the rest left to the tag's query |
 | legacy | `retrofit.slot-bytes` | S5's cut, the rest left to the population's ledger |
-| house-index | none of its own | handed first, or a pointer, or nothing |
+| house-index | the index's own `HOUSE_INDEX_MAX_BYTES`, no key | the program cuts its largest section and says how many lines it left out; the slot cuts nothing |
 
 systems.md `[cross]` (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md:208-220`):
 "Each slot has one key and one answer when it runs over". A KB here is 1,024 bytes, as the slot keys
@@ -182,9 +263,11 @@ systems.md `[cross]` (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dCl
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `render_memory_slot`, `render_code_notes_slot`, `render_legacy_slot`, `render_house_index_slot` | functions, `roles_lib.py` | `py.function`, OK each |
+| `render_memory_slot`, `render_code_notes_slot`, `render_legacy_slot` | functions, `roles_lib.py` | `py.function`, OK each |
+| `read_house_index_slot` | function, `handoff.py` | `py.function`, OK |
 | `derive_slot_cut` | function, `roles_lib.py` | `py.function`, OK |
-| `CODE_NOTES_BYTES` | constant | no constant cell is declared |
+| `CODE_NOTES_BYTES`, `HOUSE_INDEX_BOUND_S` | constants | no constant cell is declared |
+| the scout's index paragraph and its `budget` | role text, `gov-reuse-scout.agent.md` | none |
 | `not-seeded` | a member of `render_slot`'s state set | none |
 | `cmd_registrations`, the verb `registrations --json` | function and verb, `legacy_ledger.py`, both copies | `py.function`, OK |
 
@@ -195,9 +278,10 @@ a handoff rendered before it is judged as before.
 
 ### Rollout
 
-Live at landing; the code-notes and house-index slots render their stand-in state until their
-sources land, the memory slot reads `tools/memory-tree/record_find.py`, landed, and the legacy slot
-reads S9's verbs.
+Live at landing. The code-notes slot renders its stand-in state until unit 18 passes its rows. The
+house-index slot hands the landed index under the key's default, `handed`, the memory slot reads
+`tools/memory-tree/record_find.py`, landed, and the legacy slot reads S9's verbs. The scout's role text
+lands in the same commit as the slot, so no scout is handed an index and told to run it again.
 
 ### Files touched (estimate)
 
@@ -205,7 +289,11 @@ reads S9's verbs.
 - `tools/roles/handoff.py`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
+- `tools/roles/agents/gov-reuse-scout.agent.md`
+- `.claude/agents/gov-reuse-scout.md`
+- `.claude/roles.json`
 - `help/roles.md`
+- `help/reuse.md`
 - `tools/lib/legacy_ledger.py`
 - `tools/memory-tree/legacy_ledger.py`
 
@@ -222,16 +310,19 @@ reads S9's verbs.
 - security — no new write path: the slots render what the repository's own ledgers and kits hold,
   and a seed path outside the repository is the seed resolver's refusal, not this unit's.
 - perf / scale — two policy reads, one subprocess for the seed, one for the registrations and one
-  `read` per seeded population; each slot is bounded by its cap.
-- error / empty / loading states — the four legacy states, `not-installed` for every absent source,
-  `searched-empty` never confused with not run.
+  `read` per seeded population; each slot is bounded by its cap. Under `handed` the scout's order adds
+  one index run, about a minute here and at most `HOUSE_INDEX_BOUND_S`, and at most
+  `HOUSE_INDEX_MAX_BYTES` of text. It replaces the run the scout made itself. A framed scout's order is
+  rendered twice, once under `--for`, and pays it twice. No other role's order runs the program.
+- error / empty / loading states — the four legacy states, `not-installed` for every absent source and
+  for an index run that failed, with its reason, `searched-empty` never confused with not run.
 - observability — each state line names its reason; the render's notes name a policy fallback.
 - risks — S3 is written to TOOL-dWitnessedBar-13's S1 and S2 names, and §8 F4 says what the build run
   does if they differ; S9 moves the canonical CLI inside the parity block, so a copy that drifts from
   it is the `legacy_ledger_py` parity row's red, and an import the block needs lives in each host.
 - testing — AC1 to AC8 by a scratch adopter, planted stub kits and a scratch ledger repository; the arm of §7 at the close.
 - migration — as §4 says.
-- user docs — `help/roles.md` by S8.
+- user docs — `help/roles.md` and `help/reuse.md` by S8.
 
 ## 6. Acceptance criteria
 
@@ -261,18 +352,28 @@ reads S9's verbs.
   Red when: the key is ignored and every value cuts at one size.
   fixture: the policy file is committed in the scratch adopter, since `get` reads the landed
   revision (TOOL-dBoundRoles-21 S1).
-- **AC5** — When the AC1 render runs for `gov-reuse-scout` with `roles.orientation.house-index` set
-  to `handed`, `pointer` and `off` in turn, the first block after the opening line is `###
-  house-index` reading `not-installed` and naming `handed`, then the same naming `pointer`, then no
-  `### house-index` block at all; for `gov-spec-writer` no `### house-index` block renders under any
-  value.
-  Red when: `off` still renders a block, or the block sits after the `reads` blocks.
+- **AC5** — When the AC1 render runs for `gov-reuse-scout` with `--input question=<text>` and
+  `roles.orientation.house-index` committed as `handed`, `pointer` and `off` in turn:
+  - `handed`: the first block after the opening is `### house-index`, reading `slot house-index ·
+    filled`, with the stub's whole output inside one fence and `### input:question` after it;
+  - `pointer`: the same place and state, the body the one line `python <kit>/house_index.py`;
+  - `off`: no `### house-index` block.
+
+  The stub's run count is 1 after the three renders. Under `handed`, with the stub removed, exiting 2,
+  and sleeping past a `HOUSE_INDEX_BOUND_S` that `python -c` sets to 1, the state line reads
+  `not-installed:` with that reason. For `gov-spec-writer` no `### house-index` block renders under any
+  value. `grep -n 'house-index' tools/roles/agents/gov-reuse-scout.agent.md` and the same grep of
+  `.claude/agents/gov-reuse-scout.md` each print the line telling the scout to read a handed index.
+  Red when: `off` still renders a block, the block sits after the `reads` blocks, a heading of the index
+  stands outside the fence, or the role text still has the scout run the program unconditionally.
+  fixture: a stub `house_index.py` in the scratch adopter's codebase-map kit, printing `#`, `##` and
+  `###` headings and a line of three backticks, and adding one line to a count file per run.
 - **AC6** — When `python -c` calls `roles_lib.render_slot` with state `not-seeded` and a reason, the
   line reads `slot legacy · not-seeded: <reason>`; with a state outside the set it raises
   `RolesError` naming the state.
   Red when: an unknown state renders as if it were a fifth one.
-- **AC7** — When `grep -n 'retrofit.slot-bytes' roles.md` and `grep -n 'house-index' roles.md` run
-  in `help/`, each names its key and its values.
+- **AC7** — When `grep -n 'retrofit.slot-bytes' roles.md` and `grep -n 'house-index' roles.md
+  reuse.md` run in `help/`, each names its key and its values.
   Red when: the page describes a task with no slots.
 - **AC8** — When `python <worktree>/tools/memory-tree/legacy_ledger.py registrations --json` runs in a
   scratch repository whose tracked `kit.toml` declares two `[[ledger]]` tables, one whose `home` file
@@ -288,9 +389,9 @@ reads S9's verbs.
 
 ## 7. Gates
 
-`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `spawn-guard self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `govkit selftest` · `drift-audit selftest`
+`policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `check-wiring self-test` · `unattended-build self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `govkit selftest` · `drift-audit selftest`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adopter rendering each slot over each planted source, and each `roles.orientation.house-index` value · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adopter rendering each slot over each planted source, and each `roles.orientation.house-index` value over a stub index program present, absent, refusing and past its bound · none
 
 ## 8. Open questions
 
@@ -314,7 +415,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
   relaxes: none
 - **F4 — The parents this unit calls.** Unit 4's `render_slot` (order 4) precedes it;
   TOOL-dTotalRecall-9, TOOL-dWitnessedBar-13, TOOL-dPlacedRequest-8 and TOOL-dBoundRoles-17's `--item`
-  are DEFERRED at base, and dLinkedLibrary has no spec. RESOLVED (agent, 2026-10-26, delegated): the build run re-grounds on
+  are DEFERRED at base; dLinkedLibrary's house index has landed as TOOL-dLinkedLibrary-2. RESOLVED (agent, 2026-10-26, delegated): the build run re-grounds on
   `render_slot` and stops this unit if it is still absent then; each DEFERRED parent's absence is
   this unit's `not-installed` state, and where one has landed by the build run with names other
   than S1 to S3 cite, the build run re-grounds on its landed names and records the change as a rev
@@ -359,11 +460,13 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
 - rev-5 · 2026-12-03 · §3 Edges, §7, §10 · `resolve_kit_dir` and `render_handoff` are cited by symbol; the `--item` flag is TOOL-dBoundRoles-17 S3's; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 28, 29.
 - rev-6 · 2026-12-04 · §2 S1 S9, §3 Non-goals and Edges, §4 The blocks, The legacy states, Inventory, Rollout and Files touched, §5 risks and testing, §6 AC3 AC8, §7, §8 F5, §10 · the memory slot re-cited to the landed `tools/memory-tree/record_find.py`, `gov_record.py budget` and `render_handoff`'s `reads:` list, its `not-installed` state kept for an install without the reader; the ask of dWitnessedBar for `registrations --json` withdrawn and built here as S9, which carries the canonical CLI into the memory-tree copy, with AC8 and the legs its two files trip, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 4, 5.
 - rev-7 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `tools/lib/legacy_ledger.py` trips and `drift-audit selftest`, whose guard the Files touched path `tools/memory-tree/legacy_ledger.py` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
+- rev-8 · 2026-12-22 · §1, §2 S4 S8, §3 Non-goals and Edges, §4 The blocks, The house index, The scout's role text, The budgets, Inventory, Rollout and Files touched, §5 perf, error states and user docs, §6 AC5 AC7, §7, §8 F4, §10 · corrected against the code at `e8a857f6c9`: the house index landed as TOOL-dLinkedLibrary-2, so `handed` hands it, `pointer` hands its command and `not-installed` is kept for a missing program or a failed run; the scout's role text runs the program only where none was handed; each block's place is stated by its frame slot, the index first of the material; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.
 
 ## 10. Reuse audit
 
-The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition,
-whose `Not supplied, optional:` line is today's only absent-input rendering; unit 4's
+The seams extended: `tools/roles/handoff.py#render_handoff`'s `## Task` composition and its frame,
+`derive_frame`; `tools/roles/handoff.py#read_reuse_slot`, whose resolve-and-run shape
+`read_house_index_slot` follows, and `render_handed_fence`, which carries the index; unit 4's
 `render_slot`, the one state-line renderer, which S6 extends rather than copies; `tools/roles/roles_lib.py#resolve_kit_dir`
 for the memory-tree and loop kits' commands, each run by subprocess; the `legacy_ledger_py` block of
 `tools/lib/legacy_ledger.py`, inlined into the memory-tree copy under its parity row, and that copy's
