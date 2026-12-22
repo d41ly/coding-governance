@@ -632,7 +632,6 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-16](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE INSTRUCTION UNITS READER INHERITS GIT_DIR. run_git in… |
 | [TOOL-dGradedGrowth-18](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | ARM 36'S FACT COUNT REDS ON MAIN. The roles suite's check that the spec… |
 | [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
-| [TOOL-dGradedGrowth-20](../builds/dGradedGrowth/BACKLOG.md) | OPEN | HIGH | — | 2026-12-21 | loosening deviation: record… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |
@@ -647,6 +646,8 @@ Cite ids, never line numbers.
 | [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
+| [TOOL-dHeldStamp-3](../builds/dHeldStamp/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
+| [TOOL-dHeldStamp-4](../builds/dHeldStamp/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
 | [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
 | [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
 | [TOOL-dHonouredPark-5](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | A bespoke review fan-out must assign finding ids in the ORCHESTRATOR,… |
@@ -708,6 +709,7 @@ Cite ids, never line numbers.
 | [TOOL-dMispairedQuote-6](../builds/dMispairedQuote/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | resolveLiteralEnd opener-tests only the OPENING quote, so a mispairing… |
 | [TOOL-dMispairedQuote-8](../builds/dMispairedQuote/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | checkLiteralOpen admits a quote after an OPERATOR or punctuation, which… |
 | [TOOL-dNarrowedAnchor-3](../builds/dNarrowedAnchor/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | BUDGET_gate_selftest was DERIVED, never observed, and the derivation… |
+| [TOOL-dOwnedPocket-3](../builds/dOwnedPocket/BACKLOG.md) | OPEN | BLOCKER | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
 | [TOOL-dPlacedRequest-22](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dPlacedRequest-74](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-19 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
 | [TOOL-dPlacedRequest-75](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-19 | THE CLASS observed-by-claim-no-arm-discharges EARNED A GATE AT ITS… |
@@ -825,6 +827,9 @@ Cite ids, never line numbers.
 | [TOOL-dSpentCeiling-6](../builds/dSpentCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | two waiver registries pin LINE NUMBERS into files that get edited, so… |
 | [TOOL-dSpentCeiling-7](../builds/dSpentCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | FLIP READ_PATH_RULES_GATE to True in tools/memory-tree/corpus_ids.py,… |
 | [TOOL-dSpentCeiling-8](../builds/dSpentCeiling/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | THE FULL BAR IS NONDETERMINISTIC UNDER ITS OWN CONCURRENCY, on at least… |
+| [TOOL-dSummedRow-3](../builds/dSummedRow/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE CLOSING REVIEW'S MEDIUM AND FOUR LOWS, BATCHED. Round 1 of the… |
+| [TOOL-dSummedRow-4](../builds/dSummedRow/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
+| [TOOL-dSummedRow-5](../builds/dSummedRow/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | inherited red: leg product-test contract (tests.product) red at… |
 | [TOOL-dSweptBranches-22](../builds/dSweptBranches/BACKLOG.md) | OPEN | LOW | — | 2026-10-13 | two staged-set readers read a merge of the default branch as additions… |
 | [TOOL-dSweptBranches-25](../builds/dSweptBranches/BACKLOG.md) | OPEN | HIGH | — | 2026-10-13 | held red: suite process-monitor census selftest red at 37200355 on the… |
 | [TOOL-dTendedCadence-19](../builds/dTendedCadence/BACKLOG.md) | DEFERRED | MED | TOOL-dTendedCadence-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |

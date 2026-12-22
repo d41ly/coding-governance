@@ -206,9 +206,9 @@ The governance playbook — the shipped template + companions, and the gates ove
 - decisions 1: `TOOL-aSiftedPlaybook-1`
 - gate-legs 36: `template size gate selftest`, `playbook parity`, `playbook parity selftest`, `playbook render wiring`, `agent-instructions wiring`, `playbook render selftest`, `charter size`, `micro-format definitions`, `micro-format gate selftest`, `line length`, `line-length gate selftest`, `layer dependencies (the core never depends on an expansion)`, `instruction units (schema, one fact)`, `instruction render (one renderer of record)`, `help reference pages`, `instruction units selftest`, `instruction edits (manifest checks)`, `instruction edits selftest`, `tags (the resolver's checks)`, `positional (the citation check alone)`
 - kits 1: `playbook`
-- gotcha-classes 2
+- gotcha-classes 3
 - globs 8
-- cut 26 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 27 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## playbook-mode
 
@@ -337,10 +337,10 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 - gate-legs 15: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `runtime graph fixtures`, `runtime lifecycle fixtures`, `runtime limits fixtures`, `runtime owner fixtures`, `runtime progress fixtures`, `runtime waits fixtures`, `commit keys name their act`, `commit-keys selftest`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
+- harness-hooks 9: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
 - gotcha-classes 1
 - globs 1: `tools/runtime/**`
-- cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 8 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 

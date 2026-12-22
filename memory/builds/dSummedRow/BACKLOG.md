@@ -1,0 +1,14 @@
+# dSummedRow — asks
+
+## Asks
+- TOOL-dSummedRow-3 · filed 2026-12-22 · THE CLOSING REVIEW'S MEDIUM AND FOUR LOWS, BATCHED. Round 1 of the closing diff review (memory/builds/dSummedRow/reviews/2026-12-22-review-TOOL-dSummedRow-1-closing-diff-round1.md) converged with no blocker or high. M1: `resolve_ledger_row` in `tools/memory-tree/merge-rows.py` writes the sha and disposition of the side the `sum` or `lower` rule names, whole, so the other side's field edit is dropped at exit 0, a `widened:` marker included, which the bar's `compare_to_base` then reds against a parent the merged count still raises. L1: no arm reaches the unreadable-counts conflict clause of `sum` and `lower`. L2: no arm reaches `sum`'s side choice on equal counts. L3: no `--check` fixture reaches the manifest class or the unreadable-path finding, so its manifest tally passes by finding nothing. L4: TOOL-dSummedRow-1's AC8 grep cannot see two of the three places its S8 names. One later unit takes the batch: M1 conflicts, or carries the `widened:` disposition, where the side the rule does not name changed a field, and L1 to L3 each gain an arm. · accept a both-changed ledger row whose unnamed side edited its sha or disposition conflicts or keeps that side's `widened:` marker, and an arm reaches each of the unreadable-count clause, `sum`'s equal-count side choice and `--check`'s manifest class, each seen red on its staged break
+- TOOL-dSummedRow-4 · filed 2026-12-22 · inherited red: leg product-test contract (tests.product) red at 5e16e090, introduced by 371f7b2f · seen `{prefix}/run-gates/product_tests.py`@5e16e090 run `python3 {prefix}/run-gates/product_tests.py check --fixture` · accept the leg is green at the default branch's tip → 371f7b2f
+- TOOL-dSummedRow-5 · filed 2026-12-22 · inherited red: leg product-test contract (tests.product) red at 2c86de81, introduced by 371f7b2f · seen `{prefix}/run-gates/product_tests.py`@2c86de81 run `python3 {prefix}/run-gates/product_tests.py check --fixture` · accept the leg is green at the default branch's tip → 371f7b2f
+
+## Dispositions
+- SEV · TOOL-dSummedRow-3 · MED · each is contained: M1 fails safe, a red at the bar that a hand re-mark clears, never a silent wrong count; L1 to L3 are branches that behave correctly today with no arm reaching them; L4 is a criterion's reach, not a defect in the code
+- KEEP · TOOL-dSummedRow-3 · found by the closing review after both units were built; one later unit takes the batch, as the build method's diff-exit disposal batches the minors, the precedent TOOL-dLightToll-7
+- SEV · TOOL-dSummedRow-4 · HIGH · a merge-bar leg is red on the default branch
+- KEEP · TOOL-dSummedRow-4 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dSummedRow-5 · HIGH · a merge-bar leg is red on the default branch
+- KEEP · TOOL-dSummedRow-5 · filed by an unattended run for the owning build; outside this build's goal

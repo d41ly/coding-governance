@@ -4413,6 +4413,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "build_git_fault",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "build_gitfixture",
       "kind": "function",
       "file": "tools/runtime/stop-guard.test.sh"
@@ -9738,6 +9743,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "check_held",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "check_held_out_frozen",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -12118,6 +12128,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "check_reconcile_rules",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
       "id": "check_reconstruct_plant",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -12791,6 +12806,11 @@
       "id": "check_rule_home",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
+      "id": "check_rule_table",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "check_rule_tags",
@@ -19996,6 +20016,11 @@
       "id": "derive_plants",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "derive_pocket_segments",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "derive_pockets_block",
@@ -28683,6 +28708,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "parse_record_kinds",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "parse_record_markdown",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -31333,6 +31363,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_base_list",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "read_base_paths",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -31651,6 +31686,11 @@
       "id": "read_bp_journal",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_branch_pockets",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "read_breakpoints",
@@ -35368,6 +35408,11 @@
       "file": "tools/runtime/spend.py"
     },
     {
+      "id": "read_ledger_audit",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
       "id": "read_ledger_file",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -36091,6 +36136,11 @@
       "id": "read_merge_attribute",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_merge_attrs",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "read_merge_heads",
@@ -37753,6 +37803,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_reconcile_class",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
       "id": "read_record",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -38736,6 +38791,11 @@
       "id": "read_row_commits",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "read_row_count",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "read_row_hold",
@@ -47846,6 +47906,11 @@
       "id": "resolve_ledger_path",
       "kind": "function",
       "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "resolve_ledger_row",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.py"
     },
     {
       "id": "resolve_ledgers_dir",
@@ -64890,6 +64955,11 @@
     {
       "id": "write_fixture_commit",
       "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "write_fixture_commit",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -65716,6 +65786,11 @@
       "id": "write_ledger_files",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "write_ledger_home",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
       "id": "write_ledger_row",
@@ -67311,6 +67386,11 @@
       "id": "write_staged_change",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_staged_driver",
+      "kind": "function",
+      "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
       "id": "write_staging_line",
