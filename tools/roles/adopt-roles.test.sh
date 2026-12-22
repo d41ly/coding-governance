@@ -198,7 +198,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +3 for arm 66 (TOOL-dFurnishedOrders-9).
 # +4 for arm 67 (TOOL-dFurnishedOrders-10).
 # +3 for arm 57's group cases (TOOL-dFurnishedOrders-32).
-FLOOR_ASSERTIONS=367
+# +7 for arm 68 (TOOL-dFurnishedOrders-11).
+FLOOR_ASSERTIONS=374
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4866,6 +4867,180 @@ check_arm "arm 67 AC6 two metrics files in one build refuse, naming both" \
 check_arm "arm 67 AC4 with no answered-call record no answered row is written and a note names it" \
    "$([[ $A67 == *'unread 1'* ]] && echo 1 || echo 0)"
 [ "$A67" = $'held 1\nrows 1\ntwo 1\nunread 1' ] || printf '    %s\n' "${A67//$'\n'/$'\n'    }"
+
+# ---- arm 68 (TOOL-dFurnishedOrders-11 AC1 AC3 AC4 AC5): the memory, code-notes, legacy and house-index slots of a work
+# ---- order, over a scaffolded fixture whose sibling kits are planted as each case needs them: a `seed` verb, a ledger
+# ---- reader and an index program that answer from files beside them. The slice prints `<case> <0|1>`:
+# ----   memory    a spec writer's order reads not-installed with no record_find.py and searched-empty with one, holds
+# ----             `### code-notes`, and holds no `### legacy` and no `### house-index`
+# ----   legacy    a builder's order reads not-installed, not-seeded naming the population, searched-empty, and filled with
+# ----             the rows under the seed alone, an unseeded population named last; a read that fails is no clean answer
+# ----   unarmed   a seed that prints an `unarmed` line is not-installed with that line
+# ----   fallback  with no policy kit the legacy body is within 1024 bytes, the index is handed, and a note names each key
+# ----   budget    each value of `retrofit.slot-bytes` holds the body within it, a larger value holds more, the cut line
+# ----             names it
+# ----   index     `handed` opens the scout's blocks with the whole output in one fence, `pointer` with the command, `off`
+# ----             with no block, over one bare run of the program, and no other role is handed one
+# ----   failed    no program, a refusal, an empty output and a run past its bound each read not-installed with that reason
+# ---- The failing cases, seen by the pass that wrote this over its own probe and owed at the close over the suite: the
+# ---- state `searched-empty` given where a population is unseeded prints legacy 0, and `read_house_index_slot` without
+# ---- its `off` branch prints index 0. WHAT IT DOES NOT CHECK: the real ledgers, the real index or the driver's seed.
+build_fixture; _rc68=$?
+A68=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+mr, tools = sys.argv[3], kit.parent
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import handoff, roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+for slot, reads in (("gov-spec-writer", "field.input.spec?"), ("gov-reuse-scout", "field.input.question"), ("gov-builder", "field.input.spec")):
+    role = kit / "agents" / (slot + ".agent.md")
+    put(role, re.sub(r"(?m)^reads: .*$", "reads: " + reads, role.read_text(encoding="utf-8"), count=1))
+rel = kit.relative_to(fx).as_posix()
+put(fx / ".memory-tree.conf", (fx / ".memory-tree.conf").read_text(encoding="utf-8") + "ROUTED_PATHS=\"%s/\"\n" % rel)
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
+ASKED = {"gov-spec-writer": ["--input", "spec=" + spec], "gov-reuse-scout": ["--input", "question=which seam"],
+         "gov-builder": ["--input", "spec=" + spec, "--item", "item.build.unit-pass", "--allowance", rel + "/handoff.py"]}
+def render(slot):   # -> exit status, the task part, stderr
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", slot, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", *ASKED[slot]], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.partition("\nThis handoff is for")[2], p.stderr
+def cut(task, point):   # -> the text of the slot block `point`, None without one
+    lines, at = task.split("\n"), [(n, ln) for n, ln in lib.read_unfenced_lines(task) if ln and ln.startswith("### ")]
+    for i, (n, ln) in enumerate(at):
+        if ln == "### " + point:
+            return "\n".join(lines[n - 1:at[i + 1][0] - 1 if i + 1 < len(at) else None]).split("\n\n", 1)[1].strip()
+def commit(*lines):   # the landed revision a policy read answers from
+    put(fx / ".governance/policy.toml", "".join(ln + "\n" for ln in lines))
+    for args in (["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", "plant"]):
+        subprocess.run(["git", *args], cwd=str(fx), env=env, capture_output=True)
+
+first, plain = render("gov-spec-writer"), None
+put(tools / "memory-tree/record_find.py", "")
+plain = render("gov-spec-writer")
+say("memory", first[0] == plain[0] == 0 and cut(first[1], "memory") == "slot memory · not-installed: record show is not installed "
+    "(no record_find.py in the memory-tree kit)" and cut(plain[1], "memory") == "slot memory · searched-empty"
+    and str(cut(plain[1], "code-notes")).startswith("slot code-notes · not-installed: ")
+    and cut(plain[1], "legacy") is None and cut(plain[1], "house-index") is None, (first, plain))
+
+# the loop kit answers `seed` from seed.txt, and the memory-tree kit holds a ledger reader answering from ledger.json
+loop = tools / "loop/loop_lib.py"
+put(loop, "import sys\nif __name__ == \"__main__\" and sys.argv[1:2] == [\"seed\"]:\n    print(open(__file__[:-11] + \"seed.txt\", encoding=\"utf-8\").read(), "
+    "end=\"\")\n    raise SystemExit(0)\n" + loop.read_text(encoding="utf-8"))
+put(tools / "loop/seed.txt", "tools/roles/handoff.py\nsrc\n")
+ledger, table = tools / "memory-tree/legacy_ledger.py", tools / "memory-tree/ledger.json"
+STUB = """import json, sys
+held = json.load(open(__file__[:-16] + "ledger.json"))
+if sys.argv[1:] == ["registrations", "--json"]:
+    print(json.dumps([dict(population=p, home=p + ".txt", fields=["path", "arm"], seeded=rows != "none") for p, rows in held.items()]))
+elif sys.argv[1] == "read" and held[sys.argv[2]] == "broken":
+    sys.exit("the ledger does not read")
+else:
+    print("\\n".join("%s\\t%s\\t%d\\tabcdef12\\tseeded" % tuple(r) for r in held[sys.argv[2]]))
+"""
+def legacy(held=None):
+    if held is not None:
+        put(ledger, STUB)
+        put(table, json.dumps(held))
+    rc, task, err = render("gov-builder")
+    return (cut(task, "legacy") if rc == 0 else "exit %d" % rc), err
+off = [["docs/a.md", "x", 1]]
+under = off + [["tools/roles/handoff.py", "x", 2], ["tools/roles/handoff.py", "y", 1], ["src/b.py", "x", 4], ["srcs/c.py", "x", 9]]
+got = [legacy()[0], legacy(dict(one=off, two="none"))[0], legacy(dict(one=off))[0], legacy(dict(one=under))[0],
+       legacy(dict(one=under, two="none", three=[["src/b.py", "x", 1]]))[0], legacy(dict(one=off, two="broken"))[0]]
+say("legacy", got == ["slot legacy · not-installed: no legacy_ledger.py in the memory-tree kit", "slot legacy · not-seeded: two",
+    "slot legacy · searched-empty", "slot legacy · filled\n\nsrc/b.py · one 4\ntools/roles/handoff.py · one 3",
+    "slot legacy · filled\n\nsrc/b.py · one 4 · three 1\ntools/roles/handoff.py · one 3\nnot seeded: two",
+    "slot legacy · not-installed: two did not read: the ledger does not read"], got)
+put(tools / "loop/seed.txt", "unarmed — write-set: the spec lists no path\n")
+got = legacy()[0]
+say("unarmed", got == "slot legacy · not-installed: unarmed — write-set: the spec lists no path", got)
+put(tools / "loop/seed.txt", "src\n")
+many = dict(one=[["src/a_file_with_a_long_name_%02d.py" % n, "x", 1] for n in range(30)])
+bare, err = legacy(many)
+note = "retrofit.slot-bytes unread: no policy kit; the slot takes 1024"
+fell = [bare, err]
+
+index = tools / "codebase-map/house_index.py"
+runs = tools / "codebase-map/runs"
+INDEX = """import pathlib, sys, time
+at = pathlib.Path(__file__).parent
+if sys.argv[1:]:   # the reuse slot asks this program too, with --slot; only a bare run prints the index
+    sys.exit("no scout record")
+with open(at / "runs", "a") as fh:
+    fh.write("run\\n")
+print("# House index\\n\\n## Steps\\n\\n### Shared\\n\\n```\\nx\\n```")
+"""
+gone = render("gov-reuse-scout")
+put(index, INDEX)
+def count():
+    return runs.read_text(encoding="utf-8").count("run") if runs.exists() else 0
+handed = render("gov-reuse-scout")   # no policy kit yet, so the fallback hands it
+say("fallback", note in fell[1] and bare.startswith("slot legacy · filled\n\n") and len(bare.split("\n\n", 1)[1].encode("utf-8")) <= 1024
+    and "row(s) past 1024 B: the rest in one.txt" in bare and "roles.orientation.house-index unread: no policy kit" in handed[2]
+    and str(cut(handed[1], "house-index")).startswith("slot house-index · filled"), (fell, handed))
+runs.unlink()
+
+import shutil
+shutil.copytree(sys.argv[4], tools / "policy", dirs_exist_ok=True)
+got = []
+for cap in (512, 1024, 2048):
+    commit("retrofit.slot-bytes = %d" % cap)
+    said = legacy()[0].split("\n\n", 1)[-1]
+    got.append((cap, len(said.encode("utf-8")), said.split("\n")[-1]))
+say("budget", all(size <= cap for cap, size, _l in got) and got[0][1] < got[1][1] < got[2][1]
+    and all("past %d B: the rest in one.txt" % cap in line for cap, _s, line in got[:2]), got)
+
+def heads(task):
+    return [ln for _n, ln in lib.read_unfenced_lines(task) if ln and ln.startswith("#")]
+def scout(value):
+    commit("roles.orientation.house-index = \"%s\"" % value)
+    return render("gov-reuse-scout")[1]
+whole, shown, none = scout("handed"), scout("pointer"), scout("off")
+ran = count()
+other = [render("gov-spec-writer")[1], (commit("roles.orientation.house-index = \"handed\""), render("gov-spec-writer")[1])[1]]
+say("index", heads(whole)[:2] == heads(shown)[:2] == ["### house-index", "### input:question"] and heads(none)[0] == "### input:question"
+    and cut(whole, "house-index") == "slot house-index · filled\n\n````\n# House index\n\n## Steps\n\n### Shared\n\n```\nx\n```\n````"
+    and cut(shown, "house-index") == "slot house-index · filled\n\npython %s" % index.relative_to(fx).as_posix()
+    and "house-index" not in none and ran == count() == 1 and not any("### house-index" in heads(t) for t in other),
+    (ran, count(), heads(whole), cut(whole, "house-index"), cut(shown, "house-index"), heads(none)))
+got = [cut(gone[1], "house-index")]
+put(index, "import sys\nprint(\"part\")\nsys.stderr.write(\"no tree to index\")\nsys.exit(2)\n")
+got.append(cut(render("gov-reuse-scout")[1], "house-index"))
+put(index, "")
+got.append(cut(render("gov-reuse-scout")[1], "house-index"))
+put(index, "import sys, time\ntime.sleep(0 if sys.argv[1:] else 20)\n")
+handoff.HOUSE_INDEX_BOUND_S = 1
+os.chdir(fx)
+got.append(handoff.read_house_index_slot(fx)[0].split("\n\n", 1)[1])
+say("failed", got == ["slot house-index · not-installed: " + why for why in ("no codebase-map kit holds house_index.py in this install",
+    "no tree to index", "house_index.py printed nothing", "house_index.py passed its 1 s bound")], got)
+' "$FX" "$FX/$FXK" "$MR" "$HERE/../policy" 2>&1); A68=${A68//$'\r'/}
+check_arm "arm 68 AC1 the memory slot says whether a record reader is installed, and only a builder and the scout carry more" \
+   "$([ "$_rc68" = 0 ] && [[ $A68 == *'memory 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC3 the legacy slot's states keep an unseeded, an unread and a clean population apart" \
+   "$([[ $A68 == *'legacy 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC3 an unarmed seed is the legacy slot's not-installed reason" \
+   "$([[ $A68 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC4 with no policy kit each slot takes its default and a note names the key" \
+   "$([[ $A68 == *'fallback 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC4 the legacy slot's body stays within each value of retrofit.slot-bytes and its cut line names it" \
+   "$([[ $A68 == *'budget 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC5 the scout is handed the index first, its command, or nothing, as the key says" \
+   "$([[ $A68 == *'index 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 AC5 an absent, refusing, silent or hung index program is not-installed with its reason" \
+   "$([[ $A68 == *'failed 1'* ]] && echo 1 || echo 0)"
+[ "$A68" = $'memory 1\nlegacy 1\nunarmed 1\nfallback 1\nbudget 1\nindex 1\nfailed 1' ] || printf '    %s\n' "${A68//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

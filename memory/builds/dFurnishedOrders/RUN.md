@@ -299,3 +299,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T19:04:23Z dispatch · item a57ad008 TOOL-dFurnishedOrders-11 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/roles/agents/gov-reuse-scout.agent.md .claude/roles.json help/roles.md help/reuse.md tools/lib/legacy_ledger.py tools/memory-tree/legacy_ledger.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/agents
 
 2026-12-22T19:04:26Z brief · item TOOL-dFurnishedOrders-11 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T19:14:14Z draw · re-dispatch · TOOL-dFurnishedOrders-11 · 49/124 · 20261222T191414Z-d03c5d
+
+2026-12-22T19:14:14Z dispatch · item e0d1fb70 TOOL-dFurnishedOrders-11 · reason tools/gate-lint/legacy_ledger.py help/annotations.md
+2026-12-22T19:40:02Z draw · re-dispatch · TOOL-dFurnishedOrders-11 · 50/124 · 20261222T194002Z-3cb471
+
+2026-12-22T19:40:02Z dispatch · item e0d1fb70 TOOL-dFurnishedOrders-11 · reason tools/gate-lint/legacy_ledger.py help/annotations.md help/reuse.md help/roles.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-11-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md tools/lib/legacy_ledger.py tools/memory-tree/legacy_ledger.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-reuse-scout.agent.md tools/roles/handoff.py tools/roles/roles_lib.py

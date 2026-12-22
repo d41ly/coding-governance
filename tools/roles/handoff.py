@@ -79,8 +79,8 @@ call passes it as `description`, and the hooks kit's spawn guard derives the sam
 any other (TOOL-aOrientedCast-27). stdout is unchanged by it in every mode.
 `--read <key>`, repeated, hands a memory record or `<key>#<tag>` section by key (TOOL-dTotalRecall-9 S8):
 before anything is rendered the memory-tree kit's `gov_record.py budget` measures the set against
-`memory.item-budget`, outside the load-set budget, and the work order carries a `reads:` list, one key per
-line with its bytes and any `superseded-by` mark; its over-budget report prints as a note, and its refusal
+`memory.item-budget`, outside the load-set budget, and the work order's `### memory` slot carries a `reads:` list,
+one key per line with its bytes and any `superseded-by` mark; its over-budget report prints as a note, and its refusal
 refuses the render, exit 2, nothing written.
 `--stand-in` declares that the main loop does the role's work itself, because its tool cannot spawn
 a sub-agent (TOOL-aOrientedCast-19). First it reads the policy key `roles.no-spawn` through
@@ -148,7 +148,11 @@ last; a slot with no block renders nothing. Every order rendered for a unit carr
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
 `### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
 where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
-refuses is exit 1, writing nothing. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
+refuses is exit 1, writing nothing. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
+with `### memory`, the `--read` list, and `### code-notes`, then, for a role whose `writes` is `product`, `### legacy`,
+the rows each baseline ledger tolerates under the item's seed, within `retrofit.slot-bytes`; the reuse scout's opens
+it with `### house-index`, as `roles.orientation.house-index` says. Each is `roles_lib.render_slot`'s block, so an
+absent source is a state with its reason and never a missing block. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
 item's `### return` states `<field>: at most <n> entries` for each `list` field, `n` the population's entry
 count or the bound, which `roles_lib.check_return` reads back; with rows handed, it restates
@@ -534,8 +538,14 @@ ANSWERS_LINE = ("answers: the path and task-sha this work order's marker line na
 PLACEHOLDERS =("…", "...", "tbd", "todo", "n/a", "none", "-", "?")
 KICKOFF_HOME, KICKOFF_CHECKER = "session-kickoff", "manifest-check.sh"
 CHECKER_BOUND_S = 30
-#: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue.
+#: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue, and on
+#: its `seed` verb, which runs the unattended driver.
 DECLARATION_BOUND_S = 60
+#: The bound on a bare `house_index.py` run (TOOL-dFurnishedOrders-11 S4), about three times the slower of two runs
+#: over this repository on a busy node, PINNED 2026-12-22 at `e8a857f6c9`. A caller's own timeout must exceed it.
+HOUSE_INDEX_BOUND_S = 180
+#: The one role whose work order carries the house index.
+REUSE_SCOUT = "gov-reuse-scout"
 #: `send` (TOOL-dWellOiledMachine-42 S3): the unattended kit's mailbox writer it posts through, the kind it posts,
 #: the inputs a hand-off carries in this order, `question` required, the recipient forms it takes (§8 F4), and
 #: the bound on the post, whose fetch the writer bounds itself.
@@ -1381,6 +1391,53 @@ def read_reuse_slot(root, slug, unit, role):
     return text or None
 
 
+def read_house_index_slot(root, notes=None):
+    """`(block, fences)` of the reuse scout's `### house-index` slot as `roles.orientation.house-index` says
+    (TOOL-dFurnishedOrders-11 S4), or None under `off`. `handed` runs the codebase-map kit's `house_index.py` bare, under
+    HOUSE_INDEX_BOUND_S, and carries its whole output in `lib.render_handed_fence`, so no heading of the index is a block
+    of the order; `pointer` carries the command and runs nothing. `not-installed` names why: no such program, or under
+    `handed` a run that refused, printed nothing or passed the bound. `fences` is what `derive_block_extents` reads,
+    None for a block with no handed content."""
+    value = lib.read_slot_setting("roles.orientation.house-index", root, "handed", notes)
+    if value == "off":
+        return None
+    try:
+        script = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR) / "house_index.py"
+    except LookupError:
+        return lib.render_slot("house-index", "not-installed",
+                               "no codebase-map kit holds house_index.py in this install"), None
+    if value == "pointer":
+        shown = script.relative_to(root) if root in script.parents else script
+        return lib.render_slot("house-index", "filled", "python %s" % shown.as_posix()), None
+    text, why = lib.run_slot_reader([script], root, HOUSE_INDEX_BOUND_S)
+    if why is None and not text.strip():
+        why = "house_index.py printed nothing"
+    if why is not None:
+        return lib.render_slot("house-index", "not-installed", why), None
+    fence = lib.render_handed_fence(text)
+    return lib.render_slot("house-index", "filled", fence), [(0, fence)]
+
+
+def read_item_seed(root, slug, unit, item, question=None):
+    """The paths the item `item` seeds for `unit` (TOOL-dFurnishedOrders-11 S3), the loop kit's `loop_lib.py seed` run
+    under DECLARATION_BOUND_S, or one str, why there are none: no item, no loop kit, an `unarmed` line, a refusal or an
+    item that seeds nothing."""
+    if item is None:
+        return "the work order names no item, so it has no write set"
+    try:
+        script = lib.resolve_kit_dir("loop", "loop_lib.py", KIT_DIR) / "loop_lib.py"
+    except LookupError:
+        return "no loop kit to resolve the item's write set"
+    more = [w for flag, v in (("--unit", unit), ("--question", question)) if v for w in (flag, v)]
+    text, why = lib.run_slot_reader([script, "seed", item, "--build", slug, *more], root, DECLARATION_BOUND_S)
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if why:   # the verb prints a definition's refusal on stdout and every other on stderr
+        return lines[-1] if lines else why
+    if lines and lines[0].startswith("unarmed — "):
+        return lines[0]
+    return lines or "the item %s seeds no path" % item
+
+
 def read_stale_records(root, keys, notes):
     """`{fact key: "<source path>@<blob12|absent>"}` for each of `keys` that is a `claimed` `record:` key of a file
     older than a source it cites (TOOL-dFurnishedOrders-1 S6): the codebase-map kit's `map_diff.py
@@ -1560,7 +1617,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     the graded text, `lib.render_graded_section`'s, that section with the content of every handed block left out and
     its heading and fact line kept, so only the text the order authors is graded (TOOL-dBoundRoles-41 S1 S3).
     `memory_reads` the `--read` keys, measured before anything else and written as a `reads:` list
-    (TOOL-dTotalRecall-9 S8), a block of the frame's material slot."""
+    (TOOL-dTotalRecall-9 S8), the body of the `### memory` slot (TOOL-dFurnishedOrders-11 S1)."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
@@ -1795,6 +1852,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # slot is the frame's (TOOL-dBoundRoles-23 S1), and the role's parsed return template feeds slots 6 and 9.
     # TOOL-dBoundRoles-24 S3: the keys of the facts this work order hands, each added where its block is placed
     blocks, absent, reasons, handed_keys = [], [], [], set()
+    if role == REUSE_SCOUT:   # TOOL-dFurnishedOrders-11 S4: the first material block, before the `reads` loop's
+        index = read_house_index_slot(root, notes)
+        blocks += [("material", *index)] if index else []
     # TOOL-dFreeFlow-14 S1: the `reads` keys whose block this loop appended, the set the item loop's skip tests
     handed_reads = set()
     try:
@@ -1910,9 +1970,13 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
         handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
         blocks.append((FRAME_BLOCK_SLOTS[RETURN_SCHEMA_HEAD], render_return_schema_block(role, handed), None))
-    if read_lines:   # TOOL-dTotalRecall-9 S8: one key per line, its bytes and any mark; a frame block
-        # of the material slot since TOOL-dBoundRoles-23 S1 sorts every block of the fill by its slot
-        blocks.append(("material", "reads:\n" + "\n".join("- " + ln for ln in read_lines), None))
+    # TOOL-dFurnishedOrders-11 S1 S2 S3: the slots every order closes its material with, whatever their state; the
+    # legacy rows only for a role that writes product code, the one that can drain them
+    blocks.append(("material", lib.render_memory_slot(read_lines), None))
+    blocks.append(("material", lib.render_code_notes_slot(None, None), None))
+    if keys.get("writes") == "product":
+        blocks.append(("material", lib.render_legacy_slot(
+            root, read_item_seed(root, slug, unit, item, inputs.get("question")), notes), None))
     if charter_error is not None:
         raise charter_error
     refusals += tag_refusals

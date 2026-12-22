@@ -37,7 +37,13 @@ bytes: past that, the largest section drops its lowest-ranked lines first and en
 
 ## What the scout returns
 
-The `gov-reuse-scout` role reads the index whole before any search and follows its steps. It returns a
+The `gov-reuse-scout` role reads the index whole before any search and follows its steps. Where its index comes
+from is the policy key `roles.orientation.house-index`. Under `handed`, the default, the render of its prompt runs
+`house_index.py` and hands the output as the `### house-index` block, so the scout runs nothing. Under `pointer` the
+block holds the command, and under `off` there is no block; under either, and where the render's run failed, the scout
+runs the program once itself. With no program installed it says so in `evidence` and searches without an index.
+
+It returns a
 `## Matches` section, one `- <seam path or entry tag> — <need> — <how>` line per match, or the single word
 `none`, followed by the index's `**Index:**` line. Its return is recorded under the build's `build/`
 folder as `<date>-build-<unit id>-reuse-scout[-<x>].md`, bound `**Serves:** research <ids>`.

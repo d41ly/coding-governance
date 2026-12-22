@@ -74,6 +74,21 @@ reference; this page is the short version.
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
+   Four more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
+   - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
+     `memory.item-budget`. It reads `searched-empty` where you name none.
+   - `### code-notes`, in every prompt: notes on the code, at most 2 KB. It reads `not-installed` until a source fills it.
+   - `### legacy`, for a role that writes product code: the findings your baseline ledgers still tolerate in the files the
+     item may write, one line per file with each ledger's name and count. The policy key `retrofit.slot-bytes` limits it to
+     `512`, `1024` (the default) or `2048` bytes; past that, one line says how many files were left out and where they are read.
+   - `### house-index`, for the reuse scout alone, ahead of its other material. The policy key
+     `roles.orientation.house-index` chooses `handed` (the default), the whole index, which can take a minute or more to
+     generate, so give that render a timeout above three minutes; `pointer`, the command that prints it; or `off`, no block.
+
+   A state is `filled`; `searched-empty`, looked and found nothing; `not-installed`, with the reason nothing could be
+   looked up; or, for `### legacy`, `not-seeded`, naming each ledger that was never filled, so an empty answer from it
+   would prove nothing.
+
    What a render hands for the spec, the brief and the session card is the policy key
    `roles.handoff-inputs`. Under `reference`, the default in every preset, `--input spec=<path>` and
    `--input prompt=<path>` are each handed as the fact line pinning the file's blob and one line

@@ -229,7 +229,12 @@ RETURN_BOUND_RE = re.compile(r"^(?P<field>[A-Za-z][A-Za-z0-9_-]*): at most (?P<b
 #: closed set of their heads and of the states one renders in, each spelled by `render_slot` and nowhere else.
 ORDER_SLOTS = ("memory", "code-notes", "legacy", "house-index", "map", "code", "problems", "bug-classes",
                "instructions")
-SLOT_STATES = ("filled", "searched-empty", "not-installed")
+SLOT_STATES = ("filled", "searched-empty", "not-installed", "not-seeded")
+#: The code-notes slot's cap in bytes, which no policy key moves (TOOL-dFurnishedOrders-11 S2).
+CODE_NOTES_BYTES = 2048
+#: The bound on one read of the legacy slot, and how many of its `read` calls run at once (S3).
+LEDGER_BOUND_S = 30
+LEDGER_READERS = 8
 #: A spec's sub-head naming its bug classes, and one bullet of it (TOOL-dFurnishedOrders-4 S2, J5).
 BUG_CLASS_HEAD = "### Bug classes"
 BUG_CLASS_RE = re.compile(r"^- `([^`\s]+)`")
@@ -2866,17 +2871,168 @@ def derive_repair_route(repair, value, producer, repo):
 
 def render_slot(point, state, body=""):
     """One slot block of a work order (TOOL-dFurnishedOrders-4 S1): `### <point>`, a blank line and the state line
-    `slot <point> · <state>`; `filled` then carries a blank line and `body`, and `not-installed` its fallback on
-    the state line, `slot <point> · not-installed: <body>`. The state line is always there, so a slot nobody
+    `slot <point> · <state>`; `filled` then carries a blank line and `body`, and `not-installed` and `not-seeded`
+    (TOOL-dFurnishedOrders-11 S6) their reason on the state line, `slot <point> · not-installed: <body>`. The
+    state line is always there, so a slot nobody
     filled is read as one. A point outside `ORDER_SLOTS`, a state outside `SLOT_STATES`, or `filled` with an
     empty body raises RolesError naming both values."""
     if point not in ORDER_SLOTS or state not in SLOT_STATES or (state == "filled" and not body.strip()):
         raise RolesError("the slot %r in the state %r does not render: a slot is one of %s, its state one of %s, and "
                          "a filled slot carries a body" % (point, state, ", ".join(ORDER_SLOTS), ", ".join(SLOT_STATES)))
     line = "### %s\n\nslot %s · %s" % (point, point, state)
-    if state == "not-installed":
+    if state in ("not-installed", "not-seeded"):
         return "%s: %s" % (line, body)
     return "%s\n\n%s" % (line, body) if state == "filled" else line
+
+
+def derive_slot_cut(rows, cap, rest, tail=()):
+    """`rows`, one text line each, as one text of at most `cap` UTF-8 bytes (TOOL-dFurnishedOrders-11 S5): whole rows
+    kept in order, then, where any is left out, the line `… <n> row(s) past <cap> B: <rest>`, `rest` saying where the
+    remaining rows are read, then the lines of `tail`, which are never cut. RolesError where the cut line and `tail`
+    alone pass `cap`, so no caller's text passes it without a word."""
+    rows, tail = list(rows), list(tail)
+
+    def measure(lines):
+        return len("\n".join(lines).encode("utf-8"))
+
+    def render_end(kept):
+        return ["… %d row(s) past %d B: %s" % (len(rows) - kept, cap, rest)] + tail
+    if measure(rows + tail) <= cap:
+        return "\n".join(rows + tail)
+    kept, used = 0, 0
+    while kept + 1 < len(rows):
+        used += len(rows[kept].encode("utf-8")) + 1
+        if used + measure(render_end(kept + 1)) > cap:
+            break
+        kept += 1
+    lines = rows[:kept] + render_end(kept)
+    if measure(lines) > cap:
+        raise RolesError("a slot capped at %d B cannot hold its own cut line: %r" % (cap, render_end(kept)[0]))
+    return "\n".join(lines)
+
+
+def run_slot_reader(argv, root, bound):
+    """`(text, why)` of one slot's reader, `argv` a python script and its arguments, run at `root` with every `GIT_`
+    variable left out, stdin closed and UTF-8 forced on its output: `text` its stdout, `why` None on exit 0, else its
+    last stderr line, else `exit <n>`; `<script> passed its <bound> s bound` for a run cut off, and the error of one
+    that did not start. It never raises for the reader, so a slot always renders a state."""
+    import os
+    import subprocess
+    import sys
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["PYTHONIOENCODING"] = "utf-8"
+    try:
+        r = subprocess.run([sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=bound)
+    except subprocess.TimeoutExpired:
+        return "", "%s passed its %s s bound" % (pathlib.Path(argv[0]).name, bound)
+    except OSError as exc:
+        return "", str(exc).split("\n")[0]
+    if r.returncode == 0:
+        return r.stdout, None
+    return r.stdout, ([ln for ln in r.stderr.splitlines() if ln.strip()] or ["exit %d" % r.returncode])[-1].strip()
+
+
+def read_slot_setting(key, root, fallback, notes):
+    """The policy key `key` for a slot (TOOL-dFurnishedOrders-11 S7), the catalogue answering its default; `fallback`,
+    with a line in `notes`, only where no policy kit was found. A reader that refuses raises, as for every key."""
+    value = read_policy_setting(key, root, with_default=True)
+    if value is not None:
+        return value
+    if notes is not None:
+        notes.append("%s unread: no policy kit; the slot takes %s" % (key, fallback))
+    return fallback
+
+
+def render_memory_slot(reads):
+    """The `### memory` slot (TOOL-dFurnishedOrders-11 S1): the `reads:` list of `reads`, the lines `--read`'s budget
+    check priced; `searched-empty` where the work order names no key, and `not-installed` where no `record_find.py`
+    resolves in the memory-tree kit. Nothing is priced here: `memory.item-budget` is that check's."""
+    if reads:
+        return render_slot("memory", "filled", "reads:\n" + "\n".join("- " + ln for ln in reads))
+    try:
+        resolve_kit_dir("memory-tree", "record_find.py", pathlib.Path(__file__).absolute().parent)
+    except LookupError:
+        return render_slot("memory", "not-installed",
+                           "record show is not installed (no record_find.py in the memory-tree kit)")
+    return render_slot("memory", "searched-empty")
+
+
+def render_code_notes_slot(rows, rest):
+    """The `### code-notes` slot (TOOL-dFurnishedOrders-11 S2): `rows`, one line per note, cut at CODE_NOTES_BYTES with
+    `rest` naming where the others are read; `searched-empty` for no row, and `not-installed` for None, no source."""
+    if rows is None:
+        return render_slot("code-notes", "not-installed",
+                           "no code-notes source; the tag's bundle fills this slot")
+    return render_slot("code-notes", "filled" if rows else "searched-empty", derive_slot_cut(rows, CODE_NOTES_BYTES, rest))
+
+
+def render_slot_names(lead, names, room):
+    """`<lead>: <name>, <name>`, whole names kept while the line stays within `room` bytes, the first always, then
+    ` and <n> more`, so a tail line of a capped slot is itself bounded."""
+    kept = list(names)
+    while True:
+        more = len(names) - len(kept)
+        line = "%s: %s%s" % (lead, ", ".join(kept), " and %d more" % more if more else "")
+        if len(kept) < 2 or len(line.encode("utf-8")) <= room:
+            return line
+        kept.pop()
+
+
+def render_legacy_slot(root, seed, notes=None):
+    """The `### legacy` slot (TOOL-dFurnishedOrders-11 S3): what each check tolerates under the item's write set, one
+    line per path, `<path> · <population> <count> · …`, within `retrofit.slot-bytes`. `seed` is the list of the write
+    set's paths, a directory holding what lies under it, or one str, why there is none.
+
+    The memory-tree kit's `legacy_ledger.py` answers by subprocess, never loaded: `registrations --json` once, then
+    `read <population>` for each seeded one, LEDGER_READERS at a time. The states: `not-installed` for no such file,
+    no registered population, no seed, or no row while a read did not exit 0, naming that read; `not-seeded` naming the
+    populations with no armed ledger, where no row is held; `searched-empty` where every population is seeded, was
+    read and holds no row there; else `filled`, its last lines naming each population not seeded or not read whole.
+    WHAT THIS DOES NOT CHECK: a row whose key names its path in a field other than `path`, or its first."""
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        script = resolve_kit_dir("memory-tree", "legacy_ledger.py", pathlib.Path(__file__).absolute().parent) \
+            / "legacy_ledger.py"
+    except LookupError:
+        return render_slot("legacy", "not-installed", "no legacy_ledger.py in the memory-tree kit")
+    if isinstance(seed, str):
+        return render_slot("legacy", "not-installed", seed)
+    text, why = run_slot_reader([script, "registrations", "--json"], root, LEDGER_BOUND_S)
+    try:
+        regs = [] if why else [(r["population"], r["home"], list(r["fields"]), r["seeded"]) for r in json.loads(text)]
+    except (ValueError, KeyError, TypeError):
+        regs, why = [], "legacy_ledger.py registrations printed no list of registrations"
+    if not regs:
+        return render_slot("legacy", "not-installed", why or "no population is registered")
+    under = [p.rstrip("/") for p in seed]
+    seeded = [r for r in regs if r[3]]
+    with ThreadPoolExecutor(LEDGER_READERS) as pool:
+        answers = list(pool.map(lambda r: run_slot_reader([script, "read", r[0]], root, LEDGER_BOUND_S), seeded))
+    held, homes, unread = {}, [], []
+    for (population, home, fields, _seeded), (text, why) in zip(seeded, answers):
+        if why:   # a finding exits 1 with the rows that did parse, so they still count
+            unread.append((population, why))
+        at = fields.index("path") if "path" in fields else 0
+        for cells in (ln.split("\t") for ln in text.splitlines()):
+            if len(cells) < len(fields) + 3 or not cells[len(fields)].isdigit():
+                continue   # a finding's line, not a row: key fields, count, sha, disposition
+            if any(cells[at] == p or cells[at].startswith(p + "/") for p in under):
+                counts = held.setdefault(cells[at], {})
+                counts[population] = counts.get(population, 0) + int(cells[len(fields)])
+                homes += [home] if home not in homes else []
+    unseeded = [r[0] for r in regs if not r[3]]
+    if not held:
+        if unread:
+            return render_slot("legacy", "not-installed", "%s did not read: %s" % unread[0])
+        return render_slot("legacy", "not-seeded" if unseeded else "searched-empty", ",".join(unseeded))
+    cap = read_slot_setting("retrofit.slot-bytes", root, 1024, notes)
+    rows = [" · ".join([path] + ["%s %d" % c for c in held[path].items()]) for path in sorted(held)]
+    rest = "the rest in %s" % (homes[0] if len(homes) == 1 else "each population's ledger, `legacy_ledger.py read "
+                               "<population>`")
+    tail = [render_slot_names(lead, names, cap // 4) for lead, names in
+            (("not seeded", unseeded), ("not read whole", [u[0] for u in unread])) if names]
+    return render_slot("legacy", "filled", derive_slot_cut(rows, cap, rest, tail))
 
 
 def read_bug_class_names(spec_text):

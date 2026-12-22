@@ -483,12 +483,27 @@ no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
 carry none. THE SLOTS AN OPTIONAL COMPONENT FILLS (TOOL-dFurnishedOrders-4): `roles_lib.render_slot(point, state, body)`
 is the one spelling of such a block, `### <point>` and then `slot <point> · <state>`, the point one of
-`ORDER_SLOTS` and the state one of `SLOT_STATES`: `filled`, a blank line and the body after it; `searched-empty`; or
-`not-installed: <fallback>`. Any other point or state is a RolesError. `### bug-classes` is the first: every order
+`ORDER_SLOTS` and the state one of `SLOT_STATES`: `filled`, a blank line and the body after it; `searched-empty`;
+`not-installed: <fallback>`; or `not-seeded: <why>`. Any other point or state is a RolesError. `### bug-classes` is the first: every order
 rendered for a unit carries it, over the classes the spec `--input spec=` hands lists under its `### Bug classes`
 (`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A class
 that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
 WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
+THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): four more of them, all in `material`. `### memory` and `### code-notes`
+close every order's material and `### legacy` follows them where the role's `writes` is `product`; `### house-index` opens
+the material of `gov-reuse-scout` alone. `roles_lib.render_memory_slot` writes the `reads:` list `--read` prices, and
+`not-installed` where no `record_find.py` resolves. `roles_lib.render_code_notes_slot(rows, rest)` cuts `rows` at
+`CODE_NOTES_BYTES` and reads `not-installed` for None. `roles_lib.render_legacy_slot` takes `handoff.read_item_seed`'s
+paths, the loop kit's `loop_lib.py seed`, and asks the memory-tree kit's `legacy_ledger.py` by subprocess for
+`registrations --json` and each seeded population's rows, one line per path, within `retrofit.slot-bytes`. It reads
+`not-seeded` where a population has no armed ledger and no row is held, so an unarmed check never reads as clean, and
+`not-installed` where a read failed and no row is held. `roles_lib.derive_slot_cut` makes every cut: whole rows in order,
+then one line saying how many are left out and where they are read. `handoff.read_house_index_slot` follows
+`roles.orientation.house-index`: `handed` runs the codebase-map kit's `house_index.py` under `HOUSE_INDEX_BOUND_S` and
+carries its output in a handed fence, so its headings are content; `pointer` writes the command; `off` writes nothing.
+Give a caller of the scout's render a timeout above that bound. Both keys are read by `roles_lib.read_slot_setting`, which
+falls back with a note only where no policy kit answers. WHAT THIS DOES NOT CHECK: that a role reads what it is
+handed, or a ledger row naming its path in a key field that is neither `path` nor the first.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
 outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the

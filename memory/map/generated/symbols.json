@@ -15170,7 +15170,17 @@
     {
       "id": "cmd_carry",
       "kind": "function",
+      "file": "tools/gate-lint/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_carry",
+      "kind": "function",
       "file": "tools/lib/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_carry",
+      "kind": "function",
+      "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "id": "cmd_carry",
@@ -15280,7 +15290,17 @@
     {
       "id": "cmd_compare",
       "kind": "function",
+      "file": "tools/gate-lint/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_compare",
+      "kind": "function",
       "file": "tools/lib/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_compare",
+      "kind": "function",
+      "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "id": "cmd_context",
@@ -15640,7 +15660,17 @@
     {
       "id": "cmd_read",
       "kind": "function",
+      "file": "tools/gate-lint/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_read",
+      "kind": "function",
       "file": "tools/lib/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_read",
+      "kind": "function",
+      "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "id": "cmd_read_back",
@@ -15671,6 +15701,21 @@
       "id": "cmd_register",
       "kind": "function",
       "file": "tools/runtime/grants.py"
+    },
+    {
+      "id": "cmd_registrations",
+      "kind": "function",
+      "file": "tools/gate-lint/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_registrations",
+      "kind": "function",
+      "file": "tools/lib/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_registrations",
+      "kind": "function",
+      "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "id": "cmd_relocate",
@@ -21678,6 +21723,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_slot_cut",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "derive_slot_path",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
@@ -25735,6 +25785,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/gate-lint/legacy_ledger.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/gate-lint/ps-hygiene.py"
     },
     {
@@ -26256,6 +26311,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/import_walk.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
       "id": "main",
@@ -34998,6 +35058,11 @@
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
     },
     {
+      "id": "read_house_index_slot",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_hs_items",
       "kind": "function",
       "file": "tools/lib/history-store.sh"
@@ -35206,6 +35271,11 @@
       "id": "read_item_rows",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "read_item_seed",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_item_tag",
@@ -39998,6 +40068,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "read_slot_setting",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_slot_table",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -44513,6 +44588,11 @@
       "file": "tools/playbook/gov_code.py"
     },
     {
+      "id": "render_code_notes_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "render_code_record",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -45158,6 +45238,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "render_legacy_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "render_legs_row",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -45316,6 +45401,11 @@
       "id": "render_memory_report",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "render_memory_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_message_section",
@@ -46154,6 +46244,11 @@
     },
     {
       "id": "render_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "render_slot_names",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -57171,6 +57266,11 @@
       "id": "run_slot_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "run_slot_reader",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "run_slot_write",

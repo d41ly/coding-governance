@@ -26,10 +26,13 @@ The CLI runs in the repository its working directory sits in:
     python <prefix>/lib/legacy_ledger.py read <population>
     python <prefix>/lib/legacy_ledger.py compare <population> [--measured <path>]
     python <prefix>/lib/legacy_ledger.py carry <population>
+    python <prefix>/lib/legacy_ledger.py registrations --json
     python <prefix>/lib/legacy_ledger.py seed (--all | --population <name>) [--widen <record>] [--sha <sha>]
     python <prefix>/lib/legacy_ledger.py seed --home <path> [--sha <sha>] (--copy <template> | -- <argv>...)
 
 It prints one row or finding per line and exits 0 on no finding, 1 on any finding, 2 on a refusal.
+The CLI sits inside the block (TOOL-dFurnishedOrders-11 S9), so the memory-tree kit's copy runs every verb, and
+`registrations` prints each registration's population, home, key fields and whether its home is seeded.
 `seed` (TOOL-dWitnessedBar-15) prints `armed`, `present`, `widened` or `unarmed` per population and
 exits 1 when a seed left one unarmed by a failure, or `refused` and exit 2 for a home that exists but
 does not read or whose header disagrees, writing nothing (TOOL-dWitnessedBar-51 S50); the memory-tree kit's copy carries it too, so an
@@ -46,6 +49,7 @@ existing directory, which `seed` writes and that check reds at its next run, nev
 """
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -876,7 +880,6 @@ def run_seed_cli(args, cwd):
         print(line)
         worst = max(worst, 2 if ok is None else 0 if ok else 1)
     return worst
-# <<< legacy_ledger_py
 
 
 def _print_finding(reg, text):
@@ -966,6 +969,28 @@ def cmd_carry(root, reg):
     return 0
 
 
+def cmd_registrations(root):
+    """`registrations --json` (TOOL-dFurnishedOrders-11 S9): one JSON list, an object per registration in
+    `read_registrations`' order: its `population`, its `home`, its key's `fields` in row order, and `seeded`,
+    false where `read_home_state` finds the home absent or unarmed. A home that does not read is seeded, a
+    file being there, and `read` says why it does not."""
+    try:
+        regs = read_registrations(root)
+    except ValueError as exc:
+        print("legacy_ledger: a registration is refused:\n%s" % exc, file=sys.stderr)
+        return 2
+    held = []
+    for reg in regs:
+        try:
+            state = read_home_state(pathlib.Path(root, reg.home))
+        except (OSError, UnicodeDecodeError):
+            state = "unread"
+        held.append({"population": reg.population, "home": reg.home, "fields": list(reg.fields),
+                     "seeded": state not in ("absent", "unarmed")})
+    print(json.dumps(held))
+    return 0
+
+
 def main(argv):
     args = list(argv[1:])
     if args[:1] == ["seed"]:
@@ -978,8 +1003,11 @@ def main(argv):
             return 2
         measured = args[i + 1]
         del args[i:i + 2]
-    if len(args) != 2 or args[0] not in ("read", "compare", "carry") or (measured and args[0] != "compare"):
+    listing = args == ["registrations", "--json"]
+    if (len(args) != 2 or (args[0] not in ("read", "compare", "carry") and not listing)
+            or (measured and args[0] != "compare")):
         print("usage: legacy_ledger.py read|compare|carry <population> [--measured <path>, compare only]\n"
+              "       legacy_ledger.py registrations --json\n"
               "       legacy_ledger.py seed ...   (run `seed` bare for its usage)",
               file=sys.stderr)
         return 2
@@ -989,6 +1017,8 @@ def main(argv):
         print("legacy_ledger: not inside a git work tree", file=sys.stderr)
         return 2
     root = top.strip()
+    if listing:
+        return cmd_registrations(root)
     try:
         regs = read_registrations(root)
     except ValueError as exc:
@@ -1005,6 +1035,7 @@ def main(argv):
     if verb == "compare":
         return cmd_compare(root, reg, measured)
     return cmd_carry(root, reg)
+# <<< legacy_ledger_py
 
 
 if __name__ == "__main__":
