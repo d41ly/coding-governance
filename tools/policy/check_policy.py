@@ -690,9 +690,9 @@ READER_SHAPES = (
     # `budgets."{name}"` (S27)
     (CALL_SUFFIXES,
      re.compile(r"[A-Za-z_$][\w$]*\([ \t]*(['\"])([^'\"\n]*\.\")\1[ \t]*\+[ \t]*([A-Za-z_$][\w$.]*)[ \t]*\+[ \t]*(['\"])\"\4")),
-    # the reader CLI's get: policy.py get k, "$kit/policy.py" get "k" | ...
+    # the reader CLI's get, by policy.py or the kit's shell shim: policy.py get k, "$kit/policy-shim.sh" get "k" | ...
     ((".sh", ".githooks/"),
-     re.compile(r"policy\.py[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
+     re.compile(r"policy(?:\.py|-shim\.sh)[\"']?[ \t]+get[ \t]+([\"']?)([^\s'\"]+?)\1(?=[ \t;)|&]|$)")),
     # a key passed by a bound name: resolve(KEY), read(root, resolve(root, KEY)), f(rev=KEY) and
     # require(helper).readPolicy(KEY, ...), each argument a name MODULE_CONSTANT, LOCAL_BINDING or
     # FOR_BINDING binds in the same file. The name opens after no word character, `$` or `.`, or
@@ -4353,6 +4353,8 @@ RC_CASES = {
     "no-build": ([(RC_KEY, "bAbsent")], "CLOSED", "CLOSED", {}, None, 0),
     "reader-python": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED", {"consumer.py": RC_CALL}, None, 1),
     "reader-cli": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED", {"consumer.sh": RC_CLI}, None, 1),
+    "reader-shim": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
+                    {"consumer.sh": 'value=$(bash "$kit/policy-shim.sh" get fixture.planted)\n'}, None, 1),
     "reader-js": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                   {"consumer.js": "const value = mirror.get('fixture.planted');\n"}, None, 1),
     "not-a-reader": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
@@ -6150,6 +6152,46 @@ def run_budget_home(name):
     return print_checks(name, checks)
 
 
+REGISTRY_ROWS = ('[[point]]\nname = "point.doorbells"\npurpose = "p"\ncontract = "c"\n\n'
+                 '[[point]]\nname = "point.harness-adapters"\npurpose = "p"\ncontract = "c"\n\n'
+                 '[[adapter]]\npoint = "point.harness-adapters"\nname = "codex"\n')
+REGISTRY_BELL = '\n[[adapter]]\npoint = "point.doorbells"\nname = "stub-bell"\n'
+
+
+def run_registry_arm(name):
+    """`registry-arm` (TOOL-dWellOiledMachine-55 AC6): `check_value`'s registry arm, end to end through
+    `policy.py get` in a case repository holding this kit's copy and a planted runtime point registry beside
+    it, its policy file setting `deps.messaging = "stub-bell"` and `runtime.owner-harness = "codex"`. With
+    no `[[adapter]]` at `point.doorbells` the bell is refused, exit non-zero, naming the point; with a row
+    registering it there, it is admitted; `codex`, registered at `point.harness-adapters`, prints and exits
+    0. Red against an arm admitting any name: the unregistered bell reads back."""
+    t, checks = Path(tempfile.mkdtemp(prefix="pol-")), []
+    try:
+        kit_rel = budgets.derive_kit_rel()
+        # the runtime kit's directory name, derived from this install, never spelled as a path segment
+        rt = posixpath.join(budgets.derive_tool_root(), resolve_kit_dir("runtime", policy.POINTS_FILE, KIT).name,
+                            policy.POINTS_FILE)
+        r = build_cap_repo(t / "r", {rt: REGISTRY_ROWS}, "warn",
+                           extra='\n[deps]\nmessaging = "stub-bell"\n\n[runtime]\nowner-harness = "codex"\n',
+                           copies=(kit_rel,))
+        get = [sys.executable, Path(r, kit_rel, "policy.py"), "get"]
+        rc, out = run_case_argv(r, [*get, "deps.messaging"])
+        checks.append(("no adapter row at point.doorbells", "stub-bell refused, naming the point",
+                       rc != 0 and "point.doorbells" in out and out.strip() != "stub-bell", f"exit {rc} · {render_said(out, 'stub-bell')}"))
+        write_case_file(r, rt, REGISTRY_ROWS + REGISTRY_BELL)
+        rc, out = run_case_argv(r, [*get, "deps.messaging"])
+        checks.append(("a planted row registering stub-bell at point.doorbells", "stub-bell admitted, exit 0",
+                       rc == 0 and out.strip() == "stub-bell", f"exit {rc} · {render_said(out, 'stub-bell')}"))
+        rc, out = run_case_argv(r, [*get, "runtime.owner-harness"])
+        checks.append(("codex registered at point.harness-adapters", "codex printed, exit 0",
+                       rc == 0 and out.strip() == "codex", f"exit {rc} · {render_said(out, 'codex')}"))
+    except (subprocess.CalledProcessError, OSError, LookupError, policy.Refusal) as exc:
+        checks.append((name, "the fixture", False, f"{type(exc).__name__}: {getattr(exc, 'stderr', '') or exc}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 BUDGET_CASES = ("budgets-pinned-warn", "budgets-two-homes", "budgets-limits-reader", "budgets-census-join",
                 "budgets-switch-refuse", "budgets-no-kit", "budgets-correctness-kept", "budgets-zero-cap",
                 "budgets-reader-refused", "limits-reader-docstring", "budgets-unset-derived")
@@ -6722,6 +6764,10 @@ STAMP = ("import sys, time\n"
          "time.sleep(20)\n"
          "with open(log, 'a', encoding='utf-8') as f:\n"
          "    f.write('end %s %d\\n' % (name, time.time_ns()))\n")
+# The one grant a live session carries, as its one `--settings` (TOOL-dWellOiledMachine-1 S7): every call
+# the three scenarios make, the stamp script's Bash call, AC15's and AC17's Workflow calls and AC16's
+# Agent calls. An untrusted fixture ignores a rule in its own `.claude/`, so the grant rides the argv.
+LIVE_GRANT = {"permissions": {"allow": ["Bash(python stamp.py *)", "Workflow", "Agent"]}}
 
 
 def render_workflow_prompt(runs, log):
@@ -6774,12 +6820,33 @@ def read_tool_errors(stream):
     return n
 
 
-def run_live_session(claude, repo, prompt, log):
-    """One headless session in `repo` -> (stamp lines, stream-json text, a failure or "")."""
-    env = {k: v for k, v in os.environ.items() if k not in (*policy.SETTINGS_VARS, "CLAUDE_PROJECT_DIR")}
+def read_launch_verb():
+    """-> the runtime kit's `launch.py`, found by `resolve_kit_dir` from this kit, or None. The policy kit
+    never loads it: it runs the verb as a subprocess (TOOL-dWellOiledMachine-1 S7, PLAY-dOrderedCharter-7)."""
     try:
-        p = subprocess.run([claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
-                            "--permission-mode", "bypassPermissions"], cwd=repo, env=env, capture_output=True,
+        return resolve_kit_dir("runtime", "launch.py", KIT) / "launch.py"
+    except LookupError:
+        return None
+
+
+def run_live_session(claude, repo, prompt, log):
+    """One headless session in `repo` -> (stamp lines, stream-json text, a failure or ""). Its argv is the
+    runtime kit's `launch.py argv` with LIVE_GRANT as its one `--settings`, plus `--verbose`."""
+    env = {k: v for k, v in os.environ.items() if k not in (*policy.SETTINGS_VARS, "CLAUDE_PROJECT_DIR")}
+    verb = read_launch_verb()
+    if verb is None:
+        return [], "", "no runtime kit holding launch.py"
+    try:
+        made = subprocess.run([sys.executable, str(verb), "argv", "--prompt", prompt, "--output-format", "stream-json",
+                               "--settings", json.dumps(LIVE_GRANT)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=60)
+        argv = json.loads(made.stdout) if made.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
+        argv, made = None, exc
+    if not isinstance(argv, list) or not argv:
+        return [], "", f"launch.py argv gave no argv: {getattr(made, 'stderr', made)}"
+    try:
+        p = subprocess.run([claude, *argv[1:], "--verbose"], cwd=repo, env=env, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=LIVE_BOUND)
         why = "" if p.returncode == 0 else f"claude exited {p.returncode}: {(p.stderr or '').strip()[:300]}"
         stream = p.stdout
@@ -6802,6 +6869,9 @@ def run_live():
     claude = shutil.which("claude")
     if claude is None:
         print("policy-live: NOT RUN — no claude on PATH, and a run that observed nothing is never a pass")
+        return 2
+    if read_launch_verb() is None:
+        print("policy-live: NOT RUN — no runtime kit")
         return 2
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     checks = []
@@ -7312,6 +7382,26 @@ def run_presets_repo(name):
     return print_checks(name, checks)
 
 
+def run_role_models(name):
+    """`role-models` (TOOL-dWellOiledMachine-54 AC6): a file setting `roles.harness.gov-builder` to `claude-code`
+    and `codex` with no `roles.model.gov-builder.codex`, and no `presets` table, is refused at line 1 naming the
+    set, `codex` and the key to set; with `roles.model.gov-builder.codex = "gpt-5"` it is valid."""
+    two = 'roles.harness.gov-builder = ["claude-code", "codex"]\n'
+    cases = (("no-model", two, 2, f"{POLICY_REL}:1 · roles.harness.gov-builder: roles.harness.gov-builder names codex, "
+                                  "which has no model for gov-builder; set roles.model.gov-builder.codex"),
+             ("model-set", two + 'roles.model.gov-builder.codex = "gpt-5"\n', 0, "is valid"))
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        for scenario, text, want, needle in cases:
+            repo = build_reader_repo(t / scenario, text)
+            checks.append(check_get(scenario, repo, [], lambda rc, o, e, want=want, needle=needle: rc == want and (
+                needle in o if want == 0 else needle in e), verb="check"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 def derive_preset_overrides(name, n):
     """`n` top-level dotted assignments, each moving one key of the shipped preset `name` off its value
     to another member of the key's closed list, sorted by key, no key a prefix of another; fewer
@@ -7654,6 +7744,71 @@ def run_purposes_case(name):
     return print_checks(name, checks)
 
 
+def run_lists_population(name):
+    """The `lists-population` case (TOOL-dWellOiledMachine-974 §7): the kit copy's `lists --check|--write
+    <population> --derived <file>` over `build_legacy_repo`'s copy, run from the case repository, with
+    the `unpurposed-namespaces` population seeded and pushed as its base and `<file>` the copy's own
+    `lists --derive` of it. Its own derivation grades green and drains nothing; a row planted above
+    the base reds `added to a shrink-only list above the base`; a derived name the list lacks reds
+    `SHRINK_WHY`; the drain over the planted home removes that row alone, leaving the home as seeded;
+    an unregistered population, the two-field `legacy-homes`, the append-only `landed-steps` and a
+    derived row with no count each exit 2 naming what they refuse, writing nothing."""
+    checks, t = [], Path(tempfile.mkdtemp(prefix="pol-"))
+    pop = policy.UNPURPOSED_POPULATION
+    try:
+        kit = build_legacy_repo(t, LEGACY_GATE, True, also=(pop,))
+        repo = t / "r"
+        _ll, reg = policy.read_legacy_registration(repo, kit, pop)
+        home = Path(repo, reg.home)
+        seeded = home.read_bytes()
+
+        def run_lists(flag, population, derived):
+            return run_case_argv(repo, [sys.executable, str(kit / "policy.py"), "lists", flag, population,
+                                        "--derived", str(derived)])
+        out = subprocess.run([sys.executable, str(kit / "policy.py"), "lists", "--derive", pop], cwd=repo, check=True,
+                             capture_output=True, text=True, encoding="utf-8").stdout  # its rows alone, notes on stderr
+        derived, planted = t / "derived.txt", t / "planted.txt"
+        derived.write_text(out, encoding="utf-8", newline="\n")
+        planted.write_text(out + "zz-planted\t1\n", encoding="utf-8", newline="\n")
+        rc, out = run_lists("--check", pop, derived)
+        checks.append(("its own derivation", "lists --check green", rc == 0 and seeded.count(b"\n") > 1
+                       and out.rstrip().endswith("policy lists: green · 0 finding(s)"), f"exit {rc} · {render_said(out, 'policy lists: ')}"))
+        rc, out = run_lists("--write", pop, derived)
+        checks.append(("its own derivation", "lists --write drains none, the home unchanged",
+                       rc == 0 and "drained 0: none" in out and home.read_bytes() == seeded, f"exit {rc} · {render_said(out, 'drained')}"))
+        sha = run_fixture_git(repo, "rev-parse", "HEAD")
+        home.write_bytes(seeded + f"zz-planted\t1\t{sha}\tseeded\n".encode("utf-8"))
+        rc, out = run_lists("--check", pop, planted)
+        checks.append(("a row planted above the base", "lists --check names it added",
+                       rc == 1 and "  zz-planted: added to a shrink-only list above the base" in out.split("\n"),
+                       f"exit {rc} · {render_said(out, 'zz-planted')}"))
+        rc, out = run_lists("--write", pop, derived)
+        checks.append(("a row planted above the base", "lists --write drains it alone, the home as seeded",
+                       rc == 0 and "drained 1: zz-planted" in out and home.read_bytes() == seeded,
+                       f"exit {rc} · {render_said(out, 'drained')}"))
+        rc, out = run_lists("--check", pop, planted)
+        checks.append(("a derived name the list lacks", "lists --check names it with SHRINK_WHY",
+                       rc == 1 and f"  zz-planted: {policy.SHRINK_WHY}" in out.split("\n"), f"exit {rc} · {render_said(out, 'zz-planted')}"))
+        before = run_fixture_git(repo, "status", "--porcelain")
+        for population, flag, needle in (("no-such-population", "--check", "no [[ledger]] registration names no-such-population"),
+                                         (policy.LEGACY_POPULATION, "--write", f"{policy.LEGACY_POPULATION}:0 · its registration keys 2"),
+                                         ("landed-steps", "--write", "landed-steps:0 · its registration's direction is append-only")):
+            rc, out = run_lists(flag, population, derived)
+            checks.append((f"the population {population}", f"lists {flag} refused, nothing written",
+                           rc == 2 and needle in out and run_fixture_git(repo, "status", "--porcelain") == before,
+                           f"exit {rc} · {render_said(out, 'refused')}"))
+        malformed = t / "malformed.txt"
+        malformed.write_text("zz-planted\tx\n", encoding="utf-8", newline="\n")
+        rc, out = run_lists("--check", pop, malformed)
+        checks.append(("a derived row with no count", "lists --check refused naming the count", rc == 2
+                       and "the count is not a positive integer" in out, f"exit {rc} · {render_said(out, 'refused')}"))
+    except (subprocess.CalledProcessError, RuntimeError) as exc:
+        checks.append((name, "the fixture", False, f"{type(exc).__name__}: {exc}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 CASES = [
     ("shape-no-empty", ARM["arm_shape"], seed_no_empty),
     ("shape-unknown-field", ARM["arm_shape"], seed_unknown_field),
@@ -7717,6 +7872,7 @@ CASES = [
     *((c, None, run_budget_case) for c in BUDGET_CASES),  # outcome cases: the size switch
     ("budgets-ships-join", None, run_ships_join),  # the census's ships flags against the registry's exemptions
     ("budgets-home", None, run_budget_home),  # the home verb over a planted constant: home, and over one assigning nothing
+    ("registry-arm", None, run_registry_arm),  # check_value's point-tag registry arm through `get` (TOOL-dWellOiledMachine-55 AC6)
     ("fixtures-guard-census", None, run_fixtures_guard_census),  # the census's enforcers inside this leg's guard
     ("census-adopter-receipt", None, run_census_adopter_receipt),  # the census graded at each row's installed path
     ("census-receiptless-target", None, run_budget_case),  # no receipt and no registry: every row announced
@@ -7730,6 +7886,7 @@ CASES = [
     ("presets-derived", None, run_presets_derived),  # the derived-default rows (KICK-dKeptSession-33): five store plants
     ("presets-pairs", None, run_presets_pairs),  # a pair broken in a preset and over a repository's override
     ("presets-repo", None, run_presets_repo),  # a repository preset admitted and refused
+    ("role-models", None, run_role_models),  # a role set to a harness with no model, refused and admitted (TOOL-dWellOiledMachine-54)
     ("presets-core-only", None, run_presets_core_only),  # the load over a core-only register, and its two planted loaders
     ("preset-diff", None, run_preset_diff),  # the preset and its differing keys, three forms (KICK-dKeptSession-3)
     ("scaffold-preset", None, run_scaffold_preset),  # each shipped preset's scaffold reads its preset (KICK-dKeptSession-32)
@@ -7738,6 +7895,7 @@ CASES = [
     ("purposes-drain", None, run_purposes_case),  # a purposed one drained, the row shape,
     ("purposes-shape", None, run_purposes_case),
     ("purposes-map-purpose", None, run_purposes_case),  # and memory.map-purpose's other values
+    ("lists-population", None, run_lists_population),  # lists --derived over a registered population (TOOL-dWellOiledMachine-974)
 ]
 
 

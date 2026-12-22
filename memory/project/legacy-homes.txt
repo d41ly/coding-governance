@@ -53,6 +53,10 @@
 .memory-tree.conf	UNIVERSAL_BUDGET	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .process-monitor.conf	PROCMON_AGE_CEILING	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .process-monitor.conf	PROCMON_BACKEND	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+.process-monitor.conf	PROCMON_OWNER_BOUND_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_GRACE_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_MODE	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.process-monitor.conf	PROCMON_OWNER_TICK_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
 .process-monitor.conf	PROCMON_REAP_MODE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .process-monitor.conf	PROCMON_ROOTS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .process-monitor.conf	PROCMON_SPIN_RATE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -91,11 +95,6 @@
 .unattended.conf	PROCMON_CMD	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .unattended.conf	RECALL_CLI	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .unattended.conf	RESUME_ATTEMPTS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.unattended.conf	RESUME_SCHEDULE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.unattended.conf	RESUME_SCHEDULE_CREATE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.unattended.conf	RESUME_SCHEDULE_DELAY	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.unattended.conf	RESUME_SCHEDULE_DELETE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.unattended.conf	RESUME_SCHEDULE_LIMIT	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .unattended.conf	RESUME_STALE_BOUND	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .unattended.conf	RESUME_TURNS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .unattended.conf	RUNLOG_SESSION_VARS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -111,7 +110,3 @@
 .unattended.conf	WIRING_CHECK	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 <tool-root>/roles/house/policy.toml	[effort]	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 <tool-root>/roles/house/policy.toml	[gates]	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.process-monitor.conf	PROCMON_OWNER_MODE	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
-.process-monitor.conf	PROCMON_OWNER_BOUND_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
-.process-monitor.conf	PROCMON_OWNER_TICK_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
-.process-monitor.conf	PROCMON_OWNER_GRACE_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5

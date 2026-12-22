@@ -1,9 +1,15 @@
 {
   "name": "orientation-card",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "SessionStart",
   "matcher": "startup|clear",
   "marker": "--write",
   "hook_path": "{here}/manifest-check.sh",
   "interpreter": "bash",
-  "args": ["--card", "--write"]
+  "args": ["--card", "--write"],
+  "owner": "kickoff-manifest",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none"
 }

@@ -1,7 +1,13 @@
 {
   "name": "procmon-report",
+  "purpose": {"pending": "TOOL-dWellOiledMachine-963"},
   "event": "PostToolUse",
   "matcher": "Bash|PowerShell",
   "marker": "procmon-hook.js",
-  "hook_path": "{kit}/process-monitor/procmon-hook.js"
+  "hook_path": "{kit}/process-monitor/procmon-hook.js",
+  "owner": "process-monitor",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
 }

@@ -1,0 +1,8 @@
+# TOOL-dWellOiledMachine-1013 widen 98 — brief-recorded-waiver widened
+
+**Serves:** widen TOOL-dWellOiledMachine-1013
+
+- **Population:** brief-recorded-waiver
+- **Keys:** `TOOL-dWellOiledMachine-10`, `TOOL-dWellOiledMachine-1000`, `TOOL-dWellOiledMachine-1002`, `TOOL-dWellOiledMachine-1003`, `TOOL-dWellOiledMachine-1004`, `TOOL-dWellOiledMachine-1005`, `TOOL-dWellOiledMachine-1006`, `TOOL-dWellOiledMachine-1007`, `TOOL-dWellOiledMachine-1008`, `TOOL-dWellOiledMachine-1009`, `TOOL-dWellOiledMachine-1010`, `TOOL-dWellOiledMachine-1011`, `TOOL-dWellOiledMachine-1012`, `TOOL-dWellOiledMachine-1013`, `TOOL-dWellOiledMachine-49`, `TOOL-dWellOiledMachine-52`, `TOOL-dWellOiledMachine-53`, `TOOL-dWellOiledMachine-54`, `TOOL-dWellOiledMachine-6`, `TOOL-dWellOiledMachine-61`, `TOOL-dWellOiledMachine-72`, `TOOL-dWellOiledMachine-74`, `TOOL-dWellOiledMachine-83`, `TOOL-dWellOiledMachine-84`, `TOOL-dWellOiledMachine-85`, `TOOL-dWellOiledMachine-89`, `TOOL-dWellOiledMachine-90`, `TOOL-dWellOiledMachine-93`, `TOOL-dWellOiledMachine-94`, `TOOL-dWellOiledMachine-96`, `TOOL-dWellOiledMachine-965`, `TOOL-dWellOiledMachine-97`, `TOOL-dWellOiledMachine-970`, `TOOL-dWellOiledMachine-971`, `TOOL-dWellOiledMachine-972`, `TOOL-dWellOiledMachine-974`, `TOOL-dWellOiledMachine-978`, `TOOL-dWellOiledMachine-979`, `TOOL-dWellOiledMachine-980`, `TOOL-dWellOiledMachine-993`, `TOOL-dWellOiledMachine-997`, `TOOL-dWellOiledMachine-998`, `TOOL-dWellOiledMachine-999`
+- **Reason:** the main loop left RUN.md out of each unit commit and committed the brief row after it; every unit has its row now, written before its build commit but for unit 10, whose row came 22 minutes after; the commits stand
+- **Caused-by:** TOOL-dWellOiledMachine-1013

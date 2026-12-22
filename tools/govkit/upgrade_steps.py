@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """upgrade_steps — the upgrade-step kind: the step row, the succession row, their one reader, the
-frozen-row check, and the two helpers a step program writes through (TOOL-dSafePassage-1).
+frozen-row check, and the helpers a step program writes through (TOOL-dSafePassage-1).
 
     python <prefix>/govkit/upgrade_steps.py list               # every row, ordered, with its commit
     python <prefix>/govkit/upgrade_steps.py list --window      # each translation-window member
@@ -671,7 +671,9 @@ DRIVE_PREFIX_RE = re.compile(r"^[A-Za-z]:/")
 # ---- supplying it reaches nothing.
 # ---- `needed_answers` means "do not ASK for these five"; this means "do not READ these three".
 # ---- Different questions, and collapsing them was the first cut of this fix.
-SEEDED_TOKENS = ("prefix", "kit_id", "kit")
+# ---- `skill_home` (TOOL-dWellOiledMachine-14 S7) is the fourth, seeded AFTER the loops from the
+# ---- harness adapters' `skill` install target, and only where the entry's descriptor names it.
+SEEDED_TOKENS = ("prefix", "kit_id", "kit", "skill_home")
 # The subset a per-ENTRY `[kit.<eid>]` table may set, graded by the STRICT path class. See
 # `target_context` for why the split is per-table rather than a name ban.
 PER_KIT_PATH_TOKENS = ("prefix", "kit")
@@ -708,6 +710,50 @@ def demand_safe_token(key: str, value: str, where: str, prose: bool = False) -> 
                "letter")
             + "; if you need one that is not, that is a change to this rule and not to a descriptor")
     return value
+
+
+_HARNESS_NAMES: dict = {}
+_SKILL_HOMES: dict = {}
+
+
+def resolve_skill_home(target: pathlib.Path | None) -> str:
+    """`{skill_home}`: the one `skill` install target the harnesses of `runtime.harnesses` declare, as the
+    runtime kit's `harness.py install-target` answers it (TOOL-dWellOiledMachine-14 S6, S7).
+
+    The value is `policy.py get runtime.harnesses --rev HEAD` run in `target`. A target with no commit holds
+    no committed policy, and `None` is gov's own tree reasoned about with no target, so both read the
+    catalogue's default, which `harness.py` reads when no harness is named. No runtime kit in this install
+    raises LookupError. A refusal of either read, an unregistered harness, or a kind none or two of them
+    declare is a Refusal; the answer is graded by the strict path class and must stay inside the target.
+    Each answer is cached per target and per `GOV_HARNESS_TABLES`, so a run pays one policy read and one
+    harness read."""
+    names: list = []
+    if target is not None:
+        key = str(pathlib.Path(target).absolute())
+        if key not in _HARNESS_NAMES:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            born = subprocess.run(["git", "-C", key, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
+                                  env=env, stdin=subprocess.DEVNULL).returncode == 0
+            try:
+                value = load_govkit().read_policy_value("runtime.harnesses", target, rev="HEAD")[0] if born else []
+            except LookupError as exc:
+                raise Refusal(f"runtime.harnesses could not be read: {exc}") from None
+            _HARNESS_NAMES[key] = [str(v) for v in (value if isinstance(value, list) else [value])]
+        names = _HARNESS_NAMES[key]
+    key = (tuple(names), os.environ.get("GOV_HARNESS_TABLES"))
+    if key not in _SKILL_HOMES:
+        kit = resolve_kit_dir("runtime", "harness.py", HERE)
+        p = subprocess.run([sys.executable, str(kit / "harness.py"), "install-target", "skill", *names],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL)
+        home = p.stdout.strip()
+        if p.returncode != 0 or not home:
+            raise Refusal(f"{{skill_home}} cannot be resolved: {home or p.stderr.strip() or 'harness.py exited ' + str(p.returncode)}")
+        demand_safe_token("skill_home", home, "the harness adapters' skill target")
+        if derive_contained_rel(home) is None:
+            raise Refusal(f"{{skill_home}} {home!r} leaves the target repository")
+        _SKILL_HOMES[key] = home
+    return _SKILL_HOMES[key]
 
 
 def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> dict[str, str]:
@@ -786,6 +832,11 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
         if isinstance(v, str) and k not in PER_KIT_PATH_TOKENS:
             ctx[k] = demand_safe_token(f"kit.{eid}.{k}", v, f"entry '{eid}'", prose=True)
     ctx.setdefault("memory_root", "memory")
+    if "skill_home" in named:
+        try:
+            ctx["skill_home"] = resolve_skill_home(target)
+        except LookupError as exc:
+            raise Refusal(f"entry '{eid}' names {{skill_home}}, which cannot be resolved: {exc}") from None
     return ctx
 
 
@@ -1326,6 +1377,27 @@ def write_from_before_image(target, step_id: str) -> list[str]:
         except OSError:
             break  # ponytail: not empty, another step's image is there
     return [p for p, _c, _w in plan]
+
+
+SCRATCH_MERGE = """import importlib.util, pathlib, sys
+sys.dont_write_bytecode = True
+sys.argv = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("settings_merge", sys.argv[0])
+merger = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(merger)
+merger.resolve_pack_table = lambda settings: pathlib.Path(settings).parent / "hook-packs.json"
+raise SystemExit(merger.main())
+"""
+
+
+def build_merge_argv(merger, settings, scratch: bool) -> list[str]:
+    """The argv that runs a target's `settings-merge.py` at `merger` over `settings`, its flags to follow
+    (TOOL-dWellOiledMachine-1019 S5). The merger writes the cwd's pack table whatever settings file it is
+    handed, so over a `scratch` copy `SCRATCH_MERGE` points it at the copy's own folder: a step computing
+    its after-state then writes nothing of the target's."""
+    if not scratch:
+        return [sys.executable, "-I", str(merger), str(settings)]
+    return [sys.executable, "-I", "-X", "utf8", "-c", SCRATCH_MERGE, str(merger), str(settings)]
 
 
 def read_step_states(receipt: dict) -> list[dict]:
@@ -2871,10 +2943,10 @@ def write_atomic(dest, text: str) -> None:
 
 def load_govkit():
     """The deployer beside this file: the running module where it is the program, else imported by
-    its path, for the ten names this module borrows, govkit's `update` state and deployer readers:
+    its path, for the eleven names this module borrows, govkit's `update` state and deployer readers:
     `derive_tool_root`, `resolve_prefix_token`, `load_deploy`, `git_pathspec`, `write_row_order`,
     `ATTENDED_ORDER_PREFIX`, `STAGING_JOURNAL_REL`, `RECLAIM_GUARD_SUFFIX`, `WRITE_LOCK_REL` and
-    `take_write_lock` (TOOL-dSafePassage-35 S24). The remote ladder, the landing base, the
+    `take_write_lock` (TOOL-dSafePassage-35 S24), and `read_policy_value` (TOOL-dWellOiledMachine-14 S6). The remote ladder, the landing base, the
     revision-blob reader, the atomic writer (TOOL-dSafePassage-26 S1, S4, S14, S15), argv
     resolution and the kit-dir resolver are this module's own."""
     path = HERE / "govkit.py"
