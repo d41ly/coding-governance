@@ -137,3 +137,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T08:17:28Z dispatch · item 18bf392e TOOL-dFurnishedOrders-35 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md memory/builds/dFurnishedOrders/build
 
 2026-12-22T08:17:30Z brief · item TOOL-dFurnishedOrders-35 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-22T08:52:05Z dispatch · item f5076363 TOOL-dFurnishedOrders-36 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-36.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T08:52:18Z brief · item TOOL-dFurnishedOrders-36 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
