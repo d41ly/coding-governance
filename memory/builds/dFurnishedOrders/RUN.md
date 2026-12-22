@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 5a2644f0e346660060483771500537e46ac944e2 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 5a2644f0e346660060483771500537e46ac944e2
 phase: RUNNING
@@ -29,3 +30,15 @@ anchor-ref: refs/heads/main
 base: 5a2644f0e346660060483771500537e46ac944e2
 
 ## Parked
+
+2026-12-22T02:07:24Z decision · item TOOL-dFurnishedOrders-5 F6: may an overlay row patch a gov role's verifies? · reason the row grammar's default and the narrowest grant; no clause asks for the wider one · pick (a) fixed, no widens
+
+2026-12-22T02:07:30Z decision · item TOOL-dFurnishedOrders-15 F5: what lead words does each return arm carry? · reason the refusal line every landed role and test reads stays byte-identical · pick (a) each return arm table gains a lead key
+
+2026-12-22T02:07:36Z decision · item TOOL-dFurnishedOrders-7 F10: must a contradicted return reach its producer? · reason the parent's route is unchanged, and (b) refuses a first item's role for telling the truth · pick (a) take the driver fallback as built
+
+2026-12-22T02:07:41Z decision · item TOOL-dFurnishedOrders-9 F7: does unit 9 still build arm 2? · reason one arm in one place; a second copy of R8 would make two answers · pick (a) defer to check_role_acts
+
+2026-12-22T02:07:47Z decision · item TOOL-dFurnishedOrders-9 F8: role index or role catalogue? · reason the source is at hand, and an adopter that has not rendered yet still gets a matrix · pick (a) derive_role_matrix(items, roles) takes the catalogue
+
+2026-12-22T02:07:52Z decision · item TOOL-dFurnishedOrders-12 F5: which reader hands an item's map and unfolds to the render? · reason one reader of one row, and no wait on another build · pick (a) widen derive_composed_declaration by the two fields
