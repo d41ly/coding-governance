@@ -9,6 +9,7 @@
 | [2026-10-14-build-TOOL-cFencedWalk-1-1-acceptance-ledger.md](../build/2026-10-14-build-TOOL-cFencedWalk-1-1-acceptance-ledger.md) | journal | TOOL-cFencedWalk-2 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 |
 | [2026-12-22-build-TOOL-cFencedWalk-1-2-port-ledger.md](../build/2026-12-22-build-TOOL-cFencedWalk-1-2-port-ledger.md) | journal | TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 |
 | [2026-12-22-build-TOOL-cFencedWalk-1-override-1.md](../build/2026-12-22-build-TOOL-cFencedWalk-1-override-1.md) | override | — |
+| [2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md](../build/2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md) | widen | — |
 | [2026-10-13-prompt-TOOL-cFencedWalk-1-brief.md](../prompts/2026-10-13-prompt-TOOL-cFencedWalk-1-brief.md) | research | TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 |
 | [2026-12-22-prompt-TOOL-cFencedWalk-1-port-brief.md](../prompts/2026-12-22-prompt-TOOL-cFencedWalk-1-port-brief.md) | research | TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 |
 | [2026-10-13-review-TOOL-cFencedWalk-1-2-3-4-diff-review-round1.md](../reviews/2026-10-13-review-TOOL-cFencedWalk-1-2-3-4-diff-review-round1.md) | diff-review | TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 |
@@ -144,7 +145,7 @@ same trust a green bar gives a flaky leg, and the line names it every time.
 
 ## 7. Gates
 
-`run-gates canary` · `pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `foreign-prefix parity (every self-test at three prefixes)`
+`run-gates canary` · `pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `foreign-prefix parity (every self-test at three prefixes)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit selftest` · `run-gates gov canary` · `scratch-guard self-test` · `measure-legs selftest` · `tier2-review self-test`
 
 New arm: tools/run-gates/run-gates.test.sh · covers AC1 AC2 AC3 · a one-leg fixture whose leg reds on an untracked file · none
 New arm: .githooks/pre-push.test.sh · covers AC4 · the inherited-red stub with IR_VERDICT=ENVIRONMENT · none

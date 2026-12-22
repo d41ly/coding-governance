@@ -66,7 +66,7 @@ root's own `.git` sits at depth 1 and is never a nested root.
 
 ## 6. Gates
 
-`memory-hygiene self-test`
+`memory-hygiene self-test` · `policy fixtures`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 · a scaffold fixture with a linked worktree at .claude/worktrees/x · none
 

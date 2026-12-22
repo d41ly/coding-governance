@@ -2857,13 +2857,13 @@ while IFS='|' read -r _w _l; do
   _sv=$( unset GATE_CMD; eval "$_l" >/dev/null 2>&1 </dev/null; printf '%s' "${GATE_CMD-}" )
   [ "$_pv" = "$_sv" ] || _fw7_bad="$_fw7_bad [$_l parser '$_pv' source '$_sv']"
 done <<'FW7CORPUS'
-admit|GATE_CMD="bash tools/run-gates/run-gates.sh"
+admit|GATE_CMD="bash scripts/run-gates.sh"
 admit|GATE_CMD="bash scripts/unattended-bar.sh"   # the bar
 admit|GATE_CMD='bash x.sh'
 admit|GATE_CMD=
 admit|GATE_CMD=scripts/gate.sh
 admit|# GATE_CMD=bash evil.sh
-admit|LANDER="bash tools/push-main.sh"
+admit|LANDER="bash scripts/land.sh"
 refuse|GATE_CMD=bash scripts/bar.sh
 refuse|GATE_CMD= "bash bar.sh"
 refuse|GATE_CMD="bash $(echo x) x.sh"

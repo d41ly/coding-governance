@@ -119,7 +119,7 @@ the two marked regions byte for byte.
 
 ## 7. Gates
 
-`pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `pre-push run-log line` · `run-gates canary` · `run-gates evidence` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates`
+`pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `pre-push run-log line` · `run-gates canary` · `run-gates evidence` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest`
 
 New arm: .githooks/pre-push.test.sh · covers AC1 AC2 AC4 · a non-HEAD push with a sentinel-writing conf, a conf-line corpus, an unresolved runner · none
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC3 · post-merge on three refused shapes and one commented one · none

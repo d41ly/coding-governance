@@ -1,6 +1,7 @@
 # cFencedWalk — acceptance ledger for the four Tier-2 units
 
 **Serves:** journal TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8
+**Caused-by:** TOOL-cFencedWalk-1
 
 Observed on node c (Git for Windows, Python 3.14). "Pre-unit" runs used a detached worktree at the
 commit before the unit with the new test files copied in; "at the tip" means the reconcile with

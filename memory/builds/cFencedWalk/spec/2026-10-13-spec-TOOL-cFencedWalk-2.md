@@ -19,8 +19,8 @@
 `.githooks/pre-push` runs `${GOV_GATE_CMD:-bash $GATE_RUNNER}`, so a repository whose
 `.unattended.conf` declares its bar as `GATE_CMD` still gets the bare runner at every push that does
 not restate it. nc declares its `unattended-bar.sh`, which carries the argv appends govkit
-withholds from emitted rows. On 2026-10-13 a plain push graded shell hygiene with no registry, 1 of
-108 legs red, while the declared bar went 107/107 green. An unset `GOV_GATE_CMD` now defaults to the
+withholds from emitted rows. On 2026-10-13 a plain push graded shell hygiene with no registry and
+redded one leg, while the declared bar went green on every leg. An unset `GOV_GATE_CMD` now defaults to the
 declared `GATE_CMD` at the pushed tip, vetted exactly as a set one is. `tools/run-gates/post-merge.sh`
 answers the same question the same way, so both readers choose one bar.
 
@@ -131,7 +131,7 @@ would miss. The two readers can then differ only by refusing, never by choosing 
 
 ## 7. Gates
 
-`pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `pre-push run-log line` · `run-gates canary` · `run-gates evidence` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates`
+`pre-push self-test` · `pre-push bar self-test` · `push-main self-test` · `pre-push run-log line` · `run-gates canary` · `run-gates evidence` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest`
 
 New arm: .githooks/pre_push_bar_selftest.py · covers AC1 · arm 0 split into the undeclared control and the declared default · none
 New arm: .githooks/pre-push.test.sh · covers AC2 · a declared tracked RED bar pushed with GOV_GATE_CMD unset · none

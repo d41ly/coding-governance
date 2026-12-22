@@ -1,6 +1,7 @@
 # cFencedWalk — what the port onto dcfa9270 observed, and what it owes
 
 **Serves:** journal TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8
+**Caused-by:** TOOL-cFencedWalk-1
 
 The 2026-10-14 ledger beside this one describes the old branch, which main never received. This one
 describes the port, commits `14bfdee1` to `e35f4df7`, on node c. Every observation below is a scratch

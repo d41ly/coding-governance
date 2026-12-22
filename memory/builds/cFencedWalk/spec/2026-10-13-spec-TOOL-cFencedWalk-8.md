@@ -97,7 +97,7 @@ line and has the same shape.
 
 ## 7. Gates
 
-`pre-push self-test` · `run-gates canary` · `recall floor` · `recall floor arms` · `unattended kit gate` · `playbook validity gate` · `unattended skill wiring` · `memory hygiene` · `kit/dogfood doc parity`
+`pre-push self-test` · `run-gates canary` · `recall floor` · `recall floor arms` · `unattended kit gate` · `playbook validity gate` · `unattended skill wiring` · `memory hygiene` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit selftest` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/unattended/unattended.test.sh · covers AC2 · ENVIRONMENT rows seeded for owner-landing, the gates-green override and a park hold · none
 

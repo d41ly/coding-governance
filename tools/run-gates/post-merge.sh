@@ -180,7 +180,7 @@ git merge-base --is-ancestor "$SHA" "$PM_LANDED" 2>/dev/null \
   || write_refusal "${SHA:0:8} is not on $REMOTE/$RR_BRANCH as this clone last fetched it, so it has not landed"
 
 # ---- 3. the bar, read at <sha> and never sourced ---------------------------------------------------
-# >>> read_declared_gate_cmd -- canonical copy: .githooks/pre-push; tools/run-gates/post-merge.sh carries it byte-identical (gated)
+# >>> read_declared_gate_cmd -- canonical copy: .githooks/pre-push; the run-gates kit's post-merge.sh carries it byte-identical (gated)
 # read_declared_gate_cmd <conf text> — the GATE_CMD a `.unattended.conf` declares, PARSED and never
 # sourced (TOOL-cFencedWalk-7). Sets DG_CMD to the last `GATE_CMD=` value, empty when none is
 # declared, and returns 0; or sets DG_WHY naming the line and returns 1. A value is admitted in three

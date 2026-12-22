@@ -1,6 +1,7 @@
 # Brief — cFencedWalk: the port onto today's main
 
 **Serves:** research TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8
+**Caused-by:** TOOL-cFencedWalk-1
 
 ## The prompt
 
@@ -12,8 +13,8 @@
 
 ### Goal
 Bring the build that `branch/friendly-chatterjee-933d78` finished on 2026-10-14 and never landed onto
-main at `dcfa92709`, as a fresh change and not a merge: main moved 9,441 commits and a trial merge
-conflicts in more than 45 files, most of them kit version markers and rendered documents.
+main at `dcfa92709`, as a fresh change and not a merge: main moved thousands of commits and a trial merge
+conflicts in dozens of files, most of them kit version markers and rendered documents.
 
 ### Items
 1. `TOOL-cFencedWalk-1`, its reader halves in `TOOL-cFencedWalk-8`: the ENVIRONMENT verdict.
