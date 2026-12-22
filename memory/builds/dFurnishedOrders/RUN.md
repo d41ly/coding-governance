@@ -311,3 +311,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T19:55:20Z draw · fix-pass · TOOL-dFurnishedOrders-11 · 52/124 · 20261222T195520Z-2f5e7f
 
 2026-12-22T19:55:20Z dispatch · item 52875819 TOOL-dFurnishedOrders-11 · reason tools/roles/agents/gov-reuse-scout.agent.md .claude/agents/gov-reuse-scout.md .claude/roles.json
+
+2026-12-22T20:12:26Z dispatch · item e5bc85ee TOOL-dFurnishedOrders-12 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/loop/loop_lib.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T20:12:29Z brief · item TOOL-dFurnishedOrders-12 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
