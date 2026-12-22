@@ -121,3 +121,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T07:20:16Z draw · fix-pass · TOOL-dFurnishedOrders-1 · 16/124 · 20261222T072016Z-b54afe
 
 2026-12-22T07:20:16Z dispatch · item bff333d4 TOOL-dFurnishedOrders-1 · reason tools/template-size-limits.txt
+
+2026-12-22T07:37:02Z dispatch · item c1c85011 TOOL-dFurnishedOrders-13 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/SKILL.md tools/template-size-limits.txt tools/roles/agents/gov-orienter.agent.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T07:37:05Z brief · item TOOL-dFurnishedOrders-13 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
