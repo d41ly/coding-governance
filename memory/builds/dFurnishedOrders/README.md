@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 60 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -152,13 +152,14 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard fixture holds a `kit.toml` row below the home it drops, asserts the old rule would read that home covered, and shows the arm graded the planted row](spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md) | 31 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: a guard arm that grades the population it claims and names every checker failure, a reach read on the checker's own separators, waiver rows that name what they waive, one pass predicate, an interrupt cleanup on the held child, every deploy key refused by shape, and criteria that read the line they claim](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: a reach and a landing rule read over the population and range they claim, one frozen parse compared, a guard fixture graded through the trip rule's own object, a registry-less root named, an empty prefix documented as `tools`, and every deploy key and row field refused at one check](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-1 | 2026-10-27 |
+| [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 282 bound to this build, across 4 record folder(s).
+Records: 284 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dFurnishedOrders-61.
+Ids no `spec-audit` record has ever named: TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63.
 
 Ids whose spec moved past its audited revision: TOOL-dFurnishedOrders-1@rev-1 TOOL-dFurnishedOrders-10@rev-1 TOOL-dFurnishedOrders-11@rev-1 TOOL-dFurnishedOrders-12@rev-1 TOOL-dFurnishedOrders-13@rev-1 TOOL-dFurnishedOrders-14@rev-1 TOOL-dFurnishedOrders-15@rev-1 TOOL-dFurnishedOrders-16@rev-1
 TOOL-dFurnishedOrders-17@rev-1 TOOL-dFurnishedOrders-18@rev-1 TOOL-dFurnishedOrders-19@rev-1 TOOL-dFurnishedOrders-2@rev-1 TOOL-dFurnishedOrders-20@rev-1 TOOL-dFurnishedOrders-22@rev-1 TOOL-dFurnishedOrders-23@rev-1 TOOL-dFurnishedOrders-24@rev-1 TOOL-dFurnishedOrders-25@rev-1
@@ -169,7 +170,7 @@ TOOL-dFurnishedOrders-42@rev-1 TOOL-dFurnishedOrders-43@rev-1 TOOL-dFurnishedOrd
 
 <!-- gen:build-coverage -->
 
-Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 60 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 61 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 20
 - carried in parts: 0 (none)
@@ -188,7 +189,7 @@ Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 60 spec(s
   `spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md` (PLAY-dClosedLoop-2)
+  `spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md` (PLAY-dClosedLoop-2), `spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0192, cl-dClosedLoop-0195, cl-dClosedLoop-0200, cl-dClosedLoop-0204, cl-dClosedLoop-0205, cl-dClosedLoop-0211
 <!-- /gen:build-coverage -->
 
@@ -229,6 +230,7 @@ Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 60 spec(s
 | 31 | `TOOL-dFurnishedOrders-58`, `TOOL-dFurnishedOrders-59` | no |
 | 32 | `TOOL-dFurnishedOrders-60` | no |
 | 33 | `TOOL-dFurnishedOrders-61` | no |
+| 34 | `TOOL-dFurnishedOrders-63` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -245,7 +247,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 80 more under prompts/ |
+| briefs | `2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md`, `2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md` and 82 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md` and 147 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md`, `2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md` and 6 more under build/ |
