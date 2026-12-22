@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant
 
-**Status:** DEFERRED · rev-8 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-9 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -414,7 +414,7 @@ runlog kit's and, for S32, the playbook kit's versions move for the kit epoch le
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test` · `tags (the resolver's checks)` · `adopt instructions selftest`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates canary` · `run-gates gov canary` · `run-gates run-log line` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `method carriers (every pointer declared)` · `method-carriers self-test` · `codebase-map coverage + freshness` · `testsuite counts (every bar self-test prints one)` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test` · `tags (the resolver's checks)` · `adopt instructions selftest` · `answered-calls self-test`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 AC7 AC8 AC9 AC10 AC11 AC12 AC16 AC17 AC18 AC19 AC20 AC21 · stub readers, a batch, a fenced section, a planted repair ask and the policy fixtures of units 11, 12 and 17, staged by restoring the second seed call and a fixture's uncommitted policy file · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC3 · a `gov-tester` write inside and outside the repository, staged by dropping the new step · none
@@ -468,6 +468,7 @@ New arm: tools/runlog/selftest.py · covers AC4 AC6 · a labelled log line, a li
 - rev-6 · 2026-12-03 · §2 S12, S13, S14, S20, S23 · §3 Edges · §4 Files touched · §6 AC9, AC10 · §7 · §10 · the return checker respelled `check_return`, `resolve_kit_dir` and `write_agent_ledger` cited by symbol, the retired `tools/hooks/agent-cap.js` re-pointed at `tools/roles/spawn-guard.js` where TOOL-dBoundRoles-25 moved the guard, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, replaced by `spawn-guard self-test`, the leg that now carries that check, with `unattended-build self-test` added, a leg whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 49, 50.
 - rev-7 · 2026-12-04 · §2 S6 S11 S32, §4 Inventory, Rollout and Files touched, §5 testing, §6 AC22, §7, §8 F6, §10 · the ask of dOrderedCharter for `gov_tag.py namespaces --json` withdrawn and built here as S32, with AC22 and the legs `tools/playbook/gov_tag.py` trips, so S11 runs this unit's own verb; S6 cites the ledger verb at unit 11 S9, which now builds it, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 14, 4.
 - rev-8 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
+- rev-9 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/answered-calls.js` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
 
 ## 10. Reuse audit
 

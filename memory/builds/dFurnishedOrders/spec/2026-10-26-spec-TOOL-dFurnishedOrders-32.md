@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-32 — a reviewer's subject read from the roster present at the pass: the merged reviewer's subject is the first slot of a `subject-reads` group its work order hands, so its criterion stays non-exempt
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 8c395e3c · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -177,10 +177,9 @@ Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test` · `answered-calls self-test`
 
-The leg `answered-calls self-test` is `TOOL-dFurnishedOrders-6`'s, not in the manifest at base, so it
-is named here in prose; this unit's hook arm runs under it.
+The leg `answered-calls self-test` is `TOOL-dFurnishedOrders-6`'s; this unit's hook arm runs under it.
 
 New arm: tools/roles/answered-calls.test.sh · covers AC3 · the index-drawn plants of a group entry, staged by exempting every member of a group · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the roster-read reviewer rows and three planted group values, staged by asserting the two unmerged names on a merged index · none
@@ -209,6 +208,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the roster-read re
   (HIGH, item H2).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet(s) mirroring TOOL-dFurnishedOrders-42, promoted from the spec audit of the round-2 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
+- rev-4 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/answered-calls.js` trips; the paragraph below it drops its claim that the leg is not in the manifest; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
 
 ## 10. Reuse audit
 
