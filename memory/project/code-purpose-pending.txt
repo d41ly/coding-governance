@@ -1783,6 +1783,7 @@ tools/hooks/scratch-guard.test.sh::run_grant_tool	none	1	a052fc6b1c3de8f630a8aa8
 tools/hooks/scratch-guard.test.sh::run_table_bash	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.test.sh::write_card_store	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.test.sh::write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.test.sh::write_sw7_pointer	none	1	d00e7eaf1a0b1da74564f4d9f0c40bb89844153e	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::check_skill	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::read_conf_scalar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -28,6 +28,7 @@
 - TOOL-aCountedHours-25 · filed 2026-12-22 · unit · START AN AGENT WITH ITS MARKER LINE AND ONE POINTER LINE. The spawn guard admits only a prompt that repeats the rendered task word for word, so the main session types each prompt out at 3 s per 1,000 characters · accept a direct spawn whose prompt is the marker line and the pointer line is admitted after every check the full prompt meets, and one changed character refuses it
 - TOOL-aCountedHours-26 · filed 2026-12-22 · unit · THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own work order, and returns the two lines that start that role · accept the main session makes one render and two short spawns per framed role, and a framing the renderer refuses is corrected by the prompt writer
 - TOOL-aCountedHours-27 · filed 2026-12-22 · unit · THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and the previous return it is handed by path, names what to open first, and sends a stale spec back before a builder starts · accept a framing names entry points the renderer has checked to exist, and a spec whose cited path is gone is refused before a builder is spawned
+- TOOL-aCountedHours-28 · filed 2026-12-22 · STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the whole node tick, which took 24 min over 23 worktrees against its own 10 min limit, and the tick starts a supervisor for every live lease of the node, another session's build among them · accept run.py on a node with a second live build starts only the named build's driver, and answers in under a minute → tools/runtime/run.py#run_tick
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -64,3 +65,4 @@
 - SEV · TOOL-aCountedHours-25 · HIGH · typing prompts cost 2.4 h in W and 5.7 h in L
 - SEV · TOOL-aCountedHours-26 · MED · each framed spawn costs the main session a second render and a turn
 - SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
+- SEV · TOOL-aCountedHours-28 · HIGH · a dry run on 2026-12-22 would have started drivers for four builds, one of them being built by another session
