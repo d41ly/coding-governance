@@ -179,3 +179,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T11:26:21Z dispatch · item a4573a32 TOOL-dFurnishedOrders-44 · reason tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-44.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json
 
 2026-12-22T11:26:23Z brief · item TOOL-dFurnishedOrders-44 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-22T11:39:49Z draw · re-dispatch · TOOL-dFurnishedOrders-44 · 25/124 · 20261222T113949Z-60afed
+
+2026-12-22T11:39:49Z dispatch · item 21e147a7 TOOL-dFurnishedOrders-44 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+2026-12-22T11:45:17Z draw · re-dispatch · TOOL-dFurnishedOrders-44 · 26/124 · 20261222T114517Z-fac242
+
+2026-12-22T11:45:18Z dispatch · item 21e147a7 TOOL-dFurnishedOrders-44 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md memory/builds/dFurnishedOrders/build memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-44.md tools/govkit/selftest.py memory/map/generated/symbols.json

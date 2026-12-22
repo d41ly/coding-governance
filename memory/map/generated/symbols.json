@@ -12113,6 +12113,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "check_receipt_home_parity",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_receipt_prefix",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -55938,6 +55943,11 @@
       "file": "tools/runtime/mirror.py"
     },
     {
+      "id": "run_receipt_homes",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -58644,6 +58654,11 @@
     },
     {
       "id": "scan_hold_region",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "scan_home_parity",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
