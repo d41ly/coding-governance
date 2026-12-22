@@ -1398,7 +1398,7 @@ def check_orienting_arm(state):
             raise LookupError("no %s kit in this fixture" % home)
         return own_resolver(home, anchor, KIT_DIR if anchor in ("positional.py", "design_lib.py") else here)
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
 
         def run_git(*args):

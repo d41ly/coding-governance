@@ -635,7 +635,7 @@ budget = "block"
 text = "BLOCKED by scratch-guard: only a gov-prompt-writer agent runs `handoff.py frame`, on the one work order its own prompt names, and it never runs `handoff.py render`. The prompt writer's route is the command under `### destination` in its task, unchanged. The driver's route is to render the prompt writer with `handoff.py render --role gov-prompt-writer --for <role> --part pointer`, spawn it, and spawn the role with the two lines and the description it returns. Below, in order: the caller and the command it ran, with the reason where the caller is a prompt writer."
 enforced-by = ["scratch-guard.js refuses handoff.py frame from any caller but the prompt writer, and from a prompt writer on any work order but its own"]
 help = "The script cannot see who runs it, and a driver framing its own task would skip the one reader who checks the details against the work order."
-owner = "aCountedHours"
+owner = "dWellOiledMachine"
 
 # ---- guard-threw --------------------------------------------------------------------------------------------------
 
