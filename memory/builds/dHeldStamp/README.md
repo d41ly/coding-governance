@@ -35,14 +35,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dHeldStamp-1 TOOL-dHeldStamp-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dHeldStamp-1 — a re-render keeps the base's stamp on a row a merge dropped](spec/2026-12-22-spec-TOOL-dHeldStamp-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-22 |
-| [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-22 |
+| [TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit](spec/2026-12-22-spec-TOOL-dHeldStamp-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
 Records: 12 bound to this build, across 4 record folder(s).
