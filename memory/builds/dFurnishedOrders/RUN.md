@@ -308,3 +308,6 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T19:48:58Z draw · fix-pass · TOOL-dFurnishedOrders-11 · 51/124 · 20261222T194858Z-9c80c0
 
 2026-12-22T19:48:58Z dispatch · item bade9808 TOOL-dFurnishedOrders-11 · reason tools/roles/render_agents.py
+2026-12-22T19:55:20Z draw · fix-pass · TOOL-dFurnishedOrders-11 · 52/124 · 20261222T195520Z-2f5e7f
+
+2026-12-22T19:55:20Z dispatch · item 52875819 TOOL-dFurnishedOrders-11 · reason tools/roles/agents/gov-reuse-scout.agent.md .claude/agents/gov-reuse-scout.md .claude/roles.json
