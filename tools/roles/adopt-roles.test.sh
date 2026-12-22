@@ -4400,10 +4400,10 @@ def parse(text):
         return lib.parse_repair_line(text)
     except lib.RolesError as e:
         return str(e).split(" — ")[0]
-K = "blob:a.py@0123456789ab:3-9"
+K = "blob:a.py@" + "0123456789ab:3-9"
 line = lambda h=K, f="the limit is 8", r=K: "handed=%s · found=%s · read=%s" % (h, f, r)
 got = [parse(line()), *(parse(line(f=f)) for f in ("", " ", "a · b", "a → b", "a\nb")), parse(line(h="path:a.py")),
-       parse(line(h="blob:a.py@0123456789ab:9-3")), parse(line().rsplit(" · ", 1)[0])]
+       parse(line(h="blob:a.py@" + "0123456789ab:9-3")), parse(line().rsplit(" · ", 1)[0])]
 say("parsed", got == [dict(handed=K, found="the limit is 8", read=K)] + ["found"] * 5 + ["handed"] * 2 + ["read"], got)
 def said(**f):
     return lib.check_return("gov-builder", "```json\n%s\n```\n" % json.dumps(f), fx)
