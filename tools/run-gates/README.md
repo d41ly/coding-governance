@@ -732,10 +732,15 @@ and this script pays the one full bar afterwards, in place of the boundary's.
 
 It makes a detached scratch worktree of `<sha>` at `<common-dir>/gate-pm.<pid>`, reads the bar that
 `<sha>` declares (`GOV_GATE_CMD` in `.githooks/gate-env.sh` as committed there, never sourced, else
-`bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
+the `GATE_CMD` `.unattended.conf` declares there when it is not this kit's runner, the pre-push
+hook's default since `TOOL-cFencedWalk-2`, else `bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
 `run-gates.sh --hold`, so it queues on the host turnstile like any other bar. Only three keys of that
 file apply: `GOV_GATE_CMD`, `GATE_SELFTESTS` and `GOV_PYTHON`, and a line naming `GOV_GATE_CMD` in
-any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. Every knob `PM_SCRUB` in
+any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. The `.unattended.conf` declaration
+is read by the hook's own parser, `read_declared_gate_cmd`, carried here byte-identical and never
+sourcing the file (`TOOL-cFencedWalk-7`): a `GATE_CMD=` value is admitted double-quoted with no `$`,
+backtick or backslash inside, single-quoted, or as one bare word, and any other line naming
+`GATE_CMD`, or one sourcing another file, refuses on both sides. Every knob `PM_SCRUB` in
 `post-merge.sh` lists is dropped and named on one `post-merge: not honoured from the environment:`
 line: the caller's `GIT_DIR` family, interpreter knobs, arm seams, the reuse modes, `GATE_RUN_ID`,
 `GATE_TURNSTILE_HOLDER`, and every knob the pre-push hook scrubs or clears for a bar, which the gov

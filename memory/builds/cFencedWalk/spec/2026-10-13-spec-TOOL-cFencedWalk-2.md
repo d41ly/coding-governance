@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-2 — an unset GOV_GATE_CMD defaults to the GATE_CMD the pushed tip declares, at the hook and at the post-merge bar
 
-**Status:** INPROGRESS · rev-1 · 2026-10-13 · node c · Tier-2 · base 2b852f5f · streams tooling
+**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-2 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -143,6 +143,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-10-13 · initial draft.
+- rev-2 · 2026-12-22 · the port onto dcfa9270 lands the default with TOOL-cFencedWalk-7's parser as its reader, so S1's subshell read and S3's `read_policy_key` read never reach main.
 
 ## 10. Reuse audit
 

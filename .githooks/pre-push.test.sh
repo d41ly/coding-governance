@@ -2745,7 +2745,6 @@ BGSTUB
   printf '#!/usr/bin/env bash\nexport GATE_LEGS="$(git rev-parse --git-dir)/wrap-legs.json"\nexec bash %s "$@"\n' \
     "$KIT_REL/$RUN_GATES/run-gates.sh" > wrap-bar.sh
   printf '#!/usr/bin/env bash\nexec bash %s "$@"\n' "$KIT_REL/$RUN_GATES/run-gates.sh" > other-bar.sh
-  printf 'GATE_CMD="bash wrap-bar.sh"\n' > .unattended.conf
   printf 'GOV_KITROOT=%s\nGATE_DOC_PATHS="notes/"\n%b' "$KIT_REL" "${3:-}" > .githooks/gate-env.sh
   printf 'a\n' > notes/a.md; printf 'x\n' > src/x.sh; printf '* text eol=lf\n' > .gitattributes
   git add -A >/dev/null 2>&1; git commit -q -m init; git branch -M main
@@ -2784,6 +2783,28 @@ write_bg_stamp() { # sha -> a runner gate-full-green with a reproducible fingerp
     "$KIT_REL/gate-legs.json" > "$bg_gd/gate-full-green"
 }
 BG_RUNNER="bash $KIT_REL/$RUN_GATES/run-gates.sh"; BG_WRAP="bash wrap-bar.sh"
+
+# TOOL-cFencedWalk-2 AC2 — AN UNSET GOV_GATE_CMD RUNS THE DECLARED GATE_CMD, in a fixture whose runner
+# resolves. The declared bar is tracked and RED, so a push that ran the runner would not print its text;
+# a declaration naming an untracked script is refused, since the default is vetted as a set value is.
+FX_TEMPLATE=1 build_bg_fixture fw2 || bad "BG could not build its fixture"
+printf '#!/usr/bin/env bash\necho "DECLARED RED BAR RAN"; exit 1\n' > red-bar.sh; printf 'GATE_CMD="bash red-bar.sh"\n' > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "a tracked red bar" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-2 AC2 a push with GOV_GATE_CMD unset landed over a declared RED bar: $BG_OUT" ;;
+  *"pre-push: bar — GOV_GATE_CMD is unset, so the bar is the GATE_CMD .unattended.conf declares at"*"DECLARED RED BAR RAN"*) ok "cFencedWalk-2 AC2 an unset GOV_GATE_CMD runs the declared bar, and says so" ;;
+  *) bad "cFencedWalk-2 AC2 expected the declared RED bar to run and be named, got rc $BG_RC: $BG_OUT" ;;
+esac
+printf 'GATE_CMD="bash %s"\n' "$green" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "declare an untracked bar" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-2 AC2 a declared untracked bar landed: $BG_OUT" ;;
+  *"does not track"*) ok "cFencedWalk-2 AC2 a declared untracked bar is refused as a default too" ;;
+  *) bad "cFencedWalk-2 AC2 a declared untracked bar must be refused naming it, got: $BG_OUT" ;;
+esac
+cd "$pfx_home" || exit 2
 
 # AC1 (TOOL-dWitnessedBar-4 AC6) — a green push leaves no record of the hook's own: the runner writes
 # the verdict per tree, and the stand-in runner here writes none, so the git dir holds no gate-bar-green
@@ -3031,6 +3052,9 @@ cd "$pfx_home" || exit 2
 # command: even the runner's GREEN verdict of the very tree it pushes is no candidate, so it runs FULL
 # and says why. Red against a hook that offers the runner's verdict to any bar.
 FX_TEMPLATE=1 build_bg_fixture ac17 || bad "BG could not build its fixture"
+# Declared here and not in the tree half: an unset GOV_GATE_CMD defaults to it (TOOL-cFencedWalk-2),
+# so declaring it everywhere would grade every default push above with the wrapper.
+printf 'GATE_CMD="%s"\n' "$BG_WRAP" > .unattended.conf; git add .unattended.conf; git commit -qm declare; set_bg_remote
 git checkout -q -b X; echo 1 >> src/x.sh; git commit -qam X; git checkout -q main
 git merge -q --no-ff X -m "merge X" >/dev/null 2>&1; write_bg_verdict "$(git rev-parse HEAD)" full ""
 _m0=$(read_bg_marks); run_bg_push GOV_GATE_CMD="$BG_WRAP"

@@ -32893,6 +32893,11 @@
       "file": "tools/run-gates/adopt-run-gates.sh"
     },
     {
+      "id": "read_declared_gate_cmd",
+      "kind": "function",
+      "file": "tools/run-gates/post-merge.sh"
+    },
+    {
       "id": "read_declared_keys",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"

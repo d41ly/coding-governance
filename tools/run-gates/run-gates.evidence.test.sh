@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=403
+FLOOR_ASSERTIONS=405
+# RAISED 403 -> 405 by TOOL-cFencedWalk-2 on 2026-12-22: the declared GATE_CMD as post-merge's
+# default, and its shape refusal. Counted one per executed
+# `ok … || nope` pair; this pass runs no suite.
 # RAISED 399 -> 401 by TOOL-aNamedWedge-2 on 2026-12-16: the AC3 loop's `sleep` iteration, its
 # shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
 # runs no suite. RAISED 401 -> 403 by its fix pass: the V3 census.ps truncation arm, one per `ps`.
@@ -3681,6 +3684,24 @@ pm_rc=$(run_pm "$pm_c4" --owner "$pm_py")
 [ "$pm_rc" = 2 ] && grep -q 'REFUSING — --owner needs' "$PM_OUT" && grep -q 'post-merge: usage:' "$PM_OUT" \
   && ok "TOOL-aTetheredBrood-5 AC4 --owner with one value exits 2 with a usage line" \
   || { nope "TOOL-aTetheredBrood-5 AC4 --owner with one value did not refuse (rc=$pm_rc)"; print_pm_out; }
+
+# TOOL-cFencedWalk-2 AC3 — no GOV_GATE_CMD, and `.unattended.conf` declares a tracked bar: that bar
+# runs, the pre-push hook's default; a conf line naming GATE_CMD in another shape is refused, since
+# the hook sources that file and this script never does.
+printf 'GATE_CMD="bash bar.sh"\n' > "$PM_C/.unattended.conf"
+pm_c4b=$(build_pm_commit green); rm -f "$PM_PROBE"
+pm_rc=$(run_pm "$pm_c4b")
+[ "$pm_rc" = 0 ] && grep -qx "$pm_c4b" "$PM_PROBE" 2>/dev/null && [ "$(read_pm_key "$PM_BG" bar)" = "bash bar.sh" ] \
+  && grep -qF "so the bar is the GATE_CMD .unattended.conf declares there: 'bash bar.sh'" "$PM_OUT" \
+  && ok "cFencedWalk-2 AC3 with no GOV_GATE_CMD the GATE_CMD .unattended.conf declares is the bar, and it says so" \
+  || { nope "cFencedWalk-2 AC3 the declared GATE_CMD was not post-merge's default (rc=$pm_rc)"; print_pm_out; }
+printf 'export GATE_CMD="bash bar.sh"\n' > "$PM_C/.unattended.conf"
+pm_c4c=$(build_pm_commit green)
+pm_rc=$(run_pm "$pm_c4c")
+[ "$pm_rc" = 2 ] && grep -qF "names GATE_CMD in a shape this reader does not apply" "$PM_OUT" \
+  && ok "cFencedWalk-2 AC3 a .unattended.conf line naming GATE_CMD in another shape is a refusal" \
+  || { nope "cFencedWalk-2 AC3 an exported GATE_CMD was not refused (rc=$pm_rc)"; print_pm_out; }
+rm -f "$PM_C/.unattended.conf"
 
 # AC6 — a remote that rejects the ref fails the publication, loudly, and the record still lands.
 printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/gov/*) echo "no gov refs here"; exit 1 ;; esac; done\nexit 0\n' \
