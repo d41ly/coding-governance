@@ -396,6 +396,15 @@ handed as content, as before the key. What `reference` does not check: that the 
 reference line names, that the file is unchanged between the spawn and that read, which on the harness route no
 spawn guard re-cuts, and that a pointer line's card still holds the section when the role reads it.
 
+THE REPAIR'S CARRY (TOOL-dFurnishedOrders-14): each open ask whose `data` opens `handed=`, the repair `--repaired`
+files, read once per `render` through the memory-tree kit's `gen_build_index.py --asks --json` (`read_open_repairs`),
+is handed in every work order that cuts the fact it repairs (`derive_repair_carry`), once each: in place of a `blob:`
+excerpt whose key is the repair's own, else after the block of a wider excerpt at the same blob, or of the record or
+other value handed whole, as a `### repair:<ask id>` block. Its fact line is keyed by the ask's last `read=` key and is
+always `claimed`, with ` stale=<path>@<blob12|absent>` where that source moved since, and its fenced body is `handed <key> ·
+found <line> · ask <id>`. An ask that closes ends it. Where the verb does not answer, or its rows hold no `data`,
+nothing is carried and one `repairs unread: <why>` note says so. `facts` carries none.
+
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
 environment: no repository, no MEMORY_ROOT, no CHARTER (`roster`, `facts` and `route-repair` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
@@ -868,14 +877,14 @@ def resolve_kickoff_checker(root):
     return root / hits[0] if len(hits) == 1 and (root / hits[0]).is_file() else None
 
 
-def resolve_card_path(root, card_arg):
+def resolve_card_path(root, card_arg, sid=None):
     """`(path, why)`: the card file, or None and why there is none. `--card` when given; else the
-    path the kickoff checker's `--card --path` prints for CLAUDE_CODE_SESSION_ID, run with stdin
-    closed and a bound, so the card's location is never re-derived here (§8 F1)."""
+    path the kickoff checker's `--card --path` prints for the session `sid`, CLAUDE_CODE_SESSION_ID when None, run
+    with stdin closed and a bound, so the card's location is never re-derived here (§8 F1)."""
     if card_arg is not None:
         p = pathlib.Path(os.path.normpath(root / card_arg))
         return (p, None) if p.is_file() else (None, "--card names no file, %s" % p.as_posix())
-    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    sid = sid or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     if not sid:
         return None, "CLAUDE_CODE_SESSION_ID is unset and no --card was given"
     checker, bash = resolve_kickoff_checker(root), resolve_bash()
@@ -1380,6 +1389,77 @@ def read_stale_records(root, keys, notes):
     return {k: marks[path] for k, path in held.items() if path in marks}
 
 
+def read_open_repairs(root, notes):
+    """The open repairs a render carries (TOOL-dFurnishedOrders-14 S6): `extract_repair_asks` over the memory-tree
+    kit's `gen_build_index.py --asks --json`, each `{"id", "handed", "found", "read"}`, `read` the last `read=` key the
+    ask holds, the newest finding's. The verb leaves out an ask that is CLOSED or WONTDO, and every other status is
+    carried, since a unit that picked the ask up has not fixed the record yet. A verb that does not answer, or rows that
+    hold no `data`, carry nothing and append one note to `notes`, when a list is given; so does each ask whose keys
+    `lib.check_repair_fields` refuses, left out."""
+    said, out = [], []
+    try:
+        held = extract_repair_asks(root, run_memory_tool(root, "gen_build_index.py", "--asks", "--json"))
+    except lib.RolesError as e:
+        held, said = [], ["repairs unread: %s" % str(e).split("\n")[0]]
+    for ask in held:
+        repair = {"id": ask["id"], "handed": ask["handed"], "found": ask["text"], "read": (ask["reads"] or [None])[-1]}
+        defects = lib.check_repair_fields(repair)
+        if defects:
+            said.append("the repair ask %s is not carried: %s" % (ask["id"], defects[0]))
+        else:
+            out.append(repair)
+    if notes is not None:
+        notes.extend(said)
+    return out
+
+
+def derive_repair_carry(repairs, key):
+    """`(own, beside)` of the fact keyed `key` against `repairs`, `read_open_repairs`' (TOOL-dFurnishedOrders-14 §4 "The
+    carry"), each one returned taken out of `repairs`, so an order hands it once: `own` the repair handed in the
+    fact's place, or None, and `beside` those handed after it. A `blob:` excerpt whose key is the repair's `handed` is
+    replaced. A wider excerpt `lib.check_answered_range` finds covering it at the same blob, the `record:` of its file at
+    that blob, and any other key equal to it, a value handed whole, keep their text and take the repair beside."""
+    own, beside, cut = None, [], lib.parse_blob_key(key)
+    for repair in list(repairs):
+        at = lib.parse_blob_key(repair["handed"])
+        if cut and own is None and key == repair["handed"]:
+            own = repair
+        elif key == repair["handed"] or (at and (
+                key == "record:%s@%s" % (at["path"], at["blob12"])
+                or (cut and lib.check_answered_range([cut], at["path"], at["blob12"], at["lo"], at["hi"])))):
+            beside.append(repair)
+        else:
+            continue
+        repairs.remove(repair)
+    return own, beside
+
+
+def derive_repair_stale(root, key):
+    """`<source path>@<blob12|absent>` where the source of the fact key `key`, a repair's `read=`, no longer holds the
+    blob it was cut at, else None (TOOL-dFurnishedOrders-14 S6). The key was typed by an agent, so a path leaving the
+    repository reads as absent, as a missing file and a session with no card do; a `cmd:` key names no source."""
+    form, _, rest = key.partition(":")
+    if form == "cmd":
+        return None
+    ref, _, cut = rest.rpartition("@")
+    if form == "record" and ref.startswith("card/"):
+        source = resolve_card_path(root, None, ref[5:])[0] if PATH_ID_RE.match(ref[5:]) else None
+    else:
+        source = pathlib.Path(os.path.normpath(root / ref))
+        source = source if root in source.parents and source.is_file() else None
+    now = lib.derive_fact_key("record", ref, source.read_bytes()).rsplit("@", 1)[1] if source else "absent"
+    return None if now == cut[:12] else "%s@%s" % (ref, now)
+
+
+def render_repair_part(root, head, repair):
+    """`(text, fence)` of a carried repair's block under the heading `head` (TOOL-dFurnishedOrders-14 S6): its fact line,
+    keyed by what the finding role read and always `claimed`, a correction being a judgment until the producer's record
+    is fixed, then the fenced finding."""
+    fence = lib.render_handed_fence("handed %s · found %s · ask %s" % (repair["handed"], repair["found"], repair["id"]))
+    line = lib.render_fact_line(repair["read"], root, derive_repair_stale(root, repair["read"]), "claimed")
+    return "### %s\n\n%s\n\n%s" % (head, line, fence), fence
+
+
 def read_bug_class_slot(root, inputs):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
     classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
@@ -1687,6 +1767,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                     values[k.rstrip("?")] = section
     # TOOL-dFurnishedOrders-1 S6: the moved sources of the claimed records, asked once, every key cut by here
     stale = read_stale_records(root, list(fact_keys.values()), notes)
+    # TOOL-dFurnishedOrders-14 S6: the open repair asks, read once, each handed with the first fact here it covers
+    repairs = read_open_repairs(root, notes) if fact_keys else []
     sources = {"task": ("card", card), "card": ("card", card), "brief": ("brief record", brief),
                "input": ("arguments", None), "upstream": ("arguments", None)}
     # TOOL-dBoundRoles-48 S2: each block is `(slot, text, fences)`, `fences` the `(line offset, fence)` of each
@@ -1718,10 +1800,19 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             typed = key.startswith("input:") and key[6:] in TYPED_INPUTS
             if typed:
                 refusals += lib.check_authored_lines(v, key)
-            fence = None if typed else lib.render_handed_fence(v)
-            part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root, stale.get(fact)), v if typed else fence)
+            own, beside = derive_repair_carry(repairs, fact)
+            if own:
+                part, fence = render_repair_part(root, key, own)
+            else:
+                fence = None if typed else lib.render_handed_fence(v)
+                part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root, stale.get(fact)), v if typed else fence)
             # TOOL-dBoundRoles-23 S1: each block carries its frame slot and its handed fences
-            blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), part, None if typed else [(0, fence)]))
+            slot = FRAME_BLOCK_SLOTS.get("### " + key, "material")
+            blocks.append((slot, part, None if typed else [(0, fence)]))
+            for repair in beside:
+                part, fence = render_repair_part(root, "repair:" + repair["id"], repair)
+                blocks.append((slot, part, [(0, fence)]))
+            handed_keys.update(r["read"] for r in [own, *beside] if r)
             handed_reads.add(key)
             continue
         src, path = sources[key.split(":")[0]]
@@ -1758,8 +1849,16 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                 subs.append("### %s\n\n%s" % (head, v))
             elif fact and not check_placeholder(v):
                 handed_keys.add(fact)
-                fences.append(lib.render_handed_fence(v))
-                subs.append("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root, stale.get(fact)), fences[-1]))
+                own, beside = derive_repair_carry(repairs, fact)
+                if own:
+                    parts = [render_repair_part(root, head, own)]
+                else:
+                    fence = lib.render_handed_fence(v)
+                    parts = [("### %s\n\n%s\n\n%s" % (head, lib.render_fact_line(fact, root, stale.get(fact)), fence), fence)]
+                parts += [render_repair_part(root, "repair:" + r["id"], r) for r in beside]
+                subs += [p[0] for p in parts]
+                fences += [p[1] for p in parts]
+                handed_keys.update(r["read"] for r in [own, *beside] if r)
             elif not k.endswith("?"):
                 if not any(r.startswith(key + " — ") for r in refusals):
                     refusals.append("%s — the item %s's input carries no value this render resolves" % (head, item))
@@ -2867,26 +2966,41 @@ def read_return_repairs(root, path):
     return repairs, build if build and SLUG_RE.match(build) else None
 
 
+def extract_repair_asks(root, listing):
+    """Each repair ask of `listing`, the text `gen_build_index.py --asks --json` prints (TOOL-dFurnishedOrders-7), as
+    `{"id", "status", "handed", "text", "reads"}`: an ask with a `data` clause opening `handed=`, `text` its found line, or
+    lines, read off the ask's row at the `file` and `line` the listing gives, and `reads` its `read=` keys in order.
+    RolesError where the listing does not read as rows carrying `data`."""
+    out = []
+    try:
+        for row in json.loads(listing)["asks"]:
+            for data in row["data"]:
+                keys = data.split(" stale=", 1)[0].split()
+                if keys and keys[0].startswith("handed="):
+                    line = (root / row["file"]).read_bytes().decode("utf-8").split("\n")[row["line"] - 1].rstrip("\r")
+                    out.append({"id": row["id"], "status": row["status"], "handed": keys[0][len("handed="):],
+                                "text": line.split(lib.ROW_SEP)[2].removeprefix(REPAIR_LEAD),
+                                "reads": [k[len("read="):] for k in keys if k.startswith("read=")]})
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
+        raise lib.RolesError("the open asks do not read as a --asks --json listing carrying data: %s: %s"
+                             % (type(e).__name__, e))
+    return out
+
+
 def read_open_repair(root, repair, asks_path):
     """`(word, id, prior)` of a repair against the open asks of the file `asks_path`, a `--asks --json` listing of the
     producer's (TOOL-dFurnishedOrders-7 §4 "Two repairs of one fact"): `reused` and the first ask repairing the same
     `handed` key with the same found line; `against` and the first repairing it with another, `prior` its `(found
-    line, read keys)`; `new` with neither, or no listing. A found line is read off the ask's row at the `file` and
-    `line` the listing gives. RolesError where the listing does not read as rows carrying `data`."""
+    line, read keys)`; `new` with neither, or no listing. RolesError where the listing does not read, as
+    `extract_repair_asks` refuses it."""
     if asks_path is None:
         return "new", None, None
-    held = []
     try:
-        for row in json.loads(pathlib.Path(asks_path).read_bytes().decode("utf-8"))["asks"]:
-            for data in row["data"] if row["status"] == "OPEN" else []:
-                keys = data.split(" stale=", 1)[0].split()
-                if keys[:1] == ["handed=" + repair["handed"]]:
-                    line = (root / row["file"]).read_bytes().decode("utf-8").split("\n")[row["line"] - 1].rstrip("\r")
-                    text = line.split(lib.ROW_SEP)[2].removeprefix(REPAIR_LEAD)
-                    held.append((row["id"], text, [k[len("read="):] for k in keys if k.startswith("read=")]))
-    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
-        raise lib.RolesError("the producer's open asks do not read as a --asks --json listing carrying data: %s: %s"
-                             % (type(e).__name__, e))
+        listing = pathlib.Path(asks_path).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise lib.RolesError("the producer's open asks do not read: %s: %s" % (type(e).__name__, e))
+    held = [(a["id"], a["text"], a["reads"]) for a in extract_repair_asks(root, listing)
+            if a["status"] == "OPEN" and a["handed"] == repair["handed"]]
     for ask_id, text, _reads in held:
         if REPAIR_JOIN + repair["found"] + REPAIR_JOIN in REPAIR_JOIN + text + REPAIR_JOIN:
             return "reused", ask_id, None

@@ -937,6 +937,13 @@ refuse rather than escape; quoting is the remedy. A word such as `install` or `t
 (`grep -n install x`) still reads as a write, as the write-target guard reads it; quoting it is the
 agent's remedy. It stops forgetting, not evasion.
 
+The same walk has a read side, which refuses nothing (`TOOL-dFurnishedOrders-14`). `scanShellReads` answers the one
+file a Bash command reads and the lines it prints, from the table `SHELL_READERS`: `cat <file>`, `head` and `tail` with
+`-n <k>` or `-<k>`, `tail -n +<k>`, `sed -n '<a>,<b>p' <file>`, and `grep <pattern> <file>`, which counts as the whole
+file. Each takes one file and no other option. A command of more than one simple command, an output redirect or an
+unquoted substitution among them, is no read, and neither is any other program. A read scan claims no write
+shape: `sed -i` is `scanWriteTargets`' alone. The roles kit's `answered-calls.js` is its reader.
+
 ## scratch-guard's sixth check: the main loop's read tools
 
 `TOOL-dBoundRoles-10`. On a `Read`, `Grep` or `Glob` payload, `main` calls `checkDriverRead` after its

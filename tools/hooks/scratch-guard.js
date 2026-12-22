@@ -2772,6 +2772,54 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
   return out
 }
 
+// ---- the shell-read scan (TOOL-dFurnishedOrders-14) ----------------------------------------------
+
+/** `[count, file]` of `head`'s or `tail`'s <words>: one file after at most one `-n <k>` or `-<k>`, 10 when absent; else null. */
+function parseCountedRead(words) {
+  const w = words[0] === '-n' ? words.slice(1) : /^-\d+$/.test(words[0]) ? [words[0].slice(1), ...words.slice(1)] : ['10', ...words]
+  return w.length === 2 ? w : null
+}
+
+/**
+ * The shell programs whose read of one file has a derivable line range (TOOL-dFurnishedOrders-14 S3), each a function
+ * of the words after its name: `{ file, span }`, `span(n)` the `[lo, hi]` it prints of a file of <n> lines, 1-based and
+ * inclusive, or null for any other shape. `grep` prints lines from anywhere, so its span is the whole file. No entry
+ * writes: a `sed` carrying `-i` is scanWriteTargets' shape and null here, so no command is both a read and a write.
+ */
+const SHELL_READERS = {
+  cat: (w) => (w.length === 1 ? { file: w[0], span: (n) => [1, n] } : null),
+  head: (w) => {
+    const c = parseCountedRead(w)
+    return c && /^\d+$/.test(c[0]) ? { file: c[1], span: (n) => [1, Math.min(Number(c[0]), n)] } : null
+  },
+  tail: (w) => {
+    const c = parseCountedRead(w)
+    const m = c && /^(\+?)(\d+)$/.exec(c[0])
+    return m ? { file: c[1], span: (n) => [Math.max(1, m[1] ? Number(m[2]) : n - Number(m[2]) + 1), n] } : null
+  },
+  sed: (w) => {
+    const m = w.length === 3 && w[0] === '-n' ? /^(\d+)(?:,(\d+))?p$/.exec(w[1]) : null
+    return m ? { file: w[2], span: (n) => [Number(m[1]), Math.min(Number(m[2] || m[1]), n)] } : null
+  },
+  grep: (w) => (w.length === 2 && !w[0].startsWith('-') ? { file: w[1], span: (n) => [1, n] } : null),
+}
+
+/**
+ * The one file read of the Bash command <cmd>, a SHELL_READERS answer, or null. It walks scanCommandHeads' inline,
+ * reserved answer, the walk scanWriteTargets makes, so a pipe, a list, an output redirect and an unquoted
+ * substitution are each more than one entry and no read. A script a launcher runs, a command behind a reserved
+ * word, one that changes its directory (`env -C`) and an operand opening `-` are no read either. The operand is the
+ * word as typed: a glob, a variable or a `~` is not expanded, and names no file.
+ */
+function scanShellReads(cmd) {
+  const cs = scanCommandHeads(cmd, 0, { inline: true, reserved: true })
+  if (cs.length !== 1 || !cs[0].head || cs[0].launched || cs[0].reserved.length || cs[0].inline !== undefined) return null
+  if (/(?:^|\s)(?:-C|--chdir)/.test(cmd)) return null
+  const name = buildBaseName(cs[0].head)
+  const read = Object.prototype.hasOwnProperty.call(SHELL_READERS, name) ? SHELL_READERS[name](cs[0].argv.slice(1)) : null
+  return read && !read.file.startsWith('-') ? read : null
+}
+
 /** G2: the head's basename is a runner. */
 function checkGateRunner(c) {
   return GATE_RUNNERS.includes(buildBaseName(c.head))
@@ -3982,4 +4030,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

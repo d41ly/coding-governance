@@ -3324,6 +3324,67 @@ def derive_fact_key(form, ref, data, lines=None):
     return "blob:%s@%s:%d-%d" % (ref, blob, lines[0], lines[1])
 
 
+#: A `blob:` key's parts, the excerpt form of `derive_fact_key` (TOOL-dFurnishedOrders-14): the lines are 1-based
+#: and inclusive, counted over the LF-folded bytes, so a key and a read of the file count one way on every checkout.
+BLOB_KEY_RE = re.compile(r"blob:(?P<path>\S+)@(?P<blob12>[0-9a-f]{12}):(?P<lo>[0-9]+)-(?P<hi>[0-9]+)")
+
+
+def parse_blob_key(key):
+    """`{"key", "path", "blob12", "lo", "hi"}` of a `blob:` fact key, its lines integers, or None for any other."""
+    m = BLOB_KEY_RE.fullmatch(key)
+    return dict(m.groupdict(), key=key, lo=int(m.group("lo")), hi=int(m.group("hi"))) if m else None
+
+
+def read_excerpt(root, path, lo, hi):
+    """`(key, text)` of lines `lo` to `hi` of the repo-relative file `path` under `root` (TOOL-dFurnishedOrders-14 S1),
+    1-based and inclusive, CRLF folded to LF, `key` `derive_fact_key`'s. A whole file is `1-<N>`; an anchor is resolved
+    to its lines by the caller. RolesError naming a path that is no UTF-8 file inside the repository, or a range that
+    opens below line 1, runs backwards or passes the last line."""
+    rel = pathlib.PurePosixPath(str(path).replace("\\", "/"))
+    base = pathlib.Path(root).absolute()
+    file = base / rel
+    if ".." in rel.parts or base not in file.parents or not file.is_file():
+        raise RolesError("the excerpt %s:%s-%s — the path names no file inside the repository" % (path, lo, hi))
+    raw = file.read_bytes().replace(b"\r\n", b"\n")
+    try:
+        lines = re.findall(r"[^\n]*\n|[^\n]+", raw.decode("utf-8"))
+    except UnicodeDecodeError as e:
+        raise RolesError("the excerpt %s:%s-%s — the file does not read as UTF-8: %s" % (rel, lo, hi, e))
+    if not 1 <= lo <= hi <= len(lines):
+        raise RolesError("the excerpt %s:%s-%s — the range is not within lines 1-%d of the file" % (rel, lo, hi, len(lines)))
+    return derive_fact_key("blob", rel.as_posix(), raw, (lo, hi)), "".join(lines[lo - 1:hi])
+
+
+def read_handed_ranges(text):
+    """The file ranges a rendered work order hands (TOOL-dFurnishedOrders-14 S4), in order: `parse_blob_key`'s dict of
+    each unfenced fact line keyed `blob:`, with `block` the nearest `### ` heading above it and `section` the nearest
+    `## ` one, None where there is none. A `blob:` fact classed `claimed` is left out: `derive_fact_class` gives a
+    `blob:` key no such class, so the line is a carried repair's (S6), which hands a finding and not the lines its key
+    names. `answered-calls.js`'s `readHandedRanges` is the same reader."""
+    out, block, section = [], None, None
+    for _n, line in read_unfenced_lines(str(text).replace("\r", "")):
+        if line is None:
+            continue
+        if line.startswith("### "):
+            block = line[4:].strip()
+        elif line.startswith("## "):
+            section = line[3:].strip()
+        m = FACT_RE.match(line)
+        at = parse_blob_key(m.group("key")) if m and m.group("class") != "claimed" else None
+        if at:
+            out.append(dict(at, block=block, section=section))
+    return out
+
+
+def check_answered_range(handed, path, blob12, lo, hi):
+    """The first entry of `handed`, `read_handed_ranges`' or `parse_blob_key`'s, that answers a read of lines `lo` to
+    `hi` of `path` at the blob `blob12` (TOOL-dFurnishedOrders-14 S5), else None: the same path, the same blob and the
+    whole read inside its lines. A read that only partly overlaps it, or whose file moved, is not answered.
+    `answered-calls.js`'s `checkAnsweredRange` is the same matcher, held to this one by one case table."""
+    return next((h for h in handed if h["path"] == path and h["blob12"] == blob12
+                 and h["lo"] <= lo and hi <= h["hi"]), None)
+
+
 def derive_fact_class(key, root):
     """A fact key's class by §4 "The classes" of TOOL-dBoundRoles-13, read off the key and its source's own
     bytes under `root`, never an agent's word: `decided` for `.governance/policy.toml`, the memory root's
@@ -3349,11 +3410,13 @@ def derive_fact_class(key, root):
     return "decided" if decided else "witnessed" if form == "blob" else "claimed"
 
 
-def render_fact_line(key, root, stale=None):
-    """`<!-- gov:fact key=<key> class=<class> -->`, the class `derive_fact_class`'s, with ` stale=<stale>` after
+def render_fact_line(key, root, stale=None, fact_class=None):
+    """`<!-- gov:fact key=<key> class=<class> -->`, the class `derive_fact_class`'s, or `fact_class` where the caller
+    knows a lower one, with ` stale=<stale>` after
     it where `stale`, a moved source's `<path>@<blob12|absent>`, is given; a key `FACT_RE` cannot
     read back, a path holding whitespace say, raises RolesError naming it."""
-    line = "<!-- gov:fact key=%s class=%s%s -->" % (key, derive_fact_class(key, root), " stale=%s" % stale if stale else "")
+    line = "<!-- gov:fact key=%s class=%s%s -->" % (key, fact_class or derive_fact_class(key, root),
+                                                    " stale=%s" % stale if stale else "")
     if not FACT_RE.match(line):
         raise RolesError("the fact key %r does not read back through FACT_RE: a path holding whitespace "
                          "cannot be handed as a keyed fact" % key)

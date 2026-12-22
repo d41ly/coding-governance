@@ -249,6 +249,16 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
+**The excerpt cut and what it answers** (TOOL-dFurnishedOrders-14). `roles_lib.read_excerpt(root, path, lo, hi)`
+cuts lines `lo` to `hi` of a file, 1-based and inclusive, CRLF folded, under the key
+`blob:<path>@<blob12>:<lo>-<hi>`; a whole file is `1-<n>`, an anchor is resolved to its lines by the caller, and a
+range outside the file refuses. `roles_lib.read_handed_ranges` reads those keys back off a rendered work order, and
+`roles_lib.check_answered_range` says whether a read is answered by one: the same path, the same blob and the
+whole read inside its lines, so a partial overlap and a moved file are not. `answered-calls.js` holds the
+JavaScript copies of both, and `deriveCallRead`, the range a `Read`, a `Grep` in content mode over one file or a
+one-command `Bash` reader makes, the last from the hooks kit's `SHELL_READERS`. It wires no hook and refuses
+nothing.
+
 **The handoff by reference** (TOOL-dFreeFlow-4). The policy key `roles.handoff-inputs` chooses what the
 two verbs hand for a path input and the card, read once per `render` and once per `facts` by
 `handoff.read_handoff_mode` with its catalogue default; no policy kit reads `reference`, and any other
@@ -948,6 +958,16 @@ the owner. The producing build is the one whose folder the `handed` key's path l
 own. With `--row <n> --id <ask id> --filed <date>` it prints instead the three backlog rows the unattended driver's
 `--repaired` files for that repair, rendered by the memory-tree kit's `backlog.py render --json`. The verb writes
 nothing.
+
+Until the producer's record is fixed, every work order that cuts the fact carries the repair
+(TOOL-dFurnishedOrders-14). `render` reads the asks once through the memory-tree kit's `gen_build_index.py --asks
+--json` and hands each repair with the first fact it covers. An excerpt whose key is the repaired one is replaced by the
+finding, under its own heading. A wider excerpt at the same blob, and a record handed whole, keep their text and are
+followed by a `### repair:<ask id>` block. The block's fact line is keyed by the ask's last `read=` key and always
+`claimed`, with ` stale=<path>@<blob12>` where that source moved since, or `@absent`; its body is `handed <key> · found
+<line> · ask <id>`. The spawn guard holds such a line to the blob its `stale=` names, so an open repair does not refuse
+every spawn. The carry ends when the ask is CLOSED or WONTDO. A verb that does not answer carries nothing and
+leaves one `repairs unread:` note. `facts`, and so the unit harness that takes its output, carries no repair.
 
 ## The `/build` Skill
 

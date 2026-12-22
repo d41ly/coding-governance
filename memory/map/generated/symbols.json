@@ -6713,6 +6713,11 @@
       "file": "tools/runtime/dispatch.js"
     },
     {
+      "id": "checkAnsweredRange",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "checkAsk",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
@@ -7591,6 +7596,11 @@
       "id": "check_anomaly_sources",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "check_answered_range",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "check_answers_parity",
@@ -16408,6 +16418,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "deriveCallRead",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
+    },
+    {
       "id": "deriveCellSample",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -20728,6 +20743,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_repair_carry",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_repair_producer",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -20736,6 +20756,11 @@
       "id": "derive_repair_route",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_repair_stale",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "derive_replay_evidence",
@@ -23386,6 +23411,11 @@
       "id": "extract_records",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "extract_repair_asks",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "extract_repo",
@@ -28328,6 +28358,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "parseCountedRead",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "parseLiveness",
       "kind": "function",
       "file": "tools/runtime/stop-guard.js"
@@ -28381,6 +28416,11 @@
       "id": "parse_binding_lines",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "parse_blob_key",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "parse_bound",
@@ -30586,6 +30626,11 @@
       "id": "readGrantAuthority",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "readHandedRanges",
+      "kind": "function",
+      "file": "tools/roles/answered-calls.js"
     },
     {
       "id": "readHandoffLines",
@@ -33558,6 +33603,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_excerpt",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_excerpt_chars",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -34471,6 +34521,11 @@
       "id": "read_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "read_handed_ranges",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "read_handed_rows",
@@ -36779,6 +36834,11 @@
     },
     {
       "id": "read_open_repair",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_open_repairs",
       "kind": "function",
       "file": "tools/roles/handoff.py"
     },
@@ -45596,6 +45656,11 @@
       "id": "render_relocation_recipe",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_repair_part",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_repair_rows",
@@ -58018,6 +58083,11 @@
       "file": "tools/runtime/gate-guard.js"
     },
     {
+      "id": "scanShellReads",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "scanSimple",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
@@ -59051,6 +59121,11 @@
       "id": "scan_readers",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "scan_reads",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "scan_record_rows",

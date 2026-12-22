@@ -192,7 +192,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +9 for arm 62 (TOOL-dFurnishedOrders-19).
 # +4 for arm 63 (TOOL-dFurnishedOrders-24).
 # +7 for arm 64 (TOOL-dFurnishedOrders-7).
-FLOOR_ASSERTIONS=341
+# +9 for arm 65 (TOOL-dFurnishedOrders-14), which a tree with no hooks kit or no node skips.
+FLOOR_ASSERTIONS=350
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4501,6 +4502,175 @@ check_arm "arm 64 AC4 return goes back to the producing item, and to the driver 
    "$([[ $A64 == *'returns 1'* && $A64 == *'driver 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 64 AC4 ask goes to the owner" "$([[ $A64 == *'owner 1'* ]] && echo 1 || echo 0)"
 [ "$A64" = $'parsed 1\nreturned 1\ndefault 1\nrefused 1\nrows 1\nasked 1\nreturns 1\ndriver 1\nowner 1' ] || printf '    %s\n' "${A64//$'\n'/$'\n'    }"
+
+# ---- arm 65 (TOOL-dFurnishedOrders-14 AC1 to AC5): the excerpt cut, the read a call makes, the ranges a work order
+# ---- hands, the matcher in both its copies and the repair's carry, over a scaffolded fixture holding the whole memory-tree kit and an
+# ---- open repair ask in a producing build tProd. The slice prints `<case> <0|1>`:
+# ----   excerpt     lines 2 to 3 of a CRLF file come back with LF endings, keyed by the blob `git hash-object` gives
+# ----               the LF copy, and a range below line 1, past the last line or running backwards raises naming it
+# ----   calls       the range `deriveCallRead` gives each of a list of `Read`, `Grep` and `Bash` payloads, or none
+# ----   ranges      the library's `read_handed_ranges` and `answered-calls.js`'s `readHandedRanges` read one planted order alike: its two
+# ----               `blob:` facts with their block and section, never a fenced one, a `record:` one or a carried one
+# ----   table       one table of reads answers alike through `check_answered_range` and `checkAnsweredRange`, as written
+# ----   carried     a repair of the spec's `record:` key is handed as a `### repair:<ask id>` block right after
+# ----               `input:spec`, `claimed` and keyed by the ask's `read=`, in two renders of an unchanged tree alike
+# ----   stale       the read source moved: the fact line names its blob now, the spawn guard's re-cut admits that
+# ----               order, and refuses it once the source moves again
+# ----   closed      an ask a live spec picked up is still carried, and a CLOSED one is not
+# ----   placed      a repair of a whole `input:code` excerpt stands in its place, and one of two lines of it beside it
+# ----   unread      with no `gen_build_index.py` nothing is carried and one note says why, exit 0
+# ---- The failing case, owed at the close: `check_answered_range` answering a partial overlap, under which table prints
+# ---- 0. WHAT IT DOES NOT CHECK: that the role obeys a carried repair, or a real spawn of the order.
+if [ -z "$HK" ] || ! command -v node >/dev/null 2>&1; then
+  echo "SKIP arm 65 — no hooks kit holding scratch-guard.js was found from $KREL, or no node on PATH"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+else
+build_fixture; _rc65=$?
+_mt=memory-tree; [[ $FXK == */* ]] && _mt=${FXK%/*}/memory-tree
+cp -R "$MT_SRC"/. "$FX/$_mt"/ || _rc65=2
+A65=$("$PY" -B -c 'import json, os, pathlib, shutil, subprocess, sys
+fx, kit, src = (pathlib.Path(p).resolve() for p in (sys.argv[1], sys.argv[2], sys.argv[4]))
+mr = sys.argv[3]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k not in ("GOV_DEFAULT_BRANCH", "CLAUDE_CODE_SESSION_ID")}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def run(*argv, sent=None):
+    p = subprocess.run(argv, cwd=str(fx), env=env, input=sent, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", ""), p.stderr.replace("\r", "")
+def ask_node(module, call, given):
+    js = "const M=require(process.argv[1]);const g=JSON.parse(require(\"fs\").readFileSync(0,\"utf8\"));console.log(JSON.stringify(%s))" % call
+    rc, out, err = run("node", "-e", js, str(src / module), sent=json.dumps(given))
+    return json.loads(out) if rc == 0 else err
+def write(rel, text):
+    (fx / rel).parent.mkdir(parents=True, exist_ok=True)
+    (fx / rel).write_bytes(text.encode("utf-8"))
+
+write("five.txt", "one\r\ntwo\r\nthree\r\nfour\r\nfive\r\n")
+write("five-lf.txt", "one\ntwo\nthree\nfour\nfive\n")
+blob = run("git", "hash-object", "--no-filters", "five-lf.txt")[1][:12]
+got = [lib.read_excerpt(fx, "five.txt", 2, 3)]
+for lo, hi in ((0, 3), (3, 99), (3, 2)):
+    try:
+        got.append(lib.read_excerpt(fx, "five.txt", lo, hi))
+    except lib.RolesError as e:
+        got.append("%d-%d" % (lo, hi) in str(e))
+say("excerpt", got == [("blob:five.txt@%s:2-3" % blob, "two\nthree\n"), True, True, True], got)
+
+write("sub/x.txt", "x\n")
+calls = [("Read", dict(file_path=str(fx / "five.txt"), offset=2, limit=3), "five.txt 2-4"), ("Read", dict(file_path=str(fx / "five.txt")), "five.txt 1-5"),
+         ("Read", dict(file_path=str(fx.parent / "none.txt")), None), ("Read", dict(file_path=str(fx / "sub")), None),
+         ("Grep", dict(pattern="x", path="five.txt", output_mode="content"), "five.txt 1-5"), ("Grep", dict(pattern="x", path="five.txt"), None),
+         ("Grep", dict(pattern="x", path="five.txt", output_mode="content", glob="*"), None), ("Bash", dict(command="tail -n 2 x.txt"), None),
+         ("Bash", dict(command="head -n 4 five.txt"), "five.txt 1-4"), ("Bash", dict(command="cat five.txt | grep x"), None), ("Edit", dict(file_path="five.txt"), None)]
+got = ask_node("answered-calls.js", "g[1].map((d)=>M.deriveCallRead(d,g[0]))", [str(fx), [dict(tool_name=t, tool_input=i, cwd=str(fx)) for t, i, _w in calls]])
+say("calls", [r and "%s %d-%d" % (r["path"], r["lo"], r["hi"]) for r in got] == [w for _t, _i, w in calls]
+    and {r["blob12"] for r in got if r} == {blob}, got)
+
+b = "0123456789ab"
+fact = lambda key, cls: "<!-- gov:fact key=%s class=%s -->\n" % (key, cls)
+order = ("## Role\n\n### x\n\n## Task\n\n### input:spec\n\n" + fact("blob:a.py@%s:10-20" % b, "witnessed") + "\n```\n"
+         + fact("blob:quoted.py@%s:1-2" % b, "witnessed") + "```\n\n" + fact("blob:b.py@%s:1-5" % b, "witnessed")
+         + "\n### input:prompt\n\n" + fact("record:c.md@" + b, "claimed") + "\n### repair:TOOL-x-1\n\n"
+         + fact("blob:d.py@%s:1-5" % b, "claimed"))
+ours, theirs = lib.read_handed_ranges(order), ask_node("answered-calls.js", "M.readHandedRanges(g)", order)
+say("ranges", ours == theirs and [(h["path"], h["lo"], h["hi"], h["block"], h["section"]) for h in ours]
+    == [("a.py", 10, 20, "input:spec", "Task"), ("b.py", 1, 5, "input:spec", "Task")], (ours, theirs))
+
+H = [dict(key=k, path=p, blob12=s, lo=lo, hi=hi) for k, p, s, lo, hi in
+     (("k1", "a.py", b, 10, 20), ("k2", "a.py", b, 1, 40), ("k3", "b.py", b, 1, 5))]
+table = [(H, ["a.py", b, 12, 15], "k1"), (H, ["a.py", b, 10, 20], "k1"), (H, ["a.py", b, 15, 25], "k2"), (H[:1], ["a.py", b, 15, 25], None),
+         (H[:1], ["a.py", b, 5, 12], None), (H[:1], ["a.py", b, 9, 21], None), (H, ["a.py", "f" * 12, 12, 15], None),
+         (H, ["c.py", b, 1, 1], None), (H, ["b.py", b, 5, 5], "k3"), (H, ["b.py", b, 6, 6], None), ([], ["a.py", b, 1, 1], None)]
+ours = [(lib.check_answered_range(h, *read) or {}).get("key") for h, read, _w in table]
+theirs = ask_node("answered-calls.js", "g.map(([h,r])=>(M.checkAnsweredRange(h,...r)||{key:null}).key)", [t[:2] for t in table])
+say("table", len(table) >= 8 and ours == theirs == [w for _h, _r, w in table], (ours, theirs))
+
+conf = fx / ".memory-tree.conf"
+conf.write_text(conf.read_text(encoding="utf-8") + "FAMILIES=\"tooling:TOOL\"\nDISCIPLINES=\"tooling\"\nBACKLOG_MODE=\"builds\"\n",
+                encoding="utf-8", newline="\n")
+write(mr + "/project/stale-header-waiver.txt", "# none\n")
+for name in ("tFix", "tProd"):
+    write("%s/builds/%s/README.md" % (mr, name), "---\nslug: %s\nopened: 2026-12-01\nids: TOOL-%s-1\n---\n\n# %s\n" % (name, name, name))
+    write("%s/builds/%s/spec/2026-12-01-spec-TOOL-%s-1.md" % (mr, name, name), "# TOOL-%s-1 — a unit\n\n**Status:** OPEN · rev-1 · "
+          "2026-12-01 · node t · Tier-1 · base 0123abcd · streams tooling · order 1\n" % name)
+spec = mr + "/builds/tFix/spec/2026-12-01-spec-TOOL-tFix-1.md"
+write("found.py", "limit = 8\n")
+write("code.py", "a\nb\nc\nd\n")
+read_key = lambda rel, lines=None: lib.derive_fact_key("blob", rel, (fx / rel).read_bytes(), lines)
+S, R = lib.derive_fact_key("record", spec, (fx / spec).read_bytes()), read_key("found.py")
+W, P = read_key("code.py"), read_key("code.py", (2, 3))
+def plant(asks, closed=()):
+    rows = ["- TOOL-tProd-%d · filed 2026-12-22 · A HANDED FACT WAS FOUND FALSE. %s · data handed=%s read=%s · accept the record says it\n" % (n, f, h, r)
+            for n, h, f, r in asks]
+    write(mr + "/builds/tProd/BACKLOG.md", "# tProd\n\n## Asks\n\n" + "".join(rows) + "\n## Dispositions\n\n"
+          + "".join("- CLOSED · TOOL-tProd-%d · by abc1234 · fixed in place\n" % n for n in closed))
+    run("git", "add", "-A")
+def render(*more):
+    rc, out, err = run(sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", "gov-builder", "--build", "tFix",
+                       "--input", "spec=" + spec, *more, "--stdout")
+    return rc, out[out.find("\n## Task\n") + 1:], err
+def block(text, head):
+    at = text.find("\n### %s\n" % head)
+    return "" if at < 0 else text[at + 1:].split("\n### ", 1)[0]
+plant([(7, S, "the limit is 8", R)])
+first, again = render(), render()
+got, want = block(first[1], "repair:TOOL-tProd-7"), "<!-- gov:fact key=%s class=claimed -->" % R
+say("carried", first[0] == 0 and first == again and want in got and "handed %s · found the limit is 8 · ask TOOL-tProd-7" % S in got
+    and first[1].split("\n### input:spec\n", 1)[1].split("\n### ", 1)[1].startswith("repair:TOOL-tProd-7\n")
+    and "key=%s class=" % S in block(first[1], "input:spec"), first)
+write("found.py", "limit = 8\nmore = 1\n")
+text = render()[1]
+now = read_key("found.py").rsplit(":", 1)[0][len("blob:"):]
+judge = lambda t: ask_node("spawn-guard.js", "[M.checkFactKeys(g[0],g[1])]", [t, str(fx)])
+held = judge(text)
+write("found.py", "limit = 9\n")
+moved = judge(text)
+write("found.py", "limit = 8\n")
+say("stale", " stale=%s -->" % now in block(text, "repair:TOOL-tProd-7") and held == [None] and moved and isinstance(moved[0], str), (text, held, moved))
+write(mr + "/builds/tProd/spec/2026-12-01-spec-TOOL-tProd-2.md", "# TOOL-tProd-2 — a fix\n\n**Status:** INPROGRESS · rev-1 · 2026-12-01 · "
+      "node t · Tier-1 · base 0123abcd · streams tooling · order 1 · advances TOOL-tProd-7\n")
+run("git", "add", "-A")
+said = run(sys.executable, "-B", str(kit.parent / "memory-tree" / "gen_build_index.py"), "--asks", "TOOL-tProd-7", "--json")[1]
+picked = json.loads(said)["asks"][0]["status"], render()[1]
+plant([(7, S, "the limit is 8", R)], closed=(7,))
+rc, text, err = render()
+say("closed", picked[0] == "INPROGRESS" and "### repair:TOOL-tProd-7\n" in picked[1] and rc == 0 and "repair:" not in text and "repairs unread" not in err, (picked, rc, text, err))
+plant([(8, P, "c is d", R), (9, W, "all of it moved", R)])
+rc, text, err = render("--input", "code=code.py")
+code = block(text, "input:code")
+got = [rc, code, block(text, "repair:TOOL-tProd-8"), err]
+plant([(8, P, "c is d", R)])
+rc, text, err = render("--input", "code=code.py")
+say("placed", got[0] == 0 and want in got[1] and "ask TOOL-tProd-9" in got[1] and "\na\nb\n" not in got[1] and "ask TOOL-tProd-8" in got[2]
+    and rc == 0 and "\na\nb\nc\nd\n" in block(text, "input:code") and "ask TOOL-tProd-8" in block(text, "repair:TOOL-tProd-8"), (got, rc, text, err))
+(kit.parent / "memory-tree" / "gen_build_index.py").unlink()
+rc, text, err = render()
+say("unread", rc == 0 and "repair:" not in text and err.count("note — repairs unread: ") == 1, (rc, text, err))
+' "$FX" "$FX/$FXK" "$MR" "$HERE" 2>&1); A65=${A65//$'\r'/}
+check_arm "arm 65 AC1 an excerpt is cut with LF endings under the blob of the LF copy, and a range outside the file refuses" \
+   "$([ "$_rc65" = 0 ] && [[ $A65 == *'excerpt 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC2 a call is read as the file range it makes, and one the scan cannot range as none" \
+   "$([[ $A65 == *'calls 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC3 both readers find the two blob facts of one work order, with their block and section" \
+   "$([[ $A65 == *'ranges 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC4 one case table answers alike through both matchers, a partial overlap never" \
+   "$([[ $A65 == *'table 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC5 an open repair of the spec is handed after it, claimed and keyed by what was read, on every render" \
+   "$([[ $A65 == *'carried 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC5 a carried fact whose source moved says so, and the spawn's re-cut holds it to the blob it names" \
+   "$([[ $A65 == *'stale 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC5 a repair is carried while a unit works its ask, and no longer once the ask is CLOSED" \
+   "$([[ $A65 == *'closed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 S6 an excerpt repaired whole is replaced, and one repaired in part keeps its text" \
+   "$([[ $A65 == *'placed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 S6 an ask verb that does not answer carries nothing and leaves one note" \
+   "$([[ $A65 == *'unread 1'* ]] && echo 1 || echo 0)"
+[ "$A65" = $'excerpt 1\ncalls 1\nranges 1\ntable 1\ncarried 1\nstale 1\nclosed 1\nplaced 1\nunread 1' ] || printf '    %s\n' "${A65//$'\n'/$'\n'    }"
+fi
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
