@@ -30,6 +30,7 @@
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-10-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-10-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-10-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
