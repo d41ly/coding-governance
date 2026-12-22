@@ -4888,7 +4888,8 @@ check_arm "arm 67 AC4 with no answered-call record no answered row is written an
 build_fixture; _rc68=$?
 A68=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
 fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
-mr, tools = sys.argv[3], kit.parent
+mr, homes = sys.argv[3], ("loop", "memory-tree", "codebase-map", "policy")
+loop_home, tree_home, map_home, policy_home = (kit.parent / home for home in homes)
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 sys.path.insert(0, str(kit))
@@ -4926,7 +4927,7 @@ def commit(*lines):   # the landed revision a policy read answers from
         subprocess.run(["git", *args], cwd=str(fx), env=env, capture_output=True)
 
 first, plain = render("gov-spec-writer"), None
-put(tools / "memory-tree/record_find.py", "")
+put(tree_home / "record_find.py", "")
 plain = render("gov-spec-writer")
 say("memory", first[0] == plain[0] == 0 and cut(first[1], "memory") == "slot memory · not-installed: record show is not installed "
     "(no record_find.py in the memory-tree kit)" and cut(plain[1], "memory") == "slot memory · searched-empty"
@@ -4934,11 +4935,11 @@ say("memory", first[0] == plain[0] == 0 and cut(first[1], "memory") == "slot mem
     and cut(plain[1], "legacy") is None and cut(plain[1], "house-index") is None, (first, plain))
 
 # the loop kit answers `seed` from seed.txt, and the memory-tree kit holds a ledger reader answering from ledger.json
-loop = tools / "loop/loop_lib.py"
+loop = loop_home / "loop_lib.py"
 put(loop, "import sys\nif __name__ == \"__main__\" and sys.argv[1:2] == [\"seed\"]:\n    print(open(__file__[:-11] + \"seed.txt\", encoding=\"utf-8\").read(), "
     "end=\"\")\n    raise SystemExit(0)\n" + loop.read_text(encoding="utf-8"))
-put(tools / "loop/seed.txt", "tools/roles/handoff.py\nsrc\n")
-ledger, table = tools / "memory-tree/legacy_ledger.py", tools / "memory-tree/ledger.json"
+put(loop_home / "seed.txt", rel + "/handoff.py\nsrc\n")
+ledger, table = tree_home / "legacy_ledger.py", tree_home / "ledger.json"
 STUB = """import json, sys
 held = json.load(open(__file__[:-16] + "ledger.json"))
 if sys.argv[1:] == ["registrations", "--json"]:
@@ -4957,28 +4958,28 @@ def legacy(held=None):
     rc, task, err = render("gov-builder")
     return (cut(task, "legacy") if rc == 0 else "exit %d" % rc), err
 off = [["docs/a.md", "x", 1]]
-under = off + [["tools/roles/handoff.py", "x", 2], ["tools/roles/handoff.py", "y", 1], ["src/b.py", "x", 4], ["srcs/c.py", "x", 9]]
+under = off + [[rel + "/handoff.py", "x", 2], [rel + "/handoff.py", "y", 1], ["src/b.py", "x", 4], ["srcs/c.py", "x", 9]]
 got = [legacy()[0], legacy(dict(one=off, two="none"))[0], legacy(dict(one=off))[0], legacy(dict(one=under))[0],
        legacy(dict(one=under, two="none", three=[["src/b.py", "x", 1]]))[0], legacy(dict(one=off, two="broken"))[0], legacy(dict(one=off, two="garbled"))[0], legacy(dict(one=under, two="garbled"))[0],
        lib.render_legacy_slot(fx, []).split("\n\n", 1)[1]]
 say("legacy", got == ["slot legacy · not-installed: no legacy_ledger.py in the memory-tree kit", "slot legacy · not-seeded: two",
-    "slot legacy · searched-empty", "slot legacy · filled\n\nsrc/b.py · one 4\ntools/roles/handoff.py · one 3",
-    "slot legacy · filled\n\nsrc/b.py · one 4 · three 1\ntools/roles/handoff.py · one 3\nnot seeded: two",
+    "slot legacy · searched-empty", "slot legacy · filled\n\nsrc/b.py · one 4\n" + rel + "/handoff.py · one 3",
+    "slot legacy · filled\n\nsrc/b.py · one 4 · three 1\n" + rel + "/handoff.py · one 3\nnot seeded: two",
     "slot legacy · not-installed: two did not read: the ledger does not read",
     "slot legacy · not-installed: two did not read: it printed a line that is no row",
-    "slot legacy · filled\n\nsrc/b.py · one 4\ntools/roles/handoff.py · one 3\nnot read whole: two",
+    "slot legacy · filled\n\nsrc/b.py · one 4\n" + rel + "/handoff.py · one 3\nnot read whole: two",
     "slot legacy · not-installed: the write set names no path"], got)
-put(tools / "loop/seed.txt", "unarmed — write-set: the spec lists no path\n")
+put(loop_home / "seed.txt", "unarmed — write-set: the spec lists no path\n")
 got = legacy()[0]
 say("unarmed", got == "slot legacy · not-installed: unarmed — write-set: the spec lists no path", got)
-put(tools / "loop/seed.txt", "src\n")
+put(loop_home / "seed.txt", "src\n")
 many = dict(one=[["src/a_file_with_a_long_name_%02d.py" % n, "x", 1] for n in range(30)])
 bare, err = legacy(many)
 note = "retrofit.slot-bytes unread: no policy kit; the slot takes 1024"
 fell = [bare, err]
 
-index = tools / "codebase-map/house_index.py"
-runs = tools / "codebase-map/runs"
+index = map_home / "house_index.py"
+runs = map_home / "runs"
 INDEX = """import pathlib, sys, time
 at = pathlib.Path(__file__).parent
 if sys.argv[1:]:   # the reuse slot asks this program too, with --slot; only a bare run prints the index
@@ -4998,7 +4999,7 @@ say("fallback", note in fell[1] and bare.startswith("slot legacy · filled\n\n")
 runs.unlink()
 
 import shutil
-shutil.copytree(sys.argv[4], tools / "policy", dirs_exist_ok=True)
+shutil.copytree(sys.argv[4], policy_home, dirs_exist_ok=True)
 got = []
 for cap in (512, 1024, 2048):
     commit("retrofit.slot-bytes = %d" % cap)
