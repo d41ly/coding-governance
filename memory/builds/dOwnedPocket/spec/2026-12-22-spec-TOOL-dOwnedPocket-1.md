@@ -1,6 +1,6 @@
 # TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
 
 <!-- gen:spec-records -->
 
