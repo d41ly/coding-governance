@@ -2606,10 +2606,15 @@ check_eq "map cell AC1 with no renderer the not-installed cell sits after live �
 (cd "$R" && bash "$CHECK" --card --check --session "$NONCE-mc1" </dev/null > "$CARD_OUT" 2>&1)
 check_eq "map cell: --card --check judges no token of the not-installed cell, and still the row's" "0 1" \
   "$(grep -c 'TOOL-dTotalRecall-14' "$CARD_OUT") $(grep -c '^UNVERIFIED — nope/missing.md:1 ' "$CARD_OUT")"
-check_map_refusal "map cell AC2 a cell composed from no map is refused, the card untouched" "$NONCE-mc1" "$MAP_CELL" "the map is not installed"
+check_map_refusal "map cell AC2 a cell composed from no map is refused, the card untouched" "$NONCE-mc1" "$MAP_CELL" \
+  "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the map is not installed: no gov_map.py in this tree, so the append writes that state itself; drop the cell, and nothing was appended"
+printf '%s## read\n- `docs/GOV.md:1`\n' "$MAP_CELL" | (cd "$R" && bash "$CHECK" --card --append --session "$NONCE-mc1" > "$CARD_OUT" 2>&1); got=$?
+check_eq "map cell S4 a cell in a body with no READY line is refused, the card untouched" "1 1 0" \
+  "$got $(grep -cF -- "MANIFEST map REFUSED — the body carries a 'project-map —' cell and no READY line; the cell lands with the kickoff's READY body, and nothing was appended" "$CARD_OUT") $(cmp -s "$TMP/map.before" "$(read_card_copy "$R" "$NONCE-mc1")"; echo $?)"
 printf 'print("map t1")\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a stub renderer"
 run_card "map cell: a card with the stub renderer" "$R" 0 - --card --write --session "$NONCE-mc2"
-check_map_refusal "map cell AC4 a body with no cell is refused where the map is installed" "$NONCE-mc2" "" "'project-map — map <tree> · nodes <n> · lines <n>'"
+check_map_refusal "map cell AC4 a body with no cell is refused where the map is installed" "$NONCE-mc2" "" \
+  "'project-map —' cells, and takes exactly one whose head is 'project-map — map <tree> · nodes <n> · lines <n>', the header line gov_map.py prints, copied verbatim; nothing was appended"
 check_map_refusal "map cell AC4 a head off the grammar is refused" "$NONCE-mc2" "project-map — level 0
 " "'project-map — map <tree> · nodes <n> · lines <n>'"
 check_map_refusal "map cell S4 two cells are refused" "$NONCE-mc2" "$MAP_CELL$MAP_CELL" "carries 2 'project-map —' cells"
@@ -3103,8 +3108,8 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # +5: RAISED by TOOL-dFurnishedOrders-1 — the recall block's five check_eq calls, counted off the block, which
 # a tree with no codebase-map kit skips; no suite ran in the pass.
 # +15: RAISED by TOOL-dFurnishedOrders-13 — the map-cell block's four run_card calls, seven check_eq calls and
-# four check_map_refusal calls, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=528
+# four check_map_refusal calls, counted off the block; no suite ran in the pass. +1: the no-READY refusal's check_eq.
+FLOOR_ASSERTIONS=529
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced
