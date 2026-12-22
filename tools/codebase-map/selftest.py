@@ -1347,7 +1347,7 @@ def test_record_staleness(tmp: Path):
     for key, value in (("user.email", "t@t"), ("user.name", "t"), ("commit.gpgsign", "false")):
         run_git("config", key, value)
     write_commit("a.py", "1\n")
-    write_commit("rec.md", "Cites `a.py:1-2` and `a.py#f`, and `rec.md` itself.\n")
+    write_commit("rec.md", "Cites `a.py:%s` and `a.py#f`, and `rec.md` itself.\n" % "1-2")
     assert read_lines("rec.md") == ["rec.md fresh"], read_lines("rec.md")
     write_commit("a.py", "2\n")
     moved = f"rec.md stale=a.py@{run_git('rev-parse', 'HEAD:a.py')[:12]}"

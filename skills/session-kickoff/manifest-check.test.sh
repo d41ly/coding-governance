@@ -2536,26 +2536,26 @@ CHECK=$L3_CHECK
 # break was run by the pass that wrote this, which probed the same behaviours over its own fixture.
 # WHAT IT DOES NOT CHECK: the staleness rule, which the codebase-map kit's own selftest holds.
 CM_DIR=""
-if _mt_py=$(resolve_python 2>/dev/null); then
-  for _mt_here in "$(dirname "$CHECK")" "$GOVROOT"; do
+if [ -n "$_mt_py" ]; then
+  for _mt_here in "${CHECK%/*}" "$GOVROOT"; do
     CM_DIR=$(resolve_kit_dir "$_mt_py" codebase-map map_diff.py "$_mt_here" 2>/dev/null) && break
   done
 fi
-[ -n "$CM_DIR" ] || CM_DIR=$(dirname "$(git -C "$GOVROOT" ls-files -- '*/map_diff.py' | head -1)")
+[ -n "$CM_DIR" ] || { CM_DIR=$(git -C "$GOVROOT" ls-files -- '*/map_diff.py' | head -1); CM_DIR=${CM_DIR%/*}; }
 if [ ! -f "$GOVROOT/$CM_DIR/map_diff.py" ]; then
   echo "SKIP recall arms — no codebase-map kit holding map_diff.py resolves here"; RECALL_SKIPPED=5
 else
-  RECALL_SKIPPED=0
-  mkrepo recall; mkdir -p "$R/memory" "$R/src" "$R/codebase-map" "$R/memory-tree"
-  cp "$GOVROOT/$CM_DIR"/*.py "$R/codebase-map/"; cp "$GOVROOT/$MT_DIR"/*.py "$R/memory-tree/"
-  printf 'print("# id-ere: TOOL-zRecallArm-[0-9]+")\nprint("TOOL-zRecallArm-1")\n' > "$R/memory-tree/corpus_ids.py"
+  RECALL_SKIPPED=0; CM_NAME=${CM_DIR##*/}
+  mkrepo recall; mkdir -p "$R/memory" "$R/src" "$R/$CM_NAME" "$R/$MT_NAME"
+  cp "$GOVROOT/$CM_DIR"/*.py "$R/$CM_NAME/"; cp "$GOVROOT/$MT_DIR"/*.py "$R/$MT_NAME/"
+  printf 'print("# id-ere: TOOL-zRecallArm-[0-9]+")\nprint("TOOL-zRecallArm-1")\n' > "$R/$MT_NAME/corpus_ids.py"
   printf 'MEMORY_ROOT=memory\n' > "$R/.memory-tree.conf"
-  printf 'one\n' > "$R/src/a.py"; printf 'Read `src/a.py:1`.\n' > "$R/memory/rec.md"; commit_all "$R" "the record and its source"
+  printf 'one\n' > "$R/src/a.py"; printf 'Read `src/a.py:%s`.\n' 1 > "$R/memory/rec.md"; commit_all "$R" "the record and its source"
   printf 'two\n' > "$R/src/a.py"; commit_all "$R" "the source moves"
   recall_blob=$(git -C "$R" rev-parse HEAD:src/a.py)
   write_recall_card() { # <sid> -> the append's exit, its output in $CARD_OUT and the card at $R/.git/orientation/<sid>.md
     (cd "$R" && bash "$CHECK" --card --write --session "$1" </dev/null >/dev/null 2>&1)
-    { render_task_section; printf '## records\n- `memory/rec.md:1` — the design\n%s\n' "$(render_ready_line "$(head_sha "$R")")"; } \
+    { render_task_section; printf '## records\n- `memory/rec.md:1` — the design\n'; render_ready_line "$(head_sha "$R")"; echo; } \
       | (cd "$R" && bash "$CHECK" --card --append --session "$1" > "$CARD_OUT" 2>&1)
   }
   write_recall_card "$NONCE-rc1"; got=$?
@@ -2564,7 +2564,7 @@ else
   check_eq "recall AC4 the appended line counts it" "1" "$(grep -c '^appended — .* · 1 stale · ' "$CARD_OUT")"
   (cd "$R" && bash "$CHECK" --card --check --session "$NONCE-rc1" > "$CARD_OUT" 2>&1)
   check_eq "recall AC6 --card --check judges no token of the stale line" "0" "$(grep -c 'src/a\.py' "$CARD_OUT")"
-  git -C "$R" rm -q --cached codebase-map/map_diff.py; rm -f "$R/codebase-map/map_diff.py"; commit_all "$R" "no map kit"
+  git -C "$R" rm -q --cached "$CM_NAME/map_diff.py"; rm -f "$R/$CM_NAME/map_diff.py"; commit_all "$R" "no map kit"
   write_recall_card "$NONCE-rc2"; got=$?
   check_eq "recall AC5 with no map kit one unchecked line sits under the heading, exit 0" \
     "0 RECALL — unchecked: no codebase-map map_diff.py resolves in this tree" "$got $(grep -A1 '^## records' "$R/.git/orientation/$NONCE-rc2.md" | tail -1)"
@@ -3043,8 +3043,8 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # counted off the block; no suite ran in the pass, each stub state was probed alone over a scratch fixture.
 # +5: RAISED by TOOL-dFurnishedOrders-1 — the recall block's five check_eq calls, counted off the block, which
 # a tree with no codebase-map kit skips; no suite ran in the pass.
-FLOOR_ASSERTIONS=$((513 - ${RECALL_SKIPPED:-0}))
-[ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
+FLOOR_ASSERTIONS=513
+[ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced
 # by the conversion that added the floor. `pass` counts SUCCESSES, so it is `fail` that decides.

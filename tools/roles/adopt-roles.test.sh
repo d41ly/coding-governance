@@ -4087,7 +4087,7 @@ def commit(source):
     rc, out, err = run("git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", source)
     assert rc == 0, out + err
 spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
-(fx / spec).write_text("# TOOL-tFix-1\n\nReads `a.py:1`.\n", encoding="utf-8", newline="\n")
+(fx / spec).write_text("# TOOL-tFix-1\n\nReads `a.py:%d`.\n" % 1, encoding="utf-8", newline="\n")
 def render():
     rc, out, err = run(sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", "gov-builder", "--build",
                        "tFix", "--unit", "TOOL-tFix-1", "--input", "spec=" + spec, "--stdout")
