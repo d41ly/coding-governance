@@ -36,6 +36,10 @@
 - TOOL-aCountedHours-33 · filed 2026-12-22 · unit · THE FRAME GUARD REFUSES WHERE ANY READING OF AN UNCLEAR COMMAND HOLDS A CALL, and a runner's name counts only where a command can stand. Unit 31's one reading takes a hash inside a word for a comment and misses a parenthesised runner, so a call still passes · accept each form round 3 lists as hidden is refused, each it lists as refused in error is admitted, and the replay of recorded commands gains no refusal → tools/hooks/scratch-guard.js#buildLexedView
 - TOOL-aCountedHours-34 · filed 2026-12-22 · TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name takes the highest number in the folder plus one and the write that follows overwrites, so two frames in the same moment share a name and one prompt is lost · accept two renders started together leave two files, each holding its own task → tools/roles/handoff.py#derive_prompt_name
 - TOOL-aCountedHours-35 · filed 2026-12-22 · THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its row resolves to tools/run-gates/../gate-legs.json and normpath keeps the dots, so covers never matches the real path · accept a pass that stages tools/gate-legs.json undeclared is admitted as every other generated output is → tools/unattended/lib-unattended.sh#resolve_generated_indexes
+- TOOL-aCountedHours-36 · filed 2026-12-23 · unit · READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the history once per dispatched unit and only then drops the finished ones, so every dispatch and audit slows as a build grows · accept the audit prints the same units as before at the replayed points of both builds, and its time no longer grows with the finished units → tools/unattended/unattended.sh#read_open_passes
+- TOOL-aCountedHours-37 · filed 2026-12-23 · unit · CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at once. A check run in the run's own tree reads the next unit's half-written work as a failure of the finished one · accept a pass-leg run over a named commit gives the verdicts of a quiet run while the calling tree changes, and a red found there is an open red in the calling tree → tools/run-gates/pass-legs.sh
+- TOOL-aCountedHours-38 · filed 2026-12-23 · unit · A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where another open unit holds it. Finished work was handed back over a path nobody else wanted · accept a pass commit with an undeclared path is admitted where no other open unit declares it and refused where one does, at the commit, at the merge of a pass tree and at the close → tools/unattended/unattended.sh#check_commit_message
+- TOOL-aCountedHours-39 · filed 2026-12-23 · unit · START TWO UNITS AT ONCE where they share no declared file and neither consumes the other. The tools to run and merge them exist and the harness text says dispatch is strictly sequential · accept --plan names two such ready units of a fixture build and no pair that shares a file or an edge, and the method, the verbs and the harness tell a run to start both → tools/unattended/unattended.sh#verb_plan
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -111,3 +115,11 @@
 - KEEP · TOOL-aCountedHours-34 · found by the concept tests; the owner has opened no build for it
 - SEV · TOOL-aCountedHours-35 · MED · found by the missing-files test and confirmed by its skeptic
 - KEEP · TOOL-aCountedHours-35 · found by the concept tests; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-36 · HIGH · the audit fell from 190 to 7 s in the replay, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-37 · HIGH · the wait on the quick checks held W for 40 h and L for 16 h, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-38 · HIGH · 89 of 255 units needed a path outside their first declaration, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-39 · HIGH · the replay ran up to 1.31x faster on W and 1.42x on L, PINNED 2026-12-22
+- KEEP · TOOL-aCountedHours-36 · its spec is being written; it answers ask 2
+- KEEP · TOOL-aCountedHours-37 · its spec is being written; it answers ask 3
+- KEEP · TOOL-aCountedHours-38 · its spec is being written; it answers asks 4 and 35
+- KEEP · TOOL-aCountedHours-39 · its spec is being written; it answers ask 23

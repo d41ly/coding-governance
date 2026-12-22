@@ -95,6 +95,10 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
 | [TOOL-aCountedHours-35](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its… |
+| [TOOL-aCountedHours-36](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the… |
+| [TOOL-aCountedHours-37](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at… |
+| [TOOL-aCountedHours-38](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where… |
+| [TOOL-aCountedHours-39](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | START TWO UNITS AT ONCE where they share no declared file and neither… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
 | [TOOL-aDeferredBar-5](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | HYGIENE CHECK 12'S ACCEPTANCE-WITNESS ARM ACCEPTS A *.test.sh-SHAPED… |
