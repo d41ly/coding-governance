@@ -10,6 +10,7 @@
 | [2026-12-22-build-TOOL-aCountedHours-31-deviation-17.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-17.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-31-deviation-18.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-18.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md](../build/2026-12-22-build-TOOL-aCountedHours-31-deviation-19.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-31-widen-7.md](../build/2026-12-22-build-TOOL-aCountedHours-31-widen-7.md) | widen | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-31-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-31-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

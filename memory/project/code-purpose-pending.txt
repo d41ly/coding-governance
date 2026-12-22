@@ -1753,9 +1753,7 @@ tools/hooks/scratch-guard.js::readGeneratedIndexes.checkWhen	none	1	4979df695ad9
 tools/hooks/scratch-guard.js::readOpenReds.runGit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStatusCells	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStdin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/hooks/scratch-guard.js::readTokenAt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readUnfencedLines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/hooks/scratch-guard.js::readWordText	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::renderDeny.home	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.js::renderDeny.tmp	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.js::renderGateDeny	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1773,7 +1771,8 @@ tools/hooks/scratch-guard.js::resolveKitDir.renderPosix	none	1	a052fc6b1c3de8f63
 tools/hooks/scratch-guard.js::resolveToplevel	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommandHeads.buildBlank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommitShape.buildTreeKey	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
-tools/hooks/scratch-guard.js::scanRedirects	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::scanScriptBlocks	none	1	498bd9154601aa91a31871fc120c35d7f7f50787	seeded
+tools/hooks/scratch-guard.js::scanSubstitutions	none	1	498bd9154601aa91a31871fc120c35d7f7f50787	seeded
 tools/hooks/scratch-guard.js::scanWriteTargets.addTarget	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::check_grant_suite	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::read_table_head	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
