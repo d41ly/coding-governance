@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired
 
-**Status:** SPECCED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
+**Status:** INPROGRESS · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
 
 <!-- gen:spec-records -->
 
@@ -57,7 +57,7 @@ none
 ## 4. Design
 
 One spec holds seven items because they are one review's batch on one write set, the exception
-`memory/guides/BUILD-METHOD.md` M2 states.
+`doc.build-method#m2-the-spec-set-decompose-detect-classify-act` states.
 
 ### Current code
 

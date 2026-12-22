@@ -1732,7 +1732,7 @@ SG26_NEAR=(
   "Bash;grep -rn 'handoff.py frame' help"
   "PowerShell;\$h = rg 'handoff.py frame' help"
   "Bash;git commit -m \"the writer runs handoff.py frame itself\""
-  "Bash;python kit/memory-recall/query.py \"why does handoff.py frame refuse\""
+  "Bash;python kit/ask.py \"why does handoff.py frame refuse\""
   "Bash;python -c \"print('handoff.py frame')\""
   "Bash;python -c \"w = 'handoff.py frame x'\""
 )
