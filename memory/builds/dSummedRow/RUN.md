@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+parked-surfaced: yes
+keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: ecbb8c8f04edca9b5acaf72a0c5f3b9fead23ded
 phase: VERIFYING
@@ -47,3 +49,5 @@ base: 83efb38c74eba69b61da7ff2f6f4075f3244ad6a
 2026-12-21T23:31:47Z draw · re-dispatch · TOOL-dSummedRow-2 · 3/8 · 20261221T233147Z-b4b65d
 
 2026-12-21T23:31:47Z dispatch · item 2c5dc7d7 TOOL-dSummedRow-2 · reason memory/builds/dSummedRow/build/2026-12-22-build-TOOL-dSummedRow-2-1-acceptance-ledger.md memory/builds/dSummedRow/spec/2026-12-22-spec-TOOL-dSummedRow-2.md tools/memory-tree/merge-rows.py tools/memory-tree/merge-rows.test.sh memory/map/generated/symbols.json
+
+2026-12-22T01:05:15Z review · item dSummedRow · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 6 · CONVERGED · highs 0 · minors 6 · to units · disposition promote
