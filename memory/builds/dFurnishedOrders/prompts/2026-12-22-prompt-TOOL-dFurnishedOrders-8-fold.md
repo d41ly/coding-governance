@@ -22,27 +22,23 @@ FOLD: bring `memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnished
 
 ### Items
 
-1. The spec is the design. It was written at an earlier base, so re-ground every path, symbol and count it names on HEAD, and build what its goal and acceptance criteria require where a detail has moved.
-2. Cite nothing by line number that you did not just read. Units earlier in the build order have landed on this branch, and their commits are your ground: `git log --oneline 5a2644f0..HEAD`.
-3. Where the spec calls a parent's section that is absent at HEAD, that is a divergence, handed back as your task says.
-4. Re-render every generated file your change stales with its own `--write`, in the same commit.
+1. Read each record's `Before`, `After` and `Risk`, and rewrite the spec section it names to its `After`. Check each against the code at commit `6ffdd71fa6`; where the code and a record disagree, leave the section and return the record under `refused` with the line that shows it.
+2. One rev bump and one revision-log line for the whole fold, naming the records folded. The status cell stays as it is.
+3. Leave every `**Carries:**`, `**Derived:**`, `**Moved:**`, `**Retired:**` and `**Deferred:**` line, and every clause token a carried clause quotes, byte-identical. Edit nothing between the `gen:spec-records` markers.
 
 ### Acceptance
 
-Each criterion in the spec's section 6, observed by a probe of your own code. Record the observations in the unit's acceptance ledger where the spec or the hook asks for one.
+Every listed record is folded or returned under `refused`, and no section of the spec still states what a folded record replaced.
 
 ### Gates
 
-The spec's section 7 is the close's list, not yours. Run no bar, no gate leg and no `*.test.sh` suite; no slow suite has the owner's opt-in. A new arm is written, and its RED-first reading is the main loop's.
+None in the pass. The bar runs once, at the close.
 
 ### Non-goals
 
-The spec's section 3. No spec edit but the status flip in your own commit, no push, no merge.
+No code, no other spec, no record edited, and no change to a criterion no listed record names.
 
 ### Limitations
 
-- Write only under the declared write set. A path you need beyond it is declared with the driver's `--dispatch` before you touch it.
-- The unattended kit's own self-test suites are waived for this landing (owner, 2026-10-20); a criterion only they could observe is recorded as amended by that rule.
-- A kit version line is the lander's to mint: do not bump one.
-- The commit message ends, in this order and with nothing after it: `Pass: <unit-id>`, the `Gov-Session:` line your hook writes if any, then `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`. If the hook appends `Gov-Session:` last and check 49 refuses, write that line yourself above the co-author line.
-- Never `git stash`. Never kill a process you did not start.
+- Edit the one spec file only. Do not commit and render no index: the main loop does both.
+- Another pass, unit TOOL-dFurnishedOrders-5, is building in this tree. Its uncommitted files under `tools/` are not yours to read as the state of unit 8: read unit 8's code with `git show 6ffdd71fa6:<path>`.
