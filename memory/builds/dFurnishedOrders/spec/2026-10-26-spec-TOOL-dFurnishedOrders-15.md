@@ -23,6 +23,8 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-634.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-634.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-635.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-635.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-636.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-deviation-636.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-15-red-fix-4.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-red-fix-4.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-15-red-fix-5.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-red-fix-5.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-15-widen-3.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-widen-3.md) | widen | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-15-widen-4.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-15-widen-4.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
