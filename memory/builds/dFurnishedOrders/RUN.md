@@ -101,3 +101,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T05:48:50Z draw · re-dispatch · TOOL-dFurnishedOrders-4 · 12/124 · 20261222T054850Z-e27fb4
 
 2026-12-22T05:48:50Z dispatch · item 444f0405 TOOL-dFurnishedOrders-4 · reason .claude/skills/unattended/SKILL.md
+
+2026-12-22T06:06:22Z dispatch · item 10f17db0 TOOL-dFurnishedOrders-25 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-25-1-acceptance-ledger.md
+
+2026-12-22T06:06:25Z brief · item TOOL-dFurnishedOrders-25 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
