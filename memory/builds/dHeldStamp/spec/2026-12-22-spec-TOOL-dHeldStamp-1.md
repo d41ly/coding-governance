@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-1-acceptance-ledger.md) | journal | — |
 | [2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-disposition-1.md) | disposition | — |
+| [2026-12-22-build-TOOL-dHeldStamp-1-flake-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-flake-1.md) | flake | — |
+| [2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-red-fix-1.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md](../build/2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md) | research | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-1-prompt-writer.md) | log | — |

@@ -1,6 +1,7 @@
 # Brief — dHeldStamp: a re-render keeps the base's stamp on a row a merge dropped
 
 **Serves:** research TOOL-dHeldStamp-1
+**Caused-by:** TOOL-dHeldStamp-1
 
 The prompt below arrived as the first message of this session, from the session that started it (request 35339bc66717), and is kept verbatim, but for the prepared merge 2ce32855 named on one line as its pin, which writing practice asks of a figure.
 

@@ -1,6 +1,7 @@
 # Spec brief — TOOL-dHeldStamp-1: a re-render keeps the base's stamp on a row a merge dropped
 
 **Serves:** research TOOL-dHeldStamp-1
+**Caused-by:** TOOL-dHeldStamp-1
 
 The unit's `order` verb is 1, and it is the build's only unit. The build's brief is `memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md`. Tier-2: it changes a shipped kit's contract, `write_list`'s stamp rule.
 
