@@ -93,7 +93,7 @@ tools/push-main.sh	1771	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12
 tools/push-main.test.sh	2045	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	3210	b7314459ddb2887b501eb40ea30ac4aad07b4d0c	widened:2026-12-22-build-TOOL-dFurnishedOrders-3-widen-10
+tools/roles/adopt-roles.test.sh	3306	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	widened:2026-12-22-build-TOOL-dFurnishedOrders-19-widen-11
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	376	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -149,7 +149,7 @@ tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
 tools/workflows/tier2-review.test.sh	3845	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2
-tools/workflows/unattended-build.test.sh	3119	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/workflows/unattended-build.test.sh	3143	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	widened:2026-12-22-build-TOOL-dFurnishedOrders-19-widen-12
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15
 tools/hooks/actions-free.fixture.sh	259	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
