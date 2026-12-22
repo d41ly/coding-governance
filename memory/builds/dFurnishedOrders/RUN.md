@@ -165,3 +165,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T10:46:29Z draw · re-dispatch · TOOL-dFurnishedOrders-19 · 22/124 · 20261222T104629Z-623e0e
 
 2026-12-22T10:46:29Z dispatch · item e7450a3e TOOL-dFurnishedOrders-19 · reason tools/roles/role-schema.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T11:00:54Z dispatch · item 344f96fa TOOL-dFurnishedOrders-43 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json
+
+2026-12-22T11:00:57Z brief · item TOOL-dFurnishedOrders-43 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
