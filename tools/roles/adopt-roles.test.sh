@@ -4183,7 +4183,8 @@ fi
 # ----               one doubled are each named by class and id, the same under a `record` and a `measured` edge
 # ----   prose       the same answers in a return of `key: value` lines and two sections read the same way
 # ----   rows        a kind outside the six, a repeated id and no `establishes` at all, each named
-# ----   sixth       `ESTABLISH_KINDS` is the tuple of the loop kit beside this one, which a fixture holds no copy of
+# ----   sixth       `ESTABLISH_KINDS` and `UPSTREAM_ANSWERS` are the tuples of the loop kit beside this one, which a
+# ----               fixture holds no copy of
 # ----   order       the rendered order holds one `### return-schema` block inside `## Task`, the library's schema for its rows
 # ----   verb        `return-schema --part rows` prints one JSON line of the two properties alone
 # ----   stray       a rows file with a line that is no row refuses by both doors, naming the line
@@ -4245,7 +4246,8 @@ say("rows", got[0] == [] and [len(g) for g in got[1:]] == [1, 1, 1] and "widget"
     and "the row id a is given twice" in got[2][0] and got[3][0].startswith("establishes — a required field"), got)
 sys.path.insert(0, sys.argv[4])
 import upstream
-say("sixth", tuple(upstream.ESTABLISH_KINDS) == lib.ESTABLISH_KINDS, (upstream.ESTABLISH_KINDS, lib.ESTABLISH_KINDS))
+got = [(tuple(upstream.ESTABLISH_KINDS), lib.ESTABLISH_KINDS), (tuple(upstream.ANSWERS), lib.UPSTREAM_ANSWERS)]
+say("sixth", all(theirs == ours for theirs, ours in got), got)
 (fx / "rows.txt").write_text(text, encoding="utf-8", newline="\n")
 (fx / "stray.txt").write_text(text + "no row\n", encoding="utf-8", newline="\n")
 spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
@@ -4276,7 +4278,7 @@ check_arm "arm 62 S5 a return with no JSON answers in its two sections" \
    "$([[ $A62 == *'prose 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 62 AC6 a kind outside the six, a repeated row id and no establishes field are each named" \
    "$([[ $A62 == *'rows 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 62 S2 the six kinds are the loop kit's" \
+check_arm "arm 62 S2 the six kinds and the three answers are the loop kit's" \
    "$([[ $A62 == *'sixth 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 62 AC8 the rendered order holds the schema for its rows, inside its task" \
    "$([[ $A62 == *'order 1'* ]] && echo 1 || echo 0)"
