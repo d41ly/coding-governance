@@ -131,3 +131,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T07:56:07Z draw · re-dispatch · TOOL-dFurnishedOrders-13 · 18/124 · 20261222T075607Z-71896e
 
 2026-12-22T07:56:07Z dispatch · item 8919d475 TOOL-dFurnishedOrders-13 · reason .claude/agents/gov-orienter.md .claude/roles.json memory/map/generated/symbols.json memory/guides/SESSION-KICKOFF.md help/orientation-card.md help/roles.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-13-1-acceptance-ledger.md skills/session-kickoff/SKILL.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/roles/agents/gov-orienter.agent.md
+
+2026-12-22T08:16:13Z rescope · item add TOOL-dFurnishedOrders-63 · reason a commit the driver refuses is never journaled: .githooks/commit-msg calls load_python in write_refusal_exit before the hook defines it, seen as 'load_python: command not found' on unit 13's refused commit
+
+2026-12-22T08:17:28Z dispatch · item 18bf392e TOOL-dFurnishedOrders-35 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md memory/builds/dFurnishedOrders/build
+
+2026-12-22T08:17:30Z brief · item TOOL-dFurnishedOrders-35 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
