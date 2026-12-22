@@ -27,6 +27,7 @@ Four deviations are recorded beside this file.
 - AC8 — owed after the pass: a real `gov-prompt-writer` spawned by the main loop over a scratch spec whose declared path was
   deleted, observed through `handoff.py route-refusal`. A builder cannot spawn. That verb, given a typed refusal by
   `producer`, printed `refusal — producer · route driver`.
+- seen-red — `roles render selftest` — red `c5e672ba34` — green `c5e672ba34` — `check_entry_points` answering no refusal, and `read_spec_commit` answering the spec's last commit, each redding arm 28
 
 **On this build's own records.** The writer rendered for this unit's spec carried the drift block with two commits, units
 25's and 26's. `frame` then rendered the builder with two entry points, and `tools/roles/spawn-guard.js` exited 0 on both

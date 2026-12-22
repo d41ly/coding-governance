@@ -3618,9 +3618,13 @@ tools/roles/handoff.py::print_roster.derive_rank	none	1	a052fc6b1c3de8f630a8aa83
 tools/roles/handoff.py::print_shape_line.render_group	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/roles/handoff.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::render_shape_line.render_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/handoff.py::render_spec_drift.check_own_subject	none	1	c5e672ba3427f1863e4b0f44e3cad8dcf255a7f6	seeded
+tools/roles/handoff.py::render_spec_drift.read_drift_log	none	1	c5e672ba3427f1863e4b0f44e3cad8dcf255a7f6	seeded
+tools/roles/handoff.py::render_spec_drift.render_commit_list	none	1	c5e672ba3427f1863e4b0f44e3cad8dcf255a7f6	seeded
 tools/roles/handoff.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::write_agent_ledger.derive_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_frame_cases.run_noted	none	1	c5e672ba3427f1863e4b0f44e3cad8dcf255a7f6	seeded
 tools/roles/render_agents.py::check_framing_arm.run_render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_orienting_arm.resolve_real_kit	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
 tools/roles/render_agents.py::check_orienting_arm.run_git	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
@@ -3628,6 +3632,7 @@ tools/roles/render_agents.py::check_orienting_arm.write_commit	none	1	d308cf4c21
 tools/roles/render_agents.py::check_return_arm.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.write_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_spawn_commands_arm.scan_unflagged	none	1	c5e672ba3427f1863e4b0f44e3cad8dcf255a7f6	seeded
 tools/roles/render_agents.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/return-check.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

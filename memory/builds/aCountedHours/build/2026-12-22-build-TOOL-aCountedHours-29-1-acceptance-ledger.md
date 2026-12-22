@@ -28,6 +28,7 @@ none failed. Two deviations are recorded beside this file.
 - AC8 — `tools/hooks/README.md` — `grep -c scanHandoffCalls` printed 1, and `its own prompt names` counted 1 in
   `tools/hooks/instructions.toml` and in `tools/hooks/messages.json`. The header and the README list the same nine
   escapes, and `help/roles.md` holds a prompt writer to its own work order.
+- seen-red — `scratch-guard self-test` — red `31d63b904f` — green `31d63b904f` — nineteen cuts of `scratch-guard.js` in a copy, each redding at least one payload of the new rows; by a direct probe of those payloads, the suite itself not run
 
 **The new arms, owed RED-first at the close.** The pass ran the second program against the hook at base and against a copy
 with one part cut, in place of the suite's own rows:

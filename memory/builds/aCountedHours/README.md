@@ -52,7 +52,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired](spec/2026-12-22-spec-TOOL-aCountedHours-30.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 56 bound to this build, across 4 record folder(s).
+Records: 58 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-22-prompt-TOOL-aCountedHours-29-brief.md`, `2026-12-22-prompt-TOOL-aCountedHours-25-fold.md` and 26 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md`, `2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md` and 14 more under build/ |
-| widen | `2026-12-22-build-TOOL-aCountedHours-29-widen-4.md`, `2026-12-22-build-TOOL-aCountedHours-26-widen-3.md` and 2 more under build/ |
+| widen | `2026-12-22-build-TOOL-aCountedHours-30-widen-6.md`, `2026-12-22-build-TOOL-aCountedHours-30-widen-5.md` and 4 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-22-build-TOOL-aCountedHours-30-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-aCountedHours-29-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 24 open |
