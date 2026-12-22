@@ -1,7 +1,7 @@
 ---
 slug: cFencedWalk
 opened: 2026-10-13
-ids: TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-5 TOOL-cFencedWalk-6 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 TOOL-cFencedWalk-9
+ids: TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-5 TOOL-cFencedWalk-6 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 TOOL-cFencedWalk-9 TOOL-cFencedWalk-10
 ---
 
 # cFencedWalk — the gov halves of nc bIndexedHarrow's handoff: a red only the disk causes, the declared bar, and the walks that read other checkouts
@@ -43,6 +43,8 @@ handoff, `TOOL-cListedCensus-1`, landed at `2b852f5f` before this build opened.
 - Closing review round 1: CLEAN WITH FIXES, 0 blockers, 1 high, 7 medium, 5 low, precision 0.93.
 - By M4, H1 is promoted to `TOOL-cFencedWalk-7`, whose one mechanism also closes M1 and M2; the
   other minors (M3, M4, M5, L1, L2, L3) are batched into `TOOL-cFencedWalk-8`.
+- The port's closing review, round 1: CLEAN WITH FIXES, 0 blockers, 0 highs; its batch is
+  `TOOL-cFencedWalk-10`, built by the main loop on the owner's word.
 
 ## Parked decisions
 
@@ -58,17 +60,19 @@ none
 | 4 | `TOOL-cFencedWalk-4` | INPROGRESS | the root-walk class record carries the full survey of gov's `tools/`, each hit classed |
 | 7 | `TOOL-cFencedWalk-7` | INPROGRESS | the declared GATE_CMD is parsed, never sourced, by one reader the hook and post-merge carry byte-identical, once the runner resolves |
 | 8 | `TOOL-cFencedWalk-8` | INPROGRESS | the round-1 minors: every reader of the landable set names ENVIRONMENT, its guards are tested, and the fixture and cost line follow |
+| 10 | `TOOL-cFencedWalk-10` | INPROGRESS | the port's closing review: the conf reader admits plain assignments alone, and the untested branches gain arms |
 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 6 unit(s) · node c · opened 2026-10-13 · streams tooling
-ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-5 TOOL-cFencedWalk-6 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 TOOL-cFencedWalk-9
+**Build status:** INPROGRESS · 7 unit(s) · node c · opened 2026-10-13 · streams tooling
+ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-5 TOOL-cFencedWalk-6 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 TOOL-cFencedWalk-9 TOOL-cFencedWalk-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands](spec/2026-10-13-spec-TOOL-cFencedWalk-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
+| [TOOL-cFencedWalk-10 — the port's closing review: the conf reader admits plain assignments alone, three branches gain the arm they lacked, and two records say what was built](spec/2026-12-22-spec-TOOL-cFencedWalk-10.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-22 |
 | [TOOL-cFencedWalk-2 — an unset GOV_GATE_CMD defaults to the GATE_CMD the pushed tip declares, at the hook and at the post-merge bar](spec/2026-10-13-spec-TOOL-cFencedWalk-2.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-3 — the memory-tree scaffold seeds its registries from this tree's files, never from a nested checkout's](spec/2026-10-13-spec-TOOL-cFencedWalk-3.md) | — | 1 | INPROGRESS | rev-2 | 2026-10-13 |
 | [TOOL-cFencedWalk-4 — the root-walk class record carries the full survey of gov's tools, each walk classed by the question it asks](spec/2026-10-13-spec-TOOL-cFencedWalk-4.md) | — | 1 | INPROGRESS | rev-2 | 2026-12-22 |
@@ -76,13 +80,13 @@ ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 
 | [TOOL-cFencedWalk-8 — the closing review's minors: every reader of the landable set names ENVIRONMENT, its two guards are tested, and the fixture and the cost line follow](spec/2026-10-13-spec-TOOL-cFencedWalk-8.md) | — | 2 | INPROGRESS | rev-1 | 2026-10-13 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 4 record folder(s).
+Records: 9 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8.
+Ids no `spec-audit` record has ever named: TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 TOOL-cFencedWalk-7 TOOL-cFencedWalk-8 TOOL-cFencedWalk-10.
 
-Ids whose spec moved past its audited revision: none — 0 of 6 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -102,7 +106,7 @@ Ids whose spec moved past its audited revision: none — 0 of 6 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-cFencedWalk-1-port-brief.md`, `2026-10-13-prompt-TOOL-cFencedWalk-1-brief.md` |
 | reviews | `2026-12-22-review-TOOL-cFencedWalk-1-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-10-13-review-TOOL-cFencedWalk-1-2-3-4-diff-review-round1.md` (CLEAN WITH FIXES) |
-| override | `2026-12-22-build-TOOL-cFencedWalk-1-override-1.md` |
+| override | `2026-12-22-build-TOOL-cFencedWalk-10-override-2.md`, `2026-12-22-build-TOOL-cFencedWalk-1-override-1.md` |
 | widen | `2026-12-22-build-TOOL-cFencedWalk-1-widen-1.md` |
 | logs | `2026-12-22-build-TOOL-cFencedWalk-1-2-port-ledger.md`, `2026-10-14-build-TOOL-cFencedWalk-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 3 open |
