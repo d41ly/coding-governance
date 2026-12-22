@@ -1,7 +1,7 @@
 ---
 slug: dOwnedPocket
 opened: 2026-12-22
-ids: TOOL-dOwnedPocket-1
+ids: TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 authorized-by: prompt
 ---
 
@@ -43,11 +43,12 @@ the owner moved the file by hand. The prompt and its evidence are recorded under
 | # | Unit | Mechanism |
 |---|---|---|
 | 1 | `TOOL-dOwnedPocket-1` | the pocket arm judges each common-dir entry by whether this branch owns it, and its fixture plants the cross-branch red |
+| 2 | `TOOL-dOwnedPocket-2` | the closing review's minors: the branch read fails closed on an unreadable merge-base registry and on a git timeout, and the selftest arms the terms only direct runs observed |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
-ids TOOL-dOwnedPocket-1
+ids TOOL-dOwnedPocket-1 TOOL-dOwnedPocket-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -55,7 +56,7 @@ ids TOOL-dOwnedPocket-1
 | [TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's](spec/2026-12-22-spec-TOOL-dOwnedPocket-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 15 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,6 +82,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md` and 7 more under prompts/ |
+| reviews | `2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-3.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-2.md` and 1 more under build/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |

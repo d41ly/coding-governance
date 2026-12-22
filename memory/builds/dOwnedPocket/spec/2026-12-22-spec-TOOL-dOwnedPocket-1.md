@@ -21,6 +21,7 @@
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md) | research | — |
+| [2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md](../reviews/2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
