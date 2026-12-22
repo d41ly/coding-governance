@@ -41,3 +41,13 @@ base: f38077162855559c9c2b9ce85cf9c12f4e6a5f20
 2026-12-21T23:41:58Z rescope · item add TOOL-dHeldStamp-2 · reason the closing diff review's round 1 (memory/builds/dHeldStamp/reviews/2026-12-22-review-TOOL-dHeldStamp-1-closing-diff-round1.md) confirmed one MEDIUM and two LOWs; BUILD-METHOD M8 batches them into one promoted unit
 
 2026-12-21T23:42:06Z review · item dHeldStamp · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 3 · to units · disposition promote
+
+2026-12-22T00:05:34Z brief · item TOOL-dHeldStamp-2 · reason 0aaced51c2c1 memory/builds/dHeldStamp/prompts/2026-12-22-prompt-TOOL-dHeldStamp-1-brief.md
+
+2026-12-22T00:06:01Z dispatch · item 02e2694b TOOL-dHeldStamp-2 · reason tools/playbook/code_enrich.py tools/playbook/README.md memory/gotchas/fixture-value-equals-the-fallback-it-must-tell-apart.md memory/gotchas/INDEX.md memory/map/features/playbook.md memory/map/generated/symbols.json memory/builds/dHeldStamp/spec/2026-12-22-spec-TOOL-dHeldStamp-2.md memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md memory/LIVE.md memory/builds/dHeldStamp/README.md
+2026-12-22T00:17:07Z draw · re-dispatch · TOOL-dHeldStamp-2 · 2/6 · 20261222T001707Z-eaa820
+
+2026-12-22T00:17:07Z dispatch · item 02e2694b TOOL-dHeldStamp-2 · reason memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md memory/builds/dHeldStamp/README.md memory/LIVE.md
+2026-12-22T00:17:25Z draw · re-dispatch · TOOL-dHeldStamp-2 · 3/6 · 20261222T001725Z-878587
+
+2026-12-22T00:17:26Z dispatch · item 02e2694b TOOL-dHeldStamp-2 · reason memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md

@@ -1,11 +1,13 @@
 # TOOL-dHeldStamp-2 — the held plant tells the base's carry from the fallback, and the README states the merge limit
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base fb940935 · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base fb940935 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md](../build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md](../prompts/2026-12-22-prompt-TOOL-dHeldStamp-2-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
