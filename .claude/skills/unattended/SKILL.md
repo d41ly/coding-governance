@@ -121,6 +121,7 @@ unattended.sh --plan <slug> --paths
 unattended.sh --check-specs <slug> <unit-id>...
 unattended.sh --status <slug>
 unattended.sh --claims  # RUN_CLAIMS on
+unattended.sh --problems-for <item>
 unattended.sh --lease acquire build <slug>
 unattended.sh --register problem <subject> <item> <file>
 unattended.sh --mail read <slug> --open
@@ -133,7 +134,7 @@ unattended.sh --request-check <key>
 unattended.sh --overlaps  # local
 unattended.sh --path-tokens --files-touched HEAD <spec>
 unattended.sh --beat <slug>
-unattended.sh --feed check  # local
+unattended.sh --feed check
 unattended.sh --review <slug> --subject <id-or-slug> --verdict <verdict> --blockers <N>
 unattended.sh --trigger <slug> --subject <s> --cause <cause> --pin <path>
 unattended.sh --recommend <slug> --stage <s>

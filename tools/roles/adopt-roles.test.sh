@@ -201,7 +201,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +7 for arm 68 (TOOL-dFurnishedOrders-11).
 # +7 for arm 69 (TOOL-dFurnishedOrders-12).
 # +7 for arm 70 (TOOL-dFurnishedOrders-17).
-FLOOR_ASSERTIONS=388
+# +5 for arm 71 (TOOL-dFurnishedOrders-20).
+FLOOR_ASSERTIONS=393
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5332,6 +5333,122 @@ check_arm "arm 70 AC5 the body stays within each value of memory.code-budget and
 check_arm "arm 70 AC6 the prompt writer carries its actor's map and code inside the work order alone" \
    "$([[ $A70 == *'framed 1'* ]] && echo 1 || echo 0)"
 [ "$A70" = $'fallback 1\nroles 1\nunarmed 1\nstates 1\nrows 1\nbudget 1\nframed 1' ] || printf '    %s\n' "${A70//$'\n'/$'\n'    }"
+
+# ---- arm 71 (TOOL-dFurnishedOrders-20 AC4 to AC6): the `### problems` slot of a work order, over a scaffolded fixture whose
+# ---- loop kit answers `seed` and whose unattended driver is a stub that logs its call and its stdin and prints a file, both
+# ---- planted as each case needs. The slice prints `<case> <0|1>`:
+# ----   filled    the driver's rows are handed in one fence, asked for the item with the seed on stdin, and the return
+# ----             schema requires each id, the contract naming the upstream rule
+# ----   fresh     a problem filed after a render is in the next one, with the seed unchanged
+# ----   graded    `check_return` passes a return answering every id, and fails one leaving an id out, naming it
+# ----   states    a register read and not met is searched-empty; one the driver did not read, an unarmed seed and a driver
+# ----             that refuses are not-installed, each with its reason, and none adds an id to the schema
+# ----   absent    with no unattended kit beside this one the slot is not-installed, and an order naming no item has none
+# ---- The failing case, owed at the close over the suite: `if state == "not-installed":` read as `if False:` in the kit's
+# ---- `read_order_problems`, under which states prints 0. WHAT IT DOES NOT CHECK: the real driver's meet, which the
+# ---- unattended suite's `--problems-for` block holds, or a driver run past its bound.
+build_fixture; _rc71=$?
+A71=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
+fx, kit, loop = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr = sys.argv[4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import handoff
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+BUILDER, ITEM = "gov-builder", "item.build.unit-pass"
+role = kit / "agents" / (BUILDER + ".agent.md")
+put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1))
+rel = kit.relative_to(fx).as_posix()
+put(fx / ".memory-tree.conf", (fx / ".memory-tree.conf").read_text(encoding="utf-8") + "ROUTED_PATHS=\"%s/\"\n" % rel)
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
+PASS = ["--item", ITEM, "--allowance", rel + "/handoff.py"]
+def render(*more):   # -> exit status, the prompt text, stderr
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", BUILDER, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", "--input", "spec=" + spec, *more], cwd=str(fx), env=env, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+def cut(text, point="problems"):   # -> the text of the block `### <point>`, None without one
+    lines, at = text.split("\n"), [(n, ln) for n, ln in lib.read_unfenced_lines(text) if ln and ln.startswith("### ")]
+    for i, (n, ln) in enumerate(at):
+        if ln == "### " + point:
+            return "\n".join(lines[n + 1:at[i + 1][0] - 1 if i + 1 < len(at) else None]).strip()
+def order(*more):   # -> the prompt of a builder order for the item, and the problem ids its return schema names
+    rc, text, err = render(*PASS, *more)
+    return (text if rc == 0 else "exit %d %s" % (rc, err)), sorted(set(re.findall(r"problem#[0-9a-f]{12}", str(cut(text, "return-schema")))))
+def seed(*lines):
+    put(loop / "seed.txt", "".join(ln + "\n" for ln in lines))
+verb = loop / "loop_lib.py"
+put(verb, "import sys\nif __name__ == \"__main__\" and sys.argv[1:2] == [\"seed\"]:\n    print(open(__file__[:-11] + \"seed.txt\", encoding=\"utf-8\").read(), "
+    "end=\"\")\n    raise SystemExit(0)\n" + verb.read_text(encoding="utf-8"))
+driver = kit.parent / handoff.MAIL_HOME / handoff.MAIL_SCRIPT
+said, asked = driver.parent / "said.txt", driver.parent / "asked.txt"
+def answers(*lines, rc=0):   # the driver: it logs its arguments and its stdin, prints `lines` and exits `rc`
+    put(said, "".join(ln + "\n" for ln in lines))
+    put(driver, "#!/usr/bin/env bash\nd=$(dirname \"$0\")\n{ echo \"$*\"; cat; } >\"$d/asked.txt\"\ncat \"$d/said.txt\"\nexit %d\n" % rc)
+HEAD = "problems-for %s · " % ITEM
+ROWS = ["- problem#00000000000a · finding · %s/x.py — it is `field.nope.span` ### and ```" % rel,
+        "- problem#00000000000b · finding · %s/y.py — the second" % rel]
+
+seed(rel + "/x.py", rel + "/new.py")
+bare = render(*PASS)
+answers(HEAD + "filled · 2 read · 1 met · 1 non-path · 0 malformed", ROWS[0])
+text, ids = order()
+body = str(cut(text))
+say("filled", body.startswith("slot problems · filled\n\n") and body.split("\n")[3:-1] == ROWS[:1] and ids == ["problem#00000000000a"]
+    and asked.read_text(encoding="utf-8").split() == ["--problems-for", ITEM, rel + "/x.py", rel + "/new.py"]
+    and handoff.UPSTREAM_CONTRACT in str(cut(text, "return")), (text[-3000:], ids))
+answers(HEAD + "filled · 3 read · 2 met · 1 non-path · 0 malformed", *ROWS)
+text, ids = order()
+say("fresh", all(r in str(cut(text)) for r in ROWS) and ids == ["problem#00000000000a", "problem#00000000000b"], (cut(text), ids))
+
+put(fx / "order.md", text)
+held = ("order.md", lib.MARKER_RE.search(text).group("task_sha"))
+def graded(*answered):   # -> the `upstream` defects of a return answering these ids
+    reply = {"outcome": "returned", "why": "w", "checks": [], "establishes": [],
+             "upstream": [{"id": i, "answer": "used", "reason": "r"} for i in answered]}
+    return [d for d in lib.check_return(BUILDER, json.dumps(reply), fx, held) if d.startswith("upstream")]
+got = [graded(*ids), graded(ids[0])]
+say("graded", len(ids) == 2 and got == [[], ["upstream · dropped · " + ids[1]]], got)
+
+got = []
+answers(HEAD + "searched-empty · 3 read · 0 met · 1 non-path · 0 malformed")
+got.append(order())
+answers(HEAD + "not-installed: RUN_CLAIMS is not on, so the problem register is not read")
+got.append(order())
+answers("unattended: no conf at the root", rc=2)
+got.append(order())
+answers(HEAD + "filled · 1 read · 1 met · 0 non-path · 0 malformed", ROWS[0])
+seed("unarmed — write-set: no spec")
+got.append(order())
+got = [(cut(text), ids) for text, ids in got]
+say("states", got == [("slot problems · searched-empty", []),
+    ("slot problems · not-installed: RUN_CLAIMS is not on, so the problem register is not read", []),
+    ("slot problems · not-installed: unattended: no conf at the root", []),
+    ("slot problems · not-installed: unarmed — write-set: no spec", [])], got)
+got = [cut(bare[1]), render()]
+say("absent", got[0] == "slot problems · not-installed: no unattended kit reads the problem register" and got[1][0] == 0
+    and cut(got[1][1]) is None, (bare, got))
+' "$FX" "$FX/$FXK" "$FX/$FXL" "$MR" 2>&1); A71=${A71//$'\r'/}
+check_arm "arm 71 AC4 the problems the driver met are handed in a fence, and the return schema requires each id" \
+   "$([ "$_rc71" = 0 ] && [[ $A71 == *'filled 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 71 AC5 a problem filed after a render is in the next one, with the seed unchanged" \
+   "$([[ $A71 == *'fresh 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 71 AC4 a return leaving a handed problem out fails the return check, naming it" \
+   "$([[ $A71 == *'graded 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 71 AC6 a register nobody read is not-installed with its reason, and one read and not met searched-empty" \
+   "$([[ $A71 == *'states 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 71 AC6 no unattended kit is not-installed, and an order naming no item carries no problems slot" \
+   "$([[ $A71 == *'absent 1'* ]] && echo 1 || echo 0)"
+[ "$A71" = $'filled 1\nfresh 1\ngraded 1\nstates 1\nabsent 1' ] || printf '    %s\n' "${A71//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

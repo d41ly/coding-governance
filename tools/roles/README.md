@@ -524,6 +524,16 @@ load-set check reads the same key at 1,000 a `k` for the text `--input code=` ha
 unarmed seed or no reader that answers reads `not-installed`; a seed with no row, or one HEAD holds nothing of, reads
 `searched-empty`. `gov-prompt-writer` is in no set: `render --for <role>` carries that role's `### map` and `### code` inside
 `### input:work-order`. WHAT THIS DOES NOT CHECK: that a row is true, which is the code record's to hold.
+THE PROBLEMS ON THE SEED (TOOL-dFurnishedOrders-20): `### problems` closes the material of every order rendered with `--item`.
+`handoff.read_order_problems` hands the same seed paths to the unattended driver's `--problems-for <item>` on stdin, which
+reads `refs/gov/problems/*` afresh by one bounded fetch and prints a state line, then `- problem#<id> · finding · <subject> —
+<text>` per problem whose subject is a seed path, holds one or sits inside one. The rows ride in a handed fence, being
+another session's words, and their ids join the upstream ids in `### return-schema`, so `roles_lib.check_return` sends back a
+return that leaves one out; `roles_lib.read_upstream_rows` reads both blocks. The driver's state is the slot's: a register it
+did not read, `RUN_CLAIMS` off or a silent remote, reads `not-installed` naming why, as do an unarmed seed, no bash and no
+unattended kit, and only a register that was read reads `searched-empty`. WHAT THIS DOES NOT CHECK: that a problem still
+holds, since no record carries a closed state; the text for secrets, which is dTotalRecall's; and a problem whose subject is
+no path, which the driver counts `non-path` on its own state line and the order does not show.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
 outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the

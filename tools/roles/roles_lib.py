@@ -2760,12 +2760,16 @@ UPSTREAM_ROWS_KEY = "upstream:rows"
 UPSTREAM_ROW_RE = re.compile(r"^(?:- )?(?P<id>(?P<item>[^\s#]+)#[^\s#]+) · ")
 
 
-def extract_upstream_lines(text):
-    """The lines of the work order `text`'s `### upstream:rows` block, handed content inside the block's fence
-    included, between that heading outside a fence and the next heading outside one; `[]` with no such block."""
+#: The register a `### problems` row names as its item, so its id reads `problem#<problem id>` (TOOL-dFurnishedOrders-20).
+PROBLEM_ITEM = "problem"
+
+
+def extract_block_lines(text, key):
+    """The lines of the work order `text`'s `### <key>` block, handed content inside the block's fence included,
+    between that heading outside a fence and the next heading outside one; `[]` with no such block."""
     lines = str(text or "").split("\n")
     heads = [n for n, line in read_unfenced_lines(text or "") if line is not None and line.startswith("#")]
-    start = next((n for n in heads if lines[n - 1].rstrip() == "### " + UPSTREAM_ROWS_KEY), None)
+    start = next((n for n in heads if lines[n - 1].rstrip() == "### " + key), None)
     if start is None:
         return []
     return lines[start:next((n for n in heads if n > start), len(lines) + 1) - 1]
@@ -2778,15 +2782,18 @@ def extract_row_ids(lines):
 
 def read_upstream_rows(work_order, root="."):
     """The ids of the rows the work order `work_order`, a `(path, task_sha)` pair read under `root`, hands in its
-    `### upstream:rows` block, in order (TOOL-dFurnishedOrders-19 S3); `[]` where it hands none or does not read."""
-    return extract_row_ids(extract_upstream_lines(read_work_order_text(root, work_order)))
+    `### upstream:rows` block, in order (TOOL-dFurnishedOrders-19 S3), then the `problem#<id>` ids of its `### problems`
+    block (TOOL-dFurnishedOrders-20 S6), each id once; `[]` where it hands none or does not read."""
+    text = read_work_order_text(root, work_order)
+    problems = [i for i in extract_row_ids(extract_block_lines(text, "problems")) if i.startswith(PROBLEM_ITEM + "#")]
+    return list(dict.fromkeys(extract_row_ids(extract_block_lines(text, UPSTREAM_ROWS_KEY)) + problems))
 
 
 def extract_upstream_item(text):
     """The upstream item of the first row of the work order `text`'s `### upstream:rows` block, in the rows' own
     order (TOOL-dBoundRoles-26 §4, the producer route); None where the work order holds no such block or the block
     no row naming an item."""
-    items = (r.partition("#")[0] for r in extract_row_ids(extract_upstream_lines(text)))
+    items = (r.partition("#")[0] for r in extract_row_ids(extract_block_lines(text, UPSTREAM_ROWS_KEY)))
     return next((item for item in items if ITEM_VALUE_RE.match(item)), None)
 
 
@@ -2928,9 +2935,10 @@ def derive_slot_cut(rows, cap, rest, tail=()):
     return "\n".join(lines)
 
 
-def run_slot_reader(argv, root, bound, refusal=None):
-    """`(text, why)` of one slot's reader, `argv` a python script and its arguments, run at `root` with every `GIT_`
-    variable left out, stdin closed and UTF-8 forced on its output: `text` its stdout, `why` None on exit 0, else its
+def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None):
+    """`(text, why)` of one slot's reader, `argv` a script and its arguments, run by `program`, this python for None, at
+    `root` with every `GIT_` variable left out, stdin holding the text `stdin` or closed for None, and UTF-8 forced on
+    its output: `text` its stdout, `why` None on exit 0, else its
     last stderr line, else `exit <n>`; `<script> passed its <bound> s bound` for a run cut off, and the error of one
     that did not start. It never raises for the reader, so a slot always renders a state, but where `refusal` is given:
     an exit 1 then raises RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty."""
@@ -2940,8 +2948,9 @@ def run_slot_reader(argv, root, bound, refusal=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["PYTHONIOENCODING"] = "utf-8"
     try:
-        r = subprocess.run([sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
-                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=bound)
+        r = subprocess.run([program or sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=bound,
+                           **({"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}))
     except subprocess.TimeoutExpired:
         return "", "%s passed its %s s bound" % (pathlib.Path(argv[0]).name, bound)
     except OSError as exc:

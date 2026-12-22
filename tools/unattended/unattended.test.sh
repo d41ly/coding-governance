@@ -2576,6 +2576,7 @@ record-round | : | --record-round tRun --subject s --audited ARCH-tRun-1 --block
 chain-verdict | : | --chain-verdict tRun
 check-commit | printf 'x\\n' > .git/u6-msg | --check-commit .git/u6-msg
 claims | : | --claims
+problems-for | : | --problems-for item.build.unit-pass
 lease | : | --lease acquire build tRun
 beat | : | --beat tRun
 overlaps | : | --overlaps
@@ -4735,6 +4736,7 @@ run_hostile_verb() { # verb · value
     trigger)      run --trigger tRun --subject "$2" --cause owed ;;
     recommend)    run --recommend tRun --stage "$2" ;;
     fix-pass)     run --fix-pass tRun --unit "$2" --reds 1 ;;
+    problems-for) run --problems-for "$2" ;;
     register)     run --register decision tRun "$2" F1 memory/builds/tRun/README.md ;;
     mail)         run --mail post tRun --to tRun --kind note --subject "$2" memory/builds/tRun/README.md ;;
     card-ref)     run --card-ref write tRun --message "$2" ;;
@@ -4754,7 +4756,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4846,6 +4848,7 @@ _rf_exempt='brief|check 49: the value is the --path, and a path that is not a fi
 record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject
 recommend|check 37: the --stage is held to plan, design, build, test and deploy before any record is written
 fix-pass|check 37: the --unit is held to the driver own unit-id spelling before any row is parked
+problems-for|the item is held to a tag'\''s letters, digits, dots, dashes and underscores before the switch or stdin is read
 register|the RUN_CLAIMS switch: off in this conf, the verb prints register — off before it reads a word
 mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off before it reads a word
 request|the value is the request file path, and a path that is not a readable file has no content key to derive
@@ -4876,6 +4879,7 @@ hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outsid
 # ...and each TOOL-aHoistedArms-5 exemption by the refusal it names, with --card-ref's off line, on the same run.
 hit "$(run_hostile_verb recommend 'yes\nphase: LANDED')" "is none of plan, design, build, test and deploy"
 hit "$(run_hostile_verb fix-pass 'yes\nphase: LANDED')" "--fix-pass names a unit that is not id-shaped by the driver's own spelling"
+hit "$(run_hostile_verb problems-for 'yes\nphase: LANDED')" "problems-for not read — the form is --problems-for <item>"
 hit "$(run_hostile_verb register 'yes\nphase: LANDED')" "register — off"
 hit "$(run_hostile_verb mail 'yes\nphase: LANDED')" "mail — off"
 hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
@@ -23697,6 +23701,69 @@ same "DPR12 AC7 with the switch off it prints register — off, exits 2 and the 
 rm -rf "$LF"
 
 # ==================================================================================================
+# TOOL-dFurnishedOrders-20 — `--problems-for`, THE PROBLEMS WHOSE SUBJECT MEETS A SEED. Over the lease
+# fixture's origin and its clone c1 under RUN_CLAIMS on, with problems filed by the verb that files them:
+# a seed of `tools/lib` meets the subject inside it and neither the sibling `tools/lib-extra` nor `docs`
+# (AC1); a tag subject is counted and not printed (AC2); an empty stdin over a register that was read is
+# `searched-empty`, and the switch off or an origin moved away `not-installed`, naming why (AC3). A record
+# with no subject and one whose ref ends in no 12 hex are counted malformed, and a row's text is the
+# first line of the body that is not blank, a tab a space, cut at 200 bytes with a split character whole
+# out. One read serves both callers (AC7). RED, staged inside the block: a copy whose meet is a bare
+# prefix, under which AC1 hands the sibling. Waived by README rule 8 with the rest of this suite. WHAT THIS
+# BLOCK DOES NOT DRIVE: a fetch killed by its bound, and `--claims`' own rows, which the lease blocks hold.
+# ==================================================================================================
+LF=$(mktemp -d); LF_GIT=$(command -v git); write_lease_fixture
+printf 'the resolver exits 9009\nmore\n' > "$LF/p1.txt"; printf 'the sibling\n' > "$LF/p2.txt"
+for pf_s in tools/lib/probe:p1 tools/lib-extra/probe:p2 docs/probe:p2; do
+  run_register_arm problem "${pf_s%:*}" none "$LF/${pf_s#*:}.txt" >/dev/null
+done
+run_problems_arm() { ( cd "$LF/c1" && GOV_RUNLOG=0 bash "${PF_SH:-$SCRIPT}" --problems-for "$@" 2>/dev/null; echo "rc $?" ); }
+pf_id=$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname)' 'refs/gov/problems/tools%2Flib%2Fprobe/'); pf_id=${pf_id##*/}
+pf_row="- problem#$pf_id · finding · tools/lib/probe — the resolver exits 9009"
+same "DFO20 AC1 a seed meets the subject inside it and no sibling that shares its prefix" \
+  "$(printf 'tools/lib\r\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 3 read · 1 met · 0 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
+pf_copy=$(mktemp -d); cp "$HERE/lib-unattended.sh" "$pf_copy/"
+sed 's/^      overlaps "\$sub" "\$s" || continue$/      [[ $sub == "$s"* ]] || continue/' "$SCRIPT" > "$pf_copy/prefix.sh"
+hit "$(printf 'tools/lib\n' | PF_SH="$pf_copy/prefix.sh" run_problems_arm item.build.unit-pass)" "· filled · 3 read · 2 met ·"
+rm -rf "$pf_copy"
+run_register_arm problem ns:tag none "$LF/p1.txt" >/dev/null
+same "DFO20 AC2 a subject that is no path is counted and prints no row" \
+  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 4 read · 1 met · 1 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
+same "DFO20 AC3 an empty seed over a register that was read is searched-empty" \
+  "$(run_problems_arm item.build.unit-pass </dev/null)" \
+  "problems-for item.build.unit-pass · searched-empty · 4 read · 0 met · 1 non-path · 0 malformed"$'\n'"rc 0"
+mv "$LF/origin.git" "$LF/away.git"
+pf_out=$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)
+mv "$LF/away.git" "$LF/origin.git"
+hit  "$pf_out" "problems-for item.build.unit-pass · not-installed: the remote did not answer, git fetch exited "
+same "DFO20 AC3 a remote that did not answer exits 0 and prints no other line" "$(grep -c . <<<"$pf_out") ${pf_out##*$'\n'}" "2 rc 0"
+sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$LF/c1/.unattended.conf"
+same "DFO20 AC3 with the switch off the register is not read, and says so" \
+  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · not-installed: RUN_CLAIMS is not on, so the problem register is not read"$'\n'"rc 0"
+sed -i 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/' "$LF/c1/.unattended.conf"
+pf_tree=$(git --git-dir="$LF/origin.git" mktree </dev/null); pf_199=$(printf 'x%.0s' $(seq 199))
+add_problem_record() { # ref tail · message -> the record on the fixture's origin
+  printf '%s\n' "$2" > "$LF/m.txt"
+  git --git-dir="$LF/origin.git" update-ref "refs/gov/problems/$1" "$(GIT_AUTHOR_NAME=g GIT_AUTHOR_EMAIL=g@g GIT_COMMITTER_NAME=g GIT_COMMITTER_EMAIL=g@g \
+    git --git-dir="$LF/origin.git" commit-tree "$pf_tree" -F "$LF/m.txt")"
+}
+add_problem_record a/000000000001 $'gov-problem a/1\n\nitem: none\n\nsubject: tools/lib/z'
+add_problem_record b/short $'gov-problem b/short\n\nsubject: tools/lib/b\n\ntext'
+add_problem_record c/000000000003 $'gov-problem c/3\n\nsubject: tools\nitem: none\n\n\n\ta\ttab'
+add_problem_record d/000000000004 $'gov-problem d/4\n\nsubject: tools/lib/y\n\n'"$pf_199"$'\xc3\xa9 past the cut'
+same "DFO20 S2 malformed records are counted, and a row's text is its first line, controls spaced, cut whole at 200 bytes" \
+  "$(printf 'tools/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 8 read · 3 met · 1 non-path · 2 malformed"$'\n'"- problem#000000000003 · finding · tools — a tab"$'\n'"$pf_row"$'\n'"- problem#000000000004 · finding · tools/lib/y — $pf_199"$'\n'"rc 0"
+same "DFO20 S2 no item, and a second word, exit 2 naming the form" \
+  "$(run_problems_arm </dev/null | tail -n 1) $(run_problems_arm item.a item.b </dev/null | tail -n 1)" "rc 2 rc 2"
+same "DFO20 AC7 the claims and the problems are read by one reader, and the claims fetch of its own is gone" \
+  "$(sed -n '/^read_claims() {/,/^}/p' "$SCRIPT" | grep -c 'read_gov_namespace "') $(sed -n '/^read_problems_for() {/,/^}/p' "$SCRIPT" | grep -c 'read_gov_namespace soft') $(sed -n '/^read_claims() {/,/^}/p' "$SCRIPT" | grep -c 'observe_remote')" "1 1 0"
+rm -rf "$LF"
+
+# ==================================================================================================
 # TOOL-dPlacedRequest-33 — `--card-ref write`, THE BUILD CARD'S REMOTE REF. Over the lease fixture's
 # origin and its clone c1 under RUN_CLAIMS on: a write creates `refs/gov/builds/tFix/card`, the cache
 # ref and the feed naming its commit, and a second write is parented on the first; each refusal exits 2
@@ -26845,7 +26912,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # carry and the verdict pair, each unconditional inside the checker's block, so FLOOR_SHARD_3 carries the same
 # +2. Counted off the block's own lines; no suite ran, and its RED-first observation is the close's.
 # MERGED with dLightToll (8a93c836): its +2 over 4538 adds to this branch's 4523: 4525.
-FLOOR_ASSERTIONS=4525
+# RAISED 4525 -> 4553 by TOOL-dFurnishedOrders-20: its 3 region-one `--problems-for` parity assertions, its 15
+# region-two ones - the usage loop's 3, and its matrix verb's 9 across the three forms, exit status, exemption member
+# and `hit` - and its 10 region-eight `DFO20` assertions, every one unconditional. Counted by reading; no suite ran, and the arms'
+# RED-first observation is the close's, the staged prefix copy's inside the block.
+FLOOR_ASSERTIONS=4553
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26999,7 +27070,8 @@ PROLOGUE_ARMS=20
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 739 -> 742 by TOOL-dSettledFork-5: the same 3 region-one `--pay-leg` parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=742
+# RAISED 742 -> 745 by TOOL-dFurnishedOrders-20: the same 3 region-one `--problems-for` parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=745
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -27051,7 +27123,8 @@ FLOOR_SHARD_1=742
 # LOWERED 229 -> 211 by TOOL-aHoistedArms-1: the usage probe's liveness line and its 17 verbs, see FLOOR_ASSERTIONS.
 # LOWERED 229 -> 200 at aHoistedArms' merge of origin/main d2b98b96e: the probe's liveness line and main's 28 usage verbs.
 # RAISED 200 -> 315 by TOOL-aHoistedArms-5: the same 115 region-two matrix assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=315
+# RAISED 315 -> 330 by TOOL-dFurnishedOrders-20: the same 15 region-two `--problems-for` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=330
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
@@ -27178,7 +27251,8 @@ FLOOR_SHARD_7=296
 # RAISED 1540 -> 1568 by TOOL-dSettledFork-4: the same 28 region-eight held-leg assertions, see FLOOR_ASSERTIONS.
 # RAISED 1568 -> 1599 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1601
+# RAISED 1601 -> 1611 by TOOL-dFurnishedOrders-20: the same 10 region-eight `--problems-for` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1611
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

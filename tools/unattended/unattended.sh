@@ -44,6 +44,7 @@
 #   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's undeclared staged path
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
+#   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
@@ -155,7 +156,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -2508,8 +2509,62 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
     if ((k in keys) && !(k in v)) { gsub(/\t/, " ", x); v[k] = x } }
 '
 
-# EVERY CLAIM, IN ONE BOUNDED FETCH into this clone's private cache namespace - no FETCH_HEAD, no
-# branch, no remote-tracking ref - then ONE `for-each-ref`, ONE `date` for every age and two `awk`
+# THE ONE READER OF A WHOLE `refs/gov/*` NAMESPACE (TOOL-dFurnishedOrders-20 S1), extracted from
+# `read_claims` at its second instance, the problem register's read. The one remote through
+# `resolve_claim_remote`, then ONE bounded fetch of every namespace named, `+<ns>/*` into this clone's
+# private cache `refs/gov/remote/<the namespace's last component>/*`, no FETCH_HEAD, no branch and no
+# remote-tracking ref, then every cached commit sighted into the feed, then ONE `for-each-ref` over the
+# caches into `$GN_DIR/refs`, each record `\001<cache ref> TAB <commit>` and then its message. The caller
+# removes GN_DIR. `cached` fetches nothing and reads the caches as they stand. A read that failed leaves
+# no directory, its reason in GN_WHY, and GN_OFFLINE 1 where the remote did not answer; it prints
+# nothing but check 24 under `strict`, so each caller's line is its own. WHAT IT DOES NOT SERVE: the
+# mail, card and request reads, which fetch one build's or one key's refs and not a namespace.
+GN_DIR=""; GN_WHY=""; GN_OFFLINE=""
+read_gov_namespace() { # strict|soft|quiet|cached · namespace… -> 0 with GN_DIR, or 1 with GN_WHY
+  local pol="$1" rc ns _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local -a specs=() caches=()
+  shift
+  GN_DIR=""; GN_WHY=""; GN_OFFLINE=""
+  # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
+  # count's own refusal is swallowed, status and run-log entry included, and reaches GN_WHY instead.
+  # SOFT TAKES THE SAME BRANCH (TOOL-aGraftedHelix-32): its callers promise a step announced and never
+  # failing the verb, so check 24 reaches them only as the reason in their own one line.
+  if [ "$pol" = quiet ] || [ "$pol" = soft ] || [ "$pol" = cached ]; then
+    resolve_claim_remote >/dev/null; rc=$?
+    status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
+  else
+    resolve_claim_remote; rc=$?
+  fi
+  [ "$rc" = 0 ] || { GN_WHY="the clone does not declare exactly one remote, check 24"; return 1; }
+  GN_DIR=$(mktemp -d) || { GN_DIR=""; GN_WHY="cannot create a scratch directory to bound the read in"; return 1; }
+  for ns in "$@"; do
+    caches+=("refs/gov/remote/${ns##*/}/")
+    [ "$pol" != cached ] || continue
+    STORE_REF="$ns/*"
+    # TOOL-dWellOiledMachine-55 S6: the leases are fetched from where `derive_store_ref` writes them, and
+    # no other namespace is mapped, so only a read of them pays its runtime-kit call.
+    [ "$ns" != "$LEASE_NS" ] || derive_store_ref "$ns/*" >/dev/null
+    specs+=("+$STORE_REF:refs/gov/remote/${ns##*/}/*")
+  done
+  if [ "$pol" != cached ]; then
+    observe_remote "$GN_DIR/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "${specs[@]}" && rc=0 || rc=$?
+    case "$rc" in
+      0) ;;
+      124) GN_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL" ;;
+      *) GN_WHY="the remote did not answer, git fetch exited $rc: $CR_URL" ;;
+    esac
+    [ -z "$GN_WHY" ] || { GN_OFFLINE=1; rm -rf "$GN_DIR"; GN_DIR=""; return 1; }
+  fi
+  # THE SIGHTINGS (TOOL-dPlacedRequest-13 S4): every cached commit past the change feed's newest line
+  # for its ref, another node's beats included, joins it oldest first; a ref whose tip is that line's
+  # commit costs one awk pass (TOOL-dPlacedRequest-27).
+  add_feed_sightings refs/gov/remote/
+  GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "${caches[@]}" >"$GN_DIR/refs" 2>/dev/null
+  return 0
+}
+
+# EVERY CLAIM, IN ONE BOUNDED FETCH through `read_gov_namespace`, whose one `for-each-ref` it reads,
+# then ONE `date` for every age and two `awk`
 # passes, so no claim spawns a process of its own (memory/gotchas/process-creation-is-the-suite-cost.md).
 # An empty namespace is a successful read of nothing. One row per claim, TAB-separated, every field
 # non-empty (`-` when unknown), because an empty field collapses under `read`: slug, node, status,
@@ -2552,44 +2607,18 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
 # in that order, read from the row's own tip and `-` where it holds none. A key the record repeats, as
 # `node-hold` and `node-plan` do, keeps every value, joined by `; `.
 read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WHY
-  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" own=- _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local pol="$1" d lf qr alive=1 nask ngot thr now fd="" own=-
   CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""
-  # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
-  # count's own refusal is swallowed, status and run-log entry included, and reaches CL_WHY instead.
-  # SOFT TAKES THE SAME BRANCH (TOOL-aGraftedHelix-32): its callers promise a claim step announced
-  # and never failing the verb, so check 24 reaches them only as the one `claims not read` line.
-  if [ "$pol" = quiet ] || [ "$pol" = soft ] || [ "$pol" = cached ]; then
-    resolve_claim_remote >/dev/null; rc=$?
-    status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
-  else
-    resolve_claim_remote; rc=$?
-  fi
-  if [ "$rc" != 0 ]; then
-    CL_WHY="the clone does not declare exactly one remote, check 24"
-  elif ! d=$(mktemp -d); then
-    CL_WHY="cannot create a scratch directory to bound the claim read in"
-  elif [ "$pol" != cached ]; then
-    # TOOL-dWellOiledMachine-55 S6: the lease half of the fetch reads where `derive_store_ref` writes.
-    derive_store_ref "$LEASE_NS/*" >/dev/null
-    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$STORE_REF:$LEASE_CACHE/*" && rc=0 || rc=$?
-    case "$rc" in
-      0) ;;
-      124) CL_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL"; CL_OFFLINE=1 ;;
-      *) CL_WHY="the remote did not answer, git fetch exited $rc: $CR_URL"; CL_OFFLINE=1 ;;
-    esac
-  fi
-  if [ -n "$CL_WHY" ]; then
-    [ -z "${d:-}" ] || rm -rf "$d"
+  # THE FETCH, its caches' records and its reasons are `read_gov_namespace`'s; the lines are this reader's.
+  if ! read_gov_namespace "$pol" "$CLAIM_NS" "$LEASE_NS"; then
+    CL_WHY=$GN_WHY; CL_OFFLINE=$GN_OFFLINE
     case "$pol" in
       strict) fail 109 "the claims on the remote could not be read, so whether another session drives this slug is unknown rather than no, and nothing was written: $CL_WHY" ;;
       soft) echo "unattended: claims not read — $CL_WHY" ;;
     esac
     return 1
   fi
-  # THE SIGHTINGS (TOOL-dPlacedRequest-13 S4): every cached commit past the change feed's newest line
-  # for its ref, another node's beats included, joins it oldest first; a ref whose tip is that line's
-  # commit costs one awk pass (TOOL-dPlacedRequest-27).
-  add_feed_sightings refs/gov/remote/
+  d=$GN_DIR
   # THE LAST FETCH (TOOL-dPlacedRequest-16 S6): a read that answered stamps `gov-last-fetch` in the
   # common dir with this node's time, written to a file of this process's own and renamed over it, so
   # a reader sees the old stamp or the new one and never a torn file. The offline queue copies it into
@@ -2601,7 +2630,6 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
       && mv -f "$CL_LFT" "${GOVFEED_DIR%$'\r'}/gov-last-fetch"; } 2>/dev/null \
       || { [ -z "${CL_LFT:-}" ] || rm -f "$CL_LFT"; }
   fi
-  GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "$CLAIM_CACHE/" "$LEASE_CACHE/" >"$d/refs" 2>/dev/null
   if [ "$pol" = cached ] && [ -n "${CL_QUEUED#*$'\t'}" ]; then
     qr=${CL_QUEUED%%$'\t'*}; qr="$LEASE_CACHE/${qr#"$LEASE_NS"/}"
     derive_temp_path CL_RQ "$d/refs" && { CL_REF="$qr" awk '/^\001/ { split(substr($0, 2), a, "\t"); skip = (a[1] == ENVIRON["CL_REF"]) } !skip' "$d/refs"
@@ -5702,6 +5730,74 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
        rm -f "$d"; return 1 ;;
     *) echo "register — not written $ref · $GOVREF_WHY"; return 2 ;;
   esac
+}
+
+# --problems-for, THE PROBLEMS WHOSE SUBJECT MEETS AN ITEM'S SEED (TOOL-dFurnishedOrders-20). The seed is
+# on stdin, one path per line, and the register is read afresh by `read_gov_namespace`, so no answer is
+# older than its call. It prints ONE state line, then one row per problem met, sorted by subject and id:
+#   problems-for <item> · filled · <n> read · <n> met · <n> non-path · <n> malformed
+#   - problem#<id> · finding · <subject> — <the body's first line that is not blank, cut to 200 bytes>
+# THE STATE is `filled` where a row prints, `searched-empty` where the register was read and nothing met,
+# an empty seed included, and `not-installed: <why>` where it was NOT read: RUN_CLAIMS not on, tested
+# before stdin is read, or the namespace read's own reason. An unread register is never `searched-empty`.
+# THE MEET: a subject `read_path_tokens` takes for a path meets a seed path when `overlaps` holds, the
+# containment of the write-set checks, so `tools/lib-extra/y` never meets `tools/lib`. Any other subject,
+# a definition, a tag or a node fact, is counted `non-path` and handed nowhere until dTotalRecall's code
+# record gives it a path. A record with no `subject:` line, or whose ref ends in no 12 hex digits, the id
+# `derive_problem_id` writes and a return answers by, is counted `malformed`.
+# Exit 0 in every state, 2 for an item that is missing or no tag. It writes this clone's private cache and
+# the feed's sightings and nothing else. WHAT THIS DOES NOT CHECK: that a problem still holds, since no
+# record carries a closed state, or the text for secrets (gap-rt-44).
+# ponytail: every subject against every seed path in this shell, no fork per pair; sort both and walk them
+# once if a register grows past some thousands of entries.
+read_problems_for() { # item, its seed paths on stdin -> 0 with the state line and its rows; 2 on a refused item
+  local item="${1:-}" d line kind sub id text s paths rows="" n=0 met=0 nonpath=0 bad=0
+  local -a seed=()
+  [[ $item =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] \
+    || { echo "problems-for not read — the form is --problems-for <item>, an item tag, with its seed paths on stdin"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "problems-for $item · not-installed: RUN_CLAIMS is not on, so the problem register is not read"; return 0; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}; [ -z "$line" ] || seed+=("$line")
+  done
+  read_gov_namespace soft refs/gov/problems || { echo "problems-for $item · not-installed: $GN_WHY"; return 0; }
+  d=$GN_DIR
+  # One TAB row per record, `r`, subject, id and text, the text last because it alone may be empty, or `m`.
+  LC_ALL=C awk "$CLAIM_KV_AWK"'
+    function flush(  id) {
+      if (ref == "") return
+      id = ref; sub(/^.*\//, "", id)
+      if (v["subject"] == "" || length(id) != 12 || id !~ /^[0-9a-f]+$/) print "m"
+      else print "r\t" v["subject"] "\t" id "\t" text
+    }
+    BEGIN { K["subject"] = 1 }
+    /^\001/ { flush(); split(substr($0, 2), a, "\t"); ref = a[1]; split("", v); part = 0; text = ""; next }
+    { sub(/\r$/, "") }
+    part == 0 { if ($0 == "") part = 1; next }
+    part == 1 { if ($0 == "") part = 2; else read_kv($0, K, v, 0); next }
+    text == "" {
+      gsub(/[[:cntrl:]]/, " "); sub(/^ +/, ""); sub(/ +$/, ""); text = $0
+      if (length(text) > 200) {   # a character the cut splits leaves whole
+        c = substr(text, 201, 1); text = substr(text, 1, 200)
+        if (c ~ /[\200-\277]/) sub(/[\300-\377]?[\200-\277]*$/, "", text)
+      }
+    }
+    END { flush() }' "$d/refs" | LC_ALL=C sort -t $'\t' -k2,2 -k3,3 >"$d/rows"
+  paths=$'\n'$(awk -F'\t' '$1 == "r" { print "`" $2 "`" }' "$d/rows" | read_path_tokens)$'\n'
+  while IFS=$'\t' read -r kind sub id text; do
+    n=$((n + 1))
+    [ "$kind" = r ] || { bad=$((bad + 1)); continue; }
+    [[ $paths == *$'\n'"$sub"$'\n'* ]] || { nonpath=$((nonpath + 1)); continue; }
+    for s in ${seed[@]+"${seed[@]}"}; do
+      overlaps "$sub" "$s" || continue
+      met=$((met + 1)); rows+="- problem#$id · finding · $sub — ${text:-the problem has no text}"$'\n'
+      break
+    done
+  done <"$d/rows"
+  rm -rf "$d"
+  [ "$met" = 0 ] && s=searched-empty || s=filled
+  echo "problems-for $item · $s · $n read · $met met · $nonpath non-path · $bad malformed"
+  printf '%s' "$rows"
+  return 0
 }
 
 # --card-ref write, THE BUILD CARD'S REMOTE REF (TOOL-dPlacedRequest-33). The kickoff engine's
@@ -21763,6 +21859,11 @@ while [ $# -gt 0 ]; do
     # TOOL-aGraftedHelix-1 - the remote's claims, read and printed; no slug, because it lists them all.
     --claims)       refuse_waive_unless_preflight --claims
                     print_claims "${2:-}"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dFurnishedOrders-20 S2 - the problems filed against an item's seed, for the work order the roles kit
+    # renders; no slug, because the item and the paths on stdin are all it asks about.
+    --problems-for) refuse_waive_unless_preflight --problems-for
+                    if [ $# = 2 ]; then read_problems_for "$2"; else read_problems_for ""; fi
+                    _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-1 S5 - one lease of a build, unit or cadence run; no slug, because a unit or
     # cadence lease is named by its kind and segments, and `flush` names none.
     --lease)        refuse_waive_unless_preflight --lease

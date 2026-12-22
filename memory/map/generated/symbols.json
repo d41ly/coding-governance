@@ -1673,6 +1673,11 @@
       "file": "tools/process-monitor/adopt-process-monitor.sh"
     },
     {
+      "id": "add_problem_record",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "add_protected",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -23098,6 +23103,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "extract_block_lines",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "extract_bound_names",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -23724,11 +23734,6 @@
     },
     {
       "id": "extract_upstream_item",
-      "kind": "function",
-      "file": "tools/roles/roles_lib.py"
-    },
-    {
-      "id": "extract_upstream_lines",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -34578,6 +34583,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "read_gov_namespace",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_gov_queue_head",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -37053,6 +37063,11 @@
       "file": "tools/loop/composition.py"
     },
     {
+      "id": "read_order_problems",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_ordered_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -38051,6 +38066,11 @@
       "id": "read_probe_verdict",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "read_problems_for",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_proc_ledger",
@@ -56096,6 +56116,11 @@
       "id": "run_probe_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "run_problems_arm",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_proc",

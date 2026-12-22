@@ -570,6 +570,19 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   and reads nothing, since no verb writes or reads a claim then; `git ls-remote <remote>
   'refs/gov/*'` still shows a leftover one. It takes no slug and decides nothing about who
   drives: `UNATTENDED-STOPS.md` §7 is what the verdicts mean.
+- `--problems-for` — `--problems-for <item>`, the problems `--register problem` filed whose subject meets
+  the item's seed, for the work order the roles kit cuts. It reads the seed paths on stdin, one per line,
+  then every `refs/gov/problems/*` ref by one bounded fetch, afresh on each call. It prints one state line,
+  `problems-for <item> · <state>`, and for a register it read the counts of records read, met, non-path and
+  malformed; then one row per problem met, `- problem#<id> · finding · <subject> — <the body's first
+  line>`, that line cut to 200 bytes, sorted by subject and then id. The state is `filled` where a row
+  prints; `searched-empty` where the register was read and nothing met, an empty stdin included; and
+  `not-installed: <why>` where it was not read, `RUN_CLAIMS` not `on` or a remote that did not answer, so
+  an unread register never reads as one holding no problem. A subject meets a seed path when either is the
+  other or holds it. A subject that is no path, a definition or a tag say, is counted `non-path`, and a
+  record with no `subject:` line or no 12-hex id `malformed`; neither prints a row. It takes no slug,
+  writes only this clone's private cache and the feed's sightings, and exits 0 in every state, or 2 for a
+  missing item or one that is no tag. No record says a problem is resolved, so a stale one still prints.
 - `--lease` — one lease of a build, a unit, a cadence run or a request: `--lease acquire|renew|release|take-over
   build <slug>`, `unit <slug> <id>`, `run <cadence> <period>` or `request <content key>`, the key twelve
   lower-case hex digits (PINNED) that `--request` printed, `--witness <sha>` on a renewal and

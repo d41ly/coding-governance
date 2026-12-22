@@ -1015,10 +1015,11 @@ def check_framing_arm(state):
 #: `### bug-classes`, every named unit's too, closes the boundaries (TOOL-dFurnishedOrders-4). `### return-schema`, every
 #: order's, closes the contract (TOOL-dFurnishedOrders-19). `### memory` and `### code-notes`, every order's, and
 #: `### legacy`, a product role's, follow the inputs (TOOL-dFurnishedOrders-11), then `### code`, which the default of
-#: `memory.code-roles` gives the builder (TOOL-dFurnishedOrders-17).
+#: `memory.code-roles` gives the builder (TOOL-dFurnishedOrders-17), then `### problems`, every item's order's
+#: (TOOL-dFurnishedOrders-20).
 FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### task:reuse", "### inputs", "### memory",
-               "### code-notes", "### legacy", "### code", "### allowance", "### script", "### allow", "### bug-classes",
-               "### framing:population", "### upstream:rows", "### row contract", "### return-schema",
+               "### code-notes", "### legacy", "### code", "### problems", "### allowance", "### script", "### allow",
+               "### bug-classes", "### framing:population", "### upstream:rows", "### row contract", "### return-schema",
                "### framing:added", "### framing:no-stop", "### return", "### witness")
 
 

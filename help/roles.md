@@ -74,7 +74,7 @@ reference; this page is the short version.
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
-   Six more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
+   Seven more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
    - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
      `memory.item-budget`. It reads `searched-empty` where you name none.
    - `### code-notes`, in every prompt: notes on the code, at most 2 KB. It reads `not-installed` until a source fills it.
@@ -105,6 +105,16 @@ reference; this page is the short version.
      Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them.
      It reads `not-installed` with the reason where the prompt names no item, the item names no files or no
      `code_record.py` answers, and `searched-empty` where those files define nothing.
+   - `### problems`, in every prompt cut for an item with `--item`: the problems other sessions filed on the remote
+     with `--register problem` whose path is one of the files the item may write, holds one or sits inside one. Each is a
+     row, `problem#<id> · finding · <path> — <the first line of its text>`, and the agent's answer must say `used`,
+     `bypassed` or `not-applicable` for each, or it goes back to be corrected. The remote is read again at each render,
+     so a problem filed a minute ago is there. The same read by hand is
+     `bash tools/unattended/unattended.sh --problems-for <item>`, the files on stdin, one per line. <!-- usage: verb:unattended.sh:--problems-for 2cef379e -->
+     It reads `not-installed` with the reason where `RUN_CLAIMS` is not on, the remote did not answer, the item names no
+     files or the unattended kit is not installed, and `searched-empty` where the problems were read and none is about
+     those files. Nothing marks a problem as solved yet, so a solved one still shows, and a problem filed about something
+     other than a path is left out.
 
    The prompt writer gets no `### map` and no `### code` of its own: the prompt it frames, rendered with `--for`, carries the
    ones of the role it frames.

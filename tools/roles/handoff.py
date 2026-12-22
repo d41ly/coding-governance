@@ -153,8 +153,11 @@ with `### memory`, the `--read` list, and `### code-notes`, then, for a role who
 the rows each baseline ledger tolerates under the item's seed, within `retrofit.slot-bytes`; the reuse scout's opens
 it with `### house-index`, as `roles.orientation.house-index` says. After them come `### map`, for the roles
 `memory.project-map` names (TOOL-dFurnishedOrders-12), and `### code`, for those `memory.code-roles` names
-(TOOL-dFurnishedOrders-17): the ranges and names around the item's seed, within `memory.code-budget`. Each is `roles_lib.render_slot`'s block, so an
-absent source is a state with its reason and never a missing block. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
+(TOOL-dFurnishedOrders-17): the ranges and names around the item's seed, within `memory.code-budget`; last, in every
+item's order, `### problems` (TOOL-dFurnishedOrders-20): the rows the unattended driver's `--problems-for` prints for
+the seed, read from the remote at this render and in a handed fence, each `problem#<id>` answered in the return as an
+upstream row is. Each is `roles_lib.render_slot`'s block, so an absent source is a state with its reason and never a
+missing block. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
 item's `### return` states `<field>: at most <n> entries` for each `list` field, `n` the population's entry
 count or the bound, which `roles_lib.check_return` reads back; with rows handed, it restates
@@ -162,8 +165,8 @@ count or the bound, which `roles_lib.check_return` reads back; with rows handed,
 `framing:population`: no item hands a population lister, so the prompt writer's needs-then-sketch steps are
 the population.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order closes its contract with `### return-schema`, the JSON
-Schema `roles_lib.render_return_schema` renders for the role's return over the ids of the rows this order hands,
-as one fenced `json` line inside the bytes the task-sha covers: `establishes`, the rows the return declares for the
+Schema `roles_lib.render_return_schema` renders for the role's return over the ids of the rows this order hands, its
+problems' included, as one fenced `json` line inside the bytes the task-sha covers: `establishes`, the rows the return declares for the
 orders after it, and with rows handed `upstream`, each handed id an allowed value answered once, both shared by every
 outcome; then one branch per outcome, the template's and each arm's (TOOL-dFurnishedOrders-24). `return-schema`
 prints the same schema for a caller composing no order, as one JSON line, and with `--part rows` its `establishes`
@@ -544,6 +547,9 @@ CHECKER_BOUND_S = 30
 #: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue, and on
 #: its `seed` verb, which runs the unattended driver.
 DECLARATION_BOUND_S = 60
+#: The bound on the unattended kit's `--problems-for` (TOOL-dFurnishedOrders-20), whose one fetch it bounds itself at
+#: a third of this.
+PROBLEMS_BOUND_S = 180
 #: The bound on a bare `house_index.py` run (TOOL-dFurnishedOrders-11 S4), about three times the slower of two runs
 #: over this repository on a busy node, PINNED 2026-12-22 at `e8a857f6c9`. A caller's own timeout must exceed it.
 HOUSE_INDEX_BOUND_S = 180
@@ -1441,6 +1447,46 @@ def read_item_seed(root, slug, unit, item, question=None):
     return lines or "the item %s seeds no path" % item
 
 
+def read_order_problems(root, item, read_seed):
+    """`(block, fences, ids)` of the `### problems` slot of a work order cut for the item `item`
+    (TOOL-dFurnishedOrders-20 S5): the problems of the remote's register whose subject meets a path `read_seed`
+    answers, one `finding` row each, and the ids `problem#<id>` the return answers them by. `read_seed` answers the
+    item's seed paths, or one str, why there are none, which the slot reads `not-installed` with.
+
+    The unattended kit's `--problems-for` does the read and the meet, afresh on each call, under PROBLEMS_BOUND_S, and
+    its own state is the slot's; no such kit, no bash or an answer with no state line reads `not-installed`, naming
+    why, so a register nobody read is never an empty one. A row's text is another session's, so the rows sit in one
+    handed fence, where no line of them is a heading or an anchor of this order; `fences` is what the render's extents
+    read, None with no row. WHAT THIS DOES NOT CHECK: that a problem still holds; and a problem filed on a subject that
+    is no path, which the verb counts on its own state line and this slot does not show."""
+    def render_absent(why):
+        return lib.render_slot("problems", "not-installed", why), None, []
+    seed = read_seed()
+    if isinstance(seed, str):
+        return render_absent(seed)
+    try:
+        script = lib.resolve_kit_dir(MAIL_HOME, MAIL_SCRIPT, KIT_DIR) / MAIL_SCRIPT
+    except LookupError:
+        return render_absent("no unattended kit reads the problem register")
+    bash = resolve_bash()
+    if not bash:
+        return render_absent("no bash runs the unattended kit's --problems-for")
+    text, why = lib.run_slot_reader([script.as_posix(), "--problems-for", item], root, PROBLEMS_BOUND_S, program=bash,
+                                    stdin="".join(p + "\n" for p in seed))
+    lines, lead = text.split("\n"), "problems-for %s · " % item
+    at = next((n for n, ln in enumerate(lines) if ln.startswith(lead)), None)
+    if at is None:   # a refusal of the driver's own, on stdout, or why it gave no answer
+        return render_absent(next((ln.strip() for ln in lines if ln.strip()), why or "--problems-for printed nothing"))
+    state, _, reason = lines[at][len(lead):].partition(": ")
+    if state == "not-installed":
+        return render_absent(reason)
+    rows = [ln for ln in lines[at + 1:] if lib.extract_row_ids([ln])]
+    if not rows:
+        return lib.render_slot("problems", "searched-empty"), None, []
+    fence = lib.render_handed_fence("\n".join(rows))
+    return lib.render_slot("problems", "filled", fence), [(0, fence)], lib.extract_row_ids(rows)
+
+
 def read_stale_records(root, keys, notes):
     """`{fact key: "<source path>@<blob12|absent>"}` for each of `keys` that is a `claimed` `record:` key of a file
     older than a source it cites (TOOL-dFurnishedOrders-1 S6): the codebase-map kit's `map_diff.py
@@ -1908,6 +1954,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         else:
             absent.append(key)
             reasons += [what] if why.get(src) and what not in reasons else []
+    # one seed read per render, shared by every slot that asks for it
+    read_seed = functools.cache(lambda: read_item_seed(root, slug, unit, item, inputs.get("question")))
+    problems, problem_ids = [], []
     # TOOL-dFreeFlow-13 S2: each policy key the role's text cites, its value an authored material block with no fact line
     blocks += [("material", block, None) for block in render_policy_blocks(root, role_text)]
     if declaration is not None:
@@ -1956,9 +2005,14 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             if fence is not None:
                 offsets.append((at, fence))
             at += sub.count("\n") + 2
+        # TOOL-dFurnishedOrders-20 S5: the problems filed against the item's seed, read here because the return below is
+        # held to their ids; an order already refused reads no remote
+        if not refusals and not tag_refusals and charter_error is None:
+            *slot, problem_ids = read_order_problems(root, item, read_seed)
+            problems = [("material", *slot)]
         # TOOL-dBoundRoles-23 S3 S4: the return states each list field's bound, and restates the upstream rule
         # where the rows are handed
-        contract = render_return_contract(template, bound, any(b[0] == "upstream" for b in blocks))
+        contract = render_return_contract(template, bound, bool(problem_ids) or any(b[0] == "upstream" for b in blocks))
         # each head read off its text's first line, so no second list of heads can drop a block (1001 S2)
         blocks += [(FRAME_BLOCK_SLOTS.get(head), text, offsets if head == "### inputs" else None)
                    for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
@@ -1972,12 +2026,12 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         blocks.append((FRAME_BLOCK_SLOTS[ROW_CONTRACT_HEAD], render_row_contract(template), None))
     if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
         handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
+        handed = list(dict.fromkeys(handed + problem_ids))   # as `lib.read_upstream_rows` reads them back
         blocks.append((FRAME_BLOCK_SLOTS[RETURN_SCHEMA_HEAD], render_return_schema_block(role, handed), None))
     # TOOL-dFurnishedOrders-11 S1 S2 S3: the slots every order closes its material with, whatever their state; the
     # legacy rows only for a role that writes product code, the one that can drain them
     blocks.append(("material", lib.render_memory_slot(read_lines), None))
     blocks.append(("material", lib.render_code_notes_slot(None, None), None))
-    read_seed = functools.cache(lambda: read_item_seed(root, slug, unit, item, inputs.get("question")))
     if keys.get("writes") == "product":
         blocks.append(("material", lib.render_legacy_slot(root, read_seed(), notes), None))
     if charter_error is not None:
@@ -1992,6 +2046,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # TOOL-dFurnishedOrders-17 S1: the code around the item's seed, for the roles `memory.code-roles` names
     code_slot = lib.render_code_slot(root, role, read_seed, notes)
     blocks += [("material", code_slot, None)] if code_slot else []
+    blocks += problems
     # TOOL-dBoundRoles-23 S1: the frame, one stable sort by slot, and each handed block's fences at its new index
     frame = lib.derive_frame(blocks)
     blocks, fences = [b[1] for b in frame], {i: b[2] for i, b in enumerate(frame) if b[2] is not None}
