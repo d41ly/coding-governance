@@ -514,6 +514,16 @@ re-checked against the role files so a renamed one refuses; `every-role`, each r
 none resolves. The renderer alone applies `memory.map-budget`: its exit 1 refuses the render naming that key. No renderer,
 any other failure or an empty output reads `not-installed` with the unfolds the role would get. WHAT THIS DOES NOT CHECK:
 a map read outside the order, which the runtime kit's `map_reads.py` counts by each role's `writes`, not by this set.
+THE CODE AROUND THE SEED (TOOL-dFurnishedOrders-17): `### code` follows `### map` for each role `derive_role_set` puts in the
+set `memory.code-roles` names. `roles_lib.render_code_slot` takes `handoff.read_item_seed`'s paths, keeps those HEAD tracks,
+and hands the rows the playbook kit's `code_record.py neighbourhood` prints for them, each one of `CODE_ROW_RE`:
+`<path>:<line>-<end> · <kind> <name> · def`, the same closing `caller`, `callee` or `test` and the seed's definition, or
+`<path> · sibling`, in `CODE_RELATIONS`' order. A line outside that grammar, a body line among them, is never handed and is
+counted on the last line. `memory.code-budget`, `<n>k` of 1,024 bytes a `k`, caps the body through `derive_slot_cut`; the
+load-set check reads the same key at 1,000 a `k` for the text `--input code=` hands, which is another block. No item, an
+unarmed seed or no reader that answers reads `not-installed`; a seed with no row, or one HEAD holds nothing of, reads
+`searched-empty`. `gov-prompt-writer` is in no set: `render --for <role>` carries that role's `### map` and `### code` inside
+`### input:work-order`. WHAT THIS DOES NOT CHECK: that a row is true, which is the code record's to hold.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
 outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the

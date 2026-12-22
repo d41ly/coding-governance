@@ -200,7 +200,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +3 for arm 57's group cases (TOOL-dFurnishedOrders-32).
 # +7 for arm 68 (TOOL-dFurnishedOrders-11).
 # +7 for arm 69 (TOOL-dFurnishedOrders-12).
-FLOOR_ASSERTIONS=381
+# +7 for arm 70 (TOOL-dFurnishedOrders-17).
+FLOOR_ASSERTIONS=388
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5123,7 +5124,7 @@ roles = lib.load_roles(kit)
 less = {s: r for s, r in roles.items() if s != "gov-planner"}
 got = {v: set(lib.derive_role_set(v, roles)) for v in ("structural-roles", "working-roles", "every-role", "owner-only")}
 said = [refuse("some-roles", roles), refuse("structural-roles", less)]
-say("sets", got["structural-roles"] == {"gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer"}
+say("sets", got["structural-roles"] == {"gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer", "gov-researcher"}
     and got["working-roles"] == {"gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"}
     and got["every-role"] == {s for s, r in roles.items() if "\nacts-as: item\n" in r["path"].read_text(encoding="utf-8")}
     and "gov-prompt-writer" not in got["every-role"] and not got["owner-only"] and got["every-role"] > got["working-roles"]
@@ -5191,6 +5192,146 @@ check_arm "arm 69 AC5 the map is handed level 0 first and each unfold after it, 
 check_arm "arm 69 AC5 a refused map refuses the render, and a renderer that fails is not-installed with its reason" \
    "$([[ $A69 == *'refused 1'* ]] && echo 1 || echo 0)"
 [ "$A69" = $'sets 1\nfallback 1\nroles 1\nitem 1\nunfolds 1\nfilled 1\nrefused 1' ] || printf '    %s\n' "${A69//$'\n'/$'\n'    }"
+
+# ---- arm 70 (TOOL-dFurnishedOrders-17 AC1 to AC6): the `### code` slot of a work order, over a scaffolded fixture whose
+# ---- loop kit answers `seed` and whose playbook kit answers `neighbourhood` from files beside them, planted as each case
+# ---- needs. The slice prints `<case> <0|1>`:
+# ----   fallback  with no policy kit a builder's order carries the slot, a note names the key, and no reader is not-installed
+# ----   roles     each value of `memory.code-roles` gives the slot to the roles it names and to no other
+# ----   unarmed   an order naming no item, and a seed that prints an `unarmed` line, are not-installed with that reason
+# ----   states    a reader exiting 2 is not-installed, one printing nothing searched-empty, one printing no row of the
+# ----             grammar not-installed, and a seed HEAD holds none of searched-empty
+# ----   rows      rows printed out of order are handed as def, caller, callee, test, sibling, a body line is dropped and
+# ----             counted on the last line, and a seed path HEAD does not hold is not asked for
+# ----   budget    each value of `memory.code-budget`, 1,024 bytes a `k`, holds the body within it, and the cut line names
+# ----             the query and the seed
+# ----   framed    a prompt writer's order holds its actor's `### map` and `### code` inside `### input:work-order` alone
+# ---- The failing case, owed at the close over the suite: `if CODE_ROW_RE.match(ln)` read as `if True` in the kit's
+# ---- `render_code_slot`, under which states and rows print 0. WHAT IT DOES NOT CHECK: the real code record's rows, the
+# ---- driver's seed, or a reader run past its bound.
+build_fixture; _rc70=$?
+A70=$("$PY" -B -c 'import os, pathlib, re, shutil, subprocess, sys
+fx, kit, loop, playbook = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
+mr, policy_src = sys.argv[5:7]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+WRITER, BUILDER, SCOUT, FRAMER = "gov-spec-writer", "gov-builder", "gov-orienter", "gov-prompt-writer"
+for slot in (WRITER, BUILDER, SCOUT):
+    role = kit / "agents" / (slot + ".agent.md")
+    put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1))
+rel = kit.relative_to(fx).as_posix()
+seeded = rel + "/handoff.py"
+put(fx / ".memory-tree.conf", (fx / ".memory-tree.conf").read_text(encoding="utf-8") + "ROUTED_PATHS=\"%s/\"\n" % rel)
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
+PASS = ["--item", "item.build.unit-pass", "--allowance", rel + "/handoff.py"]
+def render(slot, *more):   # -> exit status, the task part, stderr
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", slot, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", "--input", "spec=" + spec, *more], cwd=str(fx), env=env, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.partition("\nThis handoff is for")[2], p.stderr
+def cut(task, point="code"):   # -> the text of the block `### <point>`, None without one
+    lines, at = task.split("\n"), [(n, ln) for n, ln in lib.read_unfenced_lines(task) if ln and ln.startswith("### ")]
+    for i, (n, ln) in enumerate(at):
+        if ln == "### " + point:
+            return "\n".join(lines[n + 1:at[i + 1][0] - 1 if i + 1 < len(at) else None]).strip()
+def commit(*lines):   # the landed revision a policy read answers from, and the tree the seed is looked up in
+    put(fx / ".governance/policy.toml", "".join(ln + "\n" for ln in lines))
+    for args in (["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "--allow-empty", "-m", "plant"]):
+        subprocess.run(["git", *args], cwd=str(fx), env=env, capture_output=True)
+def seed(*lines):
+    put(loop / "seed.txt", "".join(ln + "\n" for ln in lines))
+def code(*more):   # a builder order for the item, its `### code` block or its exit
+    rc, task, err = render(BUILDER, *PASS, *more)
+    return cut(task) if rc == 0 else "exit %d %s" % (rc, err)
+verb = loop / "loop_lib.py"
+put(verb, "import sys\nif __name__ == \"__main__\" and sys.argv[1:2] == [\"seed\"]:\n    print(open(__file__[:-11] + \"seed.txt\", encoding=\"utf-8\").read(), "
+    "end=\"\")\n    raise SystemExit(0)\n" + verb.read_text(encoding="utf-8"))
+reader = playbook / "code_record.py"
+def answers(text):   # the reader: `text` for the verb over a seed naming the kit file, and a refusal of any other call
+    put(reader.parent / "rows.txt", text)
+    put(reader, "import sys\nsys.stdout.reconfigure(encoding=\"utf-8\")\nif sys.argv[1:] != [\"neighbourhood\", \"%s\"]:\n    sys.exit(\"asked \" + repr(sys.argv))\n"
+                "print(open(__file__[:-14] + \"rows.txt\", encoding=\"utf-8\").read(), end=\"\")\n" % seeded)
+
+seed(seeded)
+commit()
+first = render(BUILDER, *PASS)
+say("fallback", first[0] == 0 and cut(first[1]) == "slot code · not-installed: no code_record.py answers (dTotalRecall%ss code record)" % chr(39)
+    and "memory.code-roles unread: no policy kit; the slot takes every-role" in first[2], first)
+shutil.copytree(policy_src, kit.parent / "policy", dirs_exist_ok=True)
+got = {}
+for value in ("working-roles", "every-role", "structural-roles"):
+    commit("memory.code-roles = \"%s\"" % value)
+    got[value] = [(rc, cut(task) is not None) for rc, task, _err in (render(slot) for slot in (BUILDER, SCOUT, WRITER))]
+say("roles", got == {"working-roles": [(0, True), (0, False), (0, True)], "every-role": [(0, True)] * 3,
+                     "structural-roles": [(0, False), (0, True), (0, True)]}, got)
+
+commit()
+bare = cut(render(BUILDER)[1])
+seed("unarmed — write-set: no spec")
+got = [bare, code()]
+say("unarmed", bare == "slot code · not-installed: the work order names no item, so it has no write set"
+    and got[1] == "slot code · not-installed: unarmed — write-set: no spec", got)
+
+seed(seeded)
+put(reader, "import sys\nprint(\"code-record: degraded = ceiling\")\nsys.exit(2)\n")
+got = [code()]
+answers("")
+got.append(code())
+answers("def f():\n    return 1\n")
+got.append(code())
+seed("src/new.py")
+got.append(code())
+say("states", got == ["slot code · not-installed: no code_record.py answers (dTotalRecall%ss code record)" % chr(39), "slot code · searched-empty",
+    "slot code · not-installed: code_record.py printed 2 line(s), none a row of its grammar", "slot code · searched-empty"], got)
+
+ROWS = ["a.py:1-9 · function f · def", "b.py:3-4 · function g · caller f", "a b.py:5-6 · class C.k · callee f",
+        "t/b.test.sh:1-1 · module b · test f", "c.py · sibling"]
+seed(seeded, "src/new.py")
+answers("\n".join([ROWS[4], ROWS[2], "    return f(1)", ROWS[3], ROWS[0], ROWS[1]]) + "\n")
+got = code()
+say("rows", got == "slot code · filled\n\n" + "\n".join(ROWS) + "\n1 row(s) not handed: outside the row grammar, a range and a name", got)
+
+seed(seeded)
+row = "src/%03d.py:1-9 · function g · caller f"
+answers("".join((row % n).replace(" g ", " g" + "x" * (80 - len((row % n).encode("utf-8"))) + " ") + "\n" for n in range(300)))
+got = []
+for k in (4, 8, 16):
+    commit("memory.code-budget = \"%dk\"" % k)
+    body = code().partition("\n\n")[2]
+    got.append((k * 1024, len(body.encode("utf-8")), body.split("\n")[-1]))
+say("budget", all(cap - 81 < size <= cap and line.endswith(" row(s) past %d B: python code_record.py neighbourhood %s" % (cap, seeded))
+                  for cap, size, line in got), got)
+
+rc, task, err = render(FRAMER, "--for", WRITER, "--input", "question=frame it")
+inner = str(cut(task, "input:work-order"))
+say("framed", rc == 0 and all("\n### %s\n\nslot %s · " % (p, p) in inner and cut(task, p) is None for p in ("map", "code")), (rc, err, task))
+' "$FX" "$FX/$FXK" "$FX/$FXL" "$FX/$FXP" "$MR" "$HERE/../policy" 2>&1); A70=${A70//$'\r'/}
+check_arm "arm 70 AC3 with no policy kit a builder's order carries the code slot, not-installed with no code record" \
+   "$([ "$_rc70" = 0 ] && [[ $A70 == *'fallback 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC1 each value of memory.code-roles gives the slot to the roles it names" \
+   "$([[ $A70 == *'roles 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC2 no item and an unarmed seed are not-installed, each with its reason" \
+   "$([[ $A70 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC3 a reader that refuses, prints nothing or prints no row reads as its own state" \
+   "$([[ $A70 == *'states 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC4 the rows are handed in relation order, and a body line is dropped and counted" \
+   "$([[ $A70 == *'rows 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC5 the body stays within each value of memory.code-budget and its cut line names the query" \
+   "$([[ $A70 == *'budget 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 AC6 the prompt writer carries its actor's map and code inside the work order alone" \
+   "$([[ $A70 == *'framed 1'* ]] && echo 1 || echo 0)"
+[ "$A70" = $'fallback 1\nroles 1\nunarmed 1\nstates 1\nrows 1\nbudget 1\nframed 1' ] || printf '    %s\n' "${A70//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

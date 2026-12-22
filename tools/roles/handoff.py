@@ -151,7 +151,9 @@ where no spec is handed or it names none, `not-installed: <fallback>` with no su
 refuses is exit 1, writing nothing. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
 with `### memory`, the `--read` list, and `### code-notes`, then, for a role whose `writes` is `product`, `### legacy`,
 the rows each baseline ledger tolerates under the item's seed, within `retrofit.slot-bytes`; the reuse scout's opens
-it with `### house-index`, as `roles.orientation.house-index` says. Each is `roles_lib.render_slot`'s block, so an
+it with `### house-index`, as `roles.orientation.house-index` says. After them come `### map`, for the roles
+`memory.project-map` names (TOOL-dFurnishedOrders-12), and `### code`, for those `memory.code-roles` names
+(TOOL-dFurnishedOrders-17): the ranges and names around the item's seed, within `memory.code-budget`. Each is `roles_lib.render_slot`'s block, so an
 absent source is a state with its reason and never a missing block. A population lists at most `roles_lib.FRAME_LIST_BOUND` entries,
 its lines opening with `- `, then `… and <n> more; the full list is <the prompt writer's transcript>`. An
 item's `### return` states `<field>: at most <n> entries` for each `list` field, `n` the population's entry
@@ -463,6 +465,7 @@ that the rows file is the one the unit's work order hands, or that the role read
 import argparse
 import collections
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -1974,9 +1977,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # legacy rows only for a role that writes product code, the one that can drain them
     blocks.append(("material", lib.render_memory_slot(read_lines), None))
     blocks.append(("material", lib.render_code_notes_slot(None, None), None))
+    read_seed = functools.cache(lambda: read_item_seed(root, slug, unit, item, inputs.get("question")))
     if keys.get("writes") == "product":
-        blocks.append(("material", lib.render_legacy_slot(
-            root, read_item_seed(root, slug, unit, item, inputs.get("question")), notes), None))
+        blocks.append(("material", lib.render_legacy_slot(root, read_seed(), notes), None))
     if charter_error is not None:
         raise charter_error
     refusals += tag_refusals
@@ -1986,6 +1989,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # after the refusals above, so a render that refuses anyway starts no renderer
     project_map = lib.render_map_slot(root, role, declaration, notes)
     blocks += [("material", *project_map)] if project_map else []
+    # TOOL-dFurnishedOrders-17 S1: the code around the item's seed, for the roles `memory.code-roles` names
+    code_slot = lib.render_code_slot(root, role, read_seed, notes)
+    blocks += [("material", code_slot, None)] if code_slot else []
     # TOOL-dBoundRoles-23 S1: the frame, one stable sort by slot, and each handed block's fences at its new index
     frame = lib.derive_frame(blocks)
     blocks, fences = [b[1] for b in frame], {i: b[2] for i, b in enumerate(frame) if b[2] is not None}

@@ -74,7 +74,7 @@ reference; this page is the short version.
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
-   Five more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
+   Six more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
    - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
      `memory.item-budget`. It reads `searched-empty` where you name none.
    - `### code-notes`, in every prompt: notes on the code, at most 2 KB. It reads `not-installed` until a source fills it.
@@ -86,15 +86,28 @@ reference; this page is the short version.
      generate, so give that render a timeout above three minutes; `pointer`, the command that prints it; or `off`, no block.
    - `### map`, the project map: one line per part of the project, for the roles one policy key names:
      `memory.project-map`: `structural-roles` (the default), `every-role` or `owner-only`.
-     The structural roles are the orientation scout, the planner, the architect, the spec writer and the reviewer, and for
-     an item of the loop they get it only where its row says `map = "base"`. `every-role` is every role that acts as an
-     item, so all but the prompt writer, and `owner-only` is no role. A second key says which namespaces are unfolded after
-     the map, written out part by part:
+     The structural roles are the orientation scout, the planner, the architect, the spec writer, the reviewer and the
+     researcher, and for an item of the loop they get it only where its row says `map = "base"`. `every-role` is every
+     role that acts as an item, so all but the prompt writer, and `owner-only` is no role. A second key says which
+     namespaces are unfolded after the map, written out part by part:
      `memory.map-unfold`: `item-declared` (the default), `none` or `all`.
      `item-declared` takes the ones the item's `unfolds` lists, and `all` every registered one. Until the tree holds a map
      renderer, `gov_map.py`, the block reads `not-installed` and names the unfolds that role would get.
      `memory.map-budget` and `memory.map-overflow` are the renderer's own limit, and a map it refuses refuses the render,
      naming `memory.map-budget`.
+   - `### code`, the code around the files the item is about to touch: each definition in them, then what calls it, what it
+     calls, what tests it and the other files of its kit, one line each, a path with its line range and a name and never
+     the code itself. A file your commit does not hold yet has nothing to list. One policy key names the roles:
+     `memory.code-roles`: `every-role` (the default), `working-roles` or `structural-roles`.
+     The working roles are the spec writer, the builder, the tester, the researcher, the architect and the reviewer. A
+     second key is the most it may take, counted in units of 1,024 bytes:
+     `memory.code-budget`: `<n>k`, `16k` by default, so 16,384 bytes.
+     Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them.
+     It reads `not-installed` with the reason where the prompt names no item, the item names no files or no
+     `code_record.py` answers, and `searched-empty` where those files define nothing.
+
+   The prompt writer gets no `### map` and no `### code` of its own: the prompt it frames, rendered with `--for`, carries the
+   ones of the role it frames.
 
    A state is `filled`; `searched-empty`, looked and found nothing; `not-installed`, with the reason nothing could be
    looked up; or, for `### legacy`, `not-seeded`, naming each ledger that was never filled, so an empty answer from it
@@ -278,6 +291,9 @@ The slot's budget is the policy key `memory.code-budget`, `16k` by default, whic
 as the role block does: `BUDGET WARN · code · <bytes> bytes over code-slot <budget>` under `warn`, a
 refused render under `refuse` or with `code-slot` in `budgets.pinned`. A value that is not `<n>k`
 refuses the render, naming the key.
+
+This is the text you pass yourself. The `### code` block the renderer fills on its own is measured apart from it, against the
+same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
 
 ## How to use it
 

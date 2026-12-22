@@ -41058,6 +41058,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "read_tracked_paths",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_tracked_sources",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -44606,6 +44611,11 @@
       "id": "render_code_record",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "render_code_slot",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_code_slot",

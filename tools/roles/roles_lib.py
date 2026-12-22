@@ -238,11 +238,20 @@ LEDGER_READERS = 8
 #: The two typed role sets of `derive_role_set` (TOOL-dFurnishedOrders-12 S1), each slot re-checked against the role
 #: files at every call; the first is the default of `memory.project-map`.
 ROLE_SETS = {
-    "structural-roles": ("gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer"),
+    "structural-roles": ("gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer",
+                         "gov-researcher"),
     "working-roles": ("gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"),
 }
 #: The bound on one run of the project map's renderer, whose first run may build the tag index it reads.
 MAP_BOUND_S = 180
+#: The bound on one run of the code record's reader, about twice its own ceiling on one derivation.
+CODE_BOUND_S = 60
+#: One row of the `### code` slot (TOOL-dFurnishedOrders-17 S3), a range and a name and never a body: `<path>:<line>-<end>
+#: · <kind> <name> · <relation>`, the relation `def`, or `caller`, `callee` or `test` and the seed's definition, or
+#: `<path> · sibling`. A path opens as no heading, marker or quote does. CODE_RELATIONS is the order rows are handed in.
+CODE_ROW_RE = re.compile(r"^[^\s`#<>](?:[^\t`]*[^\s`])?(?::[0-9]+-[0-9]+ · [a-z]+ [^\s`]+ · "
+                         r"(?:def|(?:caller|callee|test) [^\s`]+)| · sibling)$")
+CODE_RELATIONS = ("def", "caller", "callee", "test", "sibling")
 #: A spec's sub-head naming its bug classes, and one bullet of it (TOOL-dFurnishedOrders-4 S2, J5).
 BUG_CLASS_HEAD = "### Bug classes"
 BUG_CLASS_RE = re.compile(r"^- `([^`\s]+)`")
@@ -3126,6 +3135,71 @@ def render_map_slot(root, role, declaration, notes=None):
         parts.append(text.strip("\n"))
     fence = render_handed_fence("\n\n".join(parts))
     return render_slot("map", "filled", fence), [(0, fence)]
+
+
+def read_tracked_paths(root, paths):
+    """The files HEAD tracks among `paths` of the repository at `root`, a directory standing for each file under it, in
+    the tree's order; None where git does not answer."""
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        p = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "--name-only", "--full-tree", "HEAD", "--",
+                            *paths], capture_output=True, encoding="utf-8", errors="replace", env=env,
+                           stdin=subprocess.DEVNULL)
+    except OSError:
+        return None
+    return [f for f in p.stdout.split("\0") if f] if p.returncode == 0 else None
+
+
+def render_code_slot(root, role, read_seed, notes=None):
+    """The `### code` slot of `role`'s work order (TOOL-dFurnishedOrders-17), or None for a role outside
+    `derive_role_set` of `memory.code-roles`. `read_seed` is called only for a role inside it, and answers the paths the
+    item seeds, or one str, why there are none, which the slot then reads `not-installed` with.
+
+    The playbook kit's `code_record.py neighbourhood` prints the rows around the definitions of the seed's files HEAD
+    tracks; a seed path HEAD does not hold yet has no definition, and a seed of nothing else reads `searched-empty`, as
+    does a seed the reader prints no row for. Rows are handed in CODE_RELATIONS' order, whole, within `memory.code-budget`,
+    a `<n>k` of n times 1,024 bytes, the cut line naming the query that lists the rest. A line outside CODE_ROW_RE, a body
+    line among them, is never handed, and the last line counts them. No reader, or one that did not answer, reads
+    `not-installed`, with its reason in `notes`, and so does one that printed no row of the grammar. WHAT THIS DOES NOT
+    CHECK: that a row in the grammar is true."""
+    asked = read_slot_setting("memory.code-roles", root, "every-role", notes)
+    here = pathlib.Path(__file__).absolute().parent
+    if role not in derive_role_set(asked, load_roles(here)):
+        return None
+    seed = read_seed()
+    if isinstance(seed, str):
+        return render_slot("code", "not-installed", seed)
+    text, held = "", read_tracked_paths(root, seed)
+    try:
+        script = resolve_kit_dir("playbook", "code_record.py", here) / "code_record.py"
+    except LookupError as exc:
+        why = str(exc)
+    else:
+        if held == []:
+            return render_slot("code", "searched-empty")
+        held = held or seed
+        text, why = run_slot_reader([script, "neighbourhood", *held], root, CODE_BOUND_S)
+    if why:
+        if notes is not None:
+            notes.append("the code slot is not filled: %s" % why)
+        return render_slot("code", "not-installed", "no code_record.py answers (dTotalRecall's code record)")
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return render_slot("code", "searched-empty")
+    rows = [ln for ln in lines if CODE_ROW_RE.match(ln)]
+    if not rows:
+        return render_slot("code", "not-installed", "code_record.py printed %d line(s), none a row of its grammar" % len(lines))
+    rows.sort(key=lambda ln: CODE_RELATIONS.index(ln.split(" · ")[-1].split(" ")[0]))
+    cap = int(read_slot_setting("memory.code-budget", root, "16k", notes).rstrip("k")) * 1024
+    shown = list(held)
+    while len(shown) > 1 and len(" ".join(shown).encode("utf-8")) > cap // 4:   # so the cut line is itself bounded
+        shown.pop()
+    rest = "python code_record.py neighbourhood %s%s" % (" ".join(shown), " …" if len(shown) < len(held) else "")
+    dropped = len(lines) - len(rows)
+    tail = ["%d row(s) not handed: outside the row grammar, a range and a name" % dropped] if dropped else []
+    return render_slot("code", "filled", derive_slot_cut(rows, cap, rest, tail))
 
 
 def read_bug_class_names(spec_text):
