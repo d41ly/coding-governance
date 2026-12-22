@@ -255,3 +255,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T16:00:02Z draw · fix-pass · TOOL-dFurnishedOrders-22 · 40/124 · 20261222T160002Z-03b0d4
 
 2026-12-22T16:00:02Z dispatch · item dfbece95 TOOL-dFurnishedOrders-22 · reason tools/roles/adopt-roles.test.sh tools/roles/README.md
+
+2026-12-22T16:17:18Z dispatch · item 1823136d TOOL-dFurnishedOrders-23 · reason tools/roles/answered-calls.js tools/roles/answered-calls.test.sh memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T16:17:22Z brief · item TOOL-dFurnishedOrders-23 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
