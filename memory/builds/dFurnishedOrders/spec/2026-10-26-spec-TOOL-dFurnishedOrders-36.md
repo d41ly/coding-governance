@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-36 — the kits' own suites out of the call-site scan on every target: a `project-owned` file or a `*.test.sh` under a kit home spells the retired keys on purpose and is never an adopter's call site
 
-**Status:** INPROGRESS · rev-2 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-683.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-683.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-684.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-684.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-685.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-685.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-36-widen-9.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-widen-9.md) | widen | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 |
 
 <!-- /gen:spec-records -->
