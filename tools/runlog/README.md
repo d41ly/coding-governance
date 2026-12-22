@@ -137,6 +137,7 @@ python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--rep
 python <this kit>/runlog.py narration --session <sid> --from <t> --to <t>
 python <this kit>/runlog.py context <transcript>               # how full the main context window is
 python <this kit>/runlog.py notices --transcript <path> --json  # one transcript's harness notices
+python <this kit>/runlog.py orientation --transcript <path> --json  # its calls per orientation class
 ```
 
 **Where it reads.** A session id is any UUID-shaped `sess.*` value on the slug's `start` lines,
@@ -187,6 +188,14 @@ event kind's fields and every rule with its evidence are the unit's spec
   joins it to the agent call it came back with, null for a server. The policy key `notices.record` says
   which are kept: `none`, the default; `security-and-failures`; or `all`, which adds `other`. Where that
   key cannot be read, `none` applies and one stderr line says so.
+- **A call has a second class, what it was spent on** (TOOL-dFurnishedOrders-10). `derive_orientation_class`
+  answers `state`, a shell segment running a git subcommand that reads the tree's state; else `locate`, a call
+  pointed at a list of the memory tree; else `method`, one pointed at a method document; else `content`. It
+  reads a shell segment's words, or another tool's path and pattern keys, never the text a `Write` or a heredoc
+  carries. `runlog.py orientation` counts one transcript by it, for the roles kit's metrics file. Its alternations
+  and their order are those of `role_orientation.py`, the instrument in the record
+  `2026-10-15-build-PLAY-dClosedLoop-1-layer-roles.md` that measured the baseline; that one matched a call's whole
+  input, so a `Write` quoting `LIVE.md` is `content` here and was `locate` there. No event carries this class.
 
 **Narration** prints the agent's text blocks and the owner's turns in a window, main file only, each
 through `render_redacted`, inside a frame that says the text is data. Every quoted line sits under a

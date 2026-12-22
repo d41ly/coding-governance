@@ -92,6 +92,17 @@ KINDS = ("tool", "tool_end", "owner", "keepalive", "compact", "api_error", "limi
 CLASSES = ("driver", "git-commit", "git-merge", "git-push", "bar", "test", "read", "write", "edit",
            "workflow", "agent", "cron", "ask", "other")
 FLAGS = ("destructive", "piped")
+# The orientation class (TOOL-dFurnishedOrders-10 S1), a second reading of one call beside CLASSES: what the call
+# was spent on, in the order it is decided. The git subcommands and the two alternations are the baseline
+# instrument's, which lives only in the record that measured it.
+ORIENTATION_CLASSES = ("state", "locate", "method", "content")
+ORIENTATION_GIT_STATE = frozenset({"status", "log", "branch", "worktree", "rev-parse", "fetch", "remote",
+                                   "show-ref", "merge-base", "describe"})
+ORIENTATION_LOCATE_RE = re.compile(r"LIVE\.md|memory/builds/[^/\s]+/README\.md|memory/ledger|memory/plan|BACKLOG|ASKS"
+                                   r"|gen_build_index|ls\s+\S*memory/builds/?(\s|$)")
+ORIENTATION_METHOD_RE = re.compile(r"memory/guides/|TEMPLATE-SPEC|HYGIENE|AGENTS\.md|CLAUDE\.md|agents\.template\.md"
+                                   r"|SKILL(\.template)?\.md|DECISIONS\.md|\.claude/rules/|\.claude/agents/")
+ORIENTATION_PATH_KEYS = ("file_path", "notebook_path", "path", "pattern", "glob")
 SOURCES = ("main", "agent", "workflow")
 OWNER_VIA = ("typed", "queued", "interrupt")
 ATTRIBUTIONS = ("driver", "given", "heuristic")
@@ -747,6 +758,35 @@ def derive_tool_class(name, tool_input) -> tuple:
     return cls, tuple(sorted(flags)), verb, slug
 
 
+def derive_orientation_class(name, tool_input) -> str:
+    """The member of ORIENTATION_CLASSES one tool call was spent on, decided from its input IN MEMORY, of which
+    nothing survives but the class (TOOL-dFurnishedOrders-10 S1): `state` for a shell segment running a git
+    subcommand of ORIENTATION_GIT_STATE, else `locate`, else `method`, by where the call is pointed, else
+    `content`. A shell call points at each segment's words, any other at its ORIENTATION_PATH_KEYS values, so the
+    body a `Write` or a heredoc carries is never read."""
+    if not isinstance(tool_input, dict):
+        return "content"
+    if name in SHELL_TOOLS:
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            return "content"
+        # `\\` escapes in bash and separates a path in PowerShell, where the segment reader would drop it
+        segments = [words for words, _sep in extract_segments(command if name == "Bash" else command.replace("\\", "/"))]
+        for words in segments:
+            k = _derive_program(words)
+            if (k is not None and _derive_basename(words[k]) in GIT_NAMES
+                    and _derive_git_subcommand(words[k + 1:])[0] in ORIENTATION_GIT_STATE):
+                return "state"
+        pointed = [" ".join(words) for words in segments]
+    else:
+        pointed = [tool_input[k] for k in ORIENTATION_PATH_KEYS if isinstance(tool_input.get(k), str)]
+    pointed = [text.replace("\\", "/") for text in pointed]
+    for cls, pattern in (("locate", ORIENTATION_LOCATE_RE), ("method", ORIENTATION_METHOD_RE)):
+        if any(pattern.search(text) for text in pointed):
+            return cls
+    return "content"
+
+
 # ---------------------------------------------------------------------------------- one record
 
 def _read_text(rec) -> str | None:
@@ -1229,6 +1269,22 @@ def read_transcript_notices(path, value) -> tuple:
     agents = _derive_agent_ids(items)
     return [{"call": tid if tid in agents else None, "class": cls, "labels": list(labels)}
             for _t, _src, tid, cls, labels in build_notice_rows(items)], cov
+
+
+def read_transcript_orientation(path) -> tuple:
+    """`(counts, coverage)` of the ONE transcript at `path`, no file beside it read (TOOL-dFurnishedOrders-10 S2):
+    each of ORIENTATION_CLASSES to the number of its tool calls `derive_orientation_class` puts there, zeros
+    included. A call written again under its own id, as a replayed record is, counts once."""
+    path = pathlib.Path(path)
+    tree = SessionTree(sid=path.stem, main=path)
+    cov, counts, seen = _build_coverage(tree), dict.fromkeys(ORIENTATION_CLASSES, 0), set()
+    for kind, tid, name, value in read_result_bytes(rec for *_at, rec in read_records(tree, cov)):
+        if kind != "use" or (isinstance(tid, str) and tid in seen):
+            continue
+        if isinstance(tid, str):
+            seen.add(tid)
+        counts[derive_orientation_class(name, value)] += 1
+    return counts, cov
 
 
 def build_usage(events) -> dict:

@@ -10868,6 +10868,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_metric_items",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_mint_authority",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -15563,6 +15568,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "cmd_orientation",
+      "kind": "function",
+      "file": "tools/runlog/runlog.py"
+    },
+    {
       "id": "cmd_placed_build",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -19583,6 +19593,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_metric_rows",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_minute",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -19824,6 +19839,11 @@
     },
     {
       "id": "derive_orient_stage",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_orientation_class",
       "kind": "function",
       "file": "tools/runlog/extract.py"
     },
@@ -25141,6 +25161,11 @@
       "id": "load_or_refuse",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "load_orientation_calls",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "load_overlay",
@@ -40998,6 +41023,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "read_transcript_orientation",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "read_transition",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -47116,6 +47146,11 @@
       "id": "resolve_build_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "resolve_build_ledger",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "resolve_cache_dir",
@@ -56553,6 +56588,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "run_runlog_verb",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "run_runtime_tool",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -61834,6 +61874,11 @@
     },
     {
       "id": "test_extract_orient",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_extract_orientation",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
     },
@@ -67451,6 +67496,11 @@
       "id": "write_role",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "write_role_metrics",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "write_role_plant",

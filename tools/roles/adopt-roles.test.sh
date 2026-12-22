@@ -196,7 +196,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +2 for arm 63's field-table cases (TOOL-dFurnishedOrders-31).
 # +5 for arm 57's subject-reads cases (TOOL-dFurnishedOrders-22).
 # +3 for arm 66 (TOOL-dFurnishedOrders-9).
-FLOOR_ASSERTIONS=360
+# +4 for arm 67 (TOOL-dFurnishedOrders-10).
+FLOOR_ASSERTIONS=364
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4785,6 +4786,70 @@ check_arm "arm 66 AC4 beside a loop kit the render is fresh and notes nothing un
 check_arm "arm 66 AC5 with no loop kit the render writes no block and leaves one note" \
    "$([[ $A66 == *'absent 1'* ]] && echo 1 || echo 0)"
 [ "$A66" = $'row 1\nsilent 1\nabsent 1' ] || printf '    %s\n' "${A66//$'\n'/$'\n'    }"
+
+# ---- arm 67 (TOOL-dFurnishedOrders-10 AC4 AC6 AC7): the role metrics `agents --write` keeps beside the ledger, over
+# ---- arm 9's session in a fixture whose git dir holds a planted answered-call record, two refused calls and one
+# ---- failed hook of the direct agent and one refused call of another. The slice prints `<case> <0|1>`:
+# ----   held     without `--write` the build folder gains nothing and one note counts the held rows and names --write
+# ----   rows     after two runs with `--write` the one metrics file holds the header and the agent's four answered
+# ----            rows once each, a zero included, under its role, `-` and the marker's task-sha, no row of the other agent
+# ----            and none of a source this fixture has no run-log kit to read, and the second run's note adds 0
+# ----   two      with a second metrics file beside it the verb exits 1 naming both
+# ----   unread   with the record gone no answered row is written and one note names the session's missing record
+# ---- The failing case, owed at the close and not observed in this suite by the pass that wrote it: METRIC_CLASSES
+# ---- without `refused`, under which rows prints 0. WHAT IT DOES NOT CHECK: the orientation counts, which the run-log
+# ---- kit's own selftest holds, and the notice rows.
+build_fixture; _rc67=$?
+A67S="$TMP_ROOT/s67/projects/p/67676767-6767-4767-8767-676767676767.jsonl"
+"$PY" -B -c "$A9_WRITE" "$FX" "$A67S" "$A9H" || _rc67=2
+A67=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys
+fx, kit, sess = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+hrel, folder = sys.argv[4], fx / sys.argv[5] / "builds/tFix/build"
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def run(*more):
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "agents", "--handoff", hrel, "--session", str(sess),
+                        *more], cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stderr
+def read_files():
+    return sorted(folder.glob("*-role-metrics.tsv"))
+me = "a0000000000000001"
+record = fx / ".git/gov/answered-calls" / (sess.stem + ".jsonl")
+record.parent.mkdir(parents=True)
+record.write_text("".join(json.dumps(dict(utc="t", agent_id=who, role="gov-builder", item="-", tool="Read",
+    verdict=verdict, anchor="a")) + "\n" for who, verdict in ((me, "refused"), (me, "refused"), (me, "hook-failed"),
+    ("a0000000000000009", "refused"))), encoding="utf-8", newline="\n")
+rc, err = run()
+say("held", rc == 0 and not folder.exists() and "4 metric row(s) held" in err and "--write" in err, (rc, err))
+first, second = run("--write"), run("--write")
+want = "".join("\t".join(row) + "\n" for row in [("role", "item", "task-sha", "agent", "class", "count"),
+    *(("gov-builder", "-", "1" * 12, me, cls, n) for cls, n in (("answered-refused", "2"), ("answered-warned", "0"),
+                                                               ("answered-recorded", "0"), ("hook-failed", "1")))])
+got = [p.read_bytes().decode("utf-8") for p in read_files()]
+say("rows", (first[0], second[0]) == (0, 0) and got == [want] and "-role-metrics.tsv: 0 row(s) added" in second[1],
+    (first, second, got))
+twin = folder / "2026-01-01-build-TOOL-tFix-1-role-metrics.tsv"
+twin.write_bytes(b"")
+rc, err = run("--write")
+say("two", rc == 1 and all(p.name in err for p in read_files()) and len(read_files()) == 2, (rc, err))
+for p in (*read_files(), record):
+    p.unlink()
+rc, err = run("--write")
+say("unread", rc == 0 and not read_files() and err.count("session %s has no answered-call record" % sess.stem) == 1, (rc, err))
+' "$FX" "$FX/$FXK" "$A67S" "$A9H" "$MR" 2>&1); A67=${A67//$'\r'/}
+check_arm "arm 67 AC7 without --write no metrics file is written and one note counts the held rows" \
+   "$([ "$_rc67" = 0 ] && [[ $A67 == *'held 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 67 AC4 AC6 the build's one metrics file holds the agent's answered rows once each after two runs" \
+   "$([[ $A67 == *'rows 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 67 AC6 two metrics files in one build refuse, naming both" \
+   "$([[ $A67 == *'two 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 67 AC4 with no answered-call record no answered row is written and a note names it" \
+   "$([[ $A67 == *'unread 1'* ]] && echo 1 || echo 0)"
+[ "$A67" = $'held 1\nrows 1\ntwo 1\nunread 1' ] || printf '    %s\n' "${A67//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

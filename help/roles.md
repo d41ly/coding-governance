@@ -396,6 +396,16 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   holds every agent of that build, in the order the lines were added. A run without it writes
   nothing, so a mid-pass call leaves your tree clean; pass `--write` only at a bookkeeping step,
   when no pass is running.
+- **The metrics file.** The same run adds each returned agent's counts to
+  `<memory root>/builds/<slug>/build/<date>-build-<unit id>-role-metrics.tsv`, a tab-separated table you can open
+  in a spreadsheet and sum by role or by item. Its classes say what the agent's calls were spent on: `state`,
+  reading git's state; `locate`, finding a record; `method`, reading a method document; `content`, everything
+  else. They also say how often the answered-call hook refused, warned on or recorded a call, or failed, and
+  how many `security` and `failure` notices the agent's return carried. A count of 0 means it was measured
+  and there were none; a missing row means it was not measured. A note on the run says why, except in two
+  cases: notices are not counted while `notices.record` is `none`, and an agent whose transcript file is gone
+  has no counts of its calls or notices. A note of `off-matrix` names a role
+  that worked on an item it is not declared to act in.
 - **The record.** So that a call reads only what the session added since the last one, the verb
   keeps one record per session file in `handoff-calls/` under the repository's git common dir, the
   `.git` folder every worktree shares. The folder may be deleted at any time: the next call reads

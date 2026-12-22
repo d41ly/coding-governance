@@ -19,6 +19,7 @@
     python <this kit>/runlog.py memory --fixture --plant <case>
     python <this kit>/runlog.py read-paths < <command>
     python <this kit>/runlog.py notices --transcript <file> --json
+    python <this kit>/runlog.py orientation --transcript <file> --json
 
 `check-records` is the schema leg (TOOL-dLoggedFlight-10): it grades every committed run record's
 STAGED bytes against the closed schema and every tracked run's start and window from git alone, prints
@@ -57,6 +58,10 @@ the policy key `notices.record` read in the repository it runs in, so nothing pr
 `none`. `call` is the tool-use id of the agent call the return came back from, else null. It reads that file
 alone, writes nothing and exits 0, or 2 when the path names no readable file. An unread policy key and a
 servers attachment that does not read are each one stderr line opening `runlog: `, and change no status.
+`orientation` prints one JSON object, how many tool calls of one transcript were spent on each class of
+`extract.ORIENTATION_CLASSES`, zeros included: `state`, `locate`, `method` and `content`
+(TOOL-dFurnishedOrders-10). It reads that file alone, writes nothing and exits 0, or 2 when the path names no
+readable file.
 `extract` holds each stored session's `notice` events to the same key, read once per run.
 `model` joins one run's sources into the run model and prints it, the whole JSON with `--json`, and
 writes a local copy beside the extracts; it exits 2 when the build has no committed run-state file or
@@ -463,6 +468,19 @@ def cmd_notices(args) -> int:
     return 0
 
 
+def cmd_orientation(args) -> int:
+    path = pathlib.Path(args.transcript)
+    if not path.is_file():
+        print(f"runlog: orientation {path.as_posix()} names no file", file=sys.stderr)
+        return 2
+    counts, cov = ex.read_transcript_orientation(path)
+    if cov["unreadable"]:
+        print(f"runlog: orientation {path.as_posix()} could not be read", file=sys.stderr)
+        return 2
+    print(json.dumps(counts))
+    return 0
+
+
 def cmd_narration(args) -> int:
     t_from, t_to = ex.parse_time(args.t_from), ex.parse_time(args.t_to)
     if t_from is None or t_to is None:
@@ -752,9 +770,15 @@ def main(argv=None) -> int:
                          "admits them; writes nothing")
     pno.add_argument("--transcript", required=True, help="one transcript .jsonl, a session's or an agent's")
     pno.add_argument("--json", action="store_true", required=True, help="one JSON object per notice, the one form")
+    por = sub.add_parser("orientation", help="print how many tool calls of one transcript went to each orientation "
+                         "class; writes nothing")
+    por.add_argument("--transcript", required=True, help="one transcript .jsonl, a session's or an agent's")
+    por.add_argument("--json", action="store_true", required=True, help="one JSON object, the one form")
     args = ap.parse_args(argv)
     if args.cmd == "notices":
         return cmd_notices(args)
+    if args.cmd == "orientation":
+        return cmd_orientation(args)
     if args.cmd == "read-paths":   # TOOL-dLinkedLibrary-52 S51: the one definition of a shell read, as a verb
         sys.stdout.write("".join(p + "\n" for p in ex.derive_read_paths(sys.stdin.read())))
         return 0

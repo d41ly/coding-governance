@@ -569,7 +569,11 @@ from collections import Counter  # noqa: E402
 # scenario extracted under each value and the servers field that does not read (AC4), the `notices` verb's rows,
 # its unread key and its absent file, and the stored session. Its decoy checks move it by 3.
 # 10 + 3 = 13
-ASSERTION_FLOOR = 1772
+# RAISED 1772 -> 1779 by TOOL-dFurnishedOrders-10, the orientation class: ONE new arm with 4 checks,
+# `test_extract_orientation`'s rows, its closed list both ways, the `orientation` verb over the same calls as one
+# transcript, and its absent file. Its decoy checks move it by 3.
+# 4 + 3 = 7
+ASSERTION_FLOOR = 1779
 
 PASS = []
 FAIL = []
@@ -2865,6 +2869,46 @@ def test_extract_notices():
     check("extract notices S3: the extract verb stores the session with the notices the repository's key admits",
           [e["class"] for e in read_store_json(base / "store", sid).get("events", []) if e["kind"] == "notice"],
           [cls for cls, _labels, _call in want[every]])
+
+
+def test_extract_orientation():
+    """TOOL-dFurnishedOrders-10 AC1: a call per branch the orientation class is decided on, the git subcommands,
+    each alternation and `content`, with the near misses that are pointed nowhere, a body and a heredoc naming a
+    locating file; ORIENTATION_CLASSES held to those rows both ways; and the `orientation` verb counting them as one
+    transcript, a call written twice under its id once. WHAT THIS DOES NOT CHECK: that the alternations still equal
+    the baseline instrument's, which lives in a record this kit does not ship."""
+    shell = {"state": ("cd /x && git -C /x status --short", "make; git log -1 | cat",
+                       *("git " + sub for sub in sorted(rx.ORIENTATION_GIT_STATE))),
+             "locate": ("python gen_build_index.py --asks", "ls memory/builds"),
+             "content": ("cat <<E\nBACKLOG\nE", "git commit -m status", "")}
+    rows = [*((cls, ("Bash", {"command": c})) for cls, commands in shell.items() for c in commands),
+            ("state", ("PowerShell", {"command": "git worktree list"})),
+            *(("locate", ("Read", {"file_path": p})) for p in (
+                "C:\\r\\memory\\LIVE.md", "memory/builds/aFix/README.md", "memory/ledger/2026-01.md", "memory/plan/x.md")),
+            *(("locate", ("Grep", {"pattern": p, "path": "."})) for p in ("BACKLOG", "ASKS")),
+            ("locate", ("PowerShell", {"command": "ls memory\\builds"})),
+            *(("method", ("Read", {"file_path": p})) for p in (
+                "memory/guides/BUILD-METHOD.md", "memory/TEMPLATE-SPEC.md", "memory/HYGIENE.md", "AGENTS.md", "CLAUDE.md",
+                "x-agents.template.md", "s/SKILL.md", "s/SKILL.template.md", "memory/DECISIONS.md",
+                ".claude/rules/x.md", ".claude/agents/x.md")),
+            ("content", ("Read", {"file_path": "src/app.py"})), ("content", ("Workflow", {"scriptPath": "AGENTS.md"})),
+            ("content", ("Write", {"file_path": "a.md", "content": "see LIVE.md"}))]
+    check("extract orientation AC1: each planted call is classed where it is pointed",
+          [(row, got) for row in rows if (got := rx.derive_orientation_class(*row[1])) != row[0]], [])
+    check("extract orientation AC1: the rows produce every orientation class, and nothing else",
+          sorted({cls for cls, _call in rows}), sorted(rx.ORIENTATION_CLASSES))
+    base, projects = build_projects("runlog-orientation-")
+    calls = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"toolu_o{i}", "name": name,
+                                                            "input": given}]}}
+             for i, (_cls, (name, given)) in enumerate(rows)]
+    path, env = projects / FIXTURE_PROJECT / "agent-o.jsonl", build_arm_env(base)
+    write_transcript_lines(path, [*calls, calls[0]])
+    r = run_runlog(["orientation", "--transcript", str(path), "--json"], base, env)
+    check("extract orientation S2: the orientation verb prints one count per class over one transcript, a repeated "
+          "call once", (r.returncode, json.loads(r.stdout or "null")),
+          (0, {cls: sum(row[0] == cls for row in rows) for cls in rx.ORIENTATION_CLASSES}))
+    r = run_runlog(["orientation", "--transcript", str(base / "absent.jsonl"), "--json"], base, env)
+    check("extract orientation S2: a transcript path naming no file exits 2", (r.returncode, r.stdout), (2, ""))
 
 
 def test_extract_ac10_members():

@@ -613,6 +613,26 @@ on their first line, and it is re-derived on every write. The build is the marke
 `Workflow` call's `slug`, else the session card's last `## route`. A build with no folder or no
 specced id writes nothing and says why.
 
+**The metrics** (TOOL-dFurnishedOrders-10). At the same step `write_role_metrics` adds each returned agent whose
+role the role index holds to the build's one `<date>-build-<id>-role-metrics.tsv` beside the ledger, found and
+named by the ledger's rule, `resolve_build_ledger`. After a header line, one tab-separated row reads
+`role · item · task-sha · agent · class · count`, `item` and `task-sha` from the handoff's marker, each `-` where it
+carries none, as for a harness agent. A row is added once per `agent · class` and never edited. The classes are
+closed, `METRIC_CLASSES`, and come from three sources:
+
+| Classes | Counted from |
+|---|---|
+| `state`, `locate`, `method`, `content` | the agent's tool calls, as the run-log kit's `runlog.py orientation` classes them |
+| `answered-refused`, `answered-warned`, `answered-recorded`, `hook-failed` | the answered-call hook's record of the session, through `roles_lib.read_answered_calls` |
+| `notice-security`, `notice-failure` | the notices on the agent's `returned` line, where `notices.record` admits them |
+
+The rows of a source are written together, zeros included, and only where that source was read for the agent, so
+a missing row means "not measured" and never "none". A later `--write` that reads the source adds them. Why a source
+went unread is one `handoff: note —` line; `notices.record` at `none`, and an agent with no transcript file, leave
+none. Each `role · item` pair is looked up
+in the matrix `loop_items.py matrix --json` prints: a pair that is no cell is written and noted `off-matrix`, and
+with no loop kit the note reads `matrix unarmed`. Not checked: that a row's count was right when it was added.
+
 **The record** (TOOL-aTrimmedWait-7). The verb keeps what it parsed from the session file in one
 JSON record per file, `<git-common-dir>/handoff-calls/<first 16 hex of sha256 of the file's resolved
 path>.json`, holding `handoff.py`'s own sha256, the resolved path, the bytes consumed, the sha256 of
@@ -626,7 +646,7 @@ hash and parser hash, whose calls are trusted as the transcript's own lines are,
 rewritten so its consumed bytes keep their sha256.
 
 Exit 0 on lines printed, notes or none; 1 on a refusal: no marker in the handoff, no matching call,
-no run journal, a missing shape, an underived placeholder, or two ledgers in one build. Exit 2 with
+no run journal, a missing shape, an underived placeholder, or two ledgers or metrics files in one build. Exit 2 with
 no repository, `MEMORY_ROOT`, `CHARTER`, session file or `.claude/roles.json`.
 
 ## The return check
