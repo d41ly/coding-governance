@@ -265,3 +265,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-22T16:31:24Z draw · re-dispatch · TOOL-dFurnishedOrders-23 · 42/124 · 20261222T163124Z-4b6b66
 
 2026-12-22T16:31:24Z dispatch · item 806c87f7 TOOL-dFurnishedOrders-23 · reason tools/roles/README.md tools/run-gates/selftest-budgets.txt memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-23-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-6-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md tools/roles/answered-calls.js tools/roles/answered-calls.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-22T16:43:50Z dispatch · item f611b895 TOOL-dFurnishedOrders-9 · reason tools/loop/loop_items.py tools/roles/roles_lib.py tools/roles/kit.toml tools/roles/README.md tools/roles/adopt-roles.test.sh .claude/agents help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md .claude/roles.json
+
+2026-12-22T16:43:53Z brief · item TOOL-dFurnishedOrders-9 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
