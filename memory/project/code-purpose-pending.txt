@@ -3640,6 +3640,7 @@ tools/roles/handoff.py::print_agent_lines.resolve_repo_path	none	1	a052fc6b1c3de
 tools/roles/handoff.py::print_roster.derive_rank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::print_shape_line.render_group	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/roles/handoff.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/handoff.py::read_order_problems.render_absent	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
 tools/roles/handoff.py::render_shape_line.render_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5398,6 +5399,7 @@ tools/unattended/unattended.sh::read_claim_ref	none	1	a052fc6b1c3de8f630a8aa83d1
 tools/unattended/unattended.sh::read_derived_phase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_exhausted_ending	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_gates_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::read_gov_namespace	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
 tools/unattended/unattended.sh::read_landed_observation	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_paid_leg	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.sh::read_pinned_base	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5471,6 +5473,7 @@ tools/unattended/unattended.test.sh::add_feed_event	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/unattended.test.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_lease_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_overlap_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::add_problem_record	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
 tools/unattended/unattended.test.sh::add_wave_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::arm_claim_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::askconf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5628,6 +5631,7 @@ tools/unattended/unattended.test.sh::run_notice_arm	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/unattended.test.sh::run_notice_hook	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_pl	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_pl_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_problems_arm	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
 tools/unattended/unattended.test.sh::run_proc	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_register_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_render_helper.resolve_index_generator	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
