@@ -46,8 +46,8 @@ brief as inputs and the question `Build unit 25 from its spec.`
 - AC10 — owed after the pass: `--part pointer` lines spawned for real by the main loop, whose agent's transcript must show a
   read of the prompt file before any other tool call, and whose record under `.git/return-check/` must hold no
   defect. A builder cannot spawn.
-- seen-red — `spawn-guard self-test` — red `c5e672ba34` — green `c5e672ba34` — the pointer comparison cut from `checkHandoffSpawn`, which admits the five changed prompts, and the hook at `0ca044ccbe`, which refuses the two admitted ones; by a direct probe over the suite's own variants, the suite itself not run
-- seen-red — `roles adopter self-test` — red `c5e672ba34` — green `c5e672ba34` — the pointer line's number moved by one, which the guard then refuses; by a direct probe of the renderer's line through the guard, the suite itself not run
+- seen-red — `spawn-guard self-test` — red `1fd9b201bc` — green `1fd9b201bc` — the pointer comparison cut from `checkHandoffSpawn`, which admits the five changed prompts, and the hook at `0ca044ccbe`, which refuses the two admitted ones; by a direct probe over the suite's own variants, the suite itself not run
+- seen-red — `roles adopter self-test` — red `1fd9b201bc` — green `1fd9b201bc` — the pointer line's number moved by one, which the guard then refuses; by a direct probe of the renderer's line through the guard, the suite itself not run
 
 **The new arms, owed RED-first at the close.** What the pass observed in their place:
 

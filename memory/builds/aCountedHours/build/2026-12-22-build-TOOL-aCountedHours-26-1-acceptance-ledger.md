@@ -38,7 +38,7 @@ tools/roles/handoff.py` and `--read TOOL-aCountedHours-25`.
   the role with the lines returned, and the guard's refusal of an unframed builder names that route before `--framed-by`.
 - AC10 — owed after the pass: `gov-prompt-writer` rendered and spawned for real by the main loop, then the role
   spawned with the lines it returned, on one `handoff.py render` by the main session. A builder cannot spawn.
-- seen-red — `roles render selftest` — red `c5e672ba34` — green `c5e672ba34` — `check_framing_return` with its template grade cut, then with its authored-line rule cut, each redding arm 24
+- seen-red — `roles render selftest` — red `1fd9b201bc` — green `1fd9b201bc` — `check_framing_return` with its template grade cut, then with its authored-line rule cut, each redding arm 24
 
 **The new arms, owed RED-first at the close.** What the pass observed in their place:
 

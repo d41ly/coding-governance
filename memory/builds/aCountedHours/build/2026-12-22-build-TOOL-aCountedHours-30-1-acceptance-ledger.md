@@ -32,8 +32,8 @@ Three deviations are recorded beside this file.
   six raises of `print_framed_spawn` were reached.
 - AC12 — `derive_destination_args` — `gov-tester` recorded `question` and `gov-builder` did not, and neither recorded
   `allowance`. `grep -c` of the old README words printed 0.
-- seen-red — `roles render selftest` — red `c5e672ba34` — green `c5e672ba34` — twenty-three cuts in a copy of the tree, one per break the spec's section 6 names but a stale render, each redding its arm of 24, 25, 27, 28 or 29
-- seen-red — `spawn-guard self-test` — red `c5e672ba34` — green `c5e672ba34` — the headed and headingless variants swapped, and the hook at `664cedad59`, which prints neither command with its flag; by a direct probe, the suite itself not run
+- seen-red — `roles render selftest` — red `1fd9b201bc` — green `1fd9b201bc` — twenty-three cuts in a copy of the tree, one per break the spec's section 6 names but a stale render, each redding its arm of 24, 25, 27, 28 or 29
+- seen-red — `spawn-guard self-test` — red `1fd9b201bc` — green `1fd9b201bc` — the headed and headingless variants swapped, and the hook at `c12a8a7a22`, which prints neither command with its flag; by a direct probe, the suite itself not run
 
 **The new arms, owed RED-first at the close.** The pass saw each cut below red its arm in the copy:
 

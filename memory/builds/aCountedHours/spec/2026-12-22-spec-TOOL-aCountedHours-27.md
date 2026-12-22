@@ -12,6 +12,7 @@
 | [2026-12-22-build-TOOL-aCountedHours-27-deviation-11.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-11.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-27-deviation-8.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-8.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-27-deviation-9.md](../build/2026-12-22-build-TOOL-aCountedHours-27-deviation-9.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-27-red-fix-2.md](../build/2026-12-22-build-TOOL-aCountedHours-27-red-fix-2.md) | red-fix | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-25-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-25-brief.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-fold.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-fold.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-33 |
 | [2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1.md](../reviews/2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1.md) | diff-review | TOOL-aCountedHours-25 TOOL-aCountedHours-26 |

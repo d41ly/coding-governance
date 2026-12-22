@@ -71,7 +71,7 @@ none
 | `opts.words` is passed by the frame caller's walk alone | `tools/hooks/scratch-guard.js#scanHandoffCalls` |
 | The closed-arms check passes an arm on any one refusal | `tools/hooks/scratch-guard.test.sh#check_closed_arms` |
 
-A draft was built in the scratchpad on a copy of the hook at `73a6c6f8`, on 2026-12-22. It gave every verdict that
+A draft was built in the scratchpad on a copy of the hook at `1c2b83e7`, on 2026-12-22. It gave every verdict that
 AC1 to AC8 ask for. The draft is no part of the tree, and the builder writes its own.
 
 ### Which rule closes which item
@@ -151,7 +151,7 @@ way. A `$( )` is one word already, and its text is walked.
 
 ### What the replay showed
 
-The draft and the hook at `73a6c6f8` were run over the shell commands in this machine's transcripts of this
+The draft and the hook at `1c2b83e7` were run over the shell commands in this machine's transcripts of this
 repository, on 2026-12-22. These figures are PINNED at that run.
 
 | Measure | Count |
@@ -347,14 +347,14 @@ session and `gov-builder`. "Refused" is a `deny` from `checkFrameCaller`, and "a
 - **AC2** — When both callers run each command of the second table below, and the `SG26_NEAR` rows of section 4,
   `checkFrameCaller` returns null.
   Red when: any word that spells a runner counts, or a `case` pattern's `)` ends the substitution.
-- **AC3** — When a probe runs every row that `SG26_FORMS`, `SG26_NEAR` and `SG31_QUOTES` hold at `73a6c6f8`, and
+- **AC3** — When a probe runs every row that `SG26_FORMS`, `SG26_NEAR` and `SG31_QUOTES` hold at `1c2b83e7`, and
   `xargs <runner> -c "<call>"` for the 18 runners, `checkFrameCaller` gives each the verdict its table names.
   Red when: the command option is asked of a runner that heads its command.
 - **AC4** — When either caller runs a call in a command that both readings leave open, `checkFrameCaller` returns a
   `deny` holding `is left open`. Where one reading alone ends open and neither holds a call, it returns null.
   Red when: the wrapper adds the open entry where any one reading holds it.
 - **AC5** — When a probe replays the recorded shell commands of this machine's transcripts of this repository through
-  the hook at `73a6c6f8` and the built one, each command admitted before and refused now is a real call. Each command
+  the hook at `1c2b83e7` and the built one, each command admitted before and refused now is a real call. Each command
   refused before and admitted now is listed and judged in the ledger.
   Red when: a reading finds a call in the text of daily work.
   cost: about 20 seconds (PINNED 2026-12-22).
@@ -363,7 +363,7 @@ session and `gov-builder`. "Refused" is a `deny` from `checkFrameCaller`, and "a
 - **AC6** — When a probe cuts each branch of the third table below in a copy of the hook, one at a time, at least one
   row of `SG31_QUOTES`, `SG26_FORMS` or `SG26_NEAR` changes its verdict.
   Red when: a row that alone holds a branch is dropped.
-- **AC7** — When a probe loads the hook at `73a6c6f8` and the built one, `buildCommandView`, and `scanCommandHeads`
+- **AC7** — When a probe loads the hook at `1c2b83e7` and the built one, `buildCommandView`, and `scanCommandHeads`
   with no `words`, give equal answers over every suite row of AC1 to AC3, in both tools.
   Red when: a change acts without `opts.words`.
 - **AC8** — When the program of `check_closed_arms` runs over `tools/hooks/scratch-guard.js`, it prints one passing row
@@ -417,8 +417,8 @@ The bar runs once, at the close. No pass runs a suite.
 
 `scratch-guard self-test` · `memory hygiene` · `lexicon naming predicates` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `policy fixtures` · `recall floor` · `recall floor arms`
 
-New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC4 AC6 · the new rows of `SG31_QUOTES` and `SG26_FORMS`; staged by the hook at `73a6c6f8`, which admits the hidden ones, and for the rest by the cut of AC6 each one holds; the row `iex “F”` by a fold of the view alone · FLOOR_ASSERTIONS up by 93
-New arm: tools/hooks/scratch-guard.test.sh · covers AC2 AC6 · the new rows of `SG26_NEAR`; staged by the hook at `73a6c6f8` for M1, M2 and M3, and for the rest by the cut of AC6 each one holds · FLOOR_ASSERTIONS up by 46
+New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC4 AC6 · the new rows of `SG31_QUOTES` and `SG26_FORMS`; staged by the hook at `1c2b83e7`, which admits the hidden ones, and for the rest by the cut of AC6 each one holds; the row `iex “F”` by a fold of the view alone · FLOOR_ASSERTIONS up by 93
+New arm: tools/hooks/scratch-guard.test.sh · covers AC2 AC6 · the new rows of `SG26_NEAR`; staged by the hook at `1c2b83e7` for M1, M2 and M3, and for the rest by the cut of AC6 each one holds · FLOOR_ASSERTIONS up by 46
 New arm: tools/hooks/scratch-guard.test.sh · covers AC8 · the callers and the texts of `check_closed_arms`; staged by the frame catch and the `runFreeAction` catch narrowed by `agent_type`, then by the role-gate and write-gate keys swapped · none
 
 ## 8. Open questions

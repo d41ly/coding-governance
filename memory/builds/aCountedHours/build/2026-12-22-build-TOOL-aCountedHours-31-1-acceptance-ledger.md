@@ -31,8 +31,8 @@ replays the recorded commands, and a Python program calls arm 28. Three deviatio
 - AC11 — `scanHandoffCalls` — over 101,739 distinct commands, 1,542 naming the script and a verb, none was admitted
   before and refused now, and 3 were freed (PINNED 2026-12-22). Eight read as open, none of them naming the script. The
   replay took 15 seconds (PINNED 2026-12-22).
-- seen-red — `scratch-guard self-test` — red `498bd91546` — green `498bd91546` — fourteen cuts of `scratch-guard.js` in a copy of the kit, each redding at least one payload of the new rows, the unbroken copy redding none; by a direct probe of those payloads, the suite itself not run
-- seen-red — `roles render selftest` — red `498bd91546` — green `498bd91546` — two cuts of `render_spec_drift`, its tail dropped and its own list unbounded, each redding arm 28
+- seen-red — `scratch-guard self-test` — red `3cf8c57999` — green `3cf8c57999` — fourteen cuts of `scratch-guard.js` in a copy of the kit, each redding at least one payload of the new rows, the unbroken copy redding none; by a direct probe of those payloads, the suite itself not run
+- seen-red — `roles render selftest` — red `3cf8c57999` — green `3cf8c57999` — two cuts of `render_spec_drift`, its tail dropped and its own list unbounded, each redding arm 28
 
 **The new arms, seen red.** The pass saw each cut below red its rows, in a copy of the hook, and the main loop repeated them:
 
