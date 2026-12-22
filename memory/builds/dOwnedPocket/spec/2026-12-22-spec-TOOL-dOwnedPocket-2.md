@@ -1,11 +1,14 @@
 # TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term
 
-**Status:** INPROGRESS · rev-1 · 2026-12-22 · node d · Tier-2 · base 7f73595e · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 7f73595e · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1.md](../build/2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1.md) | deviation | — |
+| [2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md](../build/2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md) | log | — |
 

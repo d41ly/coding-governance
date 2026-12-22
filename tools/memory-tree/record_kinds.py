@@ -195,7 +195,7 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
 
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
 from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
-from tree_lib import read_blobs_at  # noqa: E402  the kit's one `<rev>:<path>` reader (TOOL-dOwnedPocket-1)
+from tree_lib import read_batch_objects  # noqa: E402  the kit's one `git cat-file --batch` parser, kinds reported (TOOL-dOwnedPocket-2)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -296,9 +296,14 @@ def resolve_prefix(spelled: str, tool_rel: str) -> str:
 
 
 def run_git(root, *args: str) -> subprocess.CompletedProcess:
-    """`git -C <root> <args>`, UTF-8 text, never raising on a non-zero exit."""
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=120)
+    """`git -C <root> <args>`, UTF-8 text, never raising on a non-zero exit. A timeout is exit 124 with the timeout
+    named on stderr and no output, any partial answer dropped, so every caller's non-zero path is its timeout path
+    (TOOL-dOwnedPocket-2 S2)."""
+    argv = ["git", "-C", str(root), *args]
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    except subprocess.TimeoutExpired as e:
+        return subprocess.CompletedProcess(argv, 124, "", f"git {' '.join(args)} timed out after {e.timeout} s")
 
 
 def read_tracked(root, pattern: str) -> list[str]:
@@ -1250,23 +1255,32 @@ def read_branch_pockets(root, kit_rel: str, entries: list[str]) -> tuple[dict, l
     working-tree row matches. Every local branch's committed registry is read in one batch; a branch none of whose
     segments matches an entry is dropped, and each other's ADDED segments are those its registry declares and the
     registry at its merge-base with HEAD does not: every one where that registry is absent or the two share no
-    history (`git merge-base` exits 1), none where it does not parse or `git merge-base` exits otherwise. An entry
-    an added segment matches is that branch's. `lines` is `branches · <r> read · <k> merge-base(s)`, or
-    `branches unread: <why>` with no pair where git refuses the read: fail closed, so the arm reds as before."""
+    history (`git merge-base` exits 1), none where it is not a blob, is not UTF-8 or does not parse, or where
+    `git merge-base` exits otherwise; only a registry the merge-base does not hold counts as absent
+    (TOOL-dOwnedPocket-2 S1). An entry an added segment matches is that branch's. `lines` is
+    `branches · <r> read · <k> merge-base(s)`, or `branches unread: <why>` with no pair where git refuses or cannot
+    start the branch listing or a batch read, times out on the listing, or where the registry's path holds a line
+    break: fail closed, so the arm reds as before."""
     reg_rel = f"{kit_rel}/{REGISTRY}"
-    p = run_git(root, "for-each-ref", "--format=%(refname)", "refs/heads")
-    if p.returncode != 0:
-        return {}, [f"pocket · branches unread: git for-each-ref refused: {p.stderr.strip()}"]
-    refs = [ln for ln in p.stdout.splitlines() if ln.strip()]
+    if "\n" in reg_rel or "\r" in reg_rel:   # a batch name holding a line break is the caller's to keep out
+        return {}, [f"pocket · branches unread: the registry's path {reg_rel!r} holds a line break"]
 
-    def derive_blob_segments(blobs, rev):   # an absent registry declares nothing, one that does not parse None
+    def derive_blob_segments(kind, body):   # an absent registry declares nothing; an unreadable one None
+        if kind is None:
+            return []
+        if kind != "blob":
+            return None
         try:
-            return derive_pocket_segments(parse_record_kinds(blobs[(rev, reg_rel)] or ""))
-        except RecordKindsError:
+            return derive_pocket_segments(parse_record_kinds(body.decode("utf-8")))
+        except (UnicodeDecodeError, RecordKindsError):
             return None
     try:
-        blobs = read_blobs_at(root, [(ref, reg_rel) for ref in refs])
-        declared = {ref: derive_blob_segments(blobs, ref) or [] for ref in refs}
+        p = run_git(root, "for-each-ref", "--format=%(refname)", "refs/heads")
+        if p.returncode != 0:
+            return {}, [f"pocket · branches unread: git for-each-ref refused: {p.stderr.strip()}"]
+        refs = [ln for ln in p.stdout.splitlines() if ln.strip()]
+        tips = {name: (kind, body) for name, kind, body in read_batch_objects(root, [f"{ref}:{reg_rel}" for ref in refs])}
+        declared = {ref: derive_blob_segments(*tips[f"{ref}:{reg_rel}"]) or [] for ref in refs}
         bases, merge_bases = {}, 0
         for ref in refs:   # one `git merge-base` per branch whose segments match an entry
             if not any(fnmatch.fnmatchcase(e, seg) for _n, seg in declared[ref] for e in entries):
@@ -1275,13 +1289,14 @@ def read_branch_pockets(root, kit_rel: str, entries: list[str]) -> tuple[dict, l
             merge_bases += 1
             if mb.returncode in (0, 1):   # 1: no shared history, so nothing is subtracted
                 bases[ref] = mb.stdout.strip() if mb.returncode == 0 else None
-        base_blobs = read_blobs_at(root, [(sha, reg_rel) for sha in bases.values() if sha])
+        base_blobs = {name: (kind, body) for name, kind, body in
+                      read_batch_objects(root, dict.fromkeys(f"{sha}:{reg_rel}" for sha in bases.values() if sha))}
     except OSError as e:
         return {}, [f"pocket · branches unread: {e}"]
     pairs: dict = {}
     for ref, sha in bases.items():
-        base = derive_blob_segments(base_blobs, sha) if sha else []
-        if base is None:   # a merge-base registry that does not parse adds nothing
+        base = derive_blob_segments(*base_blobs[f"{sha}:{reg_rel}"]) if sha else []
+        if base is None:   # a merge-base registry that is not a blob, is not UTF-8 or does not parse adds nothing
             continue
         added = {seg for _n, seg in declared[ref]} - {seg for _n, seg in base}
         for name, seg in declared[ref]:
@@ -2268,11 +2283,25 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
           "form-generated", "claims-unknown", "claims-on-spec", "writer-gone", "pocket-foreign", "pocket-owned",
-          "pocket-lingering")
-#: TOOL-dOwnedPocket-1 S4: each pocket plant's entries of the fixture's common dir, the three branch plants'
-#: among them, each made after the plant's last commit
+          "pocket-lingering", "pocket-base-absent", "pocket-base-not-utf8", "pocket-base-not-blob",
+          "pocket-base-not-toml", "pocket-orphan", "pocket-refs-unstartable", "pocket-base-refused",
+          "pocket-base-timeout")
+#: TOOL-dOwnedPocket-2 S3: each merge-base plant's registry at branch b's fork point, `(path suffix, bytes)`: the
+#: bytes appended to the green registry's, or the whole file at the suffix under the registry's path, which
+#: makes that path a directory; None removes the registry
+FIXTURE_BASE_BREAKS = {"pocket-base-absent": ("", None), "pocket-base-not-utf8": ("", b"\n# \xff\n"),
+                       "pocket-base-not-blob": ("/held.txt", b"a file where the registry was\n"),
+                       "pocket-base-not-toml": ("", b"\n[[record-kind\n")}
+#: TOOL-dOwnedPocket-2 S5: each fault plant's `(argv head, fault)`, the fault planted beneath `run_git` on the
+#: pocket arm's own git call while the fixture's check runs (`build_git_fault`)
+FIXTURE_GIT_FAULTS = {"pocket-refs-unstartable": (("for-each-ref", "--format=%(refname)", "refs/heads"), "unstartable"),
+                      "pocket-base-refused": (("merge-base", "HEAD"), "refused"),
+                      "pocket-base-timeout": (("merge-base", "HEAD"), "timeout")}
+#: TOOL-dOwnedPocket-1 S4: each pocket plant's entries of the fixture's common dir, the branch plants' among
+#: them, each made after the plant's last commit
 FIXTURE_POCKETS = {"pocket-stray": ("stray",), "pocket-registered": ("stray",), "pocket-foreign": ("foreign",),
-                   "pocket-owned": ("foreign", "owned"), "pocket-lingering": ("gone",)}
+                   "pocket-owned": ("foreign", "owned"), "pocket-lingering": ("gone",),
+                   **{p: ("foreign",) for p in (*FIXTURE_BASE_BREAKS, "pocket-orphan", *FIXTURE_GIT_FAULTS)}}
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2360,6 +2389,24 @@ def write_fixture_commit(tmp, message: str) -> None:
             raise RecordKindsError(f"the fixture's git {verb} refused: {p.stderr.strip()}")
 
 
+def build_git_fault(real_run, argv_head, fault: str):
+    """A stand-in for `subprocess.run` (TOOL-dOwnedPocket-2 S5): a call whose argv opens `git -C <root>` followed
+    by `argv_head` meets `fault`, `unstartable` raising OSError, `refused` returning exit 128 with a planted
+    stderr and `timeout` raising `subprocess.TimeoutExpired`; every other call goes to `real_run`."""
+    head = list(argv_head)
+
+    def run_faulted(argv, *args, **kwargs):
+        argv = list(argv)
+        if argv[:2] != ["git", "-C"] or argv[3:3 + len(head)] != head:
+            return real_run(argv, *args, **kwargs)
+        if fault == "unstartable":
+            raise OSError(f"planted: {' '.join(head)} could not start")
+        if fault == "timeout":
+            raise subprocess.TimeoutExpired(argv, kwargs.get("timeout"))
+        return subprocess.CompletedProcess(argv, 128, "", "fatal: planted refusal")
+    return run_faulted
+
+
 def build_fixture(tmp, plant: str | None = None):
     """A throwaway repository at `tmp` laid out as this kit's own tree: a five-row registry, a two-leg
     manifest, a govkit registry holding the legacy ledger's table, its home, a gap register and records,
@@ -2379,10 +2426,10 @@ def build_fixture(tmp, plant: str | None = None):
     build = f"memory/builds/{FIXTURE_BUILD}/build"
     unit = f"TOOL-{FIXTURE_BUILD}-1"
 
-    def write_fixture_file(rel, text):
+    def write_fixture_file(rel, text):   # `text` a str, or bytes written as they are
         p = tmp / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(text.encode("utf-8"))
+        p.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
 
     def derive_sibling_rel(kit, name):   # spelled in parts: the install-prefix ban reads a kit path
         return "/".join(x for x in (tool_rel, kit, name) if x)
@@ -2570,22 +2617,42 @@ def build_fixture(tmp, plant: str | None = None):
     if p.returncode != 0:
         raise RecordKindsError(f"the fixture's git init refused: {p.stderr.strip()}")
     write_fixture_commit(tmp, f"record-kinds fixture: {plant or 'green'}")
-    if plant in ("pocket-foreign", "pocket-owned", "pocket-lingering"):   # TOOL-dOwnedPocket-1 S4: a second branch, b
-        reg_rel, lingering = f"{kit_rel}/{REGISTRY}", plant == "pocket-lingering"
-        # each step: the branch to check out first (None stays), the file and text it writes, the commit's words;
-        # pocket-lingering's main adds `gone`, b forks there and commits one unrelated file, and main removes `gone`,
-        # its registry the green bytes again; the other two plants' b adds `foreign`
-        steps = ([(None, reg_rel, registry + "\n" + render_row(pocket_rows["gone"]), "main adds row gone"),
-                  (["-b", "b"], "unrelated.txt", "b's own file\n", "b commits one unrelated file"),
-                  (["main"], reg_rel, registry, "main removes row gone")] if lingering else
-                 [(["-b", "b"], reg_rel, registry + "\n" + render_row(pocket_rows["foreign"]), "b adds row foreign")])
+    if plant in ("pocket-foreign", "pocket-owned", "pocket-lingering", "pocket-orphan", *FIXTURE_BASE_BREAKS,
+                 *FIXTURE_GIT_FAULTS):   # TOOL-dOwnedPocket-1 S4: a second branch, b
+        reg_rel = f"{kit_rel}/{REGISTRY}"
+        foreign = registry + "\n" + render_row(pocket_rows["foreign"])
+        # each step: the branch to check out first (None stays), the file and text it writes (None removes it), the
+        # commit's words. pocket-lingering's main adds `gone`, b forks there and commits one unrelated file, and main
+        # removes `gone`, its registry the green bytes again. A merge-base plant's main puts the registry in its
+        # FIXTURE_BASE_BREAKS state, b forks there and adds `foreign`, and main writes the green bytes back
+        # (TOOL-dOwnedPocket-2 S3). pocket-orphan's b shares no history with main (S4); every other plant's b adds
+        # `foreign`, the fault plants' as pocket-foreign's
+        if plant == "pocket-lingering":
+            steps = [(None, reg_rel, registry + "\n" + render_row(pocket_rows["gone"]), "main adds row gone"),
+                     (["-b", "b"], "unrelated.txt", "b's own file\n", "b commits one unrelated file"),
+                     (["main"], reg_rel, registry, "main removes row gone")]
+        elif plant in FIXTURE_BASE_BREAKS:
+            suffix, tail = FIXTURE_BASE_BREAKS[plant]
+            steps = [(None, reg_rel + suffix, None if tail is None else (b"" if suffix else registry.encode("utf-8")) + tail,
+                      "main breaks the registry"),
+                     (["-b", "b"], reg_rel, foreign, "b adds row foreign"),
+                     (["main"], reg_rel, registry, "main writes the green registry back")]
+        else:
+            steps = [(["--orphan", "b"] if plant == "pocket-orphan" else ["-b", "b"], reg_rel, foreign, "b adds row foreign")]
         for to, rel, text, what in steps + [(["main"], None, None, None)]:   # main checked out last
             if to:
                 p = run_git(tmp, "-c", f"core.hooksPath={(tmp / '.nohooks').as_posix()}", "checkout", "-q", *to)
                 if p.returncode != 0:
                     raise RecordKindsError(f"the fixture's git checkout refused: {p.stderr.strip()}")
             if rel:
-                write_fixture_file(rel, text)
+                if rel.startswith(reg_rel):   # the registry's path rewritten whole: a file or directory there goes first
+                    at = tmp / reg_rel
+                    if at.is_dir():
+                        remove_tree(at)
+                    else:
+                        at.unlink(missing_ok=True)
+                if text is not None:
+                    write_fixture_file(rel, text)
                 write_fixture_commit(tmp, f"record-kinds fixture: {plant} · {what}")
     for entry in FIXTURE_POCKETS.get(plant, ()):   # a pocket in the common dir, the worktree's own here
         common_git_dir(tmp).joinpath(entry).mkdir()
@@ -2668,7 +2735,13 @@ def run_fixture(plant: str | None) -> tuple[list[str], int]:
             reg = next(r for r in ll.read_registrations(tmp) if r.population == PURPOSE_PENDING)
             line, _ok = ll.seed_population(tmp, reg, "0" * 40)
             head.append(f"{SAY}: fixture value-ledger · seed · {line}")
-        lines, rc = check_record_kinds(tmp, typed)
+        real_run = subprocess.run   # TOOL-dOwnedPocket-2 S5: a fault plant's git fault, around the check alone
+        if plant in FIXTURE_GIT_FAULTS:
+            subprocess.run = build_git_fault(real_run, *FIXTURE_GIT_FAULTS[plant])
+        try:
+            lines, rc = check_record_kinds(tmp, typed)
+        finally:
+            subprocess.run = real_run
         if plant == "pipe-cell":
             text = pathlib.Path(tmp, derive_kit_rel(), TEMPLATE).read_bytes().decode("utf-8")
             head += [f"{SAY}: fixture pipe-cell · region · {ln}" for ln in text.split("\n") if ln.startswith("| `research` |")]
@@ -2715,6 +2788,8 @@ def run_selftest() -> int:
             "gap-unresolved": ("gap-mem-99",), "lifecycle-missing": ("row deviation", "`lifecycle`"),
             "role-reads-moved": ("region gen:record-kinds",), "roles-unresolved": (UNARMED, "roles kit"),
             "pocket-stray": ("pocket stray",), "pocket-owned": ("pocket owned",), "pocket-lingering": ("pocket gone",),
+            **{p: ("pocket foreign",) for p in ("pocket-base-not-utf8", "pocket-base-not-blob", "pocket-base-not-toml",
+                                                "pocket-refs-unstartable", "pocket-base-refused", "pocket-base-timeout")},
             "alias-drift": ("SERVES_ALIASES",),
             "purpose-missing": ("row deviation", "`purpose`"), "purpose-long": ("row deviation", "past PURPOSE_BYTES"),
             "pending-closed": ("row deviation", FIXTURE_CLOSED_ASK), "value-refuse": ("row log", "refuse"),
@@ -2766,11 +2841,19 @@ def run_selftest() -> int:
         return lambda ls: (all(any(f'{REGISTRY_NS}:{n} · {{"pending": "{pending}"}}' in ln for ln in ls)
                                for n in ("beta", "gamma")) and draft == any(ln.startswith("ask ") for ln in ls))
 
+    def test_no_branch_read(lines):   # TOOL-dOwnedPocket-2 S6: no branch exempts, and none is read
+        return (any("· 0 another branch's ·" in ln for ln in lines)
+                and not any(" pocket · branches" in ln for ln in lines))
+
+    foreign = f"{SAY}: pocket · foreign · another branch's · b row foreign"
     shows = {"item-inputs": lambda ls: any(ln.startswith(f"{SAY}: view · log · read by") and "item.build.typed" in ln
                                            for ln in ls) and not any(" view · " in ln and "item.build.prose" in ln
                                                                       for ln in ls),
-             "pocket-registered": lambda ls: f"{SAY}: pocket · stray · stray" in ls,
-             "pocket-foreign": lambda ls: f"{SAY}: pocket · foreign · another branch's · b row foreign" in ls,
+             "pocket-registered": lambda ls: f"{SAY}: pocket · stray · stray" in ls and test_no_branch_read(ls),
+             "pocket-foreign": lambda ls: foreign in ls,
+             "pocket-base-absent": lambda ls: foreign in ls, "pocket-orphan": lambda ls: foreign in ls,
+             "pocket-refs-unstartable": lambda ls: any(ln.startswith(f"{SAY}: pocket · branches unread: ") for ln in ls),
+             "pocket-owned": lambda ls: foreign in ls and any("1 another branch's · 1 unmatched" in ln for ln in ls),
              "alias-compare-kept": lambda ls: any(ln.startswith(f"{SAY}: alias-compare · ") and ":2 · kept homonym: " in ln
                                                   for ln in ls),
              "marker-in-kept-script": lambda ls: any(" · red · marker in a build folder" in ln for ln in ls),
@@ -2788,7 +2871,7 @@ def run_selftest() -> int:
              "value-derive": test_value_pending(NONE_FOUND, False),
              "value-ledger": lambda ls: (test_value_pending(PURPOSE_PENDING, True)(ls)
                                          and any(f"seed · armed {PURPOSE_PENDING} 3" in ln for ln in ls))}
-    table = ("field-missing-legacy", *shows, *want, *refusals)
+    table = tuple(dict.fromkeys(("field-missing-legacy", *shows, *want, *refusals)))   # a plant in two tables runs once
     fails = [f"{p}: a PLANTS member in no table the selftest runs" for p in PLANTS if p not in table]
     for plant in (None, *table):
         lines, rc = run_fixture(plant)
@@ -2800,10 +2883,12 @@ def run_selftest() -> int:
             fails.append(f"{plant}: want exit 2 naming {refusals[plant]}, got {rc}: {out[-400:]}")
         elif plant not in want and plant not in refusals and rc != 0:
             fails.append(f"{plant or 'green'}: want exit 0, got {rc}: {out[-400:]}")
-        elif plant is None and not any(" rows · " in ln and "stream-plan fence 1 graded" in ln for ln in lines):
-            fails.append(f"green: the well-formed plan was not graded: {out[-400:]}")
-        elif plant in shows and not shows[plant](lines):
-            fails.append(f"{plant}: exit 0 and not what it shows: {out[-400:]}")
+        else:   # the exit check passed: what the plant shows, a red plant's included (TOOL-dOwnedPocket-2 S6)
+            if plant is None and not (any(" rows · " in ln and "stream-plan fence 1 graded" in ln for ln in lines)
+                                      and test_no_branch_read(lines)):
+                fails.append(f"green: the well-formed plan was not graded, or a branch was read or exempts: {out[-400:]}")
+            if plant in shows and not shows[plant](lines):
+                fails.append(f"{plant}: exit {rc} and not what it shows: {out[-400:]}")
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="rk-"))
     try:
         typed = build_fixture(tmp)
