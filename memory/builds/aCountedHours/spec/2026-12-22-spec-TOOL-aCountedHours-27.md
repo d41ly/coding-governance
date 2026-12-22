@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-27 — the prompt writer orients the prompt: checked entry points, and a stale spec sent back before a builder starts
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 3 · closes TOOL-aCountedHours-27
 
 <!-- gen:spec-records -->
 
@@ -49,6 +49,9 @@ and judge one derived block of what moved under the spec, returning a stale spec
   refusal. The rendered copies are re-rendered. Observed by AC7.
 - **S7** — One self-test arm in `tools/roles/render_agents.py`, `check_orienting_arm`, holding the
   cases of AC1 to AC5. Observed by AC1, AC2, AC3, AC4 and AC5, whose probe runs that function alone.
+  One older arm changes with it. `check_frame_cases`, unit 26's cases in arm 24, also stages `spec.md` in
+  its fixture repository and gives its good framing an `open` naming it, since that fixture hands the
+  builder a spec and S3 refuses its framing without one.
 
 ## 3. Non-goals (OUT)
 
@@ -129,7 +132,9 @@ inside a fence, because a commit subject is text no one graded. With no spec the
    `read_spec_commit`. §8 F1 says why this and not the spec's last commit.
 3. Read the declared paths: `read_spec_writes` through `lib.resolve_kit_dir("memory-tree",
    "design_lib.py", KIT_DIR)`, keeping a word of path characters that holds a `/` or ends in an
-   extension, holds no `..` segment and is no one-segment directory such as `tools/`.
+   extension, does not open with a `/`, holds no `..` segment and is no one-segment directory such as
+   `tools/`. Git refuses a pathspec outside the repository, so one absolute word would leave the whole
+   spec unmeasured.
 4. List `git log --format="%h %s" <commit>..HEAD -- <paths>`, and test each path at `HEAD` with
    `git cat-file -e`, then at the minting commit where `HEAD` lacks it.
 
@@ -228,6 +233,12 @@ Each new function carries a docstring whose first sentence is its purpose.
 - `.claude/roles.json`
 - `.claude/skills/build/SKILL.md`
 - `memory/map/generated/symbols.json`
+- `memory/builds/aCountedHours/BACKLOG.md`
+
+The backlog gains one KEEP row for each ask that derives OPEN, 24 of them, PINNED 2026-12-22. No ask's status
+changes. This unit is the build's last open one, so its CLOSED header closes the build, and the pre-commit
+hook's check 9 refuses a closed build whose open asks carry no KEEP row. The commit also holds this unit's
+ledger, its deviation records, its spec's status header, and each generated index that hook asks for.
 
 dFurnishedOrders edits `tools/roles/handoff.py` and `tools/roles/roles_lib.py` on an unmerged branch.
 The shared lines this unit edits there are one entry in each of `FRAMING_FIELDS`, `FRAME_BLOCK_SLOTS`,
@@ -339,6 +350,12 @@ No pass runs a suite. The main loop observes each arm red on its staged break an
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-25-brief` item 3.
+- rev-2 · 2026-12-22 · S7 · §4 The drift block, Files touched · folds four deviation records, with no design
+  change:
+  `2026-12-22-build-TOOL-aCountedHours-27-deviation-8` (an absolute word is no declared path),
+  `2026-12-22-build-TOOL-aCountedHours-27-deviation-9` (arm 24's fixture lists an entry point),
+  `2026-12-22-build-TOOL-aCountedHours-27-deviation-10` (the records in the commit),
+  `2026-12-22-build-TOOL-aCountedHours-27-deviation-11` (the KEEP rows).
 
 ## 10. Reuse audit
 

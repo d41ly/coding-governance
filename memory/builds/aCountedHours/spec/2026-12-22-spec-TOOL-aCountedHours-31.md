@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-31 — the frame guard reads quotes as the shell does, and walks a quoted word only where something runs it
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 6 · closes TOOL-aCountedHours-31
 
 <!-- gen:spec-records -->
 
@@ -110,7 +110,7 @@ left-to-right pass over a table, `LEX_RULES`, with one row for the shell and one
 | Comment | `#` opening a word, to the line's end | the same, and `<# … #>` | blank |
 | Single quotes | `'…'`, and `$'…'` with its backslash escapes | `'…'` | the quotes kept, the text blank |
 | Here-string | none | `@'` or `@"` ending its line, to `'@` or `"@` opening a line | the quotes kept, the text blank |
-| Double quotes | backslash escapes, a backtick pair as one unit | backtick escapes | the quotes kept, the text blank |
+| Double quotes | backslash escapes, a backtick pair as one unit, a backtick with no partner run to the text's end | backtick escapes | the quotes kept, the text blank |
 | Heredoc | `<<` or `<<-` and its tag, quoted or not | none | the body and its last line blank |
 
 - A `#` opens a word at the start of the text, after whitespace and after one of `;|&()<>`. PowerShell adds
@@ -118,8 +118,9 @@ left-to-right pass over a table, `LEX_RULES`, with one row for the shell and one
 - `$(` inside double quotes starts command text again, to its own `)`, and the pass reads it by the same rules.
   `git commit -m "$(cat <<'EOF' … EOF … )"` is the daily form that needs it. Its text stays blank.
 - A doubled quote needs no rule. It reads as two quoted runs side by side, and the pairing holds.
-- `<<<` opens no heredoc. A tag's line must equal the tag, with leading tabs allowed after `<<-` and a CR allowed
-  at its end. The newline that ends the opener's line stays, since it parts two commands.
+- `<<<` opens no heredoc. Nor does `<<` inside a `(( ))`, where it is a shift: read as an opener, it would leave
+  every later line in a heredoc that never ends. A tag's line must equal the tag, with leading tabs allowed after
+  `<<-` and a CR allowed at its end. The newline that ends the opener's line stays, since it parts two commands.
 - `open` is true where the text ends inside a quote, inside a `$(` in double quotes, or before a heredoc's last
   line. A tag with no newline after it is not open.
 
@@ -150,10 +151,12 @@ this repository, on 2026-12-22. These figures are PINNED at that run.
 | Of those, admitted before and refused now | 0 |
 | Of those, refused before and admitted now | 3 |
 | Of those, refused by both, each a real call | 2 |
-| Commands of the first row read as open | 4 |
+| Commands read as open, PINNED 2026-12-22 | 4 by the draft, 8 by the built hook |
 
-The four open ones share a form, `python3 - <<'EOF' || python - <<'EOF'` with one body. Bash does leave the second
-heredoc open there. None of the four names the script. The longest pass took under 3 ms.
+The draft's four share a form, `python3 - <<'EOF' || python - <<'EOF'` with one body. Bash does leave the second
+heredoc open there. The built hook reads four more, searches that quote three backticks. A backtick with no partner
+in double quotes runs to the end of the text, so the command is open. `bash -n` refuses such a command with an
+unexpected end of file, so it runs nothing. None of the eight names the script. The longest pass took under 3 ms.
 
 ### What still escapes, and what is refused in error
 
@@ -170,7 +173,8 @@ that only prints or searches them, and a command left open.
 
 ### The suite
 
-- `SG26_FORMS` gains the eight forms of AC2, and `SG26_NEAR` the commands of AC1.
+- `SG26_FORMS` gains the eight forms of AC2, and `SG26_NEAR` the commands of AC1, its `Set-Content` row spelled as
+  AC1 states.
 - A new list holds each quoting form of AC3 and AC4 once, with a mark where the call stands. The loop puts `frame`
   there for the main session and `gov-builder`, and `render --framed-by` for the prompt writer.
 - One node program calls `checkFrameCaller` over a typed list of all 18 runners, each as `xargs <runner> -c
@@ -262,7 +266,10 @@ The first seven are Node probes in the scratchpad that require `tools/hooks/scra
 `checkFrameCaller`. A pass types no `frame` command in a shell, since the hook refuses it. Planted transcripts and
 prompt files lie in a fixture repository under `%TEMP%`. "Both callers" are the main session and `gov-builder`.
 
-- **AC1** — When both callers run each near-miss below, `checkFrameCaller` returns null.
+- **AC1** — When both callers run each near-miss below, `checkFrameCaller` returns null. The suite's `Set-Content` row
+  writes a variable path and a value opening with a variable. The shell-write arm places both operands of the plain
+  form below, so a role agent's row would print the allowance witness and its stderr would not be empty. The pass's
+  own probe of `checkFrameCaller` runs the plain form.
   Red when: every quoted word is walked, as the hook at `c1c1b06d` does.
 - **AC2** — When both callers run each form of the table of TOOL-aCountedHours-29's AC3, each of the eight forms
   below, and `xargs <runner> -c "<call>"` for each name of `COMMAND_RUNNERS`, `checkFrameCaller` returns a `deny`.
@@ -359,6 +366,11 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-31-brief`.
+- rev-2 · 2026-12-22 · §4 The view, What the replay showed, The suite · AC1 · folds three deviation records, with no
+  design change:
+  `2026-12-22-build-TOOL-aCountedHours-31-deviation-17` (an odd backtick in double quotes reads as open),
+  `2026-12-22-build-TOOL-aCountedHours-31-deviation-18` (a shift in double parentheses opens no heredoc),
+  `2026-12-22-build-TOOL-aCountedHours-31-deviation-19` (the `Set-Content` row holds variables).
 
 ## 10. Reuse audit
 

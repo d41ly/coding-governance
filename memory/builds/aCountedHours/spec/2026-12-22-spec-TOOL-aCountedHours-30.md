@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
 
 <!-- gen:spec-records -->
 
@@ -192,13 +192,15 @@ and charter are held to their sources by their own render legs, so the arm does 
 - **Arm 28, M3.** After the last `write_commit`, `src/planted.py` is written and never added, and a
   committed `src/lost.py` is unlinked. `- src/lost.py` joins the refused entries.
 - **M4.** `handoff.py` gains the constant `DESTINATION_KEYS`: `role`, `input`, `item`, `allowance`,
-  `card`, `upstream`, `read`, in today's order. `derive_destination_args` builds its value by walking it,
-  so no key outside it is recorded. `check_recorded_arguments` runs in arm 25's fixture, whose item
+  `card`, `upstream`, `read`, in today's order. `derive_destination_args` builds its value by walking
+  it, so no key outside it is recorded. `check_recorded_arguments` runs in arm 25's fixture, whose item
   declaration and `--read` budget are already bound. There the conf declares `ROUTED_PATHS`, the
-  declaration's allowance class is `product`, and the builder also reads `card:route?`. The writer is
-  rendered with all of `--item`, `--allowance`, `--upstream`, `--read`, `--card` and a `spec`. The
-  recorded keys equal `DESTINATION_KEYS`. The `## Task` `frame` writes equals the one `--framed-by`
-  writes for the same arguments and framing, the file's own name aside.
+  declaration's allowance class is `product`, and the builder also reads `card:route?`. The case binds
+  `roles.handoff-inputs` to `content`, so `card:route` is cut from the card file. Under `reference`, the
+  default, it is derived from the build, unit and spec, and a dropped `card` would leave the arm green.
+  The writer is rendered with all of `--item`, `--allowance`, `--upstream`, `--read`, `--card` and a
+  `spec`. The recorded keys equal `DESTINATION_KEYS`. The `## Task` `frame` writes equals the one
+  `--framed-by` writes for the same arguments and framing, the file's own name aside.
 - **Arm 27, M6.** The needle becomes `\n### reads\n\nreads:\n- record:fx#section.goal 12 B\n`.
 - **Spawn guard, M6.** Two variants of the suite's `fact` handoff, whose last block is fenced. One appends
   the headed list and is admitted. The other appends the list with no heading and is refused with the
@@ -217,8 +219,11 @@ and charter are held to their sources by their own render legs, so the arm does 
 
 | Name | Kind | Cell |
 |---|---|---|
-| `scan_spawn_commands`, `check_spawn_commands_arm`, `check_recorded_arguments` | functions, `tools/roles/render_agents.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
+| `scan_spawn_commands`, `check_spawn_commands_arm`, `check_recorded_arguments`, `run_frame_routes` | functions, `tools/roles/render_agents.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
 | `DESTINATION_KEYS` | constant, `tools/roles/handoff.py` | none |
+
+`run_frame_routes` renders one framing by both routes. The two-route comparison of `check_frame_cases` moved
+into it, and `check_recorded_arguments` calls it too, so the second instance is no copy.
 
 ### What it does not check
 
@@ -246,6 +251,9 @@ and charter are held to their sources by their own render legs, so the arm does 
 - `.claude/roles.json`
 - `.claude/skills/build/SKILL.md`
 - `memory/map/generated/symbols.json`
+
+The commit also holds this unit's ledger, its deviation records, its spec's status header, and each generated
+index the pre-commit hook asks for.
 
 dFurnishedOrders edits `tools/roles/handoff.py` on an unmerged branch. In shared functions this unit moves one
 fill inside `render_handoff` and changes one return line of `derive_destination_args`.
@@ -358,6 +366,11 @@ none
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-29-brief` item 2 and
   `2026-12-22-review-TOOL-aCountedHours-25-diff-review-round1`.
+- rev-2 · 2026-12-22 · §4 The rows, Inventory, Files touched · folds three deviation records, with no design
+  change:
+  `2026-12-22-build-TOOL-aCountedHours-30-deviation-14` (the card case hands its inputs as content),
+  `2026-12-22-build-TOOL-aCountedHours-30-deviation-15` (one helper renders by both routes),
+  `2026-12-22-build-TOOL-aCountedHours-30-deviation-16` (the records in the commit).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-26 — the prompt writer renders the next role's prompt and returns the two lines that start it
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 2 · closes TOOL-aCountedHours-26
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 2 · closes TOOL-aCountedHours-26
 
 <!-- gen:spec-records -->
 
@@ -59,8 +59,9 @@ render and two short spawns, and a framing the renderer refuses goes back to the
 
 ### Edges
 
-- **consumes-from** `TOOL-aCountedHours-25` — `render_pointer_line` and the two-line prompt the guard
-  admits. Without them `frame` has nothing short to print.
+- **consumes-from** `TOOL-aCountedHours-25` — `render_pointer_prompt(text)`, which takes the prompt
+  file's text alone and returns both lines, and the two-line prompt the guard admits. Without them
+  `frame` has nothing short to print.
 - **hands-off** `TOOL-aCountedHours-27` — the `frame` verb, the framing JSON it reads, the recorded
   arguments with their `input` map, and the one call site where both routes place a framing.
 
@@ -134,9 +135,10 @@ step 6's one exception aside, with `handoff: ` lines on stderr and nothing writt
 7. The file is written, `render_pointer_prompt`'s two lines are printed on stdout, and stderr carries
    the render's notes and its `handoff: description — <name>` line.
 
-`render_pointer_prompt(rel, text)` returns the marker line and unit 25's `render_pointer_line`, with the
-line number that unit derives inside `main`. That derivation moves into it, and `main`'s `--part pointer`
-branch calls it, so both callers compose the two lines once.
+`render_pointer_prompt(text)` is unit 25's function, called as that unit shipped it. It takes the prompt
+file's text alone and derives both lines from it, the marker line and the pointer line. It already stands
+outside `main`, whose `--part pointer` branch calls it too, so no derivation moves and both callers compose
+the two lines once.
 
 `Framed by:` names the writer's own path and task-sha, so `checkFraming` admits the spawn unchanged.
 
@@ -203,12 +205,17 @@ return holds `job` and no `spawn`.
 
 | Name | Kind | Cell |
 |---|---|---|
-| `derive_destination_args`, `render_destination_block`, `read_destination_args`, `check_framing_return`, `render_pointer_prompt`, `print_framed_spawn` | functions, `tools/roles/handoff.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
-| `checkFrameCaller` | function, `tools/hooks/scratch-guard.js` | the lexicon's `js.function` cell (`--suggest`: OK) |
+| `derive_destination_args`, `render_destination_block`, `read_destination_args`, `check_framing_return`, `print_framed_spawn`, `write_prompt_file` | functions, `tools/roles/handoff.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
+| `check_frame_cases`, `run_handoff_verb` | functions, `tools/roles/render_agents.py` | the lexicon's `py.function` cell (`--suggest`: OK) |
+| `checkFrameCaller`, `renderFrameDeny` | functions, `tools/hooks/scratch-guard.js` | the lexicon's `js.function` cell (`--suggest`: OK) |
 | `frame` | verb of `handoff.py` | none |
 | `### destination`, `### reads` | block headings | none |
 | `spawn`, `description` | return fields of `gov-prompt-writer` | none |
 | `hooks.scratch-guard.frame-caller` | message key, its rule `frame-caller` | none |
+
+`write_prompt_file` is the shared tail of both render routes. `renderFrameDeny` composes the refusal for a
+refused caller and for a throw. `check_frame_cases` holds the arm's cases, and `run_handoff_verb` runs one
+verb for them.
 
 ### What it does not check
 
@@ -239,7 +246,11 @@ return holds `job` and no `spawn`.
 - `.claude/agents/gov-prompt-writer.md`
 - `.claude/roles.json`
 - `.claude/skills/build/SKILL.md`
+- `.claude/hook-packs.json`
 - `memory/map/generated/symbols.json`
+
+`.claude/hook-packs.json` mirrors the fragment's refusal rows. The commit also holds this unit's ledger, its
+deviation records, its spec's status header, and each generated index the pre-commit hook asks for.
 
 dFurnishedOrders edits `render_handoff` on an unmerged branch and does not touch `read_framing`, read
 from its diff on 2026-12-22. The shared lines this unit edits in `render_handoff` are the new keyword,
@@ -349,6 +360,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-25-brief` item 2.
+- rev-2 · 2026-12-22 · §3 Edges · §4 The verb, Inventory, Files touched · folds three deviation records, with
+  no design change, and corrects each mention of unit 25's functions to what that unit built, by item 8 of
+  `2026-12-22-prompt-TOOL-aCountedHours-33-fold`:
+  `2026-12-22-build-TOOL-aCountedHours-26-deviation-5` (`frame` prints through unit 25's one function),
+  `2026-12-22-build-TOOL-aCountedHours-26-deviation-6` (the mirror and the records in the commit),
+  `2026-12-22-build-TOOL-aCountedHours-26-deviation-7` (the four helpers).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-25 — a direct spawn starts from its marker line and one pointer line
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 1 · closes TOOL-aCountedHours-25
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 1 · closes TOOL-aCountedHours-25
 
 <!-- gen:spec-records -->
 
@@ -151,17 +151,20 @@ A role agent's shell write is held to the `### allowance` of its work order, whi
 `## Task` section answers `{ why }`, and `tools/hooks/scratch-guard.js#checkShellWrites` then admits the
 write on its class alone with one witness line. A pointer prompt would take that path.
 
-The change sits at the point where no `## Task` line was found. When the prompt's first line is its one
-marker line, read by `extractHandoffMarker`, a new function `readPointedTask(marker, starts)` returns
-the section of the file at the marker's `path`. It tries the checkout above `CLAUDE_PROJECT_DIR`, then
-the one above the payload `cwd`, each through `resolveToplevel`. It returns the first section whose
-digest is the marker's `task-sha`. The walk that follows is today's, run over that section.
+The change sits at the point where no `## Task` line was found. The prompt's blank ends are trimmed
+before its first line is read, because the spawn guard admits a pointer prompt with blank ends. When
+that line is the prompt's one marker line, read by `extractHandoffMarker`, a new function
+`readPointedTask(marker, starts)` returns the section of the file at the marker's `path`. It tries the
+checkout above `CLAUDE_PROJECT_DIR`, then the one above the payload `cwd`, each through
+`resolveToplevel`. It returns the first section whose digest is the marker's `task-sha`. The walk that
+follows is today's, run over that section.
 
 - No file whose section has that digest: `{ deny }`, naming the path and the digest wanted. A work order
   that cannot be trusted to narrow is refused today for the same reason. The agent cannot widen its own
   allowance by editing the file.
-- `from` names the prompt file, so the refusal points at the text that narrowed. `marker` stays the
-  prompt's first line.
+- `from` names the prompt file, so the refusal points at the text that narrowed. `marker` comes from
+  that same trimmed first line. So a full prompt led by a blank line also returns its marker, where base
+  returned an empty one.
 - A prompt with no `## Task` line and no marker on line one keeps today's `{ why }`. A harness child's
   prompt is that case, and `tools/workflows/unattended-build.test.sh` holds an arm on it.
 
@@ -195,6 +198,9 @@ Each answer is `python tools/lexicon/lexicon.py --suggest <name> --as <cell>`, r
 - `tools/roles/instructions.toml`, unit `route-agent.said`: the command takes `--part pointer`.
 - `tools/hooks/instructions.toml`, the four units that spell `--part task`, and the route line
   `tools/hooks/scratch-guard.js#renderRoleDeny` composes: the same change.
+- `tools/hooks/instructions.toml`, the outside-allowance refusal: its list reads the file its allowance was
+  read from and the marker its prompt opens with. It read the work order's first record and the marker it
+  opens with, and for a pointer prompt the `from` value is the prompt file.
 - `tools/roles/README.md` and `tools/hooks/README.md`: the two forms, the allowance's second source, and
   the limits of section 5. The header comments of both hooks and the module text of `handoff.py` too.
 
@@ -227,6 +233,9 @@ new behaviour is in new functions, and each shared function changes in one place
 - `tools/hooks/README.md`
 - `tools/playbook/templates/hook-message.template.md`
 - `memory/map/generated/symbols.json`
+
+The pass commit also holds this unit's acceptance ledger, which AC9 needs, its deviation records, its spec's
+status header, and each generated index the pre-commit hook asks for.
 
 ### Alternatives rejected
 
@@ -277,8 +286,11 @@ render printed on stderr.
   line each name the wanted line 2. A changed `task-sha` is refused by the file-marker check.
   Red when: the comparison is cut out, and the first five exit 0.
 - **AC5** — When a word inside the file's `## Task` section is changed after the render,
-  `node tools/roles/spawn-guard.js` exits 2 with the `task-sha` refusal. When a spec the task was cut
-  from is changed instead, it exits 2 naming that fact's key.
+  `node tools/roles/spawn-guard.js` exits 2 with the `task-sha` refusal. When the spec a `gov-builder`
+  handoff was cut from is changed instead, it exits 2 naming that fact's key, since that handoff carries the
+  spec's fact line itself. On AC1's prompt writer handoff the pointer and the full prompt both exit 0 after
+  the spec moves, as at base: its work order quotes the destination's facts inside a fence, and
+  the guard's `checkFactKeys` reads only unfenced lines.
   Red when: the pointer branch returns before the checks below it.
 - **AC6** — When the output of `--part task` for the same handoff is the prompt,
   `node tools/roles/spawn-guard.js` exits 0, and with one character of the task changed it exits 2 naming
@@ -323,6 +335,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft.
+- rev-2 · 2026-12-22 · §4 The allowance, The texts, Files touched · AC5 · folds four deviation records, with
+  no design change:
+  `2026-12-22-build-TOOL-aCountedHours-25-deviation-1` (the blank ends trimmed before line one),
+  `2026-12-22-build-TOOL-aCountedHours-25-deviation-2` (AC5's moved spec observed on a builder's handoff),
+  `2026-12-22-build-TOOL-aCountedHours-25-deviation-3` (the outside-allowance text),
+  `2026-12-22-build-TOOL-aCountedHours-25-deviation-4` (the records and indexes in the commit).
 
 ## 10. Reuse audit
 

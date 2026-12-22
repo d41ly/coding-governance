@@ -3,6 +3,12 @@
 **Serves:** research TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-33
 **Caused-by:** TOOL-aCountedHours-33
 
+## The prompt
+
+> Build a prompt-writer fix first. But what's with the rest of the proposed fixes?
+
+— the owner, 2026-12-22. This record folds what the seven units of that fix departed from.
+
 ## The brief
 
 ### Goal

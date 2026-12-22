@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-29 — the frame command belongs to one caller and one work order
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 4 · closes TOOL-aCountedHours-29
 
 <!-- gen:spec-records -->
 
@@ -79,8 +79,9 @@ admitted. The draft is no part of the tree, and the builder writes its own.
 ### The caller's own work order
 
 The transcript lookup moves out of `readWorkOrderAllowance`, unchanged, into `readAgentPrompt(data)`. It
-returns `{ prompt, from }`, or the same `{ why }` or `{ deny }` the reader returns today for a missing,
-oversized or unparsed first record. `readWorkOrderAllowance` calls it and passes both refusals on.
+returns `{ prompt, first, from }`, `first` being the prompt's first line, or the same `{ why }` or `{ deny
+}` the reader returns today for a missing, oversized or unparsed first record. `readWorkOrderAllowance`
+calls it and passes both refusals on.
 
 `checkFrameOrder(call, data, env)` returns null to admit, or the reason to refuse. Its steps, in order:
 
@@ -121,7 +122,8 @@ With it, `scanCommandHeads` does three more things:
 - In PowerShell it steps a leading assignment before the head: `$name =` or `$name=`, with an optional
   type cast.
 - A Python launcher ended by an option other than `-c` yields an entry whose head is the launcher.
-- A shell's `-c` below the first level yields such an entry too. Today its body is dropped there.
+- A shell's `-c` below the first level yields such an entry too, and so does an `env -S` there. Today each
+  body is dropped.
 
 Each entry is then read so:
 
@@ -162,8 +164,9 @@ The header's list keeps its four entries and gains these, and the README repeats
 
 ### The marker line
 
-`readWorkOrderAllowance` takes `first` as
+`readAgentPrompt` takes `first` as
 `prompt.replace(/\r\n/g, '\n').trim().split('\n')[0].trimEnd()`, the spawn guard's own expression.
+`readWorkOrderAllowance` and `checkFrameOrder` both read it from there.
 
 The pointer branch no longer asks that the marker be the first line. One marker outside every fence, no
 `## Task` line and no open fence are enough to enter it. `readPointedTask` then finds the section, or the
@@ -212,8 +215,15 @@ same way. The unit in `tools/hooks/instructions.toml` becomes:
 | `HANDOFF_READERS` | constant in `tools/hooks/scratch-guard.js` | none declared | not graded |
 | `words` | option of `scanCommandHeads` | none declared | not graded |
 | `SG7_PROJECT` | variable in `tools/hooks/scratch-guard.test.sh` | none declared | not graded |
+| `SG26_FORMS`, `SG26_NEAR` | lists in `tools/hooks/scratch-guard.test.sh` | none declared | not graded |
+| `run_writer` | function in `tools/hooks/scratch-guard.test.sh` | `sh.function` | OK |
 
-Each answer is `python tools/lexicon/lexicon.py --suggest <name> --as js.function`, run on 2026-12-22.
+Each answer is `python tools/lexicon/lexicon.py --suggest <name> --as <cell>`, run on 2026-12-22.
+
+`readAgentPrompt` also returns the prompt's first line, because two callers read it and one expression keeps
+them alike. An `env -S` body below the first level yields an entry as a shell's `-c` body does, since both
+options end in the same branch. `SG26_FORMS` holds the launch forms and `SG26_NEAR` the near-misses.
+`run_writer` runs a row as the prompt writer and fills its transcript fields.
 
 ### Rollout
 
@@ -230,6 +240,9 @@ after each edit.
 - `tools/hooks/README.md`
 - `help/roles.md`
 - `memory/map/generated/symbols.json`
+
+The commit also holds this unit's ledger, its deviation records, its spec's status header, and each generated
+index the pre-commit hook asks for.
 
 The brief keeps this unit in the hooks kit. The help page is the one addition, because the charter holds
 a user-facing change open until its page is current. One bullet of "What the hooks refuse" changes.
@@ -338,6 +351,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-29-brief` item 1.
+- rev-2 · 2026-12-22 · §4 The caller's own work order, The walker, The marker line, Inventory, Files touched ·
+  folds two deviation records, with no design change:
+  `2026-12-22-build-TOOL-aCountedHours-29-deviation-12` (the returned first line, the `env -S` body and the suite's helpers),
+  `2026-12-22-build-TOOL-aCountedHours-29-deviation-13` (the records in the commit).
 
 ## 10. Reuse audit
 

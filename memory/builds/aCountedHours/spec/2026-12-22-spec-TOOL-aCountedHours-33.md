@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
+**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 7 · closes TOOL-aCountedHours-33
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-aCountedHours-33-1-acceptance-ledger.md) | log | — |
 | [2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md](../build/2026-12-22-build-TOOL-aCountedHours-33-deviation-20.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-33-widen-8.md](../build/2026-12-22-build-TOOL-aCountedHours-33-widen-8.md) | widen | — |
+| [2026-12-22-prompt-TOOL-aCountedHours-33-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-aCountedHours-33-3-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-3-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-brief.md) | research | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-fold.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-fold.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 |
 
@@ -175,6 +177,9 @@ These false refusals are added:
 
 - A call named in a comment that opens straight after a parenthesis, `(# handoff.py frame x`. A space cures it.
 - The quoted words after a word that spells a runner and a command option, as in `rg -t sh -c "handoff.py frame"`.
+- In PowerShell, the quoted words of another command in the parentheses after a runner, or in those of an `if` or an
+  assignment whose first command is a runner, `iex ((gc x) + (rg "handoff.py frame x"))`. The parenthesis rule takes
+  every word up to the matching parenthesis. That command on a line of its own cures it.
 - In PowerShell, a command naming both words whose typographic quotes hold an odd ASCII quote, `“it's”`.
 
 ### The suite
@@ -423,6 +428,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft, from `2026-12-22-prompt-TOOL-aCountedHours-33-brief`.
+- rev-2 · 2026-12-22 · §4 What still escapes, and what is refused in error · folds one deviation record, with no
+  design change:
+  `2026-12-22-build-TOOL-aCountedHours-33-deviation-20` (the parenthesis rule's own false refusal).
 
 ## 10. Reuse audit
 
