@@ -171,4 +171,4 @@ tools/runtime/driver.sh	189	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:202
 tools/runtime/pyrun.sh	161	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/resume-tick.sh	723	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/session-binding.sh	160	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/roles/answered-calls.test.sh	284	b0504d43232ade53dcb7f2d5baec6ba0b756c900	widened:2026-12-22-build-TOOL-dFurnishedOrders-6-widen-20
+tools/roles/answered-calls.test.sh	324	b6ef09dbfb1686231b17090c40823b116c3a4704	widened:2026-12-22-build-TOOL-dFurnishedOrders-23-widen-22

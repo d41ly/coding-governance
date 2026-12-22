@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-42 — the third spec audit's 19 roles, runlog, hooks, unattended and kickoff minors: criteria that read what they claim, one output for an empty transcript, imports gated as a class, the posture read decoded and bounded, and a runner bound a suite can lower
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -114,14 +114,16 @@ scope item each.
   index, the main loop's included. Unit 37 AC14's main-loop payload is a note x.md under
   `memory/notes/`, neither spec nor product class, and unit 37's ledger answers AC14 in the AMENDED
   form, naming this item. Observed by AC7.
-- **S12** — id 11. Unit 31's field render grounded. The return template line unit 31 S2 appends to is
-  composed by TOOL-dBoundRoles-43 S13, by way of `TOOL-dFurnishedOrders-15` S1; S13 is built, in
-  `tools/roles/roles_lib.py#render_role_fields`. The rendered role holds no `name:type` template
-  line: `## Return` is one field sentence, in which `checks:list` reads `checks (a list)`, and S13's
-  arm is a separate `Or refuse, returning ...` sentence. At this pass the rendered `gov-builder`
-  role carries `establishes (a list)` in that field sentence, and unit 31's ledger answers AC2, which
-  greps the source spelling `establishes:list`, in the AMENDED form, naming this item.
-  Observed by AC8.
+- **S12** — id 11. Unit 31's field render grounded. The return template line is composed by
+  `tools/roles/roles_lib.py#render_role_fields` (TOOL-dBoundRoles-43 S13) over
+  `load_return_template`, which `TOOL-dFurnishedOrders-19` had close every role's own fields with the
+  field tables'. The rendered role holds no `name:type` template line: `## Return` is one field
+  sentence, in which `checks:list` reads `checks (a list)` and the shared field reads
+  `establishes (a list of rows, ...)`, and each arm is a separate
+  `Or <lead>, returning outcome: <outcome>;` sentence. The pass finds this present and grounded: unit
+  31's AC2, as folded, greps `establishes (a list of rows`, its ledger answers that criterion as
+  written, and the case `rendered` in arm 63 of `tools/roles/adopt-roles.test.sh` holds it. So no
+  AMENDED answer is owed, and the pass owes AC8's grep alone. Observed by AC8.
 - **S13** — id 35. Unit 31's arm set observed. The outcomes of `derive_return_arms`'s triples equal
   the set of `[return.<name>]` tables of `tools/roles/role-schema.toml` that declare `outcome`, and
   `render_return_schema`'s `anyOf` holds that many branches plus the template's; a table that
@@ -165,7 +167,7 @@ scope item each.
 
 - **consumes-from** `TOOL-dFurnishedOrders-16` — the `turns` verb's AC2 and its selftest arm, which S6 amends for the `untimed` line (id 22)
 - **consumes-from** `TOOL-dFurnishedOrders-29` — `run_slot_reader` and its 30-second bound, which S17 lowers and S7's cap read takes (ids 4, 26)
-- **consumes-from** `TOOL-dFurnishedOrders-31` — S2's template-line render and AC1's arm assertions, which S12 grounds and S13 completes (ids 11, 35)
+- **consumes-from** `TOOL-dFurnishedOrders-31` — the template-line render S2's case holds, which S12 finds grounded, and AC1's arm assertions, which S13 completes (ids 11, 35)
 - **consumes-from** `TOOL-dFurnishedOrders-32` — S1's duplicate-member case and AC2's fixture, which S9 and S10 settle (ids 6, 25)
 - **consumes-from** `TOOL-dFurnishedOrders-34` — the posture read, whose encoding, descendant bound and runner S14, S16 and S19 settle (ids 12, 21, 20)
 - **consumes-from** `TOOL-dFurnishedOrders-37` — AC2, AC3, AC7, AC8, AC9, AC11, AC12, AC14 and AC17, S1, S10, S17, S22 and S25, which S1 to S8, S11 and S15 to S18 settle (ids 1, 2, 23, 16, 3, 22, 4, 5, 7, 13, 21, 26, 30)
@@ -303,9 +305,9 @@ version move for the kit epoch leg.
   yields over the roles kit's `role-schema.toml` (S13) with the `[return.<name>]` tables declaring
   `outcome`, the two sets are equal and `roles_lib.render_return_schema("gov-builder", [])`'s `anyOf`
   holds one branch more than the set; over a scratch schema whose `[return.refused]` loses `outcome`,
-  the compare fails; and `grep -c "establishes (a list)" .claude/agents/gov-builder.md` prints at
-  least 1 after `python tools/roles/render_agents.py --write`, and unit 31's ledger answers AC2
-  AMENDED naming this item.
+  the compare fails; and `grep -c "establishes (a list of rows" .claude/agents/gov-builder.md`
+  prints at least 1 after `python tools/roles/render_agents.py --write`, the spelling unit 31's AC2
+  reads and its ledger answers as written.
   Red when: an arm table that forgets `outcome` passes every assertion.
 - **AC9** — When `python -c` calls `roles_lib.derive_attended(root, since=T1)` with
   `PYTHONUTF8` and `PYTHONIOENCODING` removed from its environment, over a stub `breakpoints.py` that
@@ -365,8 +367,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC12 · a wrapped sibling
   specced and unbuilt at `08e30fef`, and TOOL-dBoundRoles-5, -13, -26 and -43 were DEFERRED then; at
   `7c685cecc` those four are CLOSED and built. RESOLVED
   (agent, 2026-10-27, delegated): the build run re-grounds on each at the pass and records any item a
-  landed unit already closed, and S8 and S12 take their AMENDED route where a parent is absent, rung
-  1, the brief's rule. widens: none · relaxes: none
+  landed unit already closed, and S8 takes its AMENDED route where a parent is absent, rung
+  1, the brief's rule; S12 needs none since unit 31's AC2 was folded. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -378,6 +380,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC12 · a wrapped sibling
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   row 120.
 - rev-4 · 2026-12-03 · §2 S8, S10, S12 · §5 risks · §6 AC5, AC8 · §7 · §8 F5 · S8 and AC5 probe `def check_return` and `FACT_RE` under `tools/roles/` with the retired `tools/hooks/agent-cap.js` dropped and the built parents stated, S10 quotes the skeptic's `reads` line by tag, S12 and AC8 probe the rendered `establishes (a list)` with the S13-unbuilt branch removed and `render_role_fields` cited by symbol, F5 restated against the CLOSED parents, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, is replaced by `spawn-guard self-test` and `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `leak shapes (every leftover ends within its bound)` and `unattended-build self-test` added, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 53, 54, 55, 56.
+- rev-5 · 2026-12-22 · §2 S12, §3 Edges, §6 AC8, §8 F5 · `TOOL-dFurnishedOrders-31` AC2 reads the rendered `establishes (a list of rows` since its rev-4 folded `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-749`, so S12 finds the render present and owes no AMENDED answer, and AC8 greps the spelling the role file carries; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 
 ## 10. Reuse audit
 

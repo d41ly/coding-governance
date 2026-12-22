@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant
 
-**Status:** DEFERRED · rev-9 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-10 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -177,8 +177,10 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
 - **S29** — id 60. `derive_attended` takes `transcripts=None`, passed to `runlog.py turns
   --transcripts`, so a fixture plants its transcripts without reading the live session. Observed by AC20.
 - **S30** — id 5. `[return.establishes]` is no arm: `derive_return_arms` reads only tables carrying
-  `outcome`, and `render_role` appends `establishes:list` to the role's own template line, a field of
-  every outcome. Observed by AC21.
+  `outcome`, and `load_return_template` closes each role's own template with the field, a field of every
+  outcome, which `render_role_fields` renders as `establishes (a list of rows, ...)`. The pass finds
+  both halves present, the filter from unit 15 and the field from unit 19, held by unit 31's cases, and
+  records the item closed; it owes AC21's observation alone. Observed by AC21.
 - **S31** — id 7. The repair carry's two rows planted: an ask whose `handed=` is a `blob:` excerpt of
   the spec renders the `### repair:<ask id>` block; one whose `handed=` is the spec's `record:` key
   renders the repaired fact in place. Observed by AC21.
@@ -218,10 +220,10 @@ named once below and closed by its scope item; `TOOL-dFurnishedOrders-30` takes 
 - **consumes-from** `TOOL-dFurnishedOrders-16` — `derive_attended`, which S29 gives a transcripts root (id 60)
 - **consumes-from** `TOOL-dFurnishedOrders-17` — the code slot's seed, reader and fixture, which S8, S10 and S24 settle (ids 26, 30, 16, 57)
 - **consumes-from** `TOOL-dFurnishedOrders-18` — the instructions slot and its readers, which S24 bounds and S26 holds once (ids 57, 10)
-- **consumes-from** `TOOL-dFurnishedOrders-19` — `check_return`, `render_return_schema` and the establishes arm, which S12, S13 and S30 settle (ids 32, 33, 5)
+- **consumes-from** `TOOL-dFurnishedOrders-19` — `check_return`, `render_return_schema` and the `establishes` field, which `load_return_template` closes every role's template with and no arm yields, which S12, S13 and S30 settle (ids 32, 33, 5)
 - **consumes-from** `TOOL-dFurnishedOrders-20` — the problems slot's seed, which S10 reads from one call (ids 30, 16)
 - **consumes-from** `TOOL-dFurnishedOrders-24` — the outcome branches, which S12 keeps out of `check_return`'s own evaluation (id 32)
-- **consumes-from** `TOOL-dFurnishedOrders-31` — S30 whole, the outcome filter of `derive_return_arms` and `establishes:list` on the template line, landed by unit 31 at order 10, which this pass finds present and records as closed (id 1 of the second audit)
+- **consumes-from** `TOOL-dFurnishedOrders-31` — S30 whole, the outcome filter of `derive_return_arms` and the `establishes` field on the template line, landed by units 15 and 19 and held by unit 31's cases from order 10, which this pass finds present and records as closed (id 1 of the second audit)
 - **hands-off** `TOOL-dFurnishedOrders-37` — AC5's import grep, `run_slot_reader`'s bound and class, the answered-call guard, the broken-index branch and the `FACT_RE` widening, which unit 37 S2, S3, S12, S24 to S26 and S32 settle, and the kickoff manifest re-stamp S17 makes after this unit's `tools/gate-legs.json` render (ids 5, 14, 20, 38, 39, 37, 15, 26 of the second audit)
 - **hands-off** `TOOL-dFurnishedOrders-39` — `run_slot_reader`'s body, which unit 39 S3 runs through the canonical file-backed block (id 27 of the third audit)
 - **hands-off** `TOOL-dFurnishedOrders-42` — `run_slot_reader`, whose bound unit 42 S17 lowers, and `read_cap_answer`'s in-process `budgets` import, which unit 42 S7 replaces with the policy kit's `budgets.py resolve` verb (ids 4, 26 of the third audit)
@@ -398,8 +400,9 @@ runlog kit's and, for S32, the playbook kit's versions move for the kit epoch le
   `memory/builds/` is `..`, it raises before any write; and `derive_attended(root, session="s1", transcripts=<scratch>)` reads only the scratch root
   while `CLAUDE_CONFIG_DIR` names another.
   Red when: an agent-written segment reaches a path, or a fixture reads the live session.
-- **AC21** — When `render_agents.py --write` runs, `.claude/agents/gov-builder.md`'s template line holds
-  `establishes:list` and no `- or outcome:` line names `establishes`; and unit 14's render over a
+- **AC21** — When `render_agents.py --write` runs, `.claude/agents/gov-builder.md`'s template line,
+  the one opening `Return one object holding these fields`, holds `establishes (a list of rows`, and
+  `grep -c "returning outcome: establishes"` over the file prints 0; and unit 14's render over a
   `blob:` repair ask holds a `### repair:` block, over a `record:` one the fact in place.
   Red when: a field renders as an outcome, or the carry's block row is never planted.
 - **AC22** — When `python tools/playbook/gov_tag.py namespaces --json` runs at the repository root, its
@@ -469,6 +472,7 @@ New arm: tools/runlog/selftest.py · covers AC4 AC6 · a labelled log line, a li
 - rev-7 · 2026-12-04 · §2 S6 S11 S32, §4 Inventory, Rollout and Files touched, §5 testing, §6 AC22, §7, §8 F6, §10 · the ask of dOrderedCharter for `gov_tag.py namespaces --json` withdrawn and built here as S32, with AC22 and the legs `tools/playbook/gov_tag.py` trips, so S11 runs this unit's own verb; S6 cites the ledger verb at unit 11 S9, which now builds it, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 14, 4.
 - rev-8 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-9 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/answered-calls.js` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
+- rev-10 · 2026-12-22 · §2 S30, §3 Edges, §6 AC21 · `establishes` is a field and no arm, by `2026-12-22-build-TOOL-dFurnishedOrders-19-deviation-696`: S30 names the functions that render it and what the pass finds present, the edges on units 19 and 31 say the same, and AC21 reads the two shapes a role file renders, those of `TOOL-dFurnishedOrders-31` AC2; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 
 ## 10. Reuse audit
 

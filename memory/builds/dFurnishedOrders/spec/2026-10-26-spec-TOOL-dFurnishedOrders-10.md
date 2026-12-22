@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-10 — role metrics per role and item, classed by runlog's extractor and kept in this build's metrics file
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 13 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0201@53144abb whole
 
@@ -17,6 +17,9 @@
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-10-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-10-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
 
 <!-- /gen:spec-records -->
@@ -56,8 +59,11 @@ runlog's extractor, which R3-F names as the classifier, has no such class.
   for an agent writes its answered rows at 0, and a `malformed` count above 0 is named in the note.
   Observed by AC4.
 - **S4** — Notices: the agent's `(class, labels)` pairs of the runlog `notice` kind that unit 3 S4
-  holds for each agent, its `load_agent_transcript` key `notices` and its call's pairs (J9),
-  counted by class into `notice-security` and `notice-failure`. Observed by AC5.
+  holds for each agent (J9), read from the one key `notices` and counted by class into
+  `notice-security` and `notice-failure`. `load_agent_transcript` answers that key `None`;
+  `tools/roles/handoff.py#print_agent_lines` fills it for each returned agent with the pairs its call
+  came back with and those of its own transcript, together. So the count is taken after that fill, and
+  the call's pairs are never added to it again. Observed by AC5.
 - **S5** — The metrics file: `write_role_metrics(root, memory_root, build, rows)` in
   `tools/roles/handoff.py`, beside `write_agent_ledger` (`handoff.py:755`) and on its rules: the one
   file under `<MEMORY_ROOT>/builds/<build>/build/` whose name ends `-role-metrics.tsv`, else one
@@ -101,7 +107,7 @@ runlog's extractor, which R3-F names as the classifier, has no such class.
 
 ### Edges
 
-- **consumes-from** `TOOL-dFurnishedOrders-3` — `notice`, the runlog event kind whose per-agent `(class, labels)` pairs S4 counts, and the `notices` verb whose reach S2's verb sits beside; without it no notice row is written
+- **consumes-from** `TOOL-dFurnishedOrders-3` — `notice`, the runlog event kind whose per-agent `(class, labels)` pairs S4 counts from the key `notices` once `print_agent_lines` has filled it, and the `notices` verb whose reach S2's verb sits beside; without it no notice row is written
 - **consumes-from** `TOOL-dFurnishedOrders-6` — `read_answered_calls`, the one reader of the hook's records that S3 counts; without it no answered row exists
 - **consumes-from** `TOOL-dFurnishedOrders-9` — `loop_items.py matrix --json`, the cells S7 joins each row's role and item against
 - **consumes-from** external — TOOL-dBoundRoles-17 S1, the marker's `item=` field S6 reads; a marker without it reads `-`
@@ -230,7 +236,8 @@ Live at landing, on the bookkeeping step that already writes the ledger.
   fixture: the scratch adopter, handoff, transcript and record are built by the pass under `%TEMP%`.
 - **AC5** — When the AC4 fixture's transcript carries one planted security notice for the agent,
   its `notice-security` row reads 1 and `notice-failure` reads 0.
-  Red when: a notice persisted with the return is never counted.
+  Red when: a notice persisted with the return is never counted, or is counted once from the key and
+  again from its call.
 - **AC6** — When `python -c` calls `handoff.write_role_metrics` twice with the same rows for a
   scratch build, the file's name ends `-role-metrics.tsv`, it holds the header and each row once, and
   the second call's note reads `0 row(s) added`; with a second `-role-metrics.tsv` planted, it raises
@@ -314,6 +321,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC7 · arm 9's sessio
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   row 43; S4 follows unit 3's rev-3 S4.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` in Files touched trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.
+- rev-5 · 2026-12-22 · §2 S4, §3 Edges, §6 AC5 · S4 counts the key `notices` alone, after `print_agent_lines` fills it, since the filled value already holds the call's own pairs (`TOOL-dFurnishedOrders-3` S4 as built, read at `806c87f73c`); nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 
 ## 10. Reuse audit
 

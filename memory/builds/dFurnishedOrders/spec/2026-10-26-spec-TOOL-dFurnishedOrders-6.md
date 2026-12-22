@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded
 
-**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0197@ced122c4 whole
 **Carries:** node:policy-key.roles.answered-calls
@@ -34,6 +34,8 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-6-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-6-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-6-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-6-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-4-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold-2.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold-2.md) | research | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-6-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
@@ -103,8 +105,9 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
 - **S7** — The failure path. A throw anywhere in S2 to S6 is caught, writes a `hook-failed` record
   whose `anchor` is the error's first line, and then: below CLI 2.1.295, or where the session's
   version is unreadable, exits 0, the rule open as that CLI leaves it and the failure on record; at or
-  above 2.1.295, exits 1, so the CLI's failure handling, which `runtime.hook-failure` decides,
-  applies. The session's version is read from `AI_AGENT` by `readSessionCli(env)`, the rule
+  above 2.1.295, exits 1, and the dispatcher's failure handling applies: `runtime.hook-failure` where a
+  source sets it, else the fragment's `failure` word (§3). The session's version is read from
+  `AI_AGENT` by `readSessionCli(env)`, the rule
   `skills/session-kickoff/manifest-check.sh:406-415` states, spelled inline as that file spells it
   because a kit names no file of another. The threshold literal is `2.1.295`. Observed by AC5.
 - **S8** — The wiring: `tools/roles/answered-calls.fragment.json` (event `PreToolUse`, matcher
@@ -142,9 +145,11 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
 
 - The range matcher, the excerpt key, the call's read and the handed ranges: TOOL-dFurnishedOrders-14's,
   called here.
-- `onFailure` on the fragment and the fail-closed choice at or above 2.1.295: `runtime.hook-failure`
-  (`tools/policy/catalogue.toml:472`, owner dWellOiledMachine). This unit exits non-zero there and sets
-  nothing.
+- The key that decides what a failed hook does: `runtime.hook-failure`
+  (`tools/policy/catalogue.toml:472`, owner dWellOiledMachine). This unit's fragment declares `failure`
+  as `open`, which the dispatcher takes wherever no source sets that key
+  (`tools/runtime/dispatch.js#resolveFailureMode`); a key some source sets decides instead, and one that
+  cannot be read is closed.
 - The supervisor's binding record a harness-route act would be found by (item 10's "the act's
   task-sha and the session's binding record"): dWellOiledMachine's. This unit finds the work order by
   the agent transcript, which every route writes.
@@ -418,6 +423,7 @@ New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lac
 - rev-4 · 2026-12-03 · §2 S2 S8, §4 Migration and Files touched, §7, §10 · S8 wires `answered-calls.fragment.json` through govkit's `run_fragment_merges`, gov's settings merged once by the pass, and adds its own `check_fragments` call to the roles arm, so `adopt-roles.sh` leaves Files touched; `extractHandoffMarker` is cited in `tools/hooks/scratch-guard.js` and the `readWriterBound` comparison goes with `tools/hooks/agent-cap.js`; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 15, 16.
 - rev-5 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-6 · 2026-12-22 · §2 S2 S3 S6 S8 S9, §4 The decision, The refusal, Inventory and Files touched, §6 AC9, §7 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-753`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-754`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-755`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-756`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-757`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-758`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-760` and `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-761`; the leg line gains the three legs whose guard a Files touched path trips.
+- rev-7 · 2026-12-22 · §2 S7, §3 · folds the deviation record `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-768`: the fragment's `failure` word, `open`, is taken where no source sets `runtime.hook-failure`; S7 points at it.
 
 ## 10. Reuse audit
 

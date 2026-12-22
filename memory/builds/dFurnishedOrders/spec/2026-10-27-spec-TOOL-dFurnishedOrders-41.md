@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-41 — the third spec audit's 12 upgrade-step minors: the walk run on the repository root, kit source narrowed to kit homes, kit homes matched to gov's descriptors, `project-owned` suites derived and mapped, and a scan that skips links and caps a read
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-3 · 2026-12-22 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -71,10 +71,12 @@ into one item still take one scope item each.
   and a `home` equal to those of a descriptor `read_shipped_descriptors` (`govkit.py:13283`) returns
   from the step's own tool root; the directory's name is not compared, so a renamed copy still
   matches. A root `kit.toml`, or one naming no gov kit, takes nothing from the scan. Observed by AC3.
-- **S7** — id 15. A flat entry is no directory home at its prefix. Beside unit 40 S3's target-root
-  guard, a receipt entry whose resolved home equals its own prefix, which every entry whose descriptor
-  `home` is `.` resolves to, adds no directory to the home set; its receipt rows stay subtracted by
-  unit 35's receipt rule, and its `project-owned` suites by S8 and S9. Observed by AC5.
+- **S7** — id 15. A flat entry is no directory home at its prefix. The pass finds this present: by unit
+  40 S3 an entry whose descriptor declares `kind` `flat` adds no home at any prefix, and
+  `tools/govkit/steps/retired_dispatch_args.py#derive_receipt_homes`, unit 43's, also leaves
+  out a home equal to the target's root or to the entry's own prefix. So the pass adds no guard and records that
+  half closed. The entry's receipt rows stay subtracted by unit 35's receipt rule. Still owed are its
+  `project-owned` suites, which no home covers and S8 and S9 subtract. Observed by AC5.
 - **S8** — id 17. The `project-owned` rows derived as `govkit.py shipped` derives them. The step takes
   them from `read_shipped_descriptors` and `resolve_entry(gov_root, desc, canonical_ctx(eid))`'s
   `survivors` (`govkit.py:452-496`, `:498-508`) with `role` `project-owned`, as `cmd_shipped`
@@ -118,8 +120,8 @@ into one item still take one scope item each.
 - **consumes-from** `TOOL-dFurnishedOrders-35` — S1's kit-source test, S2's `kit.toml` homes and AC2, which S1, S2, S4 to S6 settle (ids 9, 32, 14, 19, 34)
 - **consumes-from** `TOOL-dFurnishedOrders-36` — S1's suite subtraction, its descriptor read and AC2, which S3 and S7 to S11 settle (ids 10, 15, 17, 24, 33, 8)
 - **consumes-from** `TOOL-dFurnishedOrders-37` — S23's population read and its unreadable count, which S12 gives a link rule and a read cap (id 31)
-- **consumes-from** `TOOL-dFurnishedOrders-40` — the declared-home derivation and its target-root guard, which S7, S8 and S10 extend (ids 15, 17, 33)
-- **consumes-from** `TOOL-dFurnishedOrders-43` — the homes `derive_receipt_homes` answers, which S7's prefix guard, S8's `project-owned` mapping and S10's no-descriptor branch read (id 1 of the fourth audit)
+- **consumes-from** `TOOL-dFurnishedOrders-40` — the declared-home derivation, which S8 and S10 extend, and its S3, which already leaves a flat entry out at every prefix, as S7 asks (ids 15, 17, 33)
+- **consumes-from** `TOOL-dFurnishedOrders-43` — the homes `derive_receipt_homes` answers, none of them an entry's own prefix, as S7 finds present, which S8's `project-owned` mapping and S10's no-descriptor branch read (id 1 of the fourth audit)
 - **hands-off** `TOOL-dFurnishedOrders-45` — S2's top-level refusal, S5's tool-root search, S6's `kit.toml` compare and AC3 and AC5's fixtures, which unit 45 S1 to S5 and S7 settle (ids 25, 9, 31, 32, 5, 18 of the fourth audit)
 - **hands-off** `TOOL-dFurnishedOrders-46` — the govkit selftest arm whose sibling reads unit 46 S8 guards (id 22 of the fourth audit)
 
@@ -150,7 +152,8 @@ landed unit already left it so, as `TOOL-dFurnishedOrders-37` §4 does.
 target := git -C <target> rev-parse --show-toplevel; differs from <target> -> exit 1      S2
 derive_tool_root(target) answers <tr>, <tr>/govkit/registry.toml tracked     -> kit source   S5
   kit files: every <d> under <tr> holding kit.toml, and <tr>/govkit          -> subtracted   S4
-.governance/install.json present -> homes per unit 40 S1, none at the target root or at a prefix  S7
+.governance/install.json present -> homes per unit 40 S1, none at the target root or at a prefix, as
+  units 40 and 43 built it                                                                       S7
 else  -> <d> holding a kit.toml whose id and home match a gov descriptor, <d> != target root     S6
 suites: *.test.sh under each home (unit 36), and every shipped project-owned row of a receipt kit
   or a matched kit.toml kit, mapped by S8, whose name is *.test.sh | selftest.py | test_*.py      S9
@@ -250,8 +253,8 @@ epoch leg where the step ships under it.
   spelling it as the kit's suite would, plus a copy of gov's pre-push runlog suite under the
   target's `.githooks/` spelling it too, `witness <target> checklist` exits 1 naming A and B and
   nothing else.
-  Red when: a flat entry makes the prefix a home, an adopter-authored `project-owned` file leaves the
-  scan, or a suite whose descriptor sits outside its home is scanned.
+  Red when: a flat entry makes the prefix a home, which unit 40 already stops, an
+  adopter-authored `project-owned` file leaves the scan, or a suite whose descriptor sits outside its home is scanned.
   fixture: a scratch receipt target under `%TEMP%`, built by the pass.
 - **AC6** — When the receipt target also carries a row of kit `no-such-kit`, its scan line names
   `no gov descriptor: no-such-kit` and the exit is unchanged; and when a no-receipt target tracks
@@ -270,7 +273,7 @@ epoch leg where the step ships under it.
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selfcheck` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 · subdirectory, copied-`govkit/`, root, foreign, renamed, nested-checkout, flat-entry, `project-owned`, unknown-kit, other-prefix, link and over-cap targets, staged by restoring the whole-tool-root subtraction and the hand descriptor read · none
+New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 · subdirectory, copied-`govkit/`, root, foreign, renamed, nested-checkout, `project-owned` beside a flat entry, unknown-kit, other-prefix, link and over-cap targets, staged by restoring the whole-tool-root subtraction and the hand descriptor read; a flat entry alone is unit 40's `40 S3` case, already in the suite · none
 
 ## 8. Open questions
 
@@ -299,6 +302,7 @@ New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 · subdirect
 - rev-1 · 2026-10-27 · initial draft, the spec audit of the round-2 promotions' govkit upgrade-step
   minors batched: 11 MEDIUM and 1 LOW.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **consumes-from** bullet mirroring TOOL-dFurnishedOrders-43 and the **hands-off** bullets mirroring TOOL-dFurnishedOrders-45, TOOL-dFurnishedOrders-46, promoted from the spec audit of the round-3 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-22 · §2 S7, §3 Edges, §4 The kit files and suites, §6 AC5, §7 · the flat-entry rule of id 15 is stated as built by `TOOL-dFurnishedOrders-40` S3, `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687`, and what S7 still owes is the entry's `project-owned` suites; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 
 ## 10. Reuse audit
 

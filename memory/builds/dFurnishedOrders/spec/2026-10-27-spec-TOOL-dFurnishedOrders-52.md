@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for unit 48's runs, the ratchet observed through C5, apply's problems read by their total, one receipt needle, gov's one trip rule, live fixtures, every path token refused, a roles reading any directory reproduces, an interrupt that grades the whole kill, and ledger reads that survive a wrap
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-4 · 2026-12-22 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -64,8 +64,13 @@ unit already left it so, as `TOOL-dFurnishedOrders-41` §4 does.
 ### The `govkit selftest` budget row (M1, L1)
 
 - **S1** — id 1. The row prices unit 48's runs. The `govkit selftest` row of
-  `tools/run-gates/selftest-budgets.txt` (`:66`, 1600 at `84ab3c6f`) is at least
-  `ceil(1.5 * (1065 + t + u))`. `t` is unit 47 S3's apply seconds. `u` is the seconds of the runs
+  `tools/run-gates/selftest-budgets.txt` is at least `ceil(1.5 * (1065 + t + u))`, and at least
+  `b + ceil(1.5 * u)`, `b` the figure it holds at this pass's base. `t` is unit 47 S3's apply seconds,
+  79 (PINNED, 2026-12-22). The second floor is the one that holds the price: the row was 1600 at
+  `84ab3c6f` and is 1853 at `806c87f73c` (PINNED, 2026-12-22), other builds' priced runs and unit 47's
+  among them. The formula gives 1716 for `t` alone, so on it alone the 137 s between the two (DERIVED)
+  could stand in for that much of `u`'s price, unseen. As unit 47 S3 does, the pass adds its price to the row and never sets the row to the
+  formula. A run the row's note already prices is left out of `u`. `u` is the seconds of the runs
   unit 48 adds to the leg (its AC5's two `apply --all`, its AC12's two `apply` and seven `witness`
   runs, and the fixture runs of its AC3, AC4, AC8, AC9 and AC11), plus the runs this unit's own arm
   adds (AC7's witness, and AC8's two `witness` and two `apply`). Observed by AC1.
@@ -75,11 +80,13 @@ unit already left it so, as `TOOL-dFurnishedOrders-41` §4 does.
   both budget legs. Observed by AC1.
 - **S3** — id 28. `u` is reproducible from the note. The pass times each command S1 lists once, by
   running that command on a scratch target, never by running the suite. The row's note lists the
-  commands and the seconds of each. The estimate at authoring is about 40 s for the two `apply --all`
-  (unit 48 AC5's own cost line), PINNED, 2026-10-27. Observed by AC1.
+  commands and the seconds of each. The estimate at authoring was about 40 s for the two `apply --all`
+  (unit 48 AC5's own cost line), PINNED, 2026-10-27; at unit 47 S3's `t` of 79 two take about 158 s
+  (PINNED, 2026-12-22). Observed by AC1.
 - **S4** — id 10. The note matches the leg's cost. The note opens `worst of 7 readings 1065s`, the
-  first `CONDS` shape (`tools/run-gates/run-selftests.sh:430-432`), so `--rank` still reads it. It
-  then names `t` and `u` with their figures, so unit 47 AC3's red-when ("the arm's apply lands inside
+  first `CONDS` shape (`tools/run-gates/run-selftests.sh:430-432`), so `--rank` still reads it. The
+  pass finds that opening and `t` present, from unit 47, and owes `u`: the note names both with their
+  figures, so unit 47 AC3's red-when ("the arm's apply lands inside
   the leg with its cost unpriced") does not hold on the tip. Observed by AC1.
 
 ### The ratchet's own predicate (M2)
@@ -102,18 +109,24 @@ unit already left it so, as `TOOL-dFurnishedOrders-41` §4 does.
 
 - **S8** — id 6. `n` is apply's own total. `read_emit_problems(stdout)` in `tools/govkit/selftest.py`
   takes `n` from the last line matching `^govkit: (\d+) problem\(s\)$`, and never counts lines.
-  Unit 47's arm prints that `n`. Observed by AC3.
+  Unit 47's arm prints that `n`. The pass finds the reading present, inline in
+  `tools/govkit/selftest.py#scan_apply_outcome` as unit 47 built it, and owes the function: it moves
+  the parse of S8 to S10 out of there, and `scan_apply_outcome` calls it. Observed by AC3.
 - **S9** — id 13. Notes add nothing. `Report.emit` prints every note, then every problem, then the
   total (`tools/govkit/govkit.py:1641-1649`). The problems are the `n` `govkit: ` lines just before
-  the total. A note (`:8238`) and a `[[decline]]` line (`:4911`, `:5010`) never join them. Observed by
-  AC3.
+  the total. A note (`:8238`) and a `[[decline]]` line (`:4911`, `:5010`) never join them. Present in
+  `scan_apply_outcome` too, and moved with S8. Observed by AC3.
 - **S10** — id 27. Ids by the two quoting forms. Entry ids come only from those `n` lines, matching
   `kit '<eid>'` and `entry '<eid>'`. A problem naming a leg (`:8358`, `:8376`) or nothing (`:7926`,
-  `:7945`, `:8204`, `:8226`) is printed verbatim. Observed by AC3.
+  `:7945`, `:8204`, `:8226`) is printed verbatim. `scan_apply_outcome` already takes the ids by those
+  two forms from those lines; the verbatim print is owed, since a problem quoting neither
+  reaches its line as a count alone.
+  Observed by AC3.
 - **S11** — id 19. One parse, not a whole-output match. `read_emit_problems` is the only reader of
   `Report.emit` output in the suite's new arms, the cure
-  `memory/gotchas/line-claim-matched-over-the-whole-output.md` names. Unit 47's ledger answers AC1 in
-  the AMENDED form, naming this item. Observed by AC3.
+  `memory/gotchas/line-claim-matched-over-the-whole-output.md` names. The one reader is owed whole.
+  Unit 47's ledger already answers AC1 as written, its count the total `apply` printed, so no AMENDED
+  answer is owed there. Observed by AC3.
 
 ### The roles row's reading (M4, L3, L9)
 
@@ -198,11 +211,13 @@ unit already left it so, as `TOOL-dFurnishedOrders-41` §4 does.
 - **S22** — id 14. One helper, two callers. `check_receipt_reached(stdout)` in
   `tools/govkit/selftest.py` answers whether `apply` printed its receipt step. It matches `/RECEIPT]`
   as the re-apply arm already does (`:6769-6771`, and `:3533`). Unit 47's arm and the re-apply arm
-  both call it. Observed by AC12.
+  both call it. Both match that needle today, each inline, unit 47's in `scan_apply_outcome`, so the
+  helper and its two calls are what the pass owes. Observed by AC12.
 - **S23** — id 30. No step index typed. No literal `[<digits>/RECEIPT]` remains in
   `tools/govkit/selftest.py`, so a step added to `STEPS` (`tools/govkit/govkit.py:94-102`) moves no
-  arm. Unit 47's ledger answers its S1 and AC2 in the AMENDED form, naming this item. Observed by
-  AC12.
+  arm. The pass finds this present: unit 47 built its arm on `/RECEIPT]`, and the suite holds no such
+  literal at `806c87f73c`. Unit 47's ledger answers its S1 and AC2 in the AMENDED form, naming this
+  item. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -218,7 +233,7 @@ unit already left it so, as `TOOL-dFurnishedOrders-41` §4 does.
 ### Edges
 
 - **consumes-from** `TOOL-dFurnishedOrders-43` — AC1's and AC2's fixtures and the arm over them, which S17 gives `source` fields (id 18)
-- **consumes-from** `TOOL-dFurnishedOrders-47` — S1's receipt needle, S2's problem count and S3's budget input `t`, which S1, S3, S8 to S11, S22 and S23 settle (ids 1, 28, 6, 13, 27, 19, 14, 30)
+- **consumes-from** `TOOL-dFurnishedOrders-47` — S1's receipt needle and S2's problem count, both built inline in `scan_apply_outcome`, and S3's budget input `t`, which S1, S3, S8 to S11, S22 and S23 settle (ids 1, 28, 6, 13, 27, 19, 14, 30)
 - **consumes-from** `TOOL-dFurnishedOrders-48` — AC1, AC5, AC10, AC12, S16, S22, S25 and its write set, which S1 to S7, S16 to S18, S21 and S26 settle (ids 1, 20, 28, 10, 2, 7, 23, 12, 18, 29, 11, 21)
 - **consumes-from** `TOOL-dFurnishedOrders-49` — S1, S4 to S6, AC3 and AC4 and the roles row's note, which S12 to S15, S19 to S21, S24 and S25 settle (ids 8, 26, 22, 9, 4, 5, 11, 15, 16)
 - **consumes-from** `TOOL-dFurnishedOrders-50` — the narrowed required set of `check_selftest_guard_coverage`, whose covered rule S16 moves onto `check_guard_trips` (id 12)
@@ -251,10 +266,13 @@ read_emit_problems(stdout):
 check_receipt_reached(stdout) := "/RECEIPT]" in stdout          (one needle, both arms)
 ```
 
+Unit 47 left the total, the `n` lines, the ids and the needle inline in `scan_apply_outcome`. The two
+functions, the verbatim problems and the calls are this unit's.
+
 ### The two budget rows, after this unit
 
 ```
-govkit selftest          <at least ceil(1.5 * (1065 + t + u))>
+govkit selftest          <at least ceil(1.5 * (1065 + t + u)), and at least b + ceil(1.5 * u)>
     worst of 7 readings 1065s, + t (unit 47 apply) + u (units 48 and 52: <cmd> <s>s, ...), x1.5
 roles adopter self-test  <max(60, ceil(1.5 * (R + S)))>
     worst of 5 readings 60s over every worktree's retained gate-run windows
@@ -300,8 +318,8 @@ leg where its shipped bytes move (S18). No path here is on the `watch:` line, so
 
 - security — S18 refuses malformed path tokens at the write boundary, never deriving a home from a
   value the operator mistyped.
-- perf / scale — S20 takes about 15 s off every roles suite run. S1 prices about 40 s or more already
-  added. S16 adds one `--legs-for` subprocess per run.
+- perf / scale — S20 takes about 15 s off every roles suite run. S1 prices the runs unit 48
+  added, two `apply --all` among them. S16 adds one `--legs-for` subprocess per run.
 - error / empty / loading states — S13 refuses zero readings. S8 reads an absent total as no
   problems. S16 names unevaluated rows.
 - observability — each re-priced note names its inputs and command. S15 names the kill step that did
@@ -315,11 +333,13 @@ leg where its shipped bytes move (S18). No path here is on the `watch:` line, so
 ## 6. Acceptance criteria
 
 - **AC1** — When `grep -n "^govkit selftest" tools/run-gates/selftest-budgets.txt` runs, the row's
-  budget is at least `ceil(1.5 * (1065 + t + u))`. Its note opens `worst of 7 readings 1065s` and
-  names `t`, `u` and each command of `u` with its seconds.
-  Red when: unit 48's added runs land in the leg with their cost unpriced.
-  figure: 1065 and `t` = 20 are PINNED (unit 47 S3); `u` is DERIVED at the pass from the commands
-  timed.
+  budget is at least `ceil(1.5 * (1065 + t + u))` and at least `b + ceil(1.5 * u)`, `b` the figure
+  the row holds in that file at this pass's base commit. Its note opens
+  `worst of 7 readings 1065s` and names `t`, `u` and each command of `u` with its seconds.
+  Red when: unit 48's added runs land in the leg with their cost unpriced, the price of other units'
+  runs already in the row standing in for it.
+  figure: 1065 and `t` = 79 are PINNED, 2026-12-22 (unit 47 S3); `b` is DERIVED at the pass, 1853 at
+  `806c87f73c`; `u` is DERIVED at the pass from the commands timed.
 - **AC2** — When the pass clones the tip into a short path under `%TEMP%` and runs
   `bash skills/session-kickoff/manifest-check.sh` there, it prints no
   `watched files changed since last-audit` line. After one commit editing a watched path with no
@@ -376,7 +396,8 @@ leg where its shipped bytes move (S18). No path here is on the `watch:` line, so
 - **AC12** — When `git grep -n -E "\[[0-9]+/RECEIPT\]" -- tools/govkit/selftest.py` runs it prints
   nothing. `git grep -c "check_receipt_reached(" -- tools/govkit/selftest.py` prints at least 3: the
   definition and two callers. `check_receipt_reached` returns true on a stdout carrying
-  `[12/RECEIPT]`.
+  `[12/RECEIPT]`. The first grep already prints nothing at `806c87f73c`; the count and the helper are
+  what this pass turns.
   Red when: an arm types the step index or keeps a second needle.
 - **AC13** — When a probe sources `tools/unattended/lib-unattended.sh` and runs
   `read_attribution_tokens` over a scratch repository whose commit has no trailer and the subject
@@ -397,7 +418,7 @@ leg where its shipped bytes move (S18). No path here is on the `watch:` line, so
 
 `govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `roles adopter self-test` · `every held leg is budgeted, every budget row resolves` · `leg ceilings clear their evidenced maximum` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/govkit/selftest.py · covers AC3 AC6 AC7 AC8 AC12 · `read_emit_problems` over a note-and-decline stdout, the guard arm over a slashless and a glob row, unit 43's fixtures with `source` fields, two non-string deploy values and `check_receipt_reached` on a moved step index, each staged by restoring the replaced line after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
+New arm: tools/govkit/selftest.py · covers AC3 AC6 AC7 AC8 AC12 · `read_emit_problems` over a note-and-decline stdout, the guard arm over a slashless and a glob row, unit 43's fixtures with `source` fields, two non-string deploy values and `check_receipt_reached` on a moved step index, the first staged by counting every `govkit: ` line and the last by typing the step index, since unit 47's inline readings were already right and restoring them breaks nothing, the others by restoring the replaced line, each after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC10 · the interrupt arm's whole-kill record and its dead-stub early exit, staged by making the patched wait raise on every call after deleting `tools/roles/__pycache__` and running Python with `-B` · none
 
 ## 8. Open questions
@@ -425,13 +446,15 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC10 · the interrupt arm
   MEDIUM and 11 LOW.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-53, TOOL-dFurnishedOrders-54, TOOL-dFurnishedOrders-55, TOOL-dFurnishedOrders-56, TOOL-dFurnishedOrders-58, promoted from the spec audit of the round-6 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-50-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-60, promoted from the spec audit of the round-7 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md`); nothing else moved.
+- rev-4 · 2026-12-22 · §2 S1, S3, S4, S8 to S11, S22, S23, §3 Edges, §4 apply's problems and The two budget rows, §5, §6 AC1, AC12, §7, §10 · `t` is 79, as `TOOL-dFurnishedOrders-47` S3 reads since its rev-3, and S1 and AC1 gain the floor `b + ceil(1.5 * u)`, since the row has grown past the formula; S8 to S11, S22 and S23 say what `scan_apply_outcome` already holds and what the pass still owes; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 
 ## 10. Reuse audit
 
 The seams extended:
 
 - `Report.emit` (`tools/govkit/govkit.py:1641-1649`) as the grammar S8 to S11 parse, and the
-  re-apply arm's `/RECEIPT]` needle (`tools/govkit/selftest.py:6769-6771`) for S22 and S23.
+  re-apply arm's `/RECEIPT]` needle (`tools/govkit/selftest.py:6769-6771`) for S22 and S23; unit 47's
+  `tools/govkit/selftest.py#scan_apply_outcome`, whose inline parse and needle both functions take over.
 - `read_legs_for`, `check_guard_trace` and `check_guard_trips` (`tools/policy/check_policy.py:3902`,
   `:4051`; `tools/memory-tree/design_lib.py:589`), and `read_guard_misses`
   (`tools/run-gates/measure_legs.py:3194`), for S16.
