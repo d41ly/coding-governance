@@ -10,7 +10,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 
 | Build | Status | Node | Opened | Streams | Ids (n) | Last record | Activity | Landed-unclosed |
 |---|---|---|---|---|---|---|---|---|
-| [aCountedHours](builds/aCountedHours/README.md) | OPEN | a | 2026-12-22 | tooling | 24 | 2026-12-22 | active | 0 |
+| [aCountedHours](builds/aCountedHours/README.md) | OPEN | a | 2026-12-22 | tooling | 27 | 2026-12-22 | active | 0 |
 | [aDietedBar](builds/aDietedBar/README.md) | OPEN | a | 2026-12-02 | tooling | 4 | 2026-12-20 | active | 0 |
 | [aHoistedArms](builds/aHoistedArms/README.md) | SPECCED | a | 2026-11-17 | tooling | 5 | 2026-12-02 | active | 0 |
 | [aScoutedSeam](builds/aScoutedSeam/README.md) | SPECCED | a | 2026-10-11 | deployer+kickoff+tooling | 6 | 2026-12-13 | active | 0 |
@@ -58,3 +58,4 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 
 - [TOOL-aBriskPreflight-18](builds/aBriskPreflight/BACKLOG.md) · aBriskPreflight · inherited red: leg playbook render wiring red at 37200355, older than…
 - [TOOL-dEasedEffort-3](builds/dEasedEffort/BACKLOG.md) · dEasedEffort · inherited red: leg recall floor arms red at 529b98a4, older than the…
+- [TOOL-dOwnedPocket-3](builds/dOwnedPocket/BACKLOG.md) · dOwnedPocket · inherited red: leg product-test contract (tests.product) red at…

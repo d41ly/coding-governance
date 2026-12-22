@@ -25,6 +25,9 @@
 - TOOL-aCountedHours-22 · filed 2026-12-22 · TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from outside the session · accept a planted authentication error reaches the owner within one tick
 - TOOL-aCountedHours-23 · filed 2026-12-22 · PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in --wake · accept --plan names two disjoint ready units of a fixture build
 - TOOL-aCountedHours-24 · filed 2026-12-22 · OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and stop grading frozen prompt logs for pins · accept the owner rules on both
+- TOOL-aCountedHours-25 · filed 2026-12-22 · unit · START AN AGENT WITH ITS MARKER LINE AND ONE POINTER LINE. The spawn guard admits only a prompt that repeats the rendered task word for word, so the main session types each prompt out at 3 s per 1,000 characters · accept a direct spawn whose prompt is the marker line and the pointer line is admitted after every check the full prompt meets, and one changed character refuses it
+- TOOL-aCountedHours-26 · filed 2026-12-22 · unit · THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own work order, and returns the two lines that start that role · accept the main session makes one render and two short spawns per framed role, and a framing the renderer refuses is corrected by the prompt writer
+- TOOL-aCountedHours-27 · filed 2026-12-22 · unit · THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and the previous return it is handed by path, names what to open first, and sends a stale spec back before a builder starts · accept a framing names entry points the renderer has checked to exist, and a spec whose cited path is gone is refused before a builder is spawned
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -58,3 +61,6 @@
 - SCOPE · TOOL-aCountedHours-17 · accept the owner ruled on 2026-12-22 that a repair of a just-built unit or a finding below a blocker is a fix pass with a record and no spec, and the charter's spec practice and BUILD-METHOD M4 say the same thing
 - SCOPE · TOOL-aCountedHours-18 · accept the owner ruled on 2026-12-22 that the chain packet is generated and not committed, that the departures report and the re-pin stay, and that an agent completes both during a live chain run with no owner turn and no typed command
 - SCOPE · TOOL-aCountedHours-24 · accept the owner ruled on 2026-12-22 that the prompt writer stays and is repaired, a spawn carries the marker line alone, the writer reads its named sources, renders the next role's prompt and returns its marker line, and no pin check grades a saved prompt log
+- SEV · TOOL-aCountedHours-25 · HIGH · typing prompts cost 2.4 h in W and 5.7 h in L
+- SEV · TOOL-aCountedHours-26 · MED · each framed spawn costs the main session a second render and a turn
+- SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
