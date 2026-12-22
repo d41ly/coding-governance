@@ -4158,6 +4158,7 @@ tools/runlog/runlog.py::cmd_journal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33
 tools/runlog/runlog.py::cmd_model	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_narration	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_notices	none	1	b7314459ddb2887b501eb40ea30ac4aad07b4d0c	seeded
+tools/runlog/runlog.py::cmd_orientation	none	1	0f3026f907eb95105db5051593bf73d4ee981d8e	seeded
 tools/runlog/runlog.py::cmd_prose	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_verify	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
