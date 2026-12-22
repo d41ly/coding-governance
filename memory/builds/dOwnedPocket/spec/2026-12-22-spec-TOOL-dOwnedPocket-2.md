@@ -1,6 +1,6 @@
 # TOOL-dOwnedPocket-2 — the closing diff review's round 1 batched: rule D fails closed on an unreadable merge-base registry and on a git timeout, and the selftest reds every rule-D term
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 7f73595e · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base 7f73595e · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-3-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-2-4-builder.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-4-builder.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-2-fold-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-fold-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-2-fold-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-2-fold-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -203,22 +205,36 @@ one, which crashes the fixture.
   holding ` pocket · branches`.
 - The green run's check, the `plant is None` branch, gains the same two terms beside
   `stream-plan fence 1 graded`.
-- The `shows` test leaves the `if`/`elif` chain and runs after it for every plant `shows` holds, red
-  plants included, provided that plant's exit check passed. Today the chain never reaches `shows` for a
-  plant in `want` (`tools/memory-tree/record_kinds.py@99b9cabf5d8e:2805`).
+- The `shows` test leaves the `if`/`elif` chain for an `else` that the chain reaches once the plant's
+  exit check passed. That `else` runs the green run's terms when `plant is None`, then `shows` for every
+  plant `shows` holds, red plants included. Before the unit the `want` arm is
+  `if plant in want and not (...)`, so a red plant whose exit check passes already falls through every
+  later `elif` to the `shows` test; no plant sat in both tables, so nothing showed it
+  (`tools/memory-tree/record_kinds.py@99b9cabf5d8e:2797` to `:2806`). The `else` keeps that outcome
+  explicit.
+- The run list `table` is deduplicated with `dict.fromkeys`. `pocket-owned` now sits in both `shows`
+  and `want`, and without the dedup its fixture would run twice.
 
 ### Inventory
 
 | Identifier | Kind | Cell | Lexicon answer |
 |---|---|---|---|
 | `build_git_fault(real_run, argv_head, fault)` | function | `py.function` | OK, leads with `build` |
+| `run_faulted(argv, *args, **kwargs)` | nested function in `build_git_fault`, the stand-in it returns | `py.function` | OK, leads with `run` |
 | `derive_blob_segments(kind, body)` | nested function, its signature changed | `py.function` | OK, leads with `derive` |
+| `test_no_branch_read(lines)` | nested function in `run_selftest` | `py.function` | OK, leads with `test` |
+| `write_fixture_file(rel, text)` | nested function in `build_fixture`, its behaviour changed | `py.function` | name unchanged, not re-graded |
 | `FIXTURE_BASE_BREAKS` | module constant | none declared | not graded |
 | `FIXTURE_GIT_FAULTS` | module constant | none declared | not graded |
 | the eight plant names of the tables above | fixture plants | none declared | not graded |
 
 Each lexicon answer is `python tools/lexicon/lexicon.py --suggest <name> --as py.function`, run on
 2026-12-22. The lexicon declares no `py.constant` cell, so the constants are not graded.
+`run_faulted` is nested because a stand-in for `subprocess.run` that raises cannot be a lambda.
+`test_no_branch_read` holds the two terms, a count line holding `· 0 another branch's ·` and no line
+holding ` pocket · branches`, that both the green run's check and the `pocket-registered` lambda call,
+so they are one helper rather than a copy. `write_fixture_file` writes bytes as they are and encodes a
+str as UTF-8, so `pocket-base-not-utf8`'s byte `0xFF` reaches the file.
 `read_branch_pockets` imports `read_batch_objects` from `tree_lib` beside `read_blobs_at`. If no caller
 of `read_blobs_at` is left in `record_kinds.py`, that import goes.
 
@@ -371,6 +387,10 @@ none
 - rev-1 · 2026-12-22 · initial draft, promoted from the closing diff review's round 1,
   2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1: M1 (ids 1, 2, 5 and 11), M2 (ids 4, 7 and
   8), L1 (id 9) and L2 (id 3), batched.
+- rev-2 · 2026-12-22 · §4 The selftest tables · folds `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-1`:
+  the `shows` test moves into an `else` after the exit checks, and the run list is deduplicated.
+- rev-2 · 2026-12-22 · §4 Inventory · folds `2026-12-22-build-TOOL-dOwnedPocket-2-deviation-2`: the nested
+  `run_faulted` and `test_no_branch_read`, and `write_fixture_file` writing bytes as they are.
 
 ## 10. Reuse audit
 

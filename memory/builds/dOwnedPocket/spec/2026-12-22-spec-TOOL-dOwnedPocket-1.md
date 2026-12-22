@@ -1,6 +1,6 @@
 # TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's
 
-**Status:** CLOSED · rev-1 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-22 · node d · Tier-2 · base 70e4d30f · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -23,6 +23,8 @@
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-7-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-8-builder.md) | log | — |
 | [2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md) | research | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-1-fold-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-fold-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dOwnedPocket-1-fold-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-fold-spec-writer.md) | log | — |
 | [2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md](../reviews/2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -161,10 +163,15 @@ option: `commit the row on the branch whose code writes it`.
 | `derive_pocket_segments(rows) -> list[tuple]` | function | `py.function` | OK, leads with `derive` |
 | `read_branch_pockets(root, kit_rel, entries)` | function | `py.function` | OK, leads with `read` |
 | `write_fixture_commit(tmp, message)` | function | `py.function` | OK, leads with `write` |
+| `derive_blob_segments(kind, body)`, nested in `read_branch_pockets` | function | `py.function` | OK, leads with `derive` |
+| `FIXTURE_POCKETS` | module constant | none declared | not graded |
 | `pocket-foreign`, `pocket-owned`, `pocket-lingering` | fixture plants | none declared | not graded |
 
 Each lexicon answer is `python tools/lexicon/lexicon.py --suggest <name> --as py.function`, run on
-2026-12-22. `read_branch_pockets` returns, for each unmatched entry, the sorted branch-and-row pairs
+2026-12-22. `FIXTURE_POCKETS` is each pocket plant's common-dir entries, one table that replaces the
+two-plant tuple test of `build_fixture`, since five plants now make common-dir entries.
+`derive_blob_segments` is the one parse of a batch's registry blob, and both blob batches of
+`read_branch_pockets` call it rather than each carrying a copy ([reuse]). `read_branch_pockets` returns, for each unmatched entry, the sorted branch-and-row pairs
 whose added segments match it, plus the two `branches` lines. `read_record_kinds` keeps its signature
 and its absent-registry `None`, decodes the bytes and calls `parse_record_kinds`, whose
 `RecordKindsError` texts are the ones `read_record_kinds` raises today.
@@ -199,10 +206,11 @@ covers them.
 
 ### Rollout
 
-The first build pass commits the three plants and their table rows with `check_pockets` still at
-BASE's body. The main loop observes `pocket-foreign` red at that commit, which is the red-at-BASE
-observation of AC1. The next pass commits the rule. The seen-red line of AC5 names those two commits.
-Nothing else changes in rollout. The rule lands live, because it only removes a false red and keeps
+One pass commit holds the three plants, their table rows and the rule, as the builder dispatch
+orders. Before the rule was written, `pocket-foreign`, `pocket-owned` and `pocket-lingering` were each
+run red in the working tree against BASE's `check_pockets`, and `pocket-foreign` exited 1 with
+`record-kinds: RED pocket foreign`. So AC1's red-at-BASE half is a working-tree observation, and no
+commit holds the plants beside BASE's body for AC5's red sha. Nothing else changes in rollout. The rule lands live, because it only removes a false red and keeps
 every red BASE raises for an entry no branch declares.
 
 ### Migration
@@ -316,11 +324,13 @@ fixture to stay seen red, so it is left out ([yagni]) and stated as a limit.
   Red when: any of the five still describes an entry as matched by this branch's witness rows alone.
 - **AC7** — When the landing's mint has run and the local `main` holds the landed tip,
   `git grep -n KIT_MEMORY_TREE_VERSION= main -- tools/memory-tree/check-memory-hygiene.sh` prints a value
-  above 2.201.
+  above 2.202.
   Red when: the mint does not count the landed range as touching the memory-tree kit.
   permission: the lander's mint writes the value at the push boundary (`tools/push-main.sh`); the
   build pass may not, since a branch owes no bump.
-  figure: 2.201 is PINNED, read at `tools/memory-tree/check-memory-hygiene.sh@f498724c94cb:85`.
+  figure: 2.202 is PINNED, read at `tools/memory-tree/check-memory-hygiene.sh@02a725d2b3f9:85`, the line
+  at the run branch's merge of main, af391894. That merge moved the line from BASE's 2.201 before the
+  build pass, so only a value above 2.202 shows the mint counted this run's landed range.
 - **AC8** — When `python tools/memory-tree/record_kinds.py --check` runs in this repository at the
   build tip, it exits 0 and its `pocket` count line reads `0 unmatched`.
   Red when: an entry of this repository's common dir that no row or branch declares appears, or the
@@ -344,6 +354,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-22 · initial draft.
+- rev-2 · 2026-12-22 · §4 · AC7 · folds three deviation records; no status, criterion label or number moves:
+  `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-1` (§4 Rollout: one pass commit holds plants and rule, AC1's red-at-BASE half observed in the working tree).
+  `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-2` (AC7: the pinned figure is 2.202, the value at af391894).
+  `2026-12-22-build-TOOL-dOwnedPocket-1-deviation-3` (§4 Inventory: `FIXTURE_POCKETS` and the nested `derive_blob_segments`).
 
 ## 10. Reuse audit
 
