@@ -1,6 +1,6 @@
 # TOOL-cFencedWalk-4 — the root-walk class record carries the full survey of gov's tools, each walk classed by the question it asks
 
-**Status:** INPROGRESS · rev-1 · 2026-10-13 · node c · Tier-1 · base 2b852f5f · streams tooling
+**Status:** INPROGRESS · rev-2 · 2026-12-22 · node c · Tier-1 · base 2b852f5f · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -72,3 +72,4 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-10-13 · initial draft.
+- rev-2 · 2026-12-22 · S1: the survey is re-run at the port: 66 hits where the first found 17, still one root-and-commit walk.

@@ -71,7 +71,7 @@ ids TOOL-cFencedWalk-1 TOOL-cFencedWalk-2 TOOL-cFencedWalk-3 TOOL-cFencedWalk-4 
 | [TOOL-cFencedWalk-1 — a red leg green at R is re-run at the run's own commit, and green there too reads ENVIRONMENT and lands](spec/2026-10-13-spec-TOOL-cFencedWalk-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-2 — an unset GOV_GATE_CMD defaults to the GATE_CMD the pushed tip declares, at the hook and at the post-merge bar](spec/2026-10-13-spec-TOOL-cFencedWalk-2.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-3 — the memory-tree scaffold seeds its registries from this tree's files, never from a nested checkout's](spec/2026-10-13-spec-TOOL-cFencedWalk-3.md) | — | 1 | INPROGRESS | rev-2 | 2026-10-13 |
-| [TOOL-cFencedWalk-4 — the root-walk class record carries the full survey of gov's tools, each walk classed by the question it asks](spec/2026-10-13-spec-TOOL-cFencedWalk-4.md) | — | 1 | INPROGRESS | rev-1 | 2026-10-13 |
+| [TOOL-cFencedWalk-4 — the root-walk class record carries the full survey of gov's tools, each walk classed by the question it asks](spec/2026-10-13-spec-TOOL-cFencedWalk-4.md) | — | 1 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-7 — the declared GATE_CMD is parsed, never sourced, by one reader the hook and post-merge share, and only once the runner resolves](spec/2026-10-13-spec-TOOL-cFencedWalk-7.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-22 |
 | [TOOL-cFencedWalk-8 — the closing review's minors: every reader of the landable set names ENVIRONMENT, its two guards are tested, and the fixture and the cost line follow](spec/2026-10-13-spec-TOOL-cFencedWalk-8.md) | — | 2 | INPROGRESS | rev-1 | 2026-10-13 |
 <!-- /gen:build-units -->
