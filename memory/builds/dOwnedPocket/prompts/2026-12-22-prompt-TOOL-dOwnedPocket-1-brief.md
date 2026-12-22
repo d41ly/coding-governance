@@ -59,7 +59,7 @@ The merge bar `GATE_JOBS=1 bash tools/push-main.sh` green at the push boundary (
 - The prompt arrived from the coordinating session that started this one, relaying the owner's ask of 2026-12-22, as the `--prompt` value of `/unattended`.
 - The unit edits a shipped kit, so it is Tier-2, specced by the spec-writer role and built by the builder role.
 - The arm stays read-only over the common dir: it lists entries, never reads their contents, and fetches nothing.
-- A rule reading other refs reads them through git's object store only, inside the leg's 122 s ceiling.
+- A rule reading other refs reads them through git's object store only, inside the leg's 122 s ceiling, PINNED in tools/gate-legs.json:5921.
 
 ### Reuse
 - The seams: `tools/memory-tree/record_kinds.py#check_pockets` (the arm), its inline `common_git_dir` block (`tools/lib/common_dir.py`), `derive_home_globs`, the fixture harness's `pocket-stray` and `pocket-registered` plants, and `tools/lib/compare_base.py#resolve_compare_base` (the default branch a branch is graded against, carried inline).

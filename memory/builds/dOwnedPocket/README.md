@@ -3,7 +3,6 @@ slug: dOwnedPocket
 opened: 2026-12-22
 ids: TOOL-dOwnedPocket-1
 authorized-by: prompt
-status: OPEN
 ---
 
 # dOwnedPocket — the pocket arm reds only a common-dir entry this branch owns
@@ -47,20 +46,22 @@ the owner moved the file by hand. The prompt and its evidence are recorded under
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-22 · streams tooling
+**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-22 · streams tooling
 ids TOOL-dOwnedPocket-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dOwnedPocket-1 — the pocket arm reads a common-dir entry another local branch adds a row for as that branch's](spec/2026-12-22-spec-TOOL-dOwnedPocket-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 2 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dOwnedPocket-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -78,7 +79,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md` and 4 more under prompts/ |
+| the units | the units table above |
+| briefs | `2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md`, `2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md` and 5 more under prompts/ |
 | disposition | `2026-12-22-build-TOOL-dOwnedPocket-1-disposition-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |
 | card ref | `refs/gov/builds/dOwnedPocket/card` |

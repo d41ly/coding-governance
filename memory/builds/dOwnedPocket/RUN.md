@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: f2236caf4556826f7fb86fa936693bb5442ce288
-phase: RUNNING
+witness: 1c84be33f7c8d466fa85965bdf6196469b2d1ad6
+phase: SPECCING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/vigilant-swartz-f81614
