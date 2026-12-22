@@ -72,7 +72,7 @@ Not supplied, optional: `input:code`.
 
 <!-- gov:fact key=cmd:379a5c6efebc:f5c96f6f046b class=claimed -->
 
-Fold deviation record memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md into the spec as rev-2: narrow section 4's staged-break table and AC3's red-when to the break that raises only where the base home does not parse, and replace every 'BUILD-METHOD M8' with doc.build-method#m8-closing-the-build. Keep the status CLOSED. Before returning, run python tools/playbook/positional.py check and python tools/playbook/writing_practice.py check pinned-facts and confirm neither names a line of the spec.
+Fold deviation record memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-2-deviation-1.md into the spec as rev-2: narrow section 4's staged-break table and AC3's red-when to the break that raises only where the base home does not parse, and cite the build method's closing step as doc.build-method#m8-closing-the-build wherever the spec names it by the method file's upper-case name and M8. Keep the status CLOSED. Before returning, run python tools/playbook/positional.py check and python tools/playbook/writing_practice.py check pinned-facts and confirm neither names a line of the spec.
 
 ### input:work-order
 
