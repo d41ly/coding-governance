@@ -6046,7 +6046,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     sites, never its records or its markdown. One target gains a file per case, each phase run under `-I` as the
     runner runs it. The failing case: `derive_call_sites` with its memory-root and markdown subtractions dropped,
     which reds the records and the moved-root cases.
-    WHAT IT DOES NOT CHECK: the kit-file subtraction, or a call the target does not track."""
+    TOOL-dFurnishedOrders-35 AC1 AC3: nor a kit's own files, on a second target holding a copied kit, then a
+    receipt, then gov's registry. The failing case: the kit-source and `kit.toml` rules dropped, so the kit's own
+    file hits.
+    WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     command = "gotchas.py --for-diff HEAD~1..HEAD"
     call = "// unattended-unit.js\nrun({ checklist: 'x' })\n"
 
@@ -6099,6 +6102,37 @@ def check_retired_args_step(tmp: pathlib.Path,
         check(f"[dFO-25 AC4] MEMORY_ROOT={bad} leaves the target: the witness exits 1 naming the key and scans nothing",
               w.returncode == 1 and f"MEMORY_ROOT={bad}" in w.stderr and "scanned" not in w.stdout,
               w.stdout + w.stderr)
+
+    kit, script = f"{PFX}demo", "scripts/run.js"
+    t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": "", f"{kit}/build.js": call})
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC1] a copied kit's own file is no call site on a target with no receipt, and the scan line "
+          "names the rule", w.returncode == 0 and "2 kit file(s) by kit.toml homes" in w.stdout, w.stdout + w.stderr)
+    write_tracked(script, call)
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC1] an adopter's script beside the copied kit is named, and it alone",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout,
+          w.stdout + w.stderr)
+    write_tracked(".governance/install.json", json.dumps({"files": [{"path": f"{kit}/build.js"}]}))
+    w = run_step("witness", "checklist")
+    check("[dFO-35 S2] a target holding a receipt keeps the receipt's own rule",
+          w.returncode == 1 and "1 kit file(s) by receipt" in w.stdout, w.stdout + w.stderr)
+    write_tracked(f"{PFX}{KIT_NAMES['govkit']}/registry.toml", "")
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC3] a tree holding gov's registry is kit source under its tool root, whatever receipt it holds",
+          w.returncode == 1 and f"3 kit file(s) by kit source {PFX or './'}" in w.stdout, w.stdout + w.stderr)
+
+    lone = tmp / "ra-lone"
+    lib = KIT_DIRS["memory-tree"] / "tree_lib.py"
+    for src, dest in ((step_py, lone / "govkit" / "steps" / step_py.name),
+                      (HERE / "upgrade_steps.py", lone / "govkit" / "upgrade_steps.py"),
+                      (lib, lone / lib.parent.name / lib.name)):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+    step_py = lone / "govkit" / "steps" / step_py.name
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC3] a step whose govkit.py is missing exits 1 naming that file and scans nothing",
+          w.returncode == 1 and "govkit.py" in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
 
 
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============

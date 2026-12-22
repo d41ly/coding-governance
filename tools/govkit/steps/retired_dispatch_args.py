@@ -11,18 +11,22 @@ that does. The UP runs the same scan and exits 1 with each hit's remedy, so the 
 named. Both first print one line counting what they scanned and what they left out. The DOWN undoes
 nothing, since the up wrote nothing, and exits 0.
 
-THE POPULATION (TOOL-dFurnishedOrders-25) is the target's tracked files less its installed kit files, the
-`files` rows of `.governance/install.json`, less everything under its memory root, and less every `*.md`:
-a record is frozen and prose quotes a command, so neither is a call site. The memory root is `MEMORY_ROOT`
+THE POPULATION (TOOL-dFurnishedOrders-25) is the target's tracked files less its kit files, less
+everything under its memory root, and less every `*.md`: a record is frozen and prose quotes a command, so neither is a call site. The memory root is `MEMORY_ROOT`
 of the target's `.memory-tree.conf`, `memory` where the conf or the key is absent; one that is absolute or
 carries a `..` segment refuses before any scan.
+
+THE KIT FILES (TOOL-dFurnishedOrders-35) follow the first rule that holds, which the scan line names:
+gov's own kit source, everything under the tool root govkit's `derive_tool_root` answers; a receipt, the
+`files` rows of `.governance/install.json`; else everything under each directory holding a tracked
+`kit.toml`, the target's own root excepted, since a `kit.toml` there would empty the scan.
 
 A FILE HITS when it names `unattended-unit.js` and spells the key as an object key, quoted or not, or,
 for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`.
 
 Exit 0 no hit or a down, 1 a hit, a refused memory root or a target that cannot be read, 2 a usage error.
-WHAT IT DOES NOT CHECK: a key passed through a variable, a file the target does not track, or an adopter's
-markdown that tells a run to use the per-pass command.
+WHAT IT DOES NOT CHECK: a key passed through a variable, a file the target does not track, an adopter's
+markdown that tells a run to use the per-pass command, or a call an adopter wrote inside a kit's directory.
 """
 
 import importlib.util
@@ -69,34 +73,43 @@ def read_memory_root(target):
     return root.as_posix()
 
 
-def read_kit_files(target):
-    """The paths of the target's installed kit files, its receipt's `files` rows; none with no receipt."""
-    receipt = target / ".governance" / "install.json"
-    if not receipt.is_file():
-        return set()
+def read_kit_files(receipt):
+    """The paths of an adopter's installed kit files, the `files` rows of its receipt."""
     rows = json.loads(receipt.read_text(encoding="utf-8")).get("files") or []
     return {str(r["path"]) for r in rows if isinstance(r, dict) and r.get("path")}
 
 
 def derive_call_sites(target, memory_root):
-    """`(call sites, tracked, under the memory root, markdown)`: the target's tracked files that may hold a
-    call, sorted, then how many files it tracks and how many each of the two subtractions took, in that order."""
+    """`(call sites, tracked, under the memory root, markdown, kit files, rule)`: the target's tracked files that
+    may hold a call, sorted, then how many files it tracks, how many each subtraction took, and the rule that
+    named the kit files. A file is counted once, as a kit file before a record before markdown."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     out = subprocess.run(["git", "ls-files", "-z"], cwd=str(target), env=env, capture_output=True, timeout=60)
     if out.returncode != 0:
         raise OSError("git ls-files exited %d: %s" % (out.returncode, out.stderr.decode("utf-8", "replace").strip()))
     tracked = sorted(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p)
-    kit_files, sites, records, markdown = read_kit_files(target), [], 0, 0
+    # gov's own module, never the target's; one that does not load raises, so no scan runs on a guess
+    govkit = load_module("gov_govkit", GOV / "govkit.py")
+    receipt, kit_files = target / ".governance" / "install.json", set()
+    try:
+        tool_root = govkit.derive_tool_root(target)
+        homes, rule = (tool_root + "/" if tool_root else "",), "kit source %s/" % (tool_root or ".")
+    except govkit.Refusal:
+        if receipt.is_file():
+            homes, kit_files, rule = (), read_kit_files(receipt), "receipt"
+        else:
+            homes, rule = tuple(p[:-len("kit.toml")] for p in tracked if p.endswith("/kit.toml")), "kit.toml homes"
+    sites, kits, records, markdown = [], 0, 0, 0
     for rel in tracked:
-        if rel in kit_files:
-            continue
-        if rel.startswith(memory_root + "/"):
+        if rel in kit_files or rel.startswith(homes):
+            kits += 1
+        elif rel.startswith(memory_root + "/"):
             records += 1
         elif rel.endswith(".md"):
             markdown += 1
         elif (target / rel).is_file():
             sites.append(rel)
-    return sites, len(tracked), records, markdown
+    return sites, len(tracked), records, markdown, kits, rule
 
 
 def scan_retired_args(target, key, sites):
@@ -127,9 +140,9 @@ def main(argv):
         return 0
     try:
         root = read_memory_root(target)
-        sites, tracked, records, markdown = derive_call_sites(target, root)
-        print("%s: scanned %d call site(s) of %d tracked file(s); excluded %d under %s/ and %d markdown"
-              % (SAY, len(sites), tracked, records, root, markdown))
+        sites, tracked, records, markdown, kits, rule = derive_call_sites(target, root)
+        print("%s: scanned %d call site(s) of %d tracked file(s); excluded %d under %s/ and %d markdown, %d kit file(s) by %s"
+              % (SAY, len(sites), tracked, records, root, markdown, kits, rule))
         hits = scan_retired_args(target, key, sites)
     except (OSError, ValueError, LookupError, subprocess.TimeoutExpired) as e:
         sys.stderr.write("%s: %s refused · %s\n" % (SAY, verb, e))
