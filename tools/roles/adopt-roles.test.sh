@@ -202,7 +202,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +7 for arm 69 (TOOL-dFurnishedOrders-12).
 # +7 for arm 70 (TOOL-dFurnishedOrders-17).
 # +5 for arm 71 (TOOL-dFurnishedOrders-20).
-FLOOR_ASSERTIONS=393
+# +5 for arm 72 (TOOL-dFurnishedOrders-18).
+FLOOR_ASSERTIONS=398
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5449,6 +5450,154 @@ check_arm "arm 71 AC6 a register nobody read is not-installed with its reason, a
 check_arm "arm 71 AC6 no unattended kit is not-installed, and an order naming no item carries no problems slot" \
    "$([[ $A71 == *'absent 1'* ]] && echo 1 || echo 0)"
 [ "$A71" = $'filled 1\nfresh 1\ngraded 1\nstates 1\nabsent 1' ] || printf '    %s\n' "${A71//$'\n'/$'\n'    }"
+
+# ---- arm 72 (TOOL-dFurnishedOrders-18 AC3 to AC5): the `### instructions` and `### code-notes` slots of a work order, over a
+# ---- scaffolded fixture whose playbook kit is a stub of its two verbs, each logging its call and printing a file. The
+# ---- features are handed to `render_handoff` itself, since no reader and no flag hands an order one. The slice prints
+# ---- `<case> <0|1>`:
+# ----   bare      an item's order as the command renders it holds both blocks, not-installed, `### instructions` naming that no
+# ----             reader maps an order to its features and closing the boundaries
+# ----   units     the feature part's own lines are handed whole, the role asked for by its tag; none is searched-empty, an
+# ----             unarmed selector and a refusal not-installed with that reason
+# ----   notes     two bundles past the cap together are handed as whole rows of both, in feature order, within it, in a fence
+# ----             that keeps an anchor of theirs ungraded, and the cut line names each tag's query
+# ----   delivery  `on-demand` hands the queries and runs no bundle, `off` no block, `work-order` the rows, and the units are
+# ----             pointers under `instructions.slices = "pointer"`
+# ----   states    a bundle that refuses is not-installed, and bundles printing no row are searched-empty
+# ---- The failing cases, owed at the close over the suite: a content line appended as a row of its own in the kit's
+# ---- `read_code_notes`, under which notes prints 0, and `if delivery != "off":` read as `if True:`, under which delivery
+# ---- does. WHAT IT DOES NOT CHECK: the real verbs' output, or a reader handing an order its features, which none does.
+build_fixture; _rc72=$?
+A72=$("$PY" -B -c 'import os, pathlib, re, shutil, subprocess, sys
+fx, kit, playbook = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr, policy_src = sys.argv[4:6]
+for k in [k for k in os.environ if k.startswith("GIT_") or k == "CLAUDE_CODE_SESSION_ID"]:
+    del os.environ[k]
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+os.chdir(fx)
+import handoff
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+BUILDER, ITEM, FEATURES = "gov-builder", "item.build.unit-pass", ("feature.alpha", "feature.beta")
+role = kit / "agents" / (BUILDER + ".agent.md")
+put(role, re.sub(r"(?m)^slices: .*\n", "", re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1),
+                 count=1))   # no slice: the tag reader planted below answers bundles alone
+rel = kit.relative_to(fx).as_posix()
+put(fx / ".memory-tree.conf", (fx / ".memory-tree.conf").read_text(encoding="utf-8") + "ROUTED_PATHS=\"%s/\"\n" % rel)
+spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
+def cut(task, point):   # -> the text of the block `### <point>`, None without one
+    lines, at = task.split("\n"), [(n, ln) for n, ln in lib.read_unfenced_lines(task) if ln and ln.startswith("### ")]
+    for i, (n, ln) in enumerate(at):
+        if ln == "### " + point:
+            return "\n".join(lines[n + 1:at[i + 1][0] - 1 if i + 1 < len(at) else None]).strip()
+def order(*features):   # -> the task of a builder order for the item, handed these features, or its refusal
+    lib._POLICY_ANSWERS.clear()
+    try:
+        return handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), BUILDER, lib.load_roles(kit)[BUILDER]["keys"], "tFix",
+                                      "TOOL-tFix-1", None, {"spec": spec}, None, [], item=ITEM, allowance=(rel + "/handoff.py",),
+                                      features=features)[2]
+    except lib.RolesError as exc:
+        return "refused %s" % exc
+def commit(*lines):   # the landed revision a policy read answers from
+    put(fx / ".governance/policy.toml", "".join(ln + "\n" for ln in lines))
+    for args in (["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "--allow-empty", "-m", "plant"]):
+        subprocess.run(["git", *args], cwd=str(fx), capture_output=True)
+# each stub logs its arguments and prints a file beside it, named by its verb or its tag, and exits 1 where the file opens `refused`
+STUB = """import pathlib, sys
+at = pathlib.Path(__file__).parent
+with open(at / "asked.txt", "a", encoding="utf-8") as fh:
+    fh.write(" ".join(sys.argv[1:]) + "\\n")
+held = at / ((sys.argv[2] if sys.argv[1] == "bundle" else sys.argv[1]) + ".txt")
+text = held.read_text(encoding="utf-8") if held.exists() else ""
+sys.stdout.buffer.write(text.encode("utf-8"))
+sys.exit(text.startswith("refused"))
+"""
+def asked():   # the calls since the last read
+    log = playbook / "asked.txt"
+    got = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    log.unlink(missing_ok=True)
+    return got
+
+p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", BUILDER, "--build", "tFix", "--unit", "TOOL-tFix-1",
+                    "--stdout", "--input", "spec=" + spec, "--item", ITEM, "--allowance", rel + "/handoff.py"], cwd=str(fx),
+                   capture_output=True, text=True, encoding="utf-8", errors="replace")
+say("bare", p.returncode == 0 and str(cut(p.stdout, "instructions")) == "slot instructions · not-installed: " + handoff.NO_FEATURES
+    and "no reader maps an order to its features yet" in handoff.NO_FEATURES
+    and str(cut(p.stdout, "code-notes")).startswith("slot code-notes · not-installed: ")
+    and [ln for _n, ln in lib.read_unfenced_lines(p.stdout) if ln and ln.startswith("### ")][
+        -4:-2] == ["### instructions", "### return-schema"], (p.returncode, p.stdout[-3000:], p.stderr))
+
+put(playbook / "load_sets.py", STUB)
+put(playbook / "gov_tag.py", STUB)
+tool = "python %s/gov_tag.py " % playbook.relative_to(fx).as_posix()
+SET = "load-set — role.gov-builder\n  unit.alpha\n  unit.shared\nevery — 1 unit(s)\nfeature — 2 unit(s)\n"
+def units(text):
+    put(playbook / "derive.txt", text)
+    return cut(order(*FEATURES), "instructions")
+got = [units(SET + "feature · unit.alpha · Read it · then act.\n"), [ln for ln in asked() if ln.startswith("derive")], units(SET),
+       units(SET + "feature — unarmed — feature.*: no feature namespace is registered\n"), units("refused\nload-set — refused · why\n")]
+lone = "slot instructions · filled\n\n- unit.alpha · "
+say("units", got == [lone + "Read it · then act.", ["derive --root %s --reader role.gov-builder --item %s --feature feature.alpha "
+    "--feature feature.beta" % (fx, ITEM)], "slot instructions · searched-empty",
+    "slot instructions · not-installed: feature — unarmed — feature.*: no feature namespace is registered",
+    "slot instructions · not-installed: load-set — refused · why"], got)
+
+def bundle(tag, *paths):   # a printed bundle: its count lines, then a row per path, its content lines under it
+    put(playbook / (tag + ".txt"), "tags: bundle · %s\ntags: cites · 2 rows\n" % tag + "".join(
+        "tags:   %s:1-3 · cites · 520 bytes\ntags:     | ### %s and `blob:nope` ```\ntags:     | %s\n" % (p, p, "x" * 480) for p in paths)
+        + "tags: 2 rows of 2, budget 40\n")
+def rows(*paths):
+    return "\n".join("%s:1-3 · cites · 520 bytes\n| ### %s and `blob:nope` ```\n| %s" % (p, p, "x" * 480) for p in paths)
+bundle("feature.alpha", "a.py", "b.py")
+bundle("feature.beta", "c.py", "d.py")
+QUERIES = [tool + "bundle " + tag for tag in FEATURES]
+asked()
+task = order(*FEATURES)
+body = str(cut(task, "code-notes"))
+fenced = body.split("\n")[3:-1]
+whole = rows("a.py", "b.py", "c.py") + "\n… 1 row(s) past 2048 B: " + "; ".join(QUERIES)
+say("notes", body.startswith("slot code-notes · filled\n\n````\n") and "\n".join(fenced) == whole and len(whole.encode("utf-8")) <= 2048
+    and [ln for ln in asked() if ln.startswith("bundle")] == ["bundle %s --inline --bytes 2048" % t for t in FEATURES], (body, task[:300]))
+
+shutil.copytree(policy_src, kit.parent / "policy")
+got = []
+for value in ("on-demand", "off", "work-order"):
+    commit("annotations.delivery = \"%s\"" % value, "instructions.slices = \"pointer\"")
+    asked()
+    put(playbook / "derive.txt", SET + "feature · unit.alpha · Read it.\n")
+    task = order(*FEATURES)
+    got.append((cut(task, "code-notes"), cut(task, "instructions"), sum(ln.startswith("bundle") for ln in asked())))
+shown = lone + tool + "show unit.alpha"
+say("delivery", got == [("slot code-notes · filled\n\n" + "\n".join(QUERIES), shown, 0), (None, shown, 0), (body, shown, 2)], got)
+
+put(playbook / "feature.beta.txt", "refused\n")
+got = [cut(order(*FEATURES), "code-notes")]
+for tag in FEATURES:
+    bundle(tag)
+got.append(cut(order(*FEATURES), "code-notes"))
+say("states", got == ["slot code-notes · not-installed: no code-notes source; the tag\x27s bundle fills this slot",
+                      "slot code-notes · searched-empty"], got)
+' "$FX" "$FX/$FXK" "$FX/$FXP" "$MR" "$HERE/../policy" 2>&1); A72=${A72//$'\r'/}
+check_arm "arm 72 AC3 an item's order holds ### instructions and ### code-notes, not-installed with no feature" \
+   "$([ "$_rc72" = 0 ] && [[ $A72 == *'bare 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 72 AC2 the units the feature part adds are handed, and each other answer is its own state" \
+   "$([[ $A72 == *'units 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 72 AC4 two features' bundles are handed as whole rows within the cap, the cut line naming both queries" \
+   "$([[ $A72 == *'notes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 72 AC5 each value of annotations.delivery decides whether the notes are inlined, named or left out" \
+   "$([[ $A72 == *'delivery 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 72 AC4 a refused bundle is not-installed and an empty one searched-empty" \
+   "$([[ $A72 == *'states 1'* ]] && echo 1 || echo 0)"
+[[ $A72 == *$'bare 1\nunits 1\nnotes 1\ndelivery 1\nstates 1' ]] || printf '    %s\n' "${A72//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

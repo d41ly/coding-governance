@@ -1012,15 +1012,16 @@ def check_framing_arm(state):
 #: framed item's work order handed inputs, an allowance and upstream rows; the `### inputs` block's own sub-heading
 #: is left out of the comparison. `### task:reuse` is the slot block every named unit's order carries
 #: (TOOL-dLinkedLibrary-2 S8); `### script` and `### allow` follow the allowance (TOOL-dWellOiledMachine-1001), and
-#: `### bug-classes`, every named unit's too, closes the boundaries (TOOL-dFurnishedOrders-4). `### return-schema`, every
+#: `### bug-classes`, every named unit's too, comes next (TOOL-dFurnishedOrders-4), and `### instructions`, every item's
+#: order's, closes the boundaries (TOOL-dFurnishedOrders-18). `### return-schema`, every
 #: order's, closes the contract (TOOL-dFurnishedOrders-19). `### memory` and `### code-notes`, every order's, and
 #: `### legacy`, a product role's, follow the inputs (TOOL-dFurnishedOrders-11), then `### code`, which the default of
 #: `memory.code-roles` gives the builder (TOOL-dFurnishedOrders-17), then `### problems`, every item's order's
 #: (TOOL-dFurnishedOrders-20).
 FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### task:reuse", "### inputs", "### memory",
                "### code-notes", "### legacy", "### code", "### problems", "### allowance", "### script", "### allow",
-               "### bug-classes", "### framing:population", "### upstream:rows", "### row contract", "### return-schema",
-               "### framing:added", "### framing:no-stop", "### return", "### witness")
+               "### bug-classes", "### instructions", "### framing:population", "### upstream:rows", "### row contract",
+               "### return-schema", "### framing:added", "### framing:no-stop", "### return", "### witness")
 
 
 def check_frame_arm(state):

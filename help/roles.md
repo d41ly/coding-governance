@@ -74,10 +74,16 @@ reference; this page is the short version.
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
-   Seven more blocks hand material in the same shape, each with its own size limit and a line `slot <name> · <state>`:
+   Eight more blocks hand material in the same shape, each with a line `slot <name> · <state>`:
    - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
      `memory.item-budget`. It reads `searched-empty` where you name none.
-   - `### code-notes`, in every prompt: notes on the code, at most 2 KB. It reads `not-installed` until a source fills it.
+   - `### code-notes`, in every prompt: notes on the code of the features the task touches, at most 2 KB. One policy key
+     says how `### code-notes` arrives, `annotations.delivery`: `work-order` (the default), `on-demand` or `off`. The first
+     puts the notes in the block, the second only the commands that print them, and `off` leaves the block out. No reader
+     hands a prompt its feature tags yet, so the block reads `not-installed`.
+   - `### instructions`, in every prompt for an item of the loop: the instructions scoped to those same features that the
+     role does not already carry, each as its text or, where `instructions.slices` is `pointer`, as the command that shows
+     it. It too reads `not-installed` until a reader hands a prompt its feature tags.
    - `### legacy`, for a role that writes product code: the findings your baseline ledgers still tolerate in the files the
      item may write, one line per file with each ledger's name and count. The policy key `retrofit.slot-bytes` limits it to
      `512`, `1024` (the default) or `2048` bytes; past that, one line says how many files were left out and where they are read.

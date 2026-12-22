@@ -141,16 +141,19 @@ refuse.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
-(`### allowance`, `### script`, `### allow`, `### bug-classes`), `population` (`### framing:population`), `upstream`
-(`### upstream:rows`), `contract`
+(`### allowance`, `### script`, `### allow`, `### bug-classes`, `### instructions`), `population`
+(`### framing:population`), `upstream` (`### upstream:rows`), `contract`
 (`### row contract`, with a population, then `### return-schema`), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
 `### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
 where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
-refuses is exit 1, writing nothing. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
-with `### memory`, the `--read` list, and `### code-notes`, then, for a role whose `writes` is `product`, `### legacy`,
-the rows each baseline ledger tolerates under the item's seed, within `retrofit.slot-bytes`; the reuse scout's opens
+refuses is exit 1, writing nothing. An item's order closes the slot with `### instructions`
+(TOOL-dFurnishedOrders-18), the instruction units the order's feature tags add to the role's load set, as
+`instructions.slices` says. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
+with `### memory`, the `--read` list, and `### code-notes`, the bundles of the order's feature tags as
+`annotations.delivery` says, `off` leaving the block out (TOOL-dFurnishedOrders-18), then, for a role whose
+`writes` is `product`, `### legacy`, the rows each baseline ledger tolerates under the item's seed, within `retrofit.slot-bytes`; the reuse scout's opens
 it with `### house-index`, as `roles.orientation.house-index` says. After them come `### map`, for the roles
 `memory.project-map` names (TOOL-dFurnishedOrders-12), and `### code`, for those `memory.code-roles` names
 (TOOL-dFurnishedOrders-17): the ranges and names around the item's seed, within `memory.code-budget`; last, in every
@@ -528,6 +531,7 @@ RETURN_SCHEMA_LEAD = ("The JSON of your return passes this schema, and a return 
                       "of a `## %s` section, empty where you establish none.")
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
                      **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"), "### bug-classes": "boundaries",
+                     "### instructions": "boundaries",
                      "### framing:job": "role", "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
                      ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
@@ -550,6 +554,10 @@ DECLARATION_BOUND_S = 60
 #: The bound on the unattended kit's `--problems-for` (TOOL-dFurnishedOrders-20), whose one fetch it bounds itself at
 #: a third of this.
 PROBLEMS_BOUND_S = 180
+#: The bound on one feature tag's bundle (TOOL-dFurnishedOrders-18), whose first run may build the tag index it reads.
+BUNDLE_BOUND_S = 180
+#: Why an order holds no feature unit while nothing fills `render_handoff`'s `features` (TOOL-dFurnishedOrders-18 S3).
+NO_FEATURES = "no feature tags for this order; no reader maps an order to its features yet"
 #: The bound on a bare `house_index.py` run (TOOL-dFurnishedOrders-11 S4), about three times the slower of two runs
 #: over this repository on a busy node, PINNED 2026-12-22 at `e8a857f6c9`. A caller's own timeout must exceed it.
 HOUSE_INDEX_BOUND_S = 180
@@ -1224,7 +1232,7 @@ def derive_block_extents(section, lead, opening, blocks, fences):
 
 
 def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, card_arg, inputs, upstream, item,
-                          allowance):
+                          allowance, features=()):
     """The destination's resolved work order, the content `--for <dest>` hands the prompt writer under
     `input:work-order` (TOOL-dBoundRoles-4 S1): `render_handoff`'s `## Role` and `## Task` sections for `dest`,
     cut from the same build, unit, card, `--input` values the role reads, rows file, item and allowance,
@@ -1247,7 +1255,8 @@ def render_for_work_order(root, memory_root, charter_path, dest, slug, unit, car
     handed = {n: v for n, v in inputs.items() if n in ("prompt", CODE_INPUT) or "input:" + n in read}
     _path, text, _task = render_handoff(root, memory_root, charter_path, dest, keys, slug, unit, card_arg, handed,
                                         None, None, "", upstream if UPSTREAM_KEY in read else None, item=item,
-                                        allowance=allowance if item is not None else (), ranked=False)
+                                        allowance=allowance if item is not None else (), ranked=False,
+                                        features=features)
     body = text[ROLE_HEAD_RE.search(text).start():].rstrip("\n")
     if item is not None:
         return body + "\n"
@@ -1617,6 +1626,76 @@ def read_bug_class_slot(root, inputs):
     return lib.render_slot("bug-classes", "filled", r.stdout.strip())
 
 
+def render_tag_command(root, kit, verb, tag):
+    """The command line that runs `verb` of the tag reader in the playbook kit at `kit` over `tag`, its script's path
+    relative to `root` where it sits inside it."""
+    script = kit / "gov_tag.py"
+    return "python %s %s %s" % ((script.relative_to(root) if root in script.parents else script).as_posix(), verb, tag)
+
+
+def render_order_instructions(root, role, item, features):
+    """The `### instructions` block of the work order the slot `role` is cut for `item` (TOOL-dFurnishedOrders-18 S2):
+    each instruction unit the tags `features` add to the role's load set, one line per unit as `instructions.slices`
+    says, its text under `handed` and the command that shows it under `pointer`.
+
+    The units are the `feature · ` lines of the playbook kit's `load_sets.py derive`, so one that another part of the
+    set also selects, already in the role's static block, is not repeated. `searched-empty` where the part adds none;
+    `not-installed`, naming why, with no feature, no such kit, an unarmed selector or a run that refused. WHAT THIS DOES
+    NOT CHECK: that the features are the order's own, which is their reader's to hold."""
+    def render_absent(why):
+        return lib.render_slot("instructions", "not-installed", why)
+    if not features:
+        return render_absent(NO_FEATURES)
+    try:
+        kit = lib.resolve_kit_dir("playbook", "load_sets.py", KIT_DIR)
+    except LookupError:
+        return render_absent("no playbook kit selects a feature's instruction units")
+    asked = [w for tag in features for w in ("--feature", tag)]
+    text, why = lib.run_slot_reader([kit / "load_sets.py", "derive", "--root", root, "--reader", "role." + role,
+                                     "--item", item, *asked], root, DECLARATION_BOUND_S)
+    lines = [ln for ln in text.split("\n") if ln.strip()]
+    if why:   # the verb prints its refusals on stdout
+        return render_absent(lines[-1] if lines else why)
+    unarmed = next((ln for ln in lines if ln.startswith("feature — unarmed — ")), None)
+    if unarmed:
+        return render_absent(unarmed)
+    units = [ln.split(" · ", 2)[1:] for ln in lines if ln.startswith("feature · ")]
+    if not units:
+        return lib.render_slot("instructions", "searched-empty")
+    pointer = lib.read_slice_mode(root) == "pointer"
+    return lib.render_slot("instructions", "filled", "\n".join(
+        "- %s · %s" % (tag, render_tag_command(root, kit, "show", tag) if pointer else said) for tag, said in units))
+
+
+def read_code_notes(root, features, delivery="work-order"):
+    """`(rows, rest)` for `lib.render_code_notes_slot`, the notes of the tags `features` (TOOL-dFurnishedOrders-18 S4 S5):
+    `rest` the command per tag that prints its whole bundle, and `rows` one text per printed row of the playbook kit's
+    `gov_tag.py bundle`, tag by tag, its path and span with its content lines under it, or under the `delivery`
+    `on-demand` those commands alone. None for `rows` with no feature, no such kit or a bundle that refused. Each
+    bundle inlines at most the slot's cap, and nothing is cut here: the slot's renderer makes the one cut."""
+    try:
+        kit = lib.resolve_kit_dir("playbook", "gov_tag.py", KIT_DIR) if features else None
+    except LookupError:
+        kit = None
+    if kit is None:
+        return None, ""
+    queries = [render_tag_command(root, kit, "bundle", tag) for tag in features]
+    rest, rows = "; ".join(queries), []
+    if delivery == "on-demand":
+        return queries, rest
+    for tag in features:
+        text, why = lib.run_slot_reader([kit / "gov_tag.py", "bundle", tag, "--inline", "--bytes",
+                                         lib.CODE_NOTES_BYTES], root, BUNDLE_BOUND_S)
+        if why:
+            return None, rest
+        for ln in text.split("\n"):
+            if ln.startswith("tags:     | "):   # a content line of the row above it
+                rows[-1] += "\n" + ln[len("tags:     "):]
+            elif ln.startswith("tags:   "):
+                rows.append(ln[len("tags:   "):])
+    return rows, rest
+
+
 class ReadRefused(lib.RolesError):
     """TOOL-dTotalRecall-9 S8: the memory read set refused, so the render is refused, exit 2."""
 
@@ -1647,7 +1726,7 @@ def check_memory_reads(root, role, keys):
 
 def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card_arg, inputs, out_path,
                    notes=None, tail="", upstream=None, item=None, allowance=(), for_role=None, framed_by=None,
-                   ranked=True, memory_reads=()):
+                   ranked=True, memory_reads=(), features=()):
     """`(path, text, task_part)` of the prompt file; raises RolesError naming every key that refused.
     The charter library's notes are appended to `notes` when a list is given; `tail` goes before
     the derived name's `.md`; `upstream` is the rows file `--upstream` names, the `upstream:rows` source;
@@ -1666,7 +1745,9 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     the graded text, `lib.render_graded_section`'s, that section with the content of every handed block left out and
     its heading and fact line kept, so only the text the order authors is graded (TOOL-dBoundRoles-41 S1 S3).
     `memory_reads` the `--read` keys, measured before anything else and written as a `reads:` list
-    (TOOL-dTotalRecall-9 S8), the body of the `### memory` slot (TOOL-dFurnishedOrders-11 S1)."""
+    (TOOL-dTotalRecall-9 S8), the body of the `### memory` slot (TOOL-dFurnishedOrders-11 S1).
+    `features` the order's `feature.` tags, which fill `### instructions` and `### code-notes`: the command passes none,
+    since no reader maps an order to its features yet, and no flag takes one (TOOL-dFurnishedOrders-18 S3)."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
@@ -1718,7 +1799,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # `--for`, NUL, `<role>` over the text, which the renderer composed and no agent typed
     if for_role is not None:
         values[WORK_ORDER_KEY] = render_for_work_order(root, memory_root, charter_path, for_role, slug, unit,
-                                                       card_arg, inputs, upstream, item, allowance)
+                                                       card_arg, inputs, upstream, item, allowance, features)
         fact_keys[WORK_ORDER_KEY] = lib.derive_fact_key("cmd", ["--for", for_role], values[WORK_ORDER_KEY])
     # PLAY-dOrderedCharter-11 S4: the role's load set and its block's budget, before any card or brief is read;
     # a supplied code block is measured beside it, CR stripped (PLAY-dOrderedCharter-27 S4)
@@ -2019,6 +2100,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                    for head in [text.split("\n", 1)[0]]]
     if unit:   # TOOL-dFurnishedOrders-4 S4: a core field, so every order for a unit carries it, whatever its state
         blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs), None))
+    if declaration is not None:   # TOOL-dFurnishedOrders-18 S2: the units the order's features add, closing `boundaries`
+        blocks.append((FRAME_BLOCK_SLOTS["### instructions"], render_order_instructions(root, role, item, features), None))
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
     # checked by the fence walk below as every authored block is; with a population, the row contract
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
@@ -2031,7 +2114,13 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # TOOL-dFurnishedOrders-11 S1 S2 S3: the slots every order closes its material with, whatever their state; the
     # legacy rows only for a role that writes product code, the one that can drain them
     blocks.append(("material", lib.render_memory_slot(read_lines), None))
-    blocks.append(("material", lib.render_code_notes_slot(None, None), None))
+    # TOOL-dFurnishedOrders-18 S5: the notes as `annotations.delivery` says; a bundle's rows are file content, so they
+    # ride in a handed fence, where no line of them is graded as this order's own text
+    delivery = lib.read_slot_setting("annotations.delivery", root, "work-order", notes)
+    if delivery != "off":
+        head, filled, body = lib.render_code_notes_slot(*read_code_notes(root, features, delivery)).partition(" · filled\n\n")
+        fence = lib.render_handed_fence(body) if filled and delivery == "work-order" else None
+        blocks.append(("material", head + filled + (fence or body), [(0, fence)] if fence else None))
     if keys.get("writes") == "product":
         blocks.append(("material", lib.render_legacy_slot(root, read_seed(), notes), None))
     if charter_error is not None:

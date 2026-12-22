@@ -634,7 +634,8 @@ fi
 # skeptic refused under `refuse`, the builder's handoff writing no prompt file, `budgets.enforce`'s `warn`
 # leaving that refusal standing, and the gap printed under `warn` and `record`; a unit scoped
 # `role.gov-builder` selected only once a `role` row selects, and one scoped `feature.roles` only once a
-# `feature` row does, each unregistered part printed `unarmed`; a 40000-byte charter under a 50000 cap
+# `feature` row does, each unregistered part printed `unarmed`, and once registered the feature part's one line
+# per unit it adds, none for a unit `reader.every` also selects (TOOL-dFurnishedOrders-18); a 40000-byte charter under a 50000 cap
 # refused on CODEX_MAX under `warn`; a role block ten bytes past its ceiling warned under `warn` and
 # refused under `refuse`. PLAY-dOrderedCharter-27's rows: every role's set lists its `code` slot, a stand-in
 # budget prices it, a malformed one and a committed value the catalogue row refuses each refuse naming
@@ -653,6 +654,7 @@ role-unregistered|0|item — unarmed|unit.skeptic
 role-registered|0|  unit.builder|unit.skeptic
 feature-unregistered|0|feature — unarmed — feature.*|selected: unit.roles
 feature-registered|0|selected: unit.roles|unarmed — feature.*
+feature-registered|0|feature · unit.roles · Read the role file first.|feature · unit.shared
 charter-over --budgets-enforce warn|1|over CODEX_MAX 32768
 role-block-over --budgets-enforce warn|0|BUDGET WARN · role.gov-builder
 role-block-over --budgets-enforce refuse|1|BUDGET REFUSE · role.gov-builder

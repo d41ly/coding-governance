@@ -477,7 +477,7 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries` with `### bug-classes`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
@@ -493,7 +493,7 @@ THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): four more of them, all in `materi
 close every order's material and `### legacy` follows them where the role's `writes` is `product`; `### house-index` opens
 the material of `gov-reuse-scout` alone. `roles_lib.render_memory_slot` writes the `reads:` list `--read` prices, and
 `not-installed` where no `record_find.py` resolves. `roles_lib.render_code_notes_slot(rows, rest)` cuts `rows` at
-`CODE_NOTES_BYTES` and reads `not-installed` for None. `roles_lib.render_legacy_slot` takes `handoff.read_item_seed`'s
+`CODE_NOTES_BYTES` and reads `not-installed` for None; its rows are the bundles of "THE FEATURES' UNITS AND NOTES" below. `roles_lib.render_legacy_slot` takes `handoff.read_item_seed`'s
 paths, the loop kit's `loop_lib.py seed`, and asks the memory-tree kit's `legacy_ledger.py` by subprocess for
 `registrations --json` and each seeded population's rows, one line per path, within `retrofit.slot-bytes`. It reads
 `not-seeded` where a population has no armed ledger and no row is held, so an unarmed check never reads as clean, and
@@ -534,6 +534,19 @@ did not read, `RUN_CLAIMS` off or a silent remote, reads `not-installed` naming 
 unattended kit, and only a register that was read reads `searched-empty`. WHAT THIS DOES NOT CHECK: that a problem still
 holds, since no record carries a closed state; the text for secrets, which is dTotalRecall's; and a problem whose subject is
 no path, which the driver counts `non-path` on its own state line and the order does not show.
+THE FEATURES' UNITS AND NOTES (TOOL-dFurnishedOrders-18): two blocks are filled from the order's `feature.<name>` tags, the
+`features` argument of `handoff.render_handoff`. No reader hands an order its feature tags yet and no flag takes one, so
+both read `not-installed` today. `### instructions` closes the `boundaries` of every order rendered with `--item`.
+`handoff.render_order_instructions` runs the playbook kit's `load_sets.py derive --feature <tag>` for the role and the item
+and hands each unit of its `feature · <unit tag> · <text>` lines, those the feature part adds to the set, so a unit the
+role's own block already carries is not repeated: its text where `instructions.slices` is `handed`, the `gov_tag.py show`
+command where it is `pointer`. An unarmed selector or a run that refused reads `not-installed` naming why, and an armed one
+that adds no unit `searched-empty`.
+`### code-notes` follows the policy key `annotations.delivery`: `work-order` (the default), `on-demand` or `off`. The first
+inlines each tag's `gov_tag.py bundle` rows in tag order, in a handed fence since they are file content, cut once at
+`CODE_NOTES_BYTES` with the cut line naming each tag's query; the second hands those queries and inlines nothing; the third
+leaves the block out of the order. A bundle that refuses reads `not-installed`. WHAT THIS DOES NOT CHECK: that a feature is
+the order's own, which the reader that fills the argument is to hold, or that a note is true.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
 outcome is one branch of its `anyOf` (TOOL-dFurnishedOrders-24): the template's branch requires each field of the
