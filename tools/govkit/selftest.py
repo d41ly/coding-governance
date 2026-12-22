@@ -6084,7 +6084,7 @@ def check_retired_args_step(tmp: pathlib.Path,
     write_tracked("scripts/ci.sh", f"python {command}\n")
     w, other = run_step("witness", "checklist"), run_step("witness", "prebuild")
     check("[dFO-25 AC3] a script spelling the per-pass command is named for `checklist` and is no hit for `prebuild`",
-          w.returncode == 1 and "scripts/ci.sh:1 " in w.stdout and other.returncode == 0,
+          w.returncode == 1 and "scripts/ci.sh:%d " % 1 in w.stdout and other.returncode == 0,
           w.stdout + w.stderr + other.stdout + other.stderr)
 
     run_gov_git(t, "rm", "-qf", "scripts/ci.sh")
