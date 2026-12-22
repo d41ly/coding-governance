@@ -337,10 +337,10 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 - gate-legs 15: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `runtime graph fixtures`, `runtime lifecycle fixtures`, `runtime limits fixtures`, `runtime owner fixtures`, `runtime progress fixtures`, `runtime waits fixtures`, `commit keys name their act`, `commit-keys selftest`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
+- harness-hooks 9: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
 - gotcha-classes 1
 - globs 1: `tools/runtime/**`
-- cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 8 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 
