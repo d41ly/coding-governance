@@ -3621,6 +3621,11 @@ tools/roles/adopt-roles.test.sh::run_agents61	none	1	b7314459ddb2887b501eb40ea30
 tools/roles/adopt-roles.test.sh::run_spawn_guard50	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/roles/adopt-roles.test.sh::write_cut35	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded
 tools/roles/adopt-roles.test.sh::write_fixture_policy	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
+tools/roles/answered-calls.js::checkAnsweredCall.writeVerdict	none	1	e36df8fedcf58df5f249c861658493a93cf8029e	seeded
+tools/roles/answered-calls.js::checkStateCall.derive12	none	1	e36df8fedcf58df5f249c861658493a93cf8029e	seeded
+tools/roles/answered-calls.js::writeAnsweredCall.renderLine	none	1	e36df8fedcf58df5f249c861658493a93cf8029e	seeded
+tools/roles/answered-calls.test.sh::render_block	none	1	e36df8fedcf58df5f249c861658493a93cf8029e	seeded
+tools/roles/answered-calls.test.sh::run_call	none	1	e36df8fedcf58df5f249c861658493a93cf8029e	seeded
 tools/roles/check_roles.py::check_roles.add_defect	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::check_roles.check_twin_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/check_roles.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
