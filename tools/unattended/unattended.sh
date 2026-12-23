@@ -12141,6 +12141,7 @@ verb_preflight() { # slug · keepalive-id
   # Printing the observation would be the same lie in the operator's face that the unconditional
   # base write was on disk, one field over.
   print_spec_audit_line "$slug" "$rel"
+  print_owner_writes "$slug"
   fact "$rel" anchor-ref >/dev/null; _fv7=$_fact; fact "$rel" anchor-sha >/dev/null; _fv8=$_fact; echo "unattended: preflight OK — base $base · anchor $_fv7 at $_fv8 · keepalive $kid · region copied from $src"
   return 0
 }
@@ -12420,6 +12421,61 @@ derive_review_signals() { # slug · stage -> sets _rs_why _rs_tier2 _rs_anchor; 
     _rs_why="${_rs_why:+$_rs_why, }a spec grading FORKED"; break
   done
   return 0
+}
+
+# TOOL-aPunctualDriver-4 S4 - THE UNITS WHOSE SPECS DECLARE THE POLICY FILE, named before the run starts, since
+# an owner-only value found at the landing makes the landing wait. One `read_start_writes` call reads every live
+# spec, and one awk reads the words shaped as a key out of the Scope section of each spec that declares the file.
+# Where no spec is live the DEFERRED ones are read: a spec run leaves every unit so, and this run is to build them.
+# IT PRINTS AND REFUSES NOTHING: a failed read costs its one line, and no form moves the exit status.
+# WHAT IT DOES NOT SEE: a unit with no spec, a spec that leaves the file undeclared or declares a directory above
+# it, and a key named outside the Scope section. A dotted word that is no key may be named.
+print_owner_writes() { # slug
+  local _ow_file=".governance/policy.toml" _ow_specs _ow_live="" _ow_late="" _ow_kept="" _ow_out _ow_p _ow_k _ow_n
+  local -A _ow_keys=()
+  _ow_specs=$(git ls-files "$M/builds/$1/spec/*.md" 2>/dev/null | drop_working_specs)
+  if ! load_spec_facts $_ow_specs 2>/dev/null; then
+    echo "unattended: preflight — owner-only writes: unreadable: the specs under $M/builds/$1/spec do not read"
+    return 0
+  fi
+  for _ow_p in $_ow_specs; do
+    case "${SPEC_ST[$_ow_p]:-}" in CLOSED|WONTDO) continue ;; DEFERRED) _ow_late="$_ow_late $_ow_p"; continue ;; esac
+    _ow_live="$_ow_live $_ow_p"
+  done
+  _ow_live=${_ow_live:-$_ow_late}
+  set -- $_ow_live; _ow_n=$#
+  if [ -n "$_ow_live" ]; then
+    if ! _ow_out=$(read_start_writes $_ow_live); then
+      echo "unattended: preflight — owner-only writes: unreadable: ${_ow_out##*$'\n'}"
+      return 0
+    fi
+    while IFS=$'\t' read -r _ow_p _ow_k; do
+      case "$_ow_k" in *"\`$_ow_file\`"*) _ow_kept="$_ow_kept $_ow_p" ;; esac
+    done <<<"$_ow_out"
+  fi
+  if [ -z "$_ow_kept" ]; then
+    echo "unattended: preflight — owner-only writes: none of $_ow_n live spec(s) declares $_ow_file"
+    return 0
+  fi
+  while IFS=$'\t' read -r _ow_p _ow_k; do
+    [ -z "$_ow_p" ] || _ow_keys[$_ow_p]="${_ow_keys[$_ow_p]:-} $_ow_k"
+  done < <(awk '
+    { sub(/\r$/, "") }
+    FNR == 1 { inside = 0 }
+    /^## / { inside = ($0 ~ /^## ([0-9]+\. )?Scope/); next }
+    inside { s = $0
+      while (match(s, /`[^`]+`/)) {
+        n = split(substr(s, RSTART + 1, RLENGTH - 2), w, /[ \t]+/); s = substr(s, RSTART + RLENGTH)
+        for (i = 1; i <= n; i++)
+          if (w[i] ~ /^[a-z][a-z0-9-]*(\.([a-z][a-z0-9-]*|\*|<[a-z][a-z0-9-]*>))+$/ \
+              && w[i] !~ /\.(md|sh|py|js|mjs|cjs|ts|json|jsonl|toml|txt|tsv|csv|yml|yaml|ini|cfg|conf|html|css|log|lock)$/ \
+              && !((FILENAME, w[i]) in seen)) { seen[FILENAME, w[i]] = 1; print FILENAME "\t" w[i] }
+      } }' $_ow_kept)
+  for _ow_p in $_ow_kept; do
+    _ow_k=${_ow_keys[$_ow_p]:-}
+    echo "unattended: preflight — owner-only write: ${SPEC_ID[$_ow_p]:-$_ow_p} declares $_ow_file and names${_ow_k:- no key}"
+  done
+  echo "unattended: preflight — owner-only writes: the owner commits that file from a terminal, unless policy-file.guard as landed opens it to a run"
 }
 
 print_spec_audit_line() { # slug · run-state file

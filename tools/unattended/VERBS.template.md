@@ -1209,6 +1209,15 @@ one are two acts with two authorizations.
    owner asking for the audit (owner, 2026-10-05). `not owed` names the owner's cue, two or more
    units or a FORKED spec: carry it to the wrap-up and decide nothing. Keep the line: the harness
    call needs it, and after a compaction `--status` carries it as `· spec-audit <date>`.
+   The lines after it list the owner-only writes, read in one call out of the build's live specs, or out of
+   its `DEFERRED` ones where none is live, as after a spec run:
+   `unattended: preflight — owner-only write: <unit> declares .governance/policy.toml and names <key> <key>`,
+   one for each unit whose Files touched holds that file, with the keys its Scope section names. They refuse
+   nothing. You never commit that file, unless `policy-file.guard` as landed opens it to a run: name each
+   key at the wrap-up as the owner's to set, and build so that nothing waits for the value. `none of <n>
+   live spec(s)` says no spec declares it, and `unreadable:` says the list was not made. A unit with no
+   spec yet and a spec that leaves the file undeclared are not seen; `policy check` reds the unit that adds
+   a key with no reader (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
    invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the

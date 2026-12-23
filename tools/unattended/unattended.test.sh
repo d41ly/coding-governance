@@ -11054,6 +11054,48 @@ same "CH39 AC4 a landed run gets no line" "$(run --plan tStart --paths | grep -c
 git rm -qf "$ST_B/RUN.md"
 same "CH39 AC4 a build with no run-state file gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
 
+# ---- TOOL-aPunctualDriver-4: PREFLIGHT LISTS THE UNITS WHOSE SPECS DECLARE THE OWNER-ONLY POLICY FILE. AC4 is one
+# ---- live unit with two keys beside a DEFERRED one and one that declares another file, then the same build with
+# ---- no live declaration, then a build a spec run left DEFERRED, two units declaring the file and one of them
+# ---- naming no key, then a spec that does not read. AC5 is `--plan` saying none of it. Staged breaks, each red
+# ---- here: the status filter cut lists the parked unit, the one read given the first spec alone misses the
+# ---- second, the DEFERRED units left out where none is live, and a list that moves the exit status.
+write_owner_spec() { # n · status · the Scope line · the declared path -> that unit's spec in tRun
+  printf '# ARCH-tRun-%s — u\n\n**Status:** %s · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n%s\n\n## 4. Design\n\n`fixture.outside`\n\n### Files touched\n\n- `%s`\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$@" > "memory/builds/tRun/spec/u$1.md"
+}
+read_owner_lines() { grep -F ' — owner-only write' <<<"$1" | sed 's/^unattended: preflight — owner-only //'; }   # output -> its list lines, cut to what follows `owner-only`
+OW_F=.governance/policy.toml
+OW_T="writes: the owner commits that file from a terminal, unless policy-file.guard as landed opens it to a run"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- **S1** — `fixture.first-key`, `fixture.<name>` and `fixture.first-key` again, read by `policy.py`' "$OW_F"
+write_owner_spec 2 DEFERRED '- `fixture.parked`' "$OW_F"
+write_owner_spec 3 SPECCED '- `fixture.other`' work/u3
+fixture
+same "PD4 AC5 --plan prints no list" "$( { run --plan tRun; run --plan tRun --paths; } | grep -c 'owner-only')" "0"
+out=$(run --preflight tRun --keepalive-id k1); rc=$?
+same "PD4 AC4 the one live unit is named with both keys" "$(read_owner_lines "$out")" "write: ARCH-tRun-1 declares $OW_F and names fixture.first-key fixture.<name>
+$OW_T"
+same "PD4 AC4 the list stands right before preflight OK, at exit 0" "$(grep -A1 -F "$OW_T" <<<"$out" | tail -n 1 | cut -d' ' -f1-3) $rc" "unattended: preflight OK 0"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- `fixture.first-key`' work/u1
+write_owner_spec 2 DEFERRED '- `fixture.parked`' "$OW_F"
+write_owner_spec 3 SPECCED '- `fixture.other`' work/u3
+fixture
+same "PD4 AC4 with no live declaration the count is printed" "$(read_owner_lines "$(run --preflight tRun --keepalive-id k1)")" "writes: none of 2 live spec(s) declares $OW_F"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 DEFERRED '- s' "$OW_F"; write_owner_spec 2 CLOSED '- `fixture.built`' "$OW_F"
+write_owner_spec 3 DEFERRED '- `fixture.other`' "$OW_F"
+fixture
+same "PD4 with no live spec both DEFERRED ones are read, and one that names no key says so" "$(read_owner_lines "$(run --preflight tRun --keepalive-id k1)")" "write: ARCH-tRun-1 declares $OW_F and names no key
+write: ARCH-tRun-3 declares $OW_F and names fixture.other
+$OW_T"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- `fixture.first-key`' "$OW_F"; printf '\377\n' >> memory/builds/tRun/spec/u1.md
+fixture
+out=$(run --preflight tRun --keepalive-id k1); rc=$?
+hit  "$out" "unattended: preflight — owner-only writes: unreadable: memory/builds/tRun/spec/u1.md does not read: "
+same "PD4 AC4 a spec that does not read leaves the exit at 0" "$(grep -c '^unattended: preflight OK' <<<"$out") $rc" "1 0"
+
 # ---- M1: the generated-index/generator pairing, armed. The `covers` to `overlaps` change at this
 # ---- site reverted with the whole suite still green, which is a repair nothing was holding.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -27237,7 +27279,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4611 -> 4633 by TOOL-aPunctualDriver-3: its 22 region-five assertions on what main changed, 8 `hit`, 5 `miss`
 # and 9 `same`, each unconditional, so FLOOR_SHARD_5 carries the same +22. The arms ran alone over a fixture of their
 # own, and were seen red on the base driver, with each of the three reads cut and with each failure line cut.
-FLOOR_ASSERTIONS=4633
+# RAISED 4633 -> 4640 by TOOL-aPunctualDriver-4: its 7 region-four assertions on preflight's owner-only list, one `hit`
+# and 6 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +7. The arms ran alone over a fixture of their
+# own, and were seen red with the status filter cut, with the one read given the first spec alone, with the DEFERRED
+# units left out where none is live and with a list that moves the exit status.
+FLOOR_ASSERTIONS=4640
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27497,7 +27543,8 @@ FLOOR_SHARD_3=505
 # RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 540 -> 556 by TOOL-aPunctualDriver-2: the same 16 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=556
+# RAISED 556 -> 563 by TOOL-aPunctualDriver-4: the same 7 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=563
 # RAISED 293 -> 315 by TOOL-aPunctualDriver-3: the same 22 region-five assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=315
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
