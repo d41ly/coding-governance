@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
 
 <!-- gen:spec-records -->
 
