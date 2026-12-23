@@ -785,6 +785,31 @@ with build_scratch_dir() as _td:
     check("self-containment: modules that yield NO imports RED too, and the refusal counts them",
           any("DEAD PROBE" in x for x in _probs) and _mods == 1 and _imps == 0, str(_probs))
 
+# THE MODE, `--self-containment <kit-dir>` (TOOL-dFurnishedOrders-46 S19): it grades the directory it is
+# HANDED, so the foreign import below sits in a scratch kit and never in this one. It runs outside any
+# repository. THIS DOES NOT CHECK what `OPTIONAL_SIBLINGS` admits beside a kit that is not the lexicon's.
+with build_scratch_dir() as _td:
+    def run_containment(*args):
+        """The mode run on `args` outside any repository, as (exit status, stdout then stderr)."""
+        _p = subprocess.run([sys.executable, "-B", str(KIT / "lexicon.py"), "--self-containment", *args], cwd=_td,
+                            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return _p.returncode, _p.stdout + _p.stderr
+    code, out = run_containment(str(KIT))
+    check("self-containment mode: the kit's own directory exits 0, its last line counting what it judged",
+          code == 0 and " 0 module(s)" not in out and " 0 import(s)" not in out
+          and "import(s) judged" in out.splitlines()[-1], out)
+    code, out = run_containment(str(build_kit_copy(Path(_td) / KIT_NAME, {"scaffold_lexicon.py": "\nimport map_lib\n"})))
+    check("self-containment mode: a scratch kit's foreign import exits 1, naming its file and module",
+          code == 1 and "scaffold_lexicon.py" in out and "map_lib" in out and "import(s) judged" in out.splitlines()[-1], out)
+    _empty = Path(_td) / "nothing"
+    _empty.mkdir()
+    code, out = run_containment(str(_empty))
+    check("self-containment mode: an empty directory exits 1 on a DEAD PROBE", code == 1 and "DEAD PROBE" in out, out)
+    for _args in ((), (str(_empty / "absent"),)):
+        code, out = run_containment(*_args)
+        check("self-containment mode: no directory exits 2 on the usage, which names the mode",
+              code == 2 and "usage:" in out and "--self-containment <kit-dir>" in out, out)
+
 # END TO END, and through BOTH modes. The refusal sits above the `measure_mode` return so `--check`
 # and `--measure` see the same thing; this file's own history has three refusals that landed on the
 # wrong side of it, each armed and unreachable from one mode.

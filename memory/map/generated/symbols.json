@@ -51113,6 +51113,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_backend",
+      "kind": "function",
+      "file": "tools/process-monitor/census.py"
+    },
+    {
       "id": "run_bar",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
@@ -57910,6 +57915,11 @@
     {
       "id": "run_tree_kill",
       "kind": "function",
+      "file": "tools/process-monitor/census.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
     {
@@ -61591,6 +61601,11 @@
       "id": "test_auto_memory_pointers",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_backend_answers_bytes_or_names_why_not",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_backlog_ask_signals",

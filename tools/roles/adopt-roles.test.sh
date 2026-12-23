@@ -210,7 +210,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +2 for arm 57's `?` cases, +1 for arm 63's check_return case and +3 for arm 74's runner cases (TOOL-dFurnishedOrders-37).
 # +5 for arm 75 (TOOL-dFurnishedOrders-39).
 # +2 for arm 41's bytes and holder cases, +1 for arm 57's doubled case and +5 for arm 76 (TOOL-dFurnishedOrders-42).
-FLOOR_ASSERTIONS=435
+# +1 for arm 75's interrupt case (TOOL-dFurnishedOrders-46).
+FLOOR_ASSERTIONS=436
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -6161,6 +6162,9 @@ check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test run
 # ----   lingers   a reader that prints and exits, leaving a sleeper on its stdout, returns at its own exit
 # ----   cut       one that leaves the same sleeper and then sleeps itself returns naming its bound
 # ----   handed    a non-ASCII text handed on stdin reaches the reader unchanged
+# ----   interrupt (TOOL-dFurnishedOrders-46 AC17) a `KeyboardInterrupt` raised in the runner's own wait, once the child
+# ----             has written its pid, reaches the caller and leaves that child ended. Its failing case, owed at the
+# ----             close: the `except BaseException` branch cut from the `run_bounded` of the kit's `roles_lib.py`
 # ---- The failing case, owed at the close: `run_slot_reader` of the kit's `roles_lib.py` given back a `subprocess.run`
 # ---- with `capture_output`, under which pipes, lingers and cut print 0. WHAT IT DOES NOT CHECK: that the sleeper of
 # ---- `lingers` is ended; it outlives the arm by its own sleep, its working directory outside the fixture.
@@ -6208,6 +6212,32 @@ say("cut", got[0] == ("", "cut.py passed its 2 s bound") and got[1] < 20, got)
 text = "premi\u00e8re ligne\n\u4e8c \u0442\u0435\u0441\u0442\n"
 got = lib.run_slot_reader([fx / "handed.py"], fx, 60, stdin=text)
 say("handed", got == (text, None), got)
+
+(fx / "sleeps.py").write_text("import os, sys, time\nwith open(sys.argv[1] + \"~\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(os.getpid()))\n"
+                              "os.replace(sys.argv[1] + \"~\", sys.argv[1])\ntime.sleep(60)\n", encoding="utf-8", newline="\n")
+pid, held, landed = fx / "sleeps.pid", [], subprocess.Popen.wait
+def interrupt(self, timeout=None):   # the first wait, the child the runner started; every later one is the landed wait
+    if held:
+        return landed(self, timeout)
+    held.append(self)
+    end = time.monotonic() + 45
+    while not pid.exists() and time.monotonic() < end:
+        time.sleep(0.05)
+    held.append(pid.exists() and int(pid.read_text(encoding="utf-8")) == self.pid and self.poll() is None)
+    raise KeyboardInterrupt
+subprocess.Popen.wait = interrupt
+try:
+    got = lib.run_bounded([sys.executable, str(fx / "sleeps.py"), str(pid)], str(fx), 90)
+except KeyboardInterrupt:
+    got = "interrupted"
+finally:
+    subprocess.Popen.wait = landed
+end = time.monotonic() + 15
+while held[0].poll() is None and time.monotonic() < end:
+    time.sleep(0.05)
+ended = held[0].poll() is not None
+held[0].kill()   # a red run leaves no sleeper
+say("interrupt", got == "interrupted" and held[1] and ended, (got, "the pid file named the live child: %s" % held[1], "ended: %s" % ended))
 ' "$FX" "$FX/$FXK" "$FXK" 2>&1); A75=${A75//$'\r'/}
 check_arm "arm 75 AC1 no read of the kit but scan_bash's and a self-test's takes its output through a pipe" \
    "$([ "$_rc75" = 0 ] && [[ $A75 == *'pipes 1'* ]] && echo 1 || echo 0)"
@@ -6219,15 +6249,18 @@ check_arm "arm 75 AC2 a reader past its bound beside such a sleeper is named wit
    "$([[ $A75 == *'cut 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 75 AC2 a non-ASCII text on stdin reaches the reader unchanged" \
    "$([[ $A75 == *'handed 1'* ]] && echo 1 || echo 0)"
-[ "$A75" = $'pipes 1\nblob 1\nlingers 1\ncut 1\nhanded 1' ] || printf '    %s\n' "${A75//$'\n'/$'\n'    }"
+check_arm "arm 75 46 AC17 an interrupt in the runner's wait reaches the caller and leaves no child" \
+   "$([[ $A75 == *'interrupt 1'* ]] && echo 1 || echo 0)"
+[ "$A75" = $'pipes 1\nblob 1\nlingers 1\ncut 1\nhanded 1\ninterrupt 1' ] || printf '    %s\n' "${A75//$'\n'/$'\n'    }"
 
 # ---- arm 76 (TOOL-dFurnishedOrders-42 AC4 AC13): the kit's edges to a sibling kit and its runners, over a fixture holding
 # ---- the policy kit under `budgets.enforce = "warn"`, committed on `main` and pushed to a bare origin. The slice prints
 # ---- `<case> <0|1>`:
 # ----   imports   each import of the kit's Python outside the kit and the standard library is one of the pairs of file,
 # ----             function and module named below, and one planted in a copy's `handoff.py` is seen
-# ----   runner    each `subprocess` call outside the `run_bounded_py` block stands in a function named below, and a runner
-# ----             planted in the same copy, which writes to a file under a bound, is seen
+# ----   runner    each call that starts a process, by `subprocess`, `os.system` or `os.popen` and under whatever name an
+# ----             import binds it (TOOL-dFurnishedOrders-46 AC18), stands outside the `run_bounded_py` block only in a
+# ----             function named below, and four planted in the same copy, one per form, are each seen
 # ----   cap       `read_cap_answer` answers the handed value, `warn` and the rule that set it, None for a family cap, and
 # ----             refuses with the script's words, its bound or the missing row, the caps script a stub for the last three
 # ----   marker    a roster line past its cap is followed by the line the policy kit's own `render_warn_marker` gives
@@ -6235,9 +6268,10 @@ check_arm "arm 75 AC2 a non-ASCII text on stdin reaches the reader unchanged" \
 # ----             `resolve_compare_base` does with none, leaves the variable as it was, and with no `coverage_join.py`
 # ----             answers None and why
 # ---- The failing cases, owed at the close: the bare `import budgets` put back into `read_cap_answer`, under which imports
-# ---- prints 0, and the pop of the `GIT_` variables cut from `read_compare_base`, under which base does. WHAT IT DOES NOT
-# ---- CHECK: a load by `importlib`, what an admitted module imports in its turn, a runner reached by another name than
-# ---- `subprocess`, or the marker's fields holding a tab.
+# ---- prints 0, and the pop of the `GIT_` variables cut from `read_compare_base`, under which base does; and `read_start`
+# ---- answering a `subprocess.<attr>` call alone, under which runner does. WHAT IT DOES NOT
+# ---- CHECK: a load by `importlib`, what an admitted module imports in its turn, a starter reached through an assigned name,
+# ---- `getattr` or another function of `os`, or the marker's fields holding a tab.
 build_fixture; _rc76=$?
 _k76=""; [[ $FXK == */* ]] && _k76=${FXK%/*}/
 cp "$MT_SRC/coverage_join.py" "$FX/${_k76}memory-tree"/ || _rc76=2
@@ -6259,23 +6293,42 @@ def say(case, ok, got):
     print("%s %d" % (case, ok))
     if not ok:
         print("  got: %s" % str(got)[-1500:])
+STARTS = {"subprocess": ("run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput"), "os": ("system", "popen")}
+def read_binds(tree):   # -> each name an import of the file binds to a STARTS module, or to a member of one
+    binds = {}
+    for c in ast.walk(tree):
+        if isinstance(c, ast.Import):
+            binds.update({a.asname or a.name.split(".")[0]: (a.name if a.asname else a.name.split(".")[0], "") for a in c.names})
+        elif isinstance(c, ast.ImportFrom) and c.module in STARTS and not c.level:
+            for a in c.names:
+                binds.update({n: (c.module, n) for n in STARTS[c.module]} if a.name == "*" else {a.asname or a.name: (c.module, a.name)})
+    return binds
+def read_start(func, binds):   # -> whether a call of `func` starts a process, by a module attribute or a name imported from one
+    if isinstance(func, ast.Attribute):
+        module, name = binds.get(getattr(func.value, "id", ""), ("", ""))[0], func.attr
+    else:
+        module, name = binds.get(getattr(func, "id", ""), ("", ""))
+    return name in STARTS.get(module, ())
 def scan(home):   # -> the (file, outermost function, module) of each sibling import, and the (file, function) of each runner
     own, imports, runners = {p.stem for p in home.glob("*.py")}, set(), set()
     for path in home.glob("*.py"):
         text = path.read_text(encoding="utf-8")
         cut = [n for n, ln in enumerate(text.split("\n"), 1) if ln.startswith(("# >>> run_bounded_py", "# <<< run_bounded_py"))] or [0, 0]
-        for top in ast.parse(text).body:
+        tree = ast.parse(text)
+        binds = read_binds(tree)
+        for top in tree.body:
             name = getattr(top, "name", "")
             for c in ast.walk(top):
                 mods = [a.name for a in c.names] if isinstance(c, ast.Import) else [c.module] if isinstance(c, ast.ImportFrom) and not c.level else []
                 imports |= {(path.name, name, m) for m in (m.split(".")[0] for m in mods) if m not in own and m not in sys.stdlib_module_names}
-                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and getattr(c.func.value, "id", "") == "subprocess" \
-                        and c.func.attr in ("run", "Popen", "call", "check_call", "check_output") and not cut[0] < c.lineno < cut[1]:
+                if isinstance(c, ast.Call) and read_start(c.func, binds) and not cut[0] < c.lineno < cut[1]:
                     runners.add((path.name, name))
     return imports, runners
 shutil.copytree(kit, copy, ignore=shutil.ignore_patterns("__pycache__"))
 with (copy / "handoff.py").open("a", encoding="utf-8", newline="\n") as f:
-    f.write("\n\ndef run_planted(argv, sink):\n    import gov_map\n    return subprocess.run(argv, stdout=sink, timeout=9)\n")
+    f.write("\n\ndef run_planted(argv, sink):\n    import gov_map\n    return subprocess.run(argv, stdout=sink, timeout=9)\n"
+            "\n\ndef run_member():\n    from subprocess import run as r\n    return r([\"x\"])\n"
+            "\n\ndef run_module():\n    import subprocess as sp\n    return sp.run([\"x\"])\n\n\ndef run_popen():\n    return os.popen(\"x\")\n")
 (imports, runners), (more, ran) = scan(kit), scan(copy)
 pairs = {("check_roles.py", "read_unit_tags", "instruction_units"), ("check_roles.py", "read_scorer_instances", "replay_scorer"),
          ("handoff.py", "read_agent_root", "tree_lib"), ("roles_lib.py", "load_slug_pattern", "id_grammar"),
@@ -6285,7 +6338,8 @@ pairs = {("check_roles.py", "read_unit_tags", "instruction_units"), ("check_role
 say("imports", bool(imports) and imports <= pairs and more - imports == {("handoff.py", "run_planted", "gov_map")}, (imports - pairs, more - imports))
 kept = {("handoff.py", "run_breaker_draw"), ("handoff.py", "scan_bash"), ("roles_lib.py", "run_tree_kill"), ("roles_lib.py", "run_role_act_fixture")} \
     | {("render_agents.py", n) for n in ("check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm")}
-say("runner", bool(runners) and runners <= kept and ran - runners == {("handoff.py", "run_planted")}, (runners - kept, ran - runners))
+say("runner", bool(runners) and runners <= kept
+    and ran - runners == {("handoff.py", n) for n in ("run_planted", "run_member", "run_module", "run_popen")}, (runners - kept, ran - runners))
 
 script, request = policy / "budgets.py", "roster-line=default:300"
 real, bound = script.read_bytes(), lib.CODE_BOUND_S
@@ -6322,7 +6376,7 @@ say("base", bool(want[0]) and got[:2] == [want, str(empty / ".git")] and got[2][
 ' "$FX" "$FXK" "${_k76}policy" "${_k76}memory-tree" "$TMP_ROOT/a76-empty" "$TMP_ROOT/a76-copy" "$MR" 2>&1); A76=${A76//$'\r'/}
 check_arm "arm 76 AC4 each sibling import of the kit is a named pair, none of the policy kit's caps, and a planted one is seen" \
    "$([ "$_rc76" = 0 ] && [[ $A76 == *'imports 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 76 AC13 each process the kit starts outside the bounded runner stands in a named function, and a planted runner is seen" \
+check_arm "arm 76 AC13 each process the kit starts outside the bounded runner stands in a named function, and a planted one is seen in each import form" \
    "$([[ $A76 == *'runner 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 76 AC4 a cap is answered with its value, mode and rule, and a failed read refuses naming why" \
    "$([[ $A76 == *'cap 1'* ]] && echo 1 || echo 0)"

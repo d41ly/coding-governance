@@ -597,10 +597,12 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # item programs each carry it inline, and the runtime kit's wait_graph.py carries it for the cycles of
 # builds waiting on each other (TOOL-dWellOiledMachine-50 S3), the same row reading its copy.
 # run_tree_kill_py (TOOL-dDeclaredLoop-42 S4) is the run-gates kit's kill of a timed-out child's tree
-# and its reap; the run-gates regenerator and the loop kit's witness re-run each carry it inline.
+# and its reap; the run-gates regenerator, the loop kit's witness re-run and the process-monitor kit's
+# census.py are among the files that carry it inline.
 # run_bounded_py (TOOL-dFurnishedOrders-39 S1) is the file-backed runner a descendant holding stdout cannot
-# outlast: the run-gates kit's regen.py and the roles kit's roles_lib.py each carry it inline, beside the
-# run_tree_kill_py block whose function it calls.
+# outlast, which kills its child on any exception out of its wait (TOOL-dFurnishedOrders-46 S17): the run-gates
+# kit's regen.py, the roles kit's roles_lib.py and the process-monitor kit's census.py each carry it inline,
+# beside the run_tree_kill_py block whose function it calls.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:
 # the owner's terminal proof, standard error a terminal, and the write-then-record that puts a target's
 # prior bytes back when its record is refused; the playbook kit's instruction command and the loop kit's

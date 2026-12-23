@@ -314,6 +314,9 @@ def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
         except subprocess.TimeoutExpired:
             run_tree_kill(proc)
             status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
         said = []
         for sink in (out, err):
             sink.seek(0)
