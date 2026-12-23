@@ -1,6 +1,6 @@
 # TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 2 · closes TOOL-aCountedHours-22 · ratified 2026-12-23
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 2 · closes TOOL-aCountedHours-22 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,8 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-1 |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-11-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-11-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-12-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-12-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md) | log | — |
@@ -27,6 +29,7 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-8-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-fold.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-1 |
 
 <!-- /gen:spec-records -->
@@ -113,7 +116,9 @@ User, queue and untimed records decide nothing, because the idle wake keeps writ
 The age of a record decides nothing either.
 
 For a stop, the walk goes on back through API-error records of any class until it meets a normal assistant record or the
-start of the window. The oldest error record met opens the episode. Its `timestamp`, cut to whole seconds and held to
+start of the file. Where the window holds errors and no normal reply, the reader reads a window twice as long, again and
+again, until it meets one of the two, so the key of a long stop does not move. A window with no assistant record is not
+read further back. The oldest error record met opens the episode. Its `timestamp`, cut to whole seconds and held to
 `STAMP_RE`, is the item's key. A stop with no such timestamp is a refusal, exit 2, because no key could tell two
 episodes apart.
 
@@ -170,10 +175,12 @@ A run leased on another node, and one whose liveness probe failed, return before
 2. It runs the verb in `$ROOT`, as `run_owner_items` runs `decide`, with
    `CLAUDE_CODE_SESSION_ID="${CLAUDE_CODE_SESSION_ID:-absent}"` for that one call. Standard output goes to a scratch
    file, for the reason `scan_worktrees` gives, and is then printed. With `DRY_RUN` set it passes `--dry-run`.
-3. Exit 0 with a line that opens `mail — posted`: the health event `session-stopped`, its detail the text after
+3. A line that opens `mail — posted`, whatever the exit: the health event `session-stopped`, its detail the text after
    `session stop — `.
 4. Any other exit than 0: one line on standard error, `resume-tick: <slug> · session stop — exited <rc>; the decision
-   and the tick's exit are unchanged`, and the health event `session-stop-unreported` with the verb's last line.
+   and the tick's exit are unchanged`. Where no line opens `mail — posted`, also the health event
+   `session-stop-unreported`, its detail `<slug> · exited <rc>` and none of the verb's text, since the last line of a
+   failed fetch is the remote's URL and may hold a credential.
 5. It returns 0 in every case. A dry run writes no health event.
 
 The value `absent` is the word the driver already uses for a write with no session, in the request draw of
@@ -184,8 +191,7 @@ The value `absent` is the word the driver already uses for a write with no sessi
 - That the owner read the item, or that a push arrived. A failed push is not tried again.
 - A stop between two ticks that ended by itself. A stop that a tick saw and that then ends leaves its item open until the
   deadline, and silence then takes `resume`.
-- An episode longer than the window. When its first error leaves the last 1 MiB, the key changes and a second item is
-  raised.
+- A stop with more than `STOP_TAIL_BYTES` of other records behind its newest error. It reads `not read`.
 - A stop inside a sub-agent, whose records are not in the main transcript.
 - A project with `RUN_CLAIMS` off. It has no mailbox, so each tick leaves the health event and raises nothing.
 
@@ -195,17 +201,22 @@ The value `absent` is the word the driver already uses for a write with no sessi
 where the driver looks for it, and writes run-state files that name one session each, `run-branch: refs/heads/main` and
 no foreign host. The transcripts carry a marker word in the text of each error record.
 
+The tick runs `owner_items.py` as a process, which reads the `points.toml` beside it and not the registry this process
+planted. So `World.build_install` copies the seven kits the tick reaches, the `INSTALL_KITS`, into the world with the
+planted registry beside them, and the tick runs from that copy.
+
 | Case | What it runs |
 |---|---|
-| `stopped-tick` | one world with four builds: `fxOwn` stopped by its login, `fxLim` by a limit, `fxHeld` held and `fxDone` landed, all four over a transcript that ends in an error. The whole tick twice, then the tick with `--build fxOwn` |
-| `stopped-cleared` | the verb alone, over transcripts that must raise none, each beside one that differs in the graded record and raises |
+| `stopped-tick` | one world with four builds: `fxOwn` stopped by its login, `fxLim` by a limit, `fxHeld` held and `fxDone` landed, all four over a transcript that ends in an error. The whole tick over the four, then over `fxOwn` alone, the other three removed, then with `--build fxOwn` |
+| `stopped-cleared` | the verb alone, over transcripts that must raise none, each beside a twin that differs in the graded record and is a stop. The twin of AC4 raises through the verb, and those of AC5 are read by `read_session_stop` |
 | `stopped-dry` | the whole tick with `--dry-run` over one STALE run |
-| `stopped-turn-end` | the verb and a `fork` raise, with the owner present, under two values of `notify.owner-items` |
-| `stopped-refused` | the whole tick in a world whose conf turns `RUN_CLAIMS` off |
+| `stopped-turn-end` | the verb with the owner present, under two values of `notify.owner-items`, and a `fork` raise beside it under `push-when-away` alone |
+| `stopped-refused` | the whole tick over a remote that cannot resolve and whose URL holds the marker word as a credential, beside a run with no transcript. Then the verb alone with `RUN_CLAIMS` off |
 
-Two rules keep the fixture from acting on the node. Each case that runs the whole tick first releases every build lease
-of its world, since the tick starts a supervisor for a live one where the node's tick is registered. And a STALE run is
-only ever ticked with `--dry-run`, since the real row launches the CLI. The tick runs with `CLAUDE_CODE_SESSION_ID`
+Two rules keep the fixture from acting on the node. The world of a stopped case is built with `lease=False` and holds no
+build lease, since the tick starts a supervisor for a live one where the node's tick is registered. `World.run_tick`
+reads `--claims` before every tick, and runs nothing where a lease is live or held or where that read fails. And a STALE
+run is only ever ticked with `--dry-run`, since the real row launches the CLI. The tick runs with `CLAUDE_CODE_SESSION_ID`
 taken out of its environment, as a scheduler starts it.
 
 ### Inventory
@@ -219,7 +230,8 @@ taken out of its environment, as a scheduler starts it.
 | `run_session_stop`, `RL_TRANSCRIPT` | `tools/runtime/resume-tick.sh` | `lexicon naming predicates` for the function |
 | `session-stopped`, `session-stop-unreported`, the health events | `tools/runtime/resume-tick.sh` | the token test of `add_health_event` |
 | `run_case_stopped_tick`, `run_case_stopped_cleared`, `run_case_stopped_dry`, `run_case_stopped_turn_end`, `run_case_stopped_refused` | `tools/runtime/owner_fixture.py` | `lexicon naming predicates` |
-| `World.write_transcript`, `World.write_run_facts`, `World.run_tick` | `tools/runtime/owner_fixture.py` | `lexicon naming predicates` |
+| `World.write_transcript`, `World.write_run_facts`, `World.run_tick`, `World.build_install`, `World.read_stops`, `build_stop_record` | `tools/runtime/owner_fixture.py` | `lexicon naming predicates` |
+| `INSTALL_KITS`, `TICK_TIMEOUT_S`, `MARKER`, `IDLE`, `REPLY`, and the `World` arguments `conf` and `lease` | `tools/runtime/owner_fixture.py` | constants and arguments |
 
 ### Rollout
 
@@ -259,7 +271,8 @@ record.
   reader. The push goes through the adapter secret scan that every item takes. The post is the node writer's, which the
   record door limits to this node's own mail ref.
 - perf / scale — For a healthy run, one python start and at most 1 MiB read per run and tick. For a stopped run, also the
-  policy reads and the one bounded mailbox fetch of a duplicate, each tick while it is stopped. Neither is timed.
+  policy reads and the one bounded mailbox fetch of a duplicate, each tick while it is stopped, and a longer read where
+  its errors fill the window. Neither is timed.
 - error / empty / loading states — An unreadable file, a window with no assistant record, no transcript, no kit and a
   refused post each print their own line.
 - observability — A `session stop —` line in the tick's output on every tick of the stop, and one health event the session
@@ -312,7 +325,7 @@ staged in the worktree and put back. "The item" is a row of `--mail read project
   item is posted and the recorder receives nothing. Under `push-when-away` the same stop is pushed, and a `fork` raised
   beside it is not.
   Red when: the kind test stands above the `turn-end-only` test, or it admits every kind.
-- **AC10** — When `stopped-refused` runs the tick with `RUN_CLAIMS` off, it exits 0, prints its `beat` row, one line on
+- **AC10** — When `stopped-refused` runs the tick over a remote that cannot resolve, it exits 0, prints its `beat` row, one line on
   standard error that holds `session stop — exited 2`, and one `session-stop-unreported` health event.
   Red when: the exit of the verb is not read, and the failed report leaves no trace.
 - **AC11** — When `stopped-tick` runs `resume-tick.sh --build fxOwn`, no printed line opens `session stop —`.
@@ -355,6 +368,12 @@ New arm: tools/runtime/owner_fixture.py · covers AC10 · the `stopped-refused` 
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aNarrowedTick-1-brief` and
   `2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop`.
+- rev-2 · 2026-12-23 · §4 The stop, The tick, What it does not check, The fixture, Inventory · §5 · AC10 · folds
+  `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-1`, `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2`,
+  `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-3`, `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-4` and
+  `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-5`: the fixture's tick runs from a copy of the kits and over no
+  lease, a failed report logs its exit alone and a posted item logs as posted, a long stop keeps its key, and the
+  stopped cases do less by whole ticks and raises. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

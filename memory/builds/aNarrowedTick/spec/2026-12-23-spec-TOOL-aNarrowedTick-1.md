@@ -1,6 +1,6 @@
 # TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
 
 <!-- gen:spec-records -->
 
@@ -18,7 +18,10 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-1-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-8-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-2 |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-2 |
 
 <!-- /gen:spec-records -->
@@ -94,20 +97,29 @@ Above the eight step calls stands one line:
 if [ -n "$ONLY_BUILD" ]; then run_supervisors; exit 0; fi
 ```
 
-`run_supervisors` changes in three places.
+`run_supervisors` changes in four places.
 
-1. Right after the test that skips a row whose name is no build, it skips a row whose name is not `ONLY_BUILD`, where
-   that is set. Nothing of the other row is read: no status, fleet tag, marker, pid file or claim.
-2. A local, `seen`, is set where the row passes the fleet test, and where the fleet tag is unread. The second place
+1. Where `ONLY_BUILD` is set, it asks the driver for `--lease status build <slug>` once, in place of `--claims`. It
+   takes the fleet tag, the status and the epoch from that one row. With no `--build` it reads `--claims`, as before.
+2. Right after the test that skips a row whose name is no build, it skips a row whose name is not `ONLY_BUILD`, where
+   that is set. Nothing of another build is read: no status, fleet tag, marker, pid file or claim.
+3. A local, `seen`, is set where the row passes the fleet test, and where the fleet tag is unread. The second place
    keeps the tick from printing two reasons for one build.
-3. After the loop, where `ONLY_BUILD` is set and `seen` is empty, it prints this line on standard output:
+4. After the loop, where `ONLY_BUILD` is set and `seen` is empty, it prints this line on standard output:
 
 ```text
 supervisor — <slug> · not started: this node holds no live or held build lease of it
 ```
 
+`run_supervisor_start` takes that epoch as its fourth argument, and under `--build` it makes no second lease read. With
+no `--build` it still reads the lease for its epoch, so both reads of the scheduled tick stay. The second read guards
+nothing: a lease that moves after the first one has a higher epoch, on which the supervisor's first beat ends it
+through `run_fence` of `tools/runtime/supervise.py`.
+
 The early returns of `run_supervisors` stay. Each names its cause on standard error as `resume-tick: supervisor — not
-checked · ...`, so the new line never claims an absent lease where `--claims` did not answer.
+checked · ...`. An unanswered read is one of them, and its line names the call that did not answer:
+`--lease status build <slug>` under `--build`, and `--claims` without it. So the new line never claims an absent lease
+where the read did not answer.
 
 The `.starting` claim still stands between two ticks, so a scheduled tick that runs beside this one cannot start a
 second supervisor. The restart cap, `run.host` and the reconcile stay inside `run_supervisor_start`.
@@ -134,7 +146,8 @@ by it, since `check_run_host` starts no supervisor there.
 ### The fixture
 
 `run.py --fixture` gains two plants, each over its own scratch install. A second lease is one more row in the
-fixture's `claims.tsv`, appended after `set_acquire`, which writes that file anew.
+fixture's `claims.tsv` and one more in its `lease.tsv`, both appended after `set_acquire`, which writes the two files
+anew. The fixture's driver answers `--lease status` for the slug it is given.
 
 - `one-build`: first the refused values, the slug with no lease and the dry run, then `run.py fx`, then the same verb
   in an install whose `.unattended.conf` is gone.
@@ -150,7 +163,8 @@ build's supervisor first, so a plant run over a staged break leaves no process b
 | `--build` | `tools/runtime/resume-tick.sh` | the tick's argument loop |
 | `ONLY_BUILD`, and the local `seen` | `tools/runtime/resume-tick.sh` | variables, which the lexicon leg does not grade |
 | `FX_OTHER`, the second build `gx` | `tools/runtime/run.py` | a constant |
-| `Fixture.add_other_lease`, `Fixture.run_build_tick`, `Fixture.remove` | `tools/runtime/run.py` | `lexicon naming predicates` |
+| `START_BOUND`, the 60 seconds (PINNED 2026-12-23) of AC1 | `tools/runtime/run.py` | a constant |
+| `Fixture.add_other_lease`, `Fixture.run_build_tick`, `Fixture.read_build_files`, `Fixture.remove` | `tools/runtime/run.py` | `lexicon naming predicates` |
 | `run_plant_one_build`, `run_plant_whole_tick` | `tools/runtime/run.py` | `lexicon naming predicates` |
 
 ### Rollout
@@ -182,8 +196,8 @@ script's own flags do not change.
 
 - security — The slug is checked once, where the tick reads it. It names files under the git common dir, so the
   pattern admits no slash and no leading dot. A bad value refuses and never widens to every build.
-- perf / scale — One `--claims` read and one row. The cost no longer grows with the node's worktrees.
-- error / empty / loading states — No matching lease, an unread fleet tag and an unanswered `--claims` each print
+- perf / scale — One `--lease status` read and one row. The cost no longer grows with the node's worktrees.
+- error / empty / loading states — No matching lease, an unread fleet tag and an unanswered lease read each print
   their own line.
 - observability — `run.py` prints every reason the tick gives for starting nothing.
 - risks — A caller who relied on `run.py` to run the other steps. The search of section 10 found none.
@@ -249,6 +263,10 @@ none
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aNarrowedTick-1-brief`.
 - rev-2 · 2026-12-23 · §3 · the edge to `TOOL-aNarrowedTick-2`, whose spec declares it from its side.
+- rev-3 · 2026-12-23 · §4 The tick, The fixture, Inventory, §5 · folds
+  `2026-12-23-build-TOOL-aNarrowedTick-1-deviation-1`: the inventory names `Fixture.read_build_files` and `START_BOUND`;
+  and `2026-12-23-build-TOOL-aNarrowedTick-1-deviation-2`: under `--build` the tick reads the one lease once, for its
+  epoch too, and the two lines of §5 that named the `--claims` read follow it.
 
 ## 10. Reuse audit
 

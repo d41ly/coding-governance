@@ -53,11 +53,11 @@ ids TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2 TOOL-aNarrowedTick-3 TOOL-aNarrowe
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given](spec/2026-12-23-spec-TOOL-aNarrowedTick-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item](spec/2026-12-23-spec-TOOL-aNarrowedTick-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given](spec/2026-12-23-spec-TOOL-aNarrowedTick-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item](spec/2026-12-23-spec-TOOL-aNarrowedTick-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 39 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md`, `2026-12-23-prompt-TOOL-aNarrowedTick-2-8-prompt-writer.md` and 15 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aNarrowedTick-2-fold.md`, `2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md` and 21 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-5.md`, `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-4.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md`, `2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md` and 2 more under build/ |

@@ -1,6 +1,7 @@
 # Brief — aNarrowedTick: start one build alone, and report a login or limit stop
 
 **Serves:** research TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2
+**Caused-by:** TOOL-aNarrowedTick-1
 
 ## The prompt
 
