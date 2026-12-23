@@ -11,6 +11,7 @@
 | [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md) | research | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md) | widen | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-1 |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md) | log | — |
@@ -19,6 +20,7 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md) | log | — |
+| [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-1 |
 
 <!-- /gen:spec-records -->
 
