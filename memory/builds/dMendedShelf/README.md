@@ -1,7 +1,7 @@
 ---
 slug: dMendedShelf
 opened: 2026-12-23
-ids: TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
+ids: TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 TOOL-dMendedShelf-13
 ---
 
 # dMendedShelf — the shipped kits' held self-tests green again, and the shell-write scan blanks comments before it pairs quotes
@@ -63,8 +63,8 @@ triage are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
+**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 TOOL-dMendedShelf-13
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -76,13 +76,13 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`](spec/2026-12-23-spec-TOOL-dMendedShelf-8.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded](spec/2026-12-23-spec-TOOL-dMendedShelf-9.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 3 record folder(s).
+Records: 56 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -112,8 +112,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-9-2-spec-writer.md` and 23 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md`, `2026-12-23-build-TOOL-dMendedShelf-6-deviation-10.md` and 12 more under build/ |
+| deviation | `2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md`, `2026-12-23-build-TOOL-dMendedShelf-7-deviation-16.md` and 14 more under build/ |
 | widen | `2026-12-23-build-TOOL-dMendedShelf-3-widen-6.md`, `2026-12-23-build-TOOL-dMendedShelf-3-widen-5.md` and 4 more under build/ |
-| logs | `2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedShelf-6-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedShelf-7-1-acceptance-ledger.md` and 7 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dMendedShelf/card` |
 <!-- /gen:build-routes -->
