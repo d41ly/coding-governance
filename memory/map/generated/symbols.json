@@ -12968,6 +12968,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_run_verdicts",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
       "id": "check_runner",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
@@ -18548,22 +18553,7 @@
       "file": "tools/runtime/waits.py"
     },
     {
-      "id": "derive_handed_block",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "derive_handoff_files",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handoff_head",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
@@ -19676,6 +19666,11 @@
       "id": "derive_named_paths",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
+    },
+    {
+      "id": "derive_named_rows",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "derive_names",
@@ -30230,6 +30225,11 @@
     {
       "id": "print_usage",
       "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "print_usage",
+      "kind": "function",
       "file": "tools/lib/extract-arms.sh"
     },
     {
@@ -34488,11 +34488,6 @@
       "file": "tools/runtime/admission.py"
     },
     {
-      "id": "read_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "read_handoff_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -37911,6 +37906,11 @@
       "id": "read_progress",
       "kind": "function",
       "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "read_prompt_logs",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_proof_tree",
@@ -48358,6 +48358,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "resolve_named_files",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "resolve_named_path",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -57066,6 +57071,11 @@
       "id": "run_spec",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_spec_checks",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "run_spec_commit_block",

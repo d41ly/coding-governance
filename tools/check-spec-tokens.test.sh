@@ -162,7 +162,11 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # top-level. Counted by reading; OWED: observed at the close.
 # RAISED 289 -> 296 by TOOL-dLightToll-5: its seven packet-scope arms after the input-record arms, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=296
+# RAISED 296 -> 299 by TOOL-aScopedCheck-3: its three arms after the --pass-spec arms, --help, the
+# --run-checks refusal and its verdict line, each top-level. Counted by reading; OWED: observed at the close.
+# RAISED 299 -> 302 by TOOL-aScopedCheck-1's fix pass: its three --run-checks verdict arms, the clean spec, the
+# missing checkers and the two faults, each top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=302
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2464,6 +2468,44 @@ ARM_ARGS=(--pass-spec)
 GATE_BASE=$ps_base arm "NM4 AC5 --pass-spec with no operand reads the inherited GATE_BASE" 0 "$d" "--pass-spec · $ps_base..HEAD · TOOL-tOne-1"
 GATE_BASE= arm "NM4 AC5 --pass-spec with no operand and a blank GATE_BASE reads the last commit" 0 "$d" "--pass-spec · HEAD~1..HEAD · TOOL-tOne-1"
 ARM_ARGS=()
+
+# TOOL-aScopedCheck-3 — --help, and --run-checks, the four checks of a spec writer over the named specs.
+# The scratch repo declares no spec format and no facts list, so the hygiene and pinned-facts children
+# refuse with 2 there: the AC2 arm's exit is that highest status, and its verdict line the hit's own 1.
+d=$base/runchecks; scratch "$d"
+ARM_ARGS=(--help)
+arm "SC3 AC5 --help prints the usage and grades nothing" 0 "$d" "check-spec-tokens.py --run-checks <path>..." "live spec(s)"
+ARM_ARGS=(--run-checks "${PFX}gate.sh")
+arm "SC3 AC4 --run-checks REFUSES an operand that is not a spec before any child starts" 2 "$d" "REFUSING — --spec ${PFX}gate.sh is not a spec" "== "
+sed -i 's|^`real leg`\.|`imaginary leg`.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+ARM_ARGS=(--run-checks "$SPECDIR/$HCUT-spec-TOOL-tOne-1.md")
+arm "SC3 AC2 --run-checks gives the spec tokens child's own status on its verdict line" 2 "$d" "spec-tokens: run-checks · spec tokens · exit 1"
+ARM_ARGS=()
+# TOOL-aScopedCheck-1's fix pass — a repo that declares both, so each child grades: a clean spec, one holding a
+# fault of the hygiene check and one of the number arm, and a checker with no other checker beside it, whose
+# rows say `not run` and move no status. The staged break is an argument dropped from a row of the checker's plan.
+# check_run_verdicts: --run-checks over the scratch spec of a repo, held to its exit and to every verdict line.
+check_run_verdicts() {   # $1 label · $2 dir · $3 rc · $4..$7 the hygiene, spec tokens, lexicon and practice words
+  local spec="$SPECDIR/$HCUT-spec-TOOL-tOne-1.md" out rc want
+  want="memory hygiene · $spec · $4"$'\n'"spec tokens · $5"$'\n'"lexicon · $6"$'\n'"writing practice · $7"
+  out=$(cd "$2" && "$PY" "$LINT" --run-checks "$spec" 2>&1); rc=$?
+  out=$(sed -n 's/\r$//; s/ · not run · no .* kit holding .*/ · not run/; s/^spec-tokens: run-checks · //p' <<<"$out")
+  if [ "$rc" = "$3" ] && [ "$out" = "$want" ]; then echo "arm ok    $1"; pass=$((pass+1)); return; fi
+  echo "arm FAIL  $1 — expected rc $3, got $rc, and these verdicts:"; echo "$out"; fail=$((fail+1))
+}
+d=$base/runverdicts; scratch "$d"
+printf 'DISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\nSPEC_FORMAT_CUTOFF="%s"\n' "$HCUT" > "$d/.memory-tree.conf"
+: > "$d/memory/project/unpinned-facts.txt"
+printf '\n## 9. Revision log\n\n- rev-1 · %s · initial draft.\n' "$HCUT" >> "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+# A sibling spec with a leg hit, which only a child that lost its operands reads.
+sed 's|`real leg`|`imaginary leg`|; s|tOne-1|tOne-2|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md" > "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-2.md"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm declared --no-verify
+check_run_verdicts "SC3 --run-checks over a clean spec gives every check exit 0" "$d" 0 "exit 0" "exit 0" "exit 0" "exit 0"
+door_lint=$LINT; LINT="$nd/check-spec-tokens.py"; rm "${nd:?}"/*/check-memory-hygiene.sh
+check_run_verdicts "SC3 --run-checks names each missing checker as not run, and no status moves" "$d" 0 "not run" "exit 0" "not run" "not run"
+LINT=$door_lint
+sed -i 's|^- rev-1 .*|The bar runs 142 legs.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+check_run_verdicts "SC3 --run-checks reds an unlogged rev and an unpinned figure, each on its own row" "$d" 1 "exit 1" "exit 0" "exit 0" "exit 1"
 
 # TOOL-aLightenedLoop-3 AC5 AC6 AC7: THE INPUT RECORD. A run with SPEC_TOKENS_INPUTS naming a file
 # prints the same bytes and exits as the run without it, and its record names the fixture's spec and

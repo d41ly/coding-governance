@@ -250,6 +250,9 @@ would report the join as set while it graded nothing.
   python <prefix>/check-spec-tokens.py --legs-for <path>...   # the legs each path's guards trip
   git diff --name-only A..B | python <prefix>/check-spec-tokens.py --legs-for -   # paths on stdin
   python <prefix>/check-spec-tokens.py --spec <path>...       # grade the named specs as if live
+  python <prefix>/check-spec-tokens.py --pass-spec [<range>]  # grade the spec of the range's newest unit
+  python <prefix>/check-spec-tokens.py --run-checks <path>... # a spec writer's four checks over the named specs
+  python <prefix>/check-spec-tokens.py --help                 # these command lines, exit 0; -h as well
 
 --spec (TOOL-dPavedRoad-1) is a spec writer's self-check: it grades exactly the named specs, each as
 if it were LIVE, whatever its status and whether or not git tracks it, because a writer's spec is
@@ -266,6 +269,13 @@ range is the operand, else `$GATE_BASE..HEAD`, else `HEAD~1..HEAD`. A range nami
 prints a `0 spec(s) graded` line and exits 0; one that does not resolve, or the flag beside --spec
 or --legs-for, refuses with exit 2. It grades ONE spec, so a sibling's token a pass broke is seen
 at the bar and not here.
+
+--run-checks (TOOL-aScopedCheck-3), as the first word, runs memory hygiene's check 12 once for each
+named spec, this checker's --spec, the whole lexicon and the writing practice's pinned-facts arm, at
+most four at once. It prints each one's output under its name, then one verdict line for each, and
+exits with the highest status. A checker this install lacks is `not run` on its line and moves no
+status. Operands are --spec's, judged before any check starts. It adds no rule of its own, and the
+lexicon reads tracked files, so its `exit 0` says nothing of a named spec.
 
 --legs-for (TOOL-aMendedFleet-87) is a QUERY, not a join: it runs before the spec walk, grades no
 spec and exits 0. It reads the guards through `check_guard_trips`, the guards join's own trip rule,
@@ -1919,7 +1929,7 @@ WONTDO_STATUS = re.compile(r"^\*\*Status:\*\*\s*WONTDO", re.M)
 PACKET_INSTRUMENT = re.compile(r"memory/builds/dClosedLoop/build/[^/]*-build-([^/]+)-packet\.py")
 # TOOL-aBatchedPacket-1: the instrument's front door, run in its place when it sits beside this file.
 PACKET_DOOR = "chain-packet.py"
-PACKET_WORKERS = 4   # packets checked at once (TOOL-dLightToll-5)
+PACKET_WORKERS = 4   # packets, or --run-checks children, run at once (TOOL-dLightToll-5)
 LIVE_EXCLUDED = ("LANDED", "ABORTED", "LANDING")
 RUN_PHASE = re.compile(r"^phase: (\S+)", re.M)
 
@@ -1993,6 +2003,60 @@ def read_named_specs(root, args):
             return None
         out.add(rel)
     return sorted(out)
+
+
+def run_spec_checks(root, args):
+    """--run-checks (TOOL-aScopedCheck-3): a spec writer's four checks over the named specs, as children
+    run side by side from <root>. Prints each child's output under its name in the plan's order, then one
+    verdict line for each, and returns the highest exit status. A checker this install lacks is a `not
+    run` line that moves no status; where no bash runs, the hygiene rows carry status 2."""
+    specs = read_named_specs(root, args)
+    if specs is None:
+        return 2
+    plan = [(f"memory hygiene · {s}", "memory-tree", "check-memory-hygiene.sh", ["--only", "12", "--spec", s])
+            for s in specs]
+    plan += [("spec tokens", "", pathlib.Path(__file__).name, ["--spec", *specs]),
+             ("lexicon", "lexicon", "lexicon.py", []),
+             ("writing practice", "playbook", "writing_practice.py", ["check", "pinned-facts", *specs])]
+    rows, shell = [], None   # rows: (name, the child's argv or None, the status without one, its words)
+    for name, home, anchor, words in plan:
+        try:
+            script = ((resolve_kit_dir(home, anchor, HERE) if home else HERE) / anchor).as_posix()
+        except LookupError as exc:
+            rows.append((name, None, None, str(exc)))
+            continue
+        launcher = sys.executable
+        if anchor.endswith(".sh"):
+            shell = shell or load_kit_module("tree_lib").scan_bash(script)
+            launcher = shell[0]
+        rows.append((name, [launcher, script, *words], None, "") if launcher else (name, None, 2, shell[2]))
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")   # a piped Python on Windows writes the ANSI code page
+    with concurrent.futures.ThreadPoolExecutor(max_workers=PACKET_WORKERS) as pool:
+        done = list(pool.map(lambda r: r[1] and subprocess.run(
+            r[1], cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT), rows))
+    verdicts, worst = [], 0
+    for (name, _argv, status, said), p in zip(rows, done):
+        if p:
+            said = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+            # A child a signal killed reads negative on POSIX, which the highest status would drop.
+            status = p.returncode if p.returncode >= 0 else 128 - p.returncode
+        if status is None:
+            verdicts.append(f"spec-tokens: run-checks · {name} · not run · {said}")
+            continue
+        print(f"== {name}")
+        print(said, end="" if not said or said.endswith("\n") else "\n")
+        verdicts.append(f"spec-tokens: run-checks · {name} · exit {status}")
+        worst = max(worst, status)
+    print("\n".join(verdicts))
+    return worst
+
+
+def print_usage():
+    """--help: the docstring's own command lines, so the usage is never a second list."""
+    print("usage:")
+    for line in __doc__.splitlines():
+        if re.match(r"  \S", line) and "<prefix>/check-spec-tokens.py" in line:
+            print(line)
 
 
 def read_pass_spec(root, files, args):
@@ -2329,6 +2393,9 @@ def scan_live_spec(root, f, files, bare, ctx):
 
 
 def main(argv):
+    if "--help" in argv or "-h" in argv:   # ahead of the root, so it answers outside a repository
+        print_usage()
+        return 0
     if "--input-key" in argv:   # TOOL-aLightenedLoop-3 S5: a query over a record, ahead of the spec walk
         ops = argv[argv.index("--input-key") + 1:]
         key = derive_input_digest(ops[0]) if ops else None
@@ -2341,6 +2408,8 @@ def main(argv):
     if not root.name:
         print("spec-tokens: not a git repo")
         return 2
+    if argv[:1] == ["--run-checks"]:
+        return run_spec_checks(root, argv[1:])
 
     files = read_tracked(root)
     if "--pass-spec" in argv and ("--spec" in argv or "--legs-for" in argv):

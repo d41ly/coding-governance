@@ -35,7 +35,7 @@ tools/check-playbook-parity.sh	347	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seed
 tools/check-playbook-parity.test.sh	420	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-remote-literals.sh	68	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-remote-literals.test.sh	178	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-spec-tokens.test.sh	2076	3b3a6ae63d79b9c375db2ea9b842f1e9b566b116	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-111
+tools/check-spec-tokens.test.sh	2105	dc226c438bc1d0a6b89db63df55b4f9e4f38fe0b	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-2
 tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -83,7 +83,7 @@ tools/memory-tree/marker-contract.test.sh	483	5d48ce2e2a042c7068cc5fa95ff8055d12
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	523	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-8
-tools/playbook/adopt-playbook.sh	507	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/playbook/adopt-playbook.sh	519	dc226c438bc1d0a6b89db63df55b4f9e4f38fe0b	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-2
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
